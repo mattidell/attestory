@@ -3,11 +3,11 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "chrome-cleanup-gaps",
-  "status": "Open 2026-11-27. Track 1 chartered.",
-  "retrospective": null,
+  "status": "Closed 2026-11-28. Presentation harness runner and Chrome library; no package version change.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-28-chrome-cleanup-gaps.md",
   "scope": [
     "the presentation harness runner closes its server and exits even when Chrome cleanup fails, with the honest failure",
-    "an interrupt at any point after the runner starts Chrome, including before the launch returns, leaves no Chrome running"
+    "an interrupt at any point after the runner starts Chrome, including before the launch returns, ends the owned Chrome process group"
   ],
   "non_goals": [
     "no product, kernel, schema or content change; no package version change",
@@ -28,7 +28,7 @@
       "docs/phases/engine-breadth/milestones/chrome-cleanup-gaps.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-27-sale-question-names.md",
+      "docs/milestone-retrospectives/2026-11-28-chrome-cleanup-gaps.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -71,3 +71,44 @@ review, repair, closeout, final review, merge.
    during launch leaves no Chrome process in the group. Keep the SIGKILL
    gap as Decision 2 states. Say in the evidence which checks ran on
    real Chrome locally (macOS) and which only in CI (Linux).
+
+## Decisions
+
+**Remaining cleanup gaps (foreman, 2026-11-28).** Park these final-review findings.
+
+- R2. Synchronous stdio on a full terminal can block the event loop before the output timer runs.
+- R3. An observation write through an inherited blocking descriptor can hold a filesystem worker open after the output deadline.
+- R5. On Linux, an unreaped zombie can make a terminated group appear live and exhaust the cleanup budget.
+- R6. On Linux, the Crashpad handler starts in its own session and can outlive the owned Chrome group.
+
+## Closeout
+
+Closed 2026-11-28. Retrospective: `docs/milestone-retrospectives/2026-11-28-chrome-cleanup-gaps.md`.
+Track 1 ([evidence](chrome-cleanup-gaps-evidence/track1.md)) made the
+runner close its server and exit 2 with `browser-cleanup-failed` when
+Chrome disposal fails, added an exit backstop for a handle that keeps
+Node alive, and made an interrupt during launch wait for the launch to
+settle and then end the Chrome group. The fresh review (NOT READY) found
+that failing input and output could still defeat cleanup: a discarded
+disposal rejection (R1), a blocked observation write (R2), an open
+loopback connection (R3), a closed report pipe (R4), an unbounded output
+drain (R5), an unreported slot-removal failure (R6), and interrupt tests
+whose fake Chrome had no child process (R7). Repair 1 runs cleanup before
+output, closes open connections, bounds the drain, reports every cleanup
+failure, and tests a leader and child sharing one group. Every regression
+fails without its fix. Real Chrome checks ran on macOS; Linux is covered
+by CI `verify`. The SIGKILL gap stays as chrome-cleanup-hang Decision 2
+states. The roadmap lists the remaining gaps, and the
+stale `explain()` re-expansion item, delivered by explanation-sharing,
+is removed.
+
+**Repair 2.** The readiness read now honours the launch deadline and
+cancellation. The runner closes the server and releases the startup slot
+before attempting profile removal, which reports a timeout within the
+existing removal budget. Output diagnostics retain each write failure
+that settles before interruption or the drain deadline. The regressions
+check cleanup during a held write and interrupt the active matrix while
+it waits for DevTools. The process-group evidence covers the owned group.
+The remaining gaps are recorded in Decisions.
+
+Pre-curation history is available at `refs/snapshot/2026-11-28-chrome-cleanup-gaps-pre-pr-curation`.
