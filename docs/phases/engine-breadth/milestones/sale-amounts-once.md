@@ -16,6 +16,7 @@
   ],
   "deep_reads": {
     "planning": [
+      "docs/adr/0092-sale-columns-derived-from-the-sale.md",
       "docs/process/planning-and-development.md",
       "docs/adr/0054-covered-ltcg-twin-scalar-collectible-members.md",
       "docs/adr/0061-covered-wash-sale-authority-and-completeness.md",
@@ -23,6 +24,7 @@
     ],
     "implementation": [
       "docs/process/planning-and-development.md",
+      "docs/adr/0092-sale-columns-derived-from-the-sale.md",
       "docs/phases/engine-breadth/milestones/sale-amounts-once.md"
     ],
     "review": [
@@ -114,3 +116,34 @@ the incumbent read and scope the second representation to an atomic
 contribution. Confirm the initial older-core pin policy, the treatment
 of missing or disagreeing legacy rows and closures, and the new target
 for sale-field corrections.
+
+## Decisions
+
+- **Owner (2026-11-28)** — Route A: Form 8949 columns are derived from the
+  sale, and the attachment itemizes derived results. Saved returns migrate
+  to the successor. Where a saved return's two copies disagree, the sale
+  object wins with no note. A wrong amount is corrected by editing the sale
+  record. Recorded in
+  [ADR 0092](../../../adr/0092-sale-columns-derived-from-the-sale.md),
+  accepted before Track 1.
+
+## Tracks
+
+1. **Track 1 — derived attachment rows.** A new attachment-rule schema
+   version for a positive row set over a per-subject derived result, with
+   the subtotal's subject coverage; runner pins and blocking; projector
+   resolution through the publication act to the sale; one shared
+   row-to-publication comparison. Proved on a scratch successor; no sale
+   type switched yet.
+2. **Track 2 — the successor core.** Core v110 derives every column for
+   all ten sale types, retires the companion facts, families, closures,
+   amounts-agree checks and questions, and links amount questions to the
+   sale's fields. Full-surface replay on new synthetic returns and on the
+   recorded returns pinned to v109.
+3. **Track 3 — migration.** Move every recorded return to v110. Count the
+   returns whose copies disagree, replay every recorded list on the
+   successor, and assert that only those named returns change, each by the
+   sale object's amount.
+
+Each track gets a fresh review and repair; then closeout, final review,
+merge.
