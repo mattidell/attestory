@@ -1040,6 +1040,63 @@ def v13_selection_declarations(citizen: Mapping[str, Any]) -> list[Mapping[str, 
     return declarations
 
 
+def _derived_attachment_authority_matches(
+    part: Mapping[str, Any],
+    row_set: Mapping[str, Any],
+    family: Mapping[str, Any],
+    publishers: Mapping[str, list[dict[str, Any]]],
+    fact_types: Mapping[tuple[str, str], Any],
+    closure_members: set[tuple[tuple[str, str] | None, tuple[str, str] | None]],
+    bound_symbols: set[str],
+) -> bool:
+    """A derived column reads exactly one closed subject family."""
+    rows = row_set["rows"]
+    subject, family_pin = rows["subject"], rows["source_family"]
+    symbol, subtotal = rows["symbol"], row_set["subtotal_symbol"]
+    subject_key = _exact_pin_key(subject)
+    if (
+        subject_key not in fact_types
+        or subject["id"] != family["member_predicate"]["fact_type"]
+        or (_exact_pin_key(family_pin), subject_key) not in closure_members
+        or part["authority"] != {"kind": "single_family", "source_family": family_pin}
+        or len(part["row_sets"]) != 1
+        or part["adjustment_rows"]
+        or part["tie_out"]["line_symbol"] != subtotal
+        or symbol in bound_symbols
+        or subtotal in bound_symbols
+    ):
+        return False
+    members, totals = publishers.get(symbol, []), publishers.get(subtotal, [])
+    if len(members) != 1 or len(totals) != 1:
+        return False
+    member, total = members[0], totals[0]
+    if (
+        _exact_pin_key(member) != _exact_pin_key(rows["publisher"])
+        or member.get("subject") != subject
+        or member.get("schema") not in RULE_SUBJECT_SCHEMAS
+        or total.get("schema") not in RULE_V13_SELECTION_SCHEMAS
+    ):
+        return False
+    declarations = v13_selection_declarations(total)
+    if len(declarations) != 2:
+        return False
+    active, empty = declarations
+    activity = active.get("activity", {})
+    closed = {"op": "require_closed", "source_set": family_pin["id"]}
+    collect = {"op": "collect", "name": symbol, "source_set": family_pin["id"]}
+    return (
+        activity.get("kind") == "source_nonempty"
+        and activity.get("source_family") == family_pin
+        and selection_activity_fact_pins(activity) == [subject]
+        and active.get("reads_subject_results") == [{"symbol": symbol, "subject": subject}]
+        and active.get("when") == closed
+        and active.get("value") == {"op": "add", "args": [collect]}
+        and empty.get("reads_subject_results", []) == []
+        and empty.get("when") == closed
+        and type(empty.get("value")) is int and empty["value"] == 0
+    )
+
+
 def selection_activity_fact_pins(activity: Any) -> list[Mapping[str, Any]]:
     """Every fact-type pin one activity names (ADR 0077 Part 4, "Shape")."""
     if not isinstance(activity, Mapping):
@@ -3427,6 +3484,11 @@ def validate_package(
                         member_pin = rows.get("member_fact_type", {})
                         if member_pin.get("id") in member_ids:
                             adj[m_id].add(member_pin["id"])
+                        if rows.get("op") == "collect_subject_results":
+                            publisher_id = rows["publisher"]["id"]
+                            if publisher_id in member_ids:
+                                adj[m_id].add(publisher_id)
+                            adj[m_id].update(produced.get(row_set["subtotal_symbol"], []))
                     for adjustment in part.get("adjustment_rows", []):
                         row_specs: list[dict[str, Any]] = []
                         selection = adjustment.get("selection")
@@ -3810,9 +3872,30 @@ def validate_package(
         for _, citizen in resolved if citizen["schema"] == "taxable-interest-composition.v1"
     }
     published_symbols = {str(c['publishes']) for _, c in resolved if isinstance(c.get('publishes'), str)}
+    row_publishers: dict[str, list[dict[str, Any]]] = {}
+    closure_members = set()
+    for _, member in resolved:
+        if isinstance(member.get("publishes"), str):
+            row_publishers.setdefault(member["publishes"], []).append(member)
+        if member["schema"].startswith("source-closure-mapping."):
+            for entry in member.get("families", [member]):
+                closure_members.add((_exact_pin_key(entry.get("family")), _exact_pin_key(entry.get("member_fact_type"))))
+    bound_row_symbols = {key[0] for key in fact_types_by_key} | {
+        binding.get("symbol") for binding in package.get("input_bindings", [])
+    }
     for pin, citizen in resolved:
         if citizen["schema"] not in ATTACHMENT_ROW_SET_SCHEMAS:
             continue
+        column_sources: dict[str, str] = {}
+        for part in citizen["itemizations"]:
+            for row_set in part["row_sets"]:
+                subtotal = row_set["subtotal_symbol"]
+                source = row_set["rows"]["op"]
+                if column_sources.setdefault(subtotal, source) != source:
+                    issues.append(MemberIssue(
+                        pin["id"], pin["version"], "ATTACHMENT_ROW_SOURCE_CONFLICT",
+                        f"column {subtotal!r} admits both derived and asserted rows",
+                    ))
         for part in citizen["itemizations"]:
             actual_slots: list[tuple[str, str, str]] = []
             for row_set in part["row_sets"]:
@@ -3823,6 +3906,15 @@ def validate_package(
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_FAMILY_ABSENT",
                                               f"part {part['part_id']!r} names absent family {family_pin}"))
                     continue
+                if rows["op"] == "collect_subject_results":
+                    if not _derived_attachment_authority_matches(
+                        part, row_set, family, row_publishers, fact_types_by_key, closure_members, bound_row_symbols,
+                    ):
+                        issues.append(MemberIssue(
+                            pin["id"], pin["version"], "ATTACHMENT_DERIVED_ROW_AUTHORITY_MISMATCH",
+                            f"part {part['part_id']!r} must share an exact publisher, subject and closure with its subtotal",
+                        ))
+                    continue
                 if rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"]:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_MEMBER_MISMATCH",
                                               f"part {part['part_id']!r} row member does not equal family {family['id']!r} canonical predicate"))
@@ -3830,6 +3922,8 @@ def validate_package(
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_SUBTOTAL_MISMATCH",
                                               f"part {part['part_id']!r} row subtotal is not authorized by family {family['id']!r}"))
                 actual_slots.append((family["id"], family["version"], row_set["subtotal_symbol"]))
+            if any(row_set["rows"]["op"] == "collect_subject_results" for row_set in part["row_sets"]):
+                continue  # The derived-row authority check above covers the entire part.
             authority = part["authority"]
             if authority["kind"] == "single_family":
                 family_pin = authority["source_family"]
@@ -3916,6 +4010,8 @@ def validate_package(
                     pin["id"], pin["version"], "ATTACHMENT_TIE_OUT_OPERATION_INVALID",
                     f"part {part['part_id']!r} must use the existing subtract vocabulary",
                 ))
+            if any(row_set["rows"]["op"] == "collect_subject_results" for row_set in part["row_sets"]):
+                continue  # The derived-row authority admits no adjustment surface.
             actual_slots = []
             for row_set in part["row_sets"]:
                 rows = row_set["rows"]

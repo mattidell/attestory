@@ -383,6 +383,11 @@ def build_dependency_edges(
                     member_pin = rows.get("member_fact_type", {})
                     if isinstance(member_pin, dict) and member_pin.get("id") in ids:
                         edges[cid].add(member_pin["id"])
+                    if rows.get("op") == "collect_subject_results":
+                        publisher_id = rows["publisher"]["id"]
+                        if publisher_id in ids:
+                            edges[cid].add(publisher_id)
+                        edges[cid].update(produced.get(row_set["subtotal_symbol"], []))
                 for adjustment in part.get("adjustment_rows", []):
                     if not isinstance(adjustment, dict):
                         continue
