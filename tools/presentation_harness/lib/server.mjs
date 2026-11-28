@@ -49,7 +49,10 @@ export function startLoopbackServer(repoRoot, allowedPaths) {
       const { port } = server.address();
       resolve({
         origin: `http://127.0.0.1:${port}`,
-        close: () => new Promise((res) => server.close(() => res())),
+        close: () => new Promise((resolveClose, rejectClose) => {
+          server.close((error) => error ? rejectClose(error) : resolveClose());
+          server.closeAllConnections();
+        }),
       });
     });
   });
