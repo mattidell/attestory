@@ -6392,6 +6392,7 @@ def _derived_attachment_leaves(
             or pin not in attachment_finding["pins"]
             or adopted[0] not in finding.get("pins", ())
             or disposition.get("artifact_id") != publisher["id"]
+            or disposition.get("symbol") != keyed
             or not matches_publication_act(finding, acts.get(fid), run_id, disposition.get("act_id"))
             or not any(
                 rp.get("role") == "computation" and rp.get("id") == publisher["id"]
@@ -6541,6 +6542,15 @@ def _resolve_attachment(
                 if len(rows) != 1:
                     raise PresentationModelError(f"expected exactly one derived row set for {part_id!r}")
                 spec = itemization["row_sets"][0]["rows"]
+                if (
+                    finding.get("symbol") != tie_symbol
+                    or value_itemization.get("adjustment_rows") != []
+                    or value_itemization.get("part_sum") != rows[0].get("row_sum")
+                    or value_itemization.get("tie_out") != {
+                        "line_symbol": tie_symbol, "line_value": rows[0].get("row_sum"),
+                    }
+                ):
+                    raise PresentationModelError("derived attachment disagrees with its part tie-out")
                 if not matches_publication_act(
                     finding, publication_acts.get(finding["id"]), run_id, tie_row.get("act_id"),
                 ):

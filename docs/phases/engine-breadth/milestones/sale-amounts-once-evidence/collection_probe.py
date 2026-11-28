@@ -24,7 +24,6 @@ from packages.derivation.live_session import _render_page
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.presentation_projection import PresentationModelError
 from packages.derivation.publication_correspondence import matches_publication_act
-from packages.derivation.runner import _content_id
 from packages.kernel.facts import fact_id_for
 from packages.kernel.schema_registry import SchemaValidationError
 from tools import recorded_replay as rr
@@ -249,7 +248,7 @@ def same_symbol_control(root: Path) -> str:
             row, = (r for r in dispositions if r["artifact_id"] == ATTACHMENT)
             pubs = {pub.finding["id"]: pub for pub in seen["publications"]}
             attachment = pubs[row["finding_id"]]
-            assert row["act_id"] == _content_id("act:publication:", attachment.act)
+            assert matches_publication_act(attachment.finding, attachment.act, seen["run_id"], row["act_id"])
             itemized = proceeds_rows(attachment.finding, [2100, 3300])
             ids = {r["finding_id"] for r in itemized}
             assert len(ids) == 2

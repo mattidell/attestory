@@ -33,6 +33,7 @@ from packages.derivation.schema_capabilities import (
     ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS,
     ATTACHMENT_BFS_SCHEMAS,
     ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
+    ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS,
     ATTACHMENT_EXECUTABLE_SCHEMAS,
     ATTACHMENT_ROW_SET_SCHEMAS,
     PACKAGE_EXACT_ENTRYPOINT_SCHEMAS,
@@ -1074,6 +1075,7 @@ def _derived_attachment_authority_matches(
         _exact_pin_key(member) != _exact_pin_key(rows["publisher"])
         or member.get("subject") != subject
         or member.get("schema") not in RULE_SUBJECT_SCHEMAS
+        or member.get("role") != "computation"
         or total.get("schema") not in RULE_V13_SELECTION_SCHEMAS
     ):
         return False
@@ -3885,6 +3887,13 @@ def validate_package(
     for pin, citizen in resolved:
         if citizen["schema"] not in ATTACHMENT_ROW_SET_SCHEMAS:
             continue
+        if citizen["schema"] in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+            part_ids = [part["part_id"] for part in citizen["itemizations"]]
+            if len(set(part_ids)) != len(part_ids):
+                issues.append(MemberIssue(
+                    pin["id"], pin["version"], "ATTACHMENT_ROW_PART_ID_CONFLICT",
+                    "itemization part ids must be unique",
+                ))
         column_sources: dict[str, str] = {}
         for part in citizen["itemizations"]:
             for row_set in part["row_sets"]:
