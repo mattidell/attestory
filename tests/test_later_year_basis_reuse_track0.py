@@ -1905,6 +1905,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
                 "artifact-package.v44.schema.json",
                 # v45 (ADR 0091) is v44 plus answer-explanation.v1 only.
                 "artifact-package.v45.schema.json",
+                "artifact-package.v46.schema.json",
             ],
         )
 

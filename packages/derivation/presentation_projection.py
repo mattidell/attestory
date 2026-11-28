@@ -45,6 +45,7 @@ from packages.derivation.derived_enumeration import derived_activity_present, fa
 from packages.derivation.explanation_graph import GraphBuilder, validate_graph, validate_output_schema
 from packages.derivation.schema_capabilities import (
     ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS,
+    ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS,
     ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
     ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS,
     ATTACHMENT_PROJECTION_ROW_SETS_SCHEMAS,
@@ -6365,6 +6366,9 @@ def _derived_attachment_leaves(
     from packages.derivation.publication_correspondence import matches_publication_act
     from packages.derivation.runner import _value_str
 
+    adopted = [pin for pin in attachment_finding["pins"] if pin.get("role") == "adoption"]
+    if len(adopted) != 1 or adopted[0] not in subtotal["pins"]:
+        raise PresentationModelError("derived attachment and subtotal disagree on the adopted package")
     symbol = spec["symbol"]
     publisher = spec["publisher"]
     prefix = symbol + "|"
@@ -6386,6 +6390,7 @@ def _derived_attachment_leaves(
             or finding.get("id") != fid
             or pin["version"] != finding.get("version")
             or pin not in attachment_finding["pins"]
+            or adopted[0] not in finding.get("pins", ())
             or disposition.get("artifact_id") != publisher["id"]
             or not matches_publication_act(finding, acts.get(fid), run_id, disposition.get("act_id"))
             or not any(
@@ -6474,21 +6479,34 @@ def _resolve_attachment(
             attachment_finding, publication_acts.get(attachment_finding["id"]), run_id, row.get("act_id"),
         ):
             raise PresentationModelError("attachment finding disagrees with its publication act")
+        value = attachment_finding["value"]
+        if (
+            not isinstance(value, Mapping)
+            or [item.get("part_id") for item in value.get("itemizations", [])]
+            != [part["part_id"] for part in attachment["itemizations"]]
+        ):
+            raise PresentationModelError("derived attachment disagrees with the declared itemization parts")
         ledger = {
             entry["finding_id"]: entry
             for entry in dispositions or ()
             if entry.get("disposition") == "published" and "finding_id" in entry
         }
         current_facts = facts_of(state.fact_state)
-        current_subjects: dict[str, dict[str, str]] = {}
+        subject_types = {
+            part["row_sets"][0]["rows"]["subject"]["id"] for part in derived_parts
+        }
+        current_subjects: dict[str, dict[str, str]] = {type_id: {} for type_id in subject_types}
         for fid in current_finding_ids:
             recorded = state.findings.get(fid)
             if recorded is None:
                 continue
             fact_id = recorded["fact_id"]
             fact = current_facts.get(fact_id)
-            if fact is not None:
-                current_subjects.setdefault(fact.fact_type_id, {})[fact_id] = fid
+            if fact is not None and fact.fact_type_id in current_subjects:
+                current = current_subjects[fact.fact_type_id]
+                if fact_id in current:
+                    raise PresentationModelError(f"derived attachment subject {fact_id!r} has multiple current findings")
+                current[fact_id] = fid
     parts: list[dict[str, Any]] = []
     for itemization in attachment["itemizations"]:
         if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and not any(
@@ -7030,7 +7048,7 @@ def build_presentation_model(
         # explicitly; no prototype behavior is part of admission.
         if "provenance_out" in inspect.signature(_resolve_attachment).parameters:
             resolver_kwargs["provenance_out"] = provenance_groups
-        if attachment["schema"] == "attachment-rule.v13":
+        if attachment["schema"] in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
             resolver_kwargs.update(
                 publication_acts=publication_acts, current_finding_ids=current_finding_ids, run_id=run_id,
             )

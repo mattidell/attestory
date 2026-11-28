@@ -59,6 +59,7 @@ class AttachmentRuleCapabilities:
     bfs_reachability_edges: bool
     supports_exclusive_adjustment_selection: bool
     supports_conditional_and_limited_parts: bool
+    supports_derived_positive_rows: bool = False
 
 
 @dataclass(frozen=True)
@@ -253,6 +254,7 @@ ATTACHMENT_RULE_CAPABILITIES: dict[str, AttachmentRuleCapabilities] = {
             bfs_reachability_edges=True,
             supports_exclusive_adjustment_selection=False,
             supports_conditional_and_limited_parts=False,
+            supports_derived_positive_rows=True,
         ),
     )
 }
@@ -353,6 +355,9 @@ ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS: frozenset[str] = frozenset(
 )
 ATTACHMENT_EAGER_ADJUSTMENT_REQUIRES_SCHEMAS: frozenset[str] = frozenset(
     s for s, c in ATTACHMENT_RULE_CAPABILITIES.items() if c.eager_adjustment_requires
+)
+ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS: frozenset[str] = frozenset(
+    s for s, c in ATTACHMENT_RULE_CAPABILITIES.items() if c.supports_derived_positive_rows
 )
 ATTACHMENT_PROJECTION_ROW_SETS_SCHEMAS: frozenset[str] = frozenset(
     s for s, c in ATTACHMENT_RULE_CAPABILITIES.items() if c.projection_reads_row_sets
