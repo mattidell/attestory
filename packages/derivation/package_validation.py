@@ -3871,13 +3871,12 @@ def validate_package(
         (citizen["id"], citizen["version"]): citizen
         for _, citizen in resolved if citizen["schema"] == "taxable-interest-composition.v1"
     }
-    published_symbols = {str(c['publishes']) for _, c in resolved if isinstance(c.get('publishes'), str)}
     row_publishers: dict[str, list[dict[str, Any]]] = {}
-    closure_members = set()
+    closure_members: set[tuple[tuple[str, str] | None, tuple[str, str] | None]] = set()
     for _, member in resolved:
         if isinstance(member.get("publishes"), str):
             row_publishers.setdefault(member["publishes"], []).append(member)
-        if member["schema"].startswith("source-closure-mapping."):
+        if member["schema"] in CLOSURE_MAPPING_SCHEMAS:
             for entry in member.get("families", [member]):
                 closure_members.add((_exact_pin_key(entry.get("family")), _exact_pin_key(entry.get("member_fact_type"))))
     bound_row_symbols = {key[0] for key in fact_types_by_key} | {
@@ -3937,7 +3936,7 @@ def validate_package(
                     # v12: a limited part's line is the lesser of the rows' subtotal and the limit,
                     # so it is not the family subtotal; the limit must be a published symbol
                     # distinct from the line and the subtotal (row-set checks above still apply).
-                    if limited_to["symbol"] not in published_symbols:
+                    if limited_to["symbol"] not in row_publishers:
                         issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LIMIT_SYMBOL_ABSENT",
                                                   f"part {part['part_id']!r} limit symbol {limited_to['symbol']!r} is not published by a package rule"))
                     if limited_to["symbol"] in {part["tie_out"]["line_symbol"], *(rs["subtotal_symbol"] for rs in part["row_sets"])}:
@@ -3947,7 +3946,7 @@ def validate_package(
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
                                               f"part {part['part_id']!r} line symbol does not equal its family subtotal"))
                 if citizen["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and part.get("applies_when") == "line_nonzero" \
-                        and part["tie_out"]["line_symbol"] not in published_symbols:
+                        and part["tie_out"]["line_symbol"] not in row_publishers:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
                                               f"part {part['part_id']!r} applies on its line, which no package rule publishes"))
             else:
