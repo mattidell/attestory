@@ -2111,6 +2111,15 @@ class _Run:
             return ("applies", None) if len(members) > 0 else ("omitted", "family_empty")
         return "applies", None
 
+    @staticmethod
+    def _derived_attachment_rows(rule: dict[str, Any]) -> list[dict[str, Any]]:
+        return [
+            row_set["rows"]
+            for part in rule["itemizations"]
+            for row_set in part.get("row_sets", [])
+            if row_set["rows"]["op"] == "collect_subject_results"
+        ]
+
     def attempt_attachment(self, rule: dict[str, Any]) -> str:
         """Interpret one ADR-0036 attachment citizen directly from its
         declarative requirement/itemizations/completeness structure.
@@ -2129,6 +2138,19 @@ class _Run:
         requirement = rule["requirement"]
 
         governance_pins = [self.ctx.adoption_pin] + list(self.ctx.governance_pins)
+
+        derived_rows: dict[str, tuple[tuple[str, str, str], ...]] = {}
+        for derived_spec in self._derived_attachment_rows(rule):
+            family_id = derived_spec["source_family"]["id"]
+            if family_id not in self.admissions:
+                self._attachment_block(rule_id, "SOURCE_SET_UNCLOSED", [family_id], governance_pins)
+                return "blocked"
+            results = self._subject_results(derived_spec)
+            missing_subjects = results.uncovered or results.blocked
+            if missing_subjects:
+                self._attachment_block(rule_id, BLOCK_INVALID, list(missing_subjects), governance_pins)
+                return "blocked"
+            derived_rows[derived_spec["symbol"]] = results.published
 
         if requirement.get("kind") == "family_nonempty":
             required, base_pins, triggers, outcome = self._attachment_family_nonempty_trigger(
@@ -2348,9 +2370,23 @@ class _Run:
             part_sum = Decimal(0)
             for row_set in row_sets:
                 rows_spec = row_set["rows"]
-                fact_name = rows_spec["member_fact_type"]["id"]
-                values = self.sources.get(fact_name, [])
-                fids = self.source_fids.get(fact_name, [])
+                if rows_spec["op"] == "collect_subject_results":
+                    entries = derived_rows[rows_spec["symbol"]]
+                    values = [value for _, _, value in entries]
+                    fids = [fid for fid, _, _ in entries]
+                    pins = [
+                        {"role": "input", "id": fid, "version": version, "origin": "derived"}
+                        for fid, version, _ in entries
+                    ]
+                else:
+                    fact_name = rows_spec["member_fact_type"]["id"]
+                    values = self.sources.get(fact_name, [])
+                    fids = self.source_fids.get(fact_name, [])
+                    pins = [
+                        {"role": "input", "id": fid, "version": self.source_finding_version(fid),
+                         **({"origin": "assertion"} if self.use_v2 else {})}
+                        for fid in fids
+                    ]
                 rows = [{"finding_id": fid, "value": val} for val, fid in zip(values, fids)]
                 row_sum = sum((Decimal(v) for v in values), Decimal(0))
                 subtotal_symbol = row_set["subtotal_symbol"]
@@ -2366,9 +2402,7 @@ class _Run:
                         f"{part['part_id']}:{rows_spec['source_family']['id']}:{subtotal_symbol}"
                     )
                 part_sum += row_sum
-                row_pins.extend({"role": "input", "id": fid, "version": self.source_finding_version(fid),
-                                  **({"origin": "assertion"} if self.use_v2 else {})}
-                                 for fid in fids)
+                row_pins.extend(pins)
             adjustment_rows_value: list[dict[str, Any]] = []
             if rule["schema"] in _V6_SHAPE_ATTACHMENT_SCHEMAS:
                 positive_subtotals = [
@@ -2988,6 +3022,10 @@ class _Run:
                     governance_pins = [self.ctx.adoption_pin] + list(self.ctx.governance_pins)
                     self._attachment_block(rule["id"], BLOCK_ABSENT, missing_prereqs, governance_pins)
                     continue
+                publisher_ids = {spec["publisher"]["id"] for spec in self._derived_attachment_rows(rule)}
+                for publisher in self.ctx.rules:
+                    if publisher["id"] in publisher_ids and publisher["id"] not in self.resolved:
+                        self._finalize_publisher(publisher)
                 self.attempt_attachment(rule)
                 continue
 

@@ -6349,6 +6349,70 @@ def _validate_serialized_adjustment_correspondence(
     return serialized_rows
 
 
+def _derived_attachment_leaves(
+    spec: Mapping[str, Any],
+    row_set: Mapping[str, Any],
+    *,
+    attachment_finding: Mapping[str, Any],
+    subtotal: Mapping[str, Any],
+    publications: Mapping[str, Mapping[str, Any]],
+    acts: Mapping[str, Mapping[str, Any]],
+    ledger: Mapping[str, Mapping[str, Any]],
+    subjects: Mapping[str, str],
+    run_id: str,
+) -> set[tuple[str, str]]:
+    """Reconcile the ordered itemization with the subtotal and recorded subjects."""
+    from packages.derivation.publication_correspondence import matches_publication_act
+    from packages.derivation.runner import _value_str
+
+    symbol = spec["symbol"]
+    publisher = spec["publisher"]
+    prefix = symbol + "|"
+    leaves: dict[str, str] = {}
+    expected: dict[str, dict[str, str]] = {}
+    for pin in subtotal["pins"]:
+        if pin.get("role") != "input" or pin.get("origin") != "derived":
+            continue
+        fid = pin["id"]
+        finding = publications.get(fid, {})
+        disposition = ledger.get(fid, {})
+        keyed = finding.get("symbol", "")
+        subject = keyed.removeprefix(prefix)
+        source_id = subjects.get(subject)
+        if (
+            not keyed.startswith(prefix)
+            or subject in expected
+            or source_id is None
+            or finding.get("id") != fid
+            or pin["version"] != finding.get("version")
+            or pin not in attachment_finding["pins"]
+            or disposition.get("artifact_id") != publisher["id"]
+            or not matches_publication_act(finding, acts.get(fid), run_id, disposition.get("act_id"))
+            or not any(
+                rp.get("role") == "computation" and rp.get("id") == publisher["id"]
+                and rp.get("version") == publisher["version"]
+                for rp in finding["pins"]
+            )
+            or {"role": "input", "id": source_id, "version": "v1", "origin": "assertion"} not in finding["pins"]
+        ):
+            raise PresentationModelError(f"derived attachment row {fid!r} disagrees with its publication or current subject")
+        expected[subject] = {"finding_id": fid, "value": _value_str(finding["value"])}
+        leaves[subject] = source_id
+
+    rows = [expected[subject] for subject in sorted(expected)]
+    total = sum((Decimal(row["value"]) for row in rows), Decimal(0))
+    if (
+        expected.keys() != subjects.keys()
+        or row_set.get("source_family") != spec["source_family"]
+        or row_set.get("rows") != rows
+        or row_set.get("row_sum") != _value_str(total)
+        or row_set.get("subtotal") != {"symbol": subtotal["symbol"], "value": _value_str(total)}
+        or Decimal(str(subtotal["value"])) != total
+    ):
+        raise PresentationModelError(f"derived attachment rows disagree with the ordered subtotal coverage for {symbol!r}")
+    return {(fid, "v1") for fid in leaves.values()}
+
+
 def _resolve_attachment(
     attachment: Mapping[str, Any],
     *,
@@ -6357,6 +6421,9 @@ def _resolve_attachment(
     state: FindingState,
     pin_labels: dict[str, str],
     dispositions: Sequence[Mapping[str, Any]] | None = None,
+    publication_acts: Mapping[str, Mapping[str, Any]] | None = None,
+    current_finding_ids: frozenset[str] | None = None,
+    run_id: str | None = None,
     provenance_out: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Resolve one attachment citizen to its status entry and, only when
@@ -6394,6 +6461,34 @@ def _resolve_attachment(
     attachment_finding = publications_by_id.get(row.get("finding_id", ""))
     if attachment_finding is None:
         raise PresentationModelError(f"attachment cites unrecorded finding {row.get('finding_id')!r}")
+    derived_parts = [
+        part for part in attachment["itemizations"]
+        if any(row_set["rows"]["op"] == "collect_subject_results" for row_set in part.get("row_sets", []))
+    ]
+    if derived_parts:
+        from packages.derivation.publication_correspondence import matches_publication_act
+
+        if publication_acts is None or run_id is None or current_finding_ids is None:
+            raise PresentationModelError("derived attachment rows require same-run acts and current subjects")
+        if not matches_publication_act(
+            attachment_finding, publication_acts.get(attachment_finding["id"]), run_id, row.get("act_id"),
+        ):
+            raise PresentationModelError("attachment finding disagrees with its publication act")
+        ledger = {
+            entry["finding_id"]: entry
+            for entry in dispositions or ()
+            if entry.get("disposition") == "published" and "finding_id" in entry
+        }
+        current_facts = facts_of(state.fact_state)
+        current_subjects: dict[str, dict[str, str]] = {}
+        for fid in current_finding_ids:
+            recorded = state.findings.get(fid)
+            if recorded is None:
+                continue
+            fact_id = recorded["fact_id"]
+            fact = current_facts.get(fact_id)
+            if fact is not None:
+                current_subjects.setdefault(fact.fact_type_id, {})[fact_id] = fid
     parts: list[dict[str, Any]] = []
     for itemization in attachment["itemizations"]:
         if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and not any(
@@ -6422,15 +6517,31 @@ def _resolve_attachment(
             if value_itemization is None:
                 raise PresentationModelError(f"attachment finding omits itemization value for {part_id!r}")
             assert isinstance(value_itemization, dict)
-            positive_ids = {
-                row["finding_id"]
-                for row_set in value_itemization.get("row_sets", [])
-                for row in row_set.get("rows", [])
-            }
-            leaves = {(finding_id, "v1") for finding_id in positive_ids}
-            for finding_id, _version in leaves:
-                if finding_id not in state.findings:
-                    raise PresentationModelError(f"citation lineage references unrecorded finding {finding_id!r}")
+            if itemization in derived_parts:
+                assert publication_acts is not None and run_id is not None
+                rows = value_itemization.get("row_sets", [])
+                if len(rows) != 1:
+                    raise PresentationModelError(f"expected exactly one derived row set for {part_id!r}")
+                spec = itemization["row_sets"][0]["rows"]
+                if not matches_publication_act(
+                    finding, publication_acts.get(finding["id"]), run_id, tie_row.get("act_id"),
+                ):
+                    raise PresentationModelError("derived attachment subtotal disagrees with its publication act")
+                leaves = _derived_attachment_leaves(
+                    spec, rows[0], attachment_finding=attachment_finding, subtotal=finding,
+                    publications=publications_by_id, acts=publication_acts, ledger=ledger,
+                    subjects=current_subjects.get(spec["subject"]["id"], {}), run_id=run_id,
+                )
+            else:
+                positive_ids = {
+                    row["finding_id"]
+                    for row_set in value_itemization.get("row_sets", [])
+                    for row in row_set.get("rows", [])
+                }
+                leaves = {(finding_id, "v1") for finding_id in positive_ids}
+                for finding_id, _version in leaves:
+                    if finding_id not in state.findings:
+                        raise PresentationModelError(f"citation lineage references unrecorded finding {finding_id!r}")
         else:
             leaves = _raw_leaves(
                 finding["pins"], publications_by_id=publications_by_id, state=state, root_id=finding["id"]
@@ -6696,6 +6807,7 @@ def build_presentation_model(
             citations[identity] = member
     publications_by_id: dict[str, Mapping[str, Any]] = {}
     publication_act_findings: dict[str, Mapping[str, Any]] = {}
+    publication_acts: dict[str, Mapping[str, Any]] = {}
     for publication in publications:
         finding = publication.finding
         finding_id = finding.get("id") if isinstance(finding, Mapping) else None
@@ -6706,6 +6818,7 @@ def build_presentation_model(
         publications_by_id[finding_id] = finding
         act = getattr(publication, "act", None)
         if isinstance(act, Mapping) and act.get("run_id") == run_id and isinstance(act.get("finding"), Mapping):
+            publication_acts[finding_id] = act
             publication_act_findings[finding_id] = act["finding"]
     by_symbol = _dispositions_by_symbol(dispositions, rules_by_id)
     question_groups, question_refs_by_family, question_refs_by_fact_type = _question_group_catalog(
@@ -6917,6 +7030,10 @@ def build_presentation_model(
         # explicitly; no prototype behavior is part of admission.
         if "provenance_out" in inspect.signature(_resolve_attachment).parameters:
             resolver_kwargs["provenance_out"] = provenance_groups
+        if attachment["schema"] == "attachment-rule.v13":
+            resolver_kwargs.update(
+                publication_acts=publication_acts, current_finding_ids=current_finding_ids, run_id=run_id,
+            )
         status, group = _resolve_attachment(attachment, **resolver_kwargs)
         attachments_out.append(status)
         if group is not None:
