@@ -45,7 +45,9 @@ if (process.argv[2] === "--helper") {
     "Target.createBrowserContext": () => ({ browserContextId: "demo-context" }),
     "Target.createTarget": () => ({ targetId: "demo-target" }),
     "Target.attachToTarget": () => ({ sessionId: "demo-session" }),
-    "Page.navigate": () => ({ frameId: "demo-frame" }),
+    "Page.navigate": () => mode === "runner"
+      ? { errorText: "demo navigation failure" }
+      : { frameId: "demo-frame" },
     "Runtime.evaluate": () => ({ result: { value: { id: "demo-1", lines: [] } } }),
   };
   const server = createServer();
@@ -76,6 +78,10 @@ if (process.argv[2] === "--helper") {
         if ((payload.length === 0)) continue;
         let message;
         try { message = JSON.parse(payload.toString("utf8")); } catch { continue; }
+        if (message.method === "Page.navigate" && process.env.DEMO_RUNNER_HOLD_MATRIX === "1") {
+          writeFileSync(join(stateDir, "matrix-active"), "");
+          continue;
+        }
         const answer = answers[message.method] ? answers[message.method]() : {};
         send({ id: message.id, result: answer, ...(message.sessionId ? { sessionId: message.sessionId } : {}) });
         if (message.method === "Page.navigate") send({ method: "Page.loadEventFired", params: {}, sessionId: message.sessionId });
@@ -91,4 +97,5 @@ if (process.argv[2] === "--helper") {
   };
   server.listen(0, "127.0.0.1", advertise);
   process.on("SIGTERM", () => process.exit(0));
+  if (mode === "runner") setTimeout(() => process.exit(1), 12000);
 }
