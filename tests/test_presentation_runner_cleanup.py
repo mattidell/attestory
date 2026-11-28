@@ -136,14 +136,18 @@ writeFileSync(join(state, "chrome-started"), "");
 def assert_runner_cleaned_up(
     tmp_path: Path, runner: subprocess.Popen[str], *, profile_removed: bool = True
 ) -> None:
+    assert_resources_released(tmp_path, profile_removed=profile_removed)
+    assert runner.returncode == 2
+
+
+def assert_resources_released(tmp_path: Path, *, profile_removed: bool = True) -> None:
     pgid = int((tmp_path / "chrome.pid").read_text())
     try:
         os.killpg(pgid, 0)
     except ProcessLookupError:
         pass
     else:
-        pytest.fail("Chrome group was still alive after the runner exited")
-    assert runner.returncode == 2
+        pytest.fail("Chrome group was still alive at the cleanup checkpoint")
     assert (tmp_path / "server-closed").exists()
     if profile_removed:
         assert not list(tmp_path.glob("presentation-harness-profile-*"))
@@ -229,10 +233,90 @@ def test_observation_write_cannot_prevent_cleanup(
     ) as runner:
         wait_for_file(tmp_path / "observation-writing")
         if interrupt:
+            assert runner.poll() is None, "the observation write is still held"
+            assert_resources_released(tmp_path)
             runner.send_signal(signal.SIGTERM)
         _, stderr = runner.communicate(timeout=5)
         assert_runner_cleaned_up(tmp_path, runner)
         assert ('"reason": "interrupted"' if interrupt else '"reason": "output-write-failed"') in stderr
+
+
+@pytest.mark.parametrize("cancel", [False, True], ids=["deadline", "interrupt"])
+def test_stalled_devtools_read_still_ends_launch(
+    tmp_path: Path, waiting_chrome: Path, cancel: bool
+) -> None:
+    (tmp_path / "allow-chrome-exit").touch()
+    with run_harness(
+        tmp_path, waiting_chrome, DEMO_CHROME_STARTUP_DIR=str(tmp_path),
+        DEMO_RUNNER_STALL_READ="1",
+        DEMO_CHROME_LAUNCH_TIMEOUT_MS="8000" if cancel else "900",
+    ) as runner:
+        wait_for_file(tmp_path / "port-reading")
+        wait_for_file(tmp_path / "chrome-started")
+        if cancel:
+            runner.send_signal(signal.SIGTERM)
+        _, stderr = runner.communicate(timeout=5)
+        assert_runner_cleaned_up(tmp_path, runner)
+        assert not (tmp_path / "chrome-startup-slot").exists()
+        assert '"reason": "chrome-launch-failed"' in stderr
+        assert ('"reason": "interrupted"' in stderr) == cancel
+
+
+def test_stalled_profile_removal_does_not_hold_server_or_startup_slot(tmp_path: Path) -> None:
+    chrome = write_chrome(tmp_path, "process.exit(7);\n")
+    with run_harness(
+        tmp_path, chrome, DEMO_CHROME_STARTUP_DIR=str(tmp_path),
+        DEMO_RUNNER_STALL_DISPOSAL="1",
+    ) as runner:
+        wait_for_file(tmp_path / "profile-removing")
+        assert runner.poll() is None, "the profile removal is still held"
+        assert_resources_released(tmp_path, profile_removed=False)
+        assert not (tmp_path / "chrome-startup-slot").exists()
+        assert list(tmp_path.glob("presentation-harness-profile-*")), "the profile has not been removed"
+        _, stderr = runner.communicate(timeout=5)
+        assert runner.returncode == 2
+        failure = json.loads(stderr)
+        assert {"reason": "browser-cleanup-failed", "stage": "chrome-profile"} in failure["failures"]
+
+
+@pytest.mark.parametrize("cancel", [False, True], ids=["deadline", "interrupt"])
+def test_report_epipe_survives_held_observation(
+    tmp_path: Path, ready_chrome: Path, cancel: bool
+) -> None:
+    reader, writer = os.pipe()
+    os.close(reader)
+    try:
+        with run_harness(
+            tmp_path, ready_chrome, "--observation-out", str(tmp_path / "demo-observation.json"),
+            stdout=writer, DEMO_RUNNER_HOLD_WRITE="1", DEMO_RUNNER_WATCH_STDOUT="1",
+        ) as runner:
+            wait_for_file(tmp_path / "observation-writing")
+            wait_for_file(tmp_path / "stdout-epipe")
+            if cancel:
+                runner.send_signal(signal.SIGTERM)
+            _, stderr = runner.communicate(timeout=5)
+            assert_runner_cleaned_up(tmp_path, runner)
+            assert ('"reason": "interrupted"' in stderr) == cancel
+            assert '"reason": "output-write-failed"' in stderr
+            assert '"output": "report"' in stderr
+    finally:
+        os.close(writer)
+
+
+def test_interrupt_while_matrix_is_waiting_for_devtools(
+    tmp_path: Path, ready_chrome: Path
+) -> None:
+    with run_harness(
+        tmp_path, ready_chrome, stdout=subprocess.PIPE, DEMO_RUNNER_HOLD_MATRIX="1",
+    ) as runner:
+        wait_for_file(tmp_path / "matrix-active")
+        assert not (tmp_path / "server-closed").exists()
+        os.killpg(int((tmp_path / "chrome.pid").read_text()), 0)
+        runner.send_signal(signal.SIGTERM)
+        stdout, stderr = runner.communicate(timeout=5)
+        assert_runner_cleaned_up(tmp_path, runner)
+        assert not stdout
+        assert '"reason": "interrupted"' in stderr
 
 
 def test_observation_fifo_without_reader_cannot_hold_runner(

@@ -79,9 +79,10 @@ function writeInfraErrors(errors) {
   const failures = [...new Set(errors.flatMap(failureLeaves))].map((error) => ({
     reason: error instanceof InfraError ? error.reasonCode : "internal-error",
     ...(error instanceof CleanupError ? { stage: error.stage } : {}),
+    ...(error instanceof InfraError && error.output ? { output: error.output } : {}),
   }));
   const reason = failures.find((failure) => failure.stage)?.reason ?? failures[0].reason;
-  const details = failures.length > 1 || failures[0].stage ? { failures } : {};
+  const details = failures.length > 1 || failures[0].stage || failures[0].output ? { failures } : {};
   return writeStream(process.stderr,
     `${JSON.stringify({ error: true, reason, message: safeInfraMessage(reason), ...details }, null, 2)}\n`,
   );
@@ -162,6 +163,10 @@ async function evaluate(failures) {
   let chromeHandle;
   let launchCleanup;
   let disposal;
+  let serverClose;
+  const closeServer = () => serverClose ??= server?.close().catch((error) => {
+    failures.push(new CleanupError("loopback-server", "loopback server close failed", error));
+  });
   const cancelLaunch = () => {
     if (!chromeHandle && launchCleanup) disposal ??= Promise.allSettled([launchCleanup()]);
   };
@@ -172,6 +177,7 @@ async function evaluate(failures) {
     if (interruption.signal.aborted) return;
 
     chromeHandle = await launchChrome(args.chrome, {
+      beforeProfileRemoval: closeServer,
       onOwnership(dispose) {
         launchCleanup = dispose;
         if (interruption.signal.aborted) cancelLaunch();
@@ -212,27 +218,29 @@ async function evaluate(failures) {
         if (result.status === "rejected") failures.push(result.reason);
       }
     } finally {
-      try { await server?.close(); }
-      catch (error) { failures.push(new CleanupError("loopback-server", "loopback server close failed", error)); }
+      await closeServer();
     }
   }
 }
 
-async function writeResult({ report, observation, observationOut }) {
+async function writeResult({ report, observation, observationOut }, failures) {
   const json = `${JSON.stringify(observation, null, 2)}\n`;
+  const recordWrite = (output, pending) => pending.catch((error) => {
+    if (interruption.signal.aborted && error?.name === "AbortError") return;
+    const failure = new InfraError("output-write-failed", "harness output write failed");
+    failure.output = output;
+    failures.push(failure);
+  });
   const writes = [
-    writeStream(process.stdout, serializeReport(report)),
-    writeStream(process.stderr, humanSummary(report) + json),
+    recordWrite("report", writeStream(process.stdout, serializeReport(report))),
+    recordWrite("stderr", writeStream(process.stderr, humanSummary(report) + json)),
   ];
   if (observationOut) {
     // Opening a FIFO with no reader must not leave a blocking filesystem job.
     const flag = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NONBLOCK;
-    writes.push(writeFile(observationOut, json, { flag, signal: interruption.signal }));
+    writes.push(recordWrite("observation", writeFile(observationOut, json, { flag, signal: interruption.signal })));
   }
-  const completed = await drainOutput(Promise.race([Promise.allSettled(writes), interrupted]));
-  if (completed?.some((write) => write.status === "rejected")) {
-    throw new Error("harness output write failed");
-  }
+  await drainOutput(Promise.race([Promise.all(writes), interrupted]));
 }
 
 async function main() {
@@ -240,7 +248,7 @@ async function main() {
   const result = await evaluate(failures).catch((error) => { failures.push(error); });
   // Chrome and the server are closed before any report output can wait on I/O.
   if (result && !interruption.signal.aborted) {
-    try { await writeResult(result); }
+    try { await writeResult(result, failures); }
     catch {
       if (!interruption.signal.aborted) {
         failures.push(new InfraError("output-write-failed", "harness output write failed"));

@@ -60,3 +60,31 @@ subprocesses. Linux coverage for the synthetic regressions, the real
 Chrome runner pipe check, and the separate real Chrome saved-page observer
 comes through Ubuntu CI `verify`. Ubuntu verification for this repair is
 pending. The local full suite was skipped.
+
+## Repair 2
+
+Repair 2 bounds the DevTools readiness read by the existing launch deadline
+and cancellation, ends the owned Chrome group, and closes the loopback
+server and releases the startup slot before starting profile removal.
+Profile removal has a cutoff within the existing retry budget. The runner
+records each completed output failure as it occurs so interruption and the
+drain deadline preserve diagnostics already earned.
+
+| Finding | Regression and observation |
+| --- | --- |
+| R1 | Both cases of `test_stalled_devtools_read_still_ends_launch` held the actual readiness read pending. The curated source timed out in the test on both the launch deadline and SIGTERM paths. The repair exits 2, closes the server, ends the Chrome group, removes the profile, and releases the slot. In `test_stalled_profile_removal_does_not_hold_server_or_startup_slot`, the curated source reached the held removal with the server open and slot held. The repair reaches removal with the server closed and slot released and reports `browser-cleanup-failed` for `chrome-profile` before exit 2. |
+| R4 | `test_report_epipe_survives_held_observation` waits for the actual stdout EPIPE callback while the observation write is held, then sends SIGTERM or waits for the drain deadline. The curated source lost the earlier EPIPE. The repaired diagnostic retains `output-write-failed` for the report in both cases and includes `interrupted` on SIGTERM. |
+| R7 | `test_observation_write_cannot_prevent_cleanup[blocked-write]` now checks the server, profile, and group while the observation write is still held, before SIGTERM. Moving output ahead of cleanup failed that check with the group still alive. `test_interrupt_while_matrix_is_waiting_for_devtools` withholds a navigation response, signals the active runner, and checks shutdown and empty report output. Removing the matrix's interruption race made the test time out. |
+
+R6 corrects the coverage claim. On Linux, Crashpad starts its handler in a
+separate session. The process-group checks, including the real Chrome
+runner check, cover the original owned group. The Crashpad handler and
+R2, R3, and R5 are parked in the [milestone Decisions](../chrome-cleanup-gaps.md#decisions).
+[Chromium launcher](https://chromium.googlesource.com/chromium/src/+/5077d9590b8298df3b4f6d5b1c6ed65f4ac01e03/components/crash/core/app/crashpad_linux.cc#259),
+[Crashpad subprocess implementation](https://github.com/chromium/crashpad/blob/main/util/posix/spawn_subprocess.cc#L139).
+
+The focused runner and browser lifecycle checks, the real Chrome runner and
+saved-page checks, and the fast lane ran on macOS. Ubuntu verification is
+through CI `verify`. The local full suite was skipped.
+
+Pre-curation history is available at `refs/snapshot/2026-11-28-chrome-cleanup-gaps-pre-pr-curation`.

@@ -78,6 +78,10 @@ if (process.argv[2] === "--helper") {
         if ((payload.length === 0)) continue;
         let message;
         try { message = JSON.parse(payload.toString("utf8")); } catch { continue; }
+        if (message.method === "Page.navigate" && process.env.DEMO_RUNNER_HOLD_MATRIX === "1") {
+          writeFileSync(join(stateDir, "matrix-active"), "");
+          continue;
+        }
         const answer = answers[message.method] ? answers[message.method]() : {};
         send({ id: message.id, result: answer, ...(message.sessionId ? { sessionId: message.sessionId } : {}) });
         if (message.method === "Page.navigate") send({ method: "Page.loadEventFired", params: {}, sessionId: message.sessionId });

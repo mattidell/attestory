@@ -18,6 +18,11 @@ childProcess.spawn = (...args) => {
 
 const remove = fs.promises.rm;
 fs.promises.rm = async (path, options) => {
+  if (process.env.DEMO_RUNNER_STALL_DISPOSAL === "1" &&
+      basename(path).startsWith("presentation-harness-profile-")) {
+    mark("profile-removing");
+    await new Promise(() => {});
+  }
   if (process.env.DEMO_RUNNER_DISPOSE_FAILURE === "1" &&
       basename(path).startsWith("presentation-harness-profile-")) {
     mark("dispose-failed");
@@ -38,6 +43,14 @@ fs.promises.mkdtemp = async (prefix, options) => {
   }
   return makeTemp(prefix, options);
 };
+const read = fs.promises.readFile;
+fs.promises.readFile = async (path, ...args) => {
+  if (process.env.DEMO_RUNNER_STALL_READ === "1" && basename(path) === "DevToolsActivePort") {
+    mark("port-reading");
+    await new Promise(() => {});
+  }
+  return read(path, ...args);
+};
 const write = fs.promises.writeFile;
 fs.promises.writeFile = async (path, ...args) => {
   if (basename(path) === "demo-observation.json") {
@@ -48,6 +61,14 @@ fs.promises.writeFile = async (path, ...args) => {
   return write(path, ...args);
 };
 syncBuiltinESMExports();
+
+if (process.env.DEMO_RUNNER_WATCH_STDOUT === "1") {
+  const stdoutWrite = process.stdout.write.bind(process.stdout);
+  process.stdout.write = (text, callback) => stdoutWrite(text, (error) => {
+    callback?.(error);
+    if (error?.code === "EPIPE") mark("stdout-epipe");
+  });
+}
 
 if (process.env.DEMO_RUNNER_OPEN_CONNECTION === "1") {
   const listen = Server.prototype.listen;

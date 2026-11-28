@@ -1465,7 +1465,10 @@ delivers an item removes it.
 - Chrome cleanup, remaining gap (chrome-cleanup-gaps, 2026-11-28): a
   SIGKILLed observer cannot end its Chrome group (chrome-cleanup-hang
   Decision 2). Real Chrome cleanup is checked locally only on macOS;
-  Linux is covered by CI alone.
+  Linux is covered by CI alone. The remaining gaps also include synchronous
+  stdio on a full terminal, observation writes through an inherited blocking
+  descriptor, Linux zombie-only groups that appear live, and Linux Crashpad
+  handlers in separate sessions. See [the milestone Decisions](milestones/chrome-cleanup-gaps.md#decisions).
 - Replay speed, next levers (rust-kernel-experiment and member-reads-once,
   2026-11-18): recorder stories re-project the whole act log on every
   save and rebuild the fact lattice metadata per assertion (about 60 % of
