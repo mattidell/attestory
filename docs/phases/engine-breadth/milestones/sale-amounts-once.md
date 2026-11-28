@@ -3,7 +3,7 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "sale-amounts-once",
-  "status": "Open 2026-11-28. P0 chartered.",
+  "status": "Open. P0 stopped at derived attachment row provenance. Owner decision pending.",
   "retrospective": null,
   "scope": [
     "a sale's amounts are captured once: Form 8949 per-column amounts that today are entered as separate scalar facts beside the sale record become findings derived from the sale, or the P0 names the boundary that justifies keeping both",
@@ -88,3 +88,29 @@ check and its question disappear, and the sale record is the one source.
    the ADR and stop for the owner.
 2. **Track 1 (build)**, fresh review, repair, closeout, final review,
    merge.
+
+## P0 result
+
+[P0 evidence and proposed ADR](sale-amounts-once-evidence/p0.md)
+inventory 28 duplicate column inputs and 20 adopted prompts tied to
+them. A scratch v110 calculation reads two Box C sale fields and
+publishes their 5,400 subtotal with both derived pins. The attachment
+schema has no positive row declaration for those results.
+Using the incumbent scalar name reaches a runner itemization with that
+same total, but labels the rows as assertions and fails the saved-page
+citation check. The probe checks v108 and v109 independently and shows
+that a blocked per-sale result cannot produce a partial total.
+
+P0 stops at this attachment boundary. The proposed capability needs
+attachment schema, validation, runner and presentation changes.
+Recorded returns should stay on their exact adopted core and release
+while the successor and any migration are unproven. The focused
+probe changed no prompt or product code. Full-surface replay and its
+baseline census remain open.
+
+Before Track 1, the foreman needs the owner's route decision. Either
+charter the derived-row capability and review the proposed ADR, or keep
+the incumbent read and scope the second representation to an atomic
+contribution. Confirm the initial older-core pin policy, the treatment
+of missing or disagreeing legacy rows and closures, and the new target
+for sale-field corrections.
