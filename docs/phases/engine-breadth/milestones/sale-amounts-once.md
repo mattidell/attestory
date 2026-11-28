@@ -1,0 +1,90 @@
+<!-- foreman-context-v1
+{
+  "version": 1,
+  "phase": "Engine Breadth",
+  "topic": "sale-amounts-once",
+  "status": "Open 2026-11-28. P0 chartered.",
+  "retrospective": null,
+  "scope": [
+    "a sale's amounts are captured once: Form 8949 per-column amounts that today are entered as separate scalar facts beside the sale record become findings derived from the sale, or the P0 names the boundary that justifies keeping both",
+    "every recorded return keeps its numbers, dispositions and block codes, or each change is named and explained"
+  ],
+  "non_goals": [
+    "no kernel change without the owner's confirmation; no edit to any published file",
+    "no change to Form 8949 or Schedule D arithmetic",
+    "no general translation layer beyond what the sale shapes need; P0 may describe one"
+  ],
+  "deep_reads": {
+    "planning": [
+      "docs/process/planning-and-development.md",
+      "docs/adr/0054-covered-ltcg-twin-scalar-collectible-members.md",
+      "docs/adr/0061-covered-wash-sale-authority-and-completeness.md",
+      "docs/phases/engine-breadth/milestones/sale-amounts-once.md"
+    ],
+    "implementation": [
+      "docs/process/planning-and-development.md",
+      "docs/phases/engine-breadth/milestones/sale-amounts-once.md"
+    ],
+    "review": [
+      "docs/process/planning-and-development.md",
+      "docs/roles/qualitative-review.md",
+      "docs/phases/engine-breadth/milestones/sale-amounts-once.md"
+    ],
+    "new_milestone": [
+      "docs/milestone-retrospectives/2026-11-28-chrome-cleanup-gaps.md",
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+    ]
+  }
+}
+-->
+
+# A Sale's Amounts Are Captured Once (2025)
+
+Milestone key: sale-amounts-once.
+Branch: milestone/sale-amounts-once-2025.
+Phase: Engine Breadth, bounded return. Opening plan: 2026-11-28.
+Starting point: main at `1aa46de4c` (core v109, registry v107, release v107).
+Expected target: a successor core and a new ADR superseding the twin
+scalar parts of ADR 0054 and ADR 0061, which the owner must accept
+before Track 1.
+
+## What we are trying to accomplish
+
+The roadmap's open owner-held question:
+
+- "Capturing sale amounts once (owner, 2026-11-27): a no-1099-B sale
+  records its amounts on the sale and again as per-column facts (ADR 0054
+  twin scalars, ADR 0061), guarded by an amounts-agree check. The owner
+  directed that amounts be captured once and that any second
+  representation cross a named boundary with a known flow. The open
+  question is whether the per-column facts become findings derived from
+  the sale, which first needs a check that attachment collection can sum
+  per-subject derived results."
+
+ADR 0054 added the per-column facts because collection then summed only
+scalar members. Field reads (`{"op":"ref","field":...}`) and per-subject
+results (ADR 0077) came later. If collection can now sum a per-sale
+derived amount, the filer answers each amount once, the amounts-agree
+check and its question disappear, and the sale record is the one source.
+
+## Stages
+
+1. **P0 (design, no build).** On core v109, inventory every fact type that
+   repeats an amount another fact already holds (ADR 0054 twin scalars,
+   ADR 0061 twin and triple scalars, and any other), the rules and checks
+   that compare them, and the questions the filer is asked for each. Test
+   whether attachment collection (`collect_members` and the evaluator's
+   `collect`) can total per-subject derived results read by field from the
+   sale record; if not, say exactly what substrate change it would need
+   and stop. Prove the route on a scratch successor core: per-column
+   amounts as derived findings from the sale, the companion facts retired
+   for the successor, and a full-surface replay over every recorded and
+   synthetic list. The replay must assert that numbers, dispositions and
+   codes are unchanged, list every question that disappears, pin the
+   baseline outcome census and error set, and carry committed controls for
+   every acceptance path. Say how a recorded return that entered both
+   forms reads on the successor (migration or older-core pin). Name the
+   boundary, if any, where a second representation is deliberate. Draft
+   the ADR and stop for the owner.
+2. **Track 1 (build)**, fresh review, repair, closeout, final review,
+   merge.
