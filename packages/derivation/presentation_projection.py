@@ -6371,7 +6371,20 @@ def _derived_attachment_leaves(
         raise PresentationModelError("derived attachment and subtotal disagree on the adopted package")
     symbol = spec["symbol"]
     publisher = spec["publisher"]
+    publisher_pin = {"role": "computation", **publisher}
     prefix = symbol + "|"
+    published_subjects: set[str] = set()
+    for act in acts.values():
+        finding = act["finding"]
+        keyed = finding.get("symbol")
+        if not isinstance(keyed, str) or not keyed.startswith(prefix):
+            continue
+        subject = keyed.removeprefix(prefix)
+        if subject not in subjects or publisher_pin not in finding.get("pins", ()):
+            continue
+        if subject in published_subjects:
+            raise PresentationModelError(f"ambiguous derived attachment publications for current subject {subject!r}")
+        published_subjects.add(subject)
     leaves: dict[str, str] = {}
     expected: dict[str, dict[str, str]] = {}
     for pin in subtotal["pins"]:
@@ -6394,11 +6407,7 @@ def _derived_attachment_leaves(
             or disposition.get("artifact_id") != publisher["id"]
             or disposition.get("symbol") != keyed
             or not matches_publication_act(finding, acts.get(fid), run_id, disposition.get("act_id"))
-            or not any(
-                rp.get("role") == "computation" and rp.get("id") == publisher["id"]
-                and rp.get("version") == publisher["version"]
-                for rp in finding["pins"]
-            )
+            or publisher_pin not in finding["pins"]
             or {"role": "input", "id": source_id, "version": "v1", "origin": "assertion"} not in finding["pins"]
         ):
             raise PresentationModelError(f"derived attachment row {fid!r} disagrees with its publication or current subject")

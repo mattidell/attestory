@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -20,7 +21,7 @@ from collection_probe import (
 from packages.derivation import live
 from packages.derivation.presentation_projection import PresentationModelError
 from packages.derivation.publication_correspondence import matches_publication_act
-from packages.derivation.runner import _Run, _content_id
+from packages.derivation.runner import Publication, _Run, _content_id, _sorted_pins, derived_finding_id
 from tools import recorded_replay as rr
 from tools.package_successor import SuccessorError, build_successor, load_corpus
 
@@ -236,9 +237,7 @@ def duplicate_subject(run_state: Any, finding: JsonObject, *, rule_id: str) -> N
     record(run_state, finding, rule_id=rule_id)
     if finding["symbol"] == f"{MEMBER_AMOUNT}|{SUBJECTS[0]}":
         duplicate = {**finding, "value": "125"}
-        duplicate["id"] = _content_id("finding:derived:", {
-            key: duplicate[key] for key in ("symbol", "value", "pins")
-        })
+        duplicate["id"] = derived_finding_id(duplicate)
         record(run_state, duplicate, rule_id=rule_id)
 
 
@@ -252,6 +251,52 @@ def check_coverage_block(result: JsonObject) -> None:
             "blocked", "DEPENDENCY_INVALID", [SUBJECTS[0]],
         )
     assert {TOTAL, DEMO_SYMBOL}.isdisjoint(f["symbol"] for f in result["findings"].values())
+
+
+def rehash_publication(
+    publication: Publication, disposition: JsonObject, *, finding_id: str | None = None,
+) -> str:
+    finding = publication.finding
+    finding["id"] = finding_id if finding_id is not None else derived_finding_id(finding)
+    publication.act["finding"] = finding
+    disposition.update(finding_id=finding["id"], act_id=_content_id("act:publication:", publication.act))
+    return finding["id"]
+
+
+def replace_pin(pins: list[JsonObject], previous: str, replacement: str) -> None:
+    for pin in pins:
+        if pin["id"] == previous:
+            pin["id"] = replacement
+    pins[:] = _sorted_pins(pins)
+
+
+def forge_row_id(poisoned: JsonObject, amount_id: str, attachment: Publication, rows: list[JsonObject]) -> None:
+    publications = poisoned["publications"]
+    ledger = {row["finding_id"]: row for row in poisoned["dispositions"] if "finding_id" in row}
+    amount = next(p for p in publications if p.finding["id"] == amount_id)
+    subtotal = next(p for p in publications if p.finding["symbol"] == TOTAL)
+    forged_id = derived_finding_id({**amount.finding, "value": "999"})
+    rehash_publication(amount, ledger[amount_id], finding_id=forged_id)
+    assert forged_id != derived_finding_id(amount.finding)
+    old_subtotal_id = subtotal.finding["id"]
+    replace_pin(subtotal.finding["pins"], amount_id, forged_id)
+    replace_pin(ledger[old_subtotal_id]["pins"], amount_id, forged_id)
+    subtotal_id = rehash_publication(subtotal, ledger[old_subtotal_id])
+    replace_pin(attachment.finding["pins"], old_subtotal_id, subtotal_id)
+    replace_pin(attachment.finding["pins"], amount_id, forged_id)
+    next(row for row in rows if row["finding_id"] == amount_id)["finding_id"] = forged_id
+
+
+def add_unselected_publication(poisoned: JsonObject, amount_id: str) -> None:
+    publications = poisoned["publications"]
+    duplicate = deepcopy(next(p for p in publications if p.finding["id"] == amount_id))
+    duplicate.finding["value"] = "999"
+    disposition = deepcopy(next(row for row in poisoned["dispositions"] if row.get("finding_id") == amount_id))
+    second_id = rehash_publication(duplicate, disposition)
+    assert second_id != amount_id
+    assert matches_publication_act(duplicate.finding, duplicate.act, poisoned["run_id"], disposition["act_id"])
+    publications.append(duplicate)
+    poisoned["dispositions"].append(disposition)
 
 
 def check_projection_controls(
@@ -299,19 +344,27 @@ def check_projection_controls(
                 rows[0]["value"] = "2101"
             elif mode == "false-part-tie-out":
                 attachment.finding["value"]["itemizations"][0]["part_sum"] = "0"
-            else:
+            elif mode == "forged-row-id":
+                forge_row_id(poisoned, amount_id, attachment, rows)
+            elif mode == "unselected-duplicate":
+                add_unselected_publication(poisoned, amount_id)
+            elif mode == "act-mismatch":
                 publication = next(p for p in poisoned["publications"] if p.finding["id"] == amount_id)
                 publication.act["finding"] = {**publication.finding, "value": "999"}
-            if mode != "act-mismatch":
-                attachment.act["finding"] = attachment.finding
+            else:
+                raise AssertionError(f"unknown projection control {mode}")
+            if mode not in {"act-mismatch", "unselected-duplicate"}:
                 row = next(row for row in poisoned["dispositions"] if row.get("finding_id") == keep)
-                row["act_id"] = _content_id("act:publication:", attachment.act)
+                row["pins"] = attachment.finding["pins"]
+                rehash_publication(attachment, row)
             try:
                 build(**poisoned)
             except PresentationModelError as exc:
                 expected = {
                     "act-mismatch": "disagrees with its publication",
                     "false-part-tie-out": "disagrees with its part tie-out",
+                    "forged-row-id": f"derived attachment row {rows[0]['finding_id']!r} disagrees with its publication",
+                    "unselected-duplicate": "ambiguous derived attachment publications for current subject",
                 }.get(mode, "ordered subtotal coverage")
                 assert expected in str(exc), (mode, exc)
                 rejected.append(mode)
@@ -366,6 +419,59 @@ def check_admission_controls(root: Path) -> list[str]:
     return [name for name, _, _ in controls]
 
 
+def check_closed_invalid_member(candidate: rr.ReplayCore, acts: rr.Acts) -> JsonObject:
+    invalid = deepcopy(acts)
+    sale, = (
+        act["payload"]["member"]["finding"] for act in invalid
+        if act["kind"] == "member-transition"
+        and (act["payload"]["member"].get("finding") or {}).get("fact_id") == SUBJECTS[0]
+    )
+    sale["value"]["long_term"] = "yes"
+    validation = FAMILY["id"] + ".member-validation"
+
+    def assert_validation_failure(result: JsonObject) -> None:
+        row = row_for(result, validation + ".synthesized")
+        assert (row["disposition"], row["code"], row["missing"]) == (
+            "blocked", "DEPENDENCY_INVALID", ["HOLDING_PERIOD_MISMATCH"],
+        ), row
+        witness, = (
+            finding for finding in result["findings"].values()
+            if finding["symbol"] == f"{validation}.synthesized.{SUBJECTS[0]}"
+        )
+        assert witness["value"]["member_fact_id"] == SUBJECTS[0]
+        assert [violation["block_code"] for violation in witness["value"]["violations"]] == [
+            "HOLDING_PERIOD_MISMATCH",
+        ]
+        published_total(result, [2100, 3300])
+
+    result = run(candidate, invalid, "closed-invalid-member")
+    assert_validation_failure(result)
+    row = row_for(result, DEMO_ATTACHMENT)
+    assert (row["disposition"], row["code"], row["missing"]) == (
+        "blocked", "DEPENDENCY_ABSENT", [validation],
+    ), row
+    assert all(finding["symbol"] != DEMO_SYMBOL for finding in result["findings"].values())
+    assert all(group["id"] != DEMO_ATTACHMENT for group in result["model"]["citationGroups"])
+
+    original_init = _Run.__init__
+
+    def remove_attachment_gate(state: _Run, ctx: Any, schemas: Any) -> None:
+        attachment, = (rule for rule in ctx.rules if rule["id"] == DEMO_ATTACHMENT)
+        assert validation in attachment["requires"]
+        bypass = {**attachment, "requires": [req for req in attachment["requires"] if req != validation]}
+        original_init(state, replace(ctx, rules=[bypass if rule is attachment else rule for rule in ctx.rules]), schemas)
+
+    with patch.object(_Run, "__init__", remove_attachment_gate):
+        bypassed = run(candidate, invalid, "closed-invalid-member-gate-removed")
+    assert_validation_failure(bypassed)
+    check_attachment(bypassed, [2100, 3300])
+    return {
+        "validation_code": "HOLDING_PERIOD_MISMATCH",
+        "attachment_disposition": row["disposition"],
+        "gate_removed_disposition": row_for(bypassed, DEMO_ATTACHMENT)["disposition"],
+    }
+
+
 def exercise(root: Path) -> JsonObject:
     versions = ("v108", "v109")
     baseline_cores = {version: rr.resolve_core(version) for version in versions}
@@ -411,6 +517,7 @@ def exercise(root: Path) -> JsonObject:
     stale_row = {"finding_id": first["id"], "value": first["value"]}
     projection_controls = check_projection_controls(candidate, no_scalar, [2100, 3300], (
         "deleted", "duplicated", "reordered", "misattributed", "replaced", "act-mismatch", "false-part-tie-out",
+        "forged-row-id", "unselected-duplicate",
     ))
     projection_controls += check_projection_controls(
         candidate, sales(0, first_row=None, second_row=None), [0, 3300], ("zero-deleted",),
@@ -471,6 +578,7 @@ def exercise(root: Path) -> JsonObject:
         "changed_paired_lists": len(changed_lists),
         "replay_controls": replay_controls,
         "projection_controls": projection_controls,
+        "closed_invalid_member": check_closed_invalid_member(candidate, no_scalar),
         "admission_controls": check_admission_controls(root),
     }
 

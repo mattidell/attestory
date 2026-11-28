@@ -23,7 +23,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any
+from typing import Any, Mapping
 
 from packages.derivation.authorization import AuthorizationResolution
 from packages.derivation.evaluator import (
@@ -399,6 +399,11 @@ def _canonical(payload: Any) -> str:
 
 def _content_id(prefix: str, payload: Any) -> str:
     return prefix + hashlib.sha256(_canonical(payload).encode("utf-8")).hexdigest()[:24]
+
+
+def derived_finding_id(finding: Mapping[str, Any]) -> str:
+    """Content identity of a publication over its symbol, value, and pins."""
+    return _content_id("finding:derived:", {key: finding[key] for key in ("symbol", "value", "pins")})
 
 
 def _sorted_pins(pins: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1343,7 +1348,7 @@ class _Run:
         body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
-            "id": _content_id("finding:derived:", body),
+            "id": derived_finding_id(body),
             "symbol": symbol,
             "value": body["value"],
             "version": schema_ver,
@@ -2539,7 +2544,7 @@ class _Run:
         body = {"symbol": symbol, "value": value, "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
-            "id": _content_id("finding:derived:", body),
+            "id": derived_finding_id(body),
             "symbol": symbol,
             "value": value,
             "version": schema_ver,
