@@ -123,9 +123,14 @@ async function main() {
   const cleanup = async () => {
     if (cleanedUp) return;
     cleanedUp = true;
-    if (chromeHandle) await chromeHandle.dispose();
-    else if (launchCleanup) await launchCleanup();
-    if (server) await server.close();
+    try {
+      if (chromeHandle) await chromeHandle.dispose();
+      else if (launchCleanup) await launchCleanup();
+    } catch {
+      throw new InfraError("browser-cleanup-failed", "Chrome cleanup failed");
+    } finally {
+      if (server) await server.close();
+    }
   };
 
   const onSignal = () => {
@@ -173,12 +178,15 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  if (error instanceof InfraError) {
-    writeInfraError(error);
+main()
+  .catch((error) => {
+    writeInfraError(error instanceof InfraError ? error : new InfraError("internal-error", String(error)));
     process.exitCode = 2;
-    return;
-  }
-  writeInfraError(new InfraError("internal-error", error.stack || String(error)));
-  process.exitCode = 2;
-});
+  })
+  .finally(async () => {
+    // Flush the CLI output before forcing exit past any stray handles.
+    await Promise.all([process.stdout, process.stderr].map(
+      (stream) => new Promise((resolve) => stream.write("", resolve)),
+    ));
+    process.exit(process.exitCode ?? 0);
+  });
