@@ -119,35 +119,44 @@ async function main() {
   let server;
   let chromeHandle;
   let launchCleanup;
-  let cleanedUp = false;
-  const cleanup = async () => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-    try {
-      if (chromeHandle) await chromeHandle.dispose();
-      else if (launchCleanup) await launchCleanup();
-    } catch {
-      throw new InfraError("browser-cleanup-failed", "Chrome cleanup failed");
-    } finally {
-      if (server) await server.close();
-    }
+  let interrupted = false;
+  let interruptMatrix;
+  const interruption = new Promise((resolve) => { interruptMatrix = resolve; });
+  const cancelLaunch = () => {
+    // The finalizer awaits the same disposal and reports any failure.
+    void launchCleanup?.().catch(() => {});
   };
 
   const onSignal = () => {
-    cleanup().finally(() => process.exit(2));
+    if (interrupted) return;
+    interrupted = true;
+    process.exitCode = 2;
+    interruptMatrix();
+    if (!chromeHandle) cancelLaunch();
   };
-  process.once("SIGINT", onSignal);
-  process.once("SIGTERM", onSignal);
+  // Keep handling signals until exit, including while launch or cleanup settles.
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
 
   try {
     server = await startLoopbackServer(repoRoot, allowedPaths);
+    if (interrupted) return;
+
     chromeHandle = await launchChrome(args.chrome, {
       onOwnership(dispose) {
         launchCleanup = dispose;
+        if (interrupted) cancelLaunch();
       },
+    }).catch((error) => {
+      if (!interrupted) throw error;
     });
+    if (interrupted) return;
 
-    const results = await runMatrix(chromeHandle, manifest, server.origin);
+    const results = await Promise.race([
+      runMatrix(chromeHandle, manifest, server.origin),
+      interruption,
+    ]);
+    if (interrupted) return;
     const report = buildReport(manifestName, manifest, results);
 
     const wallSeconds = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
@@ -170,11 +179,16 @@ async function main() {
       await writeFile(args.observationOut, `${JSON.stringify(observation, null, 2)}\n`, "utf8");
     }
 
-    process.exitCode = exitCodeForReport(report);
+    if (!interrupted) process.exitCode = exitCodeForReport(report);
   } finally {
-    process.removeListener("SIGINT", onSignal);
-    process.removeListener("SIGTERM", onSignal);
-    await cleanup();
+    try {
+      if (chromeHandle) await chromeHandle.dispose();
+      else if (launchCleanup) await launchCleanup();
+    } catch {
+      throw new InfraError("browser-cleanup-failed", "Chrome cleanup failed");
+    } finally {
+      if (server) await server.close();
+    }
   }
 }
 
