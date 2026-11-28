@@ -297,6 +297,8 @@ def check_projection_controls(
                 rows[0]["finding_id"], rows[1]["finding_id"] = rows[1]["finding_id"], rows[0]["finding_id"]
             elif mode == "replaced":
                 rows[0]["value"] = "2101"
+            elif mode == "false-part-tie-out":
+                attachment.finding["value"]["itemizations"][0]["part_sum"] = "0"
             else:
                 publication = next(p for p in poisoned["publications"] if p.finding["id"] == amount_id)
                 publication.act["finding"] = {**publication.finding, "value": "999"}
@@ -307,7 +309,10 @@ def check_projection_controls(
             try:
                 build(**poisoned)
             except PresentationModelError as exc:
-                expected = "disagrees with its publication" if mode == "act-mismatch" else "ordered subtotal coverage"
+                expected = {
+                    "act-mismatch": "disagrees with its publication",
+                    "false-part-tie-out": "disagrees with its part tie-out",
+                }.get(mode, "ordered subtotal coverage")
                 assert expected in str(exc), (mode, exc)
                 rejected.append(mode)
             else:
@@ -328,6 +333,9 @@ def check_admission_controls(root: Path) -> list[str]:
         }
         attachment["itemizations"].append(part)
 
+    def duplicate_column_id(_member: JsonObject, _total: JsonObject, attachment: JsonObject) -> None:
+        attachment["itemizations"].append(deepcopy(attachment["itemizations"][0]))
+
     def remove_closure(_member: JsonObject, total: JsonObject, _attachment: JsonObject) -> None:
         total["selection"]["paths"][0]["when"] = True
 
@@ -342,6 +350,7 @@ def check_admission_controls(root: Path) -> list[str]:
 
     controls = [
         ("both-representations", include_assertion, "ATTACHMENT_ROW_SOURCE_CONFLICT"),
+        ("duplicate-column-id", duplicate_column_id, "ATTACHMENT_ROW_PART_ID_CONFLICT"),
         ("lost-closure", remove_closure, "ATTACHMENT_DERIVED_ROW_AUTHORITY_MISMATCH"),
         ("wrong-publisher", replace_publisher, "ATTACHMENT_DERIVED_ROW_AUTHORITY_MISMATCH"),
         ("lost-tie-out", lose_tie_out, "ATTACHMENT_TIE_OUT_SURFACE_MISMATCH"),
@@ -401,7 +410,7 @@ def exercise(root: Path) -> JsonObject:
     first, *_ = amount_findings(initial)
     stale_row = {"finding_id": first["id"], "value": first["value"]}
     projection_controls = check_projection_controls(candidate, no_scalar, [2100, 3300], (
-        "deleted", "duplicated", "reordered", "misattributed", "replaced", "act-mismatch",
+        "deleted", "duplicated", "reordered", "misattributed", "replaced", "act-mismatch", "false-part-tie-out",
     ))
     projection_controls += check_projection_controls(
         candidate, sales(0, first_row=None, second_row=None), [0, 3300], ("zero-deleted",),

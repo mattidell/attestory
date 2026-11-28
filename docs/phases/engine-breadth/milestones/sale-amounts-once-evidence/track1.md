@@ -50,11 +50,11 @@ as a single shell line.
 | Correction | A superseding sale finding changes the first row to 2,200 and the subtotal to 5,500. The citation follows the superseding sale finding. |
 
 The committed projector controls delete, duplicate, reorder, misattribute,
-or replace a serialized row, and make a row finding disagree with its act.
-They also delete a real zero and restore a removed or superseded row. The
-package controls attempt to admit both representations, remove closure or
-member validation, substitute the publisher pin, and lose the declared
-tie-out. Replay controls remove, duplicate, or reorder a new ledger row
+or replace a serialized row, make a row finding disagree with its act,
+and change the part tie-out. They also delete a real zero and restore a
+removed or superseded row. The package controls attempt to admit both
+representations, duplicate a column identifier, remove closure or member
+validation, substitute the publisher pin, and lose the declared tie-out. Replay controls remove, duplicate, or reorder a new ledger row
 and change one incumbent outcome. Each control checks that its intended
 gate refuses the change.
 
