@@ -1375,6 +1375,18 @@ is present and unique among the current sales. Otherwise, and beside a
 basis consistency question, the page keeps the generic display. No
 recorded list changes; 7 synthetic lists gain 352 names.
 
+## Bounded return — The Harness Cleans Up When Cleanup Fails (tooling)
+
+[Plan](milestones/chrome-cleanup-gaps.md); retrospective:
+`docs/milestone-retrospectives/2026-11-28-chrome-cleanup-gaps.md`.
+Presentation harness runner and Chrome library; no package version
+change.
+
+When Chrome cleanup fails, or an interrupt arrives during launch, or
+output cannot be written, the runner still closes its server and open
+connections, ends the Chrome group, releases its startup slot, reports
+every cleanup failure, and exits 2 promptly.
+
 ## Hardening — Derivation Schema Capability Table Consolidation
 
 [Plan](milestones/rule-artifact-capability-table-consolidation.md); retrospective:
@@ -1450,12 +1462,10 @@ delivers an item removes it.
 
 ### Parked
 
-- Chrome cleanup, remaining gaps (chrome-cleanup-hang, 2026-11-19):
-  `run.mjs` still skips its server close when `dispose()` fails and has
-  no exit backstop. A Ctrl-C in its short window before launch returns
-  leaves Chrome running. A SIGKILLed observer cannot kill a Chrome
-  group, which Decision 2 accepts. Group cleanup was checked with real
-  Chrome only on macOS; Linux is covered by CI alone.
+- Chrome cleanup, remaining gap (chrome-cleanup-gaps, 2026-11-28): a
+  SIGKILLed observer cannot end its Chrome group (chrome-cleanup-hang
+  Decision 2). Real Chrome cleanup is checked locally only on macOS;
+  Linux is covered by CI alone.
 - Replay speed, next levers (rust-kernel-experiment and member-reads-once,
   2026-11-18): recorder stories re-project the whole act log on every
   save and rebuild the fact lattice metadata per assertion (about 60 % of
@@ -1519,8 +1529,6 @@ delivers an item removes it.
   a child some credit can count, which needs derived per-subject results as
   conditional members; Worksheet B, Form 8862, combat pay, the Medicaid waiver
   exclusion and Worksheet 1.
-- `explain()` re-expands shared inputs at each use: the line 27a walk is 9,885
-  tree nodes over 218 findings.
 - Disabled-over-limit relatives and multiple support agreements for the
   credit for other dependents; lines 29-31 refundable credits, Schedule 2
   Part II taxes and the estimated tax penalty, each declared absent.
