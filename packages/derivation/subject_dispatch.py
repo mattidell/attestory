@@ -38,6 +38,7 @@ from packages.derivation.runner import (
     _content_id,
     _sorted_pins,
     _value_str,
+    derived_finding_id,
 )
 
 DEPENDENCY_ABSENT = "DEPENDENCY_ABSENT"
@@ -609,7 +610,7 @@ def _publication(
     body = {"symbol": symbol, "value": rendered, "pins": pins}
     finding = {
         "schema": "derived-finding.v2",
-        "id": _content_id("finding:derived:", body),
+        "id": derived_finding_id(body),
         "symbol": symbol,
         "value": rendered,
         "version": "v2",

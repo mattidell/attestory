@@ -27,10 +27,11 @@ outside this track.
   tie-out. Derived row pins cause the attachment to use the existing
   `derived-finding.v3` format. The v8 assertion path retains its prior format.
 - The projector checks the attachment, subtotal, and row findings against
-  their same-run publication acts. It checks that the attachment has the
-  exact ordered rows from the subtotal's pins, and each row's publisher and
-  input pins lead to the current sale. The probe and projector use the same
-  finding-to-act comparison.
+  their same-run publication acts. The shared check recomputes the finding
+  ID from its symbol, value, and pins and separately verifies the act ID.
+  The projector checks the declared publisher's same-run publications for
+  every current sale before matching the subtotal's pins to the ordered
+  rows. Each selected row's input pin must lead to the current sale.
 
 ## Replay and controls
 
@@ -46,17 +47,24 @@ as a single shell line.
 | Real zero and closed empty | A sale with zero proceeds contributes an actual row alongside the 3,300 sale. A closed empty family yields a zero subtotal and an inapplicable attachment. |
 | Missing, ambiguous, and blocked subjects | The subtotal and attachment both block `DEPENDENCY_INVALID` naming the affected sale. The ambiguity control injects a second same-subject publication in the live runner. |
 | Unclosed family | The subtotal blocks `SOURCE_SET_UNCLOSED`. The attachment blocks at its missing family-validation prerequisite. |
+| Closed family with an invalid member | A long-term sale in the short-term family produces a `HOLDING_PERIOD_MISMATCH` witness. Both proceeds results and the 5,400 subtotal publish. The attachment blocks on its missing member-validation prerequisite and produces no publication or citation group. The live control removes only that compiled prerequisite. The same member failure and subtotal remain, and the control publishes the attachment. |
 | Removal | The remaining sale contributes the sole 3,300 row and citation. |
 | Correction | A superseding sale finding changes the first row to 2,200 and the subtotal to 5,500. The citation follows the superseding sale finding. |
 
 The committed projector controls delete, duplicate, reorder, misattribute,
 or replace a serialized row, make a row finding disagree with its act,
 and change the part tie-out. They also delete a real zero and restore a
-removed or superseded row. The package controls attempt to admit both
-representations, duplicate a column identifier, remove closure or member
-validation, substitute the publisher pin, and lose the declared tie-out. Replay controls remove, duplicate, or reorder a new ledger row
-and change one incumbent outcome. Each control checks that its intended
-gate refuses the change.
+removed or superseded row. The forged-ID control rewrites the publication
+act, ledger, subtotal pins, and attachment row to agree with the forged
+ID, and recomputes both parent IDs. The ambiguity control adds a second
+correctly hashed publication and ledger row for a current sale and its
+declared publisher, with the subtotal still pinning the original result.
+
+The package controls attempt to admit both representations, duplicate a
+column identifier, remove closure or member validation, substitute the
+publisher pin, and lose the declared tie-out. Replay controls remove,
+duplicate, or reorder a new ledger row and change one incumbent outcome.
+Each control checks that its intended gate refuses the change.
 
 This is one-column synthetic evidence against two older cores and a scratch
 successor. The recorded-return census and migration belong to Tracks 2 and 3.
