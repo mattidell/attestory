@@ -2535,13 +2535,14 @@ class _Run:
         }
         symbol = rule["publishes"]
         pins = _sorted_pins(base_pins + itemization_pins + answer_pins + row_pins)
+        schema_ver = "v3" if any(pin.get("origin") == "derived" for pin in row_pins) else "v2"
         body = {"symbol": symbol, "value": value, "pins": pins}
         finding = {
-            "schema": "derived-finding.v2",
+            "schema": f"derived-finding.{schema_ver}",
             "id": _content_id("finding:derived:", body),
             "symbol": symbol,
             "value": value,
-            "version": "v2",
+            "version": schema_ver,
             "pins": pins,
         }
         act = {"run_id": self.ctx.run_id, "finding": finding}
@@ -2557,7 +2558,7 @@ class _Run:
             "symbol": symbol,
         })
         self.symbols[symbol] = value
-        self.symbol_pin[symbol] = (finding["id"], "v2", "input", "assertion")
+        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", "assertion")
         self.resolved.add(rule_id)
         return "published"
 
