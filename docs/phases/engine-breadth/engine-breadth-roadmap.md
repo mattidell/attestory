@@ -1387,6 +1387,14 @@ output cannot be written, the runner still closes its server and open
 connections, ends the Chrome group, releases its startup slot, reports
 every cleanup failure, and exits 2 promptly.
 
+## Bounded return — Every Asking Reason Links Its Question (2025), closed on P0
+
+[Plan](milestones/reason-question-links.md); retrospective:
+`docs/milestone-retrospectives/2026-11-28-reason-question-links.md`.
+No product change. P0 proved a display-only link from each unlinked asking
+reason to its question; the owner held it for the saved-page rendering
+work.
+
 ## Hardening — Derivation Schema Capability Table Consolidation
 
 [Plan](milestones/rule-artifact-capability-table-consolidation.md); retrospective:
@@ -1651,7 +1659,9 @@ delivers an item removes it.
   per-statement Form 1099-B box 4 prompt is one: on v89 it is the only
   reason on some line 25b and 25d pages, with no link. Whether the page
   should link such a question is a projection question; ADR 0089 labels
-  the statement but does not add a link.
+  the statement but does not add a link. Held by the owner (2026-11-28)
+  for the saved-page rendering work; reason-question-links P0 has the
+  inventory, a proven route and a proposed ADR.
 - The unasked boundary answers (lines 18-19, QOF). Since core v89 Path B
   and "no Form 8949" are asked.
 - Kernel reverse presence check: removing a sale checks only one of its

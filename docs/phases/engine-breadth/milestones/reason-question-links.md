@@ -3,8 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "reason-question-links",
-  "status": "Open 2026-11-27. P0 chartered.",
-  "retrospective": null,
+  "status": "Closed on P0 2026-11-28. Held by the owner; no product change.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-28-reason-question-links.md",
   "scope": [
     "every reason on the saved page that asks the filer for an answer links to its question, so a reader (or probe) following the page's question links finds every question the page asks",
     "every recorded return keeps its numbers, dispositions and block codes"
@@ -33,7 +33,7 @@
       "docs/phases/engine-breadth/milestones/reason-question-links.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-27-sale-question-names.md",
+      "docs/milestone-retrospectives/2026-11-28-reason-question-links.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -115,3 +115,20 @@ coverage of the student-loan selection prompts. The foreman should set
 the display for repeated prompt destinations. The single destination
 per reason used in the experiment preserves context and can make the
 question area long on a heavily blocked return.
+
+## Decisions
+
+- **Owner (2026-11-28)** — Hold. The owner will take up what the saved page
+  renders as a whole and pick this up then. The proposed ADR in the P0
+  evidence stays proposed; it binds nothing.
+
+## Closeout
+
+Closed on P0 2026-11-28. Retrospective: `docs/milestone-retrospectives/2026-11-28-reason-question-links.md`.
+P0 inventoried the asking reasons with no question link on core v109 by
+cause, proved a display-only prompt link on a scratch projection (531 of
+775 recorded lists and 21 of 28 synthetic lists gain links; every number,
+disposition and code unchanged; 66 controls rejected), and drafted an ADR.
+The foreman judged the filer benefit modest while the page has no answer
+control; the owner held the milestone. The roadmap item now points to this
+P0 evidence.
