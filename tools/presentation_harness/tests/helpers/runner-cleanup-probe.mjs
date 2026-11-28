@@ -7,6 +7,8 @@ import { basename, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const state = process.env.DEMO_RUNNER_STATE;
+const mark = (name, value = "") => writeFileSync(join(state, name), value);
+const ioError = () => Object.assign(new Error("demo I/O failure"), { code: "EIO" });
 const spawn = childProcess.spawn;
 childProcess.spawn = (...args) => {
   const child = spawn(...args);
@@ -18,19 +20,49 @@ const remove = fs.promises.rm;
 fs.promises.rm = async (path, options) => {
   if (process.env.DEMO_RUNNER_DISPOSE_FAILURE === "1" &&
       basename(path).startsWith("presentation-harness-profile-")) {
-    writeFileSync(join(state, "dispose-failed"), "");
-    throw Object.assign(new Error("demo profile removal failure"), { code: "EIO" });
+    mark("dispose-failed");
+    throw ioError();
   }
-  if (basename(path) === "chrome-startup-slot") await sleep(750);
+  if (basename(path) === "chrome-startup-slot") {
+    mark("slot-releasing");
+    await sleep(750);
+    if (process.env.DEMO_RUNNER_SLOT_FAILURE === "1") throw ioError();
+  }
   return remove(path, options);
 };
+const makeTemp = fs.promises.mkdtemp;
+fs.promises.mkdtemp = async (prefix, options) => {
+  if (process.env.DEMO_RUNNER_HOLD_PROFILE === "1") {
+    mark("profile-creating");
+    await sleep(750);
+  }
+  return makeTemp(prefix, options);
+};
+const write = fs.promises.writeFile;
+fs.promises.writeFile = async (path, ...args) => {
+  if (basename(path) === "demo-observation.json") {
+    mark("observation-writing");
+    if (process.env.DEMO_RUNNER_HOLD_WRITE === "1") await new Promise(() => {});
+    if (process.env.DEMO_RUNNER_WRITE_FAILURE === "1") throw ioError();
+  }
+  return write(path, ...args);
+};
 syncBuiltinESMExports();
+
+if (process.env.DEMO_RUNNER_OPEN_CONNECTION === "1") {
+  const listen = Server.prototype.listen;
+  Server.prototype.listen = function (...args) {
+    this.once("listening", () => mark("server-port", String(this.address().port)));
+    this.once("connection", () => mark("server-connected"));
+    return listen.apply(this, args);
+  };
+}
 
 const close = Server.prototype.close;
 Server.prototype.close = function (callback) {
   return close.call(this, (error) => {
     if (!error) writeFileSync(join(state, "server-closed"), "");
-    callback?.(error);
+    callback?.(process.env.DEMO_RUNNER_SERVER_FAILURE === "1" ? ioError() : error);
   });
 };
 

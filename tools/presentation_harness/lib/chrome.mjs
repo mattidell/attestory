@@ -7,7 +7,7 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { InfraError } from "./reasons.mjs";
+import { CleanupError, InfraError } from "./reasons.mjs";
 import { acquireStartupSlot } from "./startup-coordinator.mjs";
 
 const CANDIDATE_PATHS = [
@@ -196,7 +196,10 @@ async function waitForDevToolsActivePort(profileDir, timeoutMs, state, observer,
  * Returns a handle with { wsUrl, process, dispose() }.
  */
 async function launchChromeOwned(explicitPath, options = {}) {
-  const { onOwnership = null, observer = null, slowLaunchMs = SLOW_LAUNCH_MS } = options;
+  const {
+    onOwnership = null, observer = null, slowLaunchMs = SLOW_LAUNCH_MS,
+    cancelled = () => false,
+  } = options;
   const launchTimeoutMs = launchTimeoutFor(options);
   let executable;
   try { executable = await resolveChromeExecutable(explicitPath); }
@@ -273,10 +276,10 @@ async function launchChromeOwned(explicitPath, options = {}) {
       exited ? `Chrome exited before readiness (code=${exitInfo.code}, signal=${exitInfo.signal}); ${diagnostics()}` : null,
   };
 
-  async function dispose() {
+  function dispose() {
     if (disposePromise) return disposePromise;
     disposePromise = (async () => {
-      let groupError = null;
+      const failures = [];
       if (child?.pid) {
         const pgid = child.pid;
         // Ask the whole group to stop, then insist; helpers outlive the main
@@ -288,14 +291,24 @@ async function launchChromeOwned(explicitPath, options = {}) {
           gone = await waitForGroupGone(pgid, GROUP_KILL_WAIT_MS);
         }
         if (gone) ownedGroups.delete(pgid);
-        else groupError = new Error("chrome-process-group-survived");
+        else failures.push(new CleanupError("chrome-group", "chrome-process-group-survived"));
       }
       // An owned stream must not keep the event loop alive after disposal.
       try { child?.stderr?.destroy(); } catch { /* already closed */ }
-      await removeProfile(profileDir);
-      if (groupError) throw groupError;
+      try {
+        await removeProfile(profileDir);
+      } catch (error) {
+        failures.push(new CleanupError("chrome-profile", "Chrome profile removal failed", error));
+      }
+      throwFailures(failures);
     })();
     return disposePromise;
+  }
+
+  async function failLaunch(error) {
+    const failures = [error];
+    try { await dispose(); } catch (cleanupError) { failures.push(cleanupError); }
+    throwFailures(failures);
   }
 
   // The profile is owned before spawn, and the child is covered immediately
@@ -304,12 +317,11 @@ async function launchChromeOwned(explicitPath, options = {}) {
   try {
     if (onOwnership) onOwnership(dispose);
   } catch (error) {
-    await dispose();
-    throw error;
+    return failLaunch(error);
   }
-  if (disposePromise) {
+  if (disposePromise || cancelled()) {
     if (observer) await observer.finish("cancelled", false, state.details()).catch(() => {});
-    await dispose(); throw new InfraError("chrome-launch-failed", "Chrome launch cancelled");
+    return failLaunch(new InfraError("chrome-launch-failed", "Chrome launch cancelled"));
   }
 
   try {
@@ -318,8 +330,7 @@ async function launchChromeOwned(explicitPath, options = {}) {
     if (child.pid) { ownedGroups.add(child.pid); installExitHooks(); }
   } catch (error) {
     if (observer) await observer.finish("spawn_failure", false, { stderr_bytes: 0, exit_kind: "spawn_error", spawn_code: ["ENOENT", "EACCES", "ENOEXEC", "ENOMEM", "EMFILE", "ENFILE", "EAGAIN"].includes(error.code) ? error.code : null }).catch(() => {});
-    await dispose();
-    throw new InfraError("chrome-launch-failed", `failed to spawn Chrome (code=${error.code || "unknown"})`);
+    return failLaunch(new InfraError("chrome-launch-failed", `failed to spawn Chrome (code=${error.code || "unknown"})`));
   }
 
   child.stderr.on("data", captureStderr);
@@ -335,16 +346,14 @@ async function launchChromeOwned(explicitPath, options = {}) {
   try {
     devtools = await waitForDevToolsActivePort(profileDir, launchTimeoutMs, state, observer, slowLaunchMs);
   } catch (error) {
-    await dispose();
-    throw error;
+    return failLaunch(error);
   }
 
   if (exited || disposePromise) {
-    await dispose();
-    throw new InfraError(
+    return failLaunch(new InfraError(
       "chrome-launch-failed",
       `Chrome exited during launch (code=${exitInfo?.code}, signal=${exitInfo?.signal})`,
-    );
+    ));
   }
 
   const wsUrl = `ws://127.0.0.1:${devtools.port}${devtools.browserPath}`;
@@ -360,6 +369,15 @@ async function launchChromeOwned(explicitPath, options = {}) {
     },
     dispose,
   };
+}
+
+function throwFailures(failures) {
+  if (failures.length === 1) throw failures[0];
+  if (failures.length > 1) {
+    const error = new AggregateError(failures, failures[0].message);
+    error.reasonCode = "browser-cleanup-failed";
+    throw error;
+  }
 }
 
 // No gate is installed for standalone callers. Queue time is outside the
@@ -384,20 +402,22 @@ export async function launchChrome(explicitPath, options = {}) {
   }
   if (options.observer) { try { options.observer.beginActive(slot.queueMs); } catch { /* diagnostic only */ } }
   let chrome = null;
-  let failure = null;
+  const failures = [];
   try {
     if (cancelled) throw new InfraError("chrome-launch-failed", "Chrome startup queue cancelled");
-    chrome = await launchChromeOwned(explicitPath, { ...options, onOwnership(dispose) {
-      disposeOwned = dispose;
-      if (cancelled) void dispose();
-    } });
-  } catch (error) { failure = error; }
+    chrome = await launchChromeOwned(explicitPath, {
+      ...options,
+      cancelled: () => cancelled,
+      onOwnership(dispose) { disposeOwned = dispose; },
+    });
+  } catch (error) { failures.push(error); }
   try { await slot.release(); }
-  catch {
-    if (chrome) await chrome.dispose();
-    if (failure) throw failure;
-    throw new InfraError("chrome-launch-failed", "Chrome startup queue release failed");
+  catch (error) {
+    failures.push(new CleanupError("chrome-startup-slot", "Chrome startup queue release failed", error));
+    if (chrome) {
+      try { await chrome.dispose(); } catch (cleanupError) { failures.push(cleanupError); }
+    }
   }
-  if (failure) throw failure;
+  throwFailures(failures);
   return chrome;
 }

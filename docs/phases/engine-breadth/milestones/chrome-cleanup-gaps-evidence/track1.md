@@ -35,7 +35,28 @@ The existing real Chrome saved-page test in
 The focused lifecycle and envelope tests and the pytest fast lane passed
 locally.
 
-The six CLI regressions use synthetic Chrome and run in pytest's live lane
-because they manage subprocesses. Ubuntu coverage, including the existing
-real Chrome saved-page check, is through CI `verify`. The manual real
-Chrome runner probes above ran on macOS. The local full suite was skipped.
+## Repair 1
+
+The failure probes ran against the reviewed Track 1 source, and the group
+regression also ran against a copy of the repair that signalled only the
+Chrome leader. The repaired runner passed the regressions.
+
+| Finding | Fix and regression |
+| --- | --- |
+| R1 | `test_gated_profile_disposal_rejection_reaches_shutdown` sends SIGTERM while profile creation is pending and makes profile removal fail with EIO. The reviewed source exited 1 on an unhandled rejection. The repair awaits disposal through the launch or shutdown path, emits `browser-cleanup-failed` for `chrome-profile`, closes the server, releases the slot, and exits 2. |
+| R2 | `test_observation_write_cannot_prevent_cleanup` holds an observation write pending during SIGTERM and separately injects a write error. On the reviewed source the blocked case timed out and the error case reported only `internal-error`. The runner now completes browser and server cleanup before writing output, handles cancellation during output, and reports a write error as `output-write-failed`. `test_observation_fifo_without_reader_cannot_hold_runner` also exercises a real observation FIFO. The repair opens it without blocking and reports the failure promptly. |
+| R3 | `test_dispose_failure_closes_incomplete_http_connection` leaves HTTP headers unfinished while Chrome profile removal fails. The reviewed source timed out waiting for server closure. The repair stops accepting connections and destroys active connections before waiting for the close callback. The client sees EOF and the runner exits 2 with the profile failure. |
+| R4 | `test_report_epipe_is_diagnostic_and_does_not_abort_cleanup` closes the reader end of the report pipe. The reviewed source exited 1. The repaired runner closes the server, removes the profile, confirms the Chrome group is gone, and reports `output-write-failed` on stderr with exit 2. The same check runs with real Chrome when available. |
+| R5 | `test_exit_backstop_with_full_unread_stderr_pipe` fills stderr before invoking the runner with an invalid manifest. The reviewed source waited past the guard. The repair bounds the output drain and exits 2 with the reader still idle. Diagnostic delivery is best effort when stderr is full or closed. |
+| R6 | Both cases of `test_slot_release_failure_is_retained_after_launch_error_and_signal` send SIGTERM during a failing startup-slot release after a launch error. The reviewed source emitted either no diagnostic or one that omitted the slot. The repaired diagnostic retains the launch error and names every cleanup failure, including the slot and the injected profile and server failures in the combined case. A slot whose removal returns EIO is reported and the test removes it during teardown. |
+| R7 | The repeated and gated SIGINT and SIGTERM tests verify a distinct helper starts in the leader's process group. After shutdown they check both the helper PID and the entire group are gone. All four tests failed against the leader-only kill mutation. Both fake processes have bounded lifetimes and the test owner terminates the group on failure. |
+
+The focused pytest modules, Node launcher and server tests, and pytest
+fast lane passed on macOS. Real Chrome passed the automated closed-report-pipe
+runner check and the existing saved-page test. Manual macOS probes also
+verified a normal smoke run and SIGTERM during a held observation write.
+The CLI regressions run in pytest's live lane because they manage
+subprocesses. Linux coverage for the synthetic regressions, the real
+Chrome runner pipe check, and the separate real Chrome saved-page observer
+comes through Ubuntu CI `verify`. Ubuntu verification for this repair is
+pending. The local full suite was skipped.

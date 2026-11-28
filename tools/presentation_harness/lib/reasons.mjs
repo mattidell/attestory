@@ -50,6 +50,8 @@ export const INFRA_REASONS = Object.freeze(new Set([
   "chrome-not-found",
   "chrome-launch-failed",
   "browser-cleanup-failed",
+  "output-write-failed",
+  "interrupted",
   "server-start-failed",
   "browser-exit",
   "internal-error",
@@ -61,6 +63,8 @@ const SAFE_INFRA_MESSAGES = Object.freeze({
   "chrome-not-found": "Chrome unavailable",
   "chrome-launch-failed": "Chrome launch failed",
   "browser-cleanup-failed": "Chrome cleanup failed",
+  "output-write-failed": "harness output could not be written",
+  "interrupted": "harness interrupted",
   "server-start-failed": "loopback server failed",
   "browser-exit": "browser exited unexpectedly",
   "internal-error": "internal harness failure",
@@ -89,5 +93,14 @@ export class InfraError extends Error {
     super(message);
     this.name = "InfraError";
     this.reasonCode = reasonCode;
+  }
+}
+
+export class CleanupError extends InfraError {
+  constructor(stage, message, cause) {
+    super("browser-cleanup-failed", message);
+    this.stage = stage;
+    this.cause = cause;
+    this.code = cause?.code;
   }
 }

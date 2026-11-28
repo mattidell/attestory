@@ -45,7 +45,9 @@ if (process.argv[2] === "--helper") {
     "Target.createBrowserContext": () => ({ browserContextId: "demo-context" }),
     "Target.createTarget": () => ({ targetId: "demo-target" }),
     "Target.attachToTarget": () => ({ sessionId: "demo-session" }),
-    "Page.navigate": () => ({ frameId: "demo-frame" }),
+    "Page.navigate": () => mode === "runner"
+      ? { errorText: "demo navigation failure" }
+      : { frameId: "demo-frame" },
     "Runtime.evaluate": () => ({ result: { value: { id: "demo-1", lines: [] } } }),
   };
   const server = createServer();
@@ -91,4 +93,5 @@ if (process.argv[2] === "--helper") {
   };
   server.listen(0, "127.0.0.1", advertise);
   process.on("SIGTERM", () => process.exit(0));
+  if (mode === "runner") setTimeout(() => process.exit(1), 12000);
 }
