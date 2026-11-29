@@ -26,3 +26,31 @@ Run from the repository root.
 ```sh
 PYTHONPATH=. timeout 250 python3 docs/phases/engine-breadth/milestones/sale-amounts-once-evidence/track3_identity.py
 ```
+
+## Covered-sale attachment block codes
+
+When the sale says the broker did not report basis, the covered
+family is refused. Its recorded closure can still support the recorded
+column subtotal. Schedule D needs the gain line and the covered sale
+count. The attachment now reports those missing prerequisites as
+`DEPENDENCY_ABSENT` before reporting an unadmitted family.
+
+The following recorded lists replay with the same blocked disposition,
+code, and missing prerequisites on v109 and v110:
+
+- `v83/returns/v80/carried_covered_both_boundaries_no/recorded`
+- `v83/returns/v80/carried_covered_flag_corrected_to_no/recorded`
+- `v83/returns/v80/carried_covered_flag_no_path_a/recorded`
+- `v83/returns/v80/carried_covered_flag_no_st/recorded`
+
+The missing prerequisites are retained sale counts and Schedule D
+lines. The repair needs no companion facts or additional migration
+class. Two synthetic twins pin the report row for both holding terms.
+The control hides the recorded closure from the attachment and
+reproduces `SOURCE_SET_UNCLOSED`.
+
+```sh
+proof=docs/phases/engine-breadth/milestones/sale-amounts-once-evidence
+PYTHONPATH=. timeout 100 python3 "$proof/track3_block_codes.py"
+PYTHONPATH=. timeout 220 python3 "$proof/track3_block_codes.py" --recorded
+```

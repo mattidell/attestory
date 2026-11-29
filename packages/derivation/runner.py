@@ -2171,6 +2171,16 @@ class _Run:
         for derived_spec in self._derived_attachment_rows(rule):
             family_id = derived_spec["source_family"]["id"]
             if family_id not in self.admissions:
+                # A covered-basis refusal can leave the recorded column
+                # subtotal available while blocking its Schedule D line.
+                # Keep the attachment's missing prerequisite diagnostic in
+                # that case. The family's recorded closure is already present.
+                if family_id in self.recorded_column_admissions and "subtotals" in requirement:
+                    _, _, _, outcome = self._attachment_threshold_trigger(
+                        requirement, governance_pins, rule_id,
+                    )
+                    if outcome is not None:
+                        return outcome
                 self._attachment_block(rule_id, "SOURCE_SET_UNCLOSED", [family_id], governance_pins)
                 return "blocked"
             results = self._subject_results(derived_spec)
