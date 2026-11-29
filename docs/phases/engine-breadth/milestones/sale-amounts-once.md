@@ -127,6 +127,12 @@ for sale-field corrections.
   [ADR 0092](../../../adr/0092-sale-columns-derived-from-the-sale.md),
   accepted before Track 1.
 
+- **Runner block-code ordering (foreman, 2026-11-29).** Track 3 changed
+  how `packages/derivation/runner.py` orders block codes on the v13
+  row-collection path so v110 keeps v109's Schedule D codes. It adds no
+  evaluator operation, and older cores never reach the path, so it is not
+  the charter's evaluator-operation stop.
+
 ## Tracks
 
 1. **Track 1 — derived attachment rows.** A new attachment-rule schema
