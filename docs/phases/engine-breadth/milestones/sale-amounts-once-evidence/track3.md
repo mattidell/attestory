@@ -226,6 +226,15 @@ Regression tests: `tests/test_sale_amounts_once_track3_migration.py`
 `tests/test_sale_amounts_once_track3_live.py` (Code B in both terms
 keeps line 7a blocked, one twin and guard removal per guarded family,
 and the Schedule D `DEPENDENCY_ABSENT` order on the v13 row path).
+`tests/test_sale_only_adoption.py` covers the product adoption. Tracks 1
+and 2: `tests/test_sale_amounts_once_admission.py` (fast lane: the amount
+and box 1g flag question links and their refusals; live lane, because it
+validates all of v110: `ATTACHMENT_ROW_SOURCE_CONFLICT` and four
+`ATTACHMENT_DERIVED_ROW_AUTHORITY_MISMATCH` mismatches) and
+`tests/test_sale_amounts_once_controls_live.py` (the projector refusing
+deleted, duplicated, reordered and forged-id rows; successor admission
+controls; sale entry and correction validating before append;
+`RETIRED_SALE_COMPANION`).
 
 Run the migration from the repository root with fresh shard files.
 
