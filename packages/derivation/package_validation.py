@@ -212,6 +212,22 @@ def _constrained_closure(
     }
 
 
+def _validation_reach(
+    member: Mapping[str, Any],
+    families_by_id: Mapping[str, Mapping[str, Any]],
+    families_by_subtotal: Mapping[str, str],
+    derived_row_families: Mapping[str, set[str]],
+) -> set[tuple[str, str, str]]:
+    reached = (
+        _families_reached(member, families_by_subtotal)
+        if member.get("schema") in ALL_VALIDATION_GRAPH_SCHEMAS else set()
+    )
+    reached.update(
+        (family, "itemizes_members") for family in derived_row_families.get(member["id"], set())
+    )
+    return _constrained_closure(reached, families_by_id)
+
+
 def _predicate_depth(node: Any) -> int:
     if not isinstance(node, dict):
         return 0
@@ -1707,6 +1723,8 @@ def compile_validation_graph(
     families_by_id: dict[str, dict[str, Any]],
     families_by_subtotal: dict[str, str],
     schemas: DerivationSchemas | None = None,
+    *,
+    derived_row_families: Mapping[str, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
     """Compile reachability-derived synthesized producers/edges (ADR-0066).
 
@@ -1719,16 +1737,12 @@ def compile_validation_graph(
     a loud programming error, never a contained `MemberIssue`.
     """
     compiled: list[dict[str, Any]] = []
+    row_families = derived_row_families or {}
     constrained_families = {f_id for f_id, f in families_by_id.items() if _is_constrained(f)}
 
     for member in resolved_members:
-        schema_val = member.get("schema")
-        if schema_val not in ALL_VALIDATION_GRAPH_SCHEMAS:
-            compiled.append(member)
-            continue
-
-        required_tuples = _constrained_closure(
-            _families_reached(member, families_by_subtotal), families_by_id
+        required_tuples = _validation_reach(
+            member, families_by_id, families_by_subtotal, row_families,
         )
         required_family_ids = {req[0] for req in required_tuples}
 
@@ -1773,7 +1787,9 @@ def check_validation_graph(
     compiled_members: list[dict[str, Any]],
     families_by_id: dict[str, dict[str, Any]],
     families_by_subtotal: dict[str, str],
-    package_id: str
+    package_id: str,
+    *,
+    derived_row_families: Mapping[str, set[str]] | None = None,
 ) -> list[MemberIssue]:
     issues: list[MemberIssue] = []
 
@@ -1792,14 +1808,16 @@ def check_validation_graph(
                 f"package already publishes validation symbol {symbol!r}, preventing synthesis"
             ))
 
+    row_families = derived_row_families or {}
     for member in compiled_members:
         schema_val = member.get("schema")
-        if schema_val not in ALL_VALIDATION_GRAPH_SCHEMAS:
+        authored_accounting = schema_val in ALL_VALIDATION_GRAPH_SCHEMAS
+        if not authored_accounting and member["id"] not in row_families:
             continue
 
         artifact_id = member["id"]
-        required_tuples = _constrained_closure(
-            _families_reached(member, families_by_subtotal), families_by_id
+        required_tuples = _validation_reach(
+            member, families_by_id, families_by_subtotal, row_families,
         )
 
         # Check SYNTHESIZED_PREREQUISITE_OMITTED over every compiled consumer
@@ -1825,12 +1843,15 @@ def check_validation_graph(
             (entry["family"]["id"], entry["family"]["version"], entry["relationship"])
             for entry in member.get("accounts_for", [])
         }
-        for req in sorted(required_tuples - declared):
+        # Derived row authority is declared by the attachment. The publisher
+        # schema has no accounts_for for the inferred edge.
+        expected_accounting = _validation_reach(member, families_by_id, families_by_subtotal, {})
+        for req in sorted(expected_accounting - declared):
             issues.append(MemberIssue(
                 artifact_id, member.get("version", ""), "FAMILY_ACCOUNTING_NOT_DECLARED",
                 f"artifact reaches constrained family {req[0]!r} via {req[2]!r} but does not declare accounting for it"
             ))
-        for dec in sorted(declared - required_tuples):
+        for dec in sorted(declared - expected_accounting):
             issues.append(MemberIssue(
                 artifact_id, member.get("version", ""), "FAMILY_ACCOUNTING_UNREACHED",
                 f"accounts_for names family {dec[0]!r} with {dec[2]!r}, which this artifact does not structurally reach"
@@ -3884,6 +3905,7 @@ def validate_package(
     bound_row_symbols = {key[0] for key in fact_types_by_key} | {
         binding.get("symbol") for binding in package.get("input_bindings", [])
     }
+    derived_row_families: dict[str, set[str]] = {}
     for pin, citizen in resolved:
         if citizen["schema"] not in ATTACHMENT_ROW_SET_SCHEMAS:
             continue
@@ -3922,6 +3944,8 @@ def validate_package(
                             pin["id"], pin["version"], "ATTACHMENT_DERIVED_ROW_AUTHORITY_MISMATCH",
                             f"part {part['part_id']!r} must share an exact publisher, subject and closure with its subtotal",
                         ))
+                    else:
+                        derived_row_families.setdefault(rows["publisher"]["id"], set()).add(family["id"])
                     continue
                 if rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"]:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_MEMBER_MISMATCH",
@@ -4302,9 +4326,13 @@ def validate_package(
                 ))
 
     final_resolved = compile_validation_graph(
-        [citizen for _, citizen in resolved], families_by_id, families_by_subtotal, schemas
+        [citizen for _, citizen in resolved], families_by_id, families_by_subtotal, schemas,
+        derived_row_families=derived_row_families,
     )
-    issues.extend(check_validation_graph(final_resolved, families_by_id, families_by_subtotal, package_id))
+    issues.extend(check_validation_graph(
+        final_resolved, families_by_id, families_by_subtotal, package_id,
+        derived_row_families=derived_row_families,
+    ))
 
     return PackageValidation(
         package_id=package_id,

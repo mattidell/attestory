@@ -442,10 +442,13 @@ def check_closed_invalid_member(candidate: rr.ReplayCore, acts: rr.Acts) -> Json
         assert [violation["block_code"] for violation in witness["value"]["violations"]] == [
             "HOLDING_PERIOD_MISMATCH",
         ]
-        published_total(result, [2100, 3300])
 
     result = run(candidate, invalid, "closed-invalid-member")
     assert_validation_failure(result)
+    total = row_for(result, TOTAL_RULE)
+    assert (total["disposition"], total["code"], total["missing"]) == (
+        "blocked", "DEPENDENCY_INVALID", sorted(SUBJECTS),
+    ), total
     row = row_for(result, DEMO_ATTACHMENT)
     assert (row["disposition"], row["code"], row["missing"]) == (
         "blocked", "DEPENDENCY_ABSENT", [validation],
@@ -455,13 +458,17 @@ def check_closed_invalid_member(candidate: rr.ReplayCore, acts: rr.Acts) -> Json
 
     original_init = _Run.__init__
 
-    def remove_attachment_gate(state: _Run, ctx: Any, schemas: Any) -> None:
-        attachment, = (rule for rule in ctx.rules if rule["id"] == DEMO_ATTACHMENT)
-        assert validation in attachment["requires"]
-        bypass = {**attachment, "requires": [req for req in attachment["requires"] if req != validation]}
-        original_init(state, replace(ctx, rules=[bypass if rule is attachment else rule for rule in ctx.rules]), schemas)
+    def remove_validation_gates(state: _Run, ctx: Any, schemas: Any) -> None:
+        rules = []
+        for rule in ctx.rules:
+            if rule["id"] in {DEMO_ATTACHMENT, MEMBER_RULE}:
+                assert validation in rule["requires"]
+                rule = {**rule, "requires": [req for req in rule["requires"] if req != validation]}
+            rules.append(rule)
+        ctx.rules[:] = rules
+        original_init(state, ctx, schemas)
 
-    with patch.object(_Run, "__init__", remove_attachment_gate):
+    with patch.object(_Run, "__init__", remove_validation_gates):
         bypassed = run(candidate, invalid, "closed-invalid-member-gate-removed")
     assert_validation_failure(bypassed)
     check_attachment(bypassed, [2100, 3300])
