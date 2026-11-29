@@ -63,3 +63,76 @@ and proceeds families' separate closures. The two cases
 `v84/matrix/m_absence_covered-lt` and `v84/matrix/m_absence_covered-st`
 pin this distinction. The attachment coverage checks still run before
 itemization or tie-out.
+
+## Recorded migration and replay
+
+The migration prepares a copy of each recorded act list for the existing
+package-adoption and SSA handover. It adopts core v110 with registry
+and release v108 and omits retired sale companions, their family acts,
+and closure answers. The sale finding, identity, and amount survive the
+copy. The published v109 stack and original act lists remain readable.
+
+The [census](track3-census.json) lists every affected return in classes
+1–3. Each entry gives the sale fact type, column, sale amount, and
+companion amount. A null amount denotes the absent side. Across 775
+distinct lists, there are 18 disagreeing lists (22 columns), 307
+missing-companion lists (465 columns), and 66 orphaned-companion lists
+(162 columns). Classes overlap across 333 lists. A missing companion in
+the census changes the outcome only where the legacy calculation used it.
+
+The three shards replayed all 775 lists on each core. The v109 census
+matched its pinned 691 saved runs and 84 error keys. v110 saved 764
+runs and kept 11 of those errors with the same error signature. Of the
+73 removed errors, 66 name an orphaned current companion in the census
+and seven name a companion still present at an earlier step in the act
+history. The replay found no new error keys.
+
+The [replay pins](track3-replay-pins.json) identify the 249 changed
+lists and pin their exact differences. The replay report gives the
+values, dispositions, codes, and itemized amounts behind each pin. It
+checks that each of the 2,005 published v110 columns matches the amount
+and input finding on its exact sale. Every changed result on a named
+class 1–3 list traces through the adopted dependencies to its sale or
+companion. Form 8949 can itemize a recorded zero from the sale where
+v109 had no separate adjustment row. The amount remains zero.
+
+### Dependence moved to the sale
+
+| Recorded keys | Retired dependency | v109 | v110 |
+| --- | --- | --- | --- |
+| `v84/matrix/m_absence_covered-lt` | Separate long-term covered basis and proceeds companion closures | Both subtotals publish zero | Both subtotals block `SOURCE_SET_UNCLOSED` until the sale family is closed |
+| `v84/matrix/m_absence_covered-st` | Separate short-term covered basis and proceeds companion closures | Both subtotals publish zero | Both subtotals block `SOURCE_SET_UNCLOSED` until the sale family is closed |
+| `v81/case/t2_stage1`, `t2_stage2`, `t2_stage3`, `t2_stage4` | Short-term covered proceeds companion, still present at the point of sale removal | `FindingModelError` at the historical presence check | Saves a result based on the current sale state |
+| `v81/case/t3_stage1`, `t3_stage2`, `t3_stage3` | Short-term covered wash-sale proceeds companion, still present at the point of sale removal | `FindingModelError` at the historical presence check | Saves a result based on the current sale state |
+
+The attachment stays blocked with `DEPENDENCY_ABSENT` in both empty
+covered-family cases. Their replay proof checks the precise v109
+closure-mapping pins for both companion columns. The blocked lines ask the same sale-family closure questions. The seven
+traces had no current orphan at the end of the recorded list. Their v109 errors
+name the retired companion that was temporarily orphaned in the history.
+
+### Controls and reproduction
+
+The live runner rejects a retained companion. A second control inserts
+the companion's differing amount into the sale. Both the migration check
+and the published-column comparison detect the substitution. The
+replay coverage check also rejects a skipped return. The attachment
+control restores coverage-first ordering and reproduces the code change.
+
+Run the migration from the repository root with fresh shard files.
+
+```sh
+proof=docs/phases/engine-breadth/milestones/sale-amounts-once-evidence
+replay_dir=$(mktemp -d)
+PYTHONPATH=. timeout 200 python3 "$proof/track3_replay.py" census "$replay_dir"
+
+for shard in 0 1 2; do
+  PYTHONPATH=. timeout 2100 python3 "$proof/track3_replay.py" replay \
+    "$replay_dir/input-$shard.json" "$replay_dir/part-$shard.json" --workers 3 &
+done
+wait
+
+PYTHONPATH=. timeout 60 python3 "$proof/track3_replay.py" compare \
+  "$replay_dir/census.json" "$replay_dir/summary.json" "$replay_dir"/part-*.json
+PYTHONPATH=. timeout 125 python3 "$proof/track3_replay.py" controls
+```

@@ -1,0 +1,5344 @@
+{
+  "v81/case/a_adjustment_row_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/a_basis_row_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/a_duplicate_on_direct": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/a_g_disagrees": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        "2000.0"
+      ]
+    ]
+  },
+  "v81/case/a_high_and_w_row": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/case/a_proceeds_row_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/b_code_b_ic3": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/b_code_b_v80_route": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_a_and_b": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_a_and_b_q1_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_a_c_ic3_no_v80_ic_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_a_c_ic3_unanswered_v80_ic_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_a_c_ic3_yes_v80_ic_no": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_a_c_ic3_yes_v80_ic_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_d_and_e": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_q3_yes_nothing_beside_b": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_q3_yes_nothing_beside_c": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/m_q3_yes_nothing_beside_direct": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/case/m_q3_yes_nothing_beside_w": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/case/mixed_a_d_c_direct": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/case/t2_stage0": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/case/t2_stage4_keep_covered": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/case/t3_stage0": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "4500.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "4500.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/case/x_basis_row_is_corrected": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "basis",
+        "7000.0",
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        "0.0"
+      ]
+    ]
+  },
+  "v81/case/x_bw_g_omits_w": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "-500.0",
+        "-1500.0"
+      ]
+    ]
+  },
+  "v81/case/x_corrected_basis_changed_g_stale": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "2000.0",
+        "3000.0"
+      ]
+    ]
+  },
+  "v81/case/x_d_adjustment_row_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-lt-txn",
+        "adjustment",
+        "-1000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_d_basis_row_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_d_proceeds_row_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_dup_box_c_ic3_no": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_dup_box_c_ic3_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_dup_covered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/case/x_dup_covered_st": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/case/x_dup_covered_w_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/case/x_dup_covered_w_st": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/case/x_dup_noncovered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_dup_noncovered_st": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/case/x_g_sign_flipped": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        "-3000.0"
+      ]
+    ]
+  },
+  "v81/case/x_shared_transaction_missing_g": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "-6000.0",
+        null
+      ]
+    ]
+  },
+  "v81/neighbour/n_b_zero_proceeds": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/neighbour/n_b_zero_proceeds_zero_basis": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_lt_collectibles_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_lt_market_discount_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_lt_qof_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_lt_tsa_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_lt_zero_proceeds": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "500.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "0.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "500.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_st_ordinary_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_st_zero_proceeds": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "500.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "0.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "500.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_st_zero_proceeds_zero_basis": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "0.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "0.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "0.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_tsa_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_covered_tsa_yes_no8949": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_b_and_covered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_b_and_e": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_covered_st_and_covered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_covered_st_and_w_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_e_and_covered_st": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_w_st_and_covered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_dup_w_st_and_w_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_e_zero_proceeds": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/neighbour/n_two_b_and_covered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_two_covered_st_and_covered_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_two_w_st_and_w_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_w_lt_collectibles_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_w_lt_zero_proceeds": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "500.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "0.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "500.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_w_st_tsa_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/neighbour/n_w_zero_proceeds": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "500.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "0.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "500.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "300.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_boundary_no_with_member": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_both_boundaries_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "2000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_flag_corrected_to_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "2000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_flag_corrected_to_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "2000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_flag_no_path_a": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "2000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_flag_no_st": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "8000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "2000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "8000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_flag_no_w_lt": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        "1000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "1000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_covered_flag_no_w_st": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "1000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "1000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_late_member_reopened": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_late_member_unclosed": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_late_yes_stale": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_c_loss_on_b_in_class_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_c_loss_on_b_in_class_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_e_basis_object_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_e_basis_scalar_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_e_proceeds_scalar_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_f_gain_on_e_in_class_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_mixed_abcf_in_class_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_probe_mixed_abcf_in_class_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_t0_b_loss_8949_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/carried_t0_b_w_scalar_only_on_gain": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        "500.0"
+      ]
+    ]
+  },
+  "v81/v80/carried_yes_then_no_with_member": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/probe_a_bw_on_w_broker": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "4500.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "1000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "4500.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "1000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_bw_on_w_fixed": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "1000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "1000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_bw_on_w_fixed_path_b_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "1000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "1000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_high_direct_broker_honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_high_direct_broker_no8949": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_high_direct_fixed_honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_high_direct_fixed_no8949": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_high_on_b_fixed": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/probe_a_high_on_w_broker": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "3000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        null,
+        "3000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_loss_direct_broker_no8949": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "3000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "3000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_loss_direct_fixed_no8949": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "9000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "9000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_a_loss_on_b_fixed": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/probe_b_code_b_on_b": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/probe_d_low_direct_broker_honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "2000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_d_low_direct_fixed_no8949": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        "3000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "3000.0"
+      ]
+    ]
+  },
+  "v81/v80/probe_d_low_on_e_fixed": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_c_and_f_same_sale": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_c_basis_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "basis",
+        "8000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_c_loss": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_c_loss_path_b_unanswered": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_c_proceeds_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "proceeds",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_d3_b_basis_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "basis",
+        "8000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_d3_b_orphan_basis": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/v80/v80_d3_b_proceeds_missing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "proceeds",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_dup_b_and_c_ic_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_dup_b_and_c_ic_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_f_gain": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_f_gain_new_ic_no": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_f_gain_new_ic_unanswered": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_f_gain_path_b_unanswered": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_f_gain_q2_no_with_member": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_f_holding_mismatch": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_b_q1_no_with_member": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_bf_yes_yes": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_c_8949_yes_pathb_no": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_c_new_ic_no": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_c_q2_no_with_member": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_e_yes_q2_yes_nothing": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_m_f_q1_yes_nothing": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_mixed_abcf": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "5000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "4000.0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v81/v80/v80_q2_late_yes_reanswered": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_q2_late_yes_stale": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_t1_stage2": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_t1_stage3": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_t2_stage0": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_t2_stage1": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_t2_stage2": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_t2_stage3": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v81/v80/v80_w_c_amounts_disagree": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "proceeds",
+        "2000.0",
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "basis",
+        "8000.0",
+        "2000.0"
+      ]
+    ]
+  },
+  "v82/b47_unanswered/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b4_box_c_only/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b4_same_statement_two_sales/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b4_two_statements_one_unanswered/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b4_two_statements_one_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b4_yes_noncovered/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b7_two_statements_one_unanswered/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b7_yes_gain/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/b7_yes_noncovered/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/m_2a_box_f_loss/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/n_box_c_q2_no/base_exception1": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/n_box_c_q2_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/n_box_e_q1_no/base_exception1": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/n_box_e_q1_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/n_covered_basis_row_missing/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000",
+        null
+      ]
+    ]
+  },
+  "v82/n_covered_two_sales_one_disagrees/honest": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "2000",
+        "1000"
+      ]
+    ]
+  },
+  "v82/n_covered_two_sales_one_rowless/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "6000",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "2000",
+        null
+      ]
+    ]
+  },
+  "v82/n_w_adjustment_row_missing/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300",
+        null
+      ]
+    ]
+  },
+  "v82/n_w_proceeds_row_disagrees/honest": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        "4000",
+        "3000"
+      ]
+    ]
+  },
+  "v82/p0_b1_box4_backup_withholding/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_b2_box7_loss_not_allowed/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_b4_collectibles_box_b/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_b5_ordinary_box_e/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_b6_qof_box_e/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_c4_no1099b_zero_zero/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d1_no1099b_negative_proceeds/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d1_noncovered_negative_proceeds/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d2_no1099b_zero_proceeds/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d2_noncovered_zero_proceeds/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d3_no1099b_zero_zero/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d3_noncovered_zero_zero/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d4_no1099b_equal/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d4_noncovered_equal/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_d6_w_adjustment_row_disagrees/honest": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "adjustment",
+        "300",
+        "3000"
+      ]
+    ]
+  },
+  "v82/p0_d7_covered_rows_disagree/honest": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000",
+        "4000"
+      ]
+    ]
+  },
+  "v82/p0_d8_covered_rows_missing/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_covered_lt__noncovered_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_covered_lt__noncovered_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_covered_st__noncovered_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_covered_st__noncovered_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_noncovered_lt__codeb_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_noncovered_lt__codeb_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_noncovered_st__codeb_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_noncovered_st__codeb_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_noncovered_st__noncovered_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_w_lt__noncovered_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_w_lt__noncovered_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_w_st__noncovered_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_e_w_st__noncovered_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_f_no1099b_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_f_no1099b_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_f_noncovered_lt/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p0_f_noncovered_st/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_no1099b_st_only2a_no_nolosses_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_no1099b_st_only2a_no_nolosses_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_no1099b_st_only2a_yes_nolosses_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_no1099b_st_only2a_yes_nolosses_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_noncovered_lt_only2a_no_nolosses_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_noncovered_lt_only2a_no_nolosses_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_noncovered_lt_only2a_yes_nolosses_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/p_noncovered_lt_only2a_yes_nolosses_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/r_f1_covered_extra_rows/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "1000"
+      ]
+    ]
+  },
+  "v82/r_f1_covered_lt_rows_alone/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "proceeds",
+        null,
+        "5000"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-lt-txn",
+        "basis",
+        null,
+        "1000"
+      ]
+    ]
+  },
+  "v82/r_f1_covered_rows_alone/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "5000"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "1000"
+      ]
+    ]
+  },
+  "v82/r_f1_covered_sale_removed/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        null,
+        "7000"
+      ]
+    ]
+  },
+  "v82/r_f1_covered_sale_removed_after_basis_row/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        null,
+        "10000"
+      ]
+    ]
+  },
+  "v82/r_f1_w_adjustment_row_alone/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-lt-txn",
+        "adjustment",
+        null,
+        "300"
+      ]
+    ]
+  },
+  "v82/r_f1_w_extra_rows/honest": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "proceeds",
+        null,
+        "5000"
+      ],
+      [
+        "tax.us.2025.f1099b.covered-w-st-txn",
+        "basis",
+        null,
+        "1000"
+      ]
+    ]
+  },
+  "v82/r_f2_box_c_zero/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/r_f2_box_e_gain_base_answers/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/r_f2_box_e_zero_net_beside_2a/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t1_s1/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t1_s2/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_s0/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_s1/base_exception1": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_s1/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_s2/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_s3_no/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_s3_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t2_same_statement/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t3_s0/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t3_s2/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t3_s3_yes/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t5_s1/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v82/t5_s2/honest": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/a_adjustment_row_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/a_basis_row_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/a_duplicate_on_direct/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.covered-st-txn",
+        "basis",
+        "7000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/a_g_disagrees/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        "2000.0"
+      ]
+    ]
+  },
+  "v83/returns/case/a_proceeds_row_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "proceeds",
+        "10000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/b_code_b_ic3/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/b_code_b_v80_route/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_a_and_b/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_a_and_b_q1_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_a_c_ic3_no_v80_ic_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_a_c_ic3_unanswered_v80_ic_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_a_c_ic3_yes_v80_ic_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_a_c_ic3_yes_v80_ic_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_d_and_e/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_q3_yes_nothing_beside_b/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/m_q3_yes_nothing_beside_c/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/mixed_a_d_c_direct/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_basis_row_is_corrected/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "basis",
+        "7000.0",
+        "4000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        "0.0"
+      ]
+    ]
+  },
+  "v83/returns/case/x_bw_g_omits_w/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "-500.0",
+        "-1500.0"
+      ]
+    ]
+  },
+  "v83/returns/case/x_corrected_basis_changed_g_stale/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "2000.0",
+        "3000.0"
+      ]
+    ]
+  },
+  "v83/returns/case/x_d_adjustment_row_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-lt-txn",
+        "adjustment",
+        "-1000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_d_basis_row_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_d_proceeds_row_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_dup_box_c_ic3_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_dup_box_c_ic3_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_dup_noncovered_lt/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_dup_noncovered_st/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/case/x_g_sign_flipped/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "3000.0",
+        "-3000.0"
+      ]
+    ]
+  },
+  "v83/returns/case/x_remove_sale_keep_rows/recorded": {
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "proceeds",
+        null,
+        "10000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "basis",
+        null,
+        "7000.0"
+      ],
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        null,
+        "3000.0"
+      ]
+    ]
+  },
+  "v83/returns/case/x_shared_transaction_missing_g/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.code-b-st-txn",
+        "adjustment",
+        "-6000.0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_b_zero_proceeds/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_b_zero_proceeds_zero_basis/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_dup_b_and_covered_lt/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_dup_b_and_e/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_dup_e_and_covered_st/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_e_zero_proceeds/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/neighbour/n_two_b_and_covered_lt/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_boundary_no_with_member/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_late_member_reopened/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_late_member_unclosed/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_late_yes_stale/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_c_loss_on_b_in_class_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_c_loss_on_b_in_class_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_e_basis_object_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_e_basis_scalar_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "basis",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_e_proceeds_scalar_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "proceeds",
+        "6000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_f_gain_on_e_in_class_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_mixed_abcf_in_class_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_probe_mixed_abcf_in_class_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_t0_b_loss_8949_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_t0_b_w_scalar_only_on_gain/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        "500.0"
+      ]
+    ]
+  },
+  "v83/returns/v80/carried_yes_then_no_with_member/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/probe_a_high_on_b_fixed/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/probe_a_loss_on_b_fixed/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/probe_b_code_b_on_b/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/probe_d_low_on_e_fixed/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_c_and_f_same_sale/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_c_basis_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "basis",
+        "8000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_c_basis_object_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_c_loss/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_c_loss_path_b_unanswered/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_c_proceeds_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "proceeds",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_d3_b_basis_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "basis",
+        "8000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_d3_b_orphan_basis/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ],
+    "orphaned": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "basis",
+        null,
+        "4000.0"
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_d3_b_proceeds_missing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "proceeds",
+        "2000.0",
+        null
+      ],
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_dup_b_and_c_ic_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_dup_b_and_c_ic_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_f_gain/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_f_gain_new_ic_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_f_gain_new_ic_unanswered/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_f_gain_path_b_unanswered/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_f_gain_q2_no_with_member/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_f_holding_mismatch/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_b_q1_no_with_member/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_bf_yes_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_c_8949_yes_pathb_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_c_new_ic_no/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_c_q2_no_with_member/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_e_yes_q2_yes_nothing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_m_f_q1_yes_nothing/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_mixed_abcf/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_q2_late_yes_reanswered/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_q2_late_yes_stale/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_t1_stage2/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_t1_stage3/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f8949.no1099b-lt-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_t2_stage0/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_t2_stage1/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_t2_stage2/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_t2_stage3/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/returns/v80/v80_w_c_amounts_disagree/recorded": {
+    "disagreeing": [
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "proceeds",
+        "2000.0",
+        "6000.0"
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "basis",
+        "8000.0",
+        "2000.0"
+      ]
+    ]
+  },
+  "v83/track0/s0/b4_yes_noncovered": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_lt_positive": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_lt_unrecorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_lt_v82_only": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_lt_zero": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_st_positive": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_st_unrecorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_st_v82_only": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/track0/s3/m_noncovered_st_zero": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v83/zero/v80/carried_t0_b_loss_8949_yes/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v83/zero/v80/v80_t2_stage3/recorded": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0",
+        null
+      ],
+      [
+        "tax.us.2025.f8949.no1099b-st-txn",
+        "adjustment",
+        "0",
+        null
+      ]
+    ]
+  },
+  "v84/authority/alc_noncovered-lt_gain": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/authority/alc_noncovered-lt_loss": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/authority/alc_noncovered-st_gain": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/authority/alc_noncovered-st_loss": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/matrix/m_noncovered-lt_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/matrix/m_noncovered-lt_unanswered": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/matrix/m_noncovered-lt_yes_zero": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-lt-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/matrix/m_noncovered-st_no": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/matrix/m_noncovered-st_unanswered": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  },
+  "v84/matrix/m_noncovered-st_yes_zero": {
+    "missing": [
+      [
+        "tax.us.2025.f1099b.noncovered-st-txn",
+        "adjustment",
+        "0.0",
+        null
+      ]
+    ]
+  }
+}

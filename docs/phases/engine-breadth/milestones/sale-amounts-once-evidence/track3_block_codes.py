@@ -46,6 +46,13 @@ def check_absence(legacy, successor, acts, term):
     old_block, new_block = attachment_block(before), attachment_block(after)
     assert old_block[:2] == new_block[:2] == ("blocked", "DEPENDENCY_ABSENT")
     assert set(old_block[2]) <= set(new_block[2])
+    line = f"{PREFIX}schedule-d.line-{'1a' if term == 'st' else '8a'}"
+    reasons = [
+        next(section["resolved"]["reasons"] for section in result["model"]["sections"]
+             if section["field"]["id"] == line)
+        for result in (before, after)
+    ]
+    assert reasons[0] and reasons[0] == reasons[1]
 
 
 def recorded_cases() -> None:
