@@ -1694,9 +1694,31 @@ def _closure_question_reasons(
     # Resolved members by id, with each member's own constraint meanings
     # computed at most once, so ``meaning_for`` does not rescan every member.
     members_by_id: dict[str, list[Mapping[str, Any]]] = {}
+    derived_row_reads: dict[tuple[str, str], str] = {}
     for member in resolved_members:
         members_by_id.setdefault(str(member.get("id")), []).append(member)
+        if member.get("schema") in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+            for item in member["itemizations"]:
+                for row_set in item["row_sets"]:
+                    spec = row_set["rows"]
+                    if spec["op"] == "collect_subject_results":
+                        derived_row_reads[(row_set["subtotal_symbol"], spec["subject"]["id"])] = spec["symbol"]
     owned_meanings: dict[int, Mapping[str, str]] = {}
+
+    def derived_subject_blocks(current: Mapping[str, Any], key: str) -> list[Mapping[str, Any]] | None:
+        """A subtotal names a subject whose publisher was blocked, absent or ambiguous."""
+        subject, separator, _identity = key.partition("|")
+        if not derived_row_reads or not separator:
+            return None
+        for member in members_by_id.get(str(current.get("artifact_id")), ()):
+            subtotal = member.get("publishes")
+            if not isinstance(subtotal, str):
+                continue
+            symbol = derived_row_reads.get((subtotal, subject))
+            if symbol is not None:
+                return [item for item in by_symbol.get(f"{symbol}|{key}", ())
+                        if item.get("disposition") == "blocked"]
+        return None
 
     question_target_ids = {
         fact_type: {
@@ -1926,7 +1948,11 @@ def _closure_question_reasons(
                 continue
             if explain(current, key):
                 continue
-            blocked = [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            subject_blocks = derived_subject_blocks(current, key)
+            blocked = (
+                subject_blocks if subject_blocks is not None
+                else [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            )
             if blocked:
                 for blocked_row in blocked:
                     if not walk_mixed(blocked_row, seen | {key}):
@@ -1935,7 +1961,7 @@ def _closure_question_reasons(
                         all_explained = False
                 continue
             bound = (symbol_fact_types or {}).get(key, key)
-            if record_input_fact(key, bound, current):
+            if subject_blocks is None and record_input_fact(key, bound, current):
                 continue
             if current.get("code") != "SOURCE_SET_UNCLOSED" and follow_member(current, key, seen):
                 continue
@@ -1969,10 +1995,15 @@ def _closure_question_reasons(
                 continue
             if explain(current, key):
                 continue
-            blocked = [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            subject_blocks = derived_subject_blocks(current, key)
+            blocked = (
+                subject_blocks if subject_blocks is not None
+                else [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            )
             if not blocked:
                 bound = (symbol_fact_types or {}).get(key, key)
-                if current.get("code") == "DEPENDENCY_ABSENT" and record_input_fact(key, bound, current):
+                if (subject_blocks is None and current.get("code") == "DEPENDENCY_ABSENT"
+                        and record_input_fact(key, bound, current)):
                     continue
                 if current.get("code") != "SOURCE_SET_UNCLOSED" and follow_member(current, key, seen):
                     continue
