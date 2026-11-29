@@ -1,0 +1,32 @@
+{
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "id": "tax.us.2025.rule.f1099b.covered-w-lt-txn.derived-adjustment",
+  "schema": "rule-artifact.v17",
+  "version": "v1",
+  "subject": {
+    "id": "tax.us.2025.f1099b.covered-w-lt-txn",
+    "version": "v1"
+  },
+  "publishes": "tax.us.2025.f1099b.covered-w-lt-txn.derived-adjustment",
+  "requires": [
+    "tax.us.2025.f1099b.covered-w-lt-txn"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.f1099b.covered-w-lt-txn",
+    "field": "box_1g_wash_sale_disallowed_amount"
+  },
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099b.covered-w-lt-txn"
+    ]
+  }
+}

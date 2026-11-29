@@ -45,6 +45,7 @@ from packages.derivation.derived_enumeration import derived_activity_present, fa
 from packages.derivation.explanation_graph import GraphBuilder, validate_graph, validate_output_schema
 from packages.derivation.schema_capabilities import (
     ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS,
+    ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS,
     ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
     ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS,
     ATTACHMENT_PROJECTION_ROW_SETS_SCHEMAS,
@@ -1653,6 +1654,8 @@ def _closure_question_reasons(
     """
     questions: dict[str, str] = {}
     input_questions: dict[str, str] = {}
+    from packages.tax.sale_recording import is_sale_flag_producer, sale_flag_question
+
     family_block_explanations: dict[tuple[str, str], Mapping[str, Any]] = {}
     for member in resolved_members:
         schema = str(member.get("schema", ""))
@@ -1672,7 +1675,10 @@ def _closure_question_reasons(
         fact_type = member.get("fact_type")
         if (schema.startswith("input-question.")
                 and isinstance(asked, str) and asked.strip() and isinstance(fact_type, Mapping)):
-            input_questions[str(fact_type.get("id"))] = asked
+            target_type = str(fact_type.get("id"))
+            producer = {key: member.get(key) for key in ("schema", "id", "version")}
+            lookup = str(member["id"]) if is_sale_flag_producer(target_type, producer) else target_type
+            input_questions[lookup] = asked
         if (schema.startswith("family-block-explanation.")
                 and isinstance(member.get("family_id"), str)
                 and isinstance(member.get("block_code"), str)
@@ -1693,9 +1699,31 @@ def _closure_question_reasons(
     # Resolved members by id, with each member's own constraint meanings
     # computed at most once, so ``meaning_for`` does not rescan every member.
     members_by_id: dict[str, list[Mapping[str, Any]]] = {}
+    derived_row_reads: dict[tuple[str, str], str] = {}
     for member in resolved_members:
         members_by_id.setdefault(str(member.get("id")), []).append(member)
+        if member.get("schema") in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+            for item in member["itemizations"]:
+                for row_set in item["row_sets"]:
+                    spec = row_set["rows"]
+                    if spec["op"] == "collect_subject_results":
+                        derived_row_reads[(row_set["subtotal_symbol"], spec["subject"]["id"])] = spec["symbol"]
     owned_meanings: dict[int, Mapping[str, str]] = {}
+
+    def derived_subject_blocks(current: Mapping[str, Any], key: str) -> list[Mapping[str, Any]] | None:
+        """A subtotal names a subject whose publisher was blocked, absent or ambiguous."""
+        subject, separator, _identity = key.partition("|")
+        if not derived_row_reads or not separator:
+            return None
+        for member in members_by_id.get(str(current.get("artifact_id")), ()):
+            subtotal = member.get("publishes")
+            if not isinstance(subtotal, str):
+                continue
+            symbol = derived_row_reads.get((subtotal, subject))
+            if symbol is not None:
+                return [item for item in by_symbol.get(f"{symbol}|{key}", ())
+                        if item.get("disposition") == "blocked"]
+        return None
 
     question_target_ids = {
         fact_type: {
@@ -1882,17 +1910,19 @@ def _closure_question_reasons(
                 fix_ft = declared.get("fact_type")
                 if isinstance(fix_ft, Mapping) and isinstance(fix_ft.get("id"), str):
                     fix_ft_id = str(fix_ft["id"])
+                    flag_question = sale_flag_question(fix_ft_id) if key == "BOX_1G_AMOUNT_WITHOUT_FLAG" else None
+                    lookup = flag_question if flag_question in input_questions else fix_ft_id
                     if sale_questions is not None and sale_questions.applies(fix_ft_id):
                         frames[-1].sale_traces[fix_ft_id, id(current), key] = (fix_ft_id, current, key, declared)
                     matched_target = False
                     for member_fact_id in sorted((member_violation_targets or {}).get((family_id, key), ())):
                         if "|" in member_fact_id:
                             candidate_id = f"{fix_ft_id}|{member_fact_id.partition('|')[2]}"
-                            if candidate_id in question_target_ids.get(fix_ft_id, set()):
-                                record_input_fact(candidate_id, fix_ft_id, fixing=True)
+                            if candidate_id in question_target_ids.get(lookup, set()):
+                                record_input_fact(candidate_id, lookup, fixing=True)
                                 matched_target = True
                     if not matched_target:
-                        record_input_fact(fix_ft_id, fix_ft_id, fixing=True)
+                        record_input_fact(lookup, lookup, fixing=True)
                 return True
         sentence = meaning_for(current, key)
         if sentence:
@@ -1925,7 +1955,11 @@ def _closure_question_reasons(
                 continue
             if explain(current, key):
                 continue
-            blocked = [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            subject_blocks = derived_subject_blocks(current, key)
+            blocked = (
+                subject_blocks if subject_blocks is not None
+                else [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            )
             if blocked:
                 for blocked_row in blocked:
                     if not walk_mixed(blocked_row, seen | {key}):
@@ -1934,7 +1968,7 @@ def _closure_question_reasons(
                         all_explained = False
                 continue
             bound = (symbol_fact_types or {}).get(key, key)
-            if record_input_fact(key, bound, current):
+            if subject_blocks is None and record_input_fact(key, bound, current):
                 continue
             if current.get("code") != "SOURCE_SET_UNCLOSED" and follow_member(current, key, seen):
                 continue
@@ -1968,10 +2002,15 @@ def _closure_question_reasons(
                 continue
             if explain(current, key):
                 continue
-            blocked = [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            subject_blocks = derived_subject_blocks(current, key)
+            blocked = (
+                subject_blocks if subject_blocks is not None
+                else [r for r in by_symbol.get(key, []) if r.get("disposition") == "blocked"]
+            )
             if not blocked:
                 bound = (symbol_fact_types or {}).get(key, key)
-                if current.get("code") == "DEPENDENCY_ABSENT" and record_input_fact(key, bound, current):
+                if (subject_blocks is None and current.get("code") == "DEPENDENCY_ABSENT"
+                        and record_input_fact(key, bound, current)):
                     continue
                 if current.get("code") != "SOURCE_SET_UNCLOSED" and follow_member(current, key, seen):
                     continue
@@ -2253,12 +2292,17 @@ def _statement_reasons(
     return out
 
 
-def _question_group_id(fact_type_id: str, fact_type_version: str, keys: Sequence[Mapping[str, str]]) -> str:
+def _question_group_id(
+    fact_type_id: str, fact_type_version: str, keys: Sequence[Mapping[str, str]],
+    field_question: str | None = None,
+) -> str:
     identity = {
         "factTypeId": fact_type_id,
         "factTypeVersion": fact_type_version,
         "identityKeys": [{"name": item["name"], "value": item["value"]} for item in keys],
     }
+    if field_question is not None:
+        identity["fieldQuestion"] = field_question
     canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "question-" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -2312,12 +2356,13 @@ def _question_group_catalog(
         scope: Mapping[str, str],
         family_id: str | None = None,
         fact_type_id: str | None = None,
+        field_question: str | None = None,
     ) -> None:
         identity_keys = [{"name": name, "value": value} for name, value in fact.keys]
         expected_fact_id = fact_id_for(fact.fact_type_id, tuple((key["name"], key["value"]) for key in identity_keys))
         if fact.fact_id != expected_fact_id:
             raise PresentationModelError("question target has a noncanonical fact identity")
-        group_id = _question_group_id(fact.fact_type_id, fact_type_version, identity_keys)
+        group_id = _question_group_id(fact.fact_type_id, fact_type_version, identity_keys, field_question)
         answer_target = {
             "factTypeId": fact.fact_type_id,
             "factTypeVersion": fact_type_version,
@@ -2466,11 +2511,15 @@ def _question_group_catalog(
         version = type_version(target_id, target_pin_version, owner=str(member.get("id")))
         if version is None:
             continue
+        from packages.tax.sale_recording import is_sale_flag_producer
+
+        field_question = str(producer["id"]) if is_sale_flag_producer(target_id, producer) else None
         for fact in facts_by_type.get(target_id, []):
             scope = {"kind": "fact", "id": fact.fact_id, "status": answer_status(fact.fact_id)}
             add_target(
                 fact=fact, fact_type_version=version, question=question,
-                producer=producer, scope=scope, fact_type_id=target_id,
+                producer=producer, scope=scope, fact_type_id=field_question or target_id,
+                field_question=field_question,
             )
 
     for references in (*by_family.values(), *by_fact_type.values()):
@@ -6349,6 +6398,84 @@ def _validate_serialized_adjustment_correspondence(
     return serialized_rows
 
 
+def _derived_attachment_leaves(
+    spec: Mapping[str, Any],
+    row_set: Mapping[str, Any],
+    *,
+    attachment_finding: Mapping[str, Any],
+    subtotal: Mapping[str, Any],
+    publications: Mapping[str, Mapping[str, Any]],
+    acts: Mapping[str, Mapping[str, Any]],
+    ledger: Mapping[str, Mapping[str, Any]],
+    subjects: Mapping[str, str],
+    run_id: str,
+) -> set[tuple[str, str]]:
+    """Reconcile the ordered itemization with the subtotal and recorded subjects."""
+    from packages.derivation.publication_correspondence import matches_publication_act
+    from packages.derivation.runner import _value_str
+
+    adopted = [pin for pin in attachment_finding["pins"] if pin.get("role") == "adoption"]
+    if len(adopted) != 1 or adopted[0] not in subtotal["pins"]:
+        raise PresentationModelError("derived attachment and subtotal disagree on the adopted package")
+    symbol = spec["symbol"]
+    publisher = spec["publisher"]
+    publisher_pin = {"role": "computation", **publisher}
+    prefix = symbol + "|"
+    published_subjects: set[str] = set()
+    for act in acts.values():
+        finding = act["finding"]
+        keyed = finding.get("symbol")
+        if not isinstance(keyed, str) or not keyed.startswith(prefix):
+            continue
+        subject = keyed.removeprefix(prefix)
+        if subject not in subjects or publisher_pin not in finding.get("pins", ()):
+            continue
+        if subject in published_subjects:
+            raise PresentationModelError(f"ambiguous derived attachment publications for current subject {subject!r}")
+        published_subjects.add(subject)
+    leaves: dict[str, str] = {}
+    expected: dict[str, dict[str, str]] = {}
+    for pin in subtotal["pins"]:
+        if pin.get("role") != "input" or pin.get("origin") != "derived":
+            continue
+        fid = pin["id"]
+        finding = publications.get(fid, {})
+        disposition = ledger.get(fid, {})
+        keyed = finding.get("symbol", "")
+        subject = keyed.removeprefix(prefix)
+        source_id = subjects.get(subject)
+        if (
+            not keyed.startswith(prefix)
+            or subject in expected
+            or source_id is None
+            or finding.get("id") != fid
+            or pin["version"] != finding.get("version")
+            or pin not in attachment_finding["pins"]
+            or adopted[0] not in finding.get("pins", ())
+            or disposition.get("artifact_id") != publisher["id"]
+            or disposition.get("symbol") != keyed
+            or not matches_publication_act(finding, acts.get(fid), run_id, disposition.get("act_id"))
+            or publisher_pin not in finding["pins"]
+            or {"role": "input", "id": source_id, "version": "v1", "origin": "assertion"} not in finding["pins"]
+        ):
+            raise PresentationModelError(f"derived attachment row {fid!r} disagrees with its publication or current subject")
+        expected[subject] = {"finding_id": fid, "value": _value_str(finding["value"])}
+        leaves[subject] = source_id
+
+    rows = [expected[subject] for subject in sorted(expected)]
+    total = sum((Decimal(row["value"]) for row in rows), Decimal(0))
+    if (
+        expected.keys() != subjects.keys()
+        or row_set.get("source_family") != spec["source_family"]
+        or row_set.get("rows") != rows
+        or row_set.get("row_sum") != _value_str(total)
+        or row_set.get("subtotal") != {"symbol": subtotal["symbol"], "value": _value_str(total)}
+        or Decimal(str(subtotal["value"])) != total
+    ):
+        raise PresentationModelError(f"derived attachment rows disagree with the ordered subtotal coverage for {symbol!r}")
+    return {(fid, "v1") for fid in leaves.values()}
+
+
 def _resolve_attachment(
     attachment: Mapping[str, Any],
     *,
@@ -6357,6 +6484,9 @@ def _resolve_attachment(
     state: FindingState,
     pin_labels: dict[str, str],
     dispositions: Sequence[Mapping[str, Any]] | None = None,
+    publication_acts: Mapping[str, Mapping[str, Any]] | None = None,
+    current_finding_ids: frozenset[str] | None = None,
+    run_id: str | None = None,
     provenance_out: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Resolve one attachment citizen to its status entry and, only when
@@ -6394,6 +6524,47 @@ def _resolve_attachment(
     attachment_finding = publications_by_id.get(row.get("finding_id", ""))
     if attachment_finding is None:
         raise PresentationModelError(f"attachment cites unrecorded finding {row.get('finding_id')!r}")
+    derived_parts = [
+        part for part in attachment["itemizations"]
+        if any(row_set["rows"]["op"] == "collect_subject_results" for row_set in part.get("row_sets", []))
+    ]
+    if derived_parts:
+        from packages.derivation.publication_correspondence import matches_publication_act
+
+        if publication_acts is None or run_id is None or current_finding_ids is None:
+            raise PresentationModelError("derived attachment rows require same-run acts and current subjects")
+        if not matches_publication_act(
+            attachment_finding, publication_acts.get(attachment_finding["id"]), run_id, row.get("act_id"),
+        ):
+            raise PresentationModelError("attachment finding disagrees with its publication act")
+        value = attachment_finding["value"]
+        if (
+            not isinstance(value, Mapping)
+            or [item.get("part_id") for item in value.get("itemizations", [])]
+            != [part["part_id"] for part in attachment["itemizations"]]
+        ):
+            raise PresentationModelError("derived attachment disagrees with the declared itemization parts")
+        ledger = {
+            entry["finding_id"]: entry
+            for entry in dispositions or ()
+            if entry.get("disposition") == "published" and "finding_id" in entry
+        }
+        current_facts = facts_of(state.fact_state)
+        subject_types = {
+            part["row_sets"][0]["rows"]["subject"]["id"] for part in derived_parts
+        }
+        current_subjects: dict[str, dict[str, str]] = {type_id: {} for type_id in subject_types}
+        for fid in current_finding_ids:
+            recorded = state.findings.get(fid)
+            if recorded is None:
+                continue
+            fact_id = recorded["fact_id"]
+            fact = current_facts.get(fact_id)
+            if fact is not None and fact.fact_type_id in current_subjects:
+                current = current_subjects[fact.fact_type_id]
+                if fact_id in current:
+                    raise PresentationModelError(f"derived attachment subject {fact_id!r} has multiple current findings")
+                current[fact_id] = fid
     parts: list[dict[str, Any]] = []
     for itemization in attachment["itemizations"]:
         if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and not any(
@@ -6422,15 +6593,40 @@ def _resolve_attachment(
             if value_itemization is None:
                 raise PresentationModelError(f"attachment finding omits itemization value for {part_id!r}")
             assert isinstance(value_itemization, dict)
-            positive_ids = {
-                row["finding_id"]
-                for row_set in value_itemization.get("row_sets", [])
-                for row in row_set.get("rows", [])
-            }
-            leaves = {(finding_id, "v1") for finding_id in positive_ids}
-            for finding_id, _version in leaves:
-                if finding_id not in state.findings:
-                    raise PresentationModelError(f"citation lineage references unrecorded finding {finding_id!r}")
+            if itemization in derived_parts:
+                assert publication_acts is not None and run_id is not None
+                rows = value_itemization.get("row_sets", [])
+                if len(rows) != 1:
+                    raise PresentationModelError(f"expected exactly one derived row set for {part_id!r}")
+                spec = itemization["row_sets"][0]["rows"]
+                if (
+                    finding.get("symbol") != tie_symbol
+                    or value_itemization.get("adjustment_rows") != []
+                    or value_itemization.get("part_sum") != rows[0].get("row_sum")
+                    or value_itemization.get("tie_out") != {
+                        "line_symbol": tie_symbol, "line_value": rows[0].get("row_sum"),
+                    }
+                ):
+                    raise PresentationModelError("derived attachment disagrees with its part tie-out")
+                if not matches_publication_act(
+                    finding, publication_acts.get(finding["id"]), run_id, tie_row.get("act_id"),
+                ):
+                    raise PresentationModelError("derived attachment subtotal disagrees with its publication act")
+                leaves = _derived_attachment_leaves(
+                    spec, rows[0], attachment_finding=attachment_finding, subtotal=finding,
+                    publications=publications_by_id, acts=publication_acts, ledger=ledger,
+                    subjects=current_subjects.get(spec["subject"]["id"], {}), run_id=run_id,
+                )
+            else:
+                positive_ids = {
+                    row["finding_id"]
+                    for row_set in value_itemization.get("row_sets", [])
+                    for row in row_set.get("rows", [])
+                }
+                leaves = {(finding_id, "v1") for finding_id in positive_ids}
+                for finding_id, _version in leaves:
+                    if finding_id not in state.findings:
+                        raise PresentationModelError(f"citation lineage references unrecorded finding {finding_id!r}")
         else:
             leaves = _raw_leaves(
                 finding["pins"], publications_by_id=publications_by_id, state=state, root_id=finding["id"]
@@ -6696,6 +6892,7 @@ def build_presentation_model(
             citations[identity] = member
     publications_by_id: dict[str, Mapping[str, Any]] = {}
     publication_act_findings: dict[str, Mapping[str, Any]] = {}
+    publication_acts: dict[str, Mapping[str, Any]] = {}
     for publication in publications:
         finding = publication.finding
         finding_id = finding.get("id") if isinstance(finding, Mapping) else None
@@ -6706,6 +6903,7 @@ def build_presentation_model(
         publications_by_id[finding_id] = finding
         act = getattr(publication, "act", None)
         if isinstance(act, Mapping) and act.get("run_id") == run_id and isinstance(act.get("finding"), Mapping):
+            publication_acts[finding_id] = act
             publication_act_findings[finding_id] = act["finding"]
     by_symbol = _dispositions_by_symbol(dispositions, rules_by_id)
     question_groups, question_refs_by_family, question_refs_by_fact_type = _question_group_catalog(
@@ -6917,6 +7115,10 @@ def build_presentation_model(
         # explicitly; no prototype behavior is part of admission.
         if "provenance_out" in inspect.signature(_resolve_attachment).parameters:
             resolver_kwargs["provenance_out"] = provenance_groups
+        if attachment["schema"] in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+            resolver_kwargs.update(
+                publication_acts=publication_acts, current_finding_ids=current_finding_ids, run_id=run_id,
+            )
         status, group = _resolve_attachment(attachment, **resolver_kwargs)
         attachments_out.append(status)
         if group is not None:
@@ -7374,11 +7576,12 @@ def project_presentation_v1(model: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _validate_question_groups(model: Mapping[str, Any]) -> None:
+    from packages.tax.sale_recording import is_sale_flag_producer
     groups = model.get("questionGroups")
     if not isinstance(groups, list):
         raise PresentationModelError("$.questionGroups: expected a list")
     by_id: dict[str, Mapping[str, Any]] = {}
-    by_target: set[tuple[str, str, str]] = set()
+    by_target: set[tuple[str, str, str, str | None]] = set()
     for index, group in enumerate(groups):
         path = f"$.questionGroups[{index}]"
         _require_keys(group, frozenset({"id", "question", "answerTarget", "producers"}), frozenset(), path)
@@ -7433,13 +7636,6 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
             raise PresentationModelError(f"{tp}: malformed identity keys") from exc
         if target["factId"] != canonical_fact_id:
             raise PresentationModelError(f"{tp}.factId: does not match its identity keys")
-        expected_id = _question_group_id(target["factTypeId"], target["factTypeVersion"], keys)
-        if group["id"] != expected_id:
-            raise PresentationModelError(f"{path}.id: does not match answer target")
-        target_key = (target["factTypeId"], target["factTypeVersion"], target["factId"])
-        if target_key in by_target:
-            raise PresentationModelError(f"{path}.answerTarget: duplicate group for answer target")
-        by_target.add(target_key)
         producers = group["producers"]
         if not isinstance(producers, list) or not producers:
             raise PresentationModelError(f"{path}.producers: expected a non-empty list")
@@ -7453,6 +7649,17 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
             if producer_key in seen_producers:
                 raise PresentationModelError(f"{pp}: duplicate producer reference")
             seen_producers.add(producer_key)
+        flag_producers = [pin for pin in producers if is_sale_flag_producer(target["factTypeId"], pin)]
+        if flag_producers and len(producers) != 1:
+            raise PresentationModelError(f"{path}.producers: conflicting sale field producers")
+        field_question = flag_producers[0]["id"] if flag_producers else None
+        expected_id = _question_group_id(target["factTypeId"], target["factTypeVersion"], keys, field_question)
+        if group["id"] != expected_id:
+            raise PresentationModelError(f"{path}.id: does not match answer target")
+        target_key = (target["factTypeId"], target["factTypeVersion"], target["factId"], field_question)
+        if target_key in by_target:
+            raise PresentationModelError(f"{path}.answerTarget: duplicate group for answer target")
+        by_target.add(target_key)
         by_id[group["id"]] = group
 
     referenced_groups: set[str] = set()

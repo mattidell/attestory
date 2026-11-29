@@ -1905,6 +1905,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
                 "artifact-package.v44.schema.json",
                 # v45 (ADR 0091) is v44 plus answer-explanation.v1 only.
                 "artifact-package.v45.schema.json",
+                "artifact-package.v46.schema.json",
             ],
         )
 
@@ -2475,8 +2476,8 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         self.assertTrue(hits, "the selector found no files at all -- it cannot be trusted")
         # Exactly what the search returns, stated precisely:
         # five f1099b-covered-* bundle files, two occurrences each; the four
-        # core v81 admission rules and their four core v82 successors, which
-        # refuse a sale flagged "yes" and compare the flag with no basis; plus
+        # original admission rules and their two successors, which refuse a
+        # sale flagged "yes" and compare the flag with no basis; plus
         # one sample-data negative fixture that is NOT a bundle declaration.
         content = [h for h in hits if h.startswith("packages/content/tax/2025/")]
         bundles = [h for h in content if h.endswith(".bundle.json")]
@@ -2487,7 +2488,7 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         self.assertEqual(admission, [
             f"packages/content/tax/2025/rule.f1099b.{kind}-{term}-txn.admission{version}.json"
             for kind, term in (("covered", "lt"), ("covered", "st"), ("covered-w", "lt"), ("covered-w", "st"))
-            for version in ("", ".v2")
+            for version in ("", ".v2", ".v3")
         ])
         self.assertEqual(
             others, ["packages/sample_data/schedule_d_covered_ltcg_8a_t1/negatives/"

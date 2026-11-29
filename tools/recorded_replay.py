@@ -1092,11 +1092,15 @@ def classify_full(
             "used": sorted(used), "unexpected": unexpected}
 
 
-def saved_output(core: Any, acts: Acts, run_id: str) -> dict[str, Any]:
+def saved_output(
+    core: Any, acts: Acts, run_id: str, *, capture_publications: bool = False,
+) -> dict[str, Any]:
     """Run one list on a core through the real coordinate run; return what is saved.
 
     Returns {"outcome": "success", "model": ..., "report": ...}, a refusal, or
-    an error with the exception class and a path-masked message.
+    an error with the exception class and a path-masked message. With
+    capture_publications, a successful result also includes the findings
+    keyed by ID, including intermediate publications outside the page graph.
     """
     resolved = resolve_core(core)
     harness = _get_harness()
@@ -1117,11 +1121,17 @@ def saved_output(core: Any, acts: Acts, run_id: str) -> dict[str, Any]:
                 )
                 if outcome.refusal:
                     return {"outcome": "refused", "error": "refusal", "message": str(outcome.refusal.reason)}
-                return {
+                saved = {
                     "outcome": "success",
                     "model": json.loads(outcome.presentation_path.read_text(encoding="utf-8")),
                     "report": json.loads(outcome.output_path.read_text(encoding="utf-8")),
                 }
+                if capture_publications:
+                    saved["findings"] = {
+                        publication.finding["id"]: publication.finding
+                        for publication in outcome.publications or ()
+                    }
+                return saved
     except Exception as exc:  # the error class and message are part of the compared surface
         return {"outcome": "error", "error": type(exc).__name__, "message": str(exc)}
 

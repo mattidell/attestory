@@ -282,10 +282,11 @@ def _trusted_input_controls(
         ])
 
 
-@pytest.mark.parametrize("version", ["v108", "v109", "v110"])
+@pytest.mark.parametrize("version", ["v108", "v109", "successor"])
 @pytest.mark.parametrize(("route", "key"), [("pairing", "demo.missing-basis"), ("fix", "demo.two-fixes")])
 def test_trusted_inputs_fail_closed_on_each_core(tmp_path: Path, version: str, route: str, key: str) -> None:
-    core = TRUSTED.successor(tmp_path) if version == "v110" else rr.resolve_core(version)
+    core = TRUSTED.successor(tmp_path) if version == "successor" else rr.resolve_core(version)
+    version = core.version
     seen: list[tuple[_SaleQuestions, list[_SaleQuestionTrace], Mapping[str, str], set[str]]] = []
     original = _SaleQuestions.reasons
 
@@ -322,9 +323,9 @@ def test_answered_peer_with_its_own_id_as_label_still_counts_as_collision(term: 
     }]
 
 
-@pytest.mark.parametrize("version", ["v109", "v110"])
+@pytest.mark.parametrize("version", ["v109", "successor"])
 def test_omitted_answered_box_f_peer_keeps_box_c_question_generic(tmp_path: Path, version: str) -> None:
-    core = TRUSTED.successor(tmp_path) if version == "v110" else rr.resolve_core(version)
+    core = TRUSTED.successor(tmp_path) if version == "successor" else rr.resolve_core(version)
     sales = (PROBE.Sale(ALPHA, "st", "missing-basis"), PROBE.Sale(PEER), PROBE.Sale(ALPHA, "lt"))
     seen: list[str] = []
 
