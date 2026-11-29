@@ -1,0 +1,65 @@
+# Charter: Track 3 of a sale's amounts are captured once — migration
+
+Role: Builder (build). Source HEAD on milestone/sale-amounts-once-2025.
+Plan: docs/phases/engine-breadth/milestones/sale-amounts-once.md (Tracks).
+Contract: docs/adr/0092-sale-columns-derived-from-the-sale.md (accepted),
+Decision 5 and the Acceptance conditions' migration sentence. Build on
+Tracks 1 and 2 and their evidence (`sale-amounts-once-evidence/track1.md`,
+`track2.md`). Prior adoption migrations: `statement-label-payer.md`,
+`statement-withholding-answer.md` and `tools/recorded_replay.py`. Do not
+read governance.
+
+## Scope
+
+Track 3 only.
+
+- Migrate every recorded return adopted on core v109 (or older cores that
+  earlier milestones migrate forward) to core v110 and its registry and
+  release, by the project's existing adoption mechanism. Published
+  citizens, pins and older-core reads are unchanged.
+- Before migrating, census the recorded returns whose sale object and
+  companion amounts disagree on any column: name each return and column,
+  with the sale-object and companion amounts. Committed evidence names
+  only synthetic or anonymized return keys already used by earlier replay
+  evidence; no real amounts or labels enter the repo.
+- On migration, the sale object's amount is used, silently (no note).
+  The dropped companion facts do not reach v110.
+- Replay every recorded list, in parallel shards, on its migrated core.
+  Assert the outcome census and error-key set equal the v109 pins except
+  the named disagreeing returns, and that each named return changes only
+  in the columns, subtotals and lines its sale-object amount drives, by
+  the sale-object amount. Any other change is a stop condition.
+- Controls: a migration that keeps a companion, one that takes the
+  companion amount over the sale, and one that skips a return must each be
+  detected.
+- Write `sale-amounts-once-evidence/track3.md` (counts, named changes,
+  replay totals, controls, reproduction commands with `PYTHONPATH=.`).
+
+## Rules
+
+- Edit no packages/kernel/ file except add-only schema manifests via
+  write_manifest. Never edit a published schema, package, rule or other
+  published file; new versions only.
+- Run the focused tests and the fast lane; CI verify runs the full suite.
+- Synthetic demo.* only in fixtures; no absolute or temp-directory paths in
+  committed files, prose included. ADR-0031 data boundary is absolute.
+- Commit with separate simple commands (mkdir lock; git add <paths>;
+  git commit -F file; rmdir lock) under
+  `$(git rev-parse --git-dir)/collaboration-commit.lock`. Commit each
+  increment ('build(sale-amounts-once): ...', 'evidence(...)'). Commit
+  messages carry no session URL. Committed summaries name no working
+  commit ids.
+- Bound every command that can hang; never `rm -rf` or `rm -f`.
+- Never --no-verify or a bare git stash. No push and no spawn.
+
+## Stop conditions
+
+Stop after committing. Stop and report if a recorded return changes
+outside the named disagreeing set or by anything other than its sale
+amount, if migration would need recorded private values in the repo, or
+if it needs a kernel or evaluator-operation change.
+
+## Report
+
+Final message: migrated count, disagreeing census, replay totals and named
+changes, controls, commits.
