@@ -7,7 +7,6 @@ from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import cache
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,6 +25,7 @@ from packages.tax.loader import tax_registry, domain_package_companion_declarati
 from packages.tax.sale_recording import BOX_1G_FLAG, CORE, correct_sale, correct_sale_amount, correct_sale_field, record_sale, sale_field_target
 from tools import recorded_replay as rr
 from tools.package_successor import SuccessorError, build_successor, load_corpus
+from tools.sale_amounts_migration import bundle_facts, members, migrate_recorded_acts as sale_only
 
 PREFIX = "tax.us.2025."
 SCHEDULE_D = PREFIX + "rule.attachment.schedule-d"
@@ -77,41 +77,6 @@ def cases() -> list[Case]:
         Case("superseded", "no1099b", "st"), Case("removed", "no1099b", "st"),
         Case("replaced", "no1099b", "st"), Case("ordered", "no1099b", "st"),
     ]
-
-
-@cache
-def members(version: str) -> dict[str, Json]:
-    core = rr.resolve_core(version)
-    corpus, _ = load_corpus(core.content)
-    return {pin["id"]: corpus[(pin["id"], pin["version"])]
-            for pin in json.loads(core.package_path.read_bytes())["members"]}
-
-
-def bundle_facts(bodies: dict[str, Json]) -> set[str]:
-    return {fact["id"] for member in bodies.values() for fact in member.get("fact_types", [])}
-
-
-def sale_only(acts: rr.Acts) -> rr.Acts:
-    """Use the v110 bundle surface and omit every retired assertion and horizon."""
-    before, after = members("v109"), members("v110")
-    retired = bundle_facts(before) - bundle_facts(after)
-    removed = before.keys() - after.keys()
-    retained = []
-    for source in acts:
-        act = deepcopy(source)
-        payload = act["payload"]
-        bundle = payload.get("bundle")
-        if bundle and bundle["id"] in before:
-            if bundle["id"] in removed:
-                continue
-            payload["bundle"] = after[bundle["id"]]
-        if payload.get("family", {}).get("id") in removed:
-            continue
-        finding = payload.get("finding") or payload.get("member", {}).get("finding") or {}
-        if finding.get("fact_id", "").partition("|")[0] in retired:
-            continue
-        retained.append(act)
-    return rr._get_harness().renumber(retained)
 
 
 def make_acts(case: Case) -> rr.Acts:
