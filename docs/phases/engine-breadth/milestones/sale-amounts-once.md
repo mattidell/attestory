@@ -157,7 +157,7 @@ merge.
 ## Closeout
 
 Closed 2026-11-29. Retrospective: `docs/milestone-retrospectives/2026-11-29-sale-amounts-once.md`.
-ADR 0092 (accepted) and its 2026-11-29 migration amendment govern.
+ADR 0092 and its 2026-11-29 migration amendments (accepted by the owner) govern.
 
 Track 1 ([evidence](sale-amounts-once-evidence/track1.md)) added
 attachment-rule v13 and artifact-package v46, so an attachment itemizes a
@@ -180,13 +180,23 @@ on adopted cores shows no difference.
 
 Track 3 ([evidence](sale-amounts-once-evidence/track3.md),
 [changes](sale-amounts-once-evidence/track3-changes.md)) migrated all 775
-recorded lists to v110. The census found 18 disagreeing, 307
-missing-companion and 66 orphaned-companion lists, and nine whose result
-depended on a retired companion. 249 lists change, each only as its class
-explains. On v109, 691 lists saved and 84 errored; on v110, 764 save and
+recorded lists to v110 through the product's own adoption path
+(`packages/tax/sale_only_adoption.py`), which appends the migration to
+the act log. The census found 18 disagreeing, 88 missing-companion and 66
+orphaned-companion lists (116 in all), and nine whose result depended on
+a retired companion. 125 lists change, each only as its class explains. On v109, 691 lists saved and 84 errored; on v110, 764 save and
 11 error. Every resolved error traces to a retired companion. The
 migration restored two v110 gaps: a code B transaction recorded in both
 terms is blocked rather than counted twice, and the Schedule D attachment
 keeps v109's block codes. The fresh review (READY) asked for an
 amount-level class check, pytest regressions, signature-checked errors,
 and real skipped-return and guard-removal controls. Repair 1 added them.
+
+The final review (NOT READY) found the migration only in the replay tool,
+about 124 lists changing number form or gaining zero Form 8949 rows, no CI
+regressions for Tracks 1 and 2, and hard-coded scratch versions. The final
+repair moved the migration into the product, kept v109's numeric form,
+added attachment-rule v14 and artifact-package v47 so column (g) omits
+zero rows, added the regressions, and made the probes pick unused
+versions. 29 lists whose missing companion summed to 0 now publish the
+sale's amount (ADR 0092 second amendment).

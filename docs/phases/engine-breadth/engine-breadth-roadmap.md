@@ -1399,15 +1399,15 @@ work.
 
 [Plan](milestones/sale-amounts-once.md); retrospective:
 `docs/milestone-retrospectives/2026-11-29-sale-amounts-once.md`.
-Core v110, registry v108, release v108; attachment-rule v13,
-artifact-package v46; ADR 0092 and its migration amendment.
+Core v110, registry v108, release v108; attachment-rule v13 and v14,
+artifact-package v46 and v47; ADR 0092 and its migration amendments.
 
 Each sale's Form 8949 and Schedule D amounts are recorded once, on the
 sale. The engine derives every column from it, the attachment itemizes
 those results, and an amount question links to the sale's field. The
 separate per-column facts, their checks and their questions are retired.
 Every recorded return moved to v110. Where the two copies differed, the
-sale's amount is used without a note. 249 of 775 recorded lists change,
+sale's amount is used without a note. 125 of 775 recorded lists change,
 each only as the named migration classes explain.
 
 ## Hardening — Derivation Schema Capability Table Consolidation

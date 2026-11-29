@@ -111,3 +111,18 @@ wins applies to each, so the Acceptance sentence on migration is widened:
 2. Every other recorded result is unchanged, including its block code and
    error signature. The outcome census changes only by those named
    returns.
+
+## Second amendment (2026-11-29) — A missing companion that summed to zero
+
+Status: **proposed** (foreman, 2026-11-29, after the final review).
+Milestone: sale-amounts-once.
+
+The first amendment lets a missing-companion return change only where
+v109 blocked. On 29 recorded lists (32 subtotals), v109's column family
+was closed without the missing companion, so its subtotal published 0
+although the sale held an amount. The lines that read the subtotal were
+blocked.
+
+1. Under the missing-companion class, a subtotal that v109 published as 0
+   only because the companion was missing now publishes the sale's
+   amount. The migration evidence names each such subtotal.

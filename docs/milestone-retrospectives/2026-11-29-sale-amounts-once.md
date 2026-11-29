@@ -3,8 +3,8 @@
 Milestone key: sale-amounts-once. Plan:
 `docs/phases/engine-breadth/milestones/sale-amounts-once.md`.
 Closed 2026-11-29. Core v110, registry v108, release v108;
-attachment-rule v13, artifact-package v46. ADR 0092 with its migration
-amendment.
+attachment-rule v13 and v14, artifact-package v46 and v47. ADR 0092
+with its two migration amendments.
 
 ## What happened
 
@@ -42,3 +42,5 @@ sub-agents to Opus for the Track 3 review and repair.
   2's review and Track 3's replay each found a dropped guard.
 - A class check must test amounts, not only reachability; the first
   check let almost any change pass.
+- A migration must be in the product, not only in the replay that proves
+  it; the final review found it existed only as a replay copy step.
