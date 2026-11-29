@@ -1,0 +1,282 @@
+{
+  "closed-empty": {
+    "v109": "ec72cac4e53726b774a139dbb16538c8ac640d5d58c1a5f1e7e705bad774a778",
+    "v110": "d4a4855b8b0558d97a8971b6972fb1c7143df36b23b5a8659576f50091df440a"
+  },
+  "codeb.lt.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "37999f676fc6468c813dd68732584710e297f9c8bd6ed788c5fd755f0d20bebd",
+    "v110": "30e96bbad4422d34a88af580e77456cbab75ba3c095adfec5670a3fc7d5d0986"
+  },
+  "codeb.lt.CODE_B_WITHOUT_CORRECTION": {
+    "v109": "a07617649a144b7b83b02d27deb9d376e2cc4765b5555c0302bded777df86015",
+    "v110": "257f0e35a78189b2676713a41e3a2d621275d8ee24c4dabe0ac35ba36beb5e26"
+  },
+  "codeb.lt.CODE_W_ON_GAIN": {
+    "v109": "ff4dbee778df3586ce6997f6bfe215eb0393f5b0a906e50e3378f000b4830093",
+    "v110": "62a3899bbf49f79f7fd9b6a20a5e1fbd3ad2b60e96de7409546e49399aa9719d"
+  },
+  "codeb.lt.HOLDING_PERIOD_MISMATCH": {
+    "v109": "932bef6276483faa8fea7ad716bd68a49b1f368fa679e3eaed73a59f6a81c4ba",
+    "v110": "605c47eaa2aee01982557bd8e1d696bd5ce89ac66a6cc05ccc7e55462f6f5548"
+  },
+  "codeb.lt.excludes.covered.lt": {
+    "v109": "baa6d30e8cd537b72e4243754763230c084d6e1fe52a722bb8e3db47fd1009cd",
+    "v110": "b8efc525f4069e16c976d6003af2c89c46614a9a0d98c777d140575f1619f672"
+  },
+  "codeb.lt.excludes.covered.st": {
+    "v109": "b08fb619080c93edbea76604f835ddae92e81a5470cad780305da36811abc476",
+    "v110": "7c7194947dabbf21c7e489611b20849f7785b60949f548b87c5e4895034a13e5"
+  },
+  "codeb.lt.excludes.noncovered.lt": {
+    "v109": "5bb926b392eda92e9c82c3000d4b43657b9b2b2d60dcee610c4a71addce72131",
+    "v110": "d0d3fda828bd6d272b4d30984f46ec3d8d168fc64aca9c8c3783c4136cb72bb8"
+  },
+  "codeb.lt.excludes.noncovered.st": {
+    "v109": "fa8bde7314178223270748dd364b2a2da90e000290a8acb1b5a711a821e0033a",
+    "v110": "dd91fcb92a0b4459973cbb30501add5cc8b0161f817684f1ffa7a969366b9f11"
+  },
+  "codeb.lt.excludes.w.lt": {
+    "v109": "6745f3eadc1cac32d52bd964ab8513302ad822c3c25dfdd2d8309252d4396f27",
+    "v110": "487d624751939c11dd246764c7cbc8ed6e957ab54abc990a7306820c85abb7fa"
+  },
+  "codeb.lt.excludes.w.st": {
+    "v109": "15bb97eecb30a25e72d191cdd89936307d1c554c3533bb6321853ac0c7fde55d",
+    "v110": "df1ed68f6bde8c64765471078677a357629c1f1b166ce573dc9b3db7b2edd788"
+  },
+  "codeb.lt.valid": {
+    "v109": "0f96fef3245dfd252cb732867a8bd831711331c1efbbc70ffb64f74163666a01",
+    "v110": "6b6e3d8ef2e308374c17351ed0fd287fce0f2573f66ca82a9f6db7f5a52a651c"
+  },
+  "codeb.st.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "0ec69331d4c1b8a027b12c837e8ffa5b790766fcc094ebeac73773efdc0dffa5",
+    "v110": "e62dc6ba8ee55421192e0a3265e0f713c1ea7e82cc6b67105c73556a6280edef"
+  },
+  "codeb.st.CODE_B_WITHOUT_CORRECTION": {
+    "v109": "5392af0c2a142ceccfe2e0ffa0c0b964f690a50e4bd7269e740804ca67d172fb",
+    "v110": "a26981a7f83e16973b691ebccf51acb9d03b195b2688049d687ec59f533cadf9"
+  },
+  "codeb.st.CODE_W_ON_GAIN": {
+    "v109": "a312bd4584529937f1e28747e0e26d153514a0f8a053202cf3c0e4c20428a011",
+    "v110": "4651f7c3c4ad964c0c60165aa47b5abbf7fa4dcb1aeb8719866d6c7fd5eda4a1"
+  },
+  "codeb.st.HOLDING_PERIOD_MISMATCH": {
+    "v109": "61704e7cd1ca864654ab5939ad58d03ef2344a840baf90f157b820aaa67782b6",
+    "v110": "9712895ae267e6e83e8f988ccbff9f077062579a851c3212fce312b05791de1d"
+  },
+  "codeb.st.excludes.covered.lt": {
+    "v109": "0a19af3fc099c52e0966e945976549fdd77a7b78161f063b868374e2326e8c59",
+    "v110": "be6b6c2e70cd338c839dee03565426a48a9a476ba80720f5758419b0e7a63a0c"
+  },
+  "codeb.st.excludes.covered.st": {
+    "v109": "24f0ae36f24dd5d1ee0d9857e880debf2c37408b197686571a3a5a12d879d922",
+    "v110": "11791eb4b22674d4c8363e99d5644a952ddf46e1fdc5c5ebd5def9dc28fbb889"
+  },
+  "codeb.st.excludes.noncovered.lt": {
+    "v109": "27b909a025c648ac7954f0511942020e8eae2b2ef5050b9a51eab47100660d19",
+    "v110": "9727e37f56b0a65771131fb047d7b0fe39f3ad05367cbf5abba1c95f4ed53ab7"
+  },
+  "codeb.st.excludes.noncovered.st": {
+    "v109": "def2b81b342a052616f599593459f20eaa267e45d9b3398bf5b5a89661acdfc9",
+    "v110": "b0ac514e40f2ab45c4ceca9533b18e0a07226d92bcce3a2ab9985fa8bce69cc9"
+  },
+  "codeb.st.excludes.w.lt": {
+    "v109": "a9270b5b4c73ab7d53e862a10d262b1b3860b013057e1bcb3d97f73613b614bb",
+    "v110": "c1ee6fcf7867932c2df1a42ad1f89e37d37c4ec84041c65f33a612d489c3bef9"
+  },
+  "codeb.st.excludes.w.st": {
+    "v109": "fadf76f45ed51b48e11fb22212a035362539db97f1854085e70b024ea6f1e4b0",
+    "v110": "48c7abd54071cec5292dafd5bf0de60b0aca602ee86c0ac790f64e5d7511aff1"
+  },
+  "codeb.st.valid": {
+    "v109": "fa2527e7bcadf9585644ebab7dbf0832787f57660927021057a2bca0e70c04df",
+    "v110": "9c46875c51d3440dd37be596e4863588f69fe39a5b381f7129f692d79ee283ce"
+  },
+  "covered.lt.BASIS_NOT_REPORTED_ON_COVERED": {
+    "v109": "ed070cb5211f905543148a38813d24181caae935198ab58c9f89bf20686213ca",
+    "v110": "499b8b08b260fdf5d7be5226f19efa98afee79dac3635d577cee3f558f9803e5"
+  },
+  "covered.lt.TERM_ADMISSION": {
+    "v109": "2bc3e2c1f719e430dda4258e1daec1b4c3415003b247c9eba639e07944cc4b48",
+    "v110": "a5e9fcb9d6db452097f25871f60cfed928c483d4583c8f279e6c79ec8a3333ce"
+  },
+  "covered.lt.valid": {
+    "v109": "22c152dfc2c4acf893f52c40da4ed400d2025392fceef0edbda61fc399ad3cf8",
+    "v110": "cc4ad2f65586a6224d123d79bcb20ccbcf97217fa53809e7a7b7846d90c78261"
+  },
+  "covered.st.BASIS_NOT_REPORTED_ON_COVERED": {
+    "v109": "71465ff98ac554f53c68ccac536ba8ed4880b59607d1c1b1ffa36c4595d909e0",
+    "v110": "96ee9f00c9eeac12ed23c218ebc3a41b100d33236b78fbd9de75eb70e5e7dee6"
+  },
+  "covered.st.TERM_ADMISSION": {
+    "v109": "56c0a36672916b91784d59933b279d14cbca540f14295ca40200ce6be20df10d",
+    "v110": "c62be87e5d6c36026e1b8f91ad3589f3392a642d931facb3b07f6b6b4decd25c"
+  },
+  "covered.st.valid": {
+    "v109": "f76c591eef59e05332d373bf1807b83c1bd41814ec4a64cef37f20aaaccf9fd8",
+    "v110": "e1d411cb0d733ef11e86c08d244b3e85e40736be6b705e556055463eba6235c2"
+  },
+  "mixed": {
+    "v109": "d7b0b5d71c15eae5558417db5231d4d9934370ab83ef87e97f9b4c6b8d3a9b2b",
+    "v110": "cf7dcc499bc3ab7456d326f0d5210fcb26a3bbf4a22c3f901dbd85d21774990a"
+  },
+  "no1099b.lt.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "4d0a493a2c8a624184fe537ee3425a592d6cae7b28fafbe9bd0d044d6cb70227",
+    "v110": "b803fca49ac690e691dfe471fcb24c735d3ee5d097ab951ffd3e38178a86fa85"
+  },
+  "no1099b.lt.CODE_W_ON_GAIN": {
+    "v109": "3e2574dea9af870428800aca31481f2a0e39070f76a49104bdb1c88e32a0b4aa",
+    "v110": "42e7e7ff6f49ba3b641385bdd835fdc9a23e91500dba80b7c06617cbe71f22c7"
+  },
+  "no1099b.lt.HOLDING_PERIOD_MISMATCH": {
+    "v109": "5a3c0930a54c15b9606cd38d6f5b36fd32a5b721468c866b5d86dfe5ca18a662",
+    "v110": "9807124ad5f866931ce7198e2073fa49f0e5b64354089506c7f6efb2465bfef6"
+  },
+  "no1099b.lt.valid": {
+    "v109": "448355dcae4ad4febd4c65369980e146bbc5faf57d68e653ce484844f9034be2",
+    "v110": "fc08d5c7bf44532eda8d99871d52e8341450fcae5f1f99ffab2f829ac5e1ad48"
+  },
+  "no1099b.st.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "6a6db56365c0262119daf9c57b9e23b671db2e3b184860f77f44612cfb9c190c",
+    "v110": "a726647a5cfab663964ded6ff6053cd6183badc54a76a98a7670857f27469b67"
+  },
+  "no1099b.st.CODE_W_ON_GAIN": {
+    "v109": "5a7f8cbfd55d32f54cebcac93bccbd40b110f75c9be037a7ce6b7b01f1c9570e",
+    "v110": "42ba74d3d0cab635c54345116a1309d2e0dc6fd5ad69b592e98c20c24132a6fd"
+  },
+  "no1099b.st.HOLDING_PERIOD_MISMATCH": {
+    "v109": "2488ec1e4ca4118afdb9eb6b37c9cb8863ece1833df64690b05d18b57cac1ca7",
+    "v110": "fbfbbaf8925321f72fef20029827c2e2208938d20fadabf9f495b1921f5764cf"
+  },
+  "no1099b.st.valid": {
+    "v109": "a7d57835c898889b9cabef11fc5177599fa5360b54008410fbe971f348432a12",
+    "v110": "8e4eb7fd928dccf685470683c72c44e3f89984a9d3d1823629ad0a44539bcd6d"
+  },
+  "noncovered.lt.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "29e982f2b87b291e60d7584081710cf8e3b53702619b92227539b94151c35ab0",
+    "v110": "d5d9773158800ace38ac972474fe78e767c314c6ac3a0dfad8f427df4c67b6de"
+  },
+  "noncovered.lt.BASIS_WAS_REPORTED": {
+    "v109": "5d5765daef418f4abe82e5dcab05a71f5640094eb9724e4e8313816d0bc70d50",
+    "v110": "1ee3eecb473a350cd1b2909d268004894524f1f0a8d37a0457762ef897d361bb"
+  },
+  "noncovered.lt.CODE_W_ON_GAIN": {
+    "v109": "71c21ae38de1204fa337b5ab3ec88fefd83cf11b0e5906c8499b1fc7a253dc02",
+    "v110": "d3668134bd661dfe16635c09308ca88a2b41c9ffda46914ff7e0c6295992a02e"
+  },
+  "noncovered.lt.HOLDING_PERIOD_MISMATCH": {
+    "v109": "9680d32db5b64a0b7086f8d0195bd9a542dbfa83ce7600e5505d88a91ab91c2e",
+    "v110": "3648ce7f5ef79c745f78e4d09a391d1b0e11a99653c7264f44e2a13741d3dbfc"
+  },
+  "noncovered.lt.excludes.covered.lt": {
+    "v109": "7d05f752b7609216a598935a66cb368a728cf8a537e85bd3f8cff6c35ddee48f",
+    "v110": "ae78b014a1738500028cbffc8bf203fcd665e7939944e9b2961cf665b40ad3cb"
+  },
+  "noncovered.lt.excludes.w.lt": {
+    "v109": "a848dbb257e4b0219736eab551fda9fbd8afc672527546b9c3733bd63c67a5b2",
+    "v110": "ade93e2006003b6494a92fc45aa3d4d082e2a939af12f6d6609fe7eb0ae9b823"
+  },
+  "noncovered.lt.valid": {
+    "v109": "f1af8dc8158f35b59c81ffb2a62025162527ae858e159936e79b9073530c9cec",
+    "v110": "f1969bbacec2f4419f388e53f3f4a6024b416d088ddd34f850c4dfcae987149f"
+  },
+  "noncovered.st.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "3a4bdad3a17a684a644a6f18a76b0a2d1a250d8e87ee1b52df68c5974fda9265",
+    "v110": "ef83d39d62741c0e524497e102998598387309c2c990479cc0c7a954030d783d"
+  },
+  "noncovered.st.BASIS_WAS_REPORTED": {
+    "v109": "35a2013cbed7313077dcd9d21f8e86033ac03da67cc2d535cee1bc8ef331fee5",
+    "v110": "2ad5fc80cb532098253a686f2fb0ad6f62ab01c0ddbdb0e8d9a114e61271629c"
+  },
+  "noncovered.st.CODE_W_ON_GAIN": {
+    "v109": "7070a4ba1383b6ceb610e461438579756ca192cfcf9fe98c7efdd4538a948d09",
+    "v110": "84da2d03e4b00e63256c0d820d482e4bf94c40c89fb11bc4b63cfe99d3018d92"
+  },
+  "noncovered.st.HOLDING_PERIOD_MISMATCH": {
+    "v109": "76fc863ce58b30b7ed7a3d25b1232fd38d52da961d1ce11b60aa556fa9cf6c96",
+    "v110": "bbe16b7b121c4c79dabfa6e9cf75130229a4b591e54e4f583ce1670badbe79cd"
+  },
+  "noncovered.st.excludes.covered.st": {
+    "v109": "ca8a932d86699e8802655f952ab5908623c1d2e3d499dce8b06a88a1f48e9fe3",
+    "v110": "39537d354d6876abc44f78621adec5c82867c259528834683b9073be24a11b05"
+  },
+  "noncovered.st.excludes.w.st": {
+    "v109": "54be290fb6e3d958bd76ea0e5f0c44730f6016e46594dfff7a41d762910edd05",
+    "v110": "8ac1aff02000394bf0c53b2abbb32d55b4ee891e2f6445c616486ed51e056f99"
+  },
+  "noncovered.st.valid": {
+    "v109": "43a5ef2ea72d920637eb159c4ccb040ecaa7f35a390ade1025e4147587d10cf1",
+    "v110": "ac65a15fb61f5853b956a5c89c24cf215ce971b13000fa56e7982ae08d657636"
+  },
+  "ordered": {
+    "v109": "37d298c53ffaa63a605c0d14b9ecf8d35cb648240c9ad8fcba40f5466b5d4fcd",
+    "v110": "c8e848c1a1ebd230dd4353c8c8a41942cbdd64b1608b486064360a1e585ce332"
+  },
+  "real-zero": {
+    "v109": "e1f36ac4de693b91a07ba35a6e7ef3441cc2e025a92248ab30c5391070d9b06f",
+    "v110": "8702cdb0494c674408196bcb3918fed6d2d352177ec5ab04d709bd98181a55cf"
+  },
+  "removed": {
+    "v109": "daf338786120569597050319605b84334f2b2979c5d664f6eb019b981a4137fc",
+    "v110": "161b3930e071b44696dcff7cee030e809080fd2595224078f566b15f7ea6d6b9"
+  },
+  "replaced": {
+    "v109": "30da9d8633858894a596d956c79866935fa774d781fc5a697b6dffdf8fa545b8",
+    "v110": "5f657cd540d3959ceb0ec33b8997497f31e811c93279cc556741b8af09977005"
+  },
+  "superseded": {
+    "v109": "b4a7c854bccb3283f20f4341201d5ee59b7e405b4d436c07744c5fd58ec50857",
+    "v110": "800f498e24a9f6037dfce3ceae9907bc9862284edd8059962a53397a9e5639b4"
+  },
+  "unclosed": {
+    "v109": "58d01af28f3a41364ff7ca74270b2679c2d94aceae259f6e388168aa8f810a45",
+    "v110": "8247d30252290e57452c9bf95fc5ef7b40da88b863030a259630a89c901368d1"
+  },
+  "w.lt.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "35d2a3d1a033f9da759c0cde5d54f1ce7f79ca1853260ccb16eb5e50432e3029",
+    "v110": "6d41fdf9b5adeca7f2e28d52bb61ab095a1d585e0ea39b405f953caba8b4d4f8"
+  },
+  "w.lt.BOX_1G_AMOUNT_WITHOUT_FLAG": {
+    "v109": "6ef7b41a98fd7976df0dd57d256edaba27b939cb39cfb9b6048f131c378de502",
+    "v110": "912b851b3c1601e264260ff5beba09ec16ba9531516cd9a514f7abffc1773327"
+  },
+  "w.lt.BOX_1G_FLAG_WITHOUT_AMOUNT": {
+    "v109": "0f63b05da7c4d33cd7152feb7bc7017ab1a2a0baed92e6e8ec675709c225c7c3",
+    "v110": "eac66115a5b1769a6f7bd51d022a4449b52e60bb93b10c7a6d2834373ea69c77"
+  },
+  "w.lt.CODE_W_ON_GAIN": {
+    "v109": "fe88b4f8c5203046f0288c09ffee9445b5104490a342bfefa76586abf2eae9fc",
+    "v110": "de27c08ca4fbf04e778304529efec7db459301b732c6b7c1b4e1e37912ab0265"
+  },
+  "w.lt.IDENTITY_EXCLUSIVITY_COLLISION": {
+    "v109": "b344cb800f16854e89d90f00d8a829335cb3210483e9d6623f15d9e6f703ba74",
+    "v110": "d844dc14c689ae81926771f1cafbedd6bc0a7afe4253e67c317da19142e7a97a"
+  },
+  "w.lt.valid": {
+    "v109": "73150e164a73404d90acafcda7ad88135a9034b2c8cef886014b186df38da7d7",
+    "v110": "a127240f12d93d778304484357c6639cdf6e894cc24b20d0deac257f8a555424"
+  },
+  "w.st.ADJUSTMENT_EXCEEDS_LOSS": {
+    "v109": "9e4fa4fe2d66e9e3a5d22e9fd8232ca33792f00d6b7efdee8d0a777bc823c5c4",
+    "v110": "55dcf107eff0aea4ae2ee4d56e9631e1158a27d70ad75195a0b8528fa9bb5f41"
+  },
+  "w.st.BOX_1G_AMOUNT_WITHOUT_FLAG": {
+    "v109": "764fe1edcec84a176433883c3857d9163f0fab4dcba4f02da96dc1e54c513e76",
+    "v110": "86c4cf8901f3a6ccbac9d577d5740da6550fdb0342ebfcef1c7b393f58f2a85f"
+  },
+  "w.st.BOX_1G_FLAG_WITHOUT_AMOUNT": {
+    "v109": "bcf157c00edb4b8e7ea3a8a838e3a63aa09755b84e3f8a263cae37189371f829",
+    "v110": "8a48f71d88492c0b31ba2b5a06a2f9126825090e686ddc864388bf2c40604c51"
+  },
+  "w.st.CODE_W_ON_GAIN": {
+    "v109": "f80882a06d8eeef0cd7c7cf96817246e342c226f470bba01b7c0d6e0ca78a240",
+    "v110": "66c48c71b4b1ce8197f405664f99bb7a52f8891deec737b13d4ade51058bcdfc"
+  },
+  "w.st.IDENTITY_EXCLUSIVITY_COLLISION": {
+    "v109": "7c4b3c6f57b1b74f4e9a0af111e9c2f1ad69a6b72038be5ef68581986df89fed",
+    "v110": "3e44e023a93f6244834b507e3c20a0eb1401eb759fb02c5ce1271234976ba995"
+  },
+  "w.st.valid": {
+    "v109": "777e2792d4bb77bc1eff7657aa4de95efba77885f38bd5687f922d363bc4538a",
+    "v110": "0dcbaee6db80c437e8994c1f50a7b779b53e12dc932e951ec269d448cf18b195"
+  }
+}
