@@ -56,6 +56,23 @@ dispositions, codes, errors) is explained by its class alone. Any change
 outside the named set, or not explained by its class, is still a stop
 condition.
 
+## Amendment 2 (foreman): restore cross-term identity protection first
+
+The census found a recorded return with one code B transaction in both
+holding terms. v109 blocks both entries; v110 publishes each, doubling
+Form 1040 line 7a. This is a v110 defect against ADR 0092 Decision 6
+(cross-family identity protections preserved), not a migration class.
+Before migrating:
+
+- Repair v110 (unmerged on this branch) so a transaction identity in more
+  than one term or sale family blocks exactly as v109 does, with the same
+  dispositions and codes. Add a synthetic `demo.*` twin case for it, and a
+  control that removes the guard.
+- Sweep every v109 identity protection (cross-term, cross-family,
+  duplicate identity) for the same gap and pin each on v110.
+- Commit the repair ('repair(sale-amounts-once): ...'), then continue the
+  migration under the three classes above.
+
 ## Rules
 
 - Edit no packages/kernel/ file except add-only schema manifests via
