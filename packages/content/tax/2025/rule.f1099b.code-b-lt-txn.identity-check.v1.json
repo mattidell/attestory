@@ -1,0 +1,106 @@
+{
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "pins": [],
+  "requires": [],
+  "when": true,
+  "schema": "rule-artifact.v17",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.identity-check",
+  "version": "v1",
+  "publishes": "tax.us.2025.f1099b.code-b-lt-txn.identity-check",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.f1099b.code-b-lt-txn"
+      ],
+      "pins": []
+    },
+    "paths": [
+      {
+        "id": "sales",
+        "activity": {
+          "kind": "source_nonempty",
+          "source_family": {
+            "id": "tax.us.2025.f1099b.code-b-lt",
+            "version": "v1"
+          },
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1099b.code-b-lt-txn",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.f1099b.code-b-lt-txn.identity-conflict",
+            "subject": {
+              "id": "tax.us.2025.f1099b.code-b-lt-txn",
+              "version": "v1"
+            }
+          }
+        ],
+        "requires": [],
+        "pins": [],
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "require_closed",
+              "source_set": "tax.us.2025.f1099b.code-b-lt"
+            },
+            {
+              "op": "require_closed",
+              "source_set": "tax.us.2025.f1099b.code-b-st"
+            }
+          ]
+        },
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "collect",
+                  "name": "tax.us.2025.f1099b.code-b-lt-txn.identity-conflict",
+                  "source_set": "tax.us.2025.f1099b.code-b-lt"
+                }
+              ]
+            },
+            "right": 0
+          },
+          "then": 0,
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.f1099b.code-b-lt-txn"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -12,7 +12,8 @@
   "requires": [
     "tax.us.2025.f1099b.noncovered-st-proceeds-subtotal",
     "tax.us.2025.f1099b.noncovered-st-basis-subtotal",
-    "tax.us.2025.f1099b.noncovered-st-adjustment-subtotal"
+    "tax.us.2025.f1099b.noncovered-st-adjustment-subtotal",
+    "tax.us.2025.f1099b.noncovered-st-txn.identity-check"
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
@@ -30,8 +31,22 @@
   ],
   "pins": [],
   "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f1099b.noncovered-st"
+    "op": "all",
+    "args": [
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f1099b.noncovered-st"
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1099b.noncovered-st-txn.identity-check"
+        },
+        "right": 0
+      }
+    ]
   },
   "value": {
     "op": "choose",

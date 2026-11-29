@@ -1,0 +1,38 @@
+{
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "id": "tax.us.2025.rule.f1099b.code-b-st-txn.identity-conflict",
+  "schema": "rule-artifact.v17",
+  "version": "v1",
+  "subject": {
+    "id": "tax.us.2025.f1099b.code-b-st-txn",
+    "version": "v1"
+  },
+  "when": true,
+  "publishes": "tax.us.2025.f1099b.code-b-st-txn.identity-conflict",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "count",
+        "name": "tax.us.2025.f1099b.code-b-lt-txn",
+        "source_set": "tax.us.2025.f1099b.code-b-lt"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": 1
+  }
+}

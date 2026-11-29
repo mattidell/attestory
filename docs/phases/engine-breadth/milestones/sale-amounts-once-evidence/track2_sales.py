@@ -346,7 +346,7 @@ def compare_rule_outcomes(before: Json, after: Json, name: str) -> None:
             )
             if not sale_check and not rule.startswith("rule.schedule-d-"):
                 continue
-            if ".derived-" in rule:
+            if ".derived-" in rule or rule.endswith(".identity-check"):
                 continue
             symbol = row.get("symbol") or ""
             rows.setdefault(row["artifact_id"], []).append((

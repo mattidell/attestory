@@ -12,7 +12,8 @@
   "requires": [
     "tax.us.2025.f8949.no1099b-st-proceeds-subtotal",
     "tax.us.2025.f8949.no1099b-st-basis-subtotal",
-    "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
+    "tax.us.2025.f8949.no1099b-st-adjustment-subtotal",
+    "tax.us.2025.f8949.no1099b-st-txn.identity-check"
   ],
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
@@ -30,8 +31,22 @@
   ],
   "pins": [],
   "when": {
-    "op": "require_closed",
-    "source_set": "tax.us.2025.f8949.no1099b-st"
+    "op": "all",
+    "args": [
+      {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f8949.no1099b-st"
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f8949.no1099b-st-txn.identity-check"
+        },
+        "right": 0
+      }
+    ]
   },
   "value": {
     "op": "choose",

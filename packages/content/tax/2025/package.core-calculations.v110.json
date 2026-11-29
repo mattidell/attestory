@@ -9086,9 +9086,81 @@
       "version": "v1",
       "schema": "input-question.v1",
       "role": "input-question"
+    },
+    {
+      "id": "tax.us.2025.rule.f8949.no1099b-st-txn.identity-conflict",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f8949.no1099b-st-txn.identity-check",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.identity-conflict",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.identity-check",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f8949.no1099b-lt-txn.identity-conflict",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f8949.no1099b-lt-txn.identity-check",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.identity-conflict",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.identity-check",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-st-txn.identity-conflict",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-st-txn.identity-check",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.identity-conflict",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.identity-check",
+      "version": "v1",
+      "schema": "rule-artifact.v17",
+      "role": "computation"
     }
   ],
-  "package_checksum": "e5c4d1db93722ddb213daaa868de431aff216e0ff06a7935824b80d5c18ca169",
+  "package_checksum": "8eedbd725743e69f3428dff35e4a65c3db5d39f030e6d1f92920e2d4675f487b",
   "schema": "artifact-package.v46",
   "scope": {
     "family": "individual-income-tax",
