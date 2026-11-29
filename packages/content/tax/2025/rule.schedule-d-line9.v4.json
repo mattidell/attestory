@@ -1,0 +1,216 @@
+{
+  "schema": "rule-artifact.v15",
+  "id": "tax.us.2025.rule.schedule-d-line9",
+  "version": "v4",
+  "role": "computation",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "publishes": "tax.us.2025.schedule-d.line-9",
+  "requires": [
+    "tax.us.2025.f1099b.noncovered-lt-proceeds-subtotal",
+    "tax.us.2025.f1099b.noncovered-lt-basis-subtotal",
+    "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
+  ],
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099b.noncovered-lt-proceeds-subtotal",
+      "tax.us.2025.f1099b.noncovered-lt-basis-subtotal",
+      "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule-d.line-9",
+      "version": "v1"
+    }
+  ],
+  "pins": [],
+  "when": {
+    "op": "require_closed",
+    "source_set": "tax.us.2025.f1099b.noncovered-lt"
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "any",
+      "args": [
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.noncovered-lt-proceeds-subtotal"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.noncovered-lt-basis-subtotal"
+              },
+              "right": 0
+            },
+            {
+              "op": "compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
+              },
+              "right": 0
+            }
+          ]
+        },
+        {
+          "op": "all",
+          "args": [
+            {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+                  "version": "v1"
+                },
+                "value": "no"
+              }
+            },
+            {
+              "op": "any",
+              "args": [
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1099b.code-b-sold.source-closure"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "all",
+                  "args": [
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f8949.no1099b-sold.source-closure"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    },
+                    {
+                      "op": "categorical_compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.schedule-d-boundary.form8949-in-class"
+                      },
+                      "right": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+                          "version": "v1"
+                        },
+                        "value": "yes"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "cmp": "eq",
+                  "left": {
+                    "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+                    "op": "ref"
+                  },
+                  "op": "categorical_compare",
+                  "right": {
+                    "fact_type": {
+                      "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+                      "version": "v1"
+                    },
+                    "op": "category_literal",
+                    "value": "yes"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "op": "add",
+      "args": [
+        {
+          "op": "subtract",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099b.noncovered-lt-proceeds-subtotal"
+          },
+          "right": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099b.noncovered-lt-basis-subtotal"
+          }
+        },
+        {
+          "op": "ref",
+          "name": "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
+        }
+      ]
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_ABSENT"
+    }
+  }
+}

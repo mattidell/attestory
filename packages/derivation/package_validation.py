@@ -3906,6 +3906,7 @@ def validate_package(
         binding.get("symbol") for binding in package.get("input_bindings", [])
     }
     derived_row_families: dict[str, set[str]] = {}
+    derived_subtotal_families: dict[str, str] = {}
     for pin, citizen in resolved:
         if citizen["schema"] not in ATTACHMENT_ROW_SET_SCHEMAS:
             continue
@@ -3946,6 +3947,7 @@ def validate_package(
                         ))
                     else:
                         derived_row_families.setdefault(rows["publisher"]["id"], set()).add(family["id"])
+                        derived_subtotal_families[row_set["subtotal_symbol"]] = family["id"]
                     continue
                 if rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"]:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_MEMBER_MISMATCH",
@@ -4295,6 +4297,8 @@ def validate_package(
         if citizen["schema"] in {"source-family.v1", "source-family.v2"}:
             families_by_id[citizen["id"]] = citizen
             families_by_subtotal[citizen["authorizes_subtotal"]] = citizen["id"]
+    for symbol, family_id in derived_subtotal_families.items():
+        families_by_subtotal.setdefault(symbol, family_id)
 
     MAX_PREDICATE_DEPTH = 6
     for family_id, family in sorted(families_by_id.items()):

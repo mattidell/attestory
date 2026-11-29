@@ -1,0 +1,32 @@
+{
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "id": "tax.us.2025.rule.f8949.no1099b-lt-txn.derived-proceeds",
+  "schema": "rule-artifact.v17",
+  "version": "v1",
+  "subject": {
+    "id": "tax.us.2025.f8949.no1099b-lt-txn",
+    "version": "v1"
+  },
+  "publishes": "tax.us.2025.f8949.no1099b-lt-txn.derived-proceeds",
+  "requires": [
+    "tax.us.2025.f8949.no1099b-lt-txn"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "ref",
+    "name": "tax.us.2025.f8949.no1099b-lt-txn",
+    "field": "proceeds"
+  },
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f8949.no1099b-lt-txn"
+    ]
+  }
+}
