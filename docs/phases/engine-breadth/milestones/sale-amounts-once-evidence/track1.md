@@ -42,7 +42,7 @@ as a single shell line.
 | Case | Expected result |
 | --- | --- |
 | Published v108 and v109 | Both save incumbent Box C proceeds rows in order. Baseline census is two saved runs and zero errors. The error set is empty. The probe verifies the core, release, registry, and attachment bytes against the ratified main merge. |
-| Paired v109 and scratch v110 | Exactly one paired synthetic act list changes. The ledger adds the two sale publications in subject order, the 5,400 subtotal, and the demo attachment in that order. Existing sections, attachment dispositions, and ledger outcomes remain equal. |
+| Paired v109 and scratch successor | Exactly one paired synthetic act list changes. The ledger adds the two sale publications in subject order, the 5,400 subtotal, and the demo attachment in that order. Existing sections, attachment dispositions, and ledger outcomes remain equal. |
 | Scratch v110 with no asserted proceeds | The demo attachment saves ordered derived rows of 2,100 and 3,300. The saved page contains the exact validated model and its two sale citations. |
 | Real zero and closed empty | A sale with zero proceeds contributes an actual row alongside the 3,300 sale. A closed empty family yields a zero subtotal and an inapplicable attachment. |
 | Missing, ambiguous, and blocked subjects | The subtotal and attachment both block `DEPENDENCY_INVALID` naming the affected sale. The ambiguity control injects a second same-subject publication in the live runner. |

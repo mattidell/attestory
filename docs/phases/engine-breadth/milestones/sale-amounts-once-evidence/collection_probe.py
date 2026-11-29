@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -45,13 +46,30 @@ SUBJECTS = [
 ]
 
 
+def scratch_core(content: Path, releases: Path, *, loader_from: str) -> rr.ReplayCore:
+    """A scratch core in ``content`` at the next unused core, registry and release version.
+
+    The version is read from the published corpus when the probe runs, so a
+    scratch package never shares an identity with a published one.
+    """
+    latest = max(
+        int(path.stem.rsplit(".v", 1)[1]) for path in rr.CONTENT.glob("package.core-calculations.v*.json")
+    )
+    return replace(rr.resolve_core(f"v{latest + 1}"), content=content, releases=releases, loader_from=loader_from)
+
+
+def next_version(corpus: dict[tuple[str, str], Any], citizen_id: str) -> str:
+    """The next unused version of ``citizen_id`` in ``corpus``."""
+    return f"v{max((int(version[1:]) for name, version in corpus if name == citizen_id), default=0) + 1}"
+
+
 def successor(root: Path, *, amount_symbol: str = MEMBER_AMOUNT) -> rr.ReplayCore:
     """Add test-only result rules, leaving the published attachment unmodified."""
     base = rr.resolve_core("v109")
     content, releases = root / "content", root / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    candidate = rr.ReplayCore("v111", "v108", "v108", content, releases, loader_from=base.version)
+    candidate = scratch_core(content, releases, loader_from=base.version)
     corpus, _ = load_corpus(base.content)
     package = json.loads(base.package_path.read_bytes())
     rule = {

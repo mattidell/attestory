@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 from unittest.mock import patch
 
-from collection_probe import ATTACHMENT, run
+from collection_probe import ATTACHMENT, next_version, run, scratch_core
 from track1_probe import row_for, checked_attachment
 from packages.derivation import package_validation
 from packages.derivation.loader import DerivationSchemas
@@ -384,17 +384,18 @@ def inventory_and_admission_control() -> None:
         "member_fact_type": {"id": h.member_fact("no1099b", "st", "proceeds"), "version": "v1"},
     }
     attachment["itemizations"].append(duplicate)
-    attachment["version"] = "v9"
-    corpus[(ATTACHMENT, "v9")] = attachment
+    attachment["version"] = scratch_version = next_version(corpus, ATTACHMENT)
+    corpus[(ATTACHMENT, scratch_version)] = attachment
     old_pin = next(pin for pin in package["members"] if pin["id"] == ATTACHMENT)
+    scratch = scratch_core(core.content, core.releases, loader_from=core.version)
     try:
         build_successor(
             package, (core.content / f"published-packages.{core.registry}.json").read_bytes(),
             json.loads(core.release_path.read_bytes()), corpus,
-            {"package_version": "v111", "release_version": "v109",
-             "members": [{"op": "replace", "old": old_pin, "new": {**old_pin, "version": "v9"}}],
+            {"package_version": scratch.version, "release_version": scratch.release_version,
+             "members": [{"op": "replace", "old": old_pin, "new": {**old_pin, "version": scratch_version}}],
              "entrypoints": [{"op": "replace", "old": {"id": ATTACHMENT, "version": old_pin["version"]},
-                              "new": {"id": ATTACHMENT, "version": "v9"}}]},
+                              "new": {"id": ATTACHMENT, "version": scratch_version}}]},
         )
     except SuccessorError as exc:
         assert "ATTACHMENT_ROW_SOURCE_CONFLICT" in str(exc), str(exc)

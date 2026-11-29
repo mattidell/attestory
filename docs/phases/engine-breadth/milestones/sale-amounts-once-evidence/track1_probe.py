@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from collection_probe import (
     ATTACHMENT, FAMILY, MEMBER_AMOUNT, MEMBER_RULE, PREFIX, REPO, SALE, SCALAR, SUBJECTS, TOTAL, TOTAL_RULE,
-    amount_findings, checked_attachment, published_total, run, sales,
+    amount_findings, checked_attachment, published_total, run, sales, scratch_core,
 )
 from packages.derivation import live
 from packages.derivation.presentation_projection import PresentationModelError
@@ -39,7 +39,7 @@ def successor(
     content, releases = root / "content", root / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    candidate = rr.ReplayCore("v111", "v108", "v108", content, releases, loader_from=base.version)
+    candidate = scratch_core(content, releases, loader_from=base.version)
     corpus, _ = load_corpus(base.content)
     package = json.loads(base.package_path.read_bytes())
     rule = {

@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 from unittest.mock import patch
 
-from collection_probe import ATTACHMENT, FAMILY, REPO, SALE, run
+from collection_probe import ATTACHMENT, FAMILY, REPO, SALE, next_version, run, scratch_core
 from packages.derivation.runner import _Run
 from track1_probe import BASELINE_REF, row_for
 from tools import recorded_replay as rr
@@ -30,7 +30,7 @@ def scratch_successor(base: rr.ReplayCore, root: Path) -> rr.ReplayCore:
     content, releases = root / "content", root / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    scratch = rr.ReplayCore("v110", "v108", "v108", content, releases, loader_from="v109")
+    scratch = scratch_core(content, releases, loader_from=base.version)
     corpus, _ = load_corpus(base.content)
     package = json.loads(base.package_path.read_bytes())
     registry_path = base.content / f"published-packages.{base.registry}.json"
@@ -66,7 +66,7 @@ def scratch_successor(base: rr.ReplayCore, root: Path) -> rr.ReplayCore:
               "role": "computation", "requires": [], "pins": [], "when": True}
     closed = {"op": "require_closed", "source_set": FAMILY["id"]}
     attachment = deepcopy(corpus[(ATTACHMENT, "v7")])
-    attachment.update(schema="attachment-rule.v13", version="v8")
+    attachment.update(schema="attachment-rule.v13", version=next_version(corpus, ATTACHMENT))
     attachment.setdefault("accounts_for", []).append(
         {"relationship": "itemizes_members", "family": FAMILY},
     )
@@ -79,8 +79,9 @@ def scratch_successor(base: rr.ReplayCore, root: Path) -> rr.ReplayCore:
             "blocked": {"code": "DEPENDENCY_ABSENT", "missing": [SALE["id"]]},
         }, "computation")
         total_symbol = f"{FAMILY['id']}-{column}-subtotal"
+        subtotal_id = f"{PREFIX}rule.f8949-no1099b-st-{column}-subtotal"
         install({
-            **common, "id": f"{PREFIX}rule.f8949-no1099b-st-{column}-subtotal", "version": "v3",
+            **common, "id": subtotal_id, "version": next_version(corpus, subtotal_id),
             "publishes": total_symbol,
             "selection": {
                 "mode": "exclusive_presence", "conflict": "refuse",
@@ -104,7 +105,7 @@ def scratch_successor(base: rr.ReplayCore, root: Path) -> rr.ReplayCore:
         }
 
     line = deepcopy(corpus[(LINE, "v3")])
-    line.update(version="v4", when=closed, requires=[
+    line.update(version=next_version(corpus, LINE), when=closed, requires=[
         requirement for requirement in line["requires"] if not requirement.endswith(".amounts-check")
     ])
     line.pop("notes", None)
@@ -114,13 +115,14 @@ def scratch_successor(base: rr.ReplayCore, root: Path) -> rr.ReplayCore:
     successor = build_successor(
         package, registry_path.read_bytes(), json.loads(base.release_path.read_bytes()), corpus,
         {
-            "package_version": "v110", "release_version": "v108", "schema": "artifact-package.v46",
+            "package_version": scratch.version, "release_version": scratch.release_version,
+            "schema": "artifact-package.v46",
             "members": edits, "entrypoints": entrypoints,
             "admitted_schemas": [{"op": "add", "value": "attachment-rule.v13"}],
         },
     )
     scratch.package_path.write_bytes(successor.package)
-    (content / "published-packages.v108.json").write_bytes(successor.registry)
+    (content / f"published-packages.{scratch.registry}.json").write_bytes(successor.registry)
     scratch.release_path.write_bytes(successor.release)
     return scratch
 
