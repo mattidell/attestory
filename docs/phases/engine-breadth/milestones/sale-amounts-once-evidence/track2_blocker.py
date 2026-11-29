@@ -178,6 +178,9 @@ def main() -> None:
                     assert VALIDATION in rule["requires"]
                     removed.append(rule["id"].removeprefix("demo.track2.rule.box-c."))
                     rule = {**rule, "requires": [name for name in rule["requires"] if name != VALIDATION]}
+                if rule.get("publishes") in {f"{FAMILY['id']}-{column}-subtotal" for column, _ in COLUMNS}:
+                    assert rule["validation_requires"] == [VALIDATION]
+                    rule = {**rule, "validation_requires": []}
                 rules.append(rule)
             assert sorted(removed) == sorted(column for column, _ in COLUMNS)
             context.rules[:] = rules

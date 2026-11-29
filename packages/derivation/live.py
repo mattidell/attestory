@@ -44,6 +44,7 @@ from packages.tax.loader import (
     install_domain_companion_equalities,
     install_domain_companion_presence,
     install_domain_declaration_signal_contradictions,
+    retired_sale_companions,
 )
 from packages.tax.ssa_benefits import validate_projected_source_boundary
 from packages.derivation.live_workspace import LiveWorkspace, WorkspaceCapability, bootstrap_workspace
@@ -689,6 +690,16 @@ def live_coordinate_run(
     # finding, an entity-superseded statement, or a migration-superseded
     # fact type. Currency is computed once, here, and reused below.
     currency = compute_currency(state)
+    retired_amounts = retired_sale_companions(resolved.package["id"], resolved.package["version"])
+    if retired_amounts and any(
+        state.findings[fid]["fact_id"].partition("|")[0] in retired_amounts
+        for fid in currency.current_finding_ids if fid in state.findings
+    ):
+        return LiveCoordinatorOutcome(
+            refusal=Refusal(reason="RETIRED_SALE_COMPANION",
+                            detail="This core requires sale amounts to be recorded on the sale."),
+            output_path=None, run_id=None,
+        )
     validate_projected_source_boundary(state.findings.values(), currency.current_finding_ids)
     try:
         material = _resolved_run_material(resolved, run_registry.companion_presence_pairs)

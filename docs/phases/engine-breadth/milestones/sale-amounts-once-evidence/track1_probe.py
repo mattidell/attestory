@@ -39,7 +39,7 @@ def successor(
     content, releases = root / "content", root / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    candidate = rr.ReplayCore("v110", "v108", "v108", content, releases, loader_from=base.version)
+    candidate = rr.ReplayCore("v111", "v108", "v108", content, releases, loader_from=base.version)
     corpus, _ = load_corpus(base.content)
     package = json.loads(base.package_path.read_bytes())
     rule = {
@@ -449,7 +449,7 @@ def check_closed_invalid_member(candidate: rr.ReplayCore, acts: rr.Acts) -> Json
     assert_validation_failure(result)
     total = row_for(result, TOTAL_RULE)
     assert (total["disposition"], total["code"], total["missing"]) == (
-        "blocked", "DEPENDENCY_INVALID", sorted(SUBJECTS),
+        "blocked", "DEPENDENCY_ABSENT", [validation],
     ), total
     row = row_for(result, DEMO_ATTACHMENT)
     assert (row["disposition"], row["code"], row["missing"]) == (
@@ -466,6 +466,9 @@ def check_closed_invalid_member(candidate: rr.ReplayCore, acts: rr.Acts) -> Json
             if rule["id"] in {DEMO_ATTACHMENT, MEMBER_RULE}:
                 assert validation in rule["requires"]
                 rule = {**rule, "requires": [req for req in rule["requires"] if req != validation]}
+            elif rule["id"] == TOTAL_RULE:
+                assert rule["validation_requires"] == [validation]
+                rule = {**rule, "validation_requires": []}
             rules.append(rule)
         ctx.rules[:] = rules
         original_init(state, ctx, schemas)
@@ -553,7 +556,7 @@ def exercise(root: Path) -> JsonObject:
     open_acts = h.strip(no_scalar, h.Q2)
     unclosed = run(candidate, open_acts, "unclosed")
     assert (row_for(unclosed, TOTAL_RULE)["code"], row_for(unclosed, TOTAL_RULE)["missing"]) == (
-        "SOURCE_SET_UNCLOSED", [FAMILY["id"]],
+        "DEPENDENCY_ABSENT", [FAMILY["id"] + ".member-validation"],
     )
     assert (row_for(unclosed, DEMO_ATTACHMENT)["code"], row_for(unclosed, DEMO_ATTACHMENT)["missing"]) == (
         "DEPENDENCY_ABSENT", [FAMILY["id"] + ".member-validation"],

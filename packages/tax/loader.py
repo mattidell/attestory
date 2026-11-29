@@ -325,6 +325,18 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
     return pairs
 
 
+def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
+    """Legacy sale amounts that the sale-only core cannot run beside a sale."""
+    if (package_id, version) != (_CORE_CALCULATIONS, "v110"):
+        return frozenset()
+    return frozenset(
+        key
+        for pairs in (noncovered_scalar_presence_pairs(), no1099b_scalar_presence_pairs(),
+                      code_b_scalar_presence_pairs(), covered_scalar_presence_pairs())
+        for key in pairs
+    )
+
+
 def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
     """Packages whose companion declaration names the covered-flag refusal.
 

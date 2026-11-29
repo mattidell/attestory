@@ -51,7 +51,7 @@ def successor(root: Path, *, amount_symbol: str = MEMBER_AMOUNT) -> rr.ReplayCor
     content, releases = root / "content", root / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    candidate = rr.ReplayCore("v110", "v108", "v108", content, releases, loader_from=base.version)
+    candidate = rr.ReplayCore("v111", "v108", "v108", content, releases, loader_from=base.version)
     corpus, _ = load_corpus(base.content)
     package = json.loads(base.package_path.read_bytes())
     rule = {

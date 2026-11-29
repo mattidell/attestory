@@ -46,14 +46,131 @@
           "source_set": "tax.us.2025.f1099b.noncovered-st"
         },
         "value": {
-          "op": "add",
-          "args": [
-            {
-              "op": "collect",
-              "name": "tax.us.2025.f1099b.noncovered-st-txn.derived-basis",
-              "source_set": "tax.us.2025.f1099b.noncovered-st"
-            }
-          ]
+          "op": "choose",
+          "when": {
+            "op": "any",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "collect",
+                      "name": "tax.us.2025.f1099b.noncovered-st-txn.derived-basis",
+                      "source_set": "tax.us.2025.f1099b.noncovered-st"
+                    }
+                  ]
+                },
+                "right": 0
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099b.code-b-sold.source-closure"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f8949.no1099b-sold.source-closure"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-d-boundary.form8949-in-class"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+                  "op": "ref"
+                },
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "yes"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "add",
+            "args": [
+              {
+                "op": "collect",
+                "name": "tax.us.2025.f1099b.noncovered-st-txn.derived-basis",
+                "source_set": "tax.us.2025.f1099b.noncovered-st"
+              }
+            ]
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT"
+          }
         }
       }
     ],

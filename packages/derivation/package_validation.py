@@ -1057,6 +1057,37 @@ def v13_selection_declarations(citizen: Mapping[str, Any]) -> list[Mapping[str, 
     return declarations
 
 
+def _eligibility_answer_arm(expression: Any) -> bool:
+    if not isinstance(expression, Mapping):
+        return False
+    if expression.get("op") == "all":
+        return bool(expression.get("args")) and all(_eligibility_answer_arm(arm) for arm in expression["args"])
+    left, right = expression.get("left"), expression.get("right")
+    return (
+        expression.get("op") == "categorical_compare" and expression.get("cmp") == "eq"
+        and isinstance(left, Mapping) and left == {"op": "ref", "name": left.get("name")}
+        and isinstance(right, Mapping) and right.get("op") == "category_literal" and right.get("value") == "yes"
+        and isinstance(right.get("fact_type"), Mapping) and right["fact_type"].get("id") == left.get("name")
+    )
+
+
+def _guarded_column_sum(declaration: Mapping[str, Any], total: Any) -> bool:
+    """The legacy eligibility test exempts zero and short-circuits its answer arms."""
+    value = declaration.get("value")
+    if not isinstance(value, Mapping) or value.get("op") != "choose":
+        return False
+    condition = value.get("when")
+    if not isinstance(condition, Mapping) or condition.get("op") != "any":
+        return False
+    arms = condition.get("args")
+    return (
+        isinstance(arms, list) and len(arms) >= 2
+        and arms[0] == {"op": "compare", "cmp": "eq", "left": total, "right": 0}
+        and all(_eligibility_answer_arm(arm) for arm in arms[1:])
+        and value.get("then") == total and value.get("else") == {"op": "block", "code": "DEPENDENCY_ABSENT"}
+    )
+
+
 def _derived_attachment_authority_matches(
     part: Mapping[str, Any],
     row_set: Mapping[str, Any],
@@ -1102,13 +1133,14 @@ def _derived_attachment_authority_matches(
     activity = active.get("activity", {})
     closed = {"op": "require_closed", "source_set": family_pin["id"]}
     collect = {"op": "collect", "name": symbol, "source_set": family_pin["id"]}
+    result = {"op": "add", "args": [collect]}
     return (
         activity.get("kind") == "source_nonempty"
         and activity.get("source_family") == family_pin
         and selection_activity_fact_pins(activity) == [subject]
         and active.get("reads_subject_results") == [{"symbol": symbol, "subject": subject}]
         and active.get("when") == closed
-        and active.get("value") == {"op": "add", "args": [collect]}
+        and (active.get("value") == result or _guarded_column_sum(active, result))
         and empty.get("reads_subject_results", []) == []
         and empty.get("when") == closed
         and type(empty.get("value")) is int and empty["value"] == 0
@@ -1306,7 +1338,19 @@ def _v13_selection_issues(
             satisfied: frozenset[tuple[str, str]] = frozenset()
             if collect_by_family and declaration is not default:
                 satisfied = _activity_satisfied_collects(declaration.get("activity"))
-            for expression in (declaration.get("when"), declaration.get("value")):
+            value = declaration.get("value")
+            reads = declaration.get("reads_subject_results")
+            activity = declaration.get("activity")
+            family = activity.get("source_family") if isinstance(activity, Mapping) else None
+            if isinstance(family, Mapping) and isinstance(reads, list) and len(reads) == 1:
+                total = {"op": "add", "args": [{
+                    "op": "collect", "name": reads[0]["symbol"], "source_set": family.get("id"),
+                }]}
+                if _guarded_column_sum(declaration, total):
+                    # The answer arms are lazy. Eager waits would reject an
+                    # allowed sibling arm or the legacy zero exemption.
+                    value = total
+            for expression in (declaration.get("when"), value):
                 for name in _iter_selection_dependency_names(expression, family_members, satisfied):
                     if name not in declared and name not in expected:
                         expected.append(name)
@@ -1748,12 +1792,15 @@ def compile_validation_graph(
 
         if required_family_ids:
             member = dict(member)
-            requires = list(member.get("requires") or [])
+            key = "validation_requires" if v13_selection_declarations(member) else "requires"
+            if key == "validation_requires" and member.get("publishes") not in families_by_subtotal:
+                member["validation_on_default"] = False
+            requires = list(member.get(key) or [])
             for family_id in sorted(required_family_ids):
                 symbol = family_id + ".member-validation"
                 if symbol not in requires:
                     requires.append(symbol)
-            member["requires"] = requires
+            member[key] = requires
         compiled.append(member)
 
     for family_id in sorted(constrained_families):
@@ -1824,7 +1871,8 @@ def check_validation_graph(
         # class that can receive a validation prerequisite - rule and
         # attachment alike; omitting an edge is causal regardless of which
         # consumer class removed it.
-        requires = set(member.get("requires", []))
+        dependencies = [*member.get("requires", []), *member.get("validation_requires", [])]
+        requires = set(dependencies)
         for family_id, _, _ in required_tuples:
             symbol = family_id + ".member-validation"
             if symbol not in requires:
@@ -1862,7 +1910,7 @@ def check_validation_graph(
         # synthesized producer was authored and then removed, or because a
         # `projects_from` pin failed to resolve (Repair 5) - this message
         # names the symptom, not a specific stale cause.
-        for req in member.get("requires", []):
+        for req in dependencies:
             if req.endswith(".member-validation"):
                 family_id = req[:-len(".member-validation")]
                 if req not in produced:
@@ -3947,6 +3995,7 @@ def validate_package(
                         ))
                     else:
                         derived_row_families.setdefault(rows["publisher"]["id"], set()).add(family["id"])
+                        derived_row_families.setdefault(row_publishers[row_set["subtotal_symbol"]][0]["id"], set()).add(family["id"])
                         derived_subtotal_families[row_set["subtotal_symbol"]] = family["id"]
                     continue
                 if rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"]:
@@ -4299,6 +4348,17 @@ def validate_package(
             families_by_subtotal[citizen["authorizes_subtotal"]] = citizen["id"]
     for symbol, family_id in derived_subtotal_families.items():
         families_by_subtotal.setdefault(symbol, family_id)
+    derived_families = set(derived_subtotal_families.values())
+    for _, citizen in resolved:
+        for path in v13_selection_declarations(citizen):
+            activity = path.get("activity")
+            if not isinstance(activity, Mapping) or activity.get("kind") != "source_nonempty":
+                continue
+            family = activity.get("source_family")
+            if not isinstance(family, Mapping) or family.get("id") not in derived_families:
+                continue
+            if path.get("when") == {"op": "require_closed", "source_set": family["id"]}:
+                derived_row_families.setdefault(citizen["id"], set()).add(family["id"])
 
     MAX_PREDICATE_DEPTH = 6
     for family_id, family in sorted(families_by_id.items()):
@@ -4333,6 +4393,13 @@ def validate_package(
         [citizen for _, citizen in resolved], families_by_id, families_by_subtotal, schemas,
         derived_row_families=derived_row_families,
     )
+    final_resolved = [
+        {**member, "recorded_column_family": family_id}
+        if (family_id := derived_subtotal_families.get(member.get("publishes", ""))) is not None
+        and not _is_constrained(families_by_id[family_id])
+        else member
+        for member in final_resolved
+    ]
     issues.extend(check_validation_graph(
         final_resolved, families_by_id, families_by_subtotal, package_id,
         derived_row_families=derived_row_families,

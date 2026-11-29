@@ -2237,6 +2237,14 @@
     {
       "id": "tax.us.2025.input-question.f1099b-code-b-lt-sale-amount",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099b-covered-w-st-box-1g-flag",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099b-covered-w-lt-box-1g-flag",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -9066,9 +9074,21 @@
       "version": "v1",
       "schema": "input-question.v1",
       "role": "input-question"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099b-covered-w-st-box-1g-flag",
+      "version": "v1",
+      "schema": "input-question.v1",
+      "role": "input-question"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1099b-covered-w-lt-box-1g-flag",
+      "version": "v1",
+      "schema": "input-question.v1",
+      "role": "input-question"
     }
   ],
-  "package_checksum": "a49539ab5ef73891c26c6fe54a481d19faff6d2f733a619e5ec41405538dd73d",
+  "package_checksum": "e5c4d1db93722ddb213daaa868de431aff216e0ff06a7935824b80d5c18ca169",
   "schema": "artifact-package.v46",
   "scope": {
     "family": "individual-income-tax",
