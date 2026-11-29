@@ -114,7 +114,7 @@ wins applies to each, so the Acceptance sentence on migration is widened:
 
 ## Second amendment (2026-11-29) — A missing companion that summed to zero
 
-Status: **proposed** (foreman, 2026-11-29, after the final review).
+Status: **accepted** (owner, 2026-11-29, after the final review).
 Milestone: sale-amounts-once.
 
 The first amendment lets a missing-companion return change only where
