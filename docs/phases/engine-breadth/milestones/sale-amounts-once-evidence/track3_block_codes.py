@@ -6,10 +6,11 @@ import argparse
 from unittest.mock import patch
 
 from collection_probe import run
+from packages.derivation.evaluator import BLOCK_CLOSURE
 from packages.derivation.runner import _Run
 from tools import recorded_replay as rr
 from track1_probe import row_for
-from track2_sales import Case, SCHEDULE_D, TERMS, make_acts, sale_only
+from track2_sales import Case, PREFIX, SCHEDULE_D, TERMS, make_acts, numeric_line, sale_only
 
 
 RECORDED = {
@@ -27,6 +28,26 @@ def attachment_block(output):
     return row["disposition"], row["code"], row["missing"]
 
 
+def check_absence(legacy, successor, acts, term):
+    family = f"{PREFIX}f1099b.covered-{term}"
+    case = f"demo.track3.absent-covered-{term}"
+    before = run(legacy, acts, case)
+    after = run(successor, sale_only(acts), case)
+    for column in ("basis", "proceeds"):
+        rule = f"{PREFIX}rule.f1099b-covered-{term}-{column}-subtotal"
+        assert numeric_line(before, rule) == ("published", None, 0)
+        assert numeric_line(after, rule) == ("blocked", "SOURCE_SET_UNCLOSED", None)
+        row = row_for(before, rule)
+        assert any(
+            pin["id"] == f"{PREFIX}closure-mapping.f1099b-covered-{term}-{column}"
+            for pin in row["pins"]
+        )
+        assert row_for(after, rule)["missing"] == [family]
+    old_block, new_block = attachment_block(before), attachment_block(after)
+    assert old_block[:2] == new_block[:2] == ("blocked", "DEPENDENCY_ABSENT")
+    assert set(old_block[2]) <= set(new_block[2])
+
+
 def recorded_cases() -> None:
     legacy, successor = (rr.resolve_core(version) for version in ("v109", "v110"))
     inputs = dict(rr.recorded_lists())
@@ -35,17 +56,25 @@ def recorded_cases() -> None:
         expected = ("blocked", "DEPENDENCY_ABSENT", [f"tax.us.2025.{symbol}" for symbol in missing])
         assert attachment_block(run(legacy, acts, f"demo.track3.{name}")) == expected
         assert attachment_block(run(successor, sale_only(acts), f"demo.track3.{name}")) == expected
-    print(f"{len(RECORDED)} recorded lists retain the v109 attachment block and missing prerequisites.")
+    for term in TERMS:
+        check_absence(legacy, successor, inputs[f"v84/matrix/m_absence_covered-{term}"], term)
+    print(f"{len(RECORDED) + len(TERMS)} recorded lists retain the v109 attachment block.")
 
 
 def synthetic_cases() -> None:
     legacy, successor = (rr.resolve_core(version) for version in ("v109", "v110"))
     original = _Run.attempt_attachment
 
-    def ignore_recorded_column_closure(state, rule):
-        with patch.object(state, "recorded_column_admissions", {}):
-            return original(state, rule)
+    def coverage_before_threshold(state, rule):
+        if rule["id"] == SCHEDULE_D:
+            for rows in state._derived_attachment_rows(rule):
+                family = rows["source_family"]["id"]
+                if family not in state.admissions:
+                    state._attachment_block(rule["id"], BLOCK_CLOSURE, [family], [state.ctx.adoption_pin])
+                    return "blocked"
+        return original(state, rule)
 
+    harness = rr._get_harness()
     for term, line in zip(TERMS, ("1a", "8a"), strict=True):
         case = Case(f"demo.track3.covered-{term}-basis-refused", "covered", term, "BASIS_NOT_REPORTED_ON_COVERED")
         acts = make_acts(case)
@@ -54,10 +83,13 @@ def synthetic_cases() -> None:
         assert blocked[:2] == ("blocked", "DEPENDENCY_ABSENT")
         assert f"tax.us.2025.schedule-d.line-{line}-gain" in blocked[2]
         assert attachment_block(run(successor, migrated, case.name)) == blocked
-        with patch.object(_Run, "attempt_attachment", ignore_recorded_column_closure):
+        with patch.object(_Run, "attempt_attachment", coverage_before_threshold):
             mutant = attachment_block(run(successor, migrated, case.name))
         assert mutant == ("blocked", "SOURCE_SET_UNCLOSED", [f"tax.us.2025.f1099b.covered-{term}"])
-    print("Both holding terms retain the v109 attachment block and missing prerequisites. The control changes both codes.")
+        empty = harness.answer(harness.opened(), **harness.honest(set()))
+        absent = harness.strip(empty, f"{PREFIX}f1099b.covered-{term}.source-closure")
+        check_absence(legacy, successor, absent, term)
+    print("Both holding terms retain the v109 attachment block. The control changes both codes.")
 
 
 if __name__ == "__main__":

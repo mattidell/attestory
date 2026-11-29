@@ -54,3 +54,12 @@ proof=docs/phases/engine-breadth/milestones/sale-amounts-once-evidence
 PYTHONPATH=. timeout 100 python3 "$proof/track3_block_codes.py"
 PYTHONPATH=. timeout 220 python3 "$proof/track3_block_codes.py" --recorded
 ```
+
+When the covered-sale closure itself is missing, the attachment still
+reports missing threshold prerequisites as `DEPENDENCY_ABSENT`. The
+sale-only column subtotals require the actual sale closure before
+publishing zero. The v109 zeroes were backed by the retired basis
+and proceeds families' separate closures. The two cases
+`v84/matrix/m_absence_covered-lt` and `v84/matrix/m_absence_covered-st`
+pin this distinction. The attachment coverage checks still run before
+itemization or tie-out.
