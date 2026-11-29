@@ -88,7 +88,7 @@ disagreed, and each of those changes only by the sale object's amount.
 
 ## Amendment (2026-11-29) — What the migration may change
 
-Status: **proposed** (foreman, 2026-11-29, during Track 3). Milestone:
+Status: **accepted** (owner, 2026-11-29, during Track 3). Milestone:
 sale-amounts-once.
 
 The Track 3 census found that the companions differ from their sales in
