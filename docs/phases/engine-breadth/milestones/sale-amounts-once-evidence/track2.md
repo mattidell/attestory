@@ -1,47 +1,96 @@
-# Track 2 stopped at Schedule D member validation
+# Track 2 — Sale-only successor
 
-The live replay hit the charter's agreeing-twin stop condition. A
-synthetic short-term Box C sale has 1,000 in proceeds, 2,000 in basis
-and 1,100 in disallowed wash loss. The v109 amounts-agree result is
-`agree`. Both cores record `ADJUSTMENT_EXCEEDS_LOSS` for that same
-sale family.
+Core v110 adopts registry and release v108. Twenty-eight per-sale
+rules read proceeds, basis and any adjustment from the ten sale fact
+types. Code B column (g) is reported basis less corrected basis plus
+the wash-sale amount. The existing subtotal symbols collect the
+per-sale results. Form 8949 v8 itemizes all 24 Form 8949 columns.
+Schedule D v12 itemizes the four direct sale columns and still
+itemizes the independent box 2a distributions.
 
-| Synthetic list | Published v109 | Scratch v110 |
-| --- | --- | --- |
-| Wash adjustment of 20 | Schedule D line 3 publishes −980 | Schedule D line 3 publishes −980 |
-| Wash adjustment of 1,100 | Schedule D line 3 blocks `DEPENDENCY_ABSENT` | Schedule D line 3 publishes 100. Form 8949 still blocks |
+The successor retires 28 companion facts, their families and closures,
+the amounts-agree and amounts-check rules, the loader's companion
+pairs for those facts, and the 20 duplicate input questions. The sale
+families and their constraints and cross-family identity declarations
+retain their published pins. Source closure, covered W separation and
+statement boxes 4 and 7 remain part of the adopted graph.
 
-The v109 column subtotals are validation-graph consumers. The
-compiler gives them the Box C member-validation prerequisite, so a
-blocked member prevents the subtotals from reaching line 3. The
-`rule-artifact.v17` selection subtotals used by the derived rows sit
-outside that graph. Their selected path checks closure and exact
-subject-result coverage, then totals the results. Every subject can
-have a result even when its sale violates a family constraint.
-The v13 attachment checks member validation independently, so its
-disposition cannot keep the line from receiving the invalid subtotal.
+The entry operations write one sale object in an ordinary member
+transition. An edit supersedes the current sale with one assertion.
+Eight successor question citizens link a blocked wash-sale amount to
+the affected sale. The entry operation resolves the pinned question
+producer and exact sale identity to either the sale's wash amount or
+the covered sale's box 1g amount. A general sale edit also supports
+proceeds, reported basis and corrected basis on the same object.
 
-The larger scratch candidate reproduced the same gap for the
-short-term noncovered line and the short-term code B contribution
-to line 1b. Its direct covered W line still had a compiled validation
-prerequisite and blocked on the invalid sale.
+## Validation and agreeing twins
 
-Run the focused reproducer from the repository root.
+The package compiler follows the derived row's admitted source-family
+and publisher pins through the existing validation graph, including
+`projects_from` inheritance. It synthesizes the prerequisite on each
+column publisher. A published amount pins the validation finding and
+the current sale. The subtotal's exact-one subject-result read blocks
+if a sale's publisher blocks. Consumers that read a derived subtotal
+also retain family accounting through the recognized subtotal
+authority.
+
+The live Box C regression uses 1,000 in proceeds and 2,000 in basis.
+Both cores publish −980 on Schedule D line 3 with a wash adjustment
+of 20. With an adjustment of 1,100, v109 confirms the inputs agree
+and both cores record `ADJUSTMENT_EXCEEDS_LOSS`, block line 3 with
+`DEPENDENCY_ABSENT`, and block Form 8949. Removing just the three
+compiled publisher prerequisites makes the scratch successor publish
+100 on line 3 while the attachment still blocks.
+
+The published successor proof covers 70 synthetic pairs and 140
+saved runs, with an empty error set. It compares every published
+Schedule D line and every Form 8949 and Schedule D itemization
+amount against v109. Cases cover all ten sale types, every declared
+sale member constraint, all 18 declared cross-family pairings, valid wash sales,
+reported and corrected code B basis, mixed terms, a genuine zero
+row, closed-empty and open sources, supersession, removal,
+replacement, and two rows in exact subject order. The mixed list
+has exactly 28 derived attachment rows. Each cross-core pair has an
+expected surface change from the new adoption and publications. The
+committed surface pins cover each saved report and model on its
+adopted core.
+
+The successor controls refuse an attachment admitting both
+representations, a package missing a compiled prerequisite, an entry
+request that writes a retired companion, and an edit against a stale
+revision. Missing and ambiguous
+publication controls block the live subtotal and attachment.
+The durable control records a sale once, supersedes it with a
+whole-object edit, and uses the linked amount question to correct a
+sale field. A same-type sibling is excluded from the correction
+target. The Track 1 controls exercise deleted, duplicated,
+reordered, misattributed and replaced rows, lost authority and
+tie-out, and findings that disagree with their publication acts.
+
+## Recorded replay
+
+Two parallel shards per side replayed the same 775 distinct lists
+on adopted core v109. The baseline ran from the ratified v109 merge
+in Git history. Both sides saved 691 runs and had the same 84 error
+cases. Canonical full-surface comparison found zero changed lists.
+The probe pins the census and hashes the sorted error keys. It
+rejects a missing list, an error swapped with a success, and a
+changed saved output. Recorded adoption migration belongs to Track 3.
+
+Run the synthetic proof and controls from the repository root.
 
 ```sh
+PYTHONPATH=. timeout 650 python3 docs/phases/engine-breadth/milestones/sale-amounts-once-evidence/track2_sales.py --workers 7
+PYTHONPATH=. timeout 240 python3 docs/phases/engine-breadth/milestones/sale-amounts-once-evidence/track2_sales.py --controls
 PYTHONPATH=. timeout 200 python3 docs/phases/engine-breadth/milestones/sale-amounts-once-evidence/track2_blocker.py
 ```
 
-The probe resolves published v109 using the package, registry and
-release bytes at the ratified baseline. It constructs a scratch
-successor that switches the three short-term Box C columns and keeps
-the wider incumbent graph for this experiment. The successor inputs
-omit the three companion member assertions. Both pairs save their
-report and presentation model, with an empty error set. The probe
-checks the publication acts and the exact line outcomes above.
+For the recorded replay, use `track2_replay.py --prepare` to create a
+historical snapshot under an ignored directory. Run the script in the
+historical snapshot and in the current tree with `--shard 0/2` and
+`--shard 1/2`, using a distinct `--part` per process. Pass the two
+historical parts and the two current parts to `--compare
+--baseline-shards` and `--candidate-shards`.
 
-The production package, registry, release, companion retirement and
-entry changes remain pending. Full-surface replay and the Track 2
-acceptance controls were not completed. The open requirement is to
-preserve the member-validation prerequisite everywhere a derived sale
-subtotal feeds a number, including lines that feed the attachment.
+The focused tests, fast lane, and mypy ran locally. CI verify is the
+full-suite gate.

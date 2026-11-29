@@ -47,7 +47,7 @@ as a single shell line.
 | Real zero and closed empty | A sale with zero proceeds contributes an actual row alongside the 3,300 sale. A closed empty family yields a zero subtotal and an inapplicable attachment. |
 | Missing, ambiguous, and blocked subjects | The subtotal and attachment both block `DEPENDENCY_INVALID` naming the affected sale. The ambiguity control injects a second same-subject publication in the live runner. |
 | Unclosed family | The subtotal blocks `SOURCE_SET_UNCLOSED`. The attachment blocks at its missing family-validation prerequisite. |
-| Closed family with an invalid member | A long-term sale in the short-term family produces a `HOLDING_PERIOD_MISMATCH` witness. Both proceeds results and the 5,400 subtotal publish. The attachment blocks on its missing member-validation prerequisite and produces no publication or citation group. The live control removes only that compiled prerequisite. The same member failure and subtotal remain, and the control publishes the attachment. |
+| Closed family with an invalid member | A long-term sale in the short-term family produces a `HOLDING_PERIOD_MISMATCH` witness. Track 2 extends the compiled member-validation prerequisite to the proceeds publishers, so the subtotal and attachment both block. Removing the publisher and attachment prerequisites in the live control preserves the validation failure and publishes the 5,400 attachment. |
 | Removal | The remaining sale contributes the sole 3,300 row and citation. |
 | Correction | A superseding sale finding changes the first row to 2,200 and the subtotal to 5,500. The citation follows the superseding sale finding. |
 
