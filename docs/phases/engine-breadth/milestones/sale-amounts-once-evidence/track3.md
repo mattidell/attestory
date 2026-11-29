@@ -77,11 +77,29 @@ itemization or tie-out.
 
 ## Recorded migration and replay
 
-The migration prepares a copy of each recorded act list for the existing
-package-adoption and SSA handover. It adopts core v110 with registry
-and release v108 and omits retired sale companions, their family acts,
-and closure answers. The sale finding, identity, and amount survive the
-copy. The published v109 stack and original act lists remain readable.
+The migration is the product's own adoption path,
+`packages/tax/sale_only_adoption.py`. A workspace that adopts core v110
+calls `adopt_sale_only_core`, which appends to its act log in one save:
+each vocabulary v110 revises, adopted again at its successor body; a
+member transition removing each current companion from its family; a
+retraction of each other current finding of a retired fact type (a
+companion closure answer or amounts-agree answer); then the v110
+package adoption, which supersedes the earlier one. Nothing recorded is
+rewritten or dropped, and the sale finding is never touched, so the
+sale's amount is what v110 reads, with no note. The retirement set is
+read from the v109 and v110 packages, so a return saved under any earlier
+core migrates the same way. Adopting an older core appends only the
+adoption. The replay tool (`tools/sale_amounts_migration.py`) calls the
+same function, then the harness appends the v110 adoption and the SSA
+handover as before. The published v109 stack and original act lists
+remain readable.
+
+A companion written after adoption is current, and the live run refuses
+it with `RETIRED_SALE_COMPANION`. `tests/test_sale_only_adoption.py`
+saves a synthetic return holding a disagreeing, a missing and an
+orphaned companion under core v78, adopts v110 through its act log, and
+checks that the log only grew, that no retired fact is current, and that
+its run equals the Track 3 replay of the same list.
 
 The [census](track3-census.json) lists every affected return in classes
 1–3. Each entry gives the sale fact type, column, sale amount, and
@@ -147,9 +165,13 @@ name the retired companion that was temporarily orphaned in the history.
 
 ### Controls and reproduction
 
-The live runner rejects a retained companion. A second control inserts
-the companion's differing amount into the sale. Both the migration check
-and the published-column comparison detect the substitution. The
+The migration check requires the recorded list to be an unchanged
+prefix, no retired fact to be current, every revised vocabulary to be
+current at its v110 body, and the current sales to be unchanged. Its
+controls skip one companion removal, rewrite a recorded sale, and append
+a correction putting the companion's differing amount on the sale. Each
+is rejected, and the published-column comparison also detects the
+substitution. The
 attachment control restores coverage-first ordering and reproduces the
 code change.
 

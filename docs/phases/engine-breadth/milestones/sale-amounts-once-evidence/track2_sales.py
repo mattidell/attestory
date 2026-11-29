@@ -569,18 +569,22 @@ def durable_seed(candidate: rr.ReplayCore, acts: rr.Acts, member: Json) -> rr.Ac
 
 
 def legacy_companion_control() -> None:
+    """A companion entered again after the migration removed it is refused on v110."""
     h = rr._get_harness()
     candidate = rr.resolve_core("v110")
     acts = sale_only(make_acts(Case("legacy-companion", "no1099b", "st")))
-    legacy_id = PREFIX + "f8949.no1099b-st.vocabulary"
-    adoption = next(act for act in acts if act["kind"] == "bundle-adoption"
-                    and act["payload"]["bundle"]["id"] == legacy_id)
-    adoption["payload"]["bundle"] = members("v109")[legacy_id]
     sale = next(act["payload"]["member"]["finding"] for act in acts if act["kind"] == "member-transition"
                 and act["payload"]["family"]["id"] == h.family_id("no1099b", "st"))
     assert sale["value"]["proceeds"] == 1000
     sid, _, keys = sale["fact_id"].partition("|")
-    h._add(acts, "assertion", {"finding": h._attested("demo.track2.legacy-proceeds", f"{sid}.proceeds|{keys}", 9999)})
+    companion = f"{sid}.proceeds|{keys}"
+    removal = next(act["payload"] for act in acts if act["kind"] == "member-transition"
+                   and act["payload"]["member"] == {"action": "remove", "fact_id": companion})
+    h._add(acts, "member-transition", {
+        "family": removal["family"], "scope": removal["scope"],
+        "member": {"action": "assert", "finding": h._attested("demo.track2.legacy-proceeds", companion, 9999)},
+        "successor": {"id": "demo.track2.legacy-proceeds.horizon", "predecessor": removal["successor"]["id"]},
+    })
     result = rr.saved_output(candidate, h.renumber(acts), "demo.track2.legacy-companion")
     assert result == {"outcome": "refused", "error": "refusal", "message": "RETIRED_SALE_COMPANION"}, result
 

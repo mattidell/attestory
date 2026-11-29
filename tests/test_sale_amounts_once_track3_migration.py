@@ -45,30 +45,35 @@ def _recorded_pair() -> tuple[Any, Any, Any]:
     return original, companion, REPLAY.migrate_recorded_acts(original)
 
 
-def test_migration_drops_companions_and_keeps_the_sale() -> None:
+def test_migration_appends_retirements_and_keeps_the_sale() -> None:
     original, _, migrated = recorded_pair()
     REPLAY.check_migration(original, migrated)
     assert REPLAY.census(original) == {"disagreeing": [[SALE, "proceeds", "1000", "1500"]]}
-    assert not any(REPLAY.act_finding(act).get("fact_id", "").partition("|")[0] in REPLAY.COMPANIONS
-                   for act in migrated)
+    assert migrated[:len(original)] == original
+    assert not REPLAY.current_retired(migrated)
+    assert REPLAY.current_retired(original)
+    assert {act["kind"] for act in migrated[len(original):]} <= {
+        "bundle-adoption", "member-transition", "finding-retracted"}
 
 
 def test_migration_controls_are_rejected() -> None:
     original, companion, migrated = recorded_pair()
     with pytest.raises(ValueError, match="retained a retired fact"):
-        REPLAY.check_migration(original, [*migrated, companion])
-    companion_wins = deepcopy(migrated)
-    sale = next(REPLAY.act_finding(act) for act in companion_wins
+        REPLAY.check_migration(original, REPLAY.skip_removal(original, migrated, SALE + ".proceeds"))
+    with pytest.raises(ValueError, match="changed the current sale findings"):
+        REPLAY.check_migration(original, REPLAY.companion_wins(migrated, "proceeds", 1500))
+    rewritten = deepcopy(migrated)
+    sale = next(REPLAY.act_finding(act) for act in rewritten
                 if REPLAY.act_finding(act).get("fact_id", "").partition("|")[0] == SALE)
     sale["value"]["proceeds"] = 1500
-    with pytest.raises(ValueError, match="changed the current sale findings"):
-        REPLAY.check_migration(original, companion_wins)
-    surface = REPLAY.migration_surface()
+    with pytest.raises(ValueError, match="rewrote the recorded history"):
+        REPLAY.check_migration(original, rewritten)
+    source = REPLAY.members("v109")
     unmigrated = deepcopy(migrated)
-    for act in unmigrated:
+    for act in unmigrated[len(original):]:
         bundle = act["payload"].get("bundle")
-        if bundle and surface.source.get(bundle["id"], bundle) != bundle:
-            act["payload"]["bundle"] = surface.source[bundle["id"]]
+        if bundle and source.get(bundle["id"], bundle) != bundle:
+            act["payload"]["bundle"] = source[bundle["id"]]
     with pytest.raises(ValueError, match="left a bundle on its v109 declaration"):
         REPLAY.check_migration(original, unmigrated)
 

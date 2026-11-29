@@ -15,7 +15,7 @@ from typing import Any
 from packages.tax.sale_recording import SALE_FAMILIES
 from tools import recorded_replay as rr
 from tools.sale_amounts_migration import (
-    COMPANIONS, act_finding, members, migrate_recorded_acts, migration_surface,
+    COMPANIONS, act_finding, current_retired, members, migrate_recorded_acts, migration_surface,
 )
 from track2_replay import ERROR_KEYS, OUTCOMES, collect
 from track2_sales import legacy_companion_control
@@ -48,9 +48,10 @@ def sale_column(sale_type: str, column: str, sale: Json) -> Decimal | None:
 
 
 def current_sale_findings(acts: rr.Acts) -> dict[str, Json]:
-    """Fold the five act kinds in the recorded corpus for the census.
+    """Fold the recorded act kinds and the migration's removals for the census.
 
-    Empty families and explicitly removed members contribute no current sale.
+    Empty families, explicitly removed members and retracted findings
+    contribute no current sale.
     The real coordinator independently validates each migrated act list.
     """
     current: dict[str, Json] = {}
@@ -58,6 +59,9 @@ def current_sale_findings(acts: rr.Acts) -> dict[str, Json]:
         member = act["payload"].get("member", {})
         if member.get("action") == "remove":
             current.pop(member["fact_id"], None)
+        if act["kind"] == "finding-retracted":
+            retracted = act["payload"]["finding_id"]
+            current = {fact_id: row for fact_id, row in current.items() if row["id"] != retracted}
         finding = act_finding(act)
         fact_id = finding.get("fact_id", "")
         if fact_id.partition("|")[0] in COMPANIONS | SALE_TYPES:
@@ -91,18 +95,18 @@ def census(acts: rr.Acts) -> Json:
 
 
 def check_migration(legacy: rr.Acts, candidate: rr.Acts) -> None:
+    """The product migration appends to the list, retires every companion and keeps the sale."""
     retired = migration_surface()
-    if any(
-        act_finding(act).get("fact_id", "").partition("|")[0] in retired.retired_facts
-        or act["payload"].get("family", {}).get("id") in retired.retired_members
-        for act in candidate
-    ):
-        raise ValueError("migration retained a retired fact or family")
-    if any(
-        (bundle := act["payload"].get("bundle")) and bundle["id"] in retired.successor
-        and bundle != retired.successor[bundle["id"]]
-        for act in candidate
-    ):
+    if candidate[:len(legacy)] != legacy:
+        raise ValueError("migration rewrote the recorded history")
+    if current_retired(candidate):
+        raise ValueError("migration retained a retired fact")
+    adopted: dict[str, Json] = {}
+    for act in candidate:
+        if act["kind"] == "bundle-adoption":
+            adopted[act["payload"]["bundle"]["id"]] = act["payload"]["bundle"]
+    if any(name in retired.successor_bundles and body != retired.successor_bundles[name]
+           for name, body in adopted.items()):
         raise ValueError("migration left a bundle on its v109 declaration")
     before = {
         fact_id: finding for fact_id, finding in current_sale_findings(legacy).items()
@@ -191,10 +195,15 @@ def changes(before: Json, after: Json) -> list[Json]:
 
 def compare_case(key: str, acts: rr.Acts, cores: tuple[Any, Any], *, migrate=migrate_recorded_acts) -> Json:
     legacy, successor = cores
-    migrated = migrate(acts)
-    check_migration(acts, migrated)
+    try:
+        migrated = migrate(acts)
+    except Exception as exc:  # a list that cannot be folded cannot adopt v110; its error is the result
+        migrated = None
+        after = {"outcome": "error", "error": type(exc).__name__, "message": str(exc)}
+    else:
+        check_migration(acts, migrated)
+        after = rr.saved_output(successor, migrated, "demo.track3.replay", capture_publications=True)
     before = rr.saved_output(legacy, acts, "demo.track3.replay", capture_publications=True)
-    after = rr.saved_output(successor, migrated, "demo.track3.replay", capture_publications=True)
     result: Json = {
         "baseline": before["outcome"], "candidate": after["outcome"], "classes": sorted(census(acts)),
     }
@@ -205,6 +214,7 @@ def compare_case(key: str, acts: rr.Acts, cores: tuple[Any, Any], *, migrate=mig
             result[label + "_digest"] = rr.snapshot_sha256(fingerprint)
             result[label + "_retired"] = sorted(fact for fact in COMPANIONS if fact in saved["message"])
     if after["outcome"] == "success":
+        assert migrated is not None
         result["sale_publications"] = check_sale_publications(after, migrated)
     if before["outcome"] == after["outcome"] == "success":
         result["changes"] = changes(before, after)
@@ -685,9 +695,8 @@ def skipped_return_controls() -> list[str]:
     """
     recorded = rr.recorded_lists()
     census_rows = json.loads((HERE / "track3-census.json").read_bytes())
-    surface = migration_surface()
-    changed = {name for name in surface.source.keys() & surface.successor.keys()
-               if surface.source[name] != surface.successor[name]}
+    source, successor = members("v109"), migration_surface().successor_bundles
+    changed = {name for name in source.keys() & successor.keys() if source[name] != successor[name]}
     classed = next(key for key, _ in recorded if "disagreeing" in census_rows.get(key, {}))
     unclassed = next(
         key for key, acts in recorded if key not in census_rows
@@ -713,7 +722,7 @@ def skipped_return_controls() -> list[str]:
     stale = migrate_recorded_acts(inputs[unclassed])
     for act in stale:
         if (bundle := act["payload"].get("bundle")) and bundle["id"] in changed:
-            act["payload"]["bundle"] = surface.source[bundle["id"]]
+            act["payload"]["bundle"] = source[bundle["id"]]
     try:
         check_migration(inputs[unclassed], stale)
     except ValueError as error:
@@ -732,6 +741,31 @@ def skipped_return_controls() -> list[str]:
     return refused
 
 
+def skip_removal(original: rr.Acts, migrated: rr.Acts, fact_type: str) -> rr.Acts:
+    """The migrated list without the appended act that retires ``fact_type``."""
+    def retires(act: Json) -> bool:
+        member = act["payload"].get("member", {})
+        return member.get("action") == "remove" and member["fact_id"].partition("|")[0] == fact_type
+    kept = [act for act in migrated[len(original):] if not retires(act)]
+    if len(kept) != len(migrated) - len(original) - 1:
+        raise AssertionError(f"the migration did not remove exactly one {fact_type}")
+    return [*deepcopy(original), *deepcopy(kept)]
+
+
+def companion_wins(migrated: rr.Acts, field: str, amount: Any) -> rr.Acts:
+    """Append a correction that puts the companion's amount on the sale."""
+    current = current_sale_findings(migrated)
+    fact_id, sale = next((fact_id, row) for fact_id, row in sorted(current.items())
+                         if fact_id.partition("|")[0] in SALE_TYPES)
+    correction = {
+        "schema": "act.v1", "act_id": "demo.track3.companion-wins", "kind": "assertion",
+        "actor": migrated[-1]["actor"], "at": migrated[-1]["at"], "committed_against": len(migrated),
+        "payload": {"finding": {**deepcopy(sale), "id": "demo.track3.companion-wins.sale",
+                                "fact_id": fact_id, "value": {**sale["value"], field: amount}}},
+    }
+    return [*deepcopy(migrated), correction]
+
+
 def controls() -> None:
     from track2_sales import Case, make_acts
 
@@ -742,13 +776,15 @@ def controls() -> None:
     act_finding(companion)["value"] = 1500
     migrated = migrate_recorded_acts(original)
     check_migration(original, migrated)
-    wrong_amount = deepcopy(migrated)
-    sale = next(act_finding(act) for act in wrong_amount
-                if act_finding(act).get("fact_id", "").partition("|")[0] in SALE_TYPES)
-    sale["value"]["proceeds"] = act_finding(companion)["value"]
+    wrong_amount = companion_wins(migrated, "proceeds", act_finding(companion)["value"])
+    rewritten = deepcopy(migrated)
+    act_finding(next(act for act in rewritten if act_finding(act).get("fact_id", "").partition("|")[0]
+                     in SALE_TYPES))["value"]["proceeds"] = 1500
     checks = (
-        (lambda: check_migration(original, [*migrated, companion]), "retained a retired fact"),
+        (lambda: check_migration(original, skip_removal(original, migrated, f"{P}f8949.no1099b-st-txn.proceeds")),
+         "retained a retired fact"),
         (lambda: check_migration(original, wrong_amount), "changed the current sale findings"),
+        (lambda: check_migration(original, rewritten), "rewrote the recorded history"),
     )
     for exercise, expected in checks:
         try:
