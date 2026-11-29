@@ -88,8 +88,8 @@ check and its question disappear, and the sale record is the one source.
    forms reads on the successor (migration or older-core pin). Name the
    boundary, if any, where a second representation is deliberate. Draft
    the ADR and stop for the owner.
-2. **Track 1 (build)**, fresh review, repair, closeout, final review,
-   merge.
+2. **Tracks 1-3 (build)**, as listed under Tracks, each with a fresh
+   review and repair; then closeout, final review, merge.
 
 ## P0 result
 
@@ -190,4 +190,3 @@ terms is blocked rather than counted twice, and the Schedule D attachment
 keeps v109's block codes. The fresh review (READY) asked for an
 amount-level class check, pytest regressions, signature-checked errors,
 and real skipped-return and guard-removal controls. Repair 1 added them.
-

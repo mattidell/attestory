@@ -26,15 +26,17 @@ sub-agents to Opus for the Track 3 review and repair.
   the double-counted code B transaction and the block-code drift. The
   Track 2 replay ran each list on its own adopted core, so it could not
   see them.
-- Batching divergences under one rule (Amendment 4) ended a cycle of one
-  stop per case.
+- Batching divergences under one rule (any result that rested on a
+  retired companion reads the sale; anything else is repaired to v109)
+  ended a cycle of one stop per case.
 
 ## What to change
 
 - A migration charter should enumerate how two copies can differ (both
   present and unequal, one missing, the other missing, a result resting
   on a copy) before the census, not after. The first charter named only
-  disagreement, and three amendments followed.
+  disagreement, and the charter was amended three times as the census
+  found the rest.
 - A successor that retires guards should replay its own synthetic twins
   against every v109 identity and eligibility guard before review. Track
   2's review and Track 3's replay each found a dropped guard.
