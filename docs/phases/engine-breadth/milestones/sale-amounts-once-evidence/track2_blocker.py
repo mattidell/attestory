@@ -1,4 +1,4 @@
-"""Reproduce the Track 2 Schedule D validation gap in a scratch successor."""
+"""Prove derived Box C subtotals keep the Schedule D validation gate."""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ from shutil import copytree
 import subprocess
 from tempfile import TemporaryDirectory
 from typing import Any
+from unittest.mock import patch
 
 from collection_probe import ATTACHMENT, FAMILY, REPO, SALE, run
+from packages.derivation.runner import _Run
 from track1_probe import BASELINE_REF, row_for
 from tools import recorded_replay as rr
 from tools.package_successor import build_successor, load_corpus
@@ -158,11 +160,39 @@ def main() -> None:
                         "blocked", "DEPENDENCY_INVALID", ["ADJUSTMENT_EXCEEDS_LOSS"],
                     )
                     assert row_for(result, ATTACHMENT)["disposition"] == "blocked"
+                invalid_sale = sale_only
+            else:
+                validation = row_for(after, VALIDATION + ".synthesized")
+                for column, _ in COLUMNS:
+                    row = row_for(after, f"demo.track2.rule.box-c.{column}")
+                    finding = after["findings"][row["finding_id"]]
+                    assert {"role": "composition", "id": validation["finding_id"], "version": "v2"} in finding["pins"]
+
+        original_init = _Run.__init__
+
+        def remove_gate(state: _Run, context: Any, schemas: Any) -> None:
+            rules = []
+            removed = []
+            for rule in context.rules:
+                if rule["id"].startswith("demo.track2.rule.box-c."):
+                    assert VALIDATION in rule["requires"]
+                    removed.append(rule["id"].removeprefix("demo.track2.rule.box-c."))
+                    rule = {**rule, "requires": [name for name in rule["requires"] if name != VALIDATION]}
+                rules.append(rule)
+            assert sorted(removed) == sorted(column for column, _ in COLUMNS)
+            context.rules[:] = rules
+            original_init(state, context, schemas)
+
+        with patch.object(_Run, "__init__", remove_gate):
+            bypassed = run(scratch, invalid_sale, "track2.removed-validation")
+        assert line_outcome(bypassed) == ("published", None, "100")
+        assert row_for(bypassed, VALIDATION + ".synthesized")["missing"] == ["ADJUSTMENT_EXCEEDS_LOSS"]
+        assert row_for(bypassed, ATTACHMENT)["disposition"] == "blocked"
     assert outcomes == {
         "valid": [("published", None, "-980"), ("published", None, "-980")],
-        "invalid": [("blocked", "DEPENDENCY_ABSENT", None), ("published", None, "100")],
+        "invalid": [("blocked", "DEPENDENCY_ABSENT", None)] * 2,
     }
-    assert [label for label, (before, after) in outcomes.items() if before != after] == ["invalid"]
+    assert all(before == after for before, after in outcomes.values())
     print(json.dumps(outcomes, indent=2))
 
 

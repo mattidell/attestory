@@ -554,6 +554,10 @@ def _assemble_pins(
         pins = list(run.pins_for(dict(rule), access))
         if subject_type in symbol_pin:
             pins.append(run._symbol_pin_entry(subject_type))
+        for dependency in _requires(rule):
+            if dependency.endswith(".member-validation") and dependency in symbol_pin:
+                finding_id, version, _, _ = symbol_pin[dependency]
+                pins.append({"role": "composition", "id": finding_id, "version": version})
         for finding_id in access.link_coverage_findings:
             pin: dict[str, Any] = {"role": "input", "id": finding_id, "version": run.source_finding_version(finding_id)}
             if run.use_v2:
