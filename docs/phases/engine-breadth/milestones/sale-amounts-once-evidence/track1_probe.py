@@ -98,7 +98,10 @@ def successor(
             TOTAL, "tax.us.2025.f8949.no1099b-st-count",
         ]},
         "itemizations": [part],
-        "accounts_for": [{"relationship": "itemizes_members", "family": FAMILY}],
+        "accounts_for": [
+            {"relationship": relationship, "family": FAMILY}
+            for relationship in ("itemizes_members", "reads_subtotal")
+        ],
     }
     if mutate is not None:
         mutate(member, total, attachment)

@@ -1,0 +1,38 @@
+{
+  "schema": "source-closure-mapping.v4",
+  "id": "tax.us.2025.closure-mapping.f1099b.noncovered",
+  "version": "v2",
+  "closure_fact_type": {
+    "id": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+    "version": "v1"
+  },
+  "closure_question": "Did you sell any securities whose basis was not reported to the IRS?",
+  "admission": {
+    "no": "closed-empty",
+    "yes": "until-later-member"
+  },
+  "families": [
+    {
+      "family": {
+        "id": "tax.us.2025.f1099b.noncovered-st",
+        "version": "v1"
+      },
+      "member_fact_type": {
+        "id": "tax.us.2025.f1099b.noncovered-st-txn",
+        "version": "v1"
+      },
+      "admits_symbol": "tax.us.2025.f1099b.noncovered-st-subtotal"
+    },
+    {
+      "family": {
+        "id": "tax.us.2025.f1099b.noncovered-lt",
+        "version": "v1"
+      },
+      "member_fact_type": {
+        "id": "tax.us.2025.f1099b.noncovered-lt-txn",
+        "version": "v1"
+      },
+      "admits_symbol": "tax.us.2025.f1099b.noncovered-lt-subtotal"
+    }
+  ]
+}
