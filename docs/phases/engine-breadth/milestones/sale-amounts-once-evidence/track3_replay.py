@@ -98,6 +98,12 @@ def check_migration(legacy: rr.Acts, candidate: rr.Acts) -> None:
         for act in candidate
     ):
         raise ValueError("migration retained a retired fact or family")
+    if any(
+        (bundle := act["payload"].get("bundle")) and bundle["id"] in retired.successor
+        and bundle != retired.successor[bundle["id"]]
+        for act in candidate
+    ):
+        raise ValueError("migration left a bundle on its v109 declaration")
     before = {
         fact_id: finding for fact_id, finding in current_sale_findings(legacy).items()
         if fact_id.partition("|")[0] in SALE_TYPES
@@ -183,9 +189,9 @@ def changes(before: Json, after: Json) -> list[Json]:
     return deltas
 
 
-def compare_case(key: str, acts: rr.Acts, cores: tuple[Any, Any]) -> Json:
+def compare_case(key: str, acts: rr.Acts, cores: tuple[Any, Any], *, migrate=migrate_recorded_acts) -> Json:
     legacy, successor = cores
-    migrated = migrate_recorded_acts(acts)
+    migrated = migrate(acts)
     check_migration(acts, migrated)
     before = rr.saved_output(legacy, acts, "demo.track3.replay", capture_publications=True)
     after = rr.saved_output(successor, migrated, "demo.track3.replay", capture_publications=True)
@@ -214,8 +220,20 @@ def sha(value: Any) -> str:
     return sha256(json.dumps(value, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
 
 
+def check_error_signatures(result: Json) -> int:
+    """An error on both cores must keep its class and path-masked message."""
+    kept = 0
+    for key, row in sorted(result.items()):
+        if row["baseline"] == row["candidate"] == "error":
+            if (row["baseline_error"], row["baseline_digest"]) != (row["candidate_error"], row["candidate_digest"]):
+                raise ValueError(f"error signature changed on both-error list: {key}")
+            kept += 1
+    return kept
+
+
 def summarize(result: Json, census_rows: Json) -> Json:
     check_keys(set(census_rows["keys"]), set(result))
+    kept_errors = check_error_signatures(result)
     legacy = dict(Counter(row["baseline"] for row in result.values()))
     if legacy != OUTCOMES or sha(sorted(key for key, row in result.items() if row["baseline"] == "error")) != ERROR_KEYS:
         raise ValueError("v109 outcome census or error keys differ from the pinned corpus")
@@ -228,7 +246,7 @@ def summarize(result: Json, census_rows: Json) -> Json:
                 or row.get("baseline_digest") != row.get("candidate_digest")):
             delta[key] = row
     return {
-        "lists": len(result), "outcomes": out,
+        "lists": len(result), "outcomes": out, "kept_error_signatures": kept_errors,
         "published_sale_columns": sum(row.get("sale_publications", 0) for row in result.values()),
         "changed": delta,
     }
@@ -273,16 +291,227 @@ def downstream(seeds: tuple[str, ...]) -> frozenset[str]:
     return frozenset(visited)
 
 
-def validate_changed_dependents(key: str, classes: Json, deltas: list[Json]) -> None:
+def column_seeds(sale: str, column: str) -> set[str]:
+    """The v110 derived column and the v109 companion and family for one sale column."""
+    return {f"{sale}.derived-{column}", f"{sale}.{column}", f"{SALE_FAMILIES[sale]['id']}-{column}"}
+
+
+def column_deltas(classes: Json) -> dict[tuple[str, str], Decimal]:
+    """Each named sale column's contribution: the sale amount less the companion amount."""
+    deltas: dict[tuple[str, str], Decimal] = defaultdict(Decimal)
+    for columns in classes.values():
+        for sale, column, sale_amount, companion in columns:
+            deltas[sale, column] += Decimal(sale_amount or 0) - Decimal(companion or 0)
+    return dict(deltas)
+
+
+def collected_columns(body: Any) -> list[tuple[str, str]]:
+    names = {
+        node["name"] if node.get("op") == "collect" else node.get("symbol")
+        for node in nodes(body) if node.get("op") in {"collect", "collect_subject_results"}
+    }
+    return sorted(tuple(name.rsplit(".derived-", 1)) for name in names if name and ".derived-" in name)
+
+
+def nodes(value: Any):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from nodes(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from nodes(child)
+
+
+@cache
+def line_columns() -> dict[str, tuple[str, ...]]:
+    """Schedule D gain lines and totals, with the sale types each one sums."""
+    h = rr._get_harness()
+    lines: dict[str, list[str]] = defaultdict(list)
+    terms = {"st": "7", "lt": "15"}
+    for kind, names in {"covered": ("1a-gain", "8a-gain"), "w": ("1b", "8b"), "codeb": ("1b", "8b"),
+                        "noncovered": ("2", "9"), "no1099b": ("3", "10")}.items():
+        for term, line in zip(("st", "lt"), names, strict=True):
+            sale = h.member_fact(kind, term)
+            for name in (line, terms[term], "16"):
+                lines[f"{P}rule.schedule-d-line{name}"].append(sale)
+            if kind == "codeb":
+                lines[f"{P}rule.f1099b-code-b-{term}-gain"].append(sale)
+    return {name: tuple(sales) for name, sales in lines.items()}
+
+
+@cache
+def publishers() -> dict[str, str]:
+    """The v110 rule that publishes each page field's symbol."""
+    return {body["publishes"]: name for name, body in members("v110").items() if "publishes" in body}
+
+
+@cache
+def subtotal_columns() -> dict[str, list[tuple[str, str]]]:
+    return {
+        name: columns for name, body in members("v110").items()
+        if name.endswith("-subtotal") and (columns := collected_columns(body))
+    }
+
+
+@cache
+def part_columns() -> dict[tuple[str, str], tuple[str, str]]:
+    found = {}
+    for name in (f"{P}rule.attachment.f8949", f"{P}rule.attachment.schedule-d"):
+        for part in members("v110")[name].get("itemizations", ()):
+            columns = collected_columns(part)
+            if len(columns) == 1:
+                found[name, part["part_id"]] = columns[0]
+    return found
+
+
+NUMERIC = {"published", "published_value", "computed_zero", "closure_backed_zero"}
+
+
+def number(result: list[Any] | None) -> Decimal | None:
+    if not result or result[0] not in NUMERIC or isinstance(result[2], (list, dict)):
+        return None
+    if result[2] is None:
+        return Decimal(0) if result[0] != "published" else None
+    try:
+        return Decimal(str(result[2]))
+    except ArithmeticError:
+        return None
+
+
+def linear(expression: Any) -> dict[str, Decimal] | None:
+    """Coefficients of an add/subtract tree of refs and constants, else None."""
+    if isinstance(expression, (int, float)) and not isinstance(expression, bool):
+        return {}
+    if not isinstance(expression, dict):
+        return None
+    if expression.get("op") == "ref" and "field" not in expression:
+        return {expression["name"]: Decimal(1)}
+    terms = ([(1, arg) for arg in expression.get("args", ())] if expression.get("op") == "add"
+             else [(1, expression.get("left")), (-1, expression.get("right"))] if expression.get("op") == "subtract"
+             else None)
+    if terms is None:
+        return None
+    out: dict[str, Decimal] = defaultdict(Decimal)
+    for sign, term in terms:
+        part = linear(term)
+        if part is None:
+            return None
+        for name, coefficient in part.items():
+            out[name] += sign * coefficient
+    return dict(out)
+
+
+@cache
+def linear_rules() -> dict[str, dict[str, Decimal]]:
+    """Rules whose value is the same linear combination of refs on both cores."""
+    old, new = members("v109"), members("v110")
+    found = {}
+    for name in old.keys() & new.keys():
+        if "value" in old[name] and "selection" not in new[name] and "selection" not in old[name]:
+            form = linear(new[name]["value"])
+            if form and form == linear(old[name]["value"]):
+                found[name] = form
+    return found
+
+
+def expected_rows(name: str, before: list[Any], classes: Json) -> list[Any] | None:
+    """Replace each named companion row by its sale amount, part by part."""
+    replaced = []
+    for part_id, row_sets in before:
+        column = part_columns().get((name, part_id))
+        out = []
+        for row_sum, values in row_sets:
+            amounts = [Decimal(str(value)) for value in values]
+            for rows in classes.values():
+                for sale, sale_column, sale_amount, companion in rows:
+                    if (sale, sale_column) != column:
+                        continue
+                    if companion is not None:
+                        if Decimal(companion) not in amounts:
+                            return None
+                        amounts.remove(Decimal(companion))
+                    if sale_amount is not None:
+                        amounts.append(Decimal(sale_amount))
+            delta = sum(amounts, Decimal(0)) - sum((Decimal(str(value)) for value in values), Decimal(0))
+            out.append([Decimal(str(row_sum)) + delta, sorted(amounts)])
+        replaced.append([part_id, out])
+    return replaced
+
+
+def numeric_rows(value: list[Any]) -> list[Any]:
+    return [[part_id, [[Decimal(str(row_sum)), sorted(Decimal(str(v)) for v in values)]
+                       for row_sum, values in row_sets]] for part_id, row_sets in value]
+
+
+def explain_changes(key: str, classes: Json, deltas: list[Json]) -> list[Json]:
+    """Explain every change on a classed list by its named sale columns alone.
+
+    Each changed result must depend on a named sale column (its v110 derived
+    column, or the v109 companion and its family). A published subtotal,
+    Schedule D gain line or total must move by exactly the named columns'
+    sale amounts less their companion amounts. An itemization must replace
+    exactly the named companion rows by the sale amounts. A rule that is the
+    same sum of refs on both cores must move by its inputs' moves. A subtotal
+    or line may change from blocked to published only when one of its sales
+    has a missing or disagreeing companion, which blocked it on v109. Other
+    changed results are dependents.
+    """
     seeds = set()
     for columns in classes.values():
         for sale, column, *_ in columns:
-            seeds.update((sale, f"{sale}.{column}", f"{SALE_FAMILIES[sale]['id']}-{column}"))
+            seeds |= column_seeds(sale, column)
     reachable = downstream(tuple(sorted(seeds)))
+    contribution = column_deltas(classes)
+    gain = {sale: contribution.get((sale, "proceeds"), Decimal(0)) - contribution.get((sale, "basis"), Decimal(0))
+            + contribution.get((sale, "adjustment"), Decimal(0)) for sale in SALE_TYPES}
+    unblocking = {sale for name in ("missing", "disagreeing") for sale, *_ in classes.get(name, ())}
+    moved: dict[str, Decimal | None] = {}
+    for delta in deltas:
+        if "rule" in delta:
+            old, new = number(delta["v109"]), number(delta["v110"])
+            symbol = members("v110").get(delta["rule"][0], {}).get("publishes", delta["rule"][0])
+            moved[symbol] = None if old is None or new is None else new - old
+    table = []
     for delta in deltas:
         citizen = delta["field"] if "field" in delta else delta["rule"][0]
         if citizen not in reachable:
-            raise ValueError(f"changed result has no dependency on the named sale: {key} {citizen}")
+            raise ValueError(f"changed result has no dependency on a named sale column: {key} {citizen}")
+        rule = publishers().get(citizen, citizen)
+        before, after = delta["v109"], delta["v110"]
+        old, new = number(before), number(after)
+        expected: Decimal | None = None
+        sales: tuple[str, ...] = ()
+        check = "dependent"
+        if rule in subtotal_columns():
+            expected = sum((contribution.get(column, Decimal(0)) for column in subtotal_columns()[rule]), Decimal(0))
+            sales, check = tuple(sale for sale, _ in subtotal_columns()[rule]), "subtotal"
+        elif rule in line_columns():
+            expected = sum((gain[sale] for sale in line_columns()[rule]), Decimal(0))
+            sales, check = line_columns()[rule], "line"
+        elif rule in linear_rules() and all(moved.get(ref, 0) is not None for ref in linear_rules()[rule]):
+            expected = sum((coefficient * (moved.get(ref) or 0) for ref, coefficient in linear_rules()[rule].items()),
+                           Decimal(0))
+            check = "sum"
+        elif before and after and before[0] == after[0] == "published" and isinstance(before[2], list):
+            want = expected_rows(citizen, before[2], classes)
+            if want != numeric_rows(after[2]):
+                raise ValueError(f"itemized rows did not change by the named sale amounts: {key} {citizen}")
+            check = "rows"
+        if check in {"subtotal", "line", "sum"}:
+            if old is not None and new is not None:
+                if new - old != expected:
+                    raise ValueError(f"{check} moved by {new - old}, not the sale amounts' {expected}: {key} {citizen}")
+            elif check != "sum":
+                if not (old is None and new is not None and unblocking & set(sales)):
+                    raise ValueError(f"{check} changed disposition without a missing or disagreeing companion: {key} {citizen}")
+                check += " unblocked"
+            else:
+                check = "dependent"
+        table.append({"citizen": citizen, "page": "field" in delta, "check": check, "v109": before, "v110": after,
+                      "expected_delta": None if expected is None or check.endswith(("unblocked", "dependent"))
+                      else str(expected)})
+    return table
 
 
 def validate_departures(summary: Json, census_rows: Json) -> None:
@@ -311,7 +540,7 @@ def validate_departures(summary: Json, census_rows: Json) -> None:
             raise ValueError(f"class 4 companion closures did not explain the change: {key}")
     for key, row in departed.items():
         if row["classes"]:
-            validate_changed_dependents(key, census_rows["classes"][key], row.get("changes", []))
+            explain_changes(key, census_rows["classes"][key], row.get("changes", []))
         if row["baseline"] != row["candidate"] and key not in CLASS4_TRACES:
             orphaned = census_rows["classes"].get(key, {}).get("orphaned", [])
             facts = {f"{sale_type}.{column}" for sale_type, column, *_ in orphaned}
@@ -320,9 +549,112 @@ def validate_departures(summary: Json, census_rows: Json) -> None:
                 raise ValueError(f"an outcome changed without the named orphaned companion: {key}")
 
 
+def short(name: str) -> str:
+    return name.removeprefix(P)
+
+
+def shown(result: list[Any] | None, other: list[Any] | None) -> str:
+    if result is None:
+        return "absent"
+    disposition, code, value = result
+    if isinstance(value, list):
+        compared = other is not None and isinstance(other[2], list)
+        before = dict((part, rows) for part, rows in (other[2] if compared else []))
+        parts = [
+            part + " " + " ".join(f"{row_sum} [{', '.join(map(str, values))}]" for row_sum, values in rows)
+            for part, rows in value
+            if (before.get(part) != rows if compared else any(values for _, values in rows))
+        ]
+        value = "; ".join(parts) or "no itemized rows"
+    return " ".join(str(item) for item in (disposition, code, value) if item is not None)
+
+
+def change_table(summary: Json, census_rows: Json) -> str:
+    """A readable table of every changed list: its named columns and each changed result."""
+    lines = [
+        "# Track 3 — changed recorded lists",
+        "",
+        "Generated by `track3_replay.py compare`; the compare step checks it.",
+        "Amounts are the committed synthetic recorded corpus. Check names:",
+        "`subtotal` and `line` move by the named sale amounts less their",
+        "companion amounts; `sum` moves by its inputs' moves; `rows` replaces",
+        "the named companion rows by the sale amounts; `unblocked` publishes",
+        "where a missing or disagreeing companion blocked v109; `dependent`",
+        "follows a checked result. `page` marks a saved-page field.",
+        "",
+    ]
+    for key, row in sorted(summary["changed"].items()):
+        classes = census_rows["classes"].get(key, {})
+        lines += [f"## `{key}`", ""]
+        if row["baseline"] != row["candidate"] or row.get("baseline_error"):
+            lines += [f"Outcome: v109 {row['baseline']} ({row.get('baseline_error', '')}), "
+                      f"v110 {row['candidate']}.", ""]
+        if classes:
+            lines += ["| Class | Sale | Column | Sale amount | Companion amount |", "| --- | --- | --- | --- | --- |"]
+            lines += [f"| {name} | `{short(sale)}` | {column} | {amount} | {companion} |"
+                      for name, columns in sorted(classes.items())
+                      for sale, column, amount, companion in columns]
+            lines.append("")
+        explained = (explain_changes(key, classes, row.get("changes", [])) if classes else [
+            {"citizen": delta.get("field") or delta["rule"][0], "page": "field" in delta, "check": "class 4",
+             "v109": delta["v109"], "v110": delta["v110"], "expected_delta": None}
+            for delta in row.get("changes", [])
+        ])
+        if explained:
+            lines += ["| Result | Check | v109 | v110 | Expected change |", "| --- | --- | --- | --- | --- |"]
+            lines += [
+                f"| `{short(item['citizen'])}`{' (page)' if item['page'] else ''} | {item['check']} | "
+                f"{shown(item['v109'], item['v110'])} | {shown(item['v110'], item['v109'])} | "
+                f"{item['expected_delta'] or ''} |"
+                for item in explained
+            ]
+            lines.append("")
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def explanation_controls(summary: Json, census_rows: Json) -> int:
+    """Perturb real replay rows: a wrong amount, an unrelated result and a new error must fail."""
+    rejected = 0
+    for key, row in sorted(summary["changed"].items()):
+        classes = census_rows["classes"].get(key)
+        if not classes:
+            continue
+        for index, item in enumerate(explain_changes(key, classes, row.get("changes", []))):
+            if item["check"] not in {"line", "subtotal"} or item["page"]:
+                continue
+            changes = deepcopy(row["changes"])
+            changes[index]["v110"][2] = str(Decimal(changes[index]["v110"][2]) + 1)
+            unrelated = deepcopy(row["changes"])
+            seeds = {seed for columns in classes.values() for sale, column, *_ in columns
+                     for seed in column_seeds(sale, column)}
+            reachable = downstream(tuple(sorted(seeds)))
+            unrelated[index]["rule"][0] = next(name for name in sorted(members("v110"))
+                                               if name.startswith(P + "rule.") and name not in reachable)
+            for mutant in (changes, unrelated):
+                try:
+                    explain_changes(key, classes, mutant)
+                except ValueError:
+                    rejected += 1
+                else:
+                    raise AssertionError(f"an unexplained change was admitted: {key}")
+            break
+        if rejected:
+            break
+    errors = {key: row for key, row in summary["changed"].items() if row["baseline"] == "error"}
+    key, row = next(iter(sorted(errors.items())))
+    try:
+        check_error_signatures({key: {**row, "candidate": "error", "candidate_error": row["baseline_error"],
+                                      "candidate_digest": "0" * 64}})
+    except ValueError:
+        rejected += 1
+    else:
+        raise AssertionError("a changed error signature was admitted")
+    return rejected
+
+
 def outcome_pins(summary: Json, census_rows: Json) -> Json:
     return {
-        **{field: summary[field] for field in ("lists", "outcomes", "published_sale_columns")},
+        **{field: summary[field] for field in ("lists", "outcomes", "published_sale_columns", "kept_error_signatures")},
         "census_sha256": sha(census_rows["classes"]),
         "changed": {key: sha(row) for key, row in summary["changed"].items()},
     }
@@ -344,6 +676,62 @@ def write(path: Path, value: Any) -> None:
     path.write_text(data, encoding="utf-8")
 
 
+def skipped_return_controls() -> list[str]:
+    """Run the real migration over real recorded lists, leaving one unmigrated.
+
+    A classed and an unclassed list each left unmigrated, an unclassed list
+    migrated but left on its v109 vocabularies, and a list dropped from the
+    replay must each fail.
+    """
+    recorded = rr.recorded_lists()
+    census_rows = json.loads((HERE / "track3-census.json").read_bytes())
+    surface = migration_surface()
+    changed = {name for name in surface.source.keys() & surface.successor.keys()
+               if surface.source[name] != surface.successor[name]}
+    classed = next(key for key, _ in recorded if "disagreeing" in census_rows.get(key, {}))
+    unclassed = next(
+        key for key, acts in recorded if key not in census_rows
+        and any(act["payload"].get("bundle", {}).get("id") in changed for act in acts)
+    )
+    inputs = dict(recorded)
+    refused = []
+    unmigrated = ("retained a retired fact", "left a bundle on its v109")
+    for skipped in (classed, unclassed):
+        def migrate(acts: rr.Acts, skipped: str = skipped) -> rr.Acts:
+            return deepcopy(acts) if acts is inputs[skipped] else migrate_recorded_acts(acts)
+        for key in (classed, unclassed):
+            if key == skipped:
+                try:
+                    compare_case(key, inputs[key], CORES, migrate=migrate)
+                except ValueError as error:
+                    assert str(error).removeprefix("migration ").startswith(unmigrated), error
+                    refused.append(key)
+                else:
+                    raise AssertionError(f"an unmigrated recorded return was admitted: {key}")
+            else:
+                check_migration(inputs[key], migrate(inputs[key]))
+    stale = migrate_recorded_acts(inputs[unclassed])
+    for act in stale:
+        if (bundle := act["payload"].get("bundle")) and bundle["id"] in changed:
+            act["payload"]["bundle"] = surface.source[bundle["id"]]
+    try:
+        check_migration(inputs[unclassed], stale)
+    except ValueError as error:
+        assert "left a bundle on its v109" in str(error)
+        refused.append(unclassed)
+    else:
+        raise AssertionError("a recorded return left on its v109 vocabularies was admitted")
+    keys = {key for key, _ in recorded}
+    try:
+        check_keys(keys, keys - {classed})
+    except ValueError as error:
+        assert "omitted or added" in str(error)
+        refused.append(classed)
+    else:
+        raise AssertionError("a recorded return dropped from the replay was admitted")
+    return refused
+
+
 def controls() -> None:
     from track2_sales import Case, make_acts
 
@@ -361,7 +749,6 @@ def controls() -> None:
     checks = (
         (lambda: check_migration(original, [*migrated, companion]), "retained a retired fact"),
         (lambda: check_migration(original, wrong_amount), "changed the current sale findings"),
-        (lambda: check_keys({"demo.recorded-a", "demo.recorded-b"}, {"demo.recorded-a"}), "omitted or added"),
     )
     for exercise, expected in checks:
         try:
@@ -381,7 +768,8 @@ def controls() -> None:
     else:
         raise AssertionError("the live replay accepted a companion amount")
     legacy_companion_control()
-    print("Rejected retained-companion, companion-wins, and skipped-list controls.")
+    skipped = skipped_return_controls()
+    print(f"Rejected retained-companion, companion-wins, and skipped-return controls ({len(skipped)} real lists).")
 
 
 def main() -> None:
@@ -411,11 +799,17 @@ def main() -> None:
         summary = summarize(collect(args.parts), census_rows)
         write(args.summary, summary)
         validate_departures(summary, census_rows)
+        assert explanation_controls(summary, census_rows) == 3
         pins = outcome_pins(summary, census_rows)
+        table = change_table(summary, census_rows)
+        rr._check_no_local_paths(table, "Track 3 change table")
         if args.capture_pins:
             write(args.capture_pins, pins)
+            (HERE / "track3-changes.md").write_text(table, encoding="utf-8")
         elif pins != json.loads(args.pins.read_bytes()):
             raise ValueError("recorded migration outcome pins changed")
+        elif table != (HERE / "track3-changes.md").read_text(encoding="utf-8"):
+            raise ValueError("recorded migration change table changed")
         print(summary["lists"], summary["outcomes"], len(summary["changed"]))
     else:
         controls()

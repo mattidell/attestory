@@ -21,10 +21,21 @@ both amounts publish. Separate cases check distinct Code B identities,
 a superseding Box C correction that contributes once, and rejection of
 a duplicate member transition in the same family.
 
+Removal controls cover the noncovered and no-Form-1099-B guards. Each
+control makes one family's v110 identity-conflict rules publish zero and
+reruns every twin with a sale in that family. A twin is the guard's own
+when v109 protected it by a subject-scoped count, not by a family
+exclusivity that v110 keeps, and when its other family is not Code B.
+Exactly those twins must then differ from v109. Five noncovered twins
+fail: the two cross-term covered pairs, the two cross-term covered wash-sale
+(`W`) pairs, and the noncovered pair in both terms. The no-Form-1099-B
+twin in both terms also fails. The other eight noncovered twins stay
+blocked by a retained guard.
+
 Run from the repository root.
 
 ```sh
-PYTHONPATH=. timeout 250 python3 docs/phases/engine-breadth/milestones/sale-amounts-once-evidence/track3_identity.py
+PYTHONPATH=. timeout 600 python3 docs/phases/engine-breadth/milestones/sale-amounts-once-evidence/track3_identity.py
 ```
 
 ## Covered-sale attachment block codes
@@ -88,13 +99,36 @@ and seven name a companion still present at an earlier step in the act
 history. The replay found no new error keys.
 
 The [replay pins](track3-replay-pins.json) identify the 249 changed
-lists and pin their exact differences. The replay report gives the
-values, dispositions, codes, and itemized amounts behind each pin. It
-checks that each of the 2,005 published v110 columns matches the amount
-and input finding on its exact sale. Every changed result on a named
-class 1–3 list traces through the adopted dependencies to its sale or
-companion. Form 8949 can itemize a recorded zero from the sale where
-v109 had no separate adjustment row. The amount remains zero.
+lists and pin their exact differences. The [change table](track3-changes.md)
+shows each one: its named sale columns with sale and companion amounts,
+and every changed result with its v109 and v110 disposition, code and
+value. The compare step regenerates the table and fails if it differs.
+The replay checks that each of the 2,005 published v110 columns matches
+the amount and input finding on its exact sale.
+
+Each changed result on a class 1–3 list must depend on one of the
+list's named columns: the v110 derived column, or the v109 companion
+and its column family. Sale types, sale families and identity checks
+are not starting points. Across the 249 lists:
+
+| Check | Results | Rule |
+| --- | --- | --- |
+| `subtotal` | 134 | Moves by the named columns' sale amount less companion amount |
+| `line` | 164 | A Schedule D gain line, Code B gain, line 7, 15 or 16 moves by proceeds less basis plus adjustment of those amounts |
+| `sum` | 255 | A rule that is the same sum of refs on both cores moves by its inputs' moves |
+| `rows` | 117 | An itemization replaces exactly the named companion rows with the sale amounts |
+| `unblocked` | 275 | A subtotal or line blocked on v109 publishes only when one of its sales has a missing or disagreeing companion |
+| `dependent` | 1,762 | Reachable from a named column only: attachments that newly publish, admission checks, Schedule D line 21, Form 1040 and credit lines, and their page fields |
+
+The page rows use their publishing rule's check. A disagreeing companion
+blocks the line on v109 through the retired amounts-agree check. The
+compare step also perturbs real rows. A line moved by one more than its
+sale amount, a changed result moved to an unrelated rule, and a changed
+error message each fail. Form 8949 can itemize a recorded zero from the
+sale where v109 had no separate adjustment row. The amount remains zero.
+
+An error on both cores must keep its error class and path-masked message.
+The 11 retained errors do.
 
 ### Dependence moved to the sale
 
@@ -116,8 +150,22 @@ name the retired companion that was temporarily orphaned in the history.
 The live runner rejects a retained companion. A second control inserts
 the companion's differing amount into the sale. Both the migration check
 and the published-column comparison detect the substitution. The
-replay coverage check also rejects a skipped return. The attachment
-control restores coverage-first ordering and reproduces the code change.
+attachment control restores coverage-first ordering and reproduces the
+code change.
+
+The skipped-return controls run the real migration over the recorded
+lists. Each control leaves out one real return. The first is a list with
+a disagreeing companion. The second is a list with no named class. A
+third migrates the unclassed list but keeps its v109 vocabularies. A
+fourth drops a list from the replay. The replay refuses the first two
+before either core runs. The migration check rejects the third, and the
+coverage check rejects the fourth.
+
+Regression tests: `tests/test_sale_amounts_once_track3_migration.py`
+(fast lane: migration controls, error signature and amount checks) and
+`tests/test_sale_amounts_once_track3_live.py` (Code B in both terms
+keeps line 7a blocked, one twin and guard removal per guarded family,
+and the Schedule D `DEPENDENCY_ABSENT` order on the v13 row path).
 
 Run the migration from the repository root with fresh shard files.
 
@@ -134,8 +182,13 @@ wait
 
 PYTHONPATH=. timeout 60 python3 "$proof/track3_replay.py" compare \
   "$replay_dir/census.json" "$replay_dir/summary.json" "$replay_dir"/part-*.json
-PYTHONPATH=. timeout 125 python3 "$proof/track3_replay.py" controls
+PYTHONPATH=. timeout 400 python3 "$proof/track3_replay.py" controls
+PYTHONPATH=. timeout 900 python3 -m pytest tests/test_sale_amounts_once_track3_migration.py \
+  tests/test_sale_amounts_once_track3_live.py
 ```
+
+The compare step checks both the pins and the change table. Passing
+`--capture-pins "$proof/track3-replay-pins.json"` rewrites both.
 
 The full suite found a scratch package named v110 in the older
 sale-question controls. Those controls intentionally replay v109

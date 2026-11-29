@@ -251,6 +251,7 @@
     "v84/matrix/m_noncovered-st_unanswered": "13a14704567376acc39806ce0757a0f7a1f4830775d87db06a381334fe4b48ed",
     "v84/matrix/m_noncovered-st_yes_zero": "a9d907be9137bb989021f0b7f4ea854b33e8f425db83c4bfcc584b21dea008ac"
   },
+  "kept_error_signatures": 11,
   "lists": 775,
   "outcomes": {
     "v109": {

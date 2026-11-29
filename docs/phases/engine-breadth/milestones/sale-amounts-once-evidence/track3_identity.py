@@ -77,15 +77,65 @@ def sale_outcomes(result: dict) -> dict:
     return outcomes
 
 
-def compare_pair(pair):
+GUARD_TOKENS = {"codeb": ".code-b-", "noncovered": ".noncovered-", "no1099b": ".no1099b-"}
+
+
+def omit_guards(kind: str):
+    """Patch v110 so the named family's identity-conflict rules always publish zero."""
+    evaluate = _Run.evaluate_subject_scoped_rule
+    token = GUARD_TOKENS[kind]
+
+    def omit_guard(self, *, subject_type, rule):
+        if token in rule["id"] and rule["id"].endswith(".identity-conflict"):
+            rule = {**rule, "value": 0}
+        return evaluate(self, subject_type=subject_type, rule=rule)
+
+    return patch.object(_Run, "evaluate_subject_scoped_rule", omit_guard)
+
+
+def twin_differences(pair, without: str | None = None) -> dict:
     first, second = pair
     acts = pair_acts(first, second)
     base = run(LEGACY, acts, "identity-twin")
-    candidate = run(SUCCESSOR, sale_only(acts), "identity-twin")
+    if without is None:
+        candidate = run(SUCCESSOR, sale_only(acts), "identity-twin")
+    else:
+        with omit_guards(without):
+            candidate = run(SUCCESSOR, sale_only(acts), "identity-twin-without-guard")
     expected, actual = sale_outcomes(base), sale_outcomes(candidate)
-    differences = {name: (expected[name], actual[name]) for name in expected if expected[name] != actual[name]}
+    return {name: (expected[name], actual[name]) for name in expected if expected[name] != actual[name]}
+
+
+def compare_pair(pair):
+    differences = twin_differences(pair)
     assert not differences, (pair, differences)
     return pair
+
+
+def guarded_twin(task):
+    kind, pair = task
+    return kind, pair, bool(twin_differences(pair, without=kind))
+
+
+def guard_removal_controls(pairs, declared, workers) -> dict[str, list]:
+    """Remove each family's v110 identity-conflict rule and rerun its twins.
+
+    A family's twins are the pairs only its guard protects: not a declared
+    family exclusivity, which v110 keeps, and not a Code B pair, which the
+    Code B guard also blocks. Exactly those twins must then differ from v109.
+    """
+    tasks = [(kind, pair) for kind in ("noncovered", "no1099b") for pair in pairs
+             if kind in {pair[0][0], pair[1][0]}]
+    caught: dict[str, list] = {"noncovered": [], "no1099b": []}
+    for kind, pair, failed in workers.map(guarded_twin, tasks):
+        partner = ({pair[0][0], pair[1][0]} - {kind}) or {kind}
+        own = pair not in declared and partner.isdisjoint(GUARD_TOKENS.keys() - {kind})
+        if failed != own:
+            raise AssertionError(f"the {kind} guard removal did not match its twin: {pair} {failed}")
+        caught[kind].append((pair, failed))
+    for kind, results in caught.items():
+        assert any(failed for _, failed in results), kind
+    return caught
 
 
 def code_b_control() -> None:
@@ -101,14 +151,7 @@ def code_b_control() -> None:
         assert numeric_line(before, old_guard) == numeric_line(after, guard) == ("blocked", "DEPENDENCY_INVALID", None)
         assert numeric_line(before, tax_line) == numeric_line(after, tax_line) == ("blocked", "DEPENDENCY_ABSENT", None)
 
-    evaluate = _Run.evaluate_subject_scoped_rule
-
-    def omit_guard(self, *, subject_type, rule):
-        if ".code-b-" in rule["id"] and rule["id"].endswith(".identity-conflict"):
-            rule = {**rule, "value": 0}
-        return evaluate(self, subject_type=subject_type, rule=rule)
-
-    with patch.object(_Run, "evaluate_subject_scoped_rule", omit_guard):
+    with omit_guards("codeb"):
         mutant = run(SUCCESSOR, successor, "code-b-collision-without-guard")
     for line in ("1b", "8b"):
         assert numeric_line(mutant, PREFIX + f"rule.schedule-d-line{line}") == ("published", None, Decimal(-1180))
@@ -140,6 +183,10 @@ def main() -> None:
     with ProcessPoolExecutor(max_workers=5) as workers:
         for pair in workers.map(compare_pair, pairs):
             print(pair, flush=True)
+        declared = {tuple(sorted((families[first], families[second]))) for first, second in declarations}
+        for kind, results in guard_removal_controls(pairs, declared, workers).items():
+            for pair, failed in results:
+                print(f"without the {kind} guard", pair, "differs from v109" if failed else "still blocked by a retained guard", flush=True)
     code_b_control()
     distinct_and_duplicate()
     print(f"{len(pairs)} collision twins, three identity controls, and the guard-removal control passed")

@@ -68,19 +68,22 @@ def recorded_cases() -> None:
     print(f"{len(RECORDED) + len(TERMS)} recorded lists retain the v109 attachment block.")
 
 
+_ATTEMPT_ATTACHMENT = _Run.attempt_attachment
+
+
+def coverage_before_threshold(state, rule):
+    """Control: report derived-row coverage before the threshold prerequisites."""
+    if rule["id"] == SCHEDULE_D:
+        for rows in state._derived_attachment_rows(rule):
+            family = rows["source_family"]["id"]
+            if family not in state.admissions:
+                state._attachment_block(rule["id"], BLOCK_CLOSURE, [family], [state.ctx.adoption_pin])
+                return "blocked"
+    return _ATTEMPT_ATTACHMENT(state, rule)
+
+
 def synthetic_cases() -> None:
     legacy, successor = (rr.resolve_core(version) for version in ("v109", "v110"))
-    original = _Run.attempt_attachment
-
-    def coverage_before_threshold(state, rule):
-        if rule["id"] == SCHEDULE_D:
-            for rows in state._derived_attachment_rows(rule):
-                family = rows["source_family"]["id"]
-                if family not in state.admissions:
-                    state._attachment_block(rule["id"], BLOCK_CLOSURE, [family], [state.ctx.adoption_pin])
-                    return "blocked"
-        return original(state, rule)
-
     harness = rr._get_harness()
     for term, line in zip(TERMS, ("1a", "8a"), strict=True):
         case = Case(f"demo.track3.covered-{term}-basis-refused", "covered", term, "BASIS_NOT_REPORTED_ON_COVERED")
