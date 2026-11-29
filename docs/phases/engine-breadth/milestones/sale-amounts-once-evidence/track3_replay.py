@@ -69,7 +69,19 @@ def current_sale_findings(acts: rr.Acts) -> dict[str, Json]:
     return current
 
 
+@cache
+def zero_omitted_columns() -> frozenset[tuple[str, str]]:
+    """Sale columns that v110 leaves off Form 8949 when zero, as v109 recorded no row for them."""
+    return frozenset(
+        tuple(row_set["rows"]["symbol"].rsplit(".derived-", 1))
+        for part in members("v110")[f"{P}rule.attachment.f8949"]["itemizations"]
+        for row_set in part["row_sets"] if row_set["rows"].get("omit_zero_rows")
+    )
+
+
 def census(acts: rr.Acts) -> Json:
+    """Classes 1-3. A zero column v110 leaves off the page with no companion is no class:
+    v109 recorded no adjustment row for it, and v110 itemizes none."""
     current = current_sale_findings(acts)
     classes: dict[str, list[list[str | None]]] = {}
     for fact_id, finding in current.items():
@@ -87,6 +99,8 @@ def census(acts: rr.Acts) -> Json:
             if expected is None:
                 continue
             row = current.get(f"{companion}|{keys}")
+            if row is None and expected == 0 and (fact_type, column) in zero_omitted_columns():
+                continue
             if row is None:
                 classes.setdefault("missing", []).append([fact_type, column, str(expected), None])
             elif row["value"] is not None and Decimal(str(row["value"])) != expected:
@@ -375,6 +389,17 @@ def part_columns() -> dict[tuple[str, str], tuple[str, str]]:
     return found
 
 
+@cache
+def zero_omitted_parts() -> frozenset[tuple[str, str]]:
+    """Parts whose derived rows leave a zero result off the page (``omit_zero_rows``)."""
+    return frozenset(
+        (name, part["part_id"])
+        for name in (f"{P}rule.attachment.f8949", f"{P}rule.attachment.schedule-d")
+        for part in members("v110")[name].get("itemizations", ())
+        if any(row_set["rows"].get("omit_zero_rows") for row_set in part["row_sets"])
+    )
+
+
 NUMERIC = {"published", "published_value", "computed_zero", "closure_backed_zero"}
 
 
@@ -426,10 +451,15 @@ def linear_rules() -> dict[str, dict[str, Decimal]]:
 
 
 def expected_rows(name: str, before: list[Any], classes: Json) -> list[Any] | None:
-    """Replace each named companion row by its sale amount, part by part."""
+    """Replace each named companion row by its sale amount, part by part.
+
+    A part that omits zero rows itemizes a zero sale amount as no row, as v109
+    itemized no row where the filer recorded no adjustment.
+    """
     replaced = []
     for part_id, row_sets in before:
         column = part_columns().get((name, part_id))
+        omits_zero = (name, part_id) in zero_omitted_parts()
         out = []
         for row_sum, values in row_sets:
             amounts = [Decimal(str(value)) for value in values]
@@ -441,7 +471,7 @@ def expected_rows(name: str, before: list[Any], classes: Json) -> list[Any] | No
                         if Decimal(companion) not in amounts:
                             return None
                         amounts.remove(Decimal(companion))
-                    if sale_amount is not None:
+                    if sale_amount is not None and not (omits_zero and Decimal(sale_amount) == 0):
                         amounts.append(Decimal(sale_amount))
             delta = sum(amounts, Decimal(0)) - sum((Decimal(str(value)) for value in values), Decimal(0))
             out.append([Decimal(str(row_sum)) + delta, sorted(amounts)])

@@ -104,10 +104,13 @@ its run equals the Track 3 replay of the same list.
 The [census](track3-census.json) lists every affected return in classes
 1–3. Each entry gives the sale fact type, column, sale amount, and
 companion amount. A null amount denotes the absent side. Across 775
-distinct lists, there are 18 disagreeing lists (22 columns), 307
-missing-companion lists (465 columns), and 66 orphaned-companion lists
-(162 columns). Classes overlap across 333 lists. A missing companion in
-the census changes the outcome only where the legacy calculation used it.
+distinct lists, there are 18 disagreeing lists (22 columns), 88
+missing-companion lists (181 columns), and 66 orphaned-companion lists
+(162 columns), 116 lists in all. A noncovered or no-Form-1099-B sale
+whose column (g) is zero and has no companion is no class: v109
+recorded no adjustment row for it, and v110 itemizes none (below). A
+missing companion in the census changes the outcome only where the
+legacy calculation used it.
 
 The three shards replayed all 775 lists on each core. The v109 census
 matched its pinned 691 saved runs and 84 error keys. v110 saved 764
@@ -116,7 +119,7 @@ runs and kept 11 of those errors with the same error signature. Of the
 and seven name a companion still present at an earlier step in the act
 history. The replay found no new error keys.
 
-The [replay pins](track3-replay-pins.json) identify the 249 changed
+The [replay pins](track3-replay-pins.json) identify the 125 changed
 lists and pin their exact differences. The [change table](track3-changes.md)
 shows each one: its named sale columns with sale and companion amounts,
 and every changed result with its v109 and v110 disposition, code and
@@ -127,23 +130,58 @@ the amount and input finding on its exact sale.
 Each changed result on a class 1–3 list must depend on one of the
 list's named columns: the v110 derived column, or the v109 companion
 and its column family. Sale types, sale families and identity checks
-are not starting points. Across the 249 lists:
+are not starting points. Across the 116 classed lists:
 
 | Check | Results | Rule |
 | --- | --- | --- |
-| `subtotal` | 134 | Moves by the named columns' sale amount less companion amount |
-| `line` | 164 | A Schedule D gain line, Code B gain, line 7, 15 or 16 moves by proceeds less basis plus adjustment of those amounts |
-| `sum` | 255 | A rule that is the same sum of refs on both cores moves by its inputs' moves |
-| `rows` | 117 | An itemization replaces exactly the named companion rows with the sale amounts |
+| `subtotal` | 58 | Moves by the named columns' sale amount less companion amount |
+| `line` | 0 | A Schedule D gain line, Code B gain, line 7, 15 or 16 moves by proceeds less basis plus adjustment of those amounts |
+| `sum` | 0 | A rule that is the same sum of refs on both cores moves by its inputs' moves |
+| `rows` | 3 | An itemization replaces exactly the named companion rows with the sale amounts |
 | `unblocked` | 275 | A subtotal or line blocked on v109 publishes only when one of its sales has a missing or disagreeing companion |
-| `dependent` | 1,762 | Reachable from a named column only: attachments that newly publish, admission checks, Schedule D line 21, Form 1040 and credit lines, and their page fields |
+| `dependent` | 1,599 | Reachable from a named column only: attachments that newly publish, admission checks, Schedule D line 21, Form 1040 and credit lines, and their page fields |
 
 The page rows use their publishing rule's check. A disagreeing companion
 blocks the line on v109 through the retired amounts-agree check. The
 compare step also perturbs real rows. A line moved by one more than its
 sale amount, a changed result moved to an unrelated rule, and a changed
-error message each fail. Form 8949 can itemize a recorded zero from the
-sale where v109 had no separate adjustment row. The amount remains zero.
+error message each fail.
+
+### Numeric form and zero rows
+
+v110 keeps v109's numeric form and Form 8949 rows. On v109 a noncovered
+or no-Form-1099-B sale recorded column (g) only when it had an
+adjustment, so a sale with no adjustment had no row and its subtotal was
+the closed family's literal zero. The v110 derived adjustment for those
+four sale types publishes the literal 0 when the sale's
+`wash_disallowed` is zero, and attachment-rule.v14 (`omit_zero_rows`)
+leaves a zero result off Form 8949 Boxes B, C, E and F column (g). The
+result still counts toward its subtotal, coverage and pins. The runner
+and projector share `itemized_subject_results`. Column (g) is entered
+only with an adjustment code, so no zero row is required. Code W and
+code B columns, whose v109 companion was always recorded, still itemize
+a zero. The replay shows no change that is only a change of form
+(`4000` to `4000.0`) and no added zero row; the earlier 124 such lists
+no longer change.
+
+### Missing companion where v109 published zero
+
+On these lists the v109 column family was closed without the companion,
+so its subtotal published 0; v110 publishes the sale's amount. Each is
+the missing-companion class, and the lines that read it were blocked on
+v109. 32 subtotals on 29 lists (each Track 0 case and its recorded
+return): code B `a_adjustment_row_missing`, `a_basis_row_missing`,
+`a_proceeds_row_missing`, `x_d_adjustment_row_missing`,
+`x_d_basis_row_missing`, `x_d_proceeds_row_missing`; covered
+`a_duplicate_on_direct` (proceeds and basis); noncovered
+`carried_probe_e_basis_scalar_missing`,
+`carried_probe_e_proceeds_scalar_missing`, `v80_d3_b_basis_missing`,
+`v80_d3_b_proceeds_missing`; no Form 1099-B `v80_c_basis_missing`,
+`v80_c_proceeds_missing`; and, recorded once each,
+`n_covered_basis_row_missing`, `n_w_adjustment_row_missing` and
+`p0_d8_covered_rows_missing` (proceeds and basis). The
+disagreeing `x_basis_row_is_corrected` pair also moves from a published
+0.0 companion to the sale's 3,000.
 
 An error on both cores must keep its error class and path-masked message.
 The 11 retained errors do.

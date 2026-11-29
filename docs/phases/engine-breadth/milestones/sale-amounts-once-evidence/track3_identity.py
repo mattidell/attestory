@@ -168,7 +168,10 @@ def distinct_and_duplicate() -> None:
 
     duplicate = pair_acts(("covered", "st"), ("covered", "st"))
     before = rr.saved_output(LEGACY, duplicate, "demo.track3.duplicate")
-    after = rr.saved_output(SUCCESSOR, sale_only(duplicate), "demo.track3.duplicate")
+    try:  # the list cannot be folded, so the product migration refuses it with the same error
+        after = rr.saved_output(SUCCESSOR, sale_only(duplicate), "demo.track3.duplicate")
+    except Exception as exc:
+        after = {"outcome": "error", "error": type(exc).__name__, "message": str(exc)}
     assert before == after and before["outcome"] == "error" and before["error"] == "FindingModelError"
     assert "already in the family is rejected" in before["message"]
 

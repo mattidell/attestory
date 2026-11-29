@@ -406,6 +406,21 @@ def derived_finding_id(finding: Mapping[str, Any]) -> str:
     return _content_id("finding:derived:", {key: finding[key] for key in ("symbol", "value", "pins")})
 
 
+def itemized_subject_results(
+    rows: Mapping[str, Any], entries: tuple[tuple[str, str, str], ...],
+) -> tuple[tuple[str, str, str], ...]:
+    """The per-subject results a derived row set itemizes, in subject order.
+
+    attachment-rule.v14 ``omit_zero_rows`` leaves a zero result off the page,
+    as a Form 8949 column (g) with no adjustment is left blank. The result
+    still counts toward its subtotal and coverage, and is still pinned. The
+    runner and the projector both call this to decide which rows appear.
+    """
+    if rows.get("omit_zero_rows") is not True:
+        return entries
+    return tuple(entry for entry in entries if Decimal(entry[2]) != 0)
+
+
 def _sorted_pins(pins: list[dict[str, Any]]) -> list[dict[str, Any]]:
     unique = {(p["role"], p["id"], p["version"]): p for p in pins}
     return [unique[key] for key in sorted(unique)]
@@ -2409,12 +2424,13 @@ class _Run:
                 rows_spec = row_set["rows"]
                 if rows_spec["op"] == "collect_subject_results":
                     entries = derived_rows[rows_spec["symbol"]]
-                    values = [value for _, _, value in entries]
-                    fids = [fid for fid, _, _ in entries]
                     pins = [
                         {"role": "input", "id": fid, "version": version, "origin": "derived"}
                         for fid, version, _ in entries
                     ]
+                    entries = itemized_subject_results(rows_spec, entries)
+                    values = [value for _, _, value in entries]
+                    fids = [fid for fid, _, _ in entries]
                 else:
                     fact_name = rows_spec["member_fact_type"]["id"]
                     values = self.sources.get(fact_name, [])

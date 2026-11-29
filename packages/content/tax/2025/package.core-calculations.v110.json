@@ -54,7 +54,8 @@
     "rule-artifact.v17",
     "family-block-explanation.v1",
     "answer-explanation.v1",
-    "attachment-rule.v13"
+    "attachment-rule.v13",
+    "attachment-rule.v14"
   ],
   "composition_obligations": [
     "tax.us.2025.interest.positive-total",
@@ -4260,7 +4261,7 @@
     {
       "id": "tax.us.2025.rule.attachment.f8949",
       "version": "v8",
-      "schema": "attachment-rule.v13",
+      "schema": "attachment-rule.v14",
       "role": "attachment-rule"
     },
     {
@@ -9160,8 +9161,8 @@
       "role": "computation"
     }
   ],
-  "package_checksum": "8eedbd725743e69f3428dff35e4a65c3db5d39f030e6d1f92920e2d4675f487b",
-  "schema": "artifact-package.v46",
+  "package_checksum": "ca6f3defba23dbd6ba840334f3eaa4c73c8f5da5ab11141d03dc7308027937d3",
+  "schema": "artifact-package.v47",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

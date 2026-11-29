@@ -104,56 +104,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-1b` (page) | line unblocked | blocked | published_value 6000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value 6000 |  |
 
-## `v81/case/b_code_b_v80_route`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v81/case/m_a_and_b`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v81/case/m_a_c_ic3_yes_v80_ic_no`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
-## `v81/case/m_a_c_ic3_yes_v80_ic_yes`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
-## `v81/case/m_d_and_e`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
 ## `v81/case/m_q3_yes_nothing_beside_direct`
 
 Outcome: v109 error (FindingModelError), v110 success.
@@ -184,7 +134,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
 | missing | `f1099b.covered-st-txn` | proceeds | 5000.0 | None |
 | missing | `f1099b.covered-st-txn` | basis | 4000.0 | None |
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 5000.0 |
@@ -357,16 +306,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-15` (page) | line unblocked | blocked | published_value 3000 |  |
 | `schedule-d.line-8b` (page) | line unblocked | blocked | published_value 3000 |  |
 
-## `v81/case/x_dup_box_c_ic3_yes`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
 ## `v81/case/x_dup_covered_lt`
 
 Outcome: v109 error (FindingModelError), v110 success.
@@ -448,26 +387,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `rule.schedule-d-line7` | line unblocked | blocked DEPENDENCY_ABSENT | published 2000.0 |  |
 | `schedule-d.line-1b` (page) | line unblocked | blocked | published_value 2000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value 2000 |  |
-
-## `v81/neighbour/n_b_zero_proceeds`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v81/neighbour/n_b_zero_proceeds_zero_basis`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
 
 ## `v81/neighbour/n_covered_lt_collectibles_yes`
 
@@ -585,7 +504,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 | missing | `f1099b.covered-lt-txn` | proceeds | 10000.0 | None |
 | missing | `f1099b.covered-lt-txn` | basis | 7000.0 | None |
 | orphaned | `f1099b.covered-lt-txn` | proceeds | None | 10000.0 |
@@ -631,7 +549,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.covered-st-txn` | proceeds | 10000.0 | None |
 | missing | `f1099b.covered-st-txn` | basis | 7000.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 10000.0 |
 | orphaned | `f1099b.covered-st-txn` | basis | None | 7000.0 |
 
@@ -671,23 +588,12 @@ Outcome: v109 error (FindingModelError), v110 success.
 | orphaned | `f1099b.covered-w-lt-txn` | basis | None | 5000.0 |
 | orphaned | `f1099b.covered-w-lt-txn` | adjustment | None | 300.0 |
 
-## `v81/neighbour/n_e_zero_proceeds`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
 ## `v81/neighbour/n_two_b_and_covered_lt`
 
 Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 | missing | `f1099b.covered-lt-txn` | proceeds | 10000.0 | None |
 | missing | `f1099b.covered-lt-txn` | basis | 7000.0 | None |
 | orphaned | `f1099b.covered-lt-txn` | proceeds | None | 10000.0 |
@@ -860,36 +766,15 @@ Outcome: v109 error (FindingModelError), v110 success.
 | orphaned | `f1099b.covered-w-st-txn` | basis | None | 7000.0 |
 | orphaned | `f1099b.covered-w-st-txn` | adjustment | None | 1000.0 |
 
-## `v81/v80/carried_late_member_reopened`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
-## `v81/v80/carried_probe_c_loss_on_b_in_class_yes`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
 ## `v81/v80/carried_probe_e_basis_scalar_missing`
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-lt-txn` | basis | 2000.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0]; box-e-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.f1099b-noncovered-lt-basis-subtotal` | subtotal | published 0 | published 2000.0 | 2000.0 |
 | `rule.schedule-d-line15` | line unblocked | blocked DEPENDENCY_ABSENT | published 4000.0 |  |
@@ -902,11 +787,10 @@ Outcome: v109 error (FindingModelError), v110 success.
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-lt-txn` | proceeds | 6000.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0]; box-e-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.f1099b-noncovered-lt-proceeds-subtotal` | subtotal | published 0 | published 6000.0 | 6000.0 |
 | `rule.schedule-d-line15` | line unblocked | blocked DEPENDENCY_ABSENT | published 4000.0 |  |
@@ -920,9 +804,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 | missing | `f1099b.covered-st-txn` | proceeds | 5000.0 | None |
 | missing | `f1099b.covered-st-txn` | basis | 4000.0 | None |
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 5000.0 |
@@ -934,9 +815,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 | missing | `f1099b.covered-st-txn` | proceeds | 5000.0 | None |
 | missing | `f1099b.covered-st-txn` | basis | 4000.0 | None |
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 5000.0 |
@@ -950,7 +828,7 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 6000.0 [6000.0]; box-b-basis 2000.0 [2000.0]; box-b-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 6000.0 [6000.0]; box-b-basis 2000.0 [2000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 500.0 | published 0 | -500.0 |
 | `rule.schedule-d-line2` | line unblocked | blocked DEPENDENCY_ABSENT | published 4000.0 |  |
@@ -1041,16 +919,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 10000.0 |
 | orphaned | `f1099b.covered-st-txn` | basis | None | 4000.0 |
 
-## `v81/v80/probe_a_high_on_b_fixed`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
 ## `v81/v80/probe_a_high_on_w_broker`
 
 Outcome: v109 error (FindingModelError), v110 success.
@@ -1086,26 +954,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 5000.0 |
 | orphaned | `f1099b.covered-st-txn` | basis | None | 9000.0 |
 
-## `v81/v80/probe_a_loss_on_b_fixed`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v81/v80/probe_b_code_b_on_b`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
 ## `v81/v80/probe_d_low_direct_broker_honest`
 
 Outcome: v109 error (FindingModelError), v110 success.
@@ -1128,26 +976,15 @@ Outcome: v109 error (FindingModelError), v110 success.
 | orphaned | `f1099b.covered-lt-txn` | proceeds | None | 6000.0 |
 | orphaned | `f1099b.covered-lt-txn` | basis | None | 3000.0 |
 
-## `v81/v80/probe_d_low_on_e_fixed`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
 ## `v81/v80/v80_c_basis_missing`
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f8949.no1099b-st-txn` | basis | 8000.0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0]; box-c-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 47000 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -1205,26 +1042,15 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-3` (page) | line unblocked | blocked | published_value -6000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -6000 |  |
 
-## `v81/v80/v80_c_loss`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
 ## `v81/v80/v80_c_proceeds_missing`
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f8949.no1099b-st-txn` | proceeds | 2000.0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0]; box-c-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 47000 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -1287,11 +1113,10 @@ Outcome: v109 error (FindingModelError), v110 success.
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-st-txn` | basis | 8000.0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0]; box-b-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.f1099b-noncovered-st-basis-subtotal` | subtotal | published 0 | published 8000.0 | 8000.0 |
 | `rule.schedule-d-line2` | line unblocked | blocked DEPENDENCY_ABSENT | published -6000.0 |  |
@@ -1305,7 +1130,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 | orphaned | `f1099b.noncovered-st-txn` | basis | None | 4000.0 |
 
 ## `v81/v80/v80_d3_b_proceeds_missing`
@@ -1313,11 +1137,10 @@ Outcome: v109 error (FindingModelError), v110 success.
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-st-txn` | proceeds | 2000.0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0]; box-b-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.f1099b-noncovered-st-proceeds-subtotal` | subtotal | published 0 | published 2000.0 | 2000.0 |
 | `rule.schedule-d-line2` | line unblocked | blocked DEPENDENCY_ABSENT | published -6000.0 |  |
@@ -1325,83 +1148,16 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-2` (page) | line unblocked | blocked | published_value -6000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -6000 |  |
 
-## `v81/v80/v80_dup_b_and_c_ic_yes`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-c-adjustment 0 [] | published box-b-adjustment 0 [0]; box-c-adjustment 0 [0] |  |
-
-## `v81/v80/v80_f_gain`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-f-adjustment 0 [] | published box-f-adjustment 0 [0] |  |
-
-## `v81/v80/v80_m_bf_yes_yes`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-f-adjustment 0 [] | published box-b-adjustment 0 [0]; box-f-adjustment 0 [0] |  |
-
 ## `v81/v80/v80_mixed_abcf`
 
 Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
 | missing | `f1099b.covered-st-txn` | proceeds | 5000.0 | None |
 | missing | `f1099b.covered-st-txn` | basis | 4000.0 | None |
 | orphaned | `f1099b.covered-st-txn` | proceeds | None | 5000.0 |
 | orphaned | `f1099b.covered-st-txn` | basis | None | 4000.0 |
-
-## `v81/v80/v80_q2_late_yes_reanswered`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 []; box-f-adjustment 0 [] | published box-c-adjustment 0 [0]; box-f-adjustment 0 [0] |  |
-
-## `v81/v80/v80_t2_stage0`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v81/v80/v80_t2_stage3`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-c-adjustment 0 [] | published box-b-adjustment 0 [0]; box-c-adjustment 0 [0] |  |
 
 ## `v81/v80/v80_w_c_amounts_disagree`
 
@@ -1470,226 +1226,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | published_value 3000 |  |
 | `schedule-d.line-3` (page) | line unblocked | blocked | published_value -5000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -5000 |  |
-
-## `v82/b47_unanswered/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-
-## `v82/b4_box_c_only/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1500 | published 1500.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1500 | published 1500.0 |  |
-| `rule.form1040-line9` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -23500 | published -23500.0 |  |
-
-## `v82/b4_same_statement_two_sales/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 6000 | published 6000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 6000 | published 6000.0 |  |
-| `rule.form1040-line9` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 6000 | published 6000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -19000 | published -19000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 6000 | published 6000.0 |  |
-
-## `v82/b4_two_statements_one_unanswered/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 6000 | published 6000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 6000 | published 6000.0 |  |
-| `rule.form1040-line9` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 6000 | published 6000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -19000 | published -19000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 6000 | published 6000.0 |  |
-
-## `v82/b4_two_statements_one_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 6000 | published 6000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 6000 | published 6000.0 |  |
-| `rule.form1040-line9` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 6000 | published 6000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -19000 | published -19000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 6000 | published 6000.0 |  |
-
-## `v82/b4_yes_noncovered/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/b7_two_statements_one_unanswered/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-
-## `v82/b7_yes_gain/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/b7_yes_noncovered/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/m_2a_box_f_loss/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-f-adjustment 0 [] | published box-f-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50500 | published 50500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50500 | published 50500.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 500 | published 500.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50500 | published 50500.0 | 0 |
-| `rule.f8949-no1099b-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50500 | published 50500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 500 | published 500.0 |  |
-| `rule.form1040-line9` | sum | published 50500 | published 50500.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 500 | published 500.0 | 0 |
-| `rule.schedule-d-line10` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 500 | published 500.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 500 | published 500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24500 | published -24500.0 |  |
-| `rule.selected-preferential-base` | dependent | published 500 | published 500.0 |  |
 
 ## `v82/n_covered_basis_row_missing/honest`
 
@@ -2028,235 +1564,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | published_value 700 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -700 |  |
 
-## `v82/p0_b1_box4_backup_withholding/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/p0_b2_box7_loss_not_allowed/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published -2000 | published -2000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published -2000 | published -2000.0 | 0.0 |
-
-## `v82/p0_b4_collectibles_box_b/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-
-## `v82/p0_b5_ordinary_box_e/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v82/p0_b6_qof_box_e/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-
-## `v82/p0_c4_no1099b_zero_zero/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
-
-## `v82/p0_d2_no1099b_zero_proceeds/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.eic-worksheet-a.line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published -500 | published -500.0 |  |
-| `rule.form1040-line9` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.schedule-d-line16` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line21` | dependent | published 500 | published 500.0 |  |
-| `rule.schedule-d-line3` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25500 | published -25500.0 |  |
-
-## `v82/p0_d2_noncovered_zero_proceeds/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.eic-worksheet-a.line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published -500 | published -500.0 |  |
-| `rule.form1040-line9` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.schedule-d-line16` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line21` | dependent | published 500 | published 500.0 |  |
-| `rule.schedule-d-line7` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25500 | published -25500.0 |  |
-
-## `v82/p0_d3_no1099b_zero_zero/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
-
-## `v82/p0_d3_noncovered_zero_zero/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
-
-## `v82/p0_d4_no1099b_equal/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
-
-## `v82/p0_d4_noncovered_equal/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
-
 ## `v82/p0_d6_w_adjustment_row_disagrees/honest`
 
 | Class | Sale | Column | Sale amount | Companion amount |
@@ -2461,380 +1768,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | computed_zero 0 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value 3000 |  |
 
-## `v82/p0_e_covered_lt__noncovered_st/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v82/p0_e_covered_st__noncovered_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v82/p0_e_noncovered_lt__codeb_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 3000 | published 3000.0 | 0.0 |
-
-## `v82/p0_e_noncovered_lt__codeb_st/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 3000 | published 3000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 3000 | published 3000.0 | 0.0 |
-
-## `v82/p0_e_noncovered_st__codeb_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 3000 | published 3000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 3000 | published 3000.0 | 0.0 |
-
-## `v82/p0_e_noncovered_st__codeb_st/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 3000 | published 3000.0 | 0.0 |
-
-## `v82/p0_e_noncovered_st__noncovered_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v82/p0_e_w_lt__noncovered_st/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v82/p0_e_w_st__noncovered_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v82/p0_f_no1099b_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-f-adjustment 0 [] | published box-f-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1500 | published 1500.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.f8949-no1099b-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1500 | published 1500.0 |  |
-| `rule.form1040-line9` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 1500 | published 1500.0 | 0 |
-| `rule.schedule-d-line10` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -23500 | published -23500.0 |  |
-| `rule.selected-preferential-base` | dependent | published 1500 | published 1500.0 |  |
-
-## `v82/p0_f_no1099b_st/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1500 | published 1500.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1500 | published 1500.0 |  |
-| `rule.form1040-line9` | sum | published 51500 | published 51500.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1500 | published 1500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -23500 | published -23500.0 |  |
-
-## `v82/p0_f_noncovered_lt/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/p0_f_noncovered_st/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-
-## `v82/p_no1099b_st_only2a_no_nolosses_no/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.eic-worksheet-a.line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published -500 | published -500.0 |  |
-| `rule.form1040-line9` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.schedule-d-line16` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line21` | dependent | published 500 | published 500.0 |  |
-| `rule.schedule-d-line3` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25500 | published -25500.0 |  |
-
-## `v82/p_no1099b_st_only2a_no_nolosses_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.eic-worksheet-a.line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published -500 | published -500.0 |  |
-| `rule.form1040-line9` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.schedule-d-line16` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line21` | dependent | published 500 | published 500.0 |  |
-| `rule.schedule-d-line3` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25500 | published -25500.0 |  |
-
-## `v82/p_no1099b_st_only2a_yes_nolosses_no/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.eic-worksheet-a.line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published -500 | published -500.0 |  |
-| `rule.form1040-line9` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.schedule-d-line16` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line21` | dependent | published 500 | published 500.0 |  |
-| `rule.schedule-d-line3` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25500 | published -25500.0 |  |
-
-## `v82/p_no1099b_st_only2a_yes_nolosses_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.eic-worksheet-a.line-3` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.form1040-line7a` | dependent | published -500 | published -500.0 |  |
-| `rule.form1040-line9` | sum | published 49500 | published 49500.0 | 0 |
-| `rule.schedule-d-line16` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line21` | dependent | published 500 | published 500.0 |  |
-| `rule.schedule-d-line3` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published -500 | published -500.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25500 | published -25500.0 |  |
-
-## `v82/p_noncovered_lt_only2a_no_nolosses_no/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/p_noncovered_lt_only2a_no_nolosses_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/p_noncovered_lt_only2a_yes_nolosses_no/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/p_noncovered_lt_only2a_yes_nolosses_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
 ## `v82/r_f1_covered_extra_rows/honest`
 
 Outcome: v109 error (FindingModelError), v110 success.
@@ -2895,276 +1828,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | --- | --- | --- | --- | --- |
 | orphaned | `f1099b.covered-w-st-txn` | proceeds | None | 5000 |
 | orphaned | `f1099b.covered-w-st-txn` | basis | None | 1000 |
-
-## `v82/r_f2_box_c_zero/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
-
-## `v82/r_f2_box_e_gain_base_answers/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/r_f2_box_e_zero_net_beside_2a/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 1000 | published 1000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 1000 | published 1000.0 |  |
-
-## `v82/t1_s2/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/t2_s0/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/t2_s2/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-
-## `v82/t2_s3_no/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 6000 | published 6000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 6000 | published 6000.0 |  |
-| `rule.form1040-line9` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 6000 | published 6000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -19000 | published -19000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 6000 | published 6000.0 |  |
-
-## `v82/t2_s3_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-
-## `v82/t2_same_statement/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 6000 | published 6000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 6000 | published 6000.0 |  |
-| `rule.form1040-line9` | sum | published 56000 | published 56000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 6000 | published 6000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 6000 | published 6000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -19000 | published -19000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 6000 | published 6000.0 |  |
-
-## `v82/t3_s0/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 4000 | published 4000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 4000 | published 4000.0 |  |
-| `rule.form1040-line9` | sum | published 54000 | published 54000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 4000 | published 4000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 4000 | published 4000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -21000 | published -21000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 4000 | published 4000.0 |  |
-
-## `v82/t3_s2/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 2000 | published 2000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 2000 | published 2000.0 | 0.0 |
-
-## `v82/t3_s3_yes/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0, 0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line15` | line | published 2000 | published 2000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 2000 | published 2000.0 | 0.0 |
-
-## `v82/t5_s2/honest`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 0 | published 0.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.f8949-no1099b-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 0 | published 0.0 |  |
-| `rule.form1040-line9` | sum | published 50000 | published 50000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line3` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 0 | published 0.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -25000 | published -25000.0 |  |
 
 ## `v83/returns/case/a_adjustment_row_missing/recorded`
 
@@ -3448,66 +2111,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-1b` (page) | line unblocked | blocked | published_value 6000 |  |
 | `schedule-d.line-21` (page) | dependent | blocked | computed_zero 0 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value 6000 |  |
-
-## `v83/returns/case/b_code_b_v80_route/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/case/m_a_and_b/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/case/m_a_c_ic3_yes_v80_ic_no/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
-## `v83/returns/case/m_a_c_ic3_yes_v80_ic_yes/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
-## `v83/returns/case/m_d_and_e/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
-## `v83/returns/case/mixed_a_d_c_direct/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
 
 ## `v83/returns/case/x_basis_row_is_corrected/recorded`
 
@@ -3913,16 +2516,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | computed_zero 0 |  |
 | `schedule-d.line-8b` (page) | line unblocked | blocked | published_value 3000 |  |
 
-## `v83/returns/case/x_dup_box_c_ic3_yes/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
 ## `v83/returns/case/x_g_sign_flipped/recorded`
 
 | Class | Sale | Column | Sale amount | Companion amount |
@@ -4067,76 +2660,15 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | computed_zero 0 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value 2000 |  |
 
-## `v83/returns/neighbour/n_b_zero_proceeds/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/neighbour/n_b_zero_proceeds_zero_basis/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/neighbour/n_e_zero_proceeds/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
-## `v83/returns/neighbour/n_two_b_and_covered_lt/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/v80/carried_late_member_reopened/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
-## `v83/returns/v80/carried_probe_c_loss_on_b_in_class_yes/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
 ## `v83/returns/v80/carried_probe_e_basis_scalar_missing/recorded`
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-lt-txn` | basis | 2000.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0]; box-e-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 54000.0 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4199,11 +2731,10 @@ Outcome: v109 error (FindingModelError), v110 success.
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-lt-txn` | proceeds | 6000.0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0]; box-e-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-e-proceeds 6000.0 [6000.0]; box-e-basis 2000.0 [2000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 54000.0 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4261,18 +2792,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | computed_zero 0 |  |
 | `schedule-d.line-9` (page) | line unblocked | blocked | published_value 4000 |  |
 
-## `v83/returns/v80/carried_probe_mixed_abcf_in_class_yes/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-e-adjustment 0 [] | published box-b-adjustment 0 [0, 0]; box-e-adjustment 0 [0] |  |
-
 ## `v83/returns/v80/carried_t0_b_w_scalar_only_on_gain/recorded`
 
 | Class | Sale | Column | Sale amount | Companion amount |
@@ -4281,7 +2800,7 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 6000.0 [6000.0]; box-b-basis 2000.0 [2000.0]; box-b-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 6000.0 [6000.0]; box-b-basis 2000.0 [2000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 54000.0 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4339,56 +2858,15 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-21` (page) | dependent | blocked | computed_zero 0 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value 4000 |  |
 
-## `v83/returns/v80/probe_a_high_on_b_fixed/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/v80/probe_a_loss_on_b_fixed/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/v80/probe_b_code_b_on_b/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/v80/probe_d_low_on_e_fixed/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0 [0] |  |
-
 ## `v83/returns/v80/v80_c_basis_missing/recorded`
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f8949.no1099b-st-txn` | basis | 8000.0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0]; box-c-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 47000 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4446,26 +2924,15 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-3` (page) | line unblocked | blocked | published_value -6000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -6000 |  |
 
-## `v83/returns/v80/v80_c_loss/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 [] | published box-c-adjustment 0 [0] |  |
-
 ## `v83/returns/v80/v80_c_proceeds_missing/recorded`
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f8949.no1099b-st-txn` | proceeds | 2000.0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0]; box-c-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-c-proceeds 2000.0 [2000.0]; box-c-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 47000 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4528,11 +2995,10 @@ Outcome: v109 error (FindingModelError), v110 success.
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-st-txn` | basis | 8000.0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0]; box-b-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 47000 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4596,7 +3062,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 | orphaned | `f1099b.noncovered-st-txn` | basis | None | 4000.0 |
 
 ## `v83/returns/v80/v80_d3_b_proceeds_missing/recorded`
@@ -4604,11 +3069,10 @@ Outcome: v109 error (FindingModelError), v110 success.
 | Class | Sale | Column | Sale amount | Companion amount |
 | --- | --- | --- | --- | --- |
 | missing | `f1099b.noncovered-st-txn` | proceeds | 2000.0 | None |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
 
 | Result | Check | v109 | v110 | Expected change |
 | --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0]; box-b-adjustment 0 [0] |  |
+| `rule.attachment.f8949` | dependent | blocked DEPENDENCY_ABSENT | published box-b-proceeds 2000.0 [2000.0]; box-b-basis 8000.0 [8000.0] |  |
 | `rule.attachment.schedule-d` | dependent | blocked DEPENDENCY_ABSENT | published no itemized rows |  |
 | `rule.ctc-sch8812-line-1` | dependent | blocked DEPENDENCY_ABSENT | published 47000 |  |
 | `rule.ctc-sch8812-line-10` | dependent | blocked DEPENDENCY_ABSENT | published 0 |  |
@@ -4665,82 +3129,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-2` (page) | line unblocked | blocked | published_value -6000 |  |
 | `schedule-d.line-21` (page) | dependent | blocked | published_value 3000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -6000 |  |
-
-## `v83/returns/v80/v80_dup_b_and_c_ic_yes/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-c-adjustment 0 [] | published box-b-adjustment 0 [0]; box-c-adjustment 0 [0] |  |
-
-## `v83/returns/v80/v80_f_gain/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-f-adjustment 0 [] | published box-f-adjustment 0 [0] |  |
-
-## `v83/returns/v80/v80_m_bf_yes_yes/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-f-adjustment 0 [] | published box-b-adjustment 0 [0]; box-f-adjustment 0 [0] |  |
-
-## `v83/returns/v80/v80_mixed_abcf/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-c-adjustment 0 []; box-f-adjustment 0 [] | published box-b-adjustment 0 [0]; box-c-adjustment 0 [0]; box-f-adjustment 0 [0] |  |
-
-## `v83/returns/v80/v80_q2_late_yes_reanswered/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f8949.no1099b-lt-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-c-adjustment 0 []; box-f-adjustment 0 [] | published box-c-adjustment 0 [0]; box-f-adjustment 0 [0] |  |
-
-## `v83/returns/v80/v80_t2_stage0/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0 [0] |  |
-
-## `v83/returns/v80/v80_t2_stage3/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-c-adjustment 0 [] | published box-b-adjustment 0 [0]; box-c-adjustment 0 [0] |  |
 
 ## `v83/returns/v80/v80_w_c_amounts_disagree/recorded`
 
@@ -4810,267 +3198,6 @@ Outcome: v109 error (FindingModelError), v110 success.
 | `schedule-d.line-3` (page) | line unblocked | blocked | published_value -5000 |  |
 | `schedule-d.line-7` (page) | line unblocked | blocked | published_value -5000 |  |
 
-## `v83/track0/s0/b4_yes_noncovered`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-
-## `v83/track0/s3/m_noncovered_lt_positive`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 1000 | published 1000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 1000 | published 1000.0 |  |
-
-## `v83/track0/s3/m_noncovered_lt_unrecorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 1000 | published 1000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 1000 | published 1000.0 |  |
-
-## `v83/track0/s3/m_noncovered_lt_v82_only`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 1000 | published 1000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 1000 | published 1000.0 |  |
-
-## `v83/track0/s3/m_noncovered_lt_zero`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.qdcg-worksheet.line-4` | sum | published 1000 | published 1000.0 | 0 |
-| `rule.schedule-d-line15` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line9` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-| `rule.selected-preferential-base` | dependent | published 1000 | published 1000.0 |  |
-
-## `v83/track0/s3/m_noncovered_st_positive`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-
-## `v83/track0/s3/m_noncovered_st_unrecorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-
-## `v83/track0/s3/m_noncovered_st_v82_only`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-
-## `v83/track0/s3/m_noncovered_st_zero`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.ctc-sch8812-line-1` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.ctc-sch8812-line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.eic-investment-income` | dependent | published 1000 | published 1000.0 |  |
-| `rule.eic-worksheet-a.line-3` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-| `rule.form1040-line11` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.form1040-line7a` | dependent | published 1000 | published 1000.0 |  |
-| `rule.form1040-line9` | sum | published 51000 | published 51000.0 | 0 |
-| `rule.schedule-d-line16` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line2` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule-d-line7` | line | published 1000 | published 1000.0 | 0.0 |
-| `rule.schedule1a-part-v-line-33` | dependent | published -24000 | published -24000.0 |  |
-
-## `v83/zero/v80/v80_t2_stage3/recorded`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0 | None |
-| missing | `f8949.no1099b-st-txn` | adjustment | 0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 []; box-c-adjustment 0 [] | published box-b-adjustment 0 [0]; box-c-adjustment 0 [0] |  |
-
-## `v84/authority/alc_noncovered-lt_gain`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/authority/alc_noncovered-lt_loss`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/authority/alc_noncovered-st_gain`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/authority/alc_noncovered-st_loss`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
 ## `v84/matrix/m_absence_covered-lt`
 
 | Result | Check | v109 | v110 | Expected change |
@@ -5084,69 +3211,3 @@ Outcome: v109 error (FindingModelError), v110 success.
 | --- | --- | --- | --- | --- |
 | `rule.f1099b-covered-st-basis-subtotal` | class 4 | published 0 | blocked SOURCE_SET_UNCLOSED |  |
 | `rule.f1099b-covered-st-proceeds-subtotal` | class 4 | published 0 | blocked SOURCE_SET_UNCLOSED |  |
-
-## `v84/matrix/m_noncovered-lt_no`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/matrix/m_noncovered-lt_unanswered`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/matrix/m_noncovered-lt_yes_zero`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-lt-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-e-adjustment 0 [] | published box-e-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-lt-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/matrix/m_noncovered-st_no`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/matrix/m_noncovered-st_unanswered`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |
-
-## `v84/matrix/m_noncovered-st_yes_zero`
-
-| Class | Sale | Column | Sale amount | Companion amount |
-| --- | --- | --- | --- | --- |
-| missing | `f1099b.noncovered-st-txn` | adjustment | 0.0 | None |
-
-| Result | Check | v109 | v110 | Expected change |
-| --- | --- | --- | --- | --- |
-| `rule.attachment.f8949` | rows | published box-b-adjustment 0 [] | published box-b-adjustment 0.0 [0.0] |  |
-| `rule.f1099b-noncovered-st-adjustment-subtotal` | subtotal | published 0 | published 0.0 | 0.0 |

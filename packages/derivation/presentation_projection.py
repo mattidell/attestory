@@ -6412,7 +6412,7 @@ def _derived_attachment_leaves(
 ) -> set[tuple[str, str]]:
     """Reconcile the ordered itemization with the subtotal and recorded subjects."""
     from packages.derivation.publication_correspondence import matches_publication_act
-    from packages.derivation.runner import _value_str
+    from packages.derivation.runner import _value_str, itemized_subject_results
 
     adopted = [pin for pin in attachment_finding["pins"] if pin.get("role") == "adoption"]
     if len(adopted) != 1 or adopted[0] not in subtotal["pins"]:
@@ -6462,7 +6462,10 @@ def _derived_attachment_leaves(
         expected[subject] = {"finding_id": fid, "value": _value_str(finding["value"])}
         leaves[subject] = source_id
 
-    rows = [expected[subject] for subject in sorted(expected)]
+    covered = tuple((subject, "", expected[subject]["value"]) for subject in sorted(expected))
+    itemized = [subject for subject, _, _ in itemized_subject_results(spec, covered)]
+    rows = [expected[subject] for subject in itemized]
+    leaves = {subject: leaves[subject] for subject in itemized}
     total = sum((Decimal(row["value"]) for row in rows), Decimal(0))
     if (
         expected.keys() != subjects.keys()

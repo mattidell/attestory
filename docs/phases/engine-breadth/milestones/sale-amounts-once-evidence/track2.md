@@ -51,7 +51,11 @@ reported and corrected code B basis, mixed terms, a genuine zero
 row, closed-empty and open sources, supersession, removal,
 replacement, two rows in exact subject order, and denied or missing
 eligibility answers for B/E, C/F, and code B in both terms. The mixed list
-has exactly 28 derived attachment rows. Each cross-core pair has an
+has exactly 28 derived attachment rows. A noncovered or no-Form-1099-B
+twin records a column (g) companion on v109 only when it has an
+adjustment, as v109 entry did; v110 leaves that zero off Form 8949
+(Track 3, numeric form and zero rows), so the genuine-zero twin has two
+derived rows. Each cross-core pair has an
 expected surface change from the new adoption and publications. The
 committed surface pins cover each saved report and model on its
 adopted core.

@@ -19,9 +19,23 @@
   "pins": [],
   "when": true,
   "value": {
-    "op": "ref",
-    "name": "tax.us.2025.f8949.no1099b-st-txn",
-    "field": "wash_disallowed"
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f8949.no1099b-st-txn",
+        "field": "wash_disallowed"
+      },
+      "right": 0
+    },
+    "then": 0,
+    "else": {
+      "op": "ref",
+      "name": "tax.us.2025.f8949.no1099b-st-txn",
+      "field": "wash_disallowed"
+    }
   },
   "blocked": {
     "code": "DEPENDENCY_ABSENT",

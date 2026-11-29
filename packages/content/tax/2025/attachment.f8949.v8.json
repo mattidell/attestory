@@ -1,5 +1,5 @@
 {
-  "schema": "attachment-rule.v13",
+  "schema": "attachment-rule.v14",
   "id": "tax.us.2025.rule.attachment.f8949",
   "version": "v8",
   "title": "Form 8949 (Sales and Other Dispositions of Capital Assets): the previous requirement, plus the box C and box F sale counts, so a box C or F sale for 0 with basis 0 requires it.",
@@ -423,7 +423,8 @@
               "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.derived-adjustment",
               "version": "v1"
             },
-            "symbol": "tax.us.2025.f1099b.noncovered-st-txn.derived-adjustment"
+            "symbol": "tax.us.2025.f1099b.noncovered-st-txn.derived-adjustment",
+            "omit_zero_rows": true
           },
           "subtotal_symbol": "tax.us.2025.f1099b.noncovered-st-adjustment-subtotal"
         }
@@ -546,7 +547,8 @@
               "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.derived-adjustment",
               "version": "v1"
             },
-            "symbol": "tax.us.2025.f1099b.noncovered-lt-txn.derived-adjustment"
+            "symbol": "tax.us.2025.f1099b.noncovered-lt-txn.derived-adjustment",
+            "omit_zero_rows": true
           },
           "subtotal_symbol": "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
         }
@@ -669,7 +671,8 @@
               "id": "tax.us.2025.rule.f8949.no1099b-st-txn.derived-adjustment",
               "version": "v1"
             },
-            "symbol": "tax.us.2025.f8949.no1099b-st-txn.derived-adjustment"
+            "symbol": "tax.us.2025.f8949.no1099b-st-txn.derived-adjustment",
+            "omit_zero_rows": true
           },
           "subtotal_symbol": "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
         }
@@ -792,7 +795,8 @@
               "id": "tax.us.2025.rule.f8949.no1099b-lt-txn.derived-adjustment",
               "version": "v1"
             },
-            "symbol": "tax.us.2025.f8949.no1099b-lt-txn.derived-adjustment"
+            "symbol": "tax.us.2025.f8949.no1099b-lt-txn.derived-adjustment",
+            "omit_zero_rows": true
           },
           "subtotal_symbol": "tax.us.2025.f8949.no1099b-lt-adjustment-subtotal"
         }

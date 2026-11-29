@@ -256,6 +256,21 @@ ATTACHMENT_RULE_CAPABILITIES: dict[str, AttachmentRuleCapabilities] = {
             supports_conditional_and_limited_parts=False,
             supports_derived_positive_rows=True,
         ),
+        # v14 is v13 plus ``omit_zero_rows`` on a derived row set only.
+        AttachmentRuleCapabilities(
+            schema="attachment-rule.v14",
+            executable_and_validated=True,
+            projection_supported=True,
+            legacy_single_row_set=False,
+            uses_row_sets=True,
+            supports_adjustment_rows=True,
+            eager_adjustment_requires=True,
+            projection_reads_row_sets=True,
+            bfs_reachability_edges=True,
+            supports_exclusive_adjustment_selection=False,
+            supports_conditional_and_limited_parts=False,
+            supports_derived_positive_rows=True,
+        ),
     )
 }
 
@@ -267,7 +282,7 @@ ARTIFACT_PACKAGE_CAPABILITIES: dict[str, ArtifactPackageCapabilities] = {
         universe_guard_active=(3 <= v <= 17),
         enforces_reader_role=(v >= 34),
     )
-    for v in range(1, 47)
+    for v in range(1, 48)
     if v != 27
 }
 

@@ -107,7 +107,9 @@ def make_acts(case: Case) -> rr.Acts:
             corrected = basis
         if defect == "BOX_1G_AMOUNT_WITHOUT_FLAG":
             fields["box_1g_wash_sale_adjustment"] = "no"
-        rows = {"adjustment": wash} if case.kind in {"no1099b", "noncovered"} else {}
+        # On v109 a no-1099-B or noncovered sale records column (g) only when
+        # it has an adjustment, as the v109 questions asked for it.
+        rows = {"adjustment": wash} if case.kind in {"no1099b", "noncovered"} and wash else {}
         if defect == "BOX_1G_FLAG_WITHOUT_AMOUNT":
             rows["adjustment"] = None
         tag = f"demo.track2.{case.name}"
@@ -215,6 +217,10 @@ def assert_derived_rows(result: Json, acts: rr.Acts) -> int:
                 continue
             type_id = spec["subject"]["id"]
             subjects = sorted(fact_id for fact_id in recorded if fact_id.startswith(type_id + "|"))
+            if spec.get("omit_zero_rows"):
+                column = spec["symbol"].rsplit(".derived-", 1)[1]
+                assert column == "adjustment", spec
+                subjects = [subject for subject in subjects if Decimal(str(recorded[subject]["value"]["wash_disallowed"])) != 0]
             rows = part["row_sets"][0]["rows"]
             rows_found = [findings[row["finding_id"]] for row in rows]
             assert [finding["symbol"] for finding in rows_found] == [f"{spec['symbol']}|{subject}" for subject in subjects]
@@ -280,7 +286,7 @@ def compare_case(case: Case) -> tuple[str, int, dict[str, str]]:
         assert numeric_line(after, proceeds) == ("blocked", "DEPENDENCY_ABSENT", None)
     count = assert_derived_rows(after, successor)
     expected_rows = {
-        "mixed": 28, "real-zero": 3, "closed-empty": 0, "unclosed": 0,
+        "mixed": 28, "real-zero": 2, "closed-empty": 0, "unclosed": 0,
         "superseded": 3, "removed": 0, "replaced": 3, "ordered": 6,
     }
     if case.name in expected_rows:
@@ -428,7 +434,7 @@ def coverage_controls() -> None:
     publisher_subject = path["row_sets"][0]["rows"]["subject"]["id"]
     sale_id, = [
         act["payload"]["member"]["finding"]["fact_id"] for act in acts
-        if act["kind"] == "member-transition"
+        if act["kind"] == "member-transition" and "finding" in act["payload"]["member"]
         and act["payload"]["member"]["finding"]["fact_id"].startswith(publisher_subject + "|")
     ]
     original_init = _Run.__init__

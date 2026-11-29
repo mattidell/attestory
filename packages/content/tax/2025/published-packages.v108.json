@@ -8993,7 +8993,7 @@
     {
       "id": "tax.us.2025.rule.f1099b.noncovered-st-txn.derived-adjustment",
       "version": "v1",
-      "checksum": "54b866bc0bbd2b9dc612e5b8e7680286bed9b0d4bed0e2e49634acece42d6485"
+      "checksum": "6741f2388b0b915f9d38009a72f2bd41dc8c5cd5a54fb7ebbfe0784f8b89a0b0"
     },
     {
       "id": "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal",
@@ -9023,7 +9023,7 @@
     {
       "id": "tax.us.2025.rule.f1099b.noncovered-lt-txn.derived-adjustment",
       "version": "v1",
-      "checksum": "51ba033a83952b3d125f5534fb743df02d90e98c5295e482955615881da15215"
+      "checksum": "595a7426c82ff584eafe3bb80fa6ef737487019fd2b3cf09d142878bd704a5f2"
     },
     {
       "id": "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal",
@@ -9053,7 +9053,7 @@
     {
       "id": "tax.us.2025.rule.f8949.no1099b-st-txn.derived-adjustment",
       "version": "v1",
-      "checksum": "2fbd73c62ec5ff513bf7fc661ffb293adb6a12ac6ddc47412d5c75c45b075846"
+      "checksum": "683ffc9cc617900409db66340e571db0ef10940a7439fde6d12580468ebec5ba"
     },
     {
       "id": "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal",
@@ -9083,7 +9083,7 @@
     {
       "id": "tax.us.2025.rule.f8949.no1099b-lt-txn.derived-adjustment",
       "version": "v1",
-      "checksum": "8dc31c6b29caefc4344dd950d2b134a804c81ceb2f2e31c31cce52b0a9ed95ad"
+      "checksum": "f46f5c74bea7e115c893ef226994d265222f500b86295eb53454edbb7d71c248"
     },
     {
       "id": "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal",
@@ -9153,7 +9153,7 @@
     {
       "id": "tax.us.2025.rule.attachment.f8949",
       "version": "v8",
-      "checksum": "ab3bdf3e7e22b9c37e33ae3002ce432e5ed45cbe9bb76e88631d2303505666fb"
+      "checksum": "39d33f9bebae3fa70be037d729f9cb295817589eee740623bd8f4ad0d35da068"
     },
     {
       "id": "tax.us.2025.rule.attachment.schedule-d",
@@ -10075,7 +10075,7 @@
     {
       "id": "tax.us.2025.package.core-calculations",
       "version": "v110",
-      "checksum": "8eedbd725743e69f3428dff35e4a65c3db5d39f030e6d1f92920e2d4675f487b"
+      "checksum": "ca6f3defba23dbd6ba840334f3eaa4c73c8f5da5ab11141d03dc7308027937d3"
     }
   ]
 }
