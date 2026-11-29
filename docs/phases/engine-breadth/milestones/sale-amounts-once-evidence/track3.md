@@ -136,3 +136,9 @@ PYTHONPATH=. timeout 60 python3 "$proof/track3_replay.py" compare \
   "$replay_dir/census.json" "$replay_dir/summary.json" "$replay_dir"/part-*.json
 PYTHONPATH=. timeout 125 python3 "$proof/track3_replay.py" controls
 ```
+
+The full suite found a scratch package named v110 in the older
+sale-question controls. Those controls intentionally replay v109
+companions. The five refusals reproduce before the Track 3 migration
+changes. The control now allocates an unused scratch package and rule
+version, and the entire sale-question live test module passes.
