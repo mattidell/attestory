@@ -35,6 +35,27 @@ Track 3 only.
 - Write `sale-amounts-once-evidence/track3.md` (counts, named changes,
   replay totals, controls, reproduction commands with `PYTHONPATH=.`).
 
+## Amendment (foreman, after the first census)
+
+The census found three classes, not one. The sale record is the only
+capture (ADR 0092 Decision 5; owner: the sale object wins), so each class
+resolves to the sale:
+
+1. **Disagreeing** — sale and companion both present, different amounts:
+   the sale's amount is used.
+2. **Missing companion** — sale present, companion absent (v109 blocked
+   the line): the sale's amount is used and the line may now publish.
+3. **Orphaned companion** — companion present with no sale (rows alone,
+   sale removed): the companion is dropped; it carries no sale to
+   supersede.
+
+Name every recorded return in each class with its columns. The replay
+assertion becomes: the census and error-key set equal the v109 pins
+except the named returns, and each named return's change (numbers,
+dispositions, codes, errors) is explained by its class alone. Any change
+outside the named set, or not explained by its class, is still a stop
+condition.
+
 ## Rules
 
 - Edit no packages/kernel/ file except add-only schema manifests via
