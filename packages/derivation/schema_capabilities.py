@@ -59,6 +59,7 @@ class AttachmentRuleCapabilities:
     bfs_reachability_edges: bool
     supports_exclusive_adjustment_selection: bool
     supports_conditional_and_limited_parts: bool
+    supports_derived_positive_rows: bool = False
 
 
 @dataclass(frozen=True)
@@ -241,6 +242,35 @@ ATTACHMENT_RULE_CAPABILITIES: dict[str, AttachmentRuleCapabilities] = {
             supports_exclusive_adjustment_selection=False,
             supports_conditional_and_limited_parts=True,
         ),
+        AttachmentRuleCapabilities(
+            schema="attachment-rule.v13",
+            executable_and_validated=True,
+            projection_supported=True,
+            legacy_single_row_set=False,
+            uses_row_sets=True,
+            supports_adjustment_rows=True,
+            eager_adjustment_requires=True,
+            projection_reads_row_sets=True,
+            bfs_reachability_edges=True,
+            supports_exclusive_adjustment_selection=False,
+            supports_conditional_and_limited_parts=False,
+            supports_derived_positive_rows=True,
+        ),
+        # v14 is v13 plus ``omit_zero_rows`` on a derived row set only.
+        AttachmentRuleCapabilities(
+            schema="attachment-rule.v14",
+            executable_and_validated=True,
+            projection_supported=True,
+            legacy_single_row_set=False,
+            uses_row_sets=True,
+            supports_adjustment_rows=True,
+            eager_adjustment_requires=True,
+            projection_reads_row_sets=True,
+            bfs_reachability_edges=True,
+            supports_exclusive_adjustment_selection=False,
+            supports_conditional_and_limited_parts=False,
+            supports_derived_positive_rows=True,
+        ),
     )
 }
 
@@ -252,7 +282,7 @@ ARTIFACT_PACKAGE_CAPABILITIES: dict[str, ArtifactPackageCapabilities] = {
         universe_guard_active=(3 <= v <= 17),
         enforces_reader_role=(v >= 34),
     )
-    for v in range(1, 46)
+    for v in range(1, 48)
     if v != 27
 }
 
@@ -340,6 +370,9 @@ ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS: frozenset[str] = frozenset(
 )
 ATTACHMENT_EAGER_ADJUSTMENT_REQUIRES_SCHEMAS: frozenset[str] = frozenset(
     s for s, c in ATTACHMENT_RULE_CAPABILITIES.items() if c.eager_adjustment_requires
+)
+ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS: frozenset[str] = frozenset(
+    s for s, c in ATTACHMENT_RULE_CAPABILITIES.items() if c.supports_derived_positive_rows
 )
 ATTACHMENT_PROJECTION_ROW_SETS_SCHEMAS: frozenset[str] = frozenset(
     s for s, c in ATTACHMENT_RULE_CAPABILITIES.items() if c.projection_reads_row_sets

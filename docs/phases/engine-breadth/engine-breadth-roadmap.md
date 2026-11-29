@@ -1395,6 +1395,21 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — A Sale's Amounts Are Captured Once (2025)
+
+[Plan](milestones/sale-amounts-once.md); retrospective:
+`docs/milestone-retrospectives/2026-11-29-sale-amounts-once.md`.
+Core v110, registry v108, release v108; attachment-rule v13 and v14,
+artifact-package v46 and v47; ADR 0092 and its migration amendments.
+
+Each sale's Form 8949 and Schedule D amounts are recorded once, on the
+sale. The engine derives every column from it, the attachment itemizes
+those results, and an amount question links to the sale's field. The
+separate per-column facts, their checks and their questions are retired.
+Every recorded return moved to v110. Where the two copies differed, the
+sale's amount is used without a note. 125 of 775 recorded lists change,
+each only as the named migration classes explain.
+
 ## Hardening — Derivation Schema Capability Table Consolidation
 
 [Plan](milestones/rule-artifact-capability-table-consolidation.md); retrospective:
@@ -1629,14 +1644,10 @@ delivers an item removes it.
 - A basis consistency question about a sale with no Form 1099-B does not
   name the sale, because its rule does not say which amount disagrees
   (ADR 0089 third amendment, Parked).
-- Capturing sale amounts once (owner, 2026-11-27): a no-1099-B sale
-  records its amounts on the sale and again as per-column facts (ADR 0054
-  twin scalars, ADR 0061), guarded by an amounts-agree check. The owner
-  directed that amounts be captured once and that any second
-  representation cross a named boundary with a known flow. The open
-  question is whether the per-column facts become findings derived from
-  the sale, which first needs a check that attachment collection can sum
-  per-subject derived results.
+- Other twin and triple scalar shapes (ADR 0054 and ADR 0061 provisions
+  outside the sale stacks ADR 0092 covers) remain an open architecture
+  question under the owner's capture-once direction (2026-11-27); no
+  other duplicate capture has been inventoried.
 - Other questions could declare answer explanations (ADR 0091, which
   adopts only the four Exception 1 "no" sentences).
 - Recorded lists produce only one of the six optional model blocks

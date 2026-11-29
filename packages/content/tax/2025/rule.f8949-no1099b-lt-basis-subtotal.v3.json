@@ -1,0 +1,166 @@
+{
+  "id": "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal",
+  "role": "computation",
+  "publishes": "tax.us.2025.f8949.no1099b-lt-basis-subtotal",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "schema": "rule-artifact.v17",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "sales",
+        "activity": {
+          "kind": "source_nonempty",
+          "source_family": {
+            "id": "tax.us.2025.f8949.no1099b-lt",
+            "version": "v1"
+          },
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f8949.no1099b-lt-txn",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.f8949.no1099b-lt-txn.derived-basis",
+            "subject": {
+              "id": "tax.us.2025.f8949.no1099b-lt-txn",
+              "version": "v1"
+            }
+          }
+        ],
+        "requires": [],
+        "pins": [],
+        "when": {
+          "op": "require_closed",
+          "source_set": "tax.us.2025.f8949.no1099b-lt"
+        },
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "any",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "collect",
+                      "name": "tax.us.2025.f8949.no1099b-lt-txn.derived-basis",
+                      "source_set": "tax.us.2025.f8949.no1099b-lt"
+                    }
+                  ]
+                },
+                "right": 0
+              },
+              {
+                "op": "all",
+                "args": [
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.f1099b.code-b-sold.source-closure"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  },
+                  {
+                    "op": "categorical_compare",
+                    "cmp": "eq",
+                    "left": {
+                      "op": "ref",
+                      "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+                    },
+                    "right": {
+                      "op": "category_literal",
+                      "fact_type": {
+                        "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+                        "version": "v1"
+                      },
+                      "value": "yes"
+                    }
+                  }
+                ]
+              },
+              {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+                  "op": "ref"
+                },
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "yes"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "add",
+            "args": [
+              {
+                "op": "collect",
+                "name": "tax.us.2025.f8949.no1099b-lt-txn.derived-basis",
+                "source_set": "tax.us.2025.f8949.no1099b-lt"
+              }
+            ]
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT"
+          }
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": {
+        "op": "require_closed",
+        "source_set": "tax.us.2025.f8949.no1099b-lt"
+      },
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.f8949.no1099b-lt"
+      ],
+      "pins": []
+    }
+  },
+  "blocked": {
+    "code": "SOURCE_SET_UNCLOSED",
+    "missing": [
+      "tax.us.2025.f8949.no1099b-lt"
+    ]
+  },
+  "version": "v3"
+}

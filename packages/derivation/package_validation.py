@@ -33,6 +33,7 @@ from packages.derivation.schema_capabilities import (
     ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS,
     ATTACHMENT_BFS_SCHEMAS,
     ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
+    ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS,
     ATTACHMENT_EXECUTABLE_SCHEMAS,
     ATTACHMENT_ROW_SET_SCHEMAS,
     PACKAGE_EXACT_ENTRYPOINT_SCHEMAS,
@@ -209,6 +210,22 @@ def _constrained_closure(
         if family_id in families_by_id
         and (family_id in unresolved_projection or _is_constrained(families_by_id[family_id]))
     }
+
+
+def _validation_reach(
+    member: Mapping[str, Any],
+    families_by_id: Mapping[str, Mapping[str, Any]],
+    families_by_subtotal: Mapping[str, str],
+    derived_row_families: Mapping[str, set[str]],
+) -> set[tuple[str, str, str]]:
+    reached = (
+        _families_reached(member, families_by_subtotal)
+        if member.get("schema") in ALL_VALIDATION_GRAPH_SCHEMAS else set()
+    )
+    reached.update(
+        (family, "itemizes_members") for family in derived_row_families.get(member["id"], set())
+    )
+    return _constrained_closure(reached, families_by_id)
 
 
 def _predicate_depth(node: Any) -> int:
@@ -1040,6 +1057,96 @@ def v13_selection_declarations(citizen: Mapping[str, Any]) -> list[Mapping[str, 
     return declarations
 
 
+def _eligibility_answer_arm(expression: Any) -> bool:
+    if not isinstance(expression, Mapping):
+        return False
+    if expression.get("op") == "all":
+        return bool(expression.get("args")) and all(_eligibility_answer_arm(arm) for arm in expression["args"])
+    left, right = expression.get("left"), expression.get("right")
+    return (
+        expression.get("op") == "categorical_compare" and expression.get("cmp") == "eq"
+        and isinstance(left, Mapping) and left == {"op": "ref", "name": left.get("name")}
+        and isinstance(right, Mapping) and right.get("op") == "category_literal" and right.get("value") == "yes"
+        and isinstance(right.get("fact_type"), Mapping) and right["fact_type"].get("id") == left.get("name")
+    )
+
+
+def _guarded_column_sum(declaration: Mapping[str, Any], total: Any) -> bool:
+    """The legacy eligibility test exempts zero and short-circuits its answer arms."""
+    value = declaration.get("value")
+    if not isinstance(value, Mapping) or value.get("op") != "choose":
+        return False
+    condition = value.get("when")
+    if not isinstance(condition, Mapping) or condition.get("op") != "any":
+        return False
+    arms = condition.get("args")
+    return (
+        isinstance(arms, list) and len(arms) >= 2
+        and arms[0] == {"op": "compare", "cmp": "eq", "left": total, "right": 0}
+        and all(_eligibility_answer_arm(arm) for arm in arms[1:])
+        and value.get("then") == total and value.get("else") == {"op": "block", "code": "DEPENDENCY_ABSENT"}
+    )
+
+
+def _derived_attachment_authority_matches(
+    part: Mapping[str, Any],
+    row_set: Mapping[str, Any],
+    family: Mapping[str, Any],
+    publishers: Mapping[str, list[dict[str, Any]]],
+    fact_types: Mapping[tuple[str, str], Any],
+    closure_members: set[tuple[tuple[str, str] | None, tuple[str, str] | None]],
+    bound_symbols: set[str],
+) -> bool:
+    """A derived column reads exactly one closed subject family."""
+    rows = row_set["rows"]
+    subject, family_pin = rows["subject"], rows["source_family"]
+    symbol, subtotal = rows["symbol"], row_set["subtotal_symbol"]
+    subject_key = _exact_pin_key(subject)
+    if (
+        subject_key not in fact_types
+        or subject["id"] != family["member_predicate"]["fact_type"]
+        or (_exact_pin_key(family_pin), subject_key) not in closure_members
+        or part["authority"] != {"kind": "single_family", "source_family": family_pin}
+        or len(part["row_sets"]) != 1
+        or part["adjustment_rows"]
+        or part["tie_out"]["line_symbol"] != subtotal
+        or symbol in bound_symbols
+        or subtotal in bound_symbols
+    ):
+        return False
+    members, totals = publishers.get(symbol, []), publishers.get(subtotal, [])
+    if len(members) != 1 or len(totals) != 1:
+        return False
+    member, total = members[0], totals[0]
+    if (
+        _exact_pin_key(member) != _exact_pin_key(rows["publisher"])
+        or member.get("subject") != subject
+        or member.get("schema") not in RULE_SUBJECT_SCHEMAS
+        or member.get("role") != "computation"
+        or total.get("schema") not in RULE_V13_SELECTION_SCHEMAS
+    ):
+        return False
+    declarations = v13_selection_declarations(total)
+    if len(declarations) != 2:
+        return False
+    active, empty = declarations
+    activity = active.get("activity", {})
+    closed = {"op": "require_closed", "source_set": family_pin["id"]}
+    collect = {"op": "collect", "name": symbol, "source_set": family_pin["id"]}
+    result = {"op": "add", "args": [collect]}
+    return (
+        activity.get("kind") == "source_nonempty"
+        and activity.get("source_family") == family_pin
+        and selection_activity_fact_pins(activity) == [subject]
+        and active.get("reads_subject_results") == [{"symbol": symbol, "subject": subject}]
+        and active.get("when") == closed
+        and (active.get("value") == result or _guarded_column_sum(active, result))
+        and empty.get("reads_subject_results", []) == []
+        and empty.get("when") == closed
+        and type(empty.get("value")) is int and empty["value"] == 0
+    )
+
+
 def selection_activity_fact_pins(activity: Any) -> list[Mapping[str, Any]]:
     """Every fact-type pin one activity names (ADR 0077 Part 4, "Shape")."""
     if not isinstance(activity, Mapping):
@@ -1231,7 +1338,19 @@ def _v13_selection_issues(
             satisfied: frozenset[tuple[str, str]] = frozenset()
             if collect_by_family and declaration is not default:
                 satisfied = _activity_satisfied_collects(declaration.get("activity"))
-            for expression in (declaration.get("when"), declaration.get("value")):
+            value = declaration.get("value")
+            reads = declaration.get("reads_subject_results")
+            activity = declaration.get("activity")
+            family = activity.get("source_family") if isinstance(activity, Mapping) else None
+            if isinstance(family, Mapping) and isinstance(reads, list) and len(reads) == 1:
+                total = {"op": "add", "args": [{
+                    "op": "collect", "name": reads[0]["symbol"], "source_set": family.get("id"),
+                }]}
+                if _guarded_column_sum(declaration, total):
+                    # The answer arms are lazy. Eager waits would reject an
+                    # allowed sibling arm or the legacy zero exemption.
+                    value = total
+            for expression in (declaration.get("when"), value):
                 for name in _iter_selection_dependency_names(expression, family_members, satisfied):
                     if name not in declared and name not in expected:
                         expected.append(name)
@@ -1648,6 +1767,8 @@ def compile_validation_graph(
     families_by_id: dict[str, dict[str, Any]],
     families_by_subtotal: dict[str, str],
     schemas: DerivationSchemas | None = None,
+    *,
+    derived_row_families: Mapping[str, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
     """Compile reachability-derived synthesized producers/edges (ADR-0066).
 
@@ -1660,27 +1781,26 @@ def compile_validation_graph(
     a loud programming error, never a contained `MemberIssue`.
     """
     compiled: list[dict[str, Any]] = []
+    row_families = derived_row_families or {}
     constrained_families = {f_id for f_id, f in families_by_id.items() if _is_constrained(f)}
 
     for member in resolved_members:
-        schema_val = member.get("schema")
-        if schema_val not in ALL_VALIDATION_GRAPH_SCHEMAS:
-            compiled.append(member)
-            continue
-
-        required_tuples = _constrained_closure(
-            _families_reached(member, families_by_subtotal), families_by_id
+        required_tuples = _validation_reach(
+            member, families_by_id, families_by_subtotal, row_families,
         )
         required_family_ids = {req[0] for req in required_tuples}
 
         if required_family_ids:
             member = dict(member)
-            requires = list(member.get("requires") or [])
+            key = "validation_requires" if v13_selection_declarations(member) else "requires"
+            if key == "validation_requires" and member.get("publishes") not in families_by_subtotal:
+                member["validation_on_default"] = False
+            requires = list(member.get(key) or [])
             for family_id in sorted(required_family_ids):
                 symbol = family_id + ".member-validation"
                 if symbol not in requires:
                     requires.append(symbol)
-            member["requires"] = requires
+            member[key] = requires
         compiled.append(member)
 
     for family_id in sorted(constrained_families):
@@ -1714,7 +1834,9 @@ def check_validation_graph(
     compiled_members: list[dict[str, Any]],
     families_by_id: dict[str, dict[str, Any]],
     families_by_subtotal: dict[str, str],
-    package_id: str
+    package_id: str,
+    *,
+    derived_row_families: Mapping[str, set[str]] | None = None,
 ) -> list[MemberIssue]:
     issues: list[MemberIssue] = []
 
@@ -1733,21 +1855,24 @@ def check_validation_graph(
                 f"package already publishes validation symbol {symbol!r}, preventing synthesis"
             ))
 
+    row_families = derived_row_families or {}
     for member in compiled_members:
         schema_val = member.get("schema")
-        if schema_val not in ALL_VALIDATION_GRAPH_SCHEMAS:
+        authored_accounting = schema_val in ALL_VALIDATION_GRAPH_SCHEMAS
+        if not authored_accounting and member["id"] not in row_families:
             continue
 
         artifact_id = member["id"]
-        required_tuples = _constrained_closure(
-            _families_reached(member, families_by_subtotal), families_by_id
+        required_tuples = _validation_reach(
+            member, families_by_id, families_by_subtotal, row_families,
         )
 
         # Check SYNTHESIZED_PREREQUISITE_OMITTED over every compiled consumer
         # class that can receive a validation prerequisite - rule and
         # attachment alike; omitting an edge is causal regardless of which
         # consumer class removed it.
-        requires = set(member.get("requires", []))
+        dependencies = [*member.get("requires", []), *member.get("validation_requires", [])]
+        requires = set(dependencies)
         for family_id, _, _ in required_tuples:
             symbol = family_id + ".member-validation"
             if symbol not in requires:
@@ -1766,12 +1891,15 @@ def check_validation_graph(
             (entry["family"]["id"], entry["family"]["version"], entry["relationship"])
             for entry in member.get("accounts_for", [])
         }
-        for req in sorted(required_tuples - declared):
+        # Derived row authority is declared by the attachment. The publisher
+        # schema has no accounts_for for the inferred edge.
+        expected_accounting = _validation_reach(member, families_by_id, families_by_subtotal, {})
+        for req in sorted(expected_accounting - declared):
             issues.append(MemberIssue(
                 artifact_id, member.get("version", ""), "FAMILY_ACCOUNTING_NOT_DECLARED",
                 f"artifact reaches constrained family {req[0]!r} via {req[2]!r} but does not declare accounting for it"
             ))
-        for dec in sorted(declared - required_tuples):
+        for dec in sorted(declared - expected_accounting):
             issues.append(MemberIssue(
                 artifact_id, member.get("version", ""), "FAMILY_ACCOUNTING_UNREACHED",
                 f"accounts_for names family {dec[0]!r} with {dec[2]!r}, which this artifact does not structurally reach"
@@ -1782,7 +1910,7 @@ def check_validation_graph(
         # synthesized producer was authored and then removed, or because a
         # `projects_from` pin failed to resolve (Repair 5) - this message
         # names the symptom, not a specific stale cause.
-        for req in member.get("requires", []):
+        for req in dependencies:
             if req.endswith(".member-validation"):
                 family_id = req[:-len(".member-validation")]
                 if req not in produced:
@@ -3427,6 +3555,11 @@ def validate_package(
                         member_pin = rows.get("member_fact_type", {})
                         if member_pin.get("id") in member_ids:
                             adj[m_id].add(member_pin["id"])
+                        if rows.get("op") == "collect_subject_results":
+                            publisher_id = rows["publisher"]["id"]
+                            if publisher_id in member_ids:
+                                adj[m_id].add(publisher_id)
+                            adj[m_id].update(produced.get(row_set["subtotal_symbol"], []))
                     for adjustment in part.get("adjustment_rows", []):
                         row_specs: list[dict[str, Any]] = []
                         selection = adjustment.get("selection")
@@ -3809,10 +3942,39 @@ def validate_package(
         (citizen["id"], citizen["version"]): citizen
         for _, citizen in resolved if citizen["schema"] == "taxable-interest-composition.v1"
     }
-    published_symbols = {str(c['publishes']) for _, c in resolved if isinstance(c.get('publishes'), str)}
+    row_publishers: dict[str, list[dict[str, Any]]] = {}
+    closure_members: set[tuple[tuple[str, str] | None, tuple[str, str] | None]] = set()
+    for _, member in resolved:
+        if isinstance(member.get("publishes"), str):
+            row_publishers.setdefault(member["publishes"], []).append(member)
+        if member["schema"] in CLOSURE_MAPPING_SCHEMAS:
+            for entry in member.get("families", [member]):
+                closure_members.add((_exact_pin_key(entry.get("family")), _exact_pin_key(entry.get("member_fact_type"))))
+    bound_row_symbols = {key[0] for key in fact_types_by_key} | {
+        binding.get("symbol") for binding in package.get("input_bindings", [])
+    }
+    derived_row_families: dict[str, set[str]] = {}
+    derived_subtotal_families: dict[str, str] = {}
     for pin, citizen in resolved:
         if citizen["schema"] not in ATTACHMENT_ROW_SET_SCHEMAS:
             continue
+        if citizen["schema"] in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+            part_ids = [part["part_id"] for part in citizen["itemizations"]]
+            if len(set(part_ids)) != len(part_ids):
+                issues.append(MemberIssue(
+                    pin["id"], pin["version"], "ATTACHMENT_ROW_PART_ID_CONFLICT",
+                    "itemization part ids must be unique",
+                ))
+        column_sources: dict[str, str] = {}
+        for part in citizen["itemizations"]:
+            for row_set in part["row_sets"]:
+                subtotal = row_set["subtotal_symbol"]
+                source = row_set["rows"]["op"]
+                if column_sources.setdefault(subtotal, source) != source:
+                    issues.append(MemberIssue(
+                        pin["id"], pin["version"], "ATTACHMENT_ROW_SOURCE_CONFLICT",
+                        f"column {subtotal!r} admits both derived and asserted rows",
+                    ))
         for part in citizen["itemizations"]:
             actual_slots: list[tuple[str, str, str]] = []
             for row_set in part["row_sets"]:
@@ -3823,6 +3985,19 @@ def validate_package(
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_FAMILY_ABSENT",
                                               f"part {part['part_id']!r} names absent family {family_pin}"))
                     continue
+                if rows["op"] == "collect_subject_results":
+                    if not _derived_attachment_authority_matches(
+                        part, row_set, family, row_publishers, fact_types_by_key, closure_members, bound_row_symbols,
+                    ):
+                        issues.append(MemberIssue(
+                            pin["id"], pin["version"], "ATTACHMENT_DERIVED_ROW_AUTHORITY_MISMATCH",
+                            f"part {part['part_id']!r} must share an exact publisher, subject and closure with its subtotal",
+                        ))
+                    else:
+                        derived_row_families.setdefault(rows["publisher"]["id"], set()).add(family["id"])
+                        derived_row_families.setdefault(row_publishers[row_set["subtotal_symbol"]][0]["id"], set()).add(family["id"])
+                        derived_subtotal_families[row_set["subtotal_symbol"]] = family["id"]
+                    continue
                 if rows["member_fact_type"]["id"] != family["member_predicate"]["fact_type"]:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_MEMBER_MISMATCH",
                                               f"part {part['part_id']!r} row member does not equal family {family['id']!r} canonical predicate"))
@@ -3830,6 +4005,8 @@ def validate_package(
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_ROW_SUBTOTAL_MISMATCH",
                                               f"part {part['part_id']!r} row subtotal is not authorized by family {family['id']!r}"))
                 actual_slots.append((family["id"], family["version"], row_set["subtotal_symbol"]))
+            if any(row_set["rows"]["op"] == "collect_subject_results" for row_set in part["row_sets"]):
+                continue  # The derived-row authority check above covers the entire part.
             authority = part["authority"]
             if authority["kind"] == "single_family":
                 family_pin = authority["source_family"]
@@ -3843,7 +4020,7 @@ def validate_package(
                     # v12: a limited part's line is the lesser of the rows' subtotal and the limit,
                     # so it is not the family subtotal; the limit must be a published symbol
                     # distinct from the line and the subtotal (row-set checks above still apply).
-                    if limited_to["symbol"] not in published_symbols:
+                    if limited_to["symbol"] not in row_publishers:
                         issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LIMIT_SYMBOL_ABSENT",
                                                   f"part {part['part_id']!r} limit symbol {limited_to['symbol']!r} is not published by a package rule"))
                     if limited_to["symbol"] in {part["tie_out"]["line_symbol"], *(rs["subtotal_symbol"] for rs in part["row_sets"])}:
@@ -3853,7 +4030,7 @@ def validate_package(
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
                                               f"part {part['part_id']!r} line symbol does not equal its family subtotal"))
                 if citizen["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and part.get("applies_when") == "line_nonzero" \
-                        and part["tie_out"]["line_symbol"] not in published_symbols:
+                        and part["tie_out"]["line_symbol"] not in row_publishers:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
                                               f"part {part['part_id']!r} applies on its line, which no package rule publishes"))
             else:
@@ -3916,6 +4093,8 @@ def validate_package(
                     pin["id"], pin["version"], "ATTACHMENT_TIE_OUT_OPERATION_INVALID",
                     f"part {part['part_id']!r} must use the existing subtract vocabulary",
                 ))
+            if any(row_set["rows"]["op"] == "collect_subject_results" for row_set in part["row_sets"]):
+                continue  # The derived-row authority admits no adjustment surface.
             actual_slots = []
             for row_set in part["row_sets"]:
                 rows = row_set["rows"]
@@ -4167,6 +4346,19 @@ def validate_package(
         if citizen["schema"] in {"source-family.v1", "source-family.v2"}:
             families_by_id[citizen["id"]] = citizen
             families_by_subtotal[citizen["authorizes_subtotal"]] = citizen["id"]
+    for symbol, family_id in derived_subtotal_families.items():
+        families_by_subtotal.setdefault(symbol, family_id)
+    derived_families = set(derived_subtotal_families.values())
+    for _, citizen in resolved:
+        for path in v13_selection_declarations(citizen):
+            activity = path.get("activity")
+            if not isinstance(activity, Mapping) or activity.get("kind") != "source_nonempty":
+                continue
+            family = activity.get("source_family")
+            if not isinstance(family, Mapping) or family.get("id") not in derived_families:
+                continue
+            if path.get("when") == {"op": "require_closed", "source_set": family["id"]}:
+                derived_row_families.setdefault(citizen["id"], set()).add(family["id"])
 
     MAX_PREDICATE_DEPTH = 6
     for family_id, family in sorted(families_by_id.items()):
@@ -4198,9 +4390,20 @@ def validate_package(
                 ))
 
     final_resolved = compile_validation_graph(
-        [citizen for _, citizen in resolved], families_by_id, families_by_subtotal, schemas
+        [citizen for _, citizen in resolved], families_by_id, families_by_subtotal, schemas,
+        derived_row_families=derived_row_families,
     )
-    issues.extend(check_validation_graph(final_resolved, families_by_id, families_by_subtotal, package_id))
+    final_resolved = [
+        {**member, "recorded_column_family": family_id}
+        if (family_id := derived_subtotal_families.get(member.get("publishes", ""))) is not None
+        and not _is_constrained(families_by_id[family_id])
+        else member
+        for member in final_resolved
+    ]
+    issues.extend(check_validation_graph(
+        final_resolved, families_by_id, families_by_subtotal, package_id,
+        derived_row_families=derived_row_families,
+    ))
 
     return PackageValidation(
         package_id=package_id,
