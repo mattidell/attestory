@@ -46,14 +46,57 @@
           "source_set": "tax.us.2025.f1099b.code-b-st"
         },
         "value": {
-          "op": "add",
-          "args": [
-            {
-              "op": "collect",
-              "name": "tax.us.2025.f1099b.code-b-st-txn.derived-basis",
-              "source_set": "tax.us.2025.f1099b.code-b-st"
-            }
-          ]
+          "op": "choose",
+          "when": {
+            "op": "any",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "collect",
+                      "name": "tax.us.2025.f1099b.code-b-st-txn.derived-basis",
+                      "source_set": "tax.us.2025.f1099b.code-b-st"
+                    }
+                  ]
+                },
+                "right": 0
+              },
+              {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+                  "op": "ref"
+                },
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "yes"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "add",
+            "args": [
+              {
+                "op": "collect",
+                "name": "tax.us.2025.f1099b.code-b-st-txn.derived-basis",
+                "source_set": "tax.us.2025.f1099b.code-b-st"
+              }
+            ]
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_ABSENT"
+          }
         }
       }
     ],

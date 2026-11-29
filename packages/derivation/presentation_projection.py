@@ -1654,6 +1654,8 @@ def _closure_question_reasons(
     """
     questions: dict[str, str] = {}
     input_questions: dict[str, str] = {}
+    from packages.tax.sale_recording import is_sale_flag_producer, sale_flag_question
+
     family_block_explanations: dict[tuple[str, str], Mapping[str, Any]] = {}
     for member in resolved_members:
         schema = str(member.get("schema", ""))
@@ -1673,7 +1675,10 @@ def _closure_question_reasons(
         fact_type = member.get("fact_type")
         if (schema.startswith("input-question.")
                 and isinstance(asked, str) and asked.strip() and isinstance(fact_type, Mapping)):
-            input_questions[str(fact_type.get("id"))] = asked
+            target_type = str(fact_type.get("id"))
+            producer = {key: member.get(key) for key in ("schema", "id", "version")}
+            lookup = str(member["id"]) if is_sale_flag_producer(target_type, producer) else target_type
+            input_questions[lookup] = asked
         if (schema.startswith("family-block-explanation.")
                 and isinstance(member.get("family_id"), str)
                 and isinstance(member.get("block_code"), str)
@@ -1905,17 +1910,19 @@ def _closure_question_reasons(
                 fix_ft = declared.get("fact_type")
                 if isinstance(fix_ft, Mapping) and isinstance(fix_ft.get("id"), str):
                     fix_ft_id = str(fix_ft["id"])
+                    flag_question = sale_flag_question(fix_ft_id) if key == "BOX_1G_AMOUNT_WITHOUT_FLAG" else None
+                    lookup = flag_question if flag_question in input_questions else fix_ft_id
                     if sale_questions is not None and sale_questions.applies(fix_ft_id):
                         frames[-1].sale_traces[fix_ft_id, id(current), key] = (fix_ft_id, current, key, declared)
                     matched_target = False
                     for member_fact_id in sorted((member_violation_targets or {}).get((family_id, key), ())):
                         if "|" in member_fact_id:
                             candidate_id = f"{fix_ft_id}|{member_fact_id.partition('|')[2]}"
-                            if candidate_id in question_target_ids.get(fix_ft_id, set()):
-                                record_input_fact(candidate_id, fix_ft_id, fixing=True)
+                            if candidate_id in question_target_ids.get(lookup, set()):
+                                record_input_fact(candidate_id, lookup, fixing=True)
                                 matched_target = True
                     if not matched_target:
-                        record_input_fact(fix_ft_id, fix_ft_id, fixing=True)
+                        record_input_fact(lookup, lookup, fixing=True)
                 return True
         sentence = meaning_for(current, key)
         if sentence:
@@ -2285,12 +2292,17 @@ def _statement_reasons(
     return out
 
 
-def _question_group_id(fact_type_id: str, fact_type_version: str, keys: Sequence[Mapping[str, str]]) -> str:
+def _question_group_id(
+    fact_type_id: str, fact_type_version: str, keys: Sequence[Mapping[str, str]],
+    field_question: str | None = None,
+) -> str:
     identity = {
         "factTypeId": fact_type_id,
         "factTypeVersion": fact_type_version,
         "identityKeys": [{"name": item["name"], "value": item["value"]} for item in keys],
     }
+    if field_question is not None:
+        identity["fieldQuestion"] = field_question
     canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "question-" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -2344,12 +2356,13 @@ def _question_group_catalog(
         scope: Mapping[str, str],
         family_id: str | None = None,
         fact_type_id: str | None = None,
+        field_question: str | None = None,
     ) -> None:
         identity_keys = [{"name": name, "value": value} for name, value in fact.keys]
         expected_fact_id = fact_id_for(fact.fact_type_id, tuple((key["name"], key["value"]) for key in identity_keys))
         if fact.fact_id != expected_fact_id:
             raise PresentationModelError("question target has a noncanonical fact identity")
-        group_id = _question_group_id(fact.fact_type_id, fact_type_version, identity_keys)
+        group_id = _question_group_id(fact.fact_type_id, fact_type_version, identity_keys, field_question)
         answer_target = {
             "factTypeId": fact.fact_type_id,
             "factTypeVersion": fact_type_version,
@@ -2498,11 +2511,15 @@ def _question_group_catalog(
         version = type_version(target_id, target_pin_version, owner=str(member.get("id")))
         if version is None:
             continue
+        from packages.tax.sale_recording import is_sale_flag_producer
+
+        field_question = str(producer["id"]) if is_sale_flag_producer(target_id, producer) else None
         for fact in facts_by_type.get(target_id, []):
             scope = {"kind": "fact", "id": fact.fact_id, "status": answer_status(fact.fact_id)}
             add_target(
                 fact=fact, fact_type_version=version, question=question,
-                producer=producer, scope=scope, fact_type_id=target_id,
+                producer=producer, scope=scope, fact_type_id=field_question or target_id,
+                field_question=field_question,
             )
 
     for references in (*by_family.values(), *by_fact_type.values()):
@@ -7559,11 +7576,12 @@ def project_presentation_v1(model: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _validate_question_groups(model: Mapping[str, Any]) -> None:
+    from packages.tax.sale_recording import is_sale_flag_producer
     groups = model.get("questionGroups")
     if not isinstance(groups, list):
         raise PresentationModelError("$.questionGroups: expected a list")
     by_id: dict[str, Mapping[str, Any]] = {}
-    by_target: set[tuple[str, str, str]] = set()
+    by_target: set[tuple[str, str, str, str | None]] = set()
     for index, group in enumerate(groups):
         path = f"$.questionGroups[{index}]"
         _require_keys(group, frozenset({"id", "question", "answerTarget", "producers"}), frozenset(), path)
@@ -7618,13 +7636,6 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
             raise PresentationModelError(f"{tp}: malformed identity keys") from exc
         if target["factId"] != canonical_fact_id:
             raise PresentationModelError(f"{tp}.factId: does not match its identity keys")
-        expected_id = _question_group_id(target["factTypeId"], target["factTypeVersion"], keys)
-        if group["id"] != expected_id:
-            raise PresentationModelError(f"{path}.id: does not match answer target")
-        target_key = (target["factTypeId"], target["factTypeVersion"], target["factId"])
-        if target_key in by_target:
-            raise PresentationModelError(f"{path}.answerTarget: duplicate group for answer target")
-        by_target.add(target_key)
         producers = group["producers"]
         if not isinstance(producers, list) or not producers:
             raise PresentationModelError(f"{path}.producers: expected a non-empty list")
@@ -7638,6 +7649,17 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
             if producer_key in seen_producers:
                 raise PresentationModelError(f"{pp}: duplicate producer reference")
             seen_producers.add(producer_key)
+        flag_producers = [pin for pin in producers if is_sale_flag_producer(target["factTypeId"], pin)]
+        if flag_producers and len(producers) != 1:
+            raise PresentationModelError(f"{path}.producers: conflicting sale field producers")
+        field_question = flag_producers[0]["id"] if flag_producers else None
+        expected_id = _question_group_id(target["factTypeId"], target["factTypeVersion"], keys, field_question)
+        if group["id"] != expected_id:
+            raise PresentationModelError(f"{path}.id: does not match answer target")
+        target_key = (target["factTypeId"], target["factTypeVersion"], target["factId"], field_question)
+        if target_key in by_target:
+            raise PresentationModelError(f"{path}.answerTarget: duplicate group for answer target")
+        by_target.add(target_key)
         by_id[group["id"]] = group
 
     referenced_groups: set[str] = set()

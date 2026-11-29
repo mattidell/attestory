@@ -41,7 +41,10 @@
         ],
         "requires": [],
         "pins": [],
-        "when": true,
+        "when": {
+          "op": "require_closed",
+          "source_set": "tax.us.2025.f1099b.covered-w-st"
+        },
         "value": {
           "op": "choose",
           "when": {

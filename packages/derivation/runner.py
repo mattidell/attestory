@@ -463,15 +463,24 @@ class _Run:
             ctx.rules, ctx.closure_mappings, ctx.family_declarations
         )
         self.refused_covered_families = _refused_covered_families(ctx)
-        self.admissions = resolve_closure_admissions(
+        recorded_admissions = resolve_closure_admissions(
             ctx.closure_mappings,
             ctx.family_declarations,
             ctx.closure_findings,
             ctx.current_horizons,
             member_counts=group_member_counts(ctx.closure_mappings, ctx.sources),
             acts=tuple(ctx.authoritative_acts),
-            refused_families=self.refused_covered_families,
         )
+        self.admissions = {
+            family: admission for family, admission in recorded_admissions.items()
+            if family not in self.refused_covered_families
+        }
+        self.recorded_column_admissions = {
+            family: recorded_admissions[family]
+            for rule in ctx.rules
+            if (family := rule.get("recorded_column_family")) in self.refused_covered_families
+            and family in recorded_admissions
+        }
 
         self.use_v2 = any(
             rule.get("schema") in RULE_V2_RECORD_SCHEMAS
@@ -768,7 +777,7 @@ class _Run:
         # stood on; the horizon identity travels in that finding's fact key
         # (ADR-0014 decision 5). Present-source paths never reach here.
         for family_id in access.closure_reads:
-            admission = self.admissions[family_id]
+            admission = self.admissions.get(family_id) or self.recorded_column_admissions[family_id]
             pins.append({"role": "package", "id": admission.mapping_id,
                          "version": admission.mapping_version})
             pins.append({"role": "package", "id": admission.declaration_id,
@@ -1182,6 +1191,13 @@ class _Run:
         symbols = {read["symbol"] for read in _declared_reads(declaration)}
         return [candidate for candidate in self.ctx.rules if candidate.get("publishes") in symbols]
 
+    @staticmethod
+    def _selection_requires(rule: dict[str, Any], plan: str, declaration: dict[str, Any]) -> list[str]:
+        validation = rule.get("validation_requires", ())
+        if plan == "default" and rule.get("validation_on_default") is False:
+            validation = ()
+        return [*validation, *(declaration.get("requires") or [])]
+
     def _selection_eligible(self, rule: dict[str, Any]) -> bool:
         """Part 3 "Runtime": wait only for the selected declaration.
 
@@ -1198,7 +1214,7 @@ class _Run:
         plan, declaration = self._selection_plan(rule)
         if plan == "conflict":
             return True
-        if not all(req in self.symbols for req in declaration.get("requires") or []):
+        if not all(req in self.symbols for req in self._selection_requires(rule, plan, declaration)):
             return False
         return all(
             publisher["id"] in self.resolved
@@ -1220,7 +1236,7 @@ class _Run:
         if plan == "conflict":
             return []
         return [
-            *list(declaration.get("requires") or []),
+            *self._selection_requires(rule, plan, declaration),
             *(read["symbol"] for read in _declared_reads(declaration)),
         ]
 
@@ -1305,7 +1321,7 @@ class _Run:
         if not _selection_pins_truthful(declaration):
             return self._selection_block(rule, code=BLOCK_INVALID, missing=[SELECTION_PATH_PIN_CONTRACT_INVALID])
 
-        missing = [req for req in declaration.get("requires") or [] if req not in self.symbols]
+        missing = [req for req in self._selection_requires(rule, plan, declaration) if req not in self.symbols]
         if missing:
             return self._selection_block(rule, code=BLOCK_ABSENT, missing=missing)
 
@@ -1321,8 +1337,15 @@ class _Run:
 
         from dataclasses import replace as _replace
 
+        env = self.env()
+        # An unconstrained column retains its recorded subtotal even when a
+        # covered-basis refusal prevents the sale from contributing to the
+        # tax line or attachment. Only the column may use that closure.
+        family = rule.get("recorded_column_family")
+        if isinstance(family, str) and family in self.recorded_column_admissions:
+            env = _replace(env, closed_sets=env.closed_sets | {family})
         env = _replace(
-            self.env(),
+            env,
             subject_results={read["symbol"]: self._subject_results(read) for read in _declared_reads(declaration)},
         )
         access = AccessLog()

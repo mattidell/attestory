@@ -20,8 +20,10 @@ from packages.derivation import package_validation
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import _Run, derived_finding_id
 from packages.kernel.act_log import ActLog, ActLogError
+from packages.kernel.findings import FindingModelError
+from packages.kernel.schema_registry import SchemaValidationError
 from packages.tax.loader import tax_registry, domain_package_companion_declarations
-from packages.tax.sale_recording import CORE, correct_sale, correct_sale_amount, record_sale, sale_field_target
+from packages.tax.sale_recording import BOX_1G_FLAG, CORE, correct_sale, correct_sale_amount, correct_sale_field, record_sale, sale_field_target
 from tools import recorded_replay as rr
 from tools.package_successor import SuccessorError, build_successor, load_corpus
 
@@ -64,7 +66,12 @@ def cases() -> list[Case]:
         for other_term in TERMS
         if kind == "codeb" or (other_kind != "noncovered" and other_term == term)
     ]
-    return sales + identity + [
+    eligibility = [
+        Case(f"{kind}.{term}.eligibility-{answer}", kind, term, f"eligibility-{answer}")
+        for kind in ("noncovered", "no1099b", "codeb") for term in TERMS
+        for answer in ("denied", "missing")
+    ]
+    return sales + identity + eligibility + [
         Case("mixed", "no1099b", "st"), Case("real-zero", "no1099b", "st"),
         Case("closed-empty", "no1099b", "st"), Case("unclosed", "no1099b", "st"),
         Case("superseded", "no1099b", "st"), Case("removed", "no1099b", "st"),
@@ -163,6 +170,9 @@ def make_acts(case: Case) -> rr.Acts:
     answers = h.honest(kinds, loss=bool(kinds))
     if case.name == "unclosed":
         answers["q2"] = None
+    if case.defect.startswith("eligibility-"):
+        question = {"noncovered": "ic79", "no1099b": "ic80", "codeb": "ic81"}[case.kind]
+        answers[question] = "no" if case.defect == "eligibility-denied" else None
     return h.answer(acts, **answers)
 
 
@@ -267,6 +277,7 @@ def compare_case(case: Case) -> tuple[str, int, dict[str, str]]:
     acts = make_acts(case)
     successor = sale_only(acts)
     before, after = run(base, acts, case.name), run(candidate, successor, case.name)
+    compare_rule_outcomes(before, after, case.name)
     line = PREFIX + "rule.schedule-d-line" + LINES[case.kind][TERMS.index(case.term)]
     assert numeric_line(before, line) == numeric_line(after, line), (
         case, numeric_line(before, line), numeric_line(after, line),
@@ -280,7 +291,7 @@ def compare_case(case: Case) -> tuple[str, int, dict[str, str]]:
     assert published_schedule_d(before) == published_schedule_d(after), case
     h = rr._get_harness()
     validation = h.family_id(case.kind, case.term) + ".member-validation.synthesized"
-    if case.defect and case.kind != "covered":
+    if case.defect and case.kind != "covered" and not case.defect.startswith("eligibility-"):
         for result in (before, after):
             gate = row_for(result, validation)
             assert gate["disposition"] == "blocked" and case.defect in gate["missing"], (case, gate)
@@ -297,6 +308,11 @@ def compare_case(case: Case) -> tuple[str, int, dict[str, str]]:
     for attachment in (ATTACHMENT, SCHEDULE_D):
         expected, result = part_amounts(before, attachment), part_amounts(after, attachment)
         assert expected == result, (case, attachment, expected, result)
+    if case.defect.startswith("eligibility-"):
+        h = rr._get_harness()
+        family = h.family_id(case.kind, case.term)
+        proceeds = next(m["id"] for m in members("v110").values() if m.get("publishes") == family + "-proceeds-subtotal")
+        assert numeric_line(after, proceeds) == ("blocked", "DEPENDENCY_ABSENT", None)
     count = assert_derived_rows(after, successor)
     expected_rows = {
         "mixed": 28, "real-zero": 3, "closed-empty": 0, "unclosed": 0,
@@ -308,7 +324,7 @@ def compare_case(case: Case) -> tuple[str, int, dict[str, str]]:
         total = PREFIX + "rule.f8949-no1099b-st-proceeds-subtotal"
         expected_total = (
             ("published", None, Decimal(0)) if case.name == "closed-empty"
-            else ("blocked", "SOURCE_SET_UNCLOSED", None)
+            else ("blocked", "DEPENDENCY_ABSENT", None)
         )
         assert numeric_line(after, total) == expected_total, (case, numeric_line(after, total))
     pins = {
@@ -316,6 +332,36 @@ def compare_case(case: Case) -> tuple[str, int, dict[str, str]]:
         for core, output in ((base, before), (candidate, after))
     }
     return case.name, count, pins
+
+
+def compare_rule_outcomes(before: Json, after: Json, name: str) -> None:
+    """Compare the full sale subtotal, line and check outcome surfaces."""
+    def outcomes(result: Json) -> dict[str, list[tuple[str, str, str]]]:
+        rows: dict[str, list[tuple[str, str, str]]] = {}
+        for row in result["report"]["dispositions"]:
+            rule = row["artifact_id"].removeprefix(PREFIX)
+            sale_check = any(stem in rule for stem in ("1099b", "no1099b")) and (
+                rule.endswith(("-subtotal", ".admission", ".box7-verdict", "check", "-gain"))
+                or rule.startswith("rule.closure-check.")
+            )
+            if not sale_check and not rule.startswith("rule.schedule-d-"):
+                continue
+            if ".derived-" in rule:
+                continue
+            symbol = row.get("symbol") or ""
+            rows.setdefault(row["artifact_id"], []).append((
+                symbol.partition("|")[2], row["disposition"], row.get("code") or "",
+            ))
+        return {rule: sorted(entries) for rule, entries in rows.items()}
+
+    left, right = outcomes(before), outcomes(after)
+    retired = members("v109").keys() - members("v110").keys()
+    assert right.keys() == left.keys() - retired, (name, left.keys() ^ right.keys())
+    differences = {rule: (left[rule], right[rule]) for rule in right if left[rule] != right[rule]}
+    assert not differences, (name, differences)
+    for rule in right:
+        if rule.endswith("-subtotal") and left[rule] == [("", "published", "")]:
+            assert numeric_line(before, rule) == numeric_line(after, rule), (name, rule)
 
 
 def inventory_and_admission_control() -> None:
@@ -474,20 +520,24 @@ def recording_control() -> None:
                      if group["answerTarget"]["factTypeId"] == target_type]
     assert [sale_field_target(group) for group in target_groups] == [target]
 
-    # Seed the durable surface with its own sale family and identity. The
-    # live replay's historic wage fixtures predate durable member recording.
-    seed = h.renumber([
-        act for act in acts
-        if act["kind"] in {"bundle-adoption", "entity-introduced", "evidence-submitted", "horizon-genesis"}
-        or act["payload"] == member
-    ])
-    base = h._finish(seed, package_path=candidate.package_path, package_version=candidate.version,
-                     release_path=candidate.release_path, release_version=candidate.release_version,
-                     note="demo.track2.recording")
+    base = durable_seed(candidate, acts, member)
     with TemporaryDirectory() as directory:
         log = ActLog(Path(directory), tax_registry())
         revision = log.append_batch(base, expected_revision=0)
         at = base[-1]["at"]
+        snapshot = log.read()
+        for amount, code in ((-1, None), (1300, "ADJUSTMENT_EXCEEDS_LOSS")):
+            try:
+                correct_sale_amount(
+                    log, question_group=group, amount=amount, submission_id=f"demo.track2.refused.{amount}",
+                    actor=base[-1]["actor"], at=at, expected_revision=revision,
+                )
+            except (ActLogError, FindingModelError, SchemaValidationError) as exc:
+                if code:
+                    assert code in str(exc)
+            else:
+                raise AssertionError("an invalid replacement was written")
+            assert log.read() == snapshot and log.read().revision == revision
         changed = correct_sale_amount(
             log, question_group=group, amount=20, submission_id="demo.track2.amount-correction",
             actor=base[-1]["actor"], at=at, expected_revision=revision,
@@ -519,13 +569,14 @@ def recording_control() -> None:
         entry = new_log.read().acts[-1]
         recorded = entry["payload"]["member"]["finding"]
         assert recorded["fact_id"] == target.fact_id and recorded["value"] == original_value
+        new_value = {**original_value, "proceeds": 1500, "wash_disallowed": 20}
         final_revision = correct_sale(
-            new_log, fact_id=target.fact_id, value={**original_value, "proceeds": 1500},
+            new_log, fact_id=target.fact_id, value=new_value,
             submission_id="demo.track2.object-correction", actor=base[-1]["actor"], at=at,
             expected_revision=new_revision,
         )
         assert final_revision == new_revision + 1
-        assert new_log.read().acts[-1]["payload"]["finding"]["value"] == {**original_value, "proceeds": 1500}
+        assert new_log.read().acts[-1]["payload"]["finding"]["value"] == new_value
         try:
             correct_sale(
                 new_log, fact_id=target.fact_id, value=original_value,
@@ -539,6 +590,69 @@ def recording_control() -> None:
         assert new_log.read().revision == final_revision
 
 
+def durable_seed(candidate: rr.ReplayCore, acts: rr.Acts, member: Json) -> rr.Acts:
+    """Seed the durable surface without historical non-sale fixture assertions."""
+    h = rr._get_harness()
+    seed = h.renumber([
+        act for act in acts
+        if act["kind"] in {"bundle-adoption", "entity-introduced", "evidence-submitted", "horizon-genesis"}
+        or act["payload"] == member
+    ])
+    return h._finish(seed, package_path=candidate.package_path, package_version=candidate.version,
+                     release_path=candidate.release_path, release_version=candidate.release_version,
+                     note="demo.track2.recording")
+
+
+def legacy_companion_control() -> None:
+    h = rr._get_harness()
+    candidate = rr.resolve_core("v110")
+    acts = sale_only(make_acts(Case("legacy-companion", "no1099b", "st")))
+    legacy_id = PREFIX + "f8949.no1099b-st.vocabulary"
+    adoption = next(act for act in acts if act["kind"] == "bundle-adoption"
+                    and act["payload"]["bundle"]["id"] == legacy_id)
+    adoption["payload"]["bundle"] = members("v109")[legacy_id]
+    sale = next(act["payload"]["member"]["finding"] for act in acts if act["kind"] == "member-transition"
+                and act["payload"]["family"]["id"] == h.family_id("no1099b", "st"))
+    assert sale["value"]["proceeds"] == 1000
+    sid, _, keys = sale["fact_id"].partition("|")
+    h._add(acts, "assertion", {"finding": h._attested("demo.track2.legacy-proceeds", f"{sid}.proceeds|{keys}", 9999)})
+    result = rr.saved_output(candidate, h.renumber(acts), "demo.track2.legacy-companion")
+    assert result == {"outcome": "refused", "error": "refusal", "message": "RETIRED_SALE_COMPANION"}, result
+
+
+def flag_correction_control() -> None:
+    h = rr._get_harness()
+    candidate = rr.resolve_core("v110")
+    for term, line in zip(TERMS, ("1b", "8b"), strict=True):
+        case = Case(f"flag-correction.{term}", "w", term, "BOX_1G_AMOUNT_WITHOUT_FLAG")
+        acts = sale_only(make_acts(case))
+        result = run(candidate, acts, case.name)
+        target_type = h.member_fact("w", term)
+        group, = [group for group in result["model"]["questionGroups"]
+                  if group["answerTarget"]["factTypeId"] == target_type]
+        target = sale_field_target(group)
+        assert target.field == BOX_1G_FLAG
+        member = next(act["payload"] for act in acts if act["kind"] == "member-transition"
+                      and act["payload"]["family"]["id"] == h.family_id("w", term))
+        base = durable_seed(candidate, acts, member)
+        with TemporaryDirectory() as directory:
+            log = ActLog(Path(directory), tax_registry())
+            revision = log.append_batch(base, expected_revision=0)
+            commit_args = {
+                "actor": base[-1]["actor"], "at": base[-1]["at"], "expected_revision": revision,
+                "submission_id": f"demo.track2.flag-correction.{term}",
+            }
+            assert correct_sale_field(log, question_group=group, value="yes", **commit_args) == revision + 1
+            edit = log.read().acts[-1]
+            before = member["member"]["finding"]
+            assert edit["payload"]["finding"]["fact_id"] == before["fact_id"] == target.fact_id
+            assert edit["payload"]["finding"]["value"] == {**before["value"], BOX_1G_FLAG: "yes"}
+        corrected = run(candidate, h.renumber([*acts, edit]), case.name + ".fixed")
+        gate = row_for(corrected, h.family_id("w", term) + ".member-validation.synthesized")
+        assert gate["disposition"] == "published"
+        assert numeric_line(corrected, PREFIX + "rule.schedule-d-line" + line) == ("published", None, Decimal(-980))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", action="append")
@@ -550,7 +664,9 @@ def main() -> None:
         inventory_and_admission_control()
         coverage_controls()
         recording_control()
-        print("passed inventory, both-representations, coverage and recording controls")
+        legacy_companion_control()
+        flag_correction_control()
+        print("passed inventory, legacy companion refusal, coverage and correction controls")
         return
     selected = [case for case in cases() if args.case is None or case.name in args.case]
     assert selected
