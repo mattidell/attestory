@@ -73,6 +73,17 @@ Before migrating:
 - Commit the repair ('repair(sale-amounts-once): ...'), then continue the
   migration under the three classes above.
 
+## Amendment 3 (foreman): block codes
+
+A blocked result on v110 must carry v109's block code. Diagnose each
+code change. If v110 can report v109's code without reading a retired
+companion, repair v110 to do so. Only if v109's code named the absence
+of a retired companion fact (so the absent dependency no longer exists)
+may the new code stand: then name those returns as a fourth class,
+"block reason re-attributed", and pin that the disposition stays blocked
+and that the page's fixing question for the block still targets the same
+sale field the user must answer. Anything else is a stop.
+
 ## Rules
 
 - Edit no packages/kernel/ file except add-only schema manifests via
