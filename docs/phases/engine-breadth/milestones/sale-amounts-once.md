@@ -3,8 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "sale-amounts-once",
-  "status": "Open. P0 stopped at derived attachment row provenance. Owner decision pending.",
-  "retrospective": null,
+  "status": "Closed 2026-11-29. Core v110 derives every Form 8949 and Schedule D column from the sale; recorded returns migrated.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-29-sale-amounts-once.md",
   "scope": [
     "a sale's amounts are captured once: Form 8949 per-column amounts that today are entered as separate scalar facts beside the sale record become findings derived from the sale, or the P0 names the boundary that justifies keeping both",
     "every recorded return keeps its numbers, dispositions and block codes, or each change is named and explained"
@@ -33,7 +33,7 @@
       "docs/phases/engine-breadth/milestones/sale-amounts-once.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-28-chrome-cleanup-gaps.md",
+      "docs/milestone-retrospectives/2026-11-29-sale-amounts-once.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -153,3 +153,41 @@ for sale-field corrections.
 
 Each track gets a fresh review and repair; then closeout, final review,
 merge.
+
+## Closeout
+
+Closed 2026-11-29. Retrospective: `docs/milestone-retrospectives/2026-11-29-sale-amounts-once.md`.
+ADR 0092 (accepted) and its 2026-11-29 migration amendment govern.
+
+Track 1 ([evidence](sale-amounts-once-evidence/track1.md)) added
+attachment-rule v13 and artifact-package v46, so an attachment itemizes a
+positive row set over per-sale derived results, with shared
+row-to-publication comparison. Its review repair recomputes the finding
+id, rejects an ambiguous join and covers an invalid member.
+
+Track 2 ([evidence](sale-amounts-once-evidence/track2.md)) published core
+v110, registry v108 and release v108. For all ten sale types and both
+terms, every Form 8949 and direct Schedule D column is a result derived
+from the sale. The 28 companion fact types, their families, closures,
+amounts-agree checks and 20 questions are retired on v110. Amounts are
+recorded and corrected on the sale. A blocked amount question links to the
+sale's field. The fresh review (NOT READY) found six gaps: a correction
+committed before validating, a companion admitted beside its sale, dropped
+eligibility guards, a covered W box 1g gap, a fixing question aimed at the
+amount instead of the flag, and missing replay instructions. Repair 1
+closed them. 82 synthetic twin pairs match v109, and the recorded replay
+on adopted cores shows no difference.
+
+Track 3 ([evidence](sale-amounts-once-evidence/track3.md),
+[changes](sale-amounts-once-evidence/track3-changes.md)) migrated all 775
+recorded lists to v110. The census found 18 disagreeing, 307
+missing-companion and 66 orphaned-companion lists, and nine whose result
+depended on a retired companion. 249 lists change, each only as its class
+explains. On v109, 691 lists saved and 84 errored; on v110, 764 save and
+11 error. Every resolved error traces to a retired companion. The
+migration restored two v110 gaps: a code B transaction recorded in both
+terms is blocked rather than counted twice, and the Schedule D attachment
+keeps v109's block codes. The fresh review (READY) asked for an
+amount-level class check, pytest regressions, signature-checked errors,
+and real skipped-return and guard-removal controls. Repair 1 added them.
+
