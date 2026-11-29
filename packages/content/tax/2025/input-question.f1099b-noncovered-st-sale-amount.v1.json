@@ -1,0 +1,10 @@
+{
+  "schema": "input-question.v1",
+  "id": "tax.us.2025.input-question.f1099b-noncovered-st-sale-amount",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.f1099b.noncovered-st-txn",
+    "version": "v1"
+  },
+  "question": "What wash-sale loss was disallowed on this sale?"
+}

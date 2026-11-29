@@ -325,6 +325,18 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
     return pairs
 
 
+def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
+    """Legacy sale amounts that the sale-only core cannot run beside a sale."""
+    if (package_id, version) != (_CORE_CALCULATIONS, "v110"):
+        return frozenset()
+    return frozenset(
+        key
+        for pairs in (noncovered_scalar_presence_pairs(), no1099b_scalar_presence_pairs(),
+                      code_b_scalar_presence_pairs(), covered_scalar_presence_pairs())
+        for key in pairs
+    )
+
+
 def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
     """Packages whose companion declaration names the covered-flag refusal.
 
@@ -409,6 +421,7 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v108"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         # Core v109 adds four answer-explanation.v1 citizens (ADR 0091) and carries v108's map.
         ("tax.us.2025.package.core-calculations", "v109"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v110"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1046,6 +1059,12 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
                 **code_b_scalar_presence_pairs(),
                 **covered_scalar_presence_pairs(),
             },
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        # Sale columns now publish from their sale; only the independent
+        # gambling declaration carries over.
+        ("tax.us.2025.package.core-calculations", "v110"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },
     }

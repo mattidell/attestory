@@ -85,3 +85,44 @@ when both representations are admitted, or when the source, member
 validation or tie-out is lost. The migration preserves the recorded
 outcome census and error set except the named returns whose copies
 disagreed, and each of those changes only by the sale object's amount.
+
+## Amendment (2026-11-29) — What the migration may change
+
+Status: **accepted** (owner, 2026-11-29, during Track 3). Milestone:
+sale-amounts-once.
+
+The Track 3 census found that the companions differ from their sales in
+more ways than disagreeing amounts. Decision 5's rule that the sale object
+wins applies to each, so the Acceptance sentence on migration is widened:
+
+1. The migration replay may change exactly these named classes, each only
+   as its class explains:
+   - **Disagreeing.** Sale and companion both present with different
+     amounts: the sale's amount is used.
+   - **Missing companion.** Sale present and companion absent, where v109
+     blocked: the sale's amount is used, and the line may publish.
+   - **Orphaned companion.** A companion with no current sale: it is
+     dropped, and an error it caused on v109 resolves.
+   - **Dependence moved to the sale.** A v109 result that rested on a
+     retired companion's presence, closure or absence now reads the sale.
+     Its result may be stricter: blocked where v109 published a zero
+     whose only support was the companion family's closure. The
+     disposition, block code and fixing question are pinned.
+2. Every other recorded result is unchanged, including its block code and
+   error signature. The outcome census changes only by those named
+   returns.
+
+## Second amendment (2026-11-29) — A missing companion that summed to zero
+
+Status: **accepted** (owner, 2026-11-29, after the final review).
+Milestone: sale-amounts-once.
+
+The first amendment lets a missing-companion return change only where
+v109 blocked. On 29 recorded lists (32 subtotals), v109's column family
+was closed without the missing companion, so its subtotal published 0
+although the sale held an amount. The lines that read the subtotal were
+blocked.
+
+1. Under the missing-companion class, a subtotal that v109 published as 0
+   only because the companion was missing now publishes the sale's
+   amount. The migration evidence names each such subtotal.

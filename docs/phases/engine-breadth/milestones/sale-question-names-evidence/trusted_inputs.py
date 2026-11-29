@@ -214,28 +214,36 @@ def run(route, key, core=CORE):
 
 
 def successor(directory, change_rule=None):
-    """Create a live scratch v110, optionally replacing the Box C rule."""
+    """Create a live scratch successor using identities outside the published corpus."""
     base = rr.resolve_core(CORE)
     content = directory / "content"
     releases = directory / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    core = rr.ReplayCore("v110", "v108", "v108", content, releases, loader_from=CORE)
+    latest = max(
+        int(path.stem.rsplit(".v", 1)[1])
+        for path in base.content.glob("package.core-calculations.v*.json")
+    )
+    core = replace(rr.resolve_core(f"v{latest + 1}"), content=content, releases=releases, loader_from=CORE)
     corpus, _ = load_corpus(base.content)
     predecessor = json.loads(base.package_path.read_bytes())
     changes = {"package_version": core.version, "release_version": core.release_version}
     if change_rule is not None:
         rule_id = P + "rule.schedule-d-line3"
         pin = next(pin for pin in predecessor["members"] if pin["id"] == rule_id)
-        rule = {**deepcopy(corpus[(rule_id, pin["version"])]), "version": "v4"}
+        latest_rule = max(int(version.removeprefix("v")) for name, version in corpus if name == rule_id)
+        next_rule = f"v{latest_rule + 1}"
+        rule = {**deepcopy(corpus[(rule_id, pin["version"])]), "version": next_rule}
         change_rule(rule)
-        corpus[(rule_id, "v4")] = rule
-        (content / "rule.schedule-d-line3.v4.json").write_text(json.dumps(rule), encoding="utf-8")
-        replacement = {"op": "replace", "old": pin, "new": {**pin, "version": "v4"}}
+        corpus[(rule_id, next_rule)] = rule
+        (content / f"rule.schedule-d-line3.{next_rule}.json").write_text(json.dumps(rule), encoding="utf-8")
+        replacement = {"op": "replace", "old": pin, "new": {**pin, "version": next_rule}}
         changes["members"] = [replacement]
         entrypoint = {"id": rule_id, "version": pin["version"]}
         if entrypoint in predecessor["entrypoints"]:
-            changes["entrypoints"] = [{"op": "replace", "old": entrypoint, "new": {**entrypoint, "version": "v4"}}]
+            changes["entrypoints"] = [
+                {"op": "replace", "old": entrypoint, "new": {**entrypoint, "version": next_rule}}
+            ]
     candidate = build_successor(
         predecessor, (base.content / f"published-packages.{base.registry}.json").read_bytes(),
         json.loads(base.release_path.read_bytes()), corpus,

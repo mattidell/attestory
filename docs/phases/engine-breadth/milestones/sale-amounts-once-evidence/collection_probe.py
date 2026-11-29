@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -20,9 +21,10 @@ REPO = HERE.parents[4]
 sys.path.insert(0, str(REPO))
 
 from packages.derivation import live
+from packages.derivation.live_session import _render_page
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.presentation_projection import PresentationModelError
-from packages.derivation.runner import _content_id
+from packages.derivation.publication_correspondence import matches_publication_act
 from packages.kernel.facts import fact_id_for
 from packages.kernel.schema_registry import SchemaValidationError
 from tools import recorded_replay as rr
@@ -44,13 +46,30 @@ SUBJECTS = [
 ]
 
 
+def scratch_core(content: Path, releases: Path, *, loader_from: str) -> rr.ReplayCore:
+    """A scratch core in ``content`` at the next unused core, registry and release version.
+
+    The version is read from the published corpus when the probe runs, so a
+    scratch package never shares an identity with a published one.
+    """
+    latest = max(
+        int(path.stem.rsplit(".v", 1)[1]) for path in rr.CONTENT.glob("package.core-calculations.v*.json")
+    )
+    return replace(rr.resolve_core(f"v{latest + 1}"), content=content, releases=releases, loader_from=loader_from)
+
+
+def next_version(corpus: dict[tuple[str, str], Any], citizen_id: str) -> str:
+    """The next unused version of ``citizen_id`` in ``corpus``."""
+    return f"v{max((int(version[1:]) for name, version in corpus if name == citizen_id), default=0) + 1}"
+
+
 def successor(root: Path, *, amount_symbol: str = MEMBER_AMOUNT) -> rr.ReplayCore:
     """Add test-only result rules, leaving the published attachment unmodified."""
     base = rr.resolve_core("v109")
     content, releases = root / "content", root / "releases"
     copytree(base.content, content)
     copytree(base.releases, releases)
-    candidate = rr.ReplayCore("v110", "v108", "v108", content, releases, loader_from=base.version)
+    candidate = scratch_core(content, releases, loader_from=base.version)
     corpus, _ = load_corpus(base.content)
     package = json.loads(base.package_path.read_bytes())
     rule = {
@@ -122,7 +141,7 @@ def sales(first_proceeds: int, *, first_row: int | None, second_row: int | None 
     return h.answer(acts, **h.honest({"no1099b"}, loss=True))
 
 
-def run(core: rr.ReplayCore, acts: rr.Acts, case: str) -> dict[str, Any]:
+def run(core: rr.ReplayCore, acts: rr.Acts, case: str, *, render_page: bool = False) -> dict[str, Any]:
     h = rr._get_harness()
     run_id = f"{PREFIX}.{case}"
     with h.loader_entries(core), TemporaryDirectory() as output:
@@ -131,8 +150,9 @@ def run(core: rr.ReplayCore, acts: rr.Acts, case: str) -> dict[str, Any]:
             release_path=core.release_path, release_version=core.release_version, note=run_id,
         )
         finished = h._handover(finished, surface=core.surface(), reconfirm=True)
+        workspace = h.WorkspaceCapability(Path(output) / "L")
         outcome = h.live_coordinate_run(
-            h.WorkspaceCapability(Path(output) / "L"), repo_root=REPO, authoritative_acts=finished,
+            workspace, repo_root=REPO, authoritative_acts=finished,
             workspace_revision=len(finished), run_scope={"jurisdiction": "us", "year": h.YEAR},
             scope_user=h.ccr.USER, request={"schema": "run-request.v1"}, run_id=run_id,
             governance_pins=[], surface=core.surface(), output_name="out.json",
@@ -148,13 +168,19 @@ def run(core: rr.ReplayCore, acts: rr.Acts, case: str) -> dict[str, Any]:
         }
         findings = {}
         for publication in outcome.publications:
-            assert publication.act["finding"] == publication.finding
             finding = publication.finding
             assert finding["id"] not in findings
             if finding["id"] in act_ids:
-                assert act_ids[finding["id"]] == _content_id("act:publication:", publication.act)
+                assert matches_publication_act(finding, publication.act, run_id, act_ids[finding["id"]])
+            else:
+                assert publication.act["finding"] == finding
             findings[finding["id"]] = finding
-        return {"findings": findings, "report": report, "model": model}
+        result = {"findings": findings, "report": report, "model": model}
+        if render_page:
+            page_path = outcome.presentation_path.with_name("page.html")
+            page_path.write_bytes(_render_page(REPO, workspace, outcome.presentation_path))
+            result["page"] = page_path.read_text(encoding="utf-8")
+        return result
 
 
 def amount_findings(result: dict[str, Any]) -> list[dict[str, Any]]:
@@ -240,7 +266,7 @@ def same_symbol_control(root: Path) -> str:
             row, = (r for r in dispositions if r["artifact_id"] == ATTACHMENT)
             pubs = {pub.finding["id"]: pub for pub in seen["publications"]}
             attachment = pubs[row["finding_id"]]
-            assert row["act_id"] == _content_id("act:publication:", attachment.act)
+            assert matches_publication_act(attachment.finding, attachment.act, seen["run_id"], row["act_id"])
             itemized = proceeds_rows(attachment.finding, [2100, 3300])
             ids = {r["finding_id"] for r in itemized}
             assert len(ids) == 2

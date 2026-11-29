@@ -23,7 +23,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any
+from typing import Any, Mapping
 
 from packages.derivation.authorization import AuthorizationResolution
 from packages.derivation.evaluator import (
@@ -401,6 +401,26 @@ def _content_id(prefix: str, payload: Any) -> str:
     return prefix + hashlib.sha256(_canonical(payload).encode("utf-8")).hexdigest()[:24]
 
 
+def derived_finding_id(finding: Mapping[str, Any]) -> str:
+    """Content identity of a publication over its symbol, value, and pins."""
+    return _content_id("finding:derived:", {key: finding[key] for key in ("symbol", "value", "pins")})
+
+
+def itemized_subject_results(
+    rows: Mapping[str, Any], entries: tuple[tuple[str, str, str], ...],
+) -> tuple[tuple[str, str, str], ...]:
+    """The per-subject results a derived row set itemizes, in subject order.
+
+    attachment-rule.v14 ``omit_zero_rows`` leaves a zero result off the page,
+    as a Form 8949 column (g) with no adjustment is left blank. The result
+    still counts toward its subtotal and coverage, and is still pinned. The
+    runner and the projector both call this to decide which rows appear.
+    """
+    if rows.get("omit_zero_rows") is not True:
+        return entries
+    return tuple(entry for entry in entries if Decimal(entry[2]) != 0)
+
+
 def _sorted_pins(pins: list[dict[str, Any]]) -> list[dict[str, Any]]:
     unique = {(p["role"], p["id"], p["version"]): p for p in pins}
     return [unique[key] for key in sorted(unique)]
@@ -458,15 +478,24 @@ class _Run:
             ctx.rules, ctx.closure_mappings, ctx.family_declarations
         )
         self.refused_covered_families = _refused_covered_families(ctx)
-        self.admissions = resolve_closure_admissions(
+        recorded_admissions = resolve_closure_admissions(
             ctx.closure_mappings,
             ctx.family_declarations,
             ctx.closure_findings,
             ctx.current_horizons,
             member_counts=group_member_counts(ctx.closure_mappings, ctx.sources),
             acts=tuple(ctx.authoritative_acts),
-            refused_families=self.refused_covered_families,
         )
+        self.admissions = {
+            family: admission for family, admission in recorded_admissions.items()
+            if family not in self.refused_covered_families
+        }
+        self.recorded_column_admissions = {
+            family: recorded_admissions[family]
+            for rule in ctx.rules
+            if (family := rule.get("recorded_column_family")) in self.refused_covered_families
+            and family in recorded_admissions
+        }
 
         self.use_v2 = any(
             rule.get("schema") in RULE_V2_RECORD_SCHEMAS
@@ -763,7 +792,7 @@ class _Run:
         # stood on; the horizon identity travels in that finding's fact key
         # (ADR-0014 decision 5). Present-source paths never reach here.
         for family_id in access.closure_reads:
-            admission = self.admissions[family_id]
+            admission = self.admissions.get(family_id) or self.recorded_column_admissions[family_id]
             pins.append({"role": "package", "id": admission.mapping_id,
                          "version": admission.mapping_version})
             pins.append({"role": "package", "id": admission.declaration_id,
@@ -1177,6 +1206,13 @@ class _Run:
         symbols = {read["symbol"] for read in _declared_reads(declaration)}
         return [candidate for candidate in self.ctx.rules if candidate.get("publishes") in symbols]
 
+    @staticmethod
+    def _selection_requires(rule: dict[str, Any], plan: str, declaration: dict[str, Any]) -> list[str]:
+        validation = rule.get("validation_requires", ())
+        if plan == "default" and rule.get("validation_on_default") is False:
+            validation = ()
+        return [*validation, *(declaration.get("requires") or [])]
+
     def _selection_eligible(self, rule: dict[str, Any]) -> bool:
         """Part 3 "Runtime": wait only for the selected declaration.
 
@@ -1193,7 +1229,7 @@ class _Run:
         plan, declaration = self._selection_plan(rule)
         if plan == "conflict":
             return True
-        if not all(req in self.symbols for req in declaration.get("requires") or []):
+        if not all(req in self.symbols for req in self._selection_requires(rule, plan, declaration)):
             return False
         return all(
             publisher["id"] in self.resolved
@@ -1215,7 +1251,7 @@ class _Run:
         if plan == "conflict":
             return []
         return [
-            *list(declaration.get("requires") or []),
+            *self._selection_requires(rule, plan, declaration),
             *(read["symbol"] for read in _declared_reads(declaration)),
         ]
 
@@ -1300,7 +1336,7 @@ class _Run:
         if not _selection_pins_truthful(declaration):
             return self._selection_block(rule, code=BLOCK_INVALID, missing=[SELECTION_PATH_PIN_CONTRACT_INVALID])
 
-        missing = [req for req in declaration.get("requires") or [] if req not in self.symbols]
+        missing = [req for req in self._selection_requires(rule, plan, declaration) if req not in self.symbols]
         if missing:
             return self._selection_block(rule, code=BLOCK_ABSENT, missing=missing)
 
@@ -1316,8 +1352,15 @@ class _Run:
 
         from dataclasses import replace as _replace
 
+        env = self.env()
+        # An unconstrained column retains its recorded subtotal even when a
+        # covered-basis refusal prevents the sale from contributing to the
+        # tax line or attachment. Only the column may use that closure.
+        family = rule.get("recorded_column_family")
+        if isinstance(family, str) and family in self.recorded_column_admissions:
+            env = _replace(env, closed_sets=env.closed_sets | {family})
         env = _replace(
-            self.env(),
+            env,
             subject_results={read["symbol"]: self._subject_results(read) for read in _declared_reads(declaration)},
         )
         access = AccessLog()
@@ -1343,7 +1386,7 @@ class _Run:
         body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
-            "id": _content_id("finding:derived:", body),
+            "id": derived_finding_id(body),
             "symbol": symbol,
             "value": body["value"],
             "version": schema_ver,
@@ -2111,6 +2154,15 @@ class _Run:
             return ("applies", None) if len(members) > 0 else ("omitted", "family_empty")
         return "applies", None
 
+    @staticmethod
+    def _derived_attachment_rows(rule: dict[str, Any]) -> list[dict[str, Any]]:
+        return [
+            row_set["rows"]
+            for part in rule["itemizations"]
+            for row_set in part.get("row_sets", [])
+            if row_set["rows"]["op"] == "collect_subject_results"
+        ]
+
     def attempt_attachment(self, rule: dict[str, Any]) -> str:
         """Interpret one ADR-0036 attachment citizen directly from its
         declarative requirement/itemizations/completeness structure.
@@ -2129,6 +2181,28 @@ class _Run:
         requirement = rule["requirement"]
 
         governance_pins = [self.ctx.adoption_pin] + list(self.ctx.governance_pins)
+
+        derived_rows: dict[str, tuple[tuple[str, str, str], ...]] = {}
+        for derived_spec in self._derived_attachment_rows(rule):
+            family_id = derived_spec["source_family"]["id"]
+            if family_id not in self.admissions:
+                # Keep the threshold's missing-prerequisite diagnostic when
+                # an unadmitted family also leaves required subtotals or
+                # lines unavailable. Coverage still gates every itemized row.
+                if "subtotals" in requirement:
+                    _, _, _, outcome = self._attachment_threshold_trigger(
+                        requirement, governance_pins, rule_id,
+                    )
+                    if outcome is not None:
+                        return outcome
+                self._attachment_block(rule_id, "SOURCE_SET_UNCLOSED", [family_id], governance_pins)
+                return "blocked"
+            results = self._subject_results(derived_spec)
+            missing_subjects = results.uncovered or results.blocked
+            if missing_subjects:
+                self._attachment_block(rule_id, BLOCK_INVALID, list(missing_subjects), governance_pins)
+                return "blocked"
+            derived_rows[derived_spec["symbol"]] = results.published
 
         if requirement.get("kind") == "family_nonempty":
             required, base_pins, triggers, outcome = self._attachment_family_nonempty_trigger(
@@ -2348,9 +2422,24 @@ class _Run:
             part_sum = Decimal(0)
             for row_set in row_sets:
                 rows_spec = row_set["rows"]
-                fact_name = rows_spec["member_fact_type"]["id"]
-                values = self.sources.get(fact_name, [])
-                fids = self.source_fids.get(fact_name, [])
+                if rows_spec["op"] == "collect_subject_results":
+                    entries = derived_rows[rows_spec["symbol"]]
+                    pins = [
+                        {"role": "input", "id": fid, "version": version, "origin": "derived"}
+                        for fid, version, _ in entries
+                    ]
+                    entries = itemized_subject_results(rows_spec, entries)
+                    values = [value for _, _, value in entries]
+                    fids = [fid for fid, _, _ in entries]
+                else:
+                    fact_name = rows_spec["member_fact_type"]["id"]
+                    values = self.sources.get(fact_name, [])
+                    fids = self.source_fids.get(fact_name, [])
+                    pins = [
+                        {"role": "input", "id": fid, "version": self.source_finding_version(fid),
+                         **({"origin": "assertion"} if self.use_v2 else {})}
+                        for fid in fids
+                    ]
                 rows = [{"finding_id": fid, "value": val} for val, fid in zip(values, fids)]
                 row_sum = sum((Decimal(v) for v in values), Decimal(0))
                 subtotal_symbol = row_set["subtotal_symbol"]
@@ -2366,9 +2455,7 @@ class _Run:
                         f"{part['part_id']}:{rows_spec['source_family']['id']}:{subtotal_symbol}"
                     )
                 part_sum += row_sum
-                row_pins.extend({"role": "input", "id": fid, "version": self.source_finding_version(fid),
-                                  **({"origin": "assertion"} if self.use_v2 else {})}
-                                 for fid in fids)
+                row_pins.extend(pins)
             adjustment_rows_value: list[dict[str, Any]] = []
             if rule["schema"] in _V6_SHAPE_ATTACHMENT_SCHEMAS:
                 positive_subtotals = [
@@ -2501,13 +2588,14 @@ class _Run:
         }
         symbol = rule["publishes"]
         pins = _sorted_pins(base_pins + itemization_pins + answer_pins + row_pins)
+        schema_ver = "v3" if any(pin.get("origin") == "derived" for pin in row_pins) else "v2"
         body = {"symbol": symbol, "value": value, "pins": pins}
         finding = {
-            "schema": "derived-finding.v2",
-            "id": _content_id("finding:derived:", body),
+            "schema": f"derived-finding.{schema_ver}",
+            "id": derived_finding_id(body),
             "symbol": symbol,
             "value": value,
-            "version": "v2",
+            "version": schema_ver,
             "pins": pins,
         }
         act = {"run_id": self.ctx.run_id, "finding": finding}
@@ -2523,7 +2611,7 @@ class _Run:
             "symbol": symbol,
         })
         self.symbols[symbol] = value
-        self.symbol_pin[symbol] = (finding["id"], "v2", "input", "assertion")
+        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", "assertion")
         self.resolved.add(rule_id)
         return "published"
 
@@ -2988,6 +3076,10 @@ class _Run:
                     governance_pins = [self.ctx.adoption_pin] + list(self.ctx.governance_pins)
                     self._attachment_block(rule["id"], BLOCK_ABSENT, missing_prereqs, governance_pins)
                     continue
+                publisher_ids = {spec["publisher"]["id"] for spec in self._derived_attachment_rows(rule)}
+                for publisher in self.ctx.rules:
+                    if publisher["id"] in publisher_ids and publisher["id"] not in self.resolved:
+                        self._finalize_publisher(publisher)
                 self.attempt_attachment(rule)
                 continue
 
