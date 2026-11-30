@@ -3,7 +3,7 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "capture-once-inventory",
-  "status": "Open 2026-11-30. P0.",
+  "status": "Open 2026-11-30. Track 1 built and replayed. Review pending.",
   "scope": [
     "inventory every amount or answer the 2025 content captures in more than one form outside the sale stacks ADR 0092 covers (ADR 0054 and ADR 0061 twin and triple scalars, and any other duplicate capture found)",
     "classify each as a named model boundary with a known direction of flow, or a workaround that should capture once and derive",
@@ -80,8 +80,87 @@ retires the ones that are workarounds.
 
 ## Decisions
 
-Pending P0.
+- **P0 inventory.** Core v113 has no adopted non-sale reader of the
+  scalar companions introduced by ADR 0054 and ADR 0061. ADR 0092 already
+  succeeds those sale stacks. Independent Form 1099-R boxes 1 and 2a,
+  SSA-1099 boxes 3/4/5, and Form 1099-K reported gross versus the
+  reconstructed amount cross source-to-admission boundaries. Their
+  consistency checks protect evidence that could disagree.
+- **P0 candidate.** A positive current residual Form 1099-B box 4 total
+  establishes presence for that same return-level bucket. Existing
+  rule selection can supply the affirmative to line 25b, preserve an
+  explicit recorded answer, and keep the existing question when the
+  amount is zero or missing. Statement-level amounts and independent
+  scope questions keep their own meanings. The [P0 evidence](capture-once-inventory-evidence/p0.md)
+  records the inventory, candidate and replay.
+- **P0 replay.** Both cores saved 909 of 921 lists and kept the same 12
+  error signatures. All 775 recorded lists kept their saved fields.
+  The targeted positive-total-only case is the sole list whose saved
+  fields moved, on line 25b and its payment dependents.
+- **P0 migration.** The candidate reads existing v113 histories as
+  recorded. It needs no rewrite, inferred persisted assertion, or
+  retirement of historical question ids. Existing explicit `no`
+  continues to exclude the unresolved amount in a disagreement. A
+  positive residual amount with a missing presence answer is the
+  one changed acceptance path. This revises Decision 4 of the
+  [box 4-only milestone](f1099b-box4-only.md#decisions) for a successor core.
+
+### Owner questions
+
+1. Should a residual box 4 amount already recorded as a positive total
+   settle the presence question for its bucket? **Recommend yes.**
+   Preserve explicit `no`, preserve the amount question after explicit
+   `yes` without an amount, and ask presence when the record is silent
+   or zero.
+2. Should adoption include a correction policy for legacy explicit
+   `no` beside a positive residual total? **Recommend keeping the
+   explicit answer in this milestone.** Decide any conflict policy
+   against both meanings and their lineage in a separate design.
+3. Should grouped scope answers, overlapping valid-SSN answers, the
+   childless EIC and standard-deduction age questions, and the direct FTC
+   line 17 and Schedule 2 regular-tax-addition absences move to shared
+   upstream capture? **Recommend deferring.** First establish
+   exactly which predicates are equivalent, which implications are
+   one-way, and how each existing scoped and contradictory answer
+   would migrate.
+
+### Dispositions (foreman, 2026-11-30, under the owner's standing
+direction to proceed on recommendations)
+
+1. Yes: a positive recorded residual box 4 total settles presence for its
+   bucket; explicit `no` and explicit `yes` keep their meaning; a silent or
+   zero record still asks.
+2. Keep the explicit answer; a conflict policy is parked.
+3. Deferred and parked on the roadmap.
 
 ## Contracts
 
-Pending P0.
+- C1. The successor core adopts the proof and effective-presence rules and
+  the line 25b successor at the next unused versions; no published file is
+  edited and no kernel file changes.
+- C2. Explicit recorded presence answers take precedence over the proof.
+- C3. A zero or missing residual total leaves the presence question asked
+  exactly as on v113.
+- C4. No recorded return's saved fields move on the full-surface replay;
+  any synthetic list that moves is named with its cause; the error set is
+  unchanged.
+- C5. Existing acts and question ids are kept; older cores stay
+  replayable by their pins.
+
+## Proposed tracks
+
+Tracks 1 and 2 run as one Track 1 (small and coupled).
+
+1. **Residual box 4 successor.** Adopt the proof and effective-presence
+   rules, the line 25b successor, and the exact inherited loader
+   declarations. Keep the prompt for the unresolved branch. Pin
+   explicit-answer, absence, correction, provenance and statement
+   separation controls; no arithmetic change.
+2. **Recorded-return adoption.** Keep existing acts and question ids.
+   Reuse the pinned replay census and error set against the published
+   successor. Verify that only the named amount-only branch can change
+   a return and that older-core replay stays available.
+
+Each track receives fresh review and repair under Stage 3. Grouped scope
+and identification capture remain design questions pending their own
+authority and migration evidence.

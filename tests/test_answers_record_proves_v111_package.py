@@ -26,7 +26,6 @@ from packages.tax.loader import (
     domain_package_companion_declarations,
     retired_sale_companions,
 )
-from tools.required_versus_read import latest_core_package
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "packages/content/tax/2025"
@@ -59,12 +58,6 @@ CONSUMERS = {
     P + "rule.odc-relative-marked-conflict": ("v1", "v2", "rule.odc-relative-marked-conflict.json",
                                               P + "ctc.no-other-dependent"),
 }
-
-
-def test_latest_core_is_v113() -> None:
-    path, package = latest_core_package(CONTENT)
-    assert Path(path).name == "package.core-calculations.v113.json"
-    assert (package["id"], package["version"]) == (CORE, "v113")
 
 
 def _read(path: Path) -> dict[str, Any]:

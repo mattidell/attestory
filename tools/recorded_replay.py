@@ -438,7 +438,7 @@ def core_fingerprint(core: Any) -> dict[str, Any]:
         "registry": getattr(resolved, "registry", None),
         "release_version": getattr(resolved, "release_version", None),
         "loader_from": getattr(resolved, "loader_from", None),
-        "presence_pairs": list(getattr(resolved, "presence_pairs", ())),
+        "presence_pairs": [list(pair) for pair in getattr(resolved, "presence_pairs", ())],
     }
     pkg_path = getattr(resolved, "package_path", None)
     if pkg_path and Path(pkg_path).exists():
@@ -476,8 +476,10 @@ def replay(
 ) -> dict[str, Any]:
     """Run per_list over every list in a concurrent.futures process pool.
 
-    Writes a resumable part file as results arrive, skips keys already present,
-    and returns results keyed and sorted by list key.
+    Writes a resumable part file as results arrive, reuses completed results
+    across batches with the same cores and case inputs. The part file keeps
+    every accumulated result; the return holds only the requested keys,
+    sorted.
     """
     max_workers = workers if (workers is not None and workers > 0) else max(1, (os.cpu_count() or 2) - 1)
     part_path = Path(part) if part is not None else None
@@ -485,32 +487,33 @@ def replay(
 
     cores_list = cores if isinstance(cores, (list, tuple)) else (cores,)
     expected_fingerprint = [core_fingerprint(c) for c in cores_list] if cores not in ((), None) else []
-    metadata = {"cores": expected_fingerprint}
+    case_digests: dict[str, str] = {}
+    if part_path is not None:
+        case_digests = {key: json_sha256(acts) for key, acts in lists}
+        if len(case_digests) != len(lists):
+            raise ValueError("Replay input batch contains duplicate keys")
 
     if part_path is not None and part_path.exists():
-        try:
-            loaded = json.loads(part_path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict) and "_metadata" in loaded and "results" in loaded:
-                part_meta = loaded.get("_metadata") or {}
-                part_cores = part_meta.get("cores")
-                if expected_fingerprint and part_cores != expected_fingerprint:
-                    raise ValueError(
-                        f"Part file {part_path} was recorded for different cores: "
-                        f"{part_cores} != {expected_fingerprint}"
-                    )
-                found = loaded.get("results") or {}
-            elif isinstance(loaded, dict):
-                if expected_fingerprint:
-                    raise ValueError(f"Part file {part_path} does not match expected core metadata")
-                found = loaded
-        except ValueError:
-            raise
-        except Exception:
-            found = {}
+        loaded = json.loads(part_path.read_text(encoding="utf-8"))
+        part_meta = loaded.get("_metadata", {}) if isinstance(loaded, dict) else {}
+        stored_digests = part_meta.get("case_digests") if isinstance(part_meta, dict) else None
+        if not isinstance(stored_digests, dict):
+            raise ValueError(f"Part file {part_path} has no case digests; use a fresh part")
+        if part_meta.get("cores") != expected_fingerprint:
+            raise ValueError(f"Part file {part_path} was recorded for different cores")
+        for key in stored_digests.keys() & case_digests.keys():
+            if stored_digests[key] != case_digests[key]:
+                raise ValueError(f"Part file {part_path} was recorded for different input under key {key}")
+        stored_results = loaded.get("results")
+        if not isinstance(stored_results, dict) or stored_results.keys() - stored_digests.keys():
+            raise ValueError(f"Part file {part_path} has invalid result keys")
+        found = stored_results
+        case_digests = {**stored_digests, **case_digests}
 
+    metadata = {"cores": expected_fingerprint, "case_digests": case_digests}
     pending = [(key, acts) for key, acts in lists if key not in found]
     if pending:
-        total = len(lists)
+        total = len(found) + len(pending)
         done = len(found)
         ctx = multiprocessing.get_context("spawn")
         with concurrent.futures.ProcessPoolExecutor(max_workers=max_workers, mp_context=ctx) as pool:
@@ -524,8 +527,8 @@ def replay(
                 if done % 25 == 0 or done == total:
                     print(f"[{done}/{total}] {key} -> {result.get('class', 'ok') if isinstance(result, dict) else 'ok'}", flush=True)
 
-    requested_keys = {key for key, _ in lists}
-    return {k: found[k] for k in sorted(requested_keys) if k in found}
+    requested = {key for key, _ in lists}
+    return {key: found[key] for key in sorted(requested)}
 
 
 def run_neighbour(
@@ -704,6 +707,10 @@ ANY = _AnyType()
 
 def _encoded(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def json_sha256(value: Any) -> str:
+    return hashlib.sha256(_encoded(value).encode()).hexdigest()
 
 
 def _same(left: Any, right: Any) -> bool:
@@ -950,7 +957,7 @@ def failure_snapshot(outcome: str, error_class: str, message: str) -> dict[str, 
 
 
 def snapshot_sha256(snap: dict[str, Any]) -> str:
-    return hashlib.sha256(_encoded(snap).encode()).hexdigest()
+    return json_sha256(snap)
 
 
 def _record_map(snap: dict[str, Any]) -> dict[tuple[str, str, str], Any]:

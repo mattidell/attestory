@@ -59,6 +59,9 @@ def test_migration_appends_retirements_and_keeps_the_sale() -> None:
         "bundle-adoption", "member-transition", "finding-retracted"}
 
 
+# The rejection controls repeatedly fold whole act histories, which can
+# exceed the fast-lane budget on CI runners.
+@pytest.mark.live
 def test_migration_controls_are_rejected() -> None:
     original, companion, migrated = recorded_pair()
     with pytest.raises(ValueError, match="retained a retired fact"):

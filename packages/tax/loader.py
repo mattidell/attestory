@@ -326,8 +326,8 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and core v113 change no sale surface.
-SALE_ONLY_CORES = frozenset((_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113"))
+# its repair v112, and cores v113 and v114 change no sale surface.
+SALE_ONLY_CORES = frozenset((_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114"))
 
 
 def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
@@ -432,6 +432,7 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v112"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         # Core v113 reuses a recorded line 12a No for the credit and adds no covered sale object.
         ("tax.us.2025.package.core-calculations", "v113"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v114"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1089,6 +1090,11 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
         },
         # Core v113 reuses a recorded line 12a No for the credit and carries v112's declaration.
         ("tax.us.2025.package.core-calculations", "v113"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        # Core v114 derives residual box 4 presence and carries v113's declaration.
+        ("tax.us.2025.package.core-calculations", "v114"): {
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },
