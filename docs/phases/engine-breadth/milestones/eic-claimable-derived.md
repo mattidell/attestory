@@ -3,8 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "eic-claimable-derived",
-  "status": "Open. P0 chartered.",
-  "retrospective": null,
+  "status": "Closed 2026-11-29. Core v113, registry v111, release v111.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-29-eic-claimable-derived.md",
   "scope": [
     "the earned income credit 'not claimable as a dependent' answer is taken from the line 12a 'someone can claim you' answer when that answer is recorded, so the filer is not asked the same thing twice (Pub. 596 Rule 12)",
     "an explicit not-claimable answer still wins; with neither answer recorded, the return asks as it does today",

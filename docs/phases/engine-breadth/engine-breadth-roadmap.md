@@ -1395,6 +1395,21 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — The Credit Stops Re-Asking Whether Someone Can Claim You (2025)
+
+[Plan](milestones/eic-claimable-derived.md); retrospective:
+`docs/milestone-retrospectives/2026-11-29-eic-claimable-derived.md`.
+Core v113, registry v111, release v111; no rule-language, schema or kernel
+change.
+
+When the earned income credit's "not claimable as a dependent" answer is
+not recorded, a current line 12a "No" (no one can claim you) answers it
+(Pub. 596 Rule 12). A line 12a "Yes" or no answer keeps the credit's
+question, because a potential claimant with no filing requirement who
+files only for a refund does not count for the credit. A recorded credit
+answer always wins; joint returns skip the check as before. No recorded
+list's page moved; four synthetic returns newly publish line 27a.
+
 ## Bounded return — The Return Stops Asking What Its Record Proves (2025)
 
 [Plan](milestones/answers-record-proves.md); retrospective:
@@ -1533,10 +1548,10 @@ delivers an item removes it.
   multiple support agreement) compute a smaller credit instead of
   blocking (eic-child-answers ECA-R3). A question's yes/no polarity is
   recorded only in evidence and tests, not in published content (ECA-R9).
-- The earned income credit "not claimable as a dependent" answer could be
-  derived from the line 12a "someone can claim you" answer (Publication
-  596 Rule 12), but a rule cannot prefer an explicit answer and fall back
-  to another; the filer is asked both.
+- A recorded unfavorable "can be claimed" credit answer beside a line 12a
+  "No" is inconsistent but publishes on explicit precedence; blocking it
+  would take away a result v112 publishes (eic-claimable-derived
+  Decision 6).
 - The `eic.age-25-under-65` fact's title states only the birth-date range;
   the question also counts age at death in 2025 (EAQ-R7). No surface shows
   the title today; if one does, a bundle successor that keeps fact type
