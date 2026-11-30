@@ -1,0 +1,72 @@
+{
+  "schema": "rule-artifact.v16",
+  "id": "tax.us.2025.rule.f1099int.b8-recorded-amount",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "publishes": "tax.us.2025.f1099int.b8-recorded-amount",
+  "notes": "Scratch evidence for answers-record-proves P0. Not a citizen. The sum of current Form 1099-INT box 8 members, read without closure (ADR 0085); 0 with none. Presence evidence only; line 2a's amount still reads the closed subtotal.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "recorded",
+        "activity": {
+          "kind": "source_nonempty",
+          "source_family": {
+            "id": "tax.us.2025.f1099int.b8",
+            "version": "v1"
+          },
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.f1099int.box8-tax-exempt-interest",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "collect",
+              "name": "tax.us.2025.f1099int.box8-tax-exempt-interest",
+              "source_set": "tax.us.2025.f1099int.b8"
+            }
+          ]
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.f1099int.b8-recorded-amount.conflict"
+      ],
+      "pins": []
+    }
+  }
+}

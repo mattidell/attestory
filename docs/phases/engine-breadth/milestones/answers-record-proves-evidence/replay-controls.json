@@ -1,0 +1,74 @@
+{
+ "answer_blind": {
+  "synthetic/base": {
+   "newly_blocked": 31,
+   "ok": true,
+   "successor_newly_blocked": 0
+  },
+  "synthetic/ctc-none-open-answered": {
+   "newly_blocked": 31,
+   "ok": true,
+   "successor_newly_blocked": 0
+  },
+  "synthetic/l2a-none-open-answered": {
+   "newly_blocked": 31,
+   "ok": true,
+   "successor_newly_blocked": 0
+  },
+  "synthetic/m1-stmt-agreed": {
+   "newly_blocked": 30,
+   "ok": true,
+   "successor_newly_blocked": 0
+  }
+ },
+ "mutations": {
+  "added_field": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_authorization": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_disposition_node": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_field_value": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_graph_node_value": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_line_12e_value": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_page_disposition": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_row_disposition": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_section_root": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "changed_unwatched_row_code": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "removed_field": {
+   "class": "unexpected",
+   "ok": true
+  },
+  "unexpected_sentence": {
+   "class": "unexpected",
+   "ok": true
+  }
+ }
+}

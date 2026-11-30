@@ -1,0 +1,1429 @@
+{
+ "classes": {
+  "expected_changes": 797,
+  "identical": 12
+ },
+ "errors": {
+  "synthetic/l2a-125-contradict": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "declaration/signal contradiction: tax.us.2025.line2a-scope.no-f1099int-tax-exempt is currently 'yes' but a current tax.u"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "declaration/signal contradiction: tax.us.2025.line2a-scope.no-f1099int-tax-exempt is currently 'yes' but a current tax.u"
+   ]
+  ],
+  "v81/case/a_corrected_basis_missing": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a"
+   ]
+  ],
+  "v81/v80/carried_probe_e_basis_object_missing": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a"
+   ]
+  ],
+  "v82/p0_d1_codeb_negative_proceeds/honest": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1codeb.f1099b.code-b-st.member1 value does not conform to tax.us.2025.f1099b.code-b-st-txn: -500 is le"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1codeb.f1099b.code-b-st.member1 value does not conform to tax.us.2025.f1099b.code-b-st-txn: -500 is le"
+   ]
+  ],
+  "v82/p0_d1_covered_negative_proceeds/honest": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1covered.f1099b.covered-st.member1 value does not conform to tax.us.2025.f1099b.covered-st-txn: -500 i"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1covered.f1099b.covered-st.member1 value does not conform to tax.us.2025.f1099b.covered-st-txn: -500 i"
+   ]
+  ],
+  "v82/p0_d1_no1099b_negative_proceeds/honest": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1no1099b.f8949.no1099b-st.member1 value does not conform to tax.us.2025.f8949.no1099b-st-txn: -500 is "
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1no1099b.f8949.no1099b-st.member1 value does not conform to tax.us.2025.f8949.no1099b-st-txn: -500 is "
+   ]
+  ],
+  "v82/p0_d1_noncovered_negative_proceeds/honest": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1noncovered.f1099b.noncovered-st.member1 value does not conform to tax.us.2025.f1099b.noncovered-st-tx"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1noncovered.f1099b.noncovered-st.member1 value does not conform to tax.us.2025.f1099b.noncovered-st-tx"
+   ]
+  ],
+  "v82/p0_d1_w_negative_proceeds/honest": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1w.f1099b.covered-w-st.member1 value does not conform to tax.us.2025.f1099b.covered-w-st-txn: -500 is "
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.sfa.d1w.f1099b.covered-w-st.member1 value does not conform to tax.us.2025.f1099b.covered-w-st-txn: -500 is "
+   ]
+  ],
+  "v83/returns/case/a_corrected_basis_missing/recorded": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a"
+   ]
+  ],
+  "v83/returns/v80/carried_duplicate_horizon/recorded": [
+   [
+    "base",
+    "migration:HorizonModelError",
+    "horizon id already recorded: demo.ns.p0b.shared.h0"
+   ],
+   [
+    "successor",
+    "migration:HorizonModelError",
+    "horizon id already recorded: demo.ns.p0b.shared.h0"
+   ]
+  ],
+  "v83/returns/v80/carried_probe_e_basis_object_missing/recorded": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a"
+   ]
+  ],
+  "v83/returns/v80/v80_c_basis_object_missing/recorded": [
+   [
+    "base",
+    "migration:FindingModelError",
+    "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: 'basis' is a require"
+   ],
+   [
+    "successor",
+    "migration:FindingModelError",
+    "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: 'basis' is a require"
+   ]
+  ]
+ },
+ "expected_by_note": {
+  "a blocked consumer names the effective answer it waits on": 26,
+  "a consumer blocked on its effective answer pins only what it read": 94,
+  "adoption version": 419293,
+  "answer read by its effective answer where no consumer read it": 5390,
+  "citation site renumbered after an added site": 537,
+  "conflict finding carries a per-member mark pin": 7,
+  "consumer no longer pins the answer directly": 29714,
+  "consumer requires the effective answer": 785,
+  "consumer version rule.ctc-sch8812-line-6": 3154,
+  "consumer version rule.form1040-line12e": 104,
+  "consumer version rule.form1040-line2a": 3160,
+  "consumer version rule.odc-child-marked-conflict": 2379,
+  "consumer version rule.odc-dependent-present": 2370,
+  "consumer version rule.odc-relative-marked-conflict": 2382,
+  "effective answer or presence helper added": 160045,
+  "line 12e cites the Form 1098 answer again on the statement path": 436,
+  "list order with added or removed items": 7690,
+  "open roster conflict guard cites the recorded mark": 7,
+  "pinned synthetic page and associated surface changes": 54610
+ },
+ "field_moves": {
+  "synthetic/ctc-both-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "1",
+     "how": "proved",
+     "value": "no"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    }
+   },
+   "newly_published": [
+    [
+     "line-19",
+     "1000"
+    ],
+    [
+     "line-22",
+     "2875"
+    ],
+    [
+     "line-24",
+     "2875"
+    ],
+    [
+     "line-28",
+     "0"
+    ],
+    [
+     "line-32",
+     "65"
+    ],
+    [
+     "line-33",
+     "65"
+    ],
+    [
+     "line-34",
+     "0"
+    ],
+    [
+     "line-35a",
+     "0"
+    ],
+    [
+     "line-37",
+     "2810"
+    ],
+    [
+     "line-8812-14",
+     "1000"
+    ],
+    [
+     "line-8812-17",
+     "0"
+    ],
+    [
+     "line-8812-6",
+     "2"
+    ],
+    [
+     "line-8812-7",
+     "1000"
+    ]
+   ]
+  },
+  "synthetic/ctc-child-open-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "1",
+     "how": "proved",
+     "value": "no"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    }
+   },
+   "reasons_changed": [
+    [
+     "line-19",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-22",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-24",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-28",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-32",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-33",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-34",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-35a",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-37",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-8812-14",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-8812-17",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-8812-6",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ],
+    [
+     "line-8812-7",
+     [
+      "Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?"
+     ],
+     [
+      "Have you listed every child you claim for the credit for other dependents on your 2025 return?"
+     ]
+    ]
+   ]
+  },
+  "synthetic/ctc-child-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "1",
+     "how": "proved",
+     "value": "no"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    }
+   },
+   "newly_published": [
+    [
+     "line-19",
+     "500"
+    ],
+    [
+     "line-22",
+     "3375"
+    ],
+    [
+     "line-24",
+     "3375"
+    ],
+    [
+     "line-28",
+     "0"
+    ],
+    [
+     "line-32",
+     "65"
+    ],
+    [
+     "line-33",
+     "65"
+    ],
+    [
+     "line-34",
+     "0"
+    ],
+    [
+     "line-35a",
+     "0"
+    ],
+    [
+     "line-37",
+     "3310"
+    ],
+    [
+     "line-8812-14",
+     "500"
+    ],
+    [
+     "line-8812-17",
+     "0"
+    ],
+    [
+     "line-8812-6",
+     "1"
+    ],
+    [
+     "line-8812-7",
+     "500"
+    ]
+   ]
+  },
+  "synthetic/ctc-relative-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "1",
+     "how": "proved",
+     "value": "no"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    }
+   },
+   "newly_published": [
+    [
+     "line-19",
+     "500"
+    ],
+    [
+     "line-22",
+     "3375"
+    ],
+    [
+     "line-24",
+     "3375"
+    ],
+    [
+     "line-28",
+     "0"
+    ],
+    [
+     "line-32",
+     "0"
+    ],
+    [
+     "line-33",
+     "0"
+    ],
+    [
+     "line-34",
+     "0"
+    ],
+    [
+     "line-35a",
+     "0"
+    ],
+    [
+     "line-37",
+     "3375"
+    ],
+    [
+     "line-8812-14",
+     "500"
+    ],
+    [
+     "line-8812-17",
+     "0"
+    ],
+    [
+     "line-8812-6",
+     "1"
+    ],
+    [
+     "line-8812-7",
+     "500"
+    ]
+   ]
+  },
+  "synthetic/l2a-125-open-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "125.0",
+     "how": "proved",
+     "value": "no"
+    }
+   },
+   "reasons_changed": [
+    [
+     "line-1040-14",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-11a",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-11b",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-13b",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-15",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-16",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-19",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-20",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-22",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-24",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-27a",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-28",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-2a",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-32",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-33",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-34",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-35a",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-37",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-6b",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-8812-14",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-8812-17",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-8812-wa-5",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-9",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-Sch3-1",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-Sch3-8",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-eic-a-3",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-eic-a-5",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ],
+    [
+     "line-eic-a-6",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?"
+     ],
+     [
+      "Have you recorded every tax-exempt interest amount in box 8 of every Form 1099-INT you or your spouse received for 2025?"
+     ]
+    ]
+   ]
+  },
+  "synthetic/l2a-125-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "125.0",
+     "how": "proved",
+     "value": "no"
+    }
+   },
+   "newly_published": [
+    [
+     "line-1040-14",
+     "15750"
+    ],
+    [
+     "line-11a",
+     "50000"
+    ],
+    [
+     "line-11b",
+     "50000"
+    ],
+    [
+     "line-13b",
+     "0"
+    ],
+    [
+     "line-15",
+     "34250"
+    ],
+    [
+     "line-16",
+     "3875"
+    ],
+    [
+     "line-19",
+     "0"
+    ],
+    [
+     "line-20",
+     "0"
+    ],
+    [
+     "line-22",
+     "3875"
+    ],
+    [
+     "line-24",
+     "3875"
+    ],
+    [
+     "line-27a",
+     "0"
+    ],
+    [
+     "line-28",
+     "0"
+    ],
+    [
+     "line-2a",
+     "125"
+    ],
+    [
+     "line-32",
+     "0"
+    ],
+    [
+     "line-6b",
+     "0"
+    ],
+    [
+     "line-8812-14",
+     "0"
+    ],
+    [
+     "line-8812-17",
+     "0"
+    ],
+    [
+     "line-8812-wa-5",
+     "3875"
+    ],
+    [
+     "line-9",
+     "50000"
+    ],
+    [
+     "line-Sch3-1",
+     "0"
+    ],
+    [
+     "line-Sch3-8",
+     "0"
+    ],
+    [
+     "line-eic-a-3",
+     "50000"
+    ],
+    [
+     "line-eic-a-5",
+     "0"
+    ],
+    [
+     "line-eic-a-6",
+     "0"
+    ]
+   ],
+   "reasons_changed": [
+    [
+     "line-33",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ],
+    [
+     "line-34",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ],
+    [
+     "line-35a",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ],
+    [
+     "line-37",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ]
+   ]
+  },
+  "synthetic/l2a-two-silent": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "40.0",
+     "how": "proved",
+     "value": "no"
+    }
+   },
+   "newly_published": [
+    [
+     "line-1040-14",
+     "15750"
+    ],
+    [
+     "line-11a",
+     "50000"
+    ],
+    [
+     "line-11b",
+     "50000"
+    ],
+    [
+     "line-13b",
+     "0"
+    ],
+    [
+     "line-15",
+     "34250"
+    ],
+    [
+     "line-16",
+     "3875"
+    ],
+    [
+     "line-19",
+     "0"
+    ],
+    [
+     "line-20",
+     "0"
+    ],
+    [
+     "line-22",
+     "3875"
+    ],
+    [
+     "line-24",
+     "3875"
+    ],
+    [
+     "line-27a",
+     "0"
+    ],
+    [
+     "line-28",
+     "0"
+    ],
+    [
+     "line-2a",
+     "40"
+    ],
+    [
+     "line-32",
+     "0"
+    ],
+    [
+     "line-6b",
+     "0"
+    ],
+    [
+     "line-8812-14",
+     "0"
+    ],
+    [
+     "line-8812-17",
+     "0"
+    ],
+    [
+     "line-8812-wa-5",
+     "3875"
+    ],
+    [
+     "line-9",
+     "50000"
+    ],
+    [
+     "line-Sch3-1",
+     "0"
+    ],
+    [
+     "line-Sch3-8",
+     "0"
+    ],
+    [
+     "line-eic-a-3",
+     "50000"
+    ],
+    [
+     "line-eic-a-5",
+     "0"
+    ],
+    [
+     "line-eic-a-6",
+     "0"
+    ]
+   ],
+   "reasons_changed": [
+    [
+     "line-33",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ],
+    [
+     "line-34",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ],
+    [
+     "line-35a",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ],
+    [
+     "line-37",
+     [
+      "Did you receive tax-exempt interest on a Form 1099-INT (box 8) in 2025?",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ],
+     [
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0.",
+      "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
+     ]
+    ]
+   ]
+  },
+  "synthetic/m1-stmt-contradict": {
+   "answers": {
+    "ctc.no-other-dependent": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    },
+    "f1098-scope.no-mortgage-statement": {
+     "helper": null,
+     "how": "answered",
+     "value": "true"
+    },
+    "line2a-scope.no-f1099int-tax-exempt": {
+     "helper": "0",
+     "how": "answered",
+     "value": "yes"
+    }
+   },
+   "newly_blocked": [
+    [
+     "line-1040-14",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-12e",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-15",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-16",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-19",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-20",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-22",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-24",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-28",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-32",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-33",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-34",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-35a",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-37",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-8812-14",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-8812-17",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-8812-wa-5",
+     "published_value",
+     "blocked"
+    ],
+    [
+     "line-Sch3-1",
+     "computed_zero",
+     "blocked"
+    ],
+    [
+     "line-Sch3-8",
+     "computed_zero",
+     "blocked"
+    ]
+   ]
+  }
+ },
+ "lists": 809,
+ "observed_move_deltas": {
+  "synthetic/ctc-both-silent": {
+   "graph": {
+    "count": 1736,
+    "sha256": "99974d554bc3afab0174bb736a78cba346d32bc21fb44f0621d2261e3ce2cce6"
+   },
+   "model": {
+    "count": 647,
+    "sha256": "cdc77f70cd529362648d14d47ff9e59f44f56ab0ee530c6b769b8e36d3e5541d"
+   },
+   "page": {
+    "count": 4115,
+    "sha256": "23375840fc628556baecbf59edbcec083a412ef389d69887bedd7fb1958baee1"
+   },
+   "row": {
+    "count": 1353,
+    "sha256": "876e3804f2a4997a33532aba1107696f072c11274994af48ca3169e2078b0377"
+   }
+  },
+  "synthetic/ctc-child-open-silent": {
+   "graph": {
+    "count": 37,
+    "sha256": "ccd7471097778fad5bbcc44a7e04d8b6fc7348e363319512487734c09cfb8b3e"
+   },
+   "model": {
+    "count": 45,
+    "sha256": "12c6750f4c3219c233e8eb8aa29134d60b22c447e58fcaa9aa2c490a20e855fa"
+   },
+   "page": {
+    "count": 130,
+    "sha256": "90ad5a0b93ea7cd5016639134b0edb12f1ec398645906b0928c30374f0772157"
+   },
+   "row": {
+    "count": 430,
+    "sha256": "99248309f079b3b677ba36c914d1a6f2da6c2b5282ef4cbe0239111d712cfb48"
+   }
+  },
+  "synthetic/ctc-child-silent": {
+   "graph": {
+    "count": 1515,
+    "sha256": "4a366aaf975ba3cd618bf86729289fdfd0460413ce2d3724ffe90f005248cc0f"
+   },
+   "model": {
+    "count": 651,
+    "sha256": "9517f49bbe0530e9e0805c247b6e84f79c90ecfba71aa93fb53642b571b87e9d"
+   },
+   "page": {
+    "count": 3699,
+    "sha256": "75fc239e155e8c163508e47cd794e4530425614277457e6bfba3443cbc282890"
+   },
+   "row": {
+    "count": 1286,
+    "sha256": "b362bf9343c705f21a513dba320f66bca9042561b6e659db522b775480414410"
+   }
+  },
+  "synthetic/ctc-relative-silent": {
+   "graph": {
+    "count": 1546,
+    "sha256": "c556dc1f65e09c4cede51613dfcfded19ab70fe0acf5768960ba324c99fda6b8"
+   },
+   "model": {
+    "count": 647,
+    "sha256": "0dbd1e70cc132a09e605efac8913ed489a98b825b44dfdda0d3674024dc6dbd7"
+   },
+   "page": {
+    "count": 3359,
+    "sha256": "4f163f870c5150384abcb5996c32d40be22f938220c9599184d603e41a4316dd"
+   },
+   "row": {
+    "count": 1270,
+    "sha256": "4fb9469fd4b63bbe1329d9824e8325c72b5ec795c7095f4ce7f85b0f6cbe54a1"
+   }
+  },
+  "synthetic/l2a-125-open-silent": {
+   "graph": {
+    "count": 14,
+    "sha256": "6f377acb0b85b7920415595f51ab8cb3993b931bfe766f81d24a904c756f28f4"
+   },
+   "model": {
+    "count": 80,
+    "sha256": "f6ade6213d6227f0a2e864d0ee674b2a58d5d86bd7f8b5144ee86234719f3bd0"
+   },
+   "page": {
+    "count": 309,
+    "sha256": "b8bdf1465ca17458a4e3d0cdbea9587fafae846fd89434f5ab6508b5a52141d9"
+   },
+   "row": {
+    "count": 377,
+    "sha256": "d94e3812ea9ce1473e595acfdc0832fb255659be552347be9d553d15f229e7c6"
+   }
+  },
+  "synthetic/l2a-125-silent": {
+   "graph": {
+    "count": 2843,
+    "sha256": "783372faba4258d8156af9cc525d10925a4dc19c6017a6aed3c413bd93437f7c"
+   },
+   "model": {
+    "count": 1963,
+    "sha256": "9627a7c793f7d8729e165f33c863902c60657a06196a0107d9e6570c0a767ff2"
+   },
+   "page": {
+    "count": 4437,
+    "sha256": "00611d4445e3b3a8dbbbc57794749dfb1886cde1caad4604e450ab1b2c698393"
+   },
+   "row": {
+    "count": 2809,
+    "sha256": "d12b4e3d221fbd080e6dcb03c91fbacd771ba40a74f2f81be7b7a233c9aabe00"
+   }
+  },
+  "synthetic/l2a-two-silent": {
+   "graph": {
+    "count": 2867,
+    "sha256": "334714969dfaa3f077e6bea00105f00f723497344541d24f4d3f2d12ce26526b"
+   },
+   "model": {
+    "count": 1965,
+    "sha256": "2e045c7df330c01f4cb5eb989dc3ec9bdacbb13bfbd1f0070de83739042f0819"
+   },
+   "page": {
+    "count": 4461,
+    "sha256": "c2f3966d566bfaffc918f714230d0ae28bba99125991e991e96557650d2fb4c9"
+   },
+   "row": {
+    "count": 2817,
+    "sha256": "ed0cf5cf8d4632fc7390ec34ca3f5b7d5f6831110f945eedf40178a0c1d489b9"
+   }
+  },
+  "synthetic/m1-stmt-contradict": {
+   "graph": {
+    "count": 1957,
+    "sha256": "68735a8bbedd31dfc809b744138f39ab39527f5d3b0c8eb7b605665f1673d6ee"
+   },
+   "model": {
+    "count": 1409,
+    "sha256": "4ba4684ab4c5a9eb44033bc5d9a375c76c3f3671f56d17e12deb2b93d59fbb8b"
+   },
+   "page": {
+    "count": 4858,
+    "sha256": "bbd13f768ffdeba9332d43e5a396caf6ad7b3028c62820ad287b3d3fd034aef4"
+   },
+   "row": {
+    "count": 1991,
+    "sha256": "f6d074c2023dd52312fa63246a01237ed2077609edbc3ccba82935addea41e08"
+   }
+  }
+ },
+ "outcomes": {
+  "error/error": 12,
+  "success/success": 797
+ },
+ "recorded_lists_with_page_moves": [],
+ "unchanged_page_reports": {
+  "lists": 789,
+  "sha256": "7466534f3305773cb3f740cdb7b2ab90cadda72e07825eada9d21bfaa8794f29"
+ },
+ "unexpected": {},
+ "unexplained_moves": {}
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "rule-artifact.v16",
+  "id": "tax.us.2025.rule.odc.other-dependent-marked-rows",
+  "version": "v2",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "publishes": "tax.us.2025.odc.other-dependent-marked-rows",
+  "notes": "Presence evidence for the other-dependent answer: 1 when either roster has a current affirmative other-dependent box, else 0. Reads the marks without requiring roster closure; the counts still require closure.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "recorded",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.odc.child.other-dependent-box",
+              "version": "v1"
+            },
+            {
+              "id": "tax.us.2025.odc.dependent.other-dependent-box",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [
+          {
+            "symbol": "tax.us.2025.odc.child-affirmative-mark",
+            "subject": {
+              "id": "tax.us.2025.odc.child.other-dependent-box",
+              "version": "v1"
+            }
+          },
+          {
+            "symbol": "tax.us.2025.odc.relative-affirmative-mark",
+            "subject": {
+              "id": "tax.us.2025.odc.dependent.other-dependent-box",
+              "version": "v1"
+            }
+          }
+        ],
+        "requires": [],
+        "pins": [],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "gt",
+            "left": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "collect",
+                  "name": "tax.us.2025.odc.child-affirmative-mark",
+                  "source_set": "tax.us.2025.odc.child-roster"
+                },
+                {
+                  "op": "collect",
+                  "name": "tax.us.2025.odc.relative-affirmative-mark",
+                  "source_set": "tax.us.2025.odc.relative-roster"
+                }
+              ]
+            },
+            "right": 0
+          },
+          "then": 1,
+          "else": 0
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [],
+      "pins": [],
+      "when": true,
+      "value": 0
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.odc.other-dependent-marked-rows.conflict"
+      ],
+      "pins": []
+    }
+  }
+}

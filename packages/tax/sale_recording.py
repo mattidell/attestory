@@ -1,4 +1,4 @@
-"""Record a sale once on the object-valued fact used by core v110."""
+"""Record a sale once on the object-valued fact used by the sale-only cores (v110 and later)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingState, apply_act, companion_registry_in_force, package_in_force, project
 from packages.kernel.horizons import current_horizon_id
-from packages.tax.loader import _pinned_family
+from packages.tax.loader import SALE_ONLY_CORES, _pinned_family
 
-CORE = ("tax.us.2025.package.core-calculations", "v110")
+CORE = ("tax.us.2025.package.core-calculations", "v110")  # the first sale-only core
 PREFIX = "tax.us.2025."
 SALE_FAMILIES = {
     f"{PREFIX}{kind}-{term}-txn": {
@@ -78,8 +78,8 @@ def _current_log(log: ActLog, revision: int) -> LogContents:
     contents = log.read()
     if contents.revision != revision:
         raise ActLogError("sale entry was opened at a different workspace revision")
-    if package_in_force(contents.acts) != CORE:
-        raise ActLogError("sale entry requires core v110")
+    if package_in_force(contents.acts) not in SALE_ONLY_CORES:
+        raise ActLogError("sale entry requires a sale-only core (v110 or later)")
     return contents
 
 
