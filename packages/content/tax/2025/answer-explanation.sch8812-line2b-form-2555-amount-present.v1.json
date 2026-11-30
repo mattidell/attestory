@@ -1,0 +1,11 @@
+{
+  "explanation": "Your recorded answer says that you or your spouse on a joint return had an amount on Form 2555 line 45 or line 50. This calculation does not support those amounts. Review your recorded answer and correct it if needed.",
+  "fact_type": {
+    "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.answer-explanation.sch8812-line2b-form-2555-amount-present",
+  "schema": "answer-explanation.v1",
+  "value": "no",
+  "version": "v1"
+}

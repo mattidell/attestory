@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.ctc-no-puerto-rico-or-4563-exclusion",
+  "question": "Were excluded Puerto Rico income and amounts on Form 4563 line 15 both absent for you and, if filing jointly, your spouse in 2025?",
+  "schema": "input-question.v1",
+  "version": "v2"
+}

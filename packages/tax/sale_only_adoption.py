@@ -5,8 +5,9 @@ sale object, and retires the separate per-column companion facts, their
 families and their closure answers. A saved return that recorded both forms
 moves to v110 by appending acts, never by rewriting its history:
 
-1. each vocabulary the successor revises is adopted again at its successor
-   body (re-adoption supersedes the earlier declaration);
+1. the Schedule 8812 line 2b question vocabulary is adopted when declared
+   by the successor, and revised vocabulary already in the journal is adopted
+   again at its successor body;
 2. each current companion that is a family member is removed by a member
    transition at its family's current horizon;
 3. each other current finding of a retired fact type (a companion closure
@@ -41,6 +42,7 @@ from packages.tax.loader import (
 Json = dict[str, Any]
 Members = Mapping[str, Mapping[str, Any]]
 BUNDLE_ROLE = "fact-type-bundle"
+SCH8812_LINE_2B_BUNDLE = "tax.us.2025.sch8812-line2b-questions.vocabulary"
 
 
 class SaleOnlyAdoptionError(ValueError):
@@ -167,9 +169,9 @@ def sale_only_migration(
             "actor": actor, "at": at, "committed_against": index, "payload": payload,
         })
 
-    for name, adopted in sorted(_adopted_bundles(acts).items()):
-        body = surface.successor_bundles.get(name)
-        if body is not None and adopted != body:
+    adopted_bundles = _adopted_bundles(acts)
+    for name, body in sorted(surface.successor_bundles.items()):
+        if (name in adopted_bundles or name == SCH8812_LINE_2B_BUNDLE) and adopted_bundles.get(name) != body:
             append("bundle-adoption", {"bundle": dict(body)})
 
     state = project((*recorded, *appended), registry)

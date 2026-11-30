@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.sch8812-line2b-no-form-2555-amounts",
+  "question": "Were both Form 2555 amounts absent for you and, if filing jointly, your spouse in 2025? Check line 45 (net foreign earned income and housing exclusions) and line 50 (housing deduction).",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

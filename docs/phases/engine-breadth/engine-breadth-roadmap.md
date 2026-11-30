@@ -1395,6 +1395,23 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — Schedule 8812 Line 2b Counts the Housing Deduction (2025)
+
+[Plan](milestones/sch8812-line2b.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-sch8812-line2b.md`.
+Core v116, registry v114, release v114; no rule-language, schema or kernel
+change.
+
+Schedule 8812 lines 2a, 2b and 2c are separate rules summed on line 2d.
+Lines 2a and 2c are settled by the territorial answer (the broad-answers-
+prove A15 proof, now scoped to those lines). Line 2b is settled only by an
+answer covering both Form 2555 lines 45 and 50, filer and joint spouse;
+otherwise the return asks a new amount question, and a recorded amount
+explains that it is outside the calculation with a link to review it.
+Lines 2d and 3 no longer publish past an open housing deduction. Saved
+returns adopted from v115 get the new questions with their answer targets.
+No recorded list's page moved.
+
 ## Bounded return — A Broad Answer Settles the Narrower Question (2025)
 
 [Plan](milestones/broad-answers-prove.md); retrospective:
@@ -1726,14 +1743,11 @@ delivers an item removes it.
   displayed wording and fact titles are aligned; and a recorded
   "present" narrower answer does not settle the broader question
   ([pair table](milestones/broad-answers-prove-evidence/p0.md)).
-- A15 from broad-answers-prove remains parked. SSA territorial absence
-  covers Schedule 8812 lines 2a and 2c. Before line 2d and modified AGI
-  can use it, line 2b needs separate return-wide evidence covering Form
-  2555 lines 45 and 50, including the housing deduction. The same gap
-  exists without A15 (v114 and v115 alike): the child tax credit's own
-  exclusion question asks only about the foreign earned income
-  exclusion, so a "not claimed" answer with a Form 2555 housing
-  deduction lets line 2d and line 3 publish while line 19 stays blocked.
+- The Form 1098 box display order in the mortgage borrowing explanation
+  (`mortgageBorrowingExplanation.reports[].boxObservations`) follows
+  current-finding set order, so boxes 2 and 3 can swap between processes
+  with different hash seeds; evidence captures fix `PYTHONHASHSEED`
+  (sch8812-line2b). A stable order is a projection change.
 - An explicit line 25b box 4 "No" beside a positive recorded residual
   total is inconsistent but excludes the amount on explicit precedence;
   a conflict policy is a separate design (capture-once-inventory
