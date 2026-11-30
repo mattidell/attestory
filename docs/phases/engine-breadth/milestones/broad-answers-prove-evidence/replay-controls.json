@@ -1,0 +1,3480 @@
+{
+  "answer_blind": {
+    "ctc-spouse-tin": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17"
+    ],
+    "ira": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "line24z": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "odc-2555": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-6",
+      "line-8812-7"
+    ],
+    "odc-spouse-tin": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-6",
+      "line-8812-7"
+    ],
+    "odc-taxpayer-tin": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-6",
+      "line-8812-7"
+    ],
+    "sch1-line15": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sch2": [
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8"
+    ],
+    "sli-2555": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sli-4563": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sli-claimed": [
+      "line-10",
+      "line-11a",
+      "line-11b",
+      "line-15",
+      "line-16",
+      "line-22",
+      "line-24",
+      "line-37",
+      "line-8812-wa-5",
+      "line-eic-a-3",
+      "line-sch1-21"
+    ],
+    "sli-puerto-rico": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "ss-2555": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "ss-4563": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ]
+  },
+  "mutations": {
+    "added_field": "rejected",
+    "changed_authorization": "rejected",
+    "changed_disposition_node": "rejected",
+    "changed_field_value": "rejected",
+    "changed_graph_node_value": "rejected",
+    "changed_line_12e_value": "rejected",
+    "changed_missing_name": "rejected",
+    "changed_page_disposition": "rejected",
+    "changed_row_disposition": "rejected",
+    "changed_section_root": "rejected",
+    "changed_unwatched_row_code": "rejected",
+    "removed_field": "rejected",
+    "unexpected_sentence": "rejected"
+  },
+  "presence": {
+    "ctc-spouse-tin": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17"
+    ],
+    "ira": [
+      "line-6b",
+      "line-9",
+      "line-sch1-21"
+    ],
+    "line24z": [
+      "line-6b",
+      "line-9",
+      "line-sch1-21"
+    ],
+    "odc-2555": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-6",
+      "line-8812-7"
+    ],
+    "odc-spouse-tin": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-6",
+      "line-8812-7"
+    ],
+    "odc-taxpayer-tin": [
+      "line-19",
+      "line-22",
+      "line-24",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-6",
+      "line-8812-7"
+    ],
+    "sch1-line15": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sch2": [
+      "line-20",
+      "line-Sch3-1",
+      "line-Sch3-8"
+    ],
+    "sli-2555": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sli-4563": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sli-claimed": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "sli-puerto-rico": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-20",
+      "line-27a",
+      "line-8812-wa-5",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "ss-2555": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ],
+    "ss-4563": [
+      "line-10",
+      "line-1040-14",
+      "line-11a",
+      "line-11b",
+      "line-13b",
+      "line-15",
+      "line-16",
+      "line-19",
+      "line-20",
+      "line-22",
+      "line-24",
+      "line-27a",
+      "line-28",
+      "line-32",
+      "line-33",
+      "line-34",
+      "line-35a",
+      "line-37",
+      "line-6b",
+      "line-8812-14",
+      "line-8812-17",
+      "line-8812-wa-5",
+      "line-9",
+      "line-Sch3-1",
+      "line-Sch3-8",
+      "line-eic-a-3",
+      "line-eic-a-5",
+      "line-eic-a-6",
+      "line-sch1-21"
+    ]
+  },
+  "provenance": {
+    "ctc-spouse-tin/eic-spouse-ssn/corrected-proves": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.ctc-spouse-tin.eic-spouse-ssn.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/eic-spouse-ssn/corrected-stops": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.ctc-spouse-tin.eic-spouse-ssn.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/eic-spouse-ssn/other": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.eic-spouse-ssn.other.eic.spouse-valid-ssn"
+        ],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/eic-spouse-ssn/proved": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.eic-spouse-ssn.proved.eic.spouse-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/eic-spouse-ssn/retracted": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/explicit-agree": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-agree.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-agree.eic.spouse-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-agree.odc.spouse-tin"
+        ],
+        "value": "1"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-agree.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "ctc-spouse-tin/explicit-disagree": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-disagree.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "no"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-disagree.eic.spouse-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-disagree.odc.spouse-tin"
+        ],
+        "value": "1"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-disagree.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "ctc-spouse-tin/explicit-only": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.explicit-only.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/neither": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/odc-spouse-tin/corrected-proves": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes",
+          "odc.spouse-tin-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [
+          "demo.bap.ctc-spouse-tin.odc-spouse-tin.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/odc-spouse-tin/corrected-stops": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [
+          "demo.bap.ctc-spouse-tin.odc-spouse-tin.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/odc-spouse-tin/other": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.odc-spouse-tin.other.odc.spouse-tin"
+        ],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/odc-spouse-tin/proved": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes",
+          "odc.spouse-tin-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.odc-spouse-tin.proved.odc.spouse-tin"
+        ],
+        "value": "1"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/odc-spouse-tin/retracted": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/senior-spouse-ssn/corrected-proves": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.ctc-spouse-tin.senior-spouse-ssn.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "ctc-spouse-tin/senior-spouse-ssn/corrected-stops": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.ctc-spouse-tin.senior-spouse-ssn.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/senior-spouse-ssn/other": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.senior-spouse-ssn.other.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "0"
+      }
+    },
+    "ctc-spouse-tin/senior-spouse-ssn/proved": {
+      "ctc.spouse-ssn-or-itin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ctc-spouse-tin.senior-spouse-ssn.proved.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "ctc-spouse-tin/senior-spouse-ssn/retracted": {
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ira/explicit-agree": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.explicit-agree.schedule1-adjustments-scope.no-line20-ira-deduction"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-traditional-ira-deduction-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.explicit-agree.ss-benefits-scope.no-traditional-ira-deduction"
+        ],
+        "value": "yes"
+      }
+    },
+    "ira/explicit-disagree": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.explicit-disagree.schedule1-adjustments-scope.no-line20-ira-deduction"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-traditional-ira-deduction-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.explicit-disagree.ss-benefits-scope.no-traditional-ira-deduction"
+        ],
+        "value": "no"
+      }
+    },
+    "ira/explicit-only": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-traditional-ira-deduction-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.explicit-only.ss-benefits-scope.no-traditional-ira-deduction"
+        ],
+        "value": "yes"
+      }
+    },
+    "ira/line20/corrected-proves": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [
+          "demo.bap.ira.line20.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-traditional-ira-deduction-effective": {
+        "inputs": [
+          "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes"
+        ],
+        "value": "yes"
+      }
+    },
+    "ira/line20/corrected-stops": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [
+          "demo.bap.ira.line20.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "ira/line20/other": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.line20.other.schedule1-adjustments-scope.no-line20-ira-deduction"
+        ],
+        "value": "0"
+      }
+    },
+    "ira/line20/proved": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ira.line20.proved.schedule1-adjustments-scope.no-line20-ira-deduction"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-traditional-ira-deduction-effective": {
+        "inputs": [
+          "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes"
+        ],
+        "value": "yes"
+      }
+    },
+    "ira/line20/retracted": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ira/neither": {
+      "schedule1-adjustments-scope.no-line20-ira-deduction-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "line24z/explicit-agree": {
+      "schedule1-adjustments-scope.no-line24z-writein-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.explicit-agree.schedule1-adjustments-scope.no-line24z-writein"
+        ],
+        "value": "yes"
+      },
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.explicit-agree.schedule1-adjustments-scope.no-line25-other-adjustments"
+        ],
+        "value": "1"
+      }
+    },
+    "line24z/explicit-disagree": {
+      "schedule1-adjustments-scope.no-line24z-writein-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.explicit-disagree.schedule1-adjustments-scope.no-line24z-writein"
+        ],
+        "value": "no"
+      },
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.explicit-disagree.schedule1-adjustments-scope.no-line25-other-adjustments"
+        ],
+        "value": "1"
+      }
+    },
+    "line24z/explicit-only": {
+      "schedule1-adjustments-scope.no-line24z-writein-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.explicit-only.schedule1-adjustments-scope.no-line24z-writein"
+        ],
+        "value": "yes"
+      },
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "line24z/line25/corrected-proves": {
+      "schedule1-adjustments-scope.no-line24z-writein-effective": {
+        "inputs": [
+          "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes"
+        ],
+        "value": "yes"
+      },
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [
+          "demo.bap.line24z.line25.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "line24z/line25/corrected-stops": {
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [
+          "demo.bap.line24z.line25.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "line24z/line25/other": {
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.line25.other.schedule1-adjustments-scope.no-line25-other-adjustments"
+        ],
+        "value": "0"
+      }
+    },
+    "line24z/line25/proved": {
+      "schedule1-adjustments-scope.no-line24z-writein-effective": {
+        "inputs": [
+          "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes"
+        ],
+        "value": "yes"
+      },
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.line24z.line25.proved.schedule1-adjustments-scope.no-line25-other-adjustments"
+        ],
+        "value": "1"
+      }
+    },
+    "line24z/line25/retracted": {
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "line24z/neither": {
+      "schedule1-adjustments-scope.no-line25-other-adjustments-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/eic-unsupported/corrected-proves": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.bap.odc-2555.eic-unsupported.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/eic-unsupported/corrected-stops": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.bap.odc-2555.eic-unsupported.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/eic-unsupported/other": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.eic-unsupported.other.eic.no-unsupported-situations"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/eic-unsupported/proved": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.eic-unsupported.proved.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/eic-unsupported/retracted": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/explicit-agree": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-agree.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-agree.odc.no-form-2555"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-agree.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-2555/explicit-disagree": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-disagree.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-disagree.odc.no-form-2555"
+        ],
+        "value": "no"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-disagree.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-2555/explicit-only": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.explicit-only.odc.no-form-2555"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/neither": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-2555/ss-2555/corrected-proves": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes",
+          "ss-benefits-scope.no-form-2555-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.bap.odc-2555.ss-2555.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-2555/ss-2555/corrected-stops": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.bap.odc-2555.ss-2555.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "odc-2555/ss-2555/other": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.ss-2555.other.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "0"
+      }
+    },
+    "odc-2555/ss-2555/proved": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes",
+          "ss-benefits-scope.no-form-2555-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-2555.ss-2555.proved.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-2555/ss-2555/retracted": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/ctc-spouse-tin/corrected-proves": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [
+          "demo.bap.odc-spouse-tin.ctc-spouse-tin.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "ctc.spouse-ssn-or-itin-current-yes",
+          "eic.spouse-valid-ssn-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/ctc-spouse-tin/corrected-stops": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [
+          "demo.bap.odc-spouse-tin.ctc-spouse-tin.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/ctc-spouse-tin/other": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.ctc-spouse-tin.other.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/ctc-spouse-tin/proved": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.ctc-spouse-tin.proved.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "1"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "ctc.spouse-ssn-or-itin-current-yes",
+          "eic.spouse-valid-ssn-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/ctc-spouse-tin/retracted": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/eic-spouse-ssn/corrected-proves": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-spouse-tin.eic-spouse-ssn.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/eic-spouse-ssn/corrected-stops": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-spouse-tin.eic-spouse-ssn.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/eic-spouse-ssn/other": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.eic-spouse-ssn.other.eic.spouse-valid-ssn"
+        ],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/eic-spouse-ssn/proved": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.eic-spouse-ssn.proved.eic.spouse-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/eic-spouse-ssn/retracted": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/explicit-agree": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-agree.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "1"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-agree.eic.spouse-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-agree.odc.spouse-tin"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-agree.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-spouse-tin/explicit-disagree": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-disagree.ctc.spouse-ssn-or-itin"
+        ],
+        "value": "1"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-disagree.eic.spouse-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-disagree.odc.spouse-tin"
+        ],
+        "value": "no"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-disagree.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-spouse-tin/explicit-only": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.explicit-only.odc.spouse-tin"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/neither": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/senior-spouse-ssn/corrected-proves": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-spouse-tin.senior-spouse-ssn.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-spouse-tin/senior-spouse-ssn/corrected-stops": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-spouse-tin.senior-spouse-ssn.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/senior-spouse-ssn/other": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.senior-spouse-ssn.other.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "0"
+      }
+    },
+    "odc-spouse-tin/senior-spouse-ssn/proved": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.spouse-tin-effective": {
+        "inputs": [
+          "eic.spouse-valid-ssn-current-yes",
+          "senior-deduction.spouse-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-spouse-tin.senior-spouse-ssn.proved.senior-deduction.spouse-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-spouse-tin/senior-spouse-ssn/retracted": {
+      "ctc.spouse-ssn-or-itin-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "eic.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.spouse-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/eic-taxpayer-ssn/corrected-proves": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-taxpayer-tin.eic-taxpayer-ssn.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "eic.taxpayer-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/eic-taxpayer-ssn/corrected-stops": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-taxpayer-tin.eic-taxpayer-ssn.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/eic-taxpayer-ssn/other": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.eic-taxpayer-ssn.other.eic.taxpayer-valid-ssn"
+        ],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/eic-taxpayer-ssn/proved": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.eic-taxpayer-ssn.proved.eic.taxpayer-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "eic.taxpayer-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/eic-taxpayer-ssn/retracted": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/explicit-agree": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-agree.eic.taxpayer-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-agree.odc.taxpayer-tin"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-agree.senior-deduction.taxpayer-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-taxpayer-tin/explicit-disagree": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-disagree.eic.taxpayer-valid-ssn"
+        ],
+        "value": "1"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-disagree.odc.taxpayer-tin"
+        ],
+        "value": "no"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-disagree.senior-deduction.taxpayer-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-taxpayer-tin/explicit-only": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.explicit-only.odc.taxpayer-tin"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/neither": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/senior-taxpayer-ssn/corrected-proves": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "eic.taxpayer-valid-ssn-current-yes",
+          "senior-deduction.taxpayer-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-taxpayer-tin.senior-taxpayer-ssn.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-taxpayer-tin/senior-taxpayer-ssn/corrected-stops": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.bap.odc-taxpayer-tin.senior-taxpayer-ssn.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/senior-taxpayer-ssn/other": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.senior-taxpayer-ssn.other.senior-deduction.taxpayer-valid-ssn"
+        ],
+        "value": "0"
+      }
+    },
+    "odc-taxpayer-tin/senior-taxpayer-ssn/proved": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "odc.taxpayer-tin-effective": {
+        "inputs": [
+          "eic.taxpayer-valid-ssn-current-yes",
+          "senior-deduction.taxpayer-valid-ssn-current-yes"
+        ],
+        "value": "yes"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.odc-taxpayer-tin.senior-taxpayer-ssn.proved.senior-deduction.taxpayer-valid-ssn"
+        ],
+        "value": "1"
+      }
+    },
+    "odc-taxpayer-tin/senior-taxpayer-ssn/retracted": {
+      "eic.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "senior-deduction.taxpayer-valid-ssn-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sch1-line15/explicit-agree": {
+      "schedule1-adjustments-scope.no-line15-deductible-se-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.explicit-agree.schedule1-adjustments-scope.no-line15-deductible-se"
+        ],
+        "value": "yes"
+      },
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.explicit-agree.schedule2-partii-scope.no-line21-additional-taxes"
+        ],
+        "value": "1"
+      }
+    },
+    "sch1-line15/explicit-disagree": {
+      "schedule1-adjustments-scope.no-line15-deductible-se-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.explicit-disagree.schedule1-adjustments-scope.no-line15-deductible-se"
+        ],
+        "value": "no"
+      },
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.explicit-disagree.schedule2-partii-scope.no-line21-additional-taxes"
+        ],
+        "value": "1"
+      }
+    },
+    "sch1-line15/explicit-only": {
+      "schedule1-adjustments-scope.no-line15-deductible-se-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.explicit-only.schedule1-adjustments-scope.no-line15-deductible-se"
+        ],
+        "value": "yes"
+      },
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sch1-line15/neither": {
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sch1-line15/schedule2-part-ii/corrected-proves": {
+      "schedule1-adjustments-scope.no-line15-deductible-se-effective": {
+        "inputs": [
+          "schedule2-partii-scope.no-line21-additional-taxes-current-yes"
+        ],
+        "value": "yes"
+      },
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [
+          "demo.bap.sch1-line15.schedule2-part-ii.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "sch1-line15/schedule2-part-ii/corrected-stops": {
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [
+          "demo.bap.sch1-line15.schedule2-part-ii.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "sch1-line15/schedule2-part-ii/other": {
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.schedule2-part-ii.other.schedule2-partii-scope.no-line21-additional-taxes"
+        ],
+        "value": "0"
+      }
+    },
+    "sch1-line15/schedule2-part-ii/proved": {
+      "schedule1-adjustments-scope.no-line15-deductible-se-effective": {
+        "inputs": [
+          "schedule2-partii-scope.no-line21-additional-taxes-current-yes"
+        ],
+        "value": "yes"
+      },
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch1-line15.schedule2-part-ii.proved.schedule2-partii-scope.no-line21-additional-taxes"
+        ],
+        "value": "1"
+      }
+    },
+    "sch1-line15/schedule2-part-ii/retracted": {
+      "schedule2-partii-scope.no-line21-additional-taxes-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sch2/explicit-agree": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.explicit-agree.direct-ftc-scope.no-line17-schedule2-additional"
+        ],
+        "value": "1"
+      },
+      "direct-ftc-scope.no-schedule2-regular-tax-add-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.explicit-agree.direct-ftc-scope.no-schedule2-regular-tax-add"
+        ],
+        "value": "yes"
+      }
+    },
+    "sch2/explicit-disagree": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.explicit-disagree.direct-ftc-scope.no-line17-schedule2-additional"
+        ],
+        "value": "1"
+      },
+      "direct-ftc-scope.no-schedule2-regular-tax-add-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.explicit-disagree.direct-ftc-scope.no-schedule2-regular-tax-add"
+        ],
+        "value": "no"
+      }
+    },
+    "sch2/explicit-only": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "direct-ftc-scope.no-schedule2-regular-tax-add-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.explicit-only.direct-ftc-scope.no-schedule2-regular-tax-add"
+        ],
+        "value": "yes"
+      }
+    },
+    "sch2/line17/corrected-proves": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [
+          "demo.bap.sch2.line17.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "direct-ftc-scope.no-schedule2-regular-tax-add-effective": {
+        "inputs": [
+          "direct-ftc-scope.no-line17-schedule2-additional-current-yes"
+        ],
+        "value": "yes"
+      }
+    },
+    "sch2/line17/corrected-stops": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [
+          "demo.bap.sch2.line17.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "sch2/line17/other": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.line17.other.direct-ftc-scope.no-line17-schedule2-additional"
+        ],
+        "value": "0"
+      }
+    },
+    "sch2/line17/proved": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sch2.line17.proved.direct-ftc-scope.no-line17-schedule2-additional"
+        ],
+        "value": "1"
+      },
+      "direct-ftc-scope.no-schedule2-regular-tax-add-effective": {
+        "inputs": [
+          "direct-ftc-scope.no-line17-schedule2-additional-current-yes"
+        ],
+        "value": "yes"
+      }
+    },
+    "sch2/line17/retracted": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sch2/neither": {
+      "direct-ftc-scope.no-line17-schedule2-additional-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/eic-unsupported/corrected-proves": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.bap.sli-2555.eic-unsupported.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/eic-unsupported/corrected-stops": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.bap.sli-2555.eic-unsupported.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/eic-unsupported/other": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.eic-unsupported.other.eic.no-unsupported-situations"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/eic-unsupported/proved": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.eic-unsupported.proved.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/eic-unsupported/retracted": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/explicit-agree": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-agree.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-agree.sli-scope.no-form-2555"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-agree.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-2555/explicit-disagree": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-disagree.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-disagree.sli-scope.no-form-2555"
+        ],
+        "value": "no"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-disagree.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-2555/explicit-only": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.explicit-only.sli-scope.no-form-2555"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/neither": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-2555/ss-2555/corrected-proves": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes",
+          "ss-benefits-scope.no-form-2555-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.bap.sli-2555.ss-2555.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-2555/ss-2555/corrected-stops": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.bap.sli-2555.ss-2555.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-2555/ss-2555/other": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.ss-2555.other.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-2555/ss-2555/proved": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes",
+          "ss-benefits-scope.no-form-2555-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-2555.ss-2555.proved.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-2555/ss-2555/retracted": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ctc-exclusion/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.bap.sli-4563.ctc-exclusion.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "ss-benefits-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ctc-exclusion/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.bap.sli-4563.ctc-exclusion.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ctc-exclusion/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.ctc-exclusion.other.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ctc-exclusion/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.ctc-exclusion.proved.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "ss-benefits-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ctc-exclusion/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/explicit-agree": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-agree.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-agree.sli-scope.no-form-4563"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-agree.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-agree.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-4563/explicit-disagree": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-disagree.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-disagree.sli-scope.no-form-4563"
+        ],
+        "value": "no"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-disagree.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-disagree.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-4563/explicit-only": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.explicit-only.sli-scope.no-form-4563"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/neither": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-4563/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.bap.sli-4563.ss-4563.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-4563/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.bap.sli-4563.ss-4563.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-4563/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.ss-4563.other.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-4563/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.ss-4563.proved.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-4563/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-puerto-rico/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.bap.sli-4563.ss-puerto-rico.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-4563/ss-puerto-rico/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.bap.sli-4563.ss-puerto-rico.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-puerto-rico/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.ss-puerto-rico.other.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-4563/ss-puerto-rico/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-4563.ss-puerto-rico.proved.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-4563/ss-puerto-rico/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-claimed/explicit-agree": {
+      "sli-scope.not-claimed-as-dependent-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.explicit-agree.sli-scope.not-claimed-as-dependent"
+        ],
+        "value": "yes"
+      },
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.explicit-agree.standard-deduction.can-be-claimed-as-dependent"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-claimed/explicit-disagree": {
+      "sli-scope.not-claimed-as-dependent-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.explicit-disagree.sli-scope.not-claimed-as-dependent"
+        ],
+        "value": "no"
+      },
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.explicit-disagree.standard-deduction.can-be-claimed-as-dependent"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-claimed/explicit-only": {
+      "sli-scope.not-claimed-as-dependent-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.explicit-only.sli-scope.not-claimed-as-dependent"
+        ],
+        "value": "yes"
+      },
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-claimed/joint/other": {
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.sfa.answer.bap.jt.o.standard-deduction.can-be-claimed-as-dependent"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-claimed/joint/proved": {
+      "sli-scope.not-claimed-as-dependent-effective": {
+        "inputs": [
+          "standard-deduction.can-be-claimed-as-dependent-current-no"
+        ],
+        "value": "yes"
+      },
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.sfa.answer.bap.jt.p.standard-deduction.can-be-claimed-as-dependent"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-claimed/line12a/corrected-proves": {
+      "sli-scope.not-claimed-as-dependent-effective": {
+        "inputs": [
+          "standard-deduction.can-be-claimed-as-dependent-current-no"
+        ],
+        "value": "yes"
+      },
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.bap.sli-claimed.line12a.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-claimed/line12a/corrected-stops": {
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.bap.sli-claimed.line12a.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-claimed/line12a/other": {
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.line12a.other.standard-deduction.can-be-claimed-as-dependent"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-claimed/line12a/proved": {
+      "sli-scope.not-claimed-as-dependent-effective": {
+        "inputs": [
+          "standard-deduction.can-be-claimed-as-dependent-current-no"
+        ],
+        "value": "yes"
+      },
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-claimed.line12a.proved.standard-deduction.can-be-claimed-as-dependent"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-claimed/line12a/retracted": {
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-claimed/neither": {
+      "standard-deduction.can-be-claimed-as-dependent-current-no": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ctc-exclusion/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.bap.sli-puerto-rico.ctc-exclusion.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ctc-exclusion/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.bap.sli-puerto-rico.ctc-exclusion.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ctc-exclusion/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.ctc-exclusion.other.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ctc-exclusion/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.ctc-exclusion.proved.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ctc-exclusion/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/explicit-agree": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-agree.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-agree.sli-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-agree.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-puerto-rico/explicit-disagree": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-disagree.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-disagree.sli-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "no"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-disagree.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-puerto-rico/explicit-only": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.explicit-only.sli-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/neither": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ss-puerto-rico/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.bap.sli-puerto-rico.ss-puerto-rico.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-puerto-rico/ss-puerto-rico/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.bap.sli-puerto-rico.ss-puerto-rico.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ss-puerto-rico/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.ss-puerto-rico.other.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "0"
+      }
+    },
+    "sli-puerto-rico/ss-puerto-rico/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-puerto-rico-or-samoa-income-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.sli-puerto-rico.ss-puerto-rico.proved.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "sli-puerto-rico/ss-puerto-rico/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-2555/eic-unsupported/corrected-proves": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.bap.ss-2555.eic-unsupported.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes"
+        ],
+        "value": "yes"
+      }
+    },
+    "ss-2555/eic-unsupported/corrected-stops": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.bap.ss-2555.eic-unsupported.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "ss-2555/eic-unsupported/other": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.eic-unsupported.other.eic.no-unsupported-situations"
+        ],
+        "value": "0"
+      }
+    },
+    "ss-2555/eic-unsupported/proved": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.eic-unsupported.proved.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-2555-effective": {
+        "inputs": [
+          "eic.no-unsupported-situations-current-yes"
+        ],
+        "value": "yes"
+      }
+    },
+    "ss-2555/eic-unsupported/retracted": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-2555/explicit-agree": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.explicit-agree.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.explicit-agree.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "yes"
+      }
+    },
+    "ss-2555/explicit-disagree": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.explicit-disagree.eic.no-unsupported-situations"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.explicit-disagree.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "no"
+      }
+    },
+    "ss-2555/explicit-only": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-2555-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-2555.explicit-only.ss-benefits-scope.no-form-2555"
+        ],
+        "value": "yes"
+      }
+    },
+    "ss-2555/neither": {
+      "eic.no-unsupported-situations-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/ctc-exclusion/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.bap.ss-4563.ctc-exclusion.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "sli-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/ctc-exclusion/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.bap.ss-4563.ctc-exclusion.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/ctc-exclusion/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.ctc-exclusion.other.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/ctc-exclusion/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.ctc-exclusion.proved.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "sli-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/ctc-exclusion/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/explicit-agree": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-agree.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-agree.sli-scope.no-form-4563"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-agree.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-agree.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "ss-4563/explicit-disagree": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-disagree.ctc.no-puerto-rico-or-4563-exclusion"
+        ],
+        "value": "1"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-disagree.sli-scope.no-form-4563"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-disagree.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "no"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-disagree.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "ss-4563/explicit-only": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.explicit-only.ss-benefits-scope.no-form-4563"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/neither": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/sli-4563/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.bap.ss-4563.sli-4563.corrected-proves.corrected"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "sli-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/sli-4563/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.bap.ss-4563.sli-4563.corrected-stops.corrected"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/sli-4563/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.sli-4563.other.sli-scope.no-form-4563"
+        ],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/sli-4563/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.sli-4563.proved.sli-scope.no-form-4563"
+        ],
+        "value": "1"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "sli-scope.no-form-4563-current-yes",
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/sli-4563/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    },
+    "ss-4563/ss-puerto-rico/corrected-proves": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.bap.ss-4563.ss-puerto-rico.corrected-proves.corrected"
+        ],
+        "value": "1"
+      }
+    },
+    "ss-4563/ss-puerto-rico/corrected-stops": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.bap.ss-4563.ss-puerto-rico.corrected-stops.corrected"
+        ],
+        "value": "0"
+      }
+    },
+    "ss-4563/ss-puerto-rico/other": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.ss-puerto-rico.other.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "0"
+      }
+    },
+    "ss-4563/ss-puerto-rico/proved": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-form-4563-effective": {
+        "inputs": [
+          "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        ],
+        "value": "yes"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [
+          "demo.sfa.answer.bap.ss-4563.ss-puerto-rico.proved.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+        ],
+        "value": "1"
+      }
+    },
+    "ss-4563/ss-puerto-rico/retracted": {
+      "ctc.no-puerto-rico-or-4563-exclusion-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "sli-scope.no-form-4563-current-yes": {
+        "inputs": [],
+        "value": "0"
+      },
+      "ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes": {
+        "inputs": [],
+        "value": "0"
+      }
+    }
+  }
+}

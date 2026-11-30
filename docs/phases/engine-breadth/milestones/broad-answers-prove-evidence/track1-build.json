@@ -1,0 +1,337 @@
+{
+  "added": [
+    "rule.schedule1-adjustments-scope.no-line25-other-adjustments-current-yes@v1",
+    "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes@v1",
+    "rule.direct-ftc-scope.no-line17-schedule2-additional-current-yes@v1",
+    "rule.standard-deduction.can-be-claimed-as-dependent-current-no@v1",
+    "rule.eic.taxpayer-valid-ssn-current-yes@v1",
+    "rule.eic.spouse-valid-ssn-current-yes@v1",
+    "rule.eic.no-unsupported-situations-current-yes@v1",
+    "rule.ss-benefits-scope.no-form-2555-current-yes@v1",
+    "rule.ss-benefits-scope.no-form-4563-current-yes@v1",
+    "rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes@v1",
+    "rule.sli-scope.no-form-4563-current-yes@v1",
+    "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes@v1",
+    "rule.senior-deduction.taxpayer-valid-ssn-current-yes@v1",
+    "rule.senior-deduction.spouse-valid-ssn-current-yes@v1",
+    "rule.ctc.spouse-ssn-or-itin-current-yes@v1",
+    "rule.odc.spouse-tin-current-yes@v1",
+    "rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes@v1",
+    "rule.schedule1-adjustments-scope.no-line24z-writein-effective@v1",
+    "rule.ss-benefits-scope.no-traditional-ira-deduction-effective@v1",
+    "rule.schedule1-adjustments-scope.no-line15-deductible-se-effective@v1",
+    "rule.direct-ftc-scope.no-schedule2-regular-tax-add-effective@v1",
+    "rule.sli-scope.not-claimed-as-dependent-effective@v1",
+    "rule.odc.taxpayer-tin-effective@v1",
+    "rule.odc.spouse-tin-effective@v1",
+    "rule.ctc.spouse-ssn-or-itin-effective@v1",
+    "rule.ss-benefits-scope.no-form-2555-effective@v1",
+    "rule.sli-scope.no-form-2555-effective@v1",
+    "rule.odc.no-form-2555-effective@v1",
+    "rule.ss-benefits-scope.no-form-4563-effective@v1",
+    "rule.sli-scope.no-form-4563-effective@v1",
+    "rule.sli-scope.no-puerto-rico-or-samoa-income-effective@v1"
+  ],
+  "entrypoints": [
+    {
+      "new": {
+        "id": "tax.us.2025.rule.ss-benefits-worksheet",
+        "version": "v5"
+      },
+      "old": {
+        "id": "tax.us.2025.rule.ss-benefits-worksheet",
+        "version": "v4"
+      },
+      "op": "replace"
+    },
+    {
+      "new": {
+        "id": "tax.us.2025.rule.schedule1-line26",
+        "version": "v2"
+      },
+      "old": {
+        "id": "tax.us.2025.rule.schedule1-line26",
+        "version": "v1"
+      },
+      "op": "replace"
+    },
+    {
+      "new": {
+        "id": "tax.us.2025.rule.sli-worksheet",
+        "version": "v7"
+      },
+      "old": {
+        "id": "tax.us.2025.rule.sli-worksheet",
+        "version": "v6"
+      },
+      "op": "replace"
+    },
+    {
+      "new": {
+        "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
+        "version": "v6"
+      },
+      "old": {
+        "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
+        "version": "v5"
+      },
+      "op": "replace"
+    },
+    {
+      "new": {
+        "id": "tax.us.2025.rule.odc-return-gate",
+        "version": "v2"
+      },
+      "old": {
+        "id": "tax.us.2025.rule.odc-return-gate",
+        "version": "v1"
+      },
+      "op": "replace"
+    },
+    {
+      "new": {
+        "id": "tax.us.2025.rule.odc-spouse-gate",
+        "version": "v2"
+      },
+      "old": {
+        "id": "tax.us.2025.rule.odc-spouse-gate",
+        "version": "v1"
+      },
+      "op": "replace"
+    }
+  ],
+  "from": {
+    "core": "v114",
+    "registry": "v112",
+    "release": "v112"
+  },
+  "generated_sha256": {
+    "demo.release.sli-worksheet-integration.2025.v113.json": "8224f874035e8e40dae6c44d289a17245f7081281515cfef914500bfc67b1971",
+    "package.core-calculations.v115.json": "e5a4cfcbbee29f7e25f480f0b11fdb59300b46801f7e9ae884631d0b7e2b2384",
+    "published-packages.v113.json": "671d64aebaea9391aea2c0ab1f7cfe36c5db79e425671a97e4efd19024e1f313"
+  },
+  "published": [
+    "demo.release.sli-worksheet-integration.2025.v113.json",
+    "package.core-calculations.v115.json",
+    "published-packages.v113.json",
+    "rule.ctc-sch8812-line-22.v2.json",
+    "rule.ctc-spouse-gate.v2.json",
+    "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes.v1.json",
+    "rule.ctc.spouse-ssn-or-itin-current-yes.v1.json",
+    "rule.ctc.spouse-ssn-or-itin-effective.v1.json",
+    "rule.direct-ftc-scope.no-line17-schedule2-additional-current-yes.v1.json",
+    "rule.direct-ftc-scope.no-schedule2-regular-tax-add-effective.v1.json",
+    "rule.eic.no-unsupported-situations-current-yes.v1.json",
+    "rule.eic.spouse-valid-ssn-current-yes.v1.json",
+    "rule.eic.taxpayer-valid-ssn-current-yes.v1.json",
+    "rule.odc-return-gate.v2.json",
+    "rule.odc-spouse-gate.v2.json",
+    "rule.odc.no-form-2555-effective.v1.json",
+    "rule.odc.spouse-tin-current-yes.v1.json",
+    "rule.odc.spouse-tin-effective.v1.json",
+    "rule.odc.taxpayer-tin-effective.v1.json",
+    "rule.schedule1-adjustments-scope.no-line15-deductible-se-effective.v1.json",
+    "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes.v1.json",
+    "rule.schedule1-adjustments-scope.no-line24z-writein-effective.v1.json",
+    "rule.schedule1-adjustments-scope.no-line25-other-adjustments-current-yes.v1.json",
+    "rule.schedule1-line26.v2.json",
+    "rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes.v1.json",
+    "rule.schedule3-line1-direct-ftc.v6.json",
+    "rule.senior-deduction.spouse-valid-ssn-current-yes.v1.json",
+    "rule.senior-deduction.taxpayer-valid-ssn-current-yes.v1.json",
+    "rule.sli-scope.no-form-2555-effective.v1.json",
+    "rule.sli-scope.no-form-4563-current-yes.v1.json",
+    "rule.sli-scope.no-form-4563-effective.v1.json",
+    "rule.sli-scope.no-puerto-rico-or-samoa-income-effective.v1.json",
+    "rule.sli-scope.not-claimed-as-dependent-effective.v1.json",
+    "rule.sli-worksheet.v7.json",
+    "rule.ss-benefits-scope.no-form-2555-current-yes.v1.json",
+    "rule.ss-benefits-scope.no-form-2555-effective.v1.json",
+    "rule.ss-benefits-scope.no-form-4563-current-yes.v1.json",
+    "rule.ss-benefits-scope.no-form-4563-effective.v1.json",
+    "rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes.v1.json",
+    "rule.ss-benefits-scope.no-traditional-ira-deduction-effective.v1.json",
+    "rule.ss-benefits-worksheet.v5.json",
+    "rule.standard-deduction.can-be-claimed-as-dependent-current-no.v1.json"
+  ],
+  "redirects": {
+    "ctc-spouse-tin@ctc-spouse-gate": {
+      "missing": 0,
+      "ref": 2,
+      "requires": 0
+    },
+    "ira@ss-benefits-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 2,
+      "requires": 0
+    },
+    "line24z@ss-benefits-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 2,
+      "requires": 0
+    },
+    "odc-2555@odc-return-gate": {
+      "missing": 0,
+      "ref": 2,
+      "requires": 0
+    },
+    "odc-spouse-tin@odc-spouse-gate": {
+      "missing": 0,
+      "ref": 2,
+      "requires": 0
+    },
+    "odc-taxpayer-tin@odc-return-gate": {
+      "missing": 0,
+      "ref": 2,
+      "requires": 0
+    },
+    "sch1-line15@ctc-sch8812-line-22": {
+      "missing": 0,
+      "ref": 1,
+      "requires": 0
+    },
+    "sch1-line15@schedule1-line26": {
+      "missing": 1,
+      "pin": 1,
+      "ref": 1,
+      "requires": 1
+    },
+    "sch1-line15@sli-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 1,
+      "requires": 1
+    },
+    "sch1-line15@ss-benefits-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 2,
+      "requires": 0
+    },
+    "sch2@schedule3-line1-direct-ftc": {
+      "missing": 1,
+      "pin": 1,
+      "ref": 2,
+      "requires": 0
+    },
+    "sli-2555@sli-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 1,
+      "requires": 1
+    },
+    "sli-4563@sli-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 1,
+      "requires": 1
+    },
+    "sli-claimed@sli-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 1,
+      "requires": 1
+    },
+    "sli-puerto-rico@sli-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 1,
+      "requires": 1
+    },
+    "ss-2555@ss-benefits-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 2,
+      "requires": 0
+    },
+    "ss-4563@ss-benefits-worksheet": {
+      "missing": 0,
+      "pin": 1,
+      "ref": 2,
+      "requires": 0
+    }
+  },
+  "replaced": {
+    "rule.ctc-sch8812-line-22": [
+      "v1",
+      "v2"
+    ],
+    "rule.ctc-spouse-gate": [
+      "v1",
+      "v2"
+    ],
+    "rule.odc-return-gate": [
+      "v1",
+      "v2"
+    ],
+    "rule.odc-spouse-gate": [
+      "v1",
+      "v2"
+    ],
+    "rule.schedule1-line26": [
+      "v1",
+      "v2"
+    ],
+    "rule.schedule3-line1-direct-ftc": [
+      "v5",
+      "v6"
+    ],
+    "rule.sli-worksheet": [
+      "v6",
+      "v7"
+    ],
+    "rule.ss-benefits-worksheet": [
+      "v4",
+      "v5"
+    ]
+  },
+  "rule_sha256": {
+    "rule.ctc-sch8812-line-22.v2.json": "27daae82272e472fe923dc6e3cebf3de755fa2789d8eae138b0dfcdc996ad319",
+    "rule.ctc-spouse-gate.v2.json": "a5f8af27d34206feedf1be3b5d11056b9cdb2e88cdb561f3320786008f18bc42",
+    "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes.v1.json": "9e89dcd2d2e2ec4928fb1ba9a0e6f738e9c84a685d8281bed1d46f7380b1a960",
+    "rule.ctc.spouse-ssn-or-itin-current-yes.v1.json": "d683256282f922d42b00322338795f45408abdb0035a7ac6d8fc440431448717",
+    "rule.ctc.spouse-ssn-or-itin-effective.v1.json": "3adaf29222c00893e4b528b09879832bc811ed18e2c8e3cb338f6c7d5ee54081",
+    "rule.direct-ftc-scope.no-line17-schedule2-additional-current-yes.v1.json": "d9d4e97b8909f7d4fb477fa7093d0eab09a3cc484d6d5b40c28d77657baeabb0",
+    "rule.direct-ftc-scope.no-schedule2-regular-tax-add-effective.v1.json": "87124723ea39f5dc981cd33c6736c92dad3a05c367c4593ef3060a7b10792ac5",
+    "rule.eic.no-unsupported-situations-current-yes.v1.json": "a6bab9876bb50c817256b5771907e8a1f4416f094f2fd76cb49a703ed25a6b6c",
+    "rule.eic.spouse-valid-ssn-current-yes.v1.json": "366934a132f1949fc27a6d83d8874a43c7bc65ac5c3637e349185ec62781a622",
+    "rule.eic.taxpayer-valid-ssn-current-yes.v1.json": "44a5bc2a0279157cd2b063bd38608f8a0f41026c4df5e460a9ea138a5e783c69",
+    "rule.odc-return-gate.v2.json": "a3ab77f1835f6518362543912b5211262228fd2b23d66c599306e59ed5fa72b6",
+    "rule.odc-spouse-gate.v2.json": "e21a9ce52165e5026616ca4f7ef8150780c9575e98432866ea5c4ea905a75c46",
+    "rule.odc.no-form-2555-effective.v1.json": "4ace4b85949823ea35d2ee7579f15676ab7fa0dbfd3ae20fe650627018a6b85c",
+    "rule.odc.spouse-tin-current-yes.v1.json": "303b63d196d50666cf4d848e515be8d5db0d20c3ae8710c214254fb802449037",
+    "rule.odc.spouse-tin-effective.v1.json": "fb68aea0ed4e8e0b4f34bd235f022953a3c758bcbf5241384aee8483e934ef2b",
+    "rule.odc.taxpayer-tin-effective.v1.json": "71785e23a10a4a3201d91ca777523d2db1155fd564e16f3d8f2246b540cdc3f2",
+    "rule.schedule1-adjustments-scope.no-line15-deductible-se-effective.v1.json": "acc646c4a1050bce0a8d480a9106c0a3e5295d2a7df7de9e6a22d3736cf48d45",
+    "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes.v1.json": "b4010746f5ca3774cd9a009cfac742ee83f6e19cc86f73bcaf0e119f254d3eec",
+    "rule.schedule1-adjustments-scope.no-line24z-writein-effective.v1.json": "2feef9b42f6beb0330b2f4b0f99258c137e7decd76b59aafa3ef590e40555d4e",
+    "rule.schedule1-adjustments-scope.no-line25-other-adjustments-current-yes.v1.json": "7bb4b36066ac95055680e1b3f47ec162e968dc98360285f11ed8d026aa362331",
+    "rule.schedule1-line26.v2.json": "d1cca31a7058a59f70d61b7610964738f6549d0fb81265908948754b4ba96ece",
+    "rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes.v1.json": "e88a36f41c7842e0534b7c71ae3057d804cd88348d5de9452ebcbd7fe49c9394",
+    "rule.schedule3-line1-direct-ftc.v6.json": "f2805c856941a3c093d06a786c9497e041aaba5d4a554aab5bb8e7d5f3df55ba",
+    "rule.senior-deduction.spouse-valid-ssn-current-yes.v1.json": "076aed139e8467d91d9e6d74343bf2c3821aa1f3805665c11738024e851f8da0",
+    "rule.senior-deduction.taxpayer-valid-ssn-current-yes.v1.json": "a9ed91504052c99c70eb128e56ae45f11613dbf70b566c0525c58cf0e4fe5483",
+    "rule.sli-scope.no-form-2555-effective.v1.json": "ef56e5970732a2c3dbc48e4e7e4272b47f7b6c3ba29285484dbf8df4d4cd7745",
+    "rule.sli-scope.no-form-4563-current-yes.v1.json": "2dd73446517b488a22820a0eca681301a2d88709bef2bc18d3f8c325b2985659",
+    "rule.sli-scope.no-form-4563-effective.v1.json": "98f82c3b62047fe5e85f19b604f37b0e41d53b92e6ae177a568a7c588c82a18a",
+    "rule.sli-scope.no-puerto-rico-or-samoa-income-effective.v1.json": "25ff81b2378fa847e53a1b96a8bdfcf652a41be90f157857740312583de972cd",
+    "rule.sli-scope.not-claimed-as-dependent-effective.v1.json": "ddaf23e5f3155dde7374d9ce2fd9d0b6f74863838571cb4996e695beb5b9910f",
+    "rule.sli-worksheet.v7.json": "af8b7e21f096167975ce356db8d28efd4df09a11c364d50c6c5737baee3949fd",
+    "rule.ss-benefits-scope.no-form-2555-current-yes.v1.json": "2e8da5ce4a26e0c49eb0f434fb59fcc19de21f58a273702109e73bda3cb34413",
+    "rule.ss-benefits-scope.no-form-2555-effective.v1.json": "ba24a3e82e057b7dc12e5f3f383f958d0f60fcf07396e01005653250b67feafb",
+    "rule.ss-benefits-scope.no-form-4563-current-yes.v1.json": "a2bcc0f188e709b3088bc95c35f902239db686a5314d6677fd6bbaf5a158575e",
+    "rule.ss-benefits-scope.no-form-4563-effective.v1.json": "c45ebe424fb22655cd0501194c479aa29e8513646df555b0a18608df88c3daa7",
+    "rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes.v1.json": "0a3081850565b95e2384f7cf33916a3bf84e07817359a32ddaeac2b98ac8fcb6",
+    "rule.ss-benefits-scope.no-traditional-ira-deduction-effective.v1.json": "44b2fd67333f10bdc92868b0a187bf602e8444b281455e0674edb06521efd550",
+    "rule.ss-benefits-worksheet.v5.json": "f27a7a5046a32c0716be1ea2e4eca95a314337466f8c809e1204d55b20bb8868",
+    "rule.standard-deduction.can-be-claimed-as-dependent-current-no.v1.json": "73b387e7e7edbf8e9a23bd5da1173e721ef5acf9bbd5948eb4c2c429a3c9a5a4"
+  },
+  "to": {
+    "core": "v115",
+    "registry": "v113",
+    "release": "v113"
+  },
+  "validation": "tools.package_successor.generate_to_directory validated package, registry and release"
+}

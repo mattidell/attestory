@@ -13,7 +13,6 @@ from packages.tax.loader import (
     retired_sale_companions,
 )
 from tools.recorded_replay import CONTENT, RELEASE_STEM, RELEASES, core_fingerprint, resolve_core
-from tools.required_versus_read import latest_core_package
 
 PREFIX = "tax.us.2025."
 CORE = PREFIX + "package.core-calculations"
@@ -35,9 +34,8 @@ def _read(path: Path) -> dict[str, Any]:
     return body
 
 
-def test_latest_core_adopts_only_the_residual_box4_rules() -> None:
-    path, successor = latest_core_package(CONTENT)
-    assert Path(path) == resolve_core("v114").package_path
+def test_core_v114_adopts_only_the_residual_box4_rules() -> None:
+    successor = _read(resolve_core("v114").package_path)
     predecessor = _read(resolve_core("v113").package_path)
     members = {m["id"]: m for m in predecessor["members"]}
     assert members[PREFIX + LINE]["version"] == "v9"

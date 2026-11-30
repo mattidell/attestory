@@ -173,7 +173,7 @@ def test_successor_retirement_matches_the_v109_sale_vocabulary() -> None:
     predecessor, sale_only = tool.members("v109"), tool.members("v110")
     legacy_facts = tool.bundle_facts(predecessor) - tool.bundle_facts(sale_only)
     assert len(legacy_facts) == 68
-    for version in ("v111", "v112", "v113", "v114"):
+    for version in ("v111", "v112", "v113", "v114", "v115"):
         surface = retired_surface((tool.CORE_ID, version), sale_only, tool.members(version))
         assert surface.retired_facts == legacy_facts
 

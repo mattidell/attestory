@@ -33,9 +33,9 @@
     },
     {
       "rule_id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
-      "version": "v5",
+      "version": "v6",
       "symbol": "tax.us.2025.f1099div.7.closure-check",
-      "reason": "Closure-check witness required so the family is named before the guard runs. The expression does not read the witness value."
+      "reason": "Closure-check witness required so the family is named before the guard runs. The expression does not read the witness value. v6 is the core v115 successor of the same requirement."
     },
     {
       "rule_id": "tax.us.2025.rule.schedule-d-line1a-gain",
