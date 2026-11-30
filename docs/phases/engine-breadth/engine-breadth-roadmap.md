@@ -1395,6 +1395,25 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — A Broad Answer Settles the Narrower Question (2025)
+
+[Plan](milestones/broad-answers-prove.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-broad-answers-prove.md`.
+Core v115, registry v113, release v113; no rule-language, schema or kernel
+change.
+
+Fourteen narrower answers can be reused from a current recorded answer:
+the Social Security worksheet's line 24z write-in, IRA deduction and
+exclusions, Schedule 1 line 15, the Schedule 2 line 1a and 1z amounts,
+the student loan worksheet's dependent and territorial answers, the
+Form 2555 answers, and the other-dependent and child tax credit
+SSN-or-ITIN answers. A current explicit narrower answer wins. A proof
+requires the current proving value, including a correction to it.
+Seventeen helpers serve fourteen effective answers read by eight
+consumers. The replay kept every recorded saved page and the same 12
+migration errors. Fifty-eight synthetic lists drop proven questions.
+[Track 1 replay](milestones/broad-answers-prove-evidence/track1.md#replay).
+
 ## Bounded return — Every Amount Is Captured Once (2025)
 
 [Plan](milestones/capture-once-inventory.md); retrospective:
@@ -1696,14 +1715,25 @@ delivers an item removes it.
 - A basis consistency question about a sale with no Form 1099-B does not
   name the sale, because its rule does not say which amount disagrees
   (ADR 0089 third amendment, Parked).
-- Shared capture of overlapping answers (capture-once-inventory owner
-  question 3, deferred): grouped scope answers, including the Schedule 1
-  lines 24a–24z absence and the SSA worksheet's line 24z write-in absence,
-  overlapping valid-SSN answers, the credit's age-25-under-65 question
-  against the age-65 question, and the direct foreign tax credit's line 17 absence against
-  the narrower Schedule 2 absence. Each needs its equivalent predicates,
-  one-way implications and a migration for existing answers before reuse
-  ([P0 inventory](milestones/capture-once-inventory-evidence/p0.md)).
+- Overlapping answers not settled by broad-answers-prove (its owner
+  questions 1-3): the credit's age-25-under-65 and the age-65 questions
+  do not imply each other (a January 1, 1961 birthday; the credit's lower
+  bound, either spouse, age at death); the credit and senior-deduction
+  SSN answers differ on the due date and on card legend versus validity,
+  so person-level SSN capture is a separate identification design; the
+  student loan and child tax credit grouped exclusion sentences prove
+  other programs' Form 2555 or Puerto Rico answers only after their
+  displayed wording and fact titles are aligned; and a recorded
+  "present" narrower answer does not settle the broader question
+  ([pair table](milestones/broad-answers-prove-evidence/p0.md)).
+- A15 from broad-answers-prove remains parked. SSA territorial absence
+  covers Schedule 8812 lines 2a and 2c. Before line 2d and modified AGI
+  can use it, line 2b needs separate return-wide evidence covering Form
+  2555 lines 45 and 50, including the housing deduction. The same gap
+  exists without A15 (v114 and v115 alike): the child tax credit's own
+  exclusion question asks only about the foreign earned income
+  exclusion, so a "not claimed" answer with a Form 2555 housing
+  deduction lets line 2d and line 3 publish while line 19 stays blocked.
 - An explicit line 25b box 4 "No" beside a positive recorded residual
   total is inconsistent but excludes the amount on explicit precedence;
   a conflict policy is a separate design (capture-once-inventory

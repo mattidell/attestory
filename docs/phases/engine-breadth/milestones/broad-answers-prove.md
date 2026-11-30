@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "broad-answers-prove",
-  "status": "Open 2026-11-30. Track 1 built (core v115, registry v113, release v113); review next.",
+  "status": "Closed 2026-11-30. Core v115, registry v113, release v113.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-broad-answers-prove.md",
   "scope": [
     "for each overlapping-answer pair parked by capture-once-inventory, establish from the local instructions which answer implies which, and in which direction only",
     "where a recorded broad answer proves a narrower question (for example, no Schedule 1 adjustments on lines 24a-24z proves no line 24z write-in for the SSA worksheet), the return uses it and stops asking the narrower question",
@@ -79,11 +80,12 @@ other, and applies the one-way effective-answer pattern
 
 ## Decisions
 
-P0 findings ([evidence](broad-answers-prove-evidence/p0.md)).
+P0 findings and final review disposition ([P0 evidence](broad-answers-prove-evidence/p0.md),
+[Track 1 evidence](broad-answers-prove-evidence/track1.md)).
 
-1. **Fifteen narrower facts have a one-way proof.** A current recorded
+1. **Fourteen narrower facts use a one-way proof.** A current recorded
    answer settles each one in the stated direction under its declared
-   meaning (pair table rows A1–A15). Where the narrower fact has a question
+   meaning (pair table rows A1–A14). Where the narrower fact has a question
    of its own, the proof also answers that question. Where it is one member
    of a grouped sentence, the proof answers that member's part only, and
    every other part of the sentence stays asked or gated:
@@ -98,9 +100,9 @@ P0 findings ([evidence](broad-answers-prove-evidence/p0.md)).
      other.
    - The credit's "no unsupported situations" proves the three "no Form
      2555" answers. The SSA answer proves the SLI and ODC ones.
-   - The SSA PR/AS answer proves the Form 4563, SLI PR and CTC answers. The
-     SLI and SSA Form 4563 answers prove each other. The CTC answer proves
-     both, and the SLI PR answer.
+   - The SSA PR/AS answer proves the Form 4563 and SLI PR answers. The SLI
+     and SSA Form 4563 answers prove each other. The explicit CTC answer
+     proves both, and the SLI PR answer.
 
    The SLI and CTC grouped sentence asks whether the filer claimed the
    foreign earned income exclusion (Form 2555) or excluded income as a bona
@@ -113,13 +115,10 @@ P0 findings ([evidence](broad-answers-prove-evidence/p0.md)).
      4563 or Puerto Rico part only. The Form 2555 part is
      `sli-scope.no-form-2555`, asked until recorded or proven by a Form
      2555 answer (A10).
-   - A15, `ctc.no-puerto-rico-or-4563-exclusion`: the SSA PR/AS proof
-     covers Schedule 8812 lines 2a and 2c only, not the Form 2555 part (line
-     2b). That part is checked by other gates. With a counted child,
-     `rule.ctc-filer-gate` requires `eic.no-unsupported-situations` =
-     `yes`, which covers filing Form 2555. With other dependents only,
-     `rule.odc-return-gate` (v2) requires `odc.no-form-2555` (line 2b),
-     which only a Form 2555 answer proves (A11).
+   - A15 is parked. The SSA PR/AS answer covers Schedule 8812 lines 2a
+     and 2c. Line 2d also sums line 2b, which includes Form 2555 lines
+     45 and 50. Downstream credit gates do not settle that amount before
+     lines 2d and 3 can publish. The successor uses v114's line 2d.
 2. **Not applied:** the credit and standard-deduction age answers (no
    implication); the credit and senior SSN answers (they differ on the due
    date and on card legend vs validity); and the SLI and CTC grouped
@@ -132,16 +131,15 @@ P0 findings ([evidence](broad-answers-prove-evidence/p0.md)).
    narrow fact. A current explicit narrow answer wins. Otherwise a proving
    helper gives `yes`. Otherwise the existing question is named. Consumer
    reads move to the effective symbol. No kernel, schema or rule-language
-   change is needed. The scratch core v115, registry v113 and release v113
-   validated.
-4. **Replay.** Of 1,124 lists (775 recorded, 349 synthetic), 1,112 saved on
-   both cores. The same 12 failed shared migration (the capture-once error
-   set). No recorded list moved on the saved page. 59 of the 203 new
-   synthetic lists moved, every move dropping only proven narrower
-   questions. Every field a proof publishes equals the v114 value with
-   every answer recorded (850 fields). Answer-blind, presence-only and
-   comparator controls all fail the way they should, and provenance pins
-   the current source assertion.
+   change is needed. The current scratch and published candidates use core
+   v115, registry v113 and release v113.
+4. **Replay.** The [Track 1 replay](broad-answers-prove-evidence/track1.md#replay)
+   compared 1,120 lists on v114 and published v115. Both saved 1,108
+   and returned the same 12 migration errors. No recorded saved page
+   moved. Of 199 milestone synthetic histories, 58 changed, and all
+   788 fields that resolved agree with the fully answered v114 templates.
+   The [historical P0 pins](broad-answers-prove-evidence/replay-pins.json)
+   describe the original scratch package.
 
 ### Owner questions (P0 recommendations)
 
@@ -163,19 +161,23 @@ direction to proceed on recommendations)
 2. Not reconciled here; parked as an identification-capture question.
 3. No: a recorded present answer does not settle the broader question.
 4. A new shared line 12a helper; the published v113 helper stays.
+5. Park A15 until there is separate return-wide evidence covering both
+   Form 2555 amounts on Schedule 8812 line 2b, including the housing
+   deduction. Keep the explicit CTC answer as a source for rows A12–A14.
 
 ## Contracts
 
-Adopted as proposed by P0:
+Adopted with the final review repair:
 
-- C1. The successor core adopts the 17 proof helpers, the 15 effective
-  rules and the nine consumer successors at the next unused versions. No
+- C1. The successor core adopts the 17 proof helpers, the 14 effective
+  rules and the eight consumer successors at the next unused versions. No
   published file is edited and no kernel file changes.
 - C2. A current explicit narrower answer takes precedence and no source is
   read for it.
-- C3. A proof reads the current value of the source answer. A non-proving
-  value, a corrected or retracted answer, or no answer leaves the narrower
-  question asked exactly as on v114.
+- C3. A proof requires the current proving value of the source answer.
+  A correction to that value proves. When no source has the current
+  proving value and the explicit narrower answer is absent, the narrower
+  question is asked exactly as on v114.
 - C4. No recorded return's saved fields move on the full-surface replay.
   A saved field changes only from blocked by dropping proven narrower
   questions. The error set is unchanged.
@@ -187,7 +189,7 @@ Adopted as proposed by P0:
    SLI consumers are shared across rows, so splitting would publish them
    twice. The track includes tests through the saved input path for every
    narrow fact and source, a full-surface replay against the published core
-   with the P0 census, error set and controls, and a fresh review and
-   repair.
+   with the current census, pinned error set and controls, and a fresh
+   review and repair.
 2. **Closeout**, final review and merge. Owner questions 1–3 are parked on
    the roadmap unless answered first.
