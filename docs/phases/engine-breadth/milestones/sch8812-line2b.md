@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "sch8812-line2b",
-  "status": "Open 2026-11-30. Track 1 built and replayed. Core v116, registry v114, release v114. Ready for review.",
+  "status": "Closed 2026-11-30. Core v116, registry v114, release v114.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-sch8812-line2b.md",
   "scope": [
     "Schedule 8812 line 2b (Form 2555 lines 45 and 50: net foreign earned income and housing exclusions, and the housing deduction) is settled only by answers that cover both amounts, so line 2d and line 3 never publish while a housing deduction is unaccounted for",
     "if P0 shows the answers can then settle lines 2a, 2b and 2c separately, re-apply the parked broad-answers-prove A15 proof for lines 2a and 2c",
