@@ -76,4 +76,60 @@ answer when recorded, otherwise the line 12a answer, otherwise asks.
 
 ## Decisions
 
+P0 findings ([evidence](eic-claimable-derived-evidence/p0.md)).
+
+1. **Line 12a supplies a one-way answer.** A current “No” establishes
+   the favorable EIC answer. A “Yes” leaves open the exception in
+   Publication 596 Rule 12 and Form 1040 Step 4 question 6 for a potential
+   claimant without a filing requirement who either does not file or
+   files only for a refund of withholding or estimated tax. v112 uses
+   the credit question on the applicable single, qualifying surviving
+   spouse and unmarried head-of-household paths. It skips the check on
+   joint returns, where the line 12a assertion combines the filer and
+   spouse boxes.
+2. **The existing rule language suffices.** A current explicit EIC
+   answer takes priority. Otherwise, a helper proves the favorable
+   answer from a current line 12a “No.” For a “Yes” or an absent line
+   12a answer, the effective rule routes the block to the existing EIC
+   question. The credit's existing applicability guard stays in its
+   consumer. The selected credit input pins the explicit assertion or
+   the proof of the line 12a answer.
+3. **The two apparent disagreements differ.** Line 12a “Yes” and a
+   favorable explicit EIC answer can both be correct. An unfavorable
+   explicit EIC answer alongside line 12a “No” is inconsistent under
+   the questions' stated meanings. Both pairs keep the v112 result
+   under explicit precedence.
+4. **The scratch replay preserved published results.** Of 797 lists
+   (775 recorded, 22 synthetic), 786 ran successfully on both cores.
+   The same 11 failed shared migration before either core ran. Four
+   synthetic returns now publish line 27a and downstream lines using
+   line 12a “No.” No previously published amount changed
+   or became blocked. The answer-blind control newly blocked two line
+   27a amounts. The two-way control suppressed an unresolved question
+   and published zero.
+
+Owner choices for Track 1. Should the successor reuse line 12a “No” and
+keep the current question where the exception is unresolved? P0 recommends
+this one-way reuse. Should an actual contradiction block? P0 recommends
+keeping explicit precedence, since blocking would change a result that v112
+publishes.
+
+Foreman dispositions (2026-11-29, on the recommendations under the owner's
+standing grant; the owner may change either):
+
+5. **One-way reuse.** Line 12a "No" proves the favorable credit answer;
+   a "Yes" or no line 12a answer keeps the existing credit question.
+6. **Explicit precedence, no new block.** A recorded credit answer wins
+   even beside line 12a "No"; v112's result stands.
+
 ## Tracks
+
+1. **Track 1: land the successor.** Publish the P0 design at the next
+   unused versions (core, registry, release; helper at `rule-artifact.v16`,
+   effective rule at `v17`, consumer successor), with Decisions 5-6;
+   loader entries the new core needs (sale-only cores and the like); tests
+   through the saved input path for each path (explicit answer, line 12a
+   "No", "Yes", absent, joint return skipped) and adoption from every
+   source core; full-surface replay with pinned census, provenance on
+   unchanged pages, and controls, as `eic-claimable-derived-evidence/track1.md`.
+   Fresh review and repair.

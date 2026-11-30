@@ -325,9 +325,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
     return pairs
 
 
-# Cores that record each sale amount once, on the sale (ADR 0092). Core v111
-# and its repair v112 change no sale surface.
-SALE_ONLY_CORES = frozenset((_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112"))
+# Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
+# its repair v112, and core v113 change no sale surface.
+SALE_ONLY_CORES = frozenset((_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113"))
 
 
 def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
@@ -430,6 +430,8 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         # Core v111 derives two answers the record proves and restores the Form 1098 contradiction, and carries v110's map.
         ("tax.us.2025.package.core-calculations", "v111"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v112"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        # Core v113 reuses a recorded line 12a No for the credit and adds no covered sale object.
+        ("tax.us.2025.package.core-calculations", "v113"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1082,6 +1084,11 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
             "value_domains": dict(gambling["value_domains"]),
         },
         ("tax.us.2025.package.core-calculations", "v112"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        # Core v113 reuses a recorded line 12a No for the credit and carries v112's declaration.
+        ("tax.us.2025.package.core-calculations", "v113"): {
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },

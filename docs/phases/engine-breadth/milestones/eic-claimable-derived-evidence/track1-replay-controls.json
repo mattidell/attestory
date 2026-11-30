@@ -1,0 +1,89 @@
+{
+  "answer_blind": {
+    "single-disagree": {
+      "blind": [
+        "published_value",
+        537
+      ],
+      "safe": [
+        "computed_zero",
+        0
+      ]
+    },
+    "single-exception": {
+      "blind": [
+        "blocked",
+        null
+      ],
+      "safe": [
+        "published_value",
+        537
+      ]
+    },
+    "single-explicit-eligible": {
+      "blind": [
+        "blocked",
+        null
+      ],
+      "safe": [
+        "published_value",
+        537
+      ]
+    }
+  },
+  "mutations": {
+    "added_field": "rejected",
+    "changed_authorization": "rejected",
+    "changed_disposition_node": "rejected",
+    "changed_field_value": "rejected",
+    "changed_graph_node_value": "rejected",
+    "changed_line_12e_value": "rejected",
+    "changed_missing_name": "rejected",
+    "changed_page_disposition": "rejected",
+    "changed_question": "rejected",
+    "changed_row_disposition": "rejected",
+    "changed_section_root": "rejected",
+    "changed_unwatched_row_code": "rejected",
+    "removed_field": "rejected",
+    "unexpected_sentence": "rejected"
+  },
+  "two_way": {
+    "single-agree-ineligible": {
+      "safe": [
+        "computed_zero",
+        0
+      ],
+      "two_way": [
+        "computed_zero",
+        0
+      ]
+    },
+    "single-exception": {
+      "safe": [
+        "published_value",
+        537
+      ],
+      "two_way": [
+        "published_value",
+        537
+      ]
+    },
+    "single-line12-yes": {
+      "safe": [
+        "blocked",
+        null
+      ],
+      "two_way": [
+        "computed_zero",
+        0
+      ]
+    }
+  },
+  "unchanged_page_answer_pin": {
+    "attribute": "pins",
+    "case": "synthetic/single-explicit-eligible",
+    "pin": "demo.sfa.answer.claimable.single-explicit-eligible.eic",
+    "rejected": true,
+    "rule": "tax.us.2025.rule.eic.not-claimable-as-dependent-effective"
+  }
+}
