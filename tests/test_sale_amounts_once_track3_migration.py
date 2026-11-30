@@ -45,6 +45,9 @@ def _recorded_pair() -> tuple[Any, Any, Any]:
     return original, companion, REPLAY.migrate_recorded_acts(original)
 
 
+# Replays a saved log and adopts a successor core end to end; an integration
+# workload that sits at the fast-lane budget on CI runners.
+@pytest.mark.live
 def test_migration_appends_retirements_and_keeps_the_sale() -> None:
     original, _, migrated = recorded_pair()
     REPLAY.check_migration(original, migrated)

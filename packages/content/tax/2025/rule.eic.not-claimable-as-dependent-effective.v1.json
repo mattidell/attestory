@@ -1,0 +1,137 @@
+{
+  "schema": "rule-artifact.v17",
+  "id": "tax.us.2025.rule.eic.not-claimable-as-dependent-effective",
+  "version": "v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "citations": [],
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "publishes": "tax.us.2025.eic.not-claimable-as-dependent-effective",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "answered",
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.eic.not-claimable-as-dependent"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.eic.not-claimable-as-dependent",
+            "version": "v1",
+            "role": "input",
+            "origin": "assertion"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.eic.not-claimable-as-dependent"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.eic.not-claimable-as-dependent",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.eic.not-claimable-as-dependent",
+              "version": "v1"
+            },
+            "value": "yes"
+          },
+          "else": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.eic.not-claimable-as-dependent",
+              "version": "v1"
+            },
+            "value": "no"
+          }
+        },
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.eic.not-claimable-as-dependent",
+              "version": "v1"
+            }
+          ]
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [
+        "tax.us.2025.eic.line12a-proves-not-claimable"
+      ],
+      "pins": [
+        {
+          "id": "tax.us.2025.eic.line12a-proves-not-claimable",
+          "version": "v1",
+          "role": "input",
+          "origin": "assertion"
+        }
+      ],
+      "when": true,
+      "value": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.eic.line12a-proves-not-claimable"
+          },
+          "right": 1
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.eic.not-claimable-as-dependent",
+            "version": "v1"
+          },
+          "value": "yes"
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.eic.not-claimable-as-dependent"
+          ]
+        }
+      }
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.eic.not-claimable-as-dependent-effective.conflict"
+      ],
+      "pins": []
+    }
+  },
+  "notes": "The earned income credit not-claimable answer as the consumer reads it. When the filer's credit answer is current it is the answer and the line 12a answer is not read. Otherwise a current line 12a No proves the favorable answer (yes); a Yes or no line 12a answer names the credit fact and the existing question is asked. A recorded credit answer wins beside either line 12a answer."
+}

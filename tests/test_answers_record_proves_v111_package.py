@@ -61,10 +61,10 @@ CONSUMERS = {
 }
 
 
-def test_latest_core_is_v112() -> None:
+def test_latest_core_is_v113() -> None:
     path, package = latest_core_package(CONTENT)
-    assert Path(path).name == "package.core-calculations.v112.json"
-    assert (package["id"], package["version"]) == (CORE, "v112")
+    assert Path(path).name == "package.core-calculations.v113.json"
+    assert (package["id"], package["version"]) == (CORE, "v113")
 
 
 def _read(path: Path) -> dict[str, Any]:

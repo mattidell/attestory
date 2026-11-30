@@ -1,0 +1,1297 @@
+{
+  "classes": {
+    "changed": 786,
+    "identical": 11
+  },
+  "errors": {
+    "v81/case/a_corrected_basis_missing": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property",
+      "outcome": "error"
+    },
+    "v81/v80/carried_probe_e_basis_object_missing": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property",
+      "outcome": "error"
+    },
+    "v82/p0_d1_codeb_negative_proceeds/honest": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.sfa.d1codeb.f1099b.code-b-st.member1 value does not conform to tax.us.2025.f1099b.code-b-st-txn: -500 is less than the minimum of 0",
+      "outcome": "error"
+    },
+    "v82/p0_d1_covered_negative_proceeds/honest": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.sfa.d1covered.f1099b.covered-st.member1 value does not conform to tax.us.2025.f1099b.covered-st-txn: -500 is less than the minimum of 0",
+      "outcome": "error"
+    },
+    "v82/p0_d1_no1099b_negative_proceeds/honest": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.sfa.d1no1099b.f8949.no1099b-st.member1 value does not conform to tax.us.2025.f8949.no1099b-st-txn: -500 is less than the minimum of 0",
+      "outcome": "error"
+    },
+    "v82/p0_d1_noncovered_negative_proceeds/honest": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.sfa.d1noncovered.f1099b.noncovered-st.member1 value does not conform to tax.us.2025.f1099b.noncovered-st-txn: -500 is less than the minimum of 0",
+      "outcome": "error"
+    },
+    "v82/p0_d1_w_negative_proceeds/honest": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.sfa.d1w.f1099b.covered-w-st.member1 value does not conform to tax.us.2025.f1099b.covered-w-st-txn: -500 is less than the minimum of 0",
+      "outcome": "error"
+    },
+    "v83/returns/case/a_corrected_basis_missing/recorded": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property",
+      "outcome": "error"
+    },
+    "v83/returns/v80/carried_duplicate_horizon/recorded": {
+      "error": "migration:HorizonModelError",
+      "message": "horizon id already recorded: demo.ns.p0b.shared.h0",
+      "outcome": "error"
+    },
+    "v83/returns/v80/carried_probe_e_basis_object_missing/recorded": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property",
+      "outcome": "error"
+    },
+    "v83/returns/v80/v80_c_basis_object_missing/recorded": {
+      "error": "migration:FindingModelError",
+      "message": "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: 'basis' is a required property",
+      "outcome": "error"
+    }
+  },
+  "lists": 797,
+  "outcomes": {
+    "error/error": 11,
+    "success/success": 786
+  },
+  "page_moves": {
+    "synthetic/hoh-line12-no": {
+      "fields": {
+        "line-27a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            537
+          ]
+        ],
+        "line-32": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            537
+          ]
+        ],
+        "line-33": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-34": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-35a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-37": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "computed_zero",
+            0
+          ]
+        ]
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/line12a-corrected": {
+      "fields": {
+        "line-27a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            537
+          ]
+        ],
+        "line-32": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            537
+          ]
+        ],
+        "line-33": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-34": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-35a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-37": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "computed_zero",
+            0
+          ]
+        ]
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/qss-line12-no": {
+      "fields": {
+        "line-27a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            236
+          ]
+        ],
+        "line-32": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            236
+          ]
+        ],
+        "line-33": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            736
+          ]
+        ],
+        "line-34": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            736
+          ]
+        ],
+        "line-35a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            736
+          ]
+        ],
+        "line-37": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "computed_zero",
+            0
+          ]
+        ]
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/single-line12-no": {
+      "fields": {
+        "line-27a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            537
+          ]
+        ],
+        "line-32": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            537
+          ]
+        ],
+        "line-33": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-34": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-35a": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "published_value",
+            887
+          ]
+        ],
+        "line-37": [
+          [
+            "blocked",
+            null
+          ],
+          [
+            "computed_zero",
+            0
+          ]
+        ]
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    }
+  },
+  "recorded": 775,
+  "surface_deltas": {
+    "case_count": 797,
+    "counts": {
+      "graph": 138204,
+      "model": 65062,
+      "page": 41822,
+      "row": 211812
+    },
+    "sha256": "7ab331b071472ac9dc13c29d23ecf3f08aa749d64c556fd2b7e3c42ee7a2b895"
+  },
+  "synthetic": {
+    "synthetic/counted-child-bypass": {
+      "line27a": [
+        [
+          "published_value",
+          2389
+        ],
+        [
+          "published_value",
+          2389
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.questions-required"
+          ],
+          "value": "1"
+        },
+        "eic.column-count": {
+          "inputs": [
+            "tax.us.2025.eic.qualifying-child-count"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.counted-child-bypass.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        },
+        "eic.qualifying-child-present": {
+          "inputs": [
+            "demo.eic.closure",
+            "tax.us.2025.eic.child.qualifies|tax.us.2025.eic.child.relationship|child=demo-hoh-eic-child-1,tax-year=2025"
+          ],
+          "value": "1"
+        },
+        "eic.questions-required": {
+          "inputs": [
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.worksheet-a.line-1",
+            "tax.us.2025.eic.column.completed",
+            "tax.us.2025.eic.worksheet-a.line-3",
+            "tax.us.2025.eic.investment-income"
+          ],
+          "value": "1"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/hoh-line12-no": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.hoh-line12-no.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/hoh-line12-yes": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "blocked",
+          null
+        ]
+      ],
+      "provenance": {
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.hoh-line12-yes.line12a"
+          ],
+          "value": "0"
+        }
+      },
+      "questions": [
+        [
+          "line-27a"
+        ],
+        [
+          "line-27a"
+        ]
+      ]
+    },
+    "synthetic/hoh-married-bypass": {
+      "line27a": [
+        [
+          "computed_zero",
+          0
+        ],
+        [
+          "computed_zero",
+          0
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.answer.not-married"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.hoh-married-bypass.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/joint-combined-no": {
+      "line27a": [
+        [
+          "published_value",
+          649
+        ],
+        [
+          "published_value",
+          649
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.column-count"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.joint-combined-no.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/joint-combined-yes": {
+      "line27a": [
+        [
+          "published_value",
+          649
+        ],
+        [
+          "published_value",
+          649
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.column-count"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.joint-combined-yes.line12a"
+          ],
+          "value": "0"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/joint-neither": {
+      "line27a": [
+        [
+          "published_value",
+          649
+        ],
+        [
+          "published_value",
+          649
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.column-count"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [],
+          "value": "0"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/line12a-corrected": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.claimable.line12a-corrected.current"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/mfs-bypass": {
+      "line27a": [
+        [
+          "computed_zero",
+          0
+        ],
+        [
+          "computed_zero",
+          0
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.mfs-bypass.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/no-valid-ssn-child-bypass": {
+      "line27a": [
+        [
+          "published_value",
+          537
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.qualifying-child-present",
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.status-class"
+          ],
+          "value": "1"
+        },
+        "eic.column-count": {
+          "inputs": [
+            "tax.us.2025.eic.qualifying-child-count"
+          ],
+          "value": "0"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.no-valid-ssn-child-bypass.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        },
+        "eic.qualifying-child-present": {
+          "inputs": [
+            "demo.eic.closure",
+            "tax.us.2025.eic.child.qualifies|tax.us.2025.eic.child.relationship|child=demo-hoh-eic-child-1,tax-year=2025"
+          ],
+          "value": "1"
+        },
+        "eic.questions-required": {
+          "inputs": [
+            "tax.us.2025.eic.worksheet-a.line-1",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.column.completed",
+            "tax.us.2025.eic.worksheet-a.line-3",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.investment-income"
+          ],
+          "value": "1"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/over-income-bypass": {
+      "line27a": [
+        [
+          "computed_zero",
+          0
+        ],
+        [
+          "computed_zero",
+          0
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.over-income-bypass.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/qss-line12-no": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "published_value",
+          236
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.qss-line12-no.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/qss-line12-yes": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "blocked",
+          null
+        ]
+      ],
+      "provenance": {
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.qss-line12-yes.line12a"
+          ],
+          "value": "0"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ]
+      ]
+    },
+    "synthetic/single-agree-eligible": {
+      "line27a": [
+        [
+          "published_value",
+          537
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-agree-eligible.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-agree-eligible.eic"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/single-agree-ineligible": {
+      "line27a": [
+        [
+          "computed_zero",
+          0
+        ],
+        [
+          "computed_zero",
+          0
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "0"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-agree-ineligible.line12a"
+          ],
+          "value": "0"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-agree-ineligible.eic"
+          ],
+          "value": "no"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/single-disagree": {
+      "line27a": [
+        [
+          "computed_zero",
+          0
+        ],
+        [
+          "computed_zero",
+          0
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "0"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-disagree.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-disagree.eic"
+          ],
+          "value": "no"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/single-exception": {
+      "line27a": [
+        [
+          "published_value",
+          537
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-exception.line12a"
+          ],
+          "value": "0"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-exception.eic"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/single-explicit-eligible": {
+      "line27a": [
+        [
+          "published_value",
+          537
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [],
+          "value": "0"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-explicit-eligible.eic"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/single-explicit-ineligible": {
+      "line27a": [
+        [
+          "computed_zero",
+          0
+        ],
+        [
+          "computed_zero",
+          0
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "0"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [],
+          "value": "0"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-explicit-ineligible.eic"
+          ],
+          "value": "no"
+        }
+      },
+      "questions": [
+        [],
+        []
+      ]
+    },
+    "synthetic/single-line12-no": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "published_value",
+          537
+        ]
+      ],
+      "provenance": {
+        "eic.answer.not-claimable-as-dependent": {
+          "inputs": [
+            "tax.us.2025.eic.not-claimable-as-dependent-effective",
+            "tax.us.2025.eic.answer.not-married",
+            "tax.us.2025.eic.questions-required",
+            "tax.us.2025.eic.column-count",
+            "tax.us.2025.eic.status-class",
+            "tax.us.2025.eic.qualifying-child-present"
+          ],
+          "value": "1"
+        },
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-line12-no.line12a"
+          ],
+          "value": "1"
+        },
+        "eic.not-claimable-as-dependent-effective": {
+          "inputs": [
+            "tax.us.2025.eic.line12a-proves-not-claimable"
+          ],
+          "value": "yes"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        []
+      ]
+    },
+    "synthetic/single-line12-yes": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "blocked",
+          null
+        ]
+      ],
+      "provenance": {
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [
+            "demo.sfa.answer.claimable.single-line12-yes.line12a"
+          ],
+          "value": "0"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ]
+      ]
+    },
+    "synthetic/single-neither": {
+      "line27a": [
+        [
+          "blocked",
+          null
+        ],
+        [
+          "blocked",
+          null
+        ]
+      ],
+      "provenance": {
+        "eic.line12a-proves-not-claimable": {
+          "inputs": [],
+          "value": "0"
+        }
+      },
+      "questions": [
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ],
+        [
+          "line-27a",
+          "line-32",
+          "line-33",
+          "line-34",
+          "line-35a",
+          "line-37"
+        ]
+      ]
+    }
+  },
+  "unchanged_pages": {
+    "lists": 782,
+    "provenance_sha256": "79a3d3dafe78bf1806ed5767ad0b4cdb0156dde70573da6d5aa9e17bc0cfaa16",
+    "report_sha256": "ea669726a675e5966d7ca646db58a3129a2e722319d147301415ae21a54eee9c"
+  }
+}

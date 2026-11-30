@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from typing import Any, Callable, cast
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import (
     PackageValidation,
@@ -168,6 +170,9 @@ class SuccessorPackageContracts(unittest.TestCase):
         result = validate_package(self.package, corpus, DerivationSchemas())
         self.assertIn("COMPOSITION_SLOT_BIJECTION_MISMATCH", {i.code for i in result.issues})
 
+    # Validates the whole successor package against the published corpus; an
+    # integration workload that sits at the fast-lane budget on CI runners.
+    @pytest.mark.live
     def test_md_n6_missing_closure_read_ref_or_pin_rejects(self) -> None:
         """MD-N6: every line-2b surface is bijective with composition v3."""
         base = _corpus()

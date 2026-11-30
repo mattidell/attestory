@@ -1,0 +1,78 @@
+{
+  "from": {
+    "core": "v112",
+    "registry": "v110",
+    "release": "v110"
+  },
+  "to": {
+    "core": "v113",
+    "registry": "v111",
+    "release": "v111"
+  },
+  "consumer": "v5",
+  "citizens": [
+    "tax.us.2025.rule.eic.line12a-proves-not-claimable",
+    "tax.us.2025.rule.eic.not-claimable-as-dependent-effective",
+    "tax.us.2025.rule.eic-answer.not-claimable-as-dependent"
+  ],
+  "changes": {
+    "package_version": "v113",
+    "release_version": "v111",
+    "members": [
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.eic.line12a-proves-not-claimable",
+          "role": "computation",
+          "schema": "rule-artifact.v16",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.eic.not-claimable-as-dependent-effective",
+          "role": "computation",
+          "schema": "rule-artifact.v17",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.eic-answer.not-claimable-as-dependent",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v4"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.eic-answer.not-claimable-as-dependent",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v5"
+        }
+      }
+    ],
+    "entrypoints": []
+  },
+  "validation": "tools.package_successor.generate_to_directory validated package, registry and release",
+  "inherited_inconsistencies": [],
+  "generated_sha256": {
+    "package.core-calculations.v113.json": "f61adc02513061a1587fca055adfb0230a51bc94c2300f9560e10595b37eabb0",
+    "published-packages.v111.json": "cae3700c1fa3dd31c54f1d3b185501ce60145a06d8fb9c0b4749a5921f11deb7",
+    "demo.release.sli-worksheet-integration.2025.v111.json": "7ba7ae247c9b330fc589c13ae1b2cf8131faadb58911f0fae386cb08ee2a958c"
+  },
+  "rule_sha256": {
+    "rule.eic-answer.not-claimable-as-dependent.v5.json": "a4dd711ed0a8e059bc350836ea93e6da1e47fd5b2574849dfb29c9883ab697fe",
+    "rule.eic.line12a-proves-not-claimable.v1.json": "2b21dec104af94537c4d934f95eaaa19c5b111b4e0e0e4ac7e7cc92779d6c6e4",
+    "rule.eic.not-claimable-as-dependent-effective.v1.json": "edb242e983a5155e6bd742d6d85f2262f4d79d5b7bb2184eb5adc8f31915466f"
+  },
+  "published": [
+    "demo.release.sli-worksheet-integration.2025.v111.json",
+    "package.core-calculations.v113.json",
+    "published-packages.v111.json",
+    "rule.eic-answer.not-claimable-as-dependent.v5.json",
+    "rule.eic.line12a-proves-not-claimable.v1.json",
+    "rule.eic.not-claimable-as-dependent-effective.v1.json"
+  ]
+}

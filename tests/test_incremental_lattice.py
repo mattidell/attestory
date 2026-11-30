@@ -320,6 +320,9 @@ def _demo_state() -> facts.KernelState:
         act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")})), _registry())
 
 
+# A cold restart re-folds the whole registry; an integration workload that
+# sits at the fast-lane budget on CI runners.
+@pytest.mark.live
 def test_forward_harness_cold_restarts_for_retroactive_registry_change() -> None:
     base = _registry()
     changed = _registry()
