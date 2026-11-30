@@ -1,0 +1,146 @@
+{
+ "synthetic/ctc-both-silent": {
+  "graph": {
+   "count": 1736,
+   "sha256": "99974d554bc3afab0174bb736a78cba346d32bc21fb44f0621d2261e3ce2cce6"
+  },
+  "model": {
+   "count": 647,
+   "sha256": "cdc77f70cd529362648d14d47ff9e59f44f56ab0ee530c6b769b8e36d3e5541d"
+  },
+  "page": {
+   "count": 4115,
+   "sha256": "23375840fc628556baecbf59edbcec083a412ef389d69887bedd7fb1958baee1"
+  },
+  "row": {
+   "count": 1353,
+   "sha256": "876e3804f2a4997a33532aba1107696f072c11274994af48ca3169e2078b0377"
+  }
+ },
+ "synthetic/ctc-child-open-silent": {
+  "graph": {
+   "count": 37,
+   "sha256": "ccd7471097778fad5bbcc44a7e04d8b6fc7348e363319512487734c09cfb8b3e"
+  },
+  "model": {
+   "count": 45,
+   "sha256": "12c6750f4c3219c233e8eb8aa29134d60b22c447e58fcaa9aa2c490a20e855fa"
+  },
+  "page": {
+   "count": 130,
+   "sha256": "90ad5a0b93ea7cd5016639134b0edb12f1ec398645906b0928c30374f0772157"
+  },
+  "row": {
+   "count": 430,
+   "sha256": "99248309f079b3b677ba36c914d1a6f2da6c2b5282ef4cbe0239111d712cfb48"
+  }
+ },
+ "synthetic/ctc-child-silent": {
+  "graph": {
+   "count": 1515,
+   "sha256": "4a366aaf975ba3cd618bf86729289fdfd0460413ce2d3724ffe90f005248cc0f"
+  },
+  "model": {
+   "count": 651,
+   "sha256": "9517f49bbe0530e9e0805c247b6e84f79c90ecfba71aa93fb53642b571b87e9d"
+  },
+  "page": {
+   "count": 3699,
+   "sha256": "75fc239e155e8c163508e47cd794e4530425614277457e6bfba3443cbc282890"
+  },
+  "row": {
+   "count": 1286,
+   "sha256": "b362bf9343c705f21a513dba320f66bca9042561b6e659db522b775480414410"
+  }
+ },
+ "synthetic/ctc-relative-silent": {
+  "graph": {
+   "count": 1546,
+   "sha256": "c556dc1f65e09c4cede51613dfcfded19ab70fe0acf5768960ba324c99fda6b8"
+  },
+  "model": {
+   "count": 647,
+   "sha256": "0dbd1e70cc132a09e605efac8913ed489a98b825b44dfdda0d3674024dc6dbd7"
+  },
+  "page": {
+   "count": 3359,
+   "sha256": "4f163f870c5150384abcb5996c32d40be22f938220c9599184d603e41a4316dd"
+  },
+  "row": {
+   "count": 1270,
+   "sha256": "4fb9469fd4b63bbe1329d9824e8325c72b5ec795c7095f4ce7f85b0f6cbe54a1"
+  }
+ },
+ "synthetic/l2a-125-open-silent": {
+  "graph": {
+   "count": 14,
+   "sha256": "6f377acb0b85b7920415595f51ab8cb3993b931bfe766f81d24a904c756f28f4"
+  },
+  "model": {
+   "count": 80,
+   "sha256": "f6ade6213d6227f0a2e864d0ee674b2a58d5d86bd7f8b5144ee86234719f3bd0"
+  },
+  "page": {
+   "count": 309,
+   "sha256": "b8bdf1465ca17458a4e3d0cdbea9587fafae846fd89434f5ab6508b5a52141d9"
+  },
+  "row": {
+   "count": 377,
+   "sha256": "d94e3812ea9ce1473e595acfdc0832fb255659be552347be9d553d15f229e7c6"
+  }
+ },
+ "synthetic/l2a-125-silent": {
+  "graph": {
+   "count": 2843,
+   "sha256": "783372faba4258d8156af9cc525d10925a4dc19c6017a6aed3c413bd93437f7c"
+  },
+  "model": {
+   "count": 1963,
+   "sha256": "9627a7c793f7d8729e165f33c863902c60657a06196a0107d9e6570c0a767ff2"
+  },
+  "page": {
+   "count": 4437,
+   "sha256": "00611d4445e3b3a8dbbbc57794749dfb1886cde1caad4604e450ab1b2c698393"
+  },
+  "row": {
+   "count": 2809,
+   "sha256": "d12b4e3d221fbd080e6dcb03c91fbacd771ba40a74f2f81be7b7a233c9aabe00"
+  }
+ },
+ "synthetic/l2a-two-silent": {
+  "graph": {
+   "count": 2867,
+   "sha256": "334714969dfaa3f077e6bea00105f00f723497344541d24f4d3f2d12ce26526b"
+  },
+  "model": {
+   "count": 1965,
+   "sha256": "2e045c7df330c01f4cb5eb989dc3ec9bdacbb13bfbd1f0070de83739042f0819"
+  },
+  "page": {
+   "count": 4461,
+   "sha256": "c2f3966d566bfaffc918f714230d0ae28bba99125991e991e96557650d2fb4c9"
+  },
+  "row": {
+   "count": 2817,
+   "sha256": "ed0cf5cf8d4632fc7390ec34ca3f5b7d5f6831110f945eedf40178a0c1d489b9"
+  }
+ },
+ "synthetic/m1-stmt-contradict": {
+  "graph": {
+   "count": 1957,
+   "sha256": "68735a8bbedd31dfc809b744138f39ab39527f5d3b0c8eb7b605665f1673d6ee"
+  },
+  "model": {
+   "count": 1409,
+   "sha256": "4ba4684ab4c5a9eb44033bc5d9a375c76c3f3671f56d17e12deb2b93d59fbb8b"
+  },
+  "page": {
+   "count": 4858,
+   "sha256": "bbd13f768ffdeba9332d43e5a396caf6ad7b3028c62820ad287b3d3fd034aef4"
+  },
+  "row": {
+   "count": 1991,
+   "sha256": "f6d074c2023dd52312fa63246a01237ed2077609edbc3ccba82935addea41e08"
+  }
+ }
+}

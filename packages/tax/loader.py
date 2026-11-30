@@ -325,9 +325,14 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
     return pairs
 
 
+# Cores that record each sale amount once, on the sale (ADR 0092). Core v111
+# and its repair v112 change no sale surface.
+SALE_ONLY_CORES = frozenset((_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112"))
+
+
 def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
     """Legacy sale amounts that the sale-only core cannot run beside a sale."""
-    if (package_id, version) != (_CORE_CALCULATIONS, "v110"):
+    if (package_id, version) not in SALE_ONLY_CORES:
         return frozenset()
     return frozenset(
         key
@@ -422,6 +427,9 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         # Core v109 adds four answer-explanation.v1 citizens (ADR 0091) and carries v108's map.
         ("tax.us.2025.package.core-calculations", "v109"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v110"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        # Core v111 derives two answers the record proves and restores the Form 1098 contradiction, and carries v110's map.
+        ("tax.us.2025.package.core-calculations", "v111"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v112"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1064,6 +1072,16 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
         # Sale columns now publish from their sale; only the independent
         # gambling declaration carries over.
         ("tax.us.2025.package.core-calculations", "v110"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        # Core v111 derives two answers the record proves and restores the
+        # Form 1098 contradiction, and carries v110's declaration.
+        ("tax.us.2025.package.core-calculations", "v111"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        ("tax.us.2025.package.core-calculations", "v112"): {
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },

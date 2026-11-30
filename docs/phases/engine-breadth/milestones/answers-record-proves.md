@@ -3,7 +3,7 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "answers-record-proves",
-  "status": "Open. P0 chartered.",
+  "status": "Open. P0 done: no rule-language change needed; five owner questions before Track 1.",
   "retrospective": null,
   "scope": [
     "the two answers the record already proves (line 2a Form 1099-INT tax-exempt interest from a closed box 8 above 0, and the other-dependent answer from a marked roster row) are derived instead of asked, without any return that publishes today newly blocking",
@@ -89,4 +89,70 @@ blocks again instead of silently favoring the record.
 
 ## Decisions
 
+Facts P0 established ([P0](answers-record-proves-evidence/p0.md)); no
+choice is made here.
+
+1. **What the record proves.** Current Form 1099-INT box 8 members summing
+   above 0 prove the line 2a answer (the fact's `no`); a current
+   other-dependent box on either roster proves the other-dependent answer
+   (`no`); a current Form 1098 box 1 member proves the Form 1098 answer
+   (`false`). Presence only, and no closure is needed for it. A recorded
+   zero or an empty family proves nothing.
+2. **Contradictions on v110.** The Form 1098 block is lost (a "no
+   statement" answer beside a statement publishes 40,000). The
+   other-dependent blocks are kept, because derived-answers held those
+   readers. Line 2a has none to restore: admission refuses a "none" answer
+   beside a non-null box 8.
+3. **Language.** No expression can read an absent answer or test closure
+   without raising. A selection path's `source_nonempty` activity (ADR 0077
+   Part 4, one path on `rule-artifact.v16` per ADR 0085) is a presence test
+   that raises nothing, and a block may name the answer it waits on (ADR
+   0086, `rule-artifact.v17`). An effective-answer rule built from them, read
+   by successors of the six consumers, does both behaviors with no
+   evaluator, operation or schema change. No ADR was drafted.
+4. **A rule cannot publish the answer's own symbol.** The runner records it
+   inapplicable with neither `guard_result` nor `superseded_by` when the
+   answer is recorded, and `derivation-record.v9` rejects the run.
+5. **Replay.** On a scratch successor (v111), 809 lists (775 recorded, 34
+   synthetic): no recorded list's page moved; the 12 errors are the same on
+   both cores; nine synthetic lists move, each where an answer was proved,
+   the Form 1098 contradiction blocks, or an unanswered question changes.
+   No return that publishes on v110 newly blocks except the contradiction.
+
+Owner questions (P0 section 5): accept the design or ask for a language
+ADR; ask completeness instead of the question when a proving row's family
+is open; presence provenance for marked rows and Form 1098; the Form 1098
+question beside completeness when nothing is recorded and the family is
+open; a sentence for the restored contradiction.
+
+Foreman dispositions (2026-11-29, taken on the recommendations under the
+owner's standing grant; the owner may change any of them):
+
+6. **Design.** The effective-answer design, with no rule-language change.
+7. **Proving row, family open, unanswered:** ask the completeness question
+   only (line 2a box 8, other-dependent roster), as Form 1098 already does.
+8. **Presence provenance.** The other-dependent answer cites the marked-row
+   helper, which reads the current affirmative marks. The box 8 answer
+   cites its helper, which pins every recorded box 8 amount. A proved Form
+   1098 answer cites the recorded box 1 statement, its closure finding, and
+   the family directly.
+9. **Form 1098, nothing recorded, family open, unanswered:** keep the
+   closed-family proof for Form 1098 only (the `effective-closed` shape),
+   so the return asks only completeness, as v110 does. No new question.
+10. **Contradiction sentence.** Parked; the restored block shows the
+    generic blocked text.
+
 ## Tracks
+
+1. **Track 1: land the successor.** Publish the P0 design as the next
+   unused versions (core, registry, release; rule artifacts at
+   `rule-artifact.v16`/`v17`), with dispositions 6-10: two answer-level
+   presence helpers for box 8 and other dependents, three effective-answer
+   rules, and six consumer successors. Form 1098 reads the closed family
+   directly. The repair uses per-member readings of the checkbox values
+   for the marked-row helper and the two roster conflict guards. Loader entries the new
+   core needs. Tests for each answer path (recorded, proved, unproved,
+   proving row with family open), the restored Form 1098 block, and the
+   older core unchanged. Full-surface replay in parallel shards with
+   pinned census and error set, and controls, as committed evidence
+   `answers-record-proves-evidence/track1.md`. Fresh review and repair.

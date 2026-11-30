@@ -1,0 +1,137 @@
+{
+  "schema": "rule-artifact.v17",
+  "id": "tax.us.2025.rule.line2a-scope.f1099int-tax-exempt-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "publishes": "tax.us.2025.line2a-scope.f1099int-tax-exempt-effective",
+  "notes": "The line 2a tax-exempt interest answer as the consumers read it. When the filer's answer is current it is the answer and nothing of the record is read. Otherwise current Form 1099-INT box 8 members summing above 0 prove tax-exempt interest was received (no); when they prove nothing the block names the answer and the question is asked. Never derives an absence.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "answered",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.line2a-scope.no-f1099int-tax-exempt"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+              "version": "v1"
+            },
+            "value": "yes"
+          },
+          "else": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+              "version": "v1"
+            },
+            "value": "no"
+          }
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [
+        "tax.us.2025.f1099int.b8-recorded-amount"
+      ],
+      "pins": [
+        {
+          "id": "tax.us.2025.f1099int.b8-recorded-amount",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        }
+      ],
+      "when": true,
+      "value": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1099int.b8-recorded-amount"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+            "version": "v1"
+          },
+          "value": "no"
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.line2a-scope.no-f1099int-tax-exempt"
+          ]
+        }
+      }
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.line2a-scope.f1099int-tax-exempt-effective.conflict"
+      ],
+      "pins": []
+    }
+  }
+}

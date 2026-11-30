@@ -31,7 +31,12 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.findings import FindingState, companion_registry_for_package, project
 from packages.kernel.horizons import current_horizon_id
 from packages.kernel.schema_registry import SchemaRegistry
-from packages.tax.loader import retired_sale_companions
+from packages.tax.loader import (
+    code_b_scalar_presence_pairs,
+    no1099b_scalar_presence_pairs,
+    noncovered_scalar_presence_pairs,
+    retired_sale_companions,
+)
 
 Json = dict[str, Any]
 Members = Mapping[str, Mapping[str, Any]]
@@ -59,18 +64,38 @@ def _bundle_facts(members: Members) -> set[str]:
     }
 
 
+def _legacy_sale_facts(companions: frozenset[str]) -> frozenset[str]:
+    """The companion facts and their retired closure and check vocabulary."""
+    closure_answers = {
+        f"{sale.removesuffix('-txn')}-{column}.source-closure"
+        for fact in companions
+        for sale, _, column in (fact.rpartition("."),)
+    }
+    checked_sales = {
+        sale
+        for pairs in (noncovered_scalar_presence_pairs(), no1099b_scalar_presence_pairs(),
+                      code_b_scalar_presence_pairs())
+        for fact, sale in pairs.items() if fact in companions
+    }
+    check_facts = {
+        f"{sale}.{suffix}" for sale in checked_sales
+        for suffix in ("amounts-agree", "amounts-check-inert-path-unwritten")
+    }
+    return companions | closure_answers | check_facts
+
+
 def retired_surface(package: tuple[str, str], predecessor: Members, successor: Members) -> RetiredSurface:
     """The successor's bundles and every fact type and member it retires.
 
-    ``predecessor`` and ``successor`` map member id to body for the core the
-    successor succeeds (v109 for v110) and the successor itself. The
-    retirement is a property of that pair, not of the core a workspace has
-    in force, so a return saved under any earlier core migrates the same way.
-    Every retired sale companion must be among the retired facts.
+    Package member and vocabulary differences come from the supplied pair.
+    The target's legacy sale vocabulary is included independently, so passing
+    a sale-only predecessor still retires the full v109 sale surface.
     """
-    retired_facts = frozenset(_bundle_facts(predecessor) - _bundle_facts(successor))
-    if not retired_sale_companions(*package) <= retired_facts:
-        raise SaleOnlyAdoptionError("the successor must retire every sale companion its predecessor declares")
+    successor_facts = _bundle_facts(successor)
+    legacy_sale_facts = _legacy_sale_facts(retired_sale_companions(*package))
+    if legacy_sale_facts & successor_facts:
+        raise SaleOnlyAdoptionError("the successor must retire every legacy sale fact")
+    retired_facts = legacy_sale_facts | (_bundle_facts(predecessor) - successor_facts)
     return RetiredSurface(
         successor_bundles={
             name: body for name, body in successor.items() if "fact_types" in body
@@ -189,11 +214,18 @@ def adopt_sale_only_core(
     contents = log.read()
     if contents.revision != expected_revision:
         raise SaleOnlyAdoptionError("adoption was prepared at a different workspace revision")
-    package = adoption["payload"]["package"]
+    pin = adoption["payload"]["package"]
+    package = (pin["id"], pin["version"])
     migration = sale_only_migration(
-        contents.acts, package=(package["id"], package["version"]),
+        contents.acts, package=package,
         predecessor=predecessor, successor=successor, registry=log.registry,
         actor=adoption["actor"], at=adoption["at"], act_prefix=act_prefix,
     )
     final = {**adoption, "committed_against": expected_revision + len(migration)}
+    legacy_sale_facts = _legacy_sale_facts(retired_sale_companions(*package))
+    if legacy_sale_facts:
+        registry = companion_registry_for_package(log.registry, package)
+        candidate = project((*contents.acts, *migration, final), registry)
+        if current_retired_findings(candidate, legacy_sale_facts):
+            raise SaleOnlyAdoptionError("adoption would leave a current retired sale fact")
     return log.append_batch([*migration, final], expected_revision=expected_revision)

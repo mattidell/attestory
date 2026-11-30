@@ -1,0 +1,137 @@
+{
+  "schema": "rule-artifact.v17",
+  "id": "tax.us.2025.rule.ctc.other-dependent-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "publishes": "tax.us.2025.ctc.other-dependent-effective",
+  "notes": "Scratch evidence for answers-record-proves P0. Not a citizen. The filer's answer when one is current. Otherwise a current row of the record (no closure) proves an other dependent: the question's yes records no; when it proves nothing the block names the answer and the question is asked. Never derives an absence.",
+  "selection": {
+    "mode": "exclusive_presence",
+    "conflict": "refuse",
+    "paths": [
+      {
+        "id": "answered",
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.ctc.no-other-dependent",
+              "version": "v1"
+            }
+          ]
+        },
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.ctc.no-other-dependent"
+        ],
+        "pins": [
+          {
+            "id": "tax.us.2025.ctc.no-other-dependent",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "when": true,
+        "value": {
+          "op": "choose",
+          "when": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.ctc.no-other-dependent"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.ctc.no-other-dependent",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.ctc.no-other-dependent",
+              "version": "v1"
+            },
+            "value": "yes"
+          },
+          "else": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.ctc.no-other-dependent",
+              "version": "v1"
+            },
+            "value": "no"
+          }
+        }
+      }
+    ],
+    "default": {
+      "id": "neither",
+      "reads_subject_results": [],
+      "requires": [
+        "tax.us.2025.odc.other-dependent-marked-rows"
+      ],
+      "pins": [
+        {
+          "id": "tax.us.2025.odc.other-dependent-marked-rows",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        }
+      ],
+      "when": true,
+      "value": {
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.odc.other-dependent-marked-rows"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.ctc.no-other-dependent",
+            "version": "v1"
+          },
+          "value": "no"
+        },
+        "else": {
+          "op": "block",
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.ctc.no-other-dependent"
+          ]
+        }
+      }
+    },
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.ctc.other-dependent-effective.conflict"
+      ],
+      "pins": []
+    }
+  }
+}

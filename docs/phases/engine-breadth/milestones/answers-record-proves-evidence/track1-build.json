@@ -1,0 +1,246 @@
+{
+  "from": {
+    "core": "v110",
+    "registry": "v108",
+    "release": "v108"
+  },
+  "to": {
+    "core": "v111",
+    "registry": "v109",
+    "release": "v109"
+  },
+  "changes": {
+    "package_version": "v111",
+    "release_version": "v109",
+    "members": [
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.f1099int.b8-recorded-amount",
+          "role": "computation",
+          "schema": "rule-artifact.v16",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.odc.other-dependent-marked-rows",
+          "role": "computation",
+          "schema": "rule-artifact.v16",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.line2a-scope.f1099int-tax-exempt-effective",
+          "role": "computation",
+          "schema": "rule-artifact.v17",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.ctc.other-dependent-effective",
+          "role": "computation",
+          "schema": "rule-artifact.v17",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "add",
+        "new": {
+          "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
+          "role": "computation",
+          "schema": "rule-artifact.v17",
+          "version": "v1"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.form1040-line2a",
+          "role": "computation",
+          "schema": "rule-artifact.v3",
+          "version": "v4"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.form1040-line2a",
+          "role": "computation",
+          "schema": "rule-artifact.v3",
+          "version": "v5"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.form1040-line12e",
+          "role": "computation",
+          "schema": "rule-artifact.v4",
+          "version": "v4"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.form1040-line12e",
+          "role": "computation",
+          "schema": "rule-artifact.v4",
+          "version": "v5"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.ctc-sch8812-line-6",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v2"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.ctc-sch8812-line-6",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v3"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.odc-dependent-present",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v1"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.odc-dependent-present",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v2"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.odc-child-marked-conflict",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v1"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.odc-child-marked-conflict",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v2"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.odc-relative-marked-conflict",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v1"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.odc-relative-marked-conflict",
+          "role": "computation",
+          "schema": "rule-artifact.v14",
+          "version": "v2"
+        }
+      }
+    ],
+    "entrypoints": [
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.form1040-line2a",
+          "version": "v4"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.form1040-line2a",
+          "version": "v5"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.form1040-line12e",
+          "version": "v4"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.form1040-line12e",
+          "version": "v5"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.ctc-sch8812-line-6",
+          "version": "v2"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.ctc-sch8812-line-6",
+          "version": "v3"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.odc-child-marked-conflict",
+          "version": "v1"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.odc-child-marked-conflict",
+          "version": "v2"
+        }
+      },
+      {
+        "op": "replace",
+        "old": {
+          "id": "tax.us.2025.rule.odc-relative-marked-conflict",
+          "version": "v1"
+        },
+        "new": {
+          "id": "tax.us.2025.rule.odc-relative-marked-conflict",
+          "version": "v2"
+        }
+      }
+    ]
+  },
+  "validation": "tools.package_successor.generate_to_directory validated package, registry and release",
+  "inherited_inconsistencies": [],
+  "generated_sha256": {
+    "package.core-calculations.v111.json": "ce928b3f17118db1794a919c296923ee9ed20ff5f7cd74e84bdc5c596bbe1ec3",
+    "published-packages.v109.json": "58bfa488416a59256c38f22f3f00a4ce68f92e518ce8101ab1f03d69a994e7e6",
+    "demo.release.sli-worksheet-integration.2025.v109.json": "79d4a5db9492cc2d788dcbc2c4286f73d578a678fa374510c0af5b083361f297"
+  },
+  "rule_sha256": {
+    "rule.ctc-sch8812-line-6.v3.json": "50c2311e0e0caa59d0b59adcee9129b0bbfd7d933acd7030a7820adb4baa2ee2",
+    "rule.ctc.other-dependent-effective.json": "aefc32eb613ab695044a7058cf8685a46bf09143cbd203440a16e91510c2baf1",
+    "rule.f1098-scope.mortgage-statement-effective.json": "d60384a363b806470107c09d20be4a053b4d2df80db90c82212236b94b38532a",
+    "rule.f1099int.b8-recorded-amount.json": "c84415dd2908755b9089da9f36ce9dc62871e71be34a19117225ba897c61d749",
+    "rule.form1040-line12e.v5.json": "11bcdb0a0e813ef1ebb33d1885a2c04f65bfb23b4a23cc0639cf91139b31c1b5",
+    "rule.form1040-line2a.v5.json": "0380f9495ff3718cbac7c19a9ce9bbb68f6f103877f63186bb4d6724bef9378b",
+    "rule.line2a-scope.f1099int-tax-exempt-effective.json": "63a123624358af4671662ba421e8982f45be6cd26c5776b75d230ea580829837",
+    "rule.odc-child-marked-conflict.v2.json": "61a6d50d5d8c716afe9a8a6f1e3222e21c830329346e6eef3dd6937ac25cc2b9",
+    "rule.odc-dependent-present.v2.json": "1b1745603a55ebc693305f589c659e8469b685658d562a4a183f6053d497ec19",
+    "rule.odc-relative-marked-conflict.v2.json": "a1e54c5cbdc5044250ce88a94caf92d4f2dd71ab38b924b104118556f923f25c",
+    "rule.odc.other-dependent-marked-rows.json": "549fab44f755dfe09889cfc503ad9afb78a9e0ec471fd90ba9413f34631df809"
+  },
+  "published": [
+    "demo.release.sli-worksheet-integration.2025.v109.json",
+    "package.core-calculations.v111.json",
+    "published-packages.v109.json",
+    "rule.ctc-sch8812-line-6.v3.json",
+    "rule.ctc.other-dependent-effective.json",
+    "rule.f1098-scope.mortgage-statement-effective.json",
+    "rule.f1099int.b8-recorded-amount.json",
+    "rule.form1040-line12e.v5.json",
+    "rule.form1040-line2a.v5.json",
+    "rule.line2a-scope.f1099int-tax-exempt-effective.json",
+    "rule.odc-child-marked-conflict.v2.json",
+    "rule.odc-dependent-present.v2.json",
+    "rule.odc-relative-marked-conflict.v2.json",
+    "rule.odc.other-dependent-marked-rows.json"
+  ]
+}

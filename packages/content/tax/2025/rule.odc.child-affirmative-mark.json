@@ -1,0 +1,48 @@
+{
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "pins": [],
+  "when": true,
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "schema": "rule-artifact.v14",
+  "id": "tax.us.2025.rule.odc.child-affirmative-mark",
+  "version": "v1",
+  "publishes": "tax.us.2025.odc.child-affirmative-mark",
+  "requires": [
+    "tax.us.2025.odc.child.other-dependent-box"
+  ],
+  "subject": {
+    "id": "tax.us.2025.odc.child.other-dependent-box",
+    "version": "v1"
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.odc.child.other-dependent-box"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.odc.child.other-dependent-box",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": 1,
+    "else": 0
+  },
+  "notes": "1 when this child's current other-dependent box is affirmative, else 0. Reads the mark independently of roster closure and credit eligibility."
+}
