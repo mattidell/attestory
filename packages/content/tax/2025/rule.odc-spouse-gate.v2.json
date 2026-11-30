@@ -1,0 +1,113 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule8812.part-i",
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.rule.odc-spouse-gate",
+  "notes": "Return level. Joint return with an other dependent present: spouse SSN or ITIN. v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (odc.spouse-tin-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "pins": [],
+  "publishes": "tax.us.2025.odc.spouse-gate",
+  "requires": [
+    "tax.us.2025.odc.dependent-present",
+    "filing_status"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v14",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "else": 1,
+    "op": "choose",
+    "then": {
+      "else": 1,
+      "op": "choose",
+      "then": {
+        "else": 1,
+        "op": "choose",
+        "then": {
+          "else": {
+            "code": "DEPENDENCY_INVALID",
+            "op": "block"
+          },
+          "op": "choose",
+          "then": 1,
+          "when": {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.odc.spouse-tin-effective",
+              "op": "ref"
+            },
+            "op": "categorical_compare",
+            "right": {
+              "fact_type": {
+                "id": "tax.us.2025.odc.spouse-tin",
+                "version": "v1"
+              },
+              "op": "category_literal",
+              "value": "yes"
+            }
+          }
+        },
+        "when": {
+          "args": [
+            {
+              "condition": {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.odc.dependent-present",
+                  "op": "ref"
+                },
+                "op": "compare",
+                "right": 1
+              },
+              "members": [
+                {
+                  "name": "tax.us.2025.odc.spouse-tin-effective",
+                  "op": "ref"
+                }
+              ],
+              "op": "conditional_dependency_set"
+            }
+          ],
+          "op": "all"
+        }
+      },
+      "when": {
+        "cmp": "eq",
+        "left": {
+          "name": "filing_status",
+          "op": "ref"
+        },
+        "op": "categorical_compare",
+        "right": {
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "op": "category_literal",
+          "value": "married_filing_jointly"
+        }
+      }
+    },
+    "when": {
+      "cmp": "eq",
+      "left": {
+        "name": "tax.us.2025.odc.dependent-present",
+        "op": "ref"
+      },
+      "op": "compare",
+      "right": 1
+    }
+  },
+  "version": "v2",
+  "when": true
+}

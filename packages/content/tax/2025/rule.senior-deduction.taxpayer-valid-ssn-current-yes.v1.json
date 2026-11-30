@@ -1,0 +1,88 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.senior-deduction.taxpayer-valid-ssn-current-yes",
+  "notes": "The filer's SSN is valid for employment and was issued before the due date, so the filer has an SSN or ITIN issued on or before it. 1 when the current answer is 'yes'; 0 for any other answer or none. Zero is never an answer; only effective answers read this result.",
+  "pins": [],
+  "publishes": "tax.us.2025.senior-deduction.taxpayer-valid-ssn-current-yes",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v17",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "selection": {
+    "conflict": "refuse",
+    "default": {
+      "id": "neither",
+      "pins": [],
+      "reads_subject_results": [],
+      "requires": [],
+      "value": 0,
+      "when": true
+    },
+    "mode": "exclusive_presence",
+    "paths": [
+      {
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+              "version": "v1"
+            }
+          ]
+        },
+        "id": "recorded",
+        "pins": [
+          {
+            "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+        ],
+        "value": {
+          "else": 0,
+          "op": "choose",
+          "then": 1,
+          "when": {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+              "op": "ref"
+            },
+            "op": "categorical_compare",
+            "right": {
+              "fact_type": {
+                "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+                "version": "v1"
+              },
+              "op": "category_literal",
+              "value": "yes"
+            }
+          }
+        },
+        "when": true
+      }
+    ],
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.senior-deduction.taxpayer-valid-ssn-current-yes.conflict"
+      ],
+      "pins": []
+    }
+  },
+  "version": "v1",
+  "when": true
+}

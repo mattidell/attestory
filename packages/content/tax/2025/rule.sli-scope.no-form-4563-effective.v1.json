@@ -1,0 +1,174 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.sli-scope.no-form-4563-effective",
+  "notes": "The current explicit answer wins and no other answer is read. Otherwise a current proving answer (ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes, ss-benefits-scope.no-form-4563-current-yes, ctc.no-puerto-rico-or-4563-exclusion-current-yes) settles it as 'yes'; otherwise the existing question is asked.",
+  "pins": [],
+  "publishes": "tax.us.2025.sli-scope.no-form-4563-effective",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v17",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "selection": {
+    "conflict": "refuse",
+    "default": {
+      "id": "neither",
+      "pins": [
+        {
+          "id": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        },
+        {
+          "id": "tax.us.2025.ss-benefits-scope.no-form-4563-current-yes",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        },
+        {
+          "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+          "origin": "assertion",
+          "role": "input",
+          "version": "v1"
+        }
+      ],
+      "reads_subject_results": [],
+      "requires": [
+        "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
+        "tax.us.2025.ss-benefits-scope.no-form-4563-current-yes",
+        "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes"
+      ],
+      "value": {
+        "else": {
+          "code": "DEPENDENCY_ABSENT",
+          "missing": [
+            "tax.us.2025.sli-scope.no-form-4563"
+          ],
+          "op": "block"
+        },
+        "op": "choose",
+        "then": {
+          "fact_type": {
+            "id": "tax.us.2025.sli-scope.no-form-4563",
+            "version": "v1"
+          },
+          "op": "category_literal",
+          "value": "yes"
+        },
+        "when": {
+          "args": [
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            },
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.ss-benefits-scope.no-form-4563-current-yes",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            },
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            }
+          ],
+          "op": "any"
+        }
+      },
+      "when": true
+    },
+    "mode": "exclusive_presence",
+    "paths": [
+      {
+        "activity": {
+          "kind": "source_nonempty",
+          "member_fact_types": [
+            {
+              "id": "tax.us.2025.sli-scope.no-form-4563",
+              "version": "v1"
+            }
+          ]
+        },
+        "id": "answered",
+        "pins": [
+          {
+            "id": "tax.us.2025.sli-scope.no-form-4563",
+            "origin": "assertion",
+            "role": "input",
+            "version": "v1"
+          }
+        ],
+        "reads_subject_results": [],
+        "requires": [
+          "tax.us.2025.sli-scope.no-form-4563"
+        ],
+        "value": {
+          "else": {
+            "fact_type": {
+              "id": "tax.us.2025.sli-scope.no-form-4563",
+              "version": "v1"
+            },
+            "op": "category_literal",
+            "value": "no"
+          },
+          "op": "choose",
+          "then": {
+            "fact_type": {
+              "id": "tax.us.2025.sli-scope.no-form-4563",
+              "version": "v1"
+            },
+            "op": "category_literal",
+            "value": "yes"
+          },
+          "when": {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.sli-scope.no-form-4563",
+              "op": "ref"
+            },
+            "op": "categorical_compare",
+            "right": {
+              "fact_type": {
+                "id": "tax.us.2025.sli-scope.no-form-4563",
+                "version": "v1"
+              },
+              "op": "category_literal",
+              "value": "yes"
+            }
+          }
+        },
+        "when": true
+      }
+    ],
+    "refusal": {
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.rule.sli-scope.no-form-4563-effective.conflict"
+      ],
+      "pins": []
+    }
+  },
+  "version": "v1",
+  "when": true
+}
