@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "f1098-box-order",
-  "status": "Open 2026-11-30.",
+  "status": "Closed 2026-11-30. Projection change only; core v116, registry v114, release v114 stand.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-f1098-box-order.md",
   "scope": [
     "the mortgage borrowing explanation lists its Form 1098 box observations in box order, and every other list in that block in a stated order, whatever the process hash seed",
     "any other presentation-model list whose order follows set iteration is listed; same-shaped fixes in packages/derivation/presentation_projection.py are made, others are parked"
@@ -23,7 +24,7 @@
       "docs/phases/engine-breadth/milestones/f1098-box-order.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-30-sch8812-line2b.md",
+      "docs/milestone-retrospectives/2026-11-30-f1098-box-order.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -62,11 +63,27 @@ the same record should draw it the same way every time.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate (a `packages/derivation/` change).
 
+## Outcome
+
+Track 1 orders the borrowing block's lists in
+`packages/derivation/presentation_projection.py`: box observations by
+box number, then by finding identity, and relationships and effective
+answers by their identity. The inventory found no other seed-dependent
+list in the presentation model. Two paths choose members by set order
+(a report's `answerConflicts` and one `recordedApplicableClaims` slot);
+on those paths the same record can still give a different set of
+entries under another hash seed, and fixing them changes membership, so
+both are parked in the roadmap
+([Parked work](../engine-breadth-roadmap.md#parked-work-and-open-questions)). See
+the [Track 1 evidence](f1098-box-order-evidence/track1.md).
+
 ## Contracts
 
 - C1. Every list in `mortgageBorrowingExplanation` has an order stated in
   code and independent of the hash seed; box observations follow box
-  number.
+  number. The order applies to the entries each list receives; the two
+  set-order selections of which entries a list receives are parked (see
+  Outcome).
 - C2. Only list order changes: the same members, values and text, on the
   same runs. No kernel, schema, content or published-file change.
 - C3. A test, honest about fast or live within the fast-lane budget,

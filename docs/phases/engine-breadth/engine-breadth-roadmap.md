@@ -1395,6 +1395,19 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — Form 1098 Boxes Show in Box Order (2025)
+
+[Plan](milestones/f1098-box-order.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-f1098-box-order.md`.
+Projection change only; core v116, registry v114 and release v114 stand.
+
+The mortgage borrowing explanation lists Form 1098 box 2 before box 3,
+and its relationships and effective answers in identity order, whatever
+the process hash seed. Twelve before-and-after projections (nine
+synthetic mortgage configurations, three recorded demo histories) match
+after sorting lists, with equal derivation reports. Two fields that pick
+their members by set order are parked.
+
 ## Bounded return — Schedule 8812 Line 2b Counts the Housing Deduction (2025)
 
 [Plan](milestones/sch8812-line2b.md); retrospective:
