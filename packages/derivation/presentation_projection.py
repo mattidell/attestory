@@ -6932,6 +6932,15 @@ def build_presentation_model(
     answer_explanations = _answer_explanation_sentences(
         resolved_members, state, current_finding_ids=current_finding_ids,
     )
+    # A current Form 2555 amount needs a review link beside its separate
+    # answer explanation. The linked target stays the same as when unanswered.
+    amount_fact = "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+    amount_review_prompt = "Review your recorded answer about Form 2555 amounts."
+    amount_explanations = {}
+    for group_id, question_group in question_groups.items():
+        target = question_group["answerTarget"]
+        if target["factTypeId"] == amount_fact and target["factId"] in answer_explanations:
+            amount_explanations[group_id] = answer_explanations[target["factId"]]
     member_violation_targets: dict[tuple[str, str], set[str]] = {}
     for pub in publications_by_id.values():
         sym = str(pub.get("symbol") or "")
@@ -7081,6 +7090,12 @@ def build_presentation_model(
             resolved["reasons"] = _expand_withholding_reasons(
                 resolved["reasons"], resolved.get("questionRefs", ()), display_reasons,
             )
+        for reference in resolved.get("questionRefs", ()):
+            explanation = amount_explanations.get(reference["groupId"])
+            if explanation is not None:
+                for index in reference["reasonIndices"]:
+                    resolved["reasons"][index]["sentence"] = amount_review_prompt
+                answer_sentences.add(explanation)
         if answer_sentences:
             # Append the unlinked sentences after assigning existing reason indices.
             reasons = resolved.setdefault("reasons", [])
@@ -7155,7 +7170,8 @@ def build_presentation_model(
         "sectionRoots": section_roots,
         "dispositionNodes": disposition_nodes,
         "questionGroups": [
-            question_groups[group_id]
+            {**question_groups[group_id], "question": amount_review_prompt}
+            if group_id in amount_explanations else question_groups[group_id]
             for group_id in sorted(used_question_group_ids)
         ],
     }

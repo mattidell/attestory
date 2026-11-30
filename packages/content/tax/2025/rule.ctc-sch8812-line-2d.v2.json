@@ -1,0 +1,70 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ctc.sch8812.line-2a",
+      "tax.us.2025.ctc.sch8812.line-2b",
+      "tax.us.2025.ctc.sch8812.line-2c"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule8812.part-i",
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.rule.ctc-sch8812-line-2d",
+  "notes": "Schedule 8812 line 2d: add separately resolved lines 2a, 2b and 2c.",
+  "pins": [
+    {
+      "id": "tax.us.2025.ctc.sch8812.line-2a",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ctc.sch8812.line-2b",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ctc.sch8812.line-2c",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.ctc.sch8812.line-2d",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.line-2a",
+    "tax.us.2025.ctc.sch8812.line-2b",
+    "tax.us.2025.ctc.sch8812.line-2c"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v14",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "args": [
+      {
+        "name": "tax.us.2025.ctc.sch8812.line-2a",
+        "op": "ref"
+      },
+      {
+        "name": "tax.us.2025.ctc.sch8812.line-2b",
+        "op": "ref"
+      },
+      {
+        "name": "tax.us.2025.ctc.sch8812.line-2c",
+        "op": "ref"
+      }
+    ],
+    "op": "add"
+  },
+  "version": "v2",
+  "when": true
+}

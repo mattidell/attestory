@@ -26,7 +26,7 @@ from packages.tax.loader import (
 )
 from tests.evidence_loader import load
 from tools.recorded_replay import CONTENT, RELEASE_STEM, RELEASES, core_fingerprint, resolve_core
-from tools.required_versus_read import latest_core_package, walk_reads
+from tools.required_versus_read import walk_reads
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs/phases/engine-breadth/milestones/broad-answers-prove-evidence"
 P = "tax.us.2025."
@@ -73,9 +73,8 @@ def test_applied_set_matches_the_contract_counts() -> None:
     assert (CONTENT / "rule.eic.line12a-proves-not-claimable.v1.json").exists()
 
 
-def test_latest_core_is_v115_and_moves_only_the_applied_set() -> None:
-    path, successor = latest_core_package(CONTENT)
-    assert Path(path) == resolve_core("v115").package_path
+def test_core_v115_moves_only_the_applied_set() -> None:
+    successor = _read(resolve_core("v115").package_path)
     predecessor = _read(resolve_core("v114").package_path)
     members = {m["id"]: m for m in predecessor["members"]}
     for stem, (old, new) in CONSUMERS.items():
