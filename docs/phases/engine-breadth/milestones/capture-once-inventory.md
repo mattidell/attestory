@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "capture-once-inventory",
-  "status": "Open 2026-11-30. Track 1 built and replayed. Review pending.",
+  "status": "Closed 2026-11-30. Core v114, registry v112, release v112.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-capture-once-inventory.md",
   "scope": [
     "inventory every amount or answer the 2025 content captures in more than one form outside the sale stacks ADR 0092 covers (ADR 0054 and ADR 0061 twin and triple scalars, and any other duplicate capture found)",
     "classify each as a named model boundary with a known direction of flow, or a workaround that should capture once and derive",
@@ -119,7 +120,9 @@ retires the ones that are workarounds.
 3. Should grouped scope answers, overlapping valid-SSN answers, the
    childless EIC and standard-deduction age questions, and the direct FTC
    line 17 and Schedule 2 regular-tax-addition absences move to shared
-   upstream capture? **Recommend deferring.** First establish
+   upstream capture? Grouped scope includes the Schedule 1 lines 24a–24z
+   absence and the SSA worksheet's narrower line 24z write-in absence.
+   **Recommend deferring.** First establish
    exactly which predicates are equivalent, which implications are
    one-way, and how each existing scoped and contradictory answer
    would migrate.

@@ -1395,6 +1395,22 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — Every Amount Is Captured Once (2025)
+
+[Plan](milestones/capture-once-inventory.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-capture-once-inventory.md`.
+Core v114, registry v112, release v112; no rule-language, schema or kernel
+change.
+
+An inventory of core v113 found no live ADR 0054 or ADR 0061 companion
+outside the sale stacks ADR 0092 retired. The Form 1099-R, SSA-1099 and
+Form 1099-K consistency checks compare independent source boxes and stay
+as boundaries. On v114 a positive current return-level Form 1099-B box 4
+total answers line 25b's presence question; an explicit answer wins and a
+zero or missing total still asks. No recorded list's page moved; one
+synthetic list newly publishes line 25b. Replay parts are now bound to
+their input shards and checked against the census.
+
 ## Bounded return — The Credit Stops Re-Asking Whether Someone Can Claim You (2025)
 
 [Plan](milestones/eic-claimable-derived.md); retrospective:
@@ -1680,10 +1696,18 @@ delivers an item removes it.
 - A basis consistency question about a sale with no Form 1099-B does not
   name the sale, because its rule does not say which amount disagrees
   (ADR 0089 third amendment, Parked).
-- Other twin and triple scalar shapes (ADR 0054 and ADR 0061 provisions
-  outside the sale stacks ADR 0092 covers) remain an open architecture
-  question under the owner's capture-once direction (2026-11-27); no
-  other duplicate capture has been inventoried.
+- Shared capture of overlapping answers (capture-once-inventory owner
+  question 3, deferred): grouped scope answers, including the Schedule 1
+  lines 24a–24z absence and the SSA worksheet's line 24z write-in absence,
+  overlapping valid-SSN answers, the credit's age-25-under-65 question
+  against the age-65 question, and the direct foreign tax credit's line 17 absence against
+  the narrower Schedule 2 absence. Each needs its equivalent predicates,
+  one-way implications and a migration for existing answers before reuse
+  ([P0 inventory](milestones/capture-once-inventory-evidence/p0.md)).
+- An explicit line 25b box 4 "No" beside a positive recorded residual
+  total is inconsistent but excludes the amount on explicit precedence;
+  a conflict policy is a separate design (capture-once-inventory
+  Disposition 2).
 - Other questions could declare answer explanations (ADR 0091, which
   adopts only the four Exception 1 "no" sentences).
 - Recorded lists produce only one of the six optional model blocks
