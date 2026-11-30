@@ -1,0 +1,271 @@
+{
+  "line25b": {
+    "agreed": [
+      {
+        "disposition": "published_value",
+        "explain": null,
+        "reasons": null,
+        "value": 125
+      },
+      {
+        "disposition": "published_value",
+        "explain": null,
+        "reasons": null,
+        "value": 125
+      }
+    ],
+    "amount-only": [
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      },
+      {
+        "disposition": "published_value",
+        "explain": null,
+        "reasons": null,
+        "value": 125
+      }
+    ],
+    "corrected-to-zero": [
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      },
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      }
+    ],
+    "explicit-no": [
+      {
+        "disposition": "computed_zero",
+        "explain": null,
+        "reasons": null,
+        "value": 0
+      },
+      {
+        "disposition": "computed_zero",
+        "explain": null,
+        "reasons": null,
+        "value": 0
+      }
+    ],
+    "explicit-no-with-amount": [
+      {
+        "disposition": "computed_zero",
+        "explain": null,
+        "reasons": null,
+        "value": 0
+      },
+      {
+        "disposition": "computed_zero",
+        "explain": null,
+        "reasons": null,
+        "value": 0
+      }
+    ],
+    "explicit-yes-zero": [
+      {
+        "disposition": "computed_zero",
+        "explain": null,
+        "reasons": null,
+        "value": 0
+      },
+      {
+        "disposition": "computed_zero",
+        "explain": null,
+        "reasons": null,
+        "value": 0
+      }
+    ],
+    "retracted-amount": [
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      },
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      }
+    ],
+    "silent": [
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      },
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      }
+    ],
+    "yes-only": [
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Enter the federal income tax withheld in box 4 of Form 1099-B or substitute statements that report no closed sale. Do not include a statement whose box 4 you already entered, with or without a sale. If more than one remaining statement, enter the total. If box 4 is blank, enter $0."
+          }
+        ],
+        "value": null
+      },
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Enter the federal income tax withheld in box 4 of Form 1099-B or substitute statements that report no closed sale. Do not include a statement whose box 4 you already entered, with or without a sale. If more than one remaining statement, enter the total. If box 4 is blank, enter $0."
+          }
+        ],
+        "value": null
+      }
+    ],
+    "zero-only": [
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      },
+      {
+        "disposition": "blocked",
+        "explain": null,
+        "reasons": [
+          {
+            "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+          }
+        ],
+        "value": null
+      }
+    ]
+  },
+  "provenance_controls": [
+    "line-pins-effective-answer-and-current-amount",
+    "explicit-no-line-pins-only-effective-answer-from-bucket",
+    "correction-replaces-proof",
+    "retraction-removes-effective-answer-and-line"
+  ],
+  "residual_input_pins": {
+    "amount-only": {
+      "effective": [
+        [
+          "finding:derived:737bf700e680d541d969e46e",
+          "v2"
+        ]
+      ],
+      "line25b": [
+        [
+          "demo.sfa.answer.capture.amount-only.amount",
+          "v1"
+        ],
+        [
+          "finding:derived:68ac8be5bd65b6f1788334c6",
+          "v2"
+        ]
+      ],
+      "proof": [
+        [
+          "demo.sfa.answer.capture.amount-only.amount",
+          "v1"
+        ]
+      ]
+    },
+    "explicit-no-with-amount": {
+      "effective": [
+        [
+          "demo.sfa.answer.capture.explicit-no-with-amount.presence",
+          "v1"
+        ]
+      ],
+      "line25b": [
+        [
+          "finding:derived:c68f5c892d847c22bceb6b16",
+          "v2"
+        ]
+      ],
+      "proof": [
+        [
+          "demo.sfa.answer.capture.explicit-no-with-amount.amount",
+          "v1"
+        ]
+      ]
+    }
+  },
+  "retraction_currency": {
+    "tax.us.2025.f1099b.no-sale-box4-effective-presence": [
+      "current",
+      "displaced"
+    ],
+    "tax.us.2025.f1099b.no-sale-box4-positive-total": [
+      "current",
+      "displaced"
+    ],
+    "tax.us.2025.payments.line25b": [
+      "current",
+      "displaced"
+    ]
+  },
+  "snapshot_controls": {
+    "added_field": "unexpected",
+    "changed_authorization": "unexpected",
+    "changed_disposition_node": "unexpected",
+    "changed_field_value": "unexpected",
+    "changed_graph_node_value": "unexpected",
+    "changed_line_12e_value": "unexpected",
+    "changed_missing_name": "unexpected",
+    "changed_page_disposition": "unexpected",
+    "changed_question": "unexpected",
+    "changed_row_disposition": "unexpected",
+    "changed_section_root": "unexpected",
+    "changed_unwatched_row_code": "unexpected",
+    "expected_sentence": "expected_changes",
+    "removed_field": "unexpected",
+    "unexpected_sentence": "unexpected"
+  }
+}

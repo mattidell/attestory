@@ -1,0 +1,317 @@
+{
+  "cores": [
+    {
+      "loader_from": null,
+      "package_sha256": "f61adc02513061a1587fca055adfb0230a51bc94c2300f9560e10595b37eabb0",
+      "presence_pairs": [],
+      "registry": "v111",
+      "release_sha256": "7ba7ae247c9b330fc589c13ae1b2cf8131faadb58911f0fae386cb08ee2a958c",
+      "release_version": "v111",
+      "version": "v113"
+    },
+    {
+      "loader_from": "v113",
+      "package_sha256": "56b6796d640a8dc97e2e3fe16c40478c00eb429d9b98d01688e312ff2396bc72",
+      "presence_pairs": [],
+      "registry": "v112",
+      "release_sha256": "632132d375add4e4abb44ed563ef375af38e65b53d6022d4063c6954cf3364a9",
+      "release_version": "v112",
+      "version": "v114"
+    }
+  ],
+  "errors": {
+    "synthetic/answers/l2a-125-contradict": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "declaration/signal contradiction: tax.us.2025.line2a-scope.no-f1099int-tax-exempt is currently 'yes' but a current tax.us.2025.f1099int.box8-tax-exempt-interest finding records non-null amount; rejected, not recorded"
+      ]
+    ],
+    "v81/case/a_corrected_basis_missing": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property"
+      ]
+    ],
+    "v81/v80/carried_probe_e_basis_object_missing": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property"
+      ]
+    ],
+    "v82/p0_d1_codeb_negative_proceeds/honest": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.sfa.d1codeb.f1099b.code-b-st.member1 value does not conform to tax.us.2025.f1099b.code-b-st-txn: -500 is less than the minimum of 0"
+      ]
+    ],
+    "v82/p0_d1_covered_negative_proceeds/honest": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.sfa.d1covered.f1099b.covered-st.member1 value does not conform to tax.us.2025.f1099b.covered-st-txn: -500 is less than the minimum of 0"
+      ]
+    ],
+    "v82/p0_d1_no1099b_negative_proceeds/honest": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.sfa.d1no1099b.f8949.no1099b-st.member1 value does not conform to tax.us.2025.f8949.no1099b-st-txn: -500 is less than the minimum of 0"
+      ]
+    ],
+    "v82/p0_d1_noncovered_negative_proceeds/honest": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.sfa.d1noncovered.f1099b.noncovered-st.member1 value does not conform to tax.us.2025.f1099b.noncovered-st-txn: -500 is less than the minimum of 0"
+      ]
+    ],
+    "v82/p0_d1_w_negative_proceeds/honest": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.sfa.d1w.f1099b.covered-w-st.member1 value does not conform to tax.us.2025.f1099b.covered-w-st-txn: -500 is less than the minimum of 0"
+      ]
+    ],
+    "v83/returns/case/a_corrected_basis_missing/recorded": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property"
+      ]
+    ],
+    "v83/returns/v80/carried_duplicate_horizon/recorded": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:HorizonModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "horizon id already recorded: demo.ns.p0b.shared.h0"
+      ]
+    ],
+    "v83/returns/v80/carried_probe_e_basis_object_missing/recorded": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property"
+      ]
+    ],
+    "v83/returns/v80/v80_c_basis_object_missing/recorded": [
+      [
+        "error",
+        "",
+        "class",
+        "migration:FindingModelError"
+      ],
+      [
+        "error",
+        "",
+        "message",
+        "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: 'basis' is a required property"
+      ]
+    ]
+  },
+  "inputs_sha256": "dad22b95a1b70de5c11e9d7117f397a5041f5d77e880724ec11e8620a1edd7ac",
+  "lists": 921,
+  "outcomes": {
+    "error": 12,
+    "success": 909
+  },
+  "page_changes": {
+    "synthetic/box4/amount-only": {
+      "line-25b": [
+        {
+          "disposition": "blocked",
+          "explain": null,
+          "reasons": [
+            {
+              "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+            }
+          ],
+          "value": null
+        },
+        {
+          "disposition": "published_value",
+          "explain": null,
+          "reasons": null,
+          "value": 125
+        }
+      ],
+      "line-25d": [
+        {
+          "disposition": "blocked",
+          "explain": null,
+          "reasons": [
+            {
+              "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+            }
+          ],
+          "value": null
+        },
+        {
+          "disposition": "published_value",
+          "explain": null,
+          "reasons": null,
+          "value": 4625
+        }
+      ],
+      "line-33": [
+        {
+          "disposition": "blocked",
+          "explain": null,
+          "reasons": [
+            {
+              "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+            }
+          ],
+          "value": null
+        },
+        {
+          "disposition": "published_value",
+          "explain": null,
+          "reasons": null,
+          "value": 4625
+        }
+      ],
+      "line-34": [
+        {
+          "disposition": "blocked",
+          "explain": null,
+          "reasons": [
+            {
+              "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+            }
+          ],
+          "value": null
+        },
+        {
+          "disposition": "published_value",
+          "explain": null,
+          "reasons": null,
+          "value": 750
+        }
+      ],
+      "line-35a": [
+        {
+          "disposition": "blocked",
+          "explain": null,
+          "reasons": [
+            {
+              "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+            }
+          ],
+          "value": null
+        },
+        {
+          "disposition": "published_value",
+          "explain": null,
+          "reasons": null,
+          "value": 750
+        }
+      ],
+      "line-37": [
+        {
+          "disposition": "blocked",
+          "explain": null,
+          "reasons": [
+            {
+              "sentence": "Did you receive a Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale (for example, a short sale still open at year end)? Do not count a statement whose box 4 you already entered, with or without a sale."
+            }
+          ],
+          "value": null
+        },
+        {
+          "disposition": "computed_zero",
+          "explain": null,
+          "reasons": null,
+          "value": 0
+        }
+      ]
+    }
+  },
+  "surface_deltas_sha256": "50343f8c0097f19976b3015f264143ee805574e079fe7f5e931e6105faf3fc6b",
+  "surface_difference_counts": {
+    "graph": 987938,
+    "model": 98161,
+    "page": 315481,
+    "row": 370528
+  }
+}

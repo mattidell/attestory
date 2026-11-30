@@ -16,6 +16,7 @@ from typing import Any
 
 import pytest
 
+from tests.evidence_loader import load
 from tools import recorded_replay
 
 REPO = Path(__file__).resolve().parents[1]
@@ -74,21 +75,20 @@ def test_ordering_and_output_independent_of_workers_and_finish_order() -> None:
 def test_resume_skips_keys_in_part_file(tmp_path: Path) -> None:
     part_file = tmp_path / "part.json"
     cached_row = {"key": "item/1", "val": 999, "cached": True}
-    # Part file includes cached row and an extra stale row not in the requested list set
-    part_payload = {
-        "_metadata": {"cores": []},
-        "results": {
-            "item/1": cached_row,
-            "extra_stale": {"key": "extra_stale", "cached": True},
-        },
-    }
-    part_file.write_text(json.dumps(part_payload), encoding="utf-8")
-
     items: list[tuple[str, list[dict[str, Any]]]] = [
         ("item/1", [{"a": 1}]),
         ("item/2", [{"b": 2}]),
         ("item/3", [{"c": 3}]),
     ]
+    digest = recorded_replay.json_sha256
+    part_payload = {
+        "_metadata": {
+            "cores": [], "input_sha256": digest(items),
+            "case_digests": {key: digest(acts) for key, acts in items},
+        },
+        "results": {"item/1": cached_row},
+    }
+    part_file.write_text(json.dumps(part_payload), encoding="utf-8")
 
     res = recorded_replay.replay(items, (), _fake_per_list, workers=2, part=part_file)
 
@@ -96,14 +96,9 @@ def test_resume_skips_keys_in_part_file(tmp_path: Path) -> None:
     assert res["item/1"] == cached_row
     assert res["item/2"] == _fake_per_list("item/2", [{"b": 2}])
     assert res["item/3"] == _fake_per_list("item/3", [{"c": 3}])
-    # Extra key in part file must not be in returned dictionary
-    assert "extra_stale" not in res
-
     # Verify part file on disk matches results
     on_disk = json.loads(part_file.read_text(encoding="utf-8"))
-    assert on_disk["results"]["item/1"] == cached_row
-    assert on_disk["results"]["item/2"] == res["item/2"]
-    assert on_disk["results"]["item/3"] == res["item/3"]
+    assert on_disk["results"] == res
 
 
 def test_stale_part_file_for_different_cores_is_refused(tmp_path: Path) -> None:
@@ -111,7 +106,10 @@ def test_stale_part_file_for_different_cores_is_refused(tmp_path: Path) -> None:
     c85_meta = recorded_replay.core_fingerprint("v85")
     c86_meta = recorded_replay.core_fingerprint("v86")
     part_payload = {
-        "_metadata": {"cores": [c85_meta, c86_meta]},
+        "_metadata": {
+            "cores": [c85_meta, c86_meta],
+            "case_digests": {"k1": recorded_replay.json_sha256([])},
+        },
         "results": {"k1": {"class": "identical"}},
     }
     part_file.write_text(json.dumps(part_payload), encoding="utf-8")
@@ -124,6 +122,44 @@ def test_stale_part_file_for_different_cores_is_refused(tmp_path: Path) -> None:
             workers=1,
             part=part_file,
         )
+
+
+def test_resume_accumulates_two_batches(tmp_path: Path) -> None:
+    part = tmp_path / "part.json"
+    first = [("demo.first", [{"value": 125}])]
+    second = [("demo.second", [{"value": 126}])]
+    initial = recorded_replay.replay(first, (), _fake_per_list, workers=1, part=part)
+    assert initial == {key: _fake_per_list(key, acts) for key, acts in first}
+
+    resumed = recorded_replay.replay(second, (), _fake_per_list, workers=1, part=part)
+    assert resumed == {key: _fake_per_list(key, acts) for key, acts in second}
+    stored = json.loads(part.read_text(encoding="utf-8"))
+    assert stored["results"] == {**initial, **resumed}
+    assert stored["_metadata"]["case_digests"] == {
+        key: recorded_replay.json_sha256(acts) for key, acts in first + second
+    }
+
+
+def test_changed_amount_refuses_resume_and_census_comparison(tmp_path: Path) -> None:
+    probe = load(
+        REPO / "docs/phases/engine-breadth/milestones/capture-once-inventory-evidence/probe.py",
+        "capture_once_probe",
+    )
+    key = "synthetic/box4/amount-only"
+    original = [(key, [{"id": "demo.capture-once.amount", "value": 125}])]
+    changed = [(key, [{"id": "demo.capture-once.amount", "value": 126}])]
+    cores = ("v113", "v114")
+    part = tmp_path / "part.json"
+    recorded_replay.replay(original, cores, _fake_per_list, workers=1, part=part)
+    with pytest.raises(ValueError, match="different input under key"):
+        recorded_replay.replay(changed, cores, _fake_per_list, workers=1, part=part)
+
+    probe.write(tmp_path / "census.json", {key: probe.digest(original[0][1])})
+    probe.write(tmp_path / "sale-census.json", {})
+    changed_part = tmp_path / "changed-part.json"
+    recorded_replay.replay(changed, cores, _fake_per_list, workers=1, part=changed_part)
+    with pytest.raises(AssertionError, match="case digest differs from census"):
+        probe.summarize(tmp_path, [changed_part])
 
 
 def test_no_absolute_path_in_any_written_file(tmp_path: Path) -> None:

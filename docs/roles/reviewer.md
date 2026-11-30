@@ -48,8 +48,7 @@ point, not a gap to fill.
   dispositions. A review never enlarges the charter.
 - **Scope the object exactly as chartered.** Review the named range; call out an
   administrative commit that rode along, but do not treat it as the object.
-- **Run the per-review safety scan:**
-  `python3 tools/envelope_scan.py --range main..HEAD`.
+- Follow the per-review scan in [AGENTS.md, Data Safety Rules](../../AGENTS.md#data-safety-rules).
 - **You do not sequence the milestone.** Return or commit your working
   review record as the charter directs, then stop. A committed review remains
   working-branch material unless closeout deliberately promotes it. Choosing

@@ -25,7 +25,6 @@ from packages.tax.loader import (
     domain_package_companion_declarations,
     retired_sale_companions,
 )
-from tools.required_versus_read import latest_core_package
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "packages/content/tax/2025"
@@ -63,12 +62,6 @@ def _strip(node: Any, names: dict[str, str]) -> Any:
     if isinstance(node, dict):
         return {key: _strip(value, names) for key, value in node.items()}
     return names.get(node, node) if isinstance(node, str) else node
-
-
-def test_latest_core_is_v113() -> None:
-    path, package = latest_core_package(CONTENT)
-    assert Path(path).name == "package.core-calculations.v113.json"
-    assert (package["id"], package["version"]) == (CORE, "v113")
 
 
 def test_core_v113_moves_only_the_not_claimable_consumer() -> None:
