@@ -7,9 +7,10 @@ import copy
 import re
 import tempfile
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 from pathlib import Path
-from typing import Any, Mapping, cast
+from typing import Any, Iterator, Mapping, cast
 
 import pytest
 
@@ -1572,6 +1573,10 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                          "mortgage-borrowing-explanation.v4")
         comparison_support_ids: set[str] = set()
         for row in reloaded_model["mortgageBorrowingExplanation"]["reports"]:
+            self.assertEqual(
+                [item["factType"] for item in row["boxObservations"]],
+                ["tax.us.2025.f1098.box2-outstanding-principal", "tax.us.2025.f1098.box3-origination-date"],
+            )
             comparisons = row["paymentComparisons"]
             self.assertEqual(len(comparisons), 1)
             self.assertEqual(comparisons[0]["value"], "different-payments")
@@ -1607,6 +1612,41 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(len(gate_rows), 1)
         self.assertEqual(gate_rows[0]["disposition"], "published")
         self.assertTrue(expected_support_ids <= {pin.get("id") for pin in gate_rows[0].get("pins", [])})
+
+    def test_borrowing_explanation_ignores_current_finding_iteration_order(self) -> None:
+        from packages.derivation import presentation_projection
+        from packages.kernel import currency
+
+        class AscendingIds(frozenset[str]):
+            def __iter__(self) -> Iterator[str]:
+                return iter(sorted(super().__iter__()))
+
+        class DescendingIds(frozenset[str]):
+            def __iter__(self) -> Iterator[str]:
+                return iter(sorted(super().__iter__(), reverse=True))
+
+        original = presentation_projection._mortgage_borrowing_explanation
+        comparisons = []
+
+        def project_both_orders(**kwargs: Any) -> dict[str, Any] | None:
+            view = compute_currency(kwargs["state"])
+            with patch.object(currency, "compute_currency", return_value=replace(
+                view, current_finding_ids=AscendingIds(view.current_finding_ids),
+            )):
+                ascending = original(**kwargs)
+            with patch.object(currency, "compute_currency", return_value=replace(
+                view, current_finding_ids=DescendingIds(view.current_finding_ids),
+            )):
+                descending = original(**kwargs)
+            comparisons.append((ascending, descending))
+            return ascending
+
+        with patch.object(presentation_projection, "_mortgage_borrowing_explanation", project_both_orders):
+            _run_connected_case(fully_supported_local=True, payment_comparison=None)
+
+        (ascending, descending), = comparisons
+        self.assertIsNotNone(ascending)
+        self.assertEqual(ascending, descending)
 
     def test_missing_two_report_comparisons_withhold_both_final_lines(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
