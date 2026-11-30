@@ -1395,6 +1395,24 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — The Return Stops Asking What Its Record Proves (2025)
+
+[Plan](milestones/answers-record-proves.md); retrospective:
+`docs/milestone-retrospectives/2026-11-29-answers-record-proves.md`.
+Core v111 and v112, registry v109 and v110, release v109 and v110; no
+rule-language, schema or kernel change.
+
+When the line 2a tax-exempt interest answer or the other-dependent answer
+is not recorded, the return uses what the record proves (a Form 1099-INT
+box 8 amount above 0; a current, affirmatively marked other-dependent
+box). A recorded answer always wins, and a return that proves nothing asks
+the same question. With a proving row in an open family, it asks only
+completeness. A "no statement" Form 1098 answer beside a recorded
+statement blocks again (`F1098_SCOPE_CONTRADICTION`). The v110 and v112
+replay logged 797 paired coordinator successes and 12 shared migration
+failures during preparation. Across the paired runs, zero recorded pages
+moved and eight synthetic pages moved as designed.
+
 ## Bounded return — A Sale's Amounts Are Captured Once (2025)
 
 [Plan](milestones/sale-amounts-once.md); retrospective:
@@ -1569,16 +1587,19 @@ delivers an item removes it.
   Decision 9).
 - Undrawn rule descriptions and notes still carry engine terms; plain
   wording covers only text a page draws (plain-line-texts).
-- Two answers the record proves are still asked: line 2a Form 1099-INT
-  tax-exempt interest (a closed box 8 above 0) and the other-dependent answer
-  (a marked roster row). Deriving them needs the proof's family closed, so a
-  return that answered with that family open would newly block; it needs an
-  absent-tolerant read (an engine change), which would also restore the
-  Form 1098 and other-dependent contradiction blocks v74 gives up. A
-  recording surface must also not turn a "yes" to a group question into a
-  value for every member.
-- A derived answer is not named: the page does not say which question the
-  record answered or which finding proved it (a schema).
+- A recording surface must not turn a "yes" to a group question into a
+  value for every member (answers-record-proves left the other-dependent
+  answer's question as it was).
+- The restored Form 1098 contradiction shows the generic blocked text; a
+  sentence saying the answer and the statement disagree is content
+  (answers-record-proves Decision 10).
+- The release surface has no mechanism to retire a defective release.
+  Core v111 remains explicitly selectable by its historical pin after
+  v112 supersedes it (answers-record-proves).
+- On v112, the proved other-dependent answer pins the marked-row helper,
+  which pins the per-member result, which pins the recorded checkbox.
+  The page-wording question remains open: how should the page name the
+  question the record answered and the finding that proved it?
 - Worksheet lines as presentation rows; `demo.*` ids on the correct
   capital-loss and Social Security amounts.
 - Blindness for someone who died in 2025: neither the Form 1040

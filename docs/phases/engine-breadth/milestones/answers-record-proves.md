@@ -3,8 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "answers-record-proves",
-  "status": "Open. P0 done: no rule-language change needed; five owner questions before Track 1.",
-  "retrospective": null,
+  "status": "Closed 2026-11-29. Core v112, registry v110, release v110.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-29-answers-record-proves.md",
   "scope": [
     "the two answers the record already proves (line 2a Form 1099-INT tax-exempt interest from a closed box 8 above 0, and the other-dependent answer from a marked roster row) are derived instead of asked, without any return that publishes today newly blocking",
     "the Form 1098 and other-dependent contradiction blocks given up on core v74 come back where the record and an answer disagree",
@@ -113,11 +113,13 @@ choice is made here.
 4. **A rule cannot publish the answer's own symbol.** The runner records it
    inapplicable with neither `guard_result` nor `superseded_by` when the
    answer is recorded, and `derivation-record.v9` rejects the run.
-5. **Replay.** On a scratch successor (v111), 809 lists (775 recorded, 34
-   synthetic): no recorded list's page moved; the 12 errors are the same on
-   both cores; nine synthetic lists move, each where an answer was proved,
-   the Form 1098 contradiction blocks, or an unanswered question changes.
-   No return that publishes on v110 newly blocks except the contradiction.
+5. **Replay.** Of 809 lists (775 recorded, 34 synthetic), 797 succeeded
+   in paired coordinator runs on v110 and the scratch successor. Another 12
+   failed shared preparation during migration, before either core ran.
+   No recorded list's page moved. Nine synthetic lists move where an answer
+   was proved, the Form 1098 contradiction blocks, or an unanswered question
+   changes. Only the contradiction newly blocks a return that publishes on
+   v110.
 
 Owner questions (P0 section 5): accept the design or ask for a language
 ADR; ask completeness instead of the question when a proving row's family
@@ -156,3 +158,8 @@ owner's standing grant; the owner may change any of them):
    older core unchanged. Full-surface replay in parallel shards with
    pinned census and error set, and controls, as committed evidence
    `answers-record-proves-evidence/track1.md`. Fresh review and repair.
+
+   Core v112 supersedes v111, whose presence-only check counted unchecked
+   boxes as affirmative marks. Core v111 remains available as explicitly
+   pinned history. The latest-core selector picks v112, and workspace
+   bootstrap and sale-only adoption require an explicit pin to run a core.
