@@ -1395,6 +1395,21 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — Each Borrowing-Wide Answer Names Its Statement (2025)
+
+[Plan](milestones/claim-names-statement.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-claim-names-statement.md`.
+Projection and page change only; no schema file.
+
+On the saved mortgage explanation, a borrowing-wide answer row that
+belongs to one Form 1098 (a payment comparison or a support marker)
+names that statement's report-card heading ("— for <heading>") between
+its value and whether the result used it, so two statements' rows no
+longer read as one sentence. Borrowing-wide rows are unchanged.
+Two statements whose label and payer both repeat share one heading and
+still match (the parked ADR 0089 decision). Nothing else moved on
+recorded or synthetic returns.
+
 ## Bounded return — The Mortgage Explanation Shows Every Conflict and Comparison (2025)
 
 [Plan](milestones/mortgage-explanation-membership.md); retrospective:
@@ -1784,11 +1799,6 @@ delivers an item removes it.
   displayed wording and fact titles are aligned; and a recorded
   "present" narrower answer does not settle the broader question
   ([pair table](milestones/broad-answers-prove-evidence/p0.md)).
-- The saved page's borrowing-wide claim list draws only each claim's
-  title and value (`citation-walk.v1.html`), so two reports' payment
-  comparisons, and the support-marker rows, repeat the same sentence
-  without naming their statement (mortgage-explanation-membership
-  review). Naming the statement is a page change.
 - An explicit line 25b box 4 "No" beside a positive recorded residual
   total is inconsistent but excludes the amount on explicit precedence;
   a conflict policy is a separate design (capture-once-inventory

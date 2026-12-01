@@ -4921,6 +4921,27 @@ def _mortgage_support_slot(fact_type_id: str, keys: Mapping[str, Any]) -> str:
     return f"{fact_type_id}|{packed}"
 
 
+def _mortgage_claim_statement_label(keys: Mapping[str, Any], state: FindingState) -> str | None:
+    """Card heading for a claim that belongs to one statement, or none.
+
+    The report card joins the recorded statement label, the recorded payer
+    label, and the tax year, dropping any part that is blank. A claim with a
+    statement identity uses that same heading. A borrowing-wide claim has no
+    statement key and stays unlabeled.
+    """
+    statement = keys.get("statement")
+    if not isinstance(statement, str) or not statement:
+        return None
+    label_keys = {
+        name: value for name, value in keys.items()
+        if isinstance(name, str) and isinstance(value, str)
+    }
+    recorded = _statement_label(label_keys, state)
+    parts = [recorded.get("statement"), recorded.get("lender"), recorded.get("taxYear")]
+    label = ", ".join(part for part in parts if part)
+    return label or None
+
+
 def _mortgage_borrowing_explanation(
     *, run_id: str, workspace_revision: int | None, resolved_members: Sequence[Mapping[str, Any]], state: FindingState,
     publications: Sequence[Any], dispositions: Sequence[Mapping[str, Any]],
@@ -5228,11 +5249,15 @@ def _mortgage_borrowing_explanation(
                 raise PresentationModelError(
                     "multiple current mortgage claims share one explanation slot"
                 )
-            bucket[slot] = {
+            title, value_label = _mortgage_answer_description(fact.fact_type_id, finding.get("value"), state)
+            claim: dict[str, Any] = {
                 "findingId": finding_id, "value": finding.get("value"), "keys": keys,
-                "title": _mortgage_answer_description(fact.fact_type_id, finding.get("value"), state)[0],
-                "valueLabel": _mortgage_answer_description(fact.fact_type_id, finding.get("value"), state)[1],
+                "title": title, "valueLabel": value_label,
             }
+            statement_label = _mortgage_claim_statement_label(keys, state)
+            if statement_label is not None:
+                claim["statementLabel"] = statement_label
+            bucket[slot] = claim
     conflicts_by_report: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for relationship_ident, row in reports.items():
         borrowing = relationship_ident[0]
@@ -5628,11 +5653,23 @@ def _validate_mortgage_borrowing_explanation(value: Any) -> None:
             if not legacy:
                 claim_required.add("title")
                 claim_optional.add("valueLabel")
+            if schema_version == _MORTGAGE_BORROWING_EXPLANATION_VERSION:
+                claim_optional.add("statementLabel")
             _require_keys(claim, frozenset(claim_required), frozenset(claim_optional), cp)
             if not isinstance(claim["findingId"], str) or not claim["findingId"] or not isinstance(claim["keys"], dict):
                 raise PresentationModelError(f"{cp}: malformed recorded claim")
             if not legacy and (not isinstance(claim["title"], str) or not claim["title"] or (claim.get("valueLabel") is not None and not isinstance(claim["valueLabel"], str))):
                 raise PresentationModelError(f"{cp}: malformed recorded claim wording")
+            if schema_version == _MORTGAGE_BORROWING_EXPLANATION_VERSION:
+                statement_key = claim["keys"].get("statement")
+                names_statement = isinstance(statement_key, str) and bool(statement_key)
+                statement_label = claim.get("statementLabel")
+                if names_statement and (not isinstance(statement_label, str) or not statement_label):
+                    raise PresentationModelError(f"{cp}: statement-keyed claim must name its statement")
+                if not names_statement and "statementLabel" in claim:
+                    raise PresentationModelError(f"{cp}: borrowing-wide claim must not name a statement")
+            elif "statementLabel" in claim:
+                raise PresentationModelError(f"{cp}: statement label is not part of this explanation version")
             if claim["keys"].get("borrowing") != group["borrowing"]:
                 raise PresentationModelError(f"{cp}: claim belongs to a different borrowing")
             if claim["keys"].get("tax-year") != "2025":

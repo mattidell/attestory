@@ -873,6 +873,7 @@ function renderMortgageBorrowingExplanation(container, block) {
     const details = el("details", null, [el("summary", null, ["Recorded borrowing-wide answers for " + (group.borrowingLabel || group.borrowing) + " (not all are necessarily active in this result)"])]);
     details.appendChild(el("ul", null, claims.map(([factType, claim]) => el("li", null, [
       (claim.title || factType) + ": " + String(claim.valueLabel || claim.value) +
+      (typeof claim.statementLabel === "string" && claim.statementLabel ? " — for " + claim.statementLabel : "") +
       " — " + (consumed.has(claim.findingId) ? "used in this result" : "not shown as used")
     ]))));
     root.appendChild(details);
