@@ -1395,6 +1395,23 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
+
+[Plan](milestones/tiebreaker-step-shown.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-tiebreaker-step-shown.md`.
+Projection and page change only; no schema file.
+
+When the tie-breaker decides a child, Schedule 8812 line 4 now says whom
+the child counts for and what decided it, for example "Synthetic
+demo-child-1 counts for the other person. The other person will claim
+this child, or you do not know whether they will." The projection finds
+the deciding comparison in the clear rule's expression and checks it
+selects the published value; the page keeps one plain sentence per
+deciding answer and route, and fails closed on a route it has no
+sentence for. All 13 in-class routes are tested on the product page.
+Children not decided by a tie-breaker, and every other line, read as
+before.
+
 ## Bounded return — Every Citation Names Its Record (2025)
 
 [Plan](milestones/citation-labels.md); retrospective:
@@ -1730,7 +1747,6 @@ delivers an item removes it.
 - Disabled-over-limit relatives and multiple support agreements for the
   credit for other dependents; lines 29-31 refundable credits, Schedule 2
   Part II taxes and the estimated tax penalty, each declared absent.
-- No presentation line names the tie-breaker step that decided a child.
 - A rule still names only its first cause when it blocks. The page hides
   a blocked line's own text when it shows questions.
 - The runner stores every block code outside `RECORD_CODES` as

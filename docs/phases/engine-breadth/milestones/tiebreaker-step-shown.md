@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "tiebreaker-step-shown",
-  "status": "Open 2026-12-01. Track 1 (confirm, design, then build) chartered.",
+  "status": "Closed 2026-12-01. Projection and page change only; no schema, content bundle or kernel change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-tiebreaker-step-shown.md",
   "scope": [
     "when a child more than one person could claim is decided by the tie-breaker rules, the saved page says which tie-breaker step decided it and who it went to",
     "lines whose result does not depend on a tie-breaker read as before"
@@ -24,6 +25,7 @@
       "docs/phases/engine-breadth/milestones/tiebreaker-step-shown.md"
     ],
     "new_milestone": [
+      "docs/milestone-retrospectives/2026-12-01-tiebreaker-step-shown.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -72,6 +74,21 @@ every presentation golden module before the PR is marked ready.
    show each differs only in the new field.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate.
+
+## Outcome
+
+No finding records which tie-breaker step decided a child; the clear
+rule publishes only 0 or 1. The projection walks the rule's adopted
+expression over the publication's input pins, keeps the comparison whose
+branch selects the literal, and refuses the model unless that literal
+equals the published value. It attaches `tieBreakerDecisions` (child
+label, deciding fact type, answer, route) to the Schedule 8812 line 4
+section. The page draws one sentence per key from its own plain-words
+copy, saying whom the child counts for and what decided it, and fails
+closed on an unknown key. The walk matched the published value on all 13
+in-class routes; block routes publish no clear value and draw nothing.
+The two exact-pins goldens differ only in this field. See the
+[Track 1 evidence](tiebreaker-step-shown-evidence/track1.md).
 
 ## Contracts
 
