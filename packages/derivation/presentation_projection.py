@@ -3066,6 +3066,186 @@ def _fact_type_title(
     return None
 
 
+_DTB_CLEAR_PREFIX = "tax.us.2025.dtb.child.tie-breaker-clear"
+_DTB_RULE_ID = "tax.us.2025.rule.dtb-child.tie-breaker-clear"
+_DTB_NOT_A_STEP = "tax.us.2025.dtb.child.another-could-claim"
+_DTB_CHILD_COUNT_SYMBOL = "tax.us.2025.ctc.sch8812.line-4"
+_DTB_FACT_PREFIX = "tax.us.2025.dtb.child."
+
+
+def _dtb_recorded(answers: Mapping[str, str], short: str) -> str | None:
+    value = answers.get(f"{_DTB_FACT_PREFIX}{short}")
+    return value if isinstance(value, str) else None
+
+
+def _dtb_path_key(fact_type: str, answer: str, answers: Mapping[str, str]) -> str:
+    """The route on which this fact and answer selected the published 0 or 1.
+
+    A route the adopted value expression does not terminate on is
+    ``unrecognized``. The page, not this projection, owns the sentence, and
+    an unrecognized route has none.
+    """
+    filer = _dtb_recorded(answers, "filer-is-parent")
+    other = _dtb_recorded(answers, "other-is-parent")
+    same_nights = _dtb_recorded(answers, "same-nights")
+    will_claim = _dtb_recorded(answers, "other-will-claim")
+    fact = fact_type.removeprefix(_DTB_FACT_PREFIX)
+    both_parents = filer == "yes" and other == "yes"
+    parent_other = filer == "no" and other == "yes"
+    neither_parent = filer == "no" and other == "no"
+
+    if fact == "other-is-parent" and answer == "no" and filer == "yes":
+        return "only"
+    if fact == "more-nights-with-filer" and answer == "yes" and both_parents:
+        return "only"
+    if fact == "filer-agi-higher" and answer == "yes" and both_parents and same_nights == "yes":
+        return "both-parents-equal-nights"
+    if fact == "filer-agi-higher" and parent_other and will_claim == "no":
+        return "parent-will-not-claim"
+    if fact == "filer-agi-higher" and answer == "yes" and neither_parent:
+        return "two-nonparents"
+    if fact == "other-will-claim" and answer == "yes" and parent_other:
+        return "parent-will-claim"
+    if fact == "other-will-claim" and answer == "no" and both_parents and same_nights == "yes":
+        return "equal-nights"
+    if fact == "other-will-claim" and both_parents and same_nights == "no":
+        return "fewer-nights"
+    if fact == "other-will-claim" and answer == "no" and neither_parent:
+        return "two-nonparents"
+    if fact == "same-agi" and answer == "no" and both_parents and same_nights == "yes":
+        return "both-parents-equal-nights"
+    if fact == "same-agi" and answer == "no" and neither_parent:
+        return "two-nonparents"
+    return "unrecognized"
+
+
+def _dtb_child_id(symbol: str) -> str | None:
+    keyed = symbol.split("|")[-1]
+    for part in keyed.split(","):
+        name, sep, value = part.partition("=")
+        if sep and name == "child" and value:
+            return value
+    return None
+
+
+def _dtb_condition_holds(when: Mapping[str, Any], answers: Mapping[str, str]) -> bool | None:
+    if when.get("op") != "categorical_compare" or when.get("cmp") != "eq":
+        return None
+    left = when.get("left")
+    right = when.get("right")
+    if not isinstance(left, Mapping) or not isinstance(right, Mapping):
+        return None
+    if left.get("op") != "ref" or right.get("op") != "category_literal":
+        return None
+    name = left.get("name")
+    expected = right.get("value")
+    if not isinstance(name, str) or not isinstance(expected, str) or name not in answers:
+        return None
+    return answers[name] == expected
+
+
+def _dtb_deciding_fact(expr: Any, answers: Mapping[str, str]) -> tuple[str, int] | None:
+    """The fact type whose comparison selected the published 0 or 1, and that number.
+
+    Walks the adopted rule's own ``value`` expression. A terminal selected by
+    ``another-could-claim`` is not a tie-breaker step. A block is not a decision.
+    """
+    if isinstance(expr, bool) or not isinstance(expr, (int, float, Mapping)):
+        return None
+    if isinstance(expr, (int, float)):
+        return ("", int(expr))
+    if expr.get("op") == "block":
+        return None
+    if expr.get("op") != "choose":
+        return None
+    when = expr.get("when")
+    if not isinstance(when, Mapping):
+        return None
+    holds = _dtb_condition_holds(when, answers)
+    if holds is None:
+        return None
+    left = when.get("left")
+    fact = left.get("name") if isinstance(left, Mapping) else None
+    if not isinstance(fact, str):
+        return None
+    chosen = expr.get("then") if holds else expr.get("else")
+    inner = _dtb_deciding_fact(chosen, answers)
+    if inner is None:
+        return None
+    inner_fact, number = inner
+    return (fact, number) if inner_fact == "" else (inner_fact, number)
+
+
+def _tie_breaker_decisions(
+    *,
+    state: FindingState,
+    publications_by_id: Mapping[str, Mapping[str, Any]],
+    members: Sequence[Mapping[str, Any]],
+) -> list[dict[str, str]]:
+    """One deciding key per child a tie-breaker step decided.
+
+    The key is the fact type, the answer, and the route that selected the
+    published 0 or 1. The page keeps the sentence for that key. The child
+    name is the entity label the workspace recorded. Nothing here is a line
+    value, and nothing here is copied from a fact-type title.
+    """
+    rule = next((member for member in members if member.get("id") == _DTB_RULE_ID), None)
+    if not isinstance(rule, Mapping):
+        return []
+    decisions: list[dict[str, str]] = []
+    for finding in publications_by_id.values():
+        symbol = finding.get("symbol")
+        if not isinstance(symbol, str) or not symbol.startswith(_DTB_CLEAR_PREFIX):
+            continue
+        answers: dict[str, str] = {}
+        for pin in finding.get("pins") or ():
+            if not isinstance(pin, Mapping) or pin.get("role") != "input":
+                continue
+            pin_id = pin.get("id")
+            recorded = state.findings.get(pin_id) if isinstance(pin_id, str) else None
+            fact_id = recorded.get("fact_id") if isinstance(recorded, Mapping) else None
+            value = recorded.get("value") if isinstance(recorded, Mapping) else None
+            if not isinstance(fact_id, str) or not isinstance(value, str):
+                continue
+            fact_type = fact_id.split("|", 1)[0]
+            if fact_type.startswith(_DTB_FACT_PREFIX):
+                answers[fact_type] = value
+        decided = _dtb_deciding_fact(rule.get("value"), answers)
+        if decided is None:
+            raise PresentationModelError("tie-breaker result has no recorded deciding step")
+        fact_type, number = decided
+        if fact_type == _DTB_NOT_A_STEP:
+            continue
+        if number not in (0, 1):
+            raise PresentationModelError("tie-breaker result is not a recorded win or loss")
+        raw_value = finding.get("value")
+        if isinstance(raw_value, bool) or not isinstance(raw_value, (int, float, str)):
+            published: int | None = None
+        else:
+            try:
+                published = int(raw_value)
+            except ValueError:
+                published = None
+        if published != number:
+            raise PresentationModelError("tie-breaker sentence disagrees with the published result")
+        answer = answers.get(fact_type)
+        if not isinstance(answer, str) or not answer:
+            raise PresentationModelError("tie-breaker deciding answer is not recorded")
+        child_id = _dtb_child_id(symbol)
+        lifecycle = state.fact_state.entities.get(child_id) if child_id else None
+        label = lifecycle.entity.get("label") if lifecycle is not None else None
+        if not isinstance(label, str) or not label:
+            raise PresentationModelError("tie-breaker child has no recorded label")
+        decisions.append({
+            "childLabel": label,
+            "factType": fact_type,
+            "answer": answer,
+            "path": _dtb_path_key(fact_type, answer, answers),
+        })
+    decisions.sort(key=lambda row: (row["childLabel"], row["factType"], row["answer"], row["path"]))
+    return decisions
+
+
 def _finding_record_label(
     finding_id: str,
     state: FindingState,
@@ -7523,6 +7703,16 @@ def build_presentation_model(
             "citationSites": citation_sites,
         })
 
+    decisions = _tie_breaker_decisions(
+        state=state,
+        publications_by_id=publications_by_id,
+        members=resolved_members,
+    )
+    if decisions:
+        for section in sections:
+            if section["field"].get("binds_symbol") == _DTB_CHILD_COUNT_SYMBOL:
+                section["tieBreakerDecisions"] = decisions
+
     field_citation_labels: dict[str, str | None] = {}
     presented = _NUMERIC_DISPOSITIONS | _CATEGORICAL_DISPOSITIONS
     for section in sections:
@@ -7679,6 +7869,23 @@ def _check_no_unsafe_strings(value: Any, path: str) -> None:
             if not isinstance(key, str) or _UNSAFE_STRING_PATTERN.search(key):
                 raise PresentationModelError(f"{path}: unsafe or non-string key {key!r}")
             _check_no_unsafe_strings(item, f"{path}.{key}")
+
+
+def _validate_tie_breaker_decisions(rows: Any, path: str) -> None:
+    """The optional child-count key: label, deciding fact, answer, and path.
+
+    The sentence for that key lives on the page. This check rejects a missing
+    or extra field. It does not accept a title gloss in place of the key.
+    """
+    if not isinstance(rows, list) or not rows:
+        raise PresentationModelError(f"{path}: expected a non-empty list")
+    required = frozenset({"childLabel", "factType", "answer", "path"})
+    for index, row in enumerate(rows):
+        row_path = f"{path}[{index}]"
+        _require_keys(row, required, frozenset(), row_path)
+        for key in ("childLabel", "factType", "answer", "path"):
+            if not isinstance(row[key], str) or not row[key]:
+                raise PresentationModelError(f"{row_path}.{key}: expected non-empty string")
 
 
 def _require_keys(obj: Mapping[str, Any], required: frozenset[str], optional: frozenset[str], path: str) -> None:
@@ -8303,7 +8510,14 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
     seen_section_ids: set[str] = set()
     for index, section in enumerate(model["sections"]):
         path = f"$.sections[{index}]"
-        _require_keys(section, frozenset({"id", "field", "resolved", "citationSites"}), frozenset(), path)
+        _require_keys(
+            section,
+            frozenset({"id", "field", "resolved", "citationSites"}),
+            frozenset({"tieBreakerDecisions"}),
+            path,
+        )
+        if "tieBreakerDecisions" in section:
+            _validate_tie_breaker_decisions(section["tieBreakerDecisions"], f"{path}.tieBreakerDecisions")
         if not isinstance(section["id"], str) or not section["id"]:
             raise PresentationModelError(f"{path}.id: expected non-empty string")
         if section["id"] in seen_section_ids:

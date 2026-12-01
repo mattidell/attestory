@@ -2718,7 +2718,15 @@
         },
         "disposition": "published_value",
         "value": 1
-      }
+      },
+      "tieBreakerDecisions": [
+        {
+          "answer": "no",
+          "childLabel": "Synthetic demo-child-1",
+          "factType": "tax.us.2025.dtb.child.other-is-parent",
+          "path": "only"
+        }
+      ]
     },
     {
       "citationSites": [
