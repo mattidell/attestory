@@ -1468,6 +1468,32 @@ function renderTieBreaker(container, section) {
   }
 }
 
+// A blocked line that has question links draws its stored explain only
+// when the sentence names what the line is waiting for: a line, a form,
+// or an amount, or the filer's "has no value yet" / "is waiting" /
+// "waits for" words. Skip an explain that only restates an unnamed
+// input, a worksheet or source dependency, or any authority wording
+// (even beside a named line), and
+// skip one that only says an age or blindness answer is missing. The
+// line 7b sentence mixes a useful clause with unpublished-authority
+// jargon, so skip that whole stored sentence. Do not rewrite it.
+function blockedExplainNamesTheWait(text) {
+  const low = text.toLowerCase();
+  if (low.indexOf("unpublished") !== -1 || low.indexOf("schedule-d-required") !== -1) return false;
+  if (low.indexOf("an input it needs is missing or invalid") !== -1) return false;
+  if (low.indexOf("worksheet or source dependency") !== -1) return false;
+  if (low.indexOf("authority") !== -1) return false;
+  if (low.indexOf("age or blindness") !== -1) return false;
+  if (low.indexOf("has no value yet") !== -1 || low.indexOf("is waiting") !== -1
+      || low.indexOf("are waiting") !== -1 || low.indexOf("waits for") !== -1) return true;
+  if (low.indexOf("cannot be calculated because") !== -1
+      && (low.indexOf("records") !== -1 || low.indexOf("amounts") !== -1
+          || low.indexOf("taxes") !== -1 || low.indexOf("dollar limit") !== -1)) return true;
+  const becauseAt = low.indexOf("blocked because");
+  const rest = becauseAt === -1 ? low : low.slice(becauseAt + "blocked because".length);
+  return /\bline\s+\d/.test(rest) || /\bform\s+\d/.test(rest) || /\bschedule\s+[a-z0-9]/.test(rest);
+}
+
 function renderLine(container, section) {
   const field = section.field;
   const resolved = section.resolved;
@@ -1570,12 +1596,33 @@ function renderLine(container, section) {
     // sit beside a reason that already names the cause, so neither is
     // shown on this line. Lines without reasons keep both, and the
     // heading and remedy come from the code.
+    // When a reason is only a link to a question, that link is not the
+    // line's own account of why it has no value. Draw the field's blocked
+    // sentence above the Why list when it names what the line is waiting
+    // for and it is not already the question or an unlinked reason.
     const copies = shownCodes.map((code) => blockedCopyFor(code, "line"));
     const codeHeadings = uniqueTexts(copies.map((copy) => copy.heading));
     const codeSentences = uniqueTexts(copies.map((copy) => copy.sentence));
     const codeRemedies = copies.length
       ? uniqueTexts(copies.map((copy) => copy.remedy))
       : ["Review the saved records for this line."];
+    const questionTexts = new Set();
+    for (const groups of questionRefsByReason.values()) {
+      for (const group of groups) {
+        if (group && typeof group.question === "string" && group.question) questionTexts.add(group.question);
+      }
+    }
+    const unlinkedReasonTexts = new Set();
+    reasons.forEach((reason, index) => {
+      if (questionRefsByReason.get(index)) return;
+      if (reason && typeof reason.sentence === "string" && reason.sentence) unlinkedReasonTexts.add(reason.sentence);
+    });
+    const ownExplain = instruction.explain;
+    const showQuestionExplain = questionTexts.size > 0
+      && typeof ownExplain === "string" && ownExplain
+      && !questionTexts.has(ownExplain)
+      && !unlinkedReasonTexts.has(ownExplain)
+      && blockedExplainNamesTheWait(ownExplain);
     const techDetails = el("details", { class: "technical-details" }, [
       el("summary", null, ["Technical details"]),
       el("p", null, [
@@ -1592,7 +1639,7 @@ function renderLine(container, section) {
       el("div", null, [
         el("p", { class: "line-value blocked-value" }, ["This line has no result."]),
         ...(items.length ? [] : codeHeadings.map((heading) => el("p", { class: "blocked-heading" }, [heading]))),
-        ...(items.length ? [] : [el("p", null, [instruction.explain])]),
+        ...(!items.length ? [el("p", null, [instruction.explain])] : (showQuestionExplain ? [el("p", { class: "explain" }, [ownExplain])] : [])),
         ...(items.length || !codeSentences.length ? [] : [el("p", null, [codeSentences.join(" ")])]),
         ...(isLine21 && items.length ? [] : [techDetails]),
       ]),
