@@ -293,7 +293,8 @@ function renderFieldCitation(siteId, field) {
   if (!citation || !citation.id || !citation.version) {
     throw new SectionError("missing-field-citation");
   }
-  return renderCitation(siteId, citation.id, citation.version, "Line reference");
+  const fallback = (typeof field.label === "string" && field.label) ? field.label : "Line reference";
+  return renderCitation(siteId, citation.id, citation.version, fallback);
 }
 
 const LINE21_USED_KINDS = Object.freeze(["plain-case", "older-yes-cover", "older-method", "nothing"]);

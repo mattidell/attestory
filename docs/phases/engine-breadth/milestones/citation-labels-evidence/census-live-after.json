@@ -1,0 +1,426 @@
+{
+  "button_count": 1312,
+  "by_kind": {
+    "rule": {
+      "button_count": 113,
+      "labels": [
+        {
+          "count": 4,
+          "label": "Ordinary dividends"
+        },
+        {
+          "count": 4,
+          "label": "Qualified dividends"
+        },
+        {
+          "count": 4,
+          "label": "Taxable interest"
+        },
+        {
+          "count": 3,
+          "label": "Standard deduction or itemized deductions"
+        },
+        {
+          "count": 2,
+          "label": "2025 estimated tax payments"
+        },
+        {
+          "count": 2,
+          "label": "Additional income"
+        },
+        {
+          "count": 2,
+          "label": "Additional income from Schedule 1"
+        },
+        {
+          "count": 2,
+          "label": "Adjusted gross income"
+        },
+        {
+          "count": 2,
+          "label": "Adjustments to income from Schedule 1"
+        },
+        {
+          "count": 2,
+          "label": "Capital gain or (loss)"
+        },
+        {
+          "count": 2,
+          "label": "Child tax credit and credit for other dependents"
+        },
+        {
+          "count": 2,
+          "label": "Credit for other dependents amount"
+        }
+      ]
+    },
+    "source-fact": {
+      "button_count": 1199,
+      "labels": [
+        {
+          "count": 81,
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation."
+        },
+        {
+          "count": 38,
+          "label": "Completeness boundary component (ADR-0052 Decision 2; milestone plan item 5): whether the return has no inbound capital-loss carryovers. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read directly by the Schedule D route and attachment; not folded into a synthesizing conclusion."
+        },
+        {
+          "count": 30,
+          "label": "Wages, tips, other compensation in box 1 of one W-2 slip: keyed by employer, tax year, and the W-2-slip thing, never by submitted evidence; two same-employer slips are two facts, and a corrected value for the same slip supersedes under this policy (ADR-0011)"
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present for the bounded unemployment claim. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G boxes 5\u20137 or 9 (RTAA, taxable grants, agriculture payments, market gain) or other co-occurring unsupported 1099-G payment classes are present for the bounded unemployment claim. Box-1 closure never proves other boxes absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 2a alimony received is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 3 business income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 4 other gains or losses are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 5 rental real estate, royalties, partnerships, S corporations, trusts, etc. income is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 6 farm income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 28,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No unemployment compensation repayment of prior- or current-year overpayment is present for the bounded unemployment claim. Correction of a statement uses free supersession; repayment is unsupported and blocks. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        }
+      ]
+    }
+  },
+  "case_count": 4,
+  "cases": [
+    {
+      "button_count": 49,
+      "key": "canonical_acts",
+      "kinds": {
+        "rule": 9,
+        "source-fact": 40
+      },
+      "labels": [
+        {
+          "count": 10,
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation."
+        },
+        {
+          "count": 8,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 5,
+          "label": "W-2 \u2014 Synthetic employer, box 1"
+        },
+        {
+          "count": 3,
+          "label": "Filing status for tax year 2025"
+        },
+        {
+          "count": 1,
+          "label": "Adjusted gross income"
+        },
+        {
+          "count": 1,
+          "label": "Ordinary dividends"
+        },
+        {
+          "count": 1,
+          "label": "Qualified dividends"
+        },
+        {
+          "count": 1,
+          "label": "Standard deduction or itemized deductions"
+        },
+        {
+          "count": 1,
+          "label": "Tax"
+        },
+        {
+          "count": 1,
+          "label": "Taxable income"
+        }
+      ],
+      "pin_label_entries": 18
+    },
+    {
+      "button_count": 17,
+      "key": "recorded-0",
+      "kinds": {
+        "rule": 4,
+        "source-fact": 13
+      },
+      "labels": [
+        {
+          "count": 5,
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation."
+        },
+        {
+          "count": 3,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 2,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 2,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 1,
+          "label": "Filing status for tax year 2025"
+        },
+        {
+          "count": 1,
+          "label": "Ordinary dividends"
+        },
+        {
+          "count": 1,
+          "label": "Qualified dividends"
+        },
+        {
+          "count": 1,
+          "label": "Standard deduction or itemized deductions"
+        },
+        {
+          "count": 1,
+          "label": "Taxable interest"
+        }
+      ],
+      "pin_label_entries": 10
+    },
+    {
+      "button_count": 107,
+      "key": "recorded-1",
+      "kinds": {
+        "rule": 33,
+        "source-fact": 74
+      },
+      "labels": [
+        {
+          "count": 18,
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation."
+        },
+        {
+          "count": 7,
+          "label": "Completeness boundary component (ADR-0052 Decision 2; milestone plan item 5): whether the return has no inbound capital-loss carryovers. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read directly by the Schedule D route and attachment; not folded into a synthesizing conclusion."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present for the bounded unemployment claim. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G boxes 5\u20137 or 9 (RTAA, taxable grants, agriculture payments, market gain) or other co-occurring unsupported 1099-G payment classes are present for the bounded unemployment claim. Box-1 closure never proves other boxes absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 2a alimony received is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 3 business income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 4 other gains or losses are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 5 rental real estate, royalties, partnerships, S corporations, trusts, etc. income is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 6 farm income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No unemployment compensation repayment of prior- or current-year overpayment is present for the bounded unemployment claim. Correction of a statement uses free supersession; repayment is unsupported and blocks. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 2,
+          "label": "Schedule 1 / Form W-2G scope completeness component: apart from gambling winnings reported on a Form W-2G that is recorded, no Schedule 1 income on lines 8a-8z is present; in particular no gambling winnings that are not on a recorded Form W-2G, no Form W-2G in another person's name, and no gambling that is a trade or business. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded sources are absent; no asserts one is present and blocks the bounded additional-income claim."
+        }
+      ],
+      "pin_label_entries": 71
+    },
+    {
+      "button_count": 1139,
+      "key": "recorded-2",
+      "kinds": {
+        "rule": 67,
+        "source-fact": 1072
+      },
+      "labels": [
+        {
+          "count": 48,
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation."
+        },
+        {
+          "count": 31,
+          "label": "Completeness boundary component (ADR-0052 Decision 2; milestone plan item 5): whether the return has no inbound capital-loss carryovers. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read directly by the Schedule D route and attachment; not folded into a synthesizing conclusion."
+        },
+        {
+          "count": 30,
+          "label": "Wages, tips, other compensation in box 1 of one W-2 slip: keyed by employer, tax year, and the W-2-slip thing, never by submitted evidence; two same-employer slips are two facts, and a corrected value for the same slip supersedes under this policy (ADR-0011)"
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present for the bounded unemployment claim. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G boxes 5\u20137 or 9 (RTAA, taxable grants, agriculture payments, market gain) or other co-occurring unsupported 1099-G payment classes are present for the bounded unemployment claim. Box-1 closure never proves other boxes absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 2a alimony received is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 3 business income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 4 other gains or losses are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 5 rental real estate, royalties, partnerships, S corporations, trusts, etc. income is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 6 farm income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        },
+        {
+          "count": 26,
+          "label": "Schedule 1 / Form 1099-G residual scope completeness component: No unemployment compensation repayment of prior- or current-year overpayment is present for the bounded unemployment claim. Correction of a statement uses free supersession; repayment is unsupported and blocks. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+        }
+      ],
+      "pin_label_entries": 112
+    }
+  ],
+  "engine_id_buttons": 0,
+  "error_count": 0,
+  "fallback_where_named": 0,
+  "labels": [
+    {
+      "count": 81,
+      "label": "Rounding convention asserted for the 2025 US federal income-tax computation."
+    },
+    {
+      "count": 38,
+      "label": "Completeness boundary component (ADR-0052 Decision 2; milestone plan item 5): whether the return has no inbound capital-loss carryovers. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Read directly by the Schedule D route and attachment; not folded into a synthesizing conclusion."
+    },
+    {
+      "count": 30,
+      "label": "Wages, tips, other compensation in box 1 of one W-2 slip: keyed by employer, tax year, and the W-2-slip thing, never by submitted evidence; two same-employer slips are two facts, and a corrected value for the same slip supersedes under this policy (ADR-0011)"
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G box 2 state or local income tax refund, credit, or offset is present for the bounded unemployment claim. Box-1 family closure never proves box 2 absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Form 1099-G boxes 5\u20137 or 9 (RTAA, taxable grants, agriculture payments, market gain) or other co-occurring unsupported 1099-G payment classes are present for the bounded unemployment claim. Box-1 closure never proves other boxes absent. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 1 taxable refunds, credits, or offsets of state and local income taxes are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 2a alimony received is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 3 business income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 4 other gains or losses are present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 5 rental real estate, royalties, partnerships, S corporations, trusts, etc. income is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No Schedule 1 line 6 farm income or loss is present for the bounded additional-income claim. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form 1099-G residual scope completeness component: No unemployment compensation repayment of prior- or current-year overpayment is present for the bounded unemployment claim. Correction of a statement uses free supersession; repayment is unsupported and blocks. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded source or dependency is absent; no asserts it is present and blocks the bounded additional-income claim. Absence is not a manufactured zero amount for an unimplemented producer."
+    },
+    {
+      "count": 28,
+      "label": "Schedule 1 / Form W-2G scope completeness component: apart from gambling winnings reported on a Form W-2G that is recorded, no Schedule 1 income on lines 8a-8z is present; in particular no gambling winnings that are not on a recorded Form W-2G, no Form W-2G in another person's name, and no gambling that is a trade or business. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. yes asserts the named excluded sources are absent; no asserts one is present and blocks the bounded additional-income claim."
+    },
+    {
+      "count": 27,
+      "label": "Filing status for tax year 2025"
+    },
+    {
+      "count": 26,
+      "label": "Exception 1 component C1 (ADR-0050): whether the return's only capital gains are Form 1099-DIV box-2a capital-gain distributions. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Distinct from the checked schedule-d-required.conclusion."
+    },
+    {
+      "count": 26,
+      "label": "Exception 1 component C2 (ADR-0050): whether the return has no capital losses. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Distinct from the checked schedule-d-required.conclusion."
+    },
+    {
+      "count": 26,
+      "label": "Exception 1 component C3 (ADR-0050): whether no capital gain is being deferred through a qualified opportunity fund. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Distinct from the checked schedule-d-required.conclusion."
+    },
+    {
+      "count": 26,
+      "label": "Exception 1 component C4 (ADR-0050): whether no Form 1099-DIV or substitute statement has an amount in box 2b, 2c, or 2d. Return-level contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession. Not a source-family claim and creates no member, family, closure, mapping, or collection path for boxes 2b/2c/2d. Distinct from box-2a family closure and from the checked schedule-d-required.conclusion."
+    },
+    {
+      "count": 25,
+      "label": "Schedule 1 line 11 educator expenses adjustment is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present."
+    },
+    {
+      "count": 25,
+      "label": "Schedule 1 line 12 certain business expenses of reservists, performing artists, and fee-basis government officials is not present for tax year 2025. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named class is absent; no asserts it is present."
+    }
+  ],
+  "mode": "after",
+  "named_buttons": 1295,
+  "unnamed_fallback_buttons": 0
+}

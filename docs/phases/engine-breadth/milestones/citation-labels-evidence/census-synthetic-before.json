@@ -1,0 +1,1269 @@
+{
+  "button_count": 32893,
+  "by_kind": {
+    "rule": {
+      "button_count": 1998,
+      "labels": [
+        {
+          "count": 1998,
+          "label": "Line reference"
+        }
+      ]
+    },
+    "source-fact": {
+      "button_count": 2633,
+      "labels": [
+        {
+          "count": 2594,
+          "label": "Supporting record"
+        },
+        {
+          "count": 11,
+          "label": "Synthetic Form-1065 K-1 box 5 item 0"
+        },
+        {
+          "count": 8,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 5,
+          "label": "W-2 \u2014 Synthetic employer, box 1"
+        },
+        {
+          "count": 1,
+          "label": "demo-First Bank \u2014 1099-INT box 1 \u2014 $1,000"
+        },
+        {
+          "count": 1,
+          "label": "demo-Second CU \u2014 1099-INT box 1 \u2014 $234"
+        },
+        {
+          "count": 1,
+          "label": "demo-Third Broker \u2014 1099-DIV box 1a \u2014 $500"
+        }
+      ]
+    },
+    "source-or-answer": {
+      "button_count": 28262,
+      "labels": [
+        {
+          "count": 28262,
+          "label": "Supporting record"
+        }
+      ]
+    }
+  },
+  "case_count": 61,
+  "cases": [
+    {
+      "button_count": 3,
+      "key": "harness/baseline.v1.json",
+      "kinds": {
+        "source-fact": 3
+      },
+      "labels": [
+        {
+          "count": 1,
+          "label": "demo-First Bank \u2014 1099-INT box 1 \u2014 $1,000"
+        },
+        {
+          "count": 1,
+          "label": "demo-Second CU \u2014 1099-INT box 1 \u2014 $234"
+        },
+        {
+          "count": 1,
+          "label": "demo-Third Broker \u2014 1099-DIV box 1a \u2014 $500"
+        }
+      ],
+      "pin_label_entries": 3
+    },
+    {
+      "button_count": 51,
+      "key": "harness/cgd-broken-line7a.v1.json",
+      "kinds": {
+        "rule": 10,
+        "source-or-answer": 41
+      },
+      "labels": [
+        {
+          "count": 41,
+          "label": "Supporting record"
+        },
+        {
+          "count": 10,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 58,
+      "key": "harness/cgd-eligible.v1.json",
+      "kinds": {
+        "rule": 11,
+        "source-or-answer": 47
+      },
+      "labels": [
+        {
+          "count": 47,
+          "label": "Supporting record"
+        },
+        {
+          "count": 11,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 12,
+      "key": "harness/cgd-missing-authority-smuggled.v1.json",
+      "kinds": {
+        "rule": 5,
+        "source-or-answer": 7
+      },
+      "labels": [
+        {
+          "count": 7,
+          "label": "Supporting record"
+        },
+        {
+          "count": 5,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 12,
+      "key": "harness/cgd-schedule-d-smuggled.v1.json",
+      "kinds": {
+        "rule": 5,
+        "source-or-answer": 7
+      },
+      "labels": [
+        {
+          "count": 7,
+          "label": "Supporting record"
+        },
+        {
+          "count": 5,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 49,
+      "key": "harness/production-shaped.v1.json",
+      "kinds": {
+        "rule": 9,
+        "source-fact": 25,
+        "source-or-answer": 15
+      },
+      "labels": [
+        {
+          "count": 15,
+          "label": "Supporting record"
+        },
+        {
+          "count": 9,
+          "label": "Line reference"
+        },
+        {
+          "count": 8,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 5,
+          "label": "W-2 \u2014 Synthetic employer, box 1"
+        }
+      ],
+      "pin_label_entries": 5
+    },
+    {
+      "button_count": 89,
+      "key": "harness/sdcl-eligible.v1.json",
+      "kinds": {
+        "rule": 15,
+        "source-or-answer": 74
+      },
+      "labels": [
+        {
+          "count": 74,
+          "label": "Supporting record"
+        },
+        {
+          "count": 15,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 25,
+      "key": "harness/sdcl-missing-declaration.v1.json",
+      "kinds": {
+        "rule": 10,
+        "source-or-answer": 15
+      },
+      "labels": [
+        {
+          "count": 15,
+          "label": "Supporting record"
+        },
+        {
+          "count": 10,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 63,
+      "key": "harness/sdcl-not-required.v1.json",
+      "kinds": {
+        "rule": 15,
+        "source-or-answer": 48
+      },
+      "labels": [
+        {
+          "count": 48,
+          "label": "Supporting record"
+        },
+        {
+          "count": 15,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 25,
+      "key": "harness/sdcl-violated-declaration.v1.json",
+      "kinds": {
+        "rule": 10,
+        "source-or-answer": 15
+      },
+      "labels": [
+        {
+          "count": 15,
+          "label": "Supporting record"
+        },
+        {
+          "count": 10,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 0,
+      "key": "harness/t1-inject-on-blocked-line.v1.json",
+      "kinds": {},
+      "labels": [],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 0,
+      "key": "harness/t2-non-numeric-published-value.v1.json",
+      "kinds": {},
+      "labels": [],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 0,
+      "key": "harness/t3-unknown-line-status.v1.json",
+      "kinds": {},
+      "labels": [],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 58,
+      "key": "sample/capital_gain_distributions_line7a_t3/presentation/eligible.presentation-model.v1.json",
+      "kinds": {
+        "rule": 11,
+        "source-or-answer": 47
+      },
+      "labels": [
+        {
+          "count": 47,
+          "label": "Supporting record"
+        },
+        {
+          "count": 11,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 12,
+      "key": "sample/capital_gain_distributions_line7a_t3/presentation/missing-authority.presentation-model.v1.json",
+      "kinds": {
+        "rule": 5,
+        "source-or-answer": 7
+      },
+      "labels": [
+        {
+          "count": 7,
+          "label": "Supporting record"
+        },
+        {
+          "count": 5,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 12,
+      "key": "sample/capital_gain_distributions_line7a_t3/presentation/schedule-d-required.presentation-model.v1.json",
+      "kinds": {
+        "rule": 5,
+        "source-or-answer": 7
+      },
+      "labels": [
+        {
+          "count": 7,
+          "label": "Supporting record"
+        },
+        {
+          "count": 5,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1415,
+      "key": "sample/child_tax_credit/presentation/hoh-one-child-actc-with-unclaimed-17.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 63,
+        "source-or-answer": 1352
+      },
+      "labels": [
+        {
+          "count": 1352,
+          "label": "Supporting record"
+        },
+        {
+          "count": 63,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1415,
+      "key": "sample/child_tax_credit/presentation/hoh-one-child-actc-with-unclaimed-17.presentation-model.v1.json",
+      "kinds": {
+        "rule": 63,
+        "source-or-answer": 1352
+      },
+      "labels": [
+        {
+          "count": 1352,
+          "label": "Supporting record"
+        },
+        {
+          "count": 63,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1421,
+      "key": "sample/child_tax_credit/presentation/joint-two-children-credit-on-line-19.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 64,
+        "source-or-answer": 1357
+      },
+      "labels": [
+        {
+          "count": 1357,
+          "label": "Supporting record"
+        },
+        {
+          "count": 64,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1421,
+      "key": "sample/child_tax_credit/presentation/joint-two-children-credit-on-line-19.presentation-model.v1.json",
+      "kinds": {
+        "rule": 64,
+        "source-or-answer": 1357
+      },
+      "labels": [
+        {
+          "count": 1357,
+          "label": "Supporting record"
+        },
+        {
+          "count": 64,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1367,
+      "key": "sample/dependent_tie_breaker/presentation/single-grandparent-loses-child-to-parent.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1301
+      },
+      "labels": [
+        {
+          "count": 1301,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1367,
+      "key": "sample/dependent_tie_breaker/presentation/single-grandparent-loses-child-to-parent.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1301
+      },
+      "labels": [
+        {
+          "count": 1301,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1363,
+      "key": "sample/dependent_tie_breaker/presentation/single-parent-wins-contested-child.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1297
+      },
+      "labels": [
+        {
+          "count": 1297,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1363,
+      "key": "sample/dependent_tie_breaker/presentation/single-parent-wins-contested-child.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1297
+      },
+      "labels": [
+        {
+          "count": 1297,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1363,
+      "key": "sample/derivation/explanation_sharing/presentation-model.exact-pins.v2.json",
+      "kinds": {
+        "rule": 66,
+        "source-fact": 1297
+      },
+      "labels": [
+        {
+          "count": 1297,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1363,
+      "key": "sample/derivation/explanation_sharing/presentation-model.v2.json",
+      "kinds": {
+        "rule": 66,
+        "source-fact": 1297
+      },
+      "labels": [
+        {
+          "count": 1297,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 914,
+      "key": "sample/earned_income_credit/presentation/joint-plateau-two-w2.presentation-model.v1.json",
+      "kinds": {
+        "rule": 56,
+        "source-or-answer": 858
+      },
+      "labels": [
+        {
+          "count": 858,
+          "label": "Supporting record"
+        },
+        {
+          "count": 56,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 944,
+      "key": "sample/earned_income_credit/presentation/single-phaseout-interest.presentation-model.v1.json",
+      "kinds": {
+        "rule": 57,
+        "source-or-answer": 887
+      },
+      "labels": [
+        {
+          "count": 887,
+          "label": "Supporting record"
+        },
+        {
+          "count": 57,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 969,
+      "key": "sample/eic_qualifying_children/presentation/hoh-two-children-refund.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 56,
+        "source-or-answer": 913
+      },
+      "labels": [
+        {
+          "count": 913,
+          "label": "Supporting record"
+        },
+        {
+          "count": 56,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 969,
+      "key": "sample/eic_qualifying_children/presentation/hoh-two-children-refund.presentation-model.v1.json",
+      "kinds": {
+        "rule": 56,
+        "source-or-answer": 913
+      },
+      "labels": [
+        {
+          "count": 913,
+          "label": "Supporting record"
+        },
+        {
+          "count": 56,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1016,
+      "key": "sample/eic_qualifying_children/presentation/joint-three-children-one-qualifies.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 57,
+        "source-or-answer": 959
+      },
+      "labels": [
+        {
+          "count": 959,
+          "label": "Supporting record"
+        },
+        {
+          "count": 57,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1016,
+      "key": "sample/eic_qualifying_children/presentation/joint-three-children-one-qualifies.presentation-model.v1.json",
+      "kinds": {
+        "rule": 57,
+        "source-or-answer": 959
+      },
+      "labels": [
+        {
+          "count": 959,
+          "label": "Supporting record"
+        },
+        {
+          "count": 57,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 279,
+      "key": "sample/f1098e_student_loan_interest_track6/presentation/below-floor.presentation-model.v1.json",
+      "kinds": {
+        "rule": 29,
+        "source-or-answer": 250
+      },
+      "labels": [
+        {
+          "count": 250,
+          "label": "Supporting record"
+        },
+        {
+          "count": 29,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 175,
+      "key": "sample/f1098e_student_loan_interest_track6/presentation/closed-empty.presentation-model.v1.json",
+      "kinds": {
+        "rule": 29,
+        "source-or-answer": 146
+      },
+      "labels": [
+        {
+          "count": 146,
+          "label": "Supporting record"
+        },
+        {
+          "count": 29,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 99,
+      "key": "sample/f1098e_student_loan_interest_track6/presentation/universal-violation.presentation-model.v1.json",
+      "kinds": {
+        "rule": 25,
+        "source-or-answer": 74
+      },
+      "labels": [
+        {
+          "count": 74,
+          "label": "Supporting record"
+        },
+        {
+          "count": 25,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 24,
+      "key": "sample/form1099div_box12_line2a/presentation/box12-line2a.presentation-model.v1.json",
+      "kinds": {
+        "rule": 7,
+        "source-or-answer": 17
+      },
+      "labels": [
+        {
+          "count": 17,
+          "label": "Supporting record"
+        },
+        {
+          "count": 7,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 333,
+      "key": "sample/form1099div_box7_direct_ftc/presentation/box7-direct-ftc.presentation-model.v1.json",
+      "kinds": {
+        "rule": 29,
+        "source-or-answer": 304
+      },
+      "labels": [
+        {
+          "count": 304,
+          "label": "Supporting record"
+        },
+        {
+          "count": 29,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 157,
+      "key": "sample/form1099g_box1_schedule1_line7/presentation/form1099g-box1-line8.presentation-model.v1.json",
+      "kinds": {
+        "rule": 25,
+        "source-or-answer": 132
+      },
+      "labels": [
+        {
+          "count": 132,
+          "label": "Supporting record"
+        },
+        {
+          "count": 25,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 27,
+      "key": "sample/form1099int_box8_line2a/presentation/box8-line2a.presentation-model.v1.json",
+      "kinds": {
+        "rule": 7,
+        "source-or-answer": 20
+      },
+      "labels": [
+        {
+          "count": 20,
+          "label": "Supporting record"
+        },
+        {
+          "count": 7,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1882,
+      "key": "sample/form_1099_withholding/presentation/social-security-800-and-retirement-1200-withheld.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1816
+      },
+      "labels": [
+        {
+          "count": 1816,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1173,
+      "key": "sample/form_1099_withholding/presentation/unemployment-600-withheld.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1107
+      },
+      "labels": [
+        {
+          "count": 1107,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 64,
+      "key": "sample/k1_interest_breadth/presentation/malformed-k1-line2b.presentation-model.v1.json",
+      "kinds": {
+        "rule": 10,
+        "source-fact": 5,
+        "source-or-answer": 49
+      },
+      "labels": [
+        {
+          "count": 49,
+          "label": "Supporting record"
+        },
+        {
+          "count": 10,
+          "label": "Line reference"
+        },
+        {
+          "count": 5,
+          "label": "Synthetic Form-1065 K-1 box 5 item 0"
+        }
+      ],
+      "pin_label_entries": 1
+    },
+    {
+      "button_count": 68,
+      "key": "sample/k1_interest_breadth/presentation/mixed-1099int-k1.presentation-model.v1.json",
+      "kinds": {
+        "rule": 11,
+        "source-fact": 6,
+        "source-or-answer": 51
+      },
+      "labels": [
+        {
+          "count": 51,
+          "label": "Supporting record"
+        },
+        {
+          "count": 11,
+          "label": "Line reference"
+        },
+        {
+          "count": 6,
+          "label": "Synthetic Form-1065 K-1 box 5 item 0"
+        }
+      ],
+      "pin_label_entries": 1
+    },
+    {
+      "button_count": 63,
+      "key": "sample/market_discount_interest/presentation/mixed-market-discount.presentation-model.v1.json",
+      "kinds": {
+        "rule": 11,
+        "source-or-answer": 52
+      },
+      "labels": [
+        {
+          "count": 52,
+          "label": "Supporting record"
+        },
+        {
+          "count": 11,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 24,
+      "key": "sample/nominee_return_integration_contract/presentation/provenance-groups.presentation-model.v1.json",
+      "kinds": {
+        "rule": 7,
+        "source-or-answer": 17
+      },
+      "labels": [
+        {
+          "count": 17,
+          "label": "Supporting record"
+        },
+        {
+          "count": 7,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1499,
+      "key": "sample/other_dependents_credit/presentation/mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1433
+      },
+      "labels": [
+        {
+          "count": 1433,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1499,
+      "key": "sample/other_dependents_credit/presentation/mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1433
+      },
+      "labels": [
+        {
+          "count": 1433,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1283,
+      "key": "sample/other_dependents_credit/presentation/single-qualifying-relative-credit-on-line-19.exact-pins.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1217
+      },
+      "labels": [
+        {
+          "count": 1217,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1283,
+      "key": "sample/other_dependents_credit/presentation/single-qualifying-relative-credit-on-line-19.presentation-model.v1.json",
+      "kinds": {
+        "rule": 66,
+        "source-or-answer": 1217
+      },
+      "labels": [
+        {
+          "count": 1217,
+          "label": "Supporting record"
+        },
+        {
+          "count": 66,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 630,
+      "key": "sample/refund_or_amount_owed/presentation/amount-owed-w2-only.presentation-model.v1.json",
+      "kinds": {
+        "rule": 50,
+        "source-or-answer": 580
+      },
+      "labels": [
+        {
+          "count": 580,
+          "label": "Supporting record"
+        },
+        {
+          "count": 50,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 651,
+      "key": "sample/refund_or_amount_owed/presentation/refund-w2-int-withholding-estimated.presentation-model.v1.json",
+      "kinds": {
+        "rule": 50,
+        "source-or-answer": 601
+      },
+      "labels": [
+        {
+          "count": 601,
+          "label": "Supporting record"
+        },
+        {
+          "count": 50,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 24,
+      "key": "sample/schedule_b_interest_adjustments/presentation/mixed-schedule-b-interest-adjustments.presentation-model.v1.json",
+      "kinds": {
+        "rule": 7,
+        "source-or-answer": 17
+      },
+      "labels": [
+        {
+          "count": 17,
+          "label": "Supporting record"
+        },
+        {
+          "count": 7,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 98,
+      "key": "sample/schedule_d_covered_ltcg_8a_t2/presentation/both-gains.presentation-model.v1.json",
+      "kinds": {
+        "rule": 15,
+        "source-or-answer": 83
+      },
+      "labels": [
+        {
+          "count": 83,
+          "label": "Supporting record"
+        },
+        {
+          "count": 15,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 89,
+      "key": "sample/schedule_d_covered_ltcg_8a_t2/presentation/eligible.presentation-model.v1.json",
+      "kinds": {
+        "rule": 15,
+        "source-or-answer": 74
+      },
+      "labels": [
+        {
+          "count": 74,
+          "label": "Supporting record"
+        },
+        {
+          "count": 15,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 25,
+      "key": "sample/schedule_d_covered_ltcg_8a_t2/presentation/missing-declaration.presentation-model.v1.json",
+      "kinds": {
+        "rule": 10,
+        "source-or-answer": 15
+      },
+      "labels": [
+        {
+          "count": 15,
+          "label": "Supporting record"
+        },
+        {
+          "count": 10,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 63,
+      "key": "sample/schedule_d_covered_ltcg_8a_t2/presentation/not-required.presentation-model.v1.json",
+      "kinds": {
+        "rule": 15,
+        "source-or-answer": 48
+      },
+      "labels": [
+        {
+          "count": 48,
+          "label": "Supporting record"
+        },
+        {
+          "count": 15,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 25,
+      "key": "sample/schedule_d_covered_ltcg_8a_t2/presentation/violated-declaration.presentation-model.v1.json",
+      "kinds": {
+        "rule": 10,
+        "source-or-answer": 15
+      },
+      "labels": [
+        {
+          "count": 15,
+          "label": "Supporting record"
+        },
+        {
+          "count": 10,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 337,
+      "key": "sample/senior_and_dependent_deductions/presentation/dependent-66-blind.presentation-model.v1.json",
+      "kinds": {
+        "rule": 35,
+        "source-or-answer": 302
+      },
+      "labels": [
+        {
+          "count": 302,
+          "label": "Supporting record"
+        },
+        {
+          "count": 35,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 340,
+      "key": "sample/senior_and_dependent_deductions/presentation/joint-65-ssn.presentation-model.v1.json",
+      "kinds": {
+        "rule": 35,
+        "source-or-answer": 305
+      },
+      "labels": [
+        {
+          "count": 305,
+          "label": "Supporting record"
+        },
+        {
+          "count": 35,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 267,
+      "key": "sample/tax_on_taxable_income/presentation/qdcg-straddle.presentation-model.v1.json",
+      "kinds": {
+        "rule": 35,
+        "source-or-answer": 232
+      },
+      "labels": [
+        {
+          "count": 232,
+          "label": "Supporting record"
+        },
+        {
+          "count": 35,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 257,
+      "key": "sample/tax_on_taxable_income/presentation/w2-only-single.presentation-model.v1.json",
+      "kinds": {
+        "rule": 35,
+        "source-or-answer": 222
+      },
+      "labels": [
+        {
+          "count": 222,
+          "label": "Supporting record"
+        },
+        {
+          "count": 35,
+          "label": "Line reference"
+        }
+      ],
+      "pin_label_entries": 0
+    }
+  ],
+  "engine_id_buttons": 0,
+  "error_count": 0,
+  "errors": [],
+  "fallback_where_named": 0,
+  "labels": [
+    {
+      "count": 30856,
+      "label": "Supporting record"
+    },
+    {
+      "count": 1998,
+      "label": "Line reference"
+    },
+    {
+      "count": 11,
+      "label": "Synthetic Form-1065 K-1 box 5 item 0"
+    },
+    {
+      "count": 8,
+      "label": "1099-DIV \u2014 Synthetic dividend payer"
+    },
+    {
+      "count": 6,
+      "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+    },
+    {
+      "count": 6,
+      "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+    },
+    {
+      "count": 5,
+      "label": "W-2 \u2014 Synthetic employer, box 1"
+    },
+    {
+      "count": 1,
+      "label": "demo-First Bank \u2014 1099-INT box 1 \u2014 $1,000"
+    },
+    {
+      "count": 1,
+      "label": "demo-Second CU \u2014 1099-INT box 1 \u2014 $234"
+    },
+    {
+      "count": 1,
+      "label": "demo-Third Broker \u2014 1099-DIV box 1a \u2014 $500"
+    }
+  ],
+  "named_buttons": 39,
+  "page": "packages/presentation/pages/citation-walk.v1.html",
+  "unnamed_fallback_buttons": 32854
+}

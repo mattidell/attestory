@@ -21,8 +21,9 @@ The projector performs no tax arithmetic and invents no display value,
 citation, attachment state, diagnostic, or label: every string that reaches
 the model is either a value the coordinator itself published/recorded, or
 content already declared on a resolved citizen (a form-field's own label/
-description/citation, an attachment's own title/itemization label, or a raw
-finding's own evidence label). Joins are by declared symbol and exact pin;
+description/citation, an attachment's own title/itemization label, a raw
+finding's own evidence label, or the declaration named by a fact type's
+own title). Joins are by declared symbol and exact pin;
 any missing or ambiguous join, unknown disposition, or invalid numeric
 publication raises :class:`PresentationModelError` (fail closed, ADR-0046
 zero-authority) rather than guessing or rendering a fabricated value.
@@ -2768,9 +2769,9 @@ def _evidence_label(finding_id: str, state: FindingState) -> str | None:
     """The finding's own current evidence label, or None (no invented text).
 
     A directly attested finding with no evidence reference is legitimate
-    (``basis: "attested"``, no documentary backing) — the renderer's own
-    ``pinLabel()`` fallback already displays ``pinId@pinVersion`` when no
-    label is declared, so an absent label is not a rejection.
+    (``basis: "attested"``, no documentary backing). The renderer then uses
+    ``pinLabels`` or its generic fallback, so an absent evidence label is
+    not a rejection.
     """
     finding = state.findings[finding_id]
     for evidence_id in finding.get("evidence_ids") or ():
@@ -2778,6 +2779,315 @@ def _evidence_label(finding_id: str, state: FindingState) -> str | None:
         if lifecycle is not None:
             return cast(str, lifecycle.evidence["label"])
     return None
+
+
+def _store_pin_label(pin_labels: dict[str, str], pin_id: str, label: str | None) -> None:
+    if not isinstance(label, str) or not label:
+        return
+    if pin_id in pin_labels and pin_labels[pin_id] != label:
+        raise PresentationModelError(f"conflicting citation labels for pin {pin_id!r}")
+    pin_labels[pin_id] = label
+
+
+# A fact-type title is often a component tag, a citation, and then the
+# sentence that names the declaration, followed by author notes. The button
+# keeps that naming sentence: words the title already carries. An author note
+# is cut only at a sentence boundary or at a clause introducer (a citation
+# parenthetical, ": keyed by", " - value domain"), so the label never stops
+# on a function word or an open parenthesis.
+_AUTHOR_NOTE = re.compile(
+    r"""
+    (?ix)
+    (?<![A-Za-z0-9]) ADR (?: - \s* | \s+ ) \d
+    | \b (?: tax\.us | demo ) \. [A-Za-z0-9]
+    | \b keyed \s+ (?: by | on ) \b
+    | \b (?: value | categorical ) \s+ domain \b
+    | \b domain \s* \{
+    | \b successor \s+ (?: to | of ) \b
+    | \b contributed \s+ categorical \b
+    | \b presence-before-value \b
+    | \b free \s+ supersession \b
+    | \b never \s+ (?: a \s+ )? boolean \b
+    | \b never \s+ proves \b
+    | \b milestone \s+ plan \b
+    | \b fact \s+ type \b
+    | \b guard_inapplicable \b
+    | \b conditional_dependency (?: _ [A-Za-z0-9]+ )? (?! [A-Za-z0-9] )
+    """,
+    re.VERBOSE,
+)
+
+# Clause introducers. Matching inside a sentence is safe: the words to the
+# left are the name, and the introducer is not a function word the name needs.
+_SAFE_NOTE_CUT = re.compile(
+    r"""
+    (?ix)
+    \s* \( \s* (?: see \s+ )? ADR (?: - \s* | \s+ ) \d
+    | : \s* keyed \s+ (?: by | on ) \b
+    | [;,] \s* keyed \s+ (?: by | on ) \b
+    | \b keyed \s+ (?: by | on ) \b
+    | \b successor \s+ (?: to | of ) \b
+    | \s - \s+ (?: value | categorical ) \s+ domain \b
+    | (?<![A-Za-z0-9]) ADR (?: - \s* | \s+ ) \d
+    | \b (?: tax\.us | demo ) \. [A-Za-z0-9]
+    """,
+    re.VERBOSE,
+)
+
+# "{tag} (ADR-…): {body}". The tag is a component label; the body is the
+# declaration when it opens as one. Decided by this shape, not by title list.
+_TAG_THEN_CITATION = re.compile(
+    r"""
+    (?ix)
+    ^ (?P<tag> [^(]+? ) \s+ \( \s* ADR (?: - \s* | \s+ ) \d [^)]* \) \s* : \s* (?P<body> \S .* ) $
+    """,
+    re.VERBOSE | re.DOTALL,
+)
+
+_FUNCTION_WORD_END = re.compile(
+    r"""
+    (?ix)
+    (?:
+        \b (?:
+            a | an | the | of | to | and | or | by | from | with | into | see | uses | whose | that
+        )
+        | \(
+    ) \s* $
+    """,
+    re.VERBOSE,
+)
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split on .?! only outside parentheses and quotes."""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    quote = False
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char == '"':
+            quote = not quote
+            buf.append(char)
+            index += 1
+            continue
+        if not quote:
+            if char == "(":
+                depth += 1
+            elif char == ")" and depth:
+                depth -= 1
+        nxt = text[index + 1 :] if index + 1 < len(text) else ""
+        nxt_stripped = nxt.lstrip()
+        # A sentence continues through "Pub. 970" and "U.S. citizen". A new
+        # sentence in these titles starts with a capital letter.
+        starts_sentence = bool(nxt_stripped) and (
+            nxt_stripped[0].isupper()
+            or nxt_stripped[0] in "\"("
+            or _AUTHOR_NOTE.match(nxt_stripped) is not None
+        )
+        if (
+            not quote
+            and depth == 0
+            and char in ".!?"
+            and nxt[:1].isspace()
+            and starts_sentence
+        ):
+            buf.append(char)
+            sentence = "".join(buf).strip()
+            if sentence:
+                parts.append(sentence)
+            buf = []
+            index += 1
+            while index < len(text) and text[index].isspace():
+                index += 1
+            continue
+        buf.append(char)
+        index += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _first_sentence(text: str) -> str:
+    parts = _split_sentences(text.strip())
+    return parts[0] if parts else ""
+
+
+def _note_cut_start(sentence: str) -> int | None:
+    """Index where an author note begins, outside quotes.
+
+    A citation parenthetical that itself carries a note is the start of the
+    note, so the cut is the parenthesis and not a token inside it. A note
+    token that is already outside parentheses is a cut only there.
+    """
+    depth = 0
+    quote = False
+    paren_at: list[int] = []
+    earliest: int | None = None
+
+    def consider(index: int) -> None:
+        nonlocal earliest
+        if earliest is None or index < earliest:
+            earliest = index
+
+    index = 0
+    while index < len(sentence):
+        char = sentence[index]
+        if char == '"':
+            quote = not quote
+            index += 1
+            continue
+        if quote:
+            index += 1
+            continue
+        if char == "(":
+            if depth == 0:
+                paren_at.append(index)
+            depth += 1
+            index += 1
+            continue
+        if char == ")" and depth:
+            depth -= 1
+            if depth == 0 and paren_at:
+                start = paren_at.pop()
+                if _AUTHOR_NOTE.search(sentence[start : index + 1]):
+                    consider(start)
+            index += 1
+            continue
+        if depth == 0:
+            match = _SAFE_NOTE_CUT.match(sentence, index)
+            if match:
+                consider(match.start())
+                index = match.end()
+                continue
+        index += 1
+    return earliest
+
+
+_NOTE_STEM = re.compile(r"(?i)^(?:successor|see|keyed|contributed)$")
+
+
+def _without_dangling_words(text: str) -> str:
+    """Drop a cut that stops on a function word, back to the last content word."""
+    left = text.strip().rstrip(".;,:").strip()
+    while left and _ends_mid_phrase(left):
+        shorter = re.sub(r"\s+\S+\s*$", "", left).strip().rstrip(".;,:").strip()
+        if shorter == left:
+            return ""
+        left = shorter
+    if _NOTE_STEM.match(left):
+        return ""
+    return left
+
+
+def _ends_mid_phrase(text: str) -> bool:
+    """A name ends on terminal punctuation, or on a content word. A function word or an open parenthesis is a cut in the middle of the phrase."""
+    stripped = text.rstrip()
+    if not stripped:
+        return True
+    if re.search(r"[.?!][\"')\]]*$", stripped):
+        return False
+    if re.search(r"\([^)]*$", stripped):
+        return True
+    return _FUNCTION_WORD_END.search(stripped) is not None
+
+
+def _citation_body_names_the_declaration(body: str) -> bool:
+    """The text after '{tag} (ADR-…):' is the declaration, not the author's note."""
+    first = _first_sentence(body)
+    if not first or _AUTHOR_NOTE.search(first):
+        return False
+    if re.match(r"(?i)whether\b", first):
+        return True
+    if re.match(r"No\b", first) and len(first.split()) >= 5:
+        return True
+    if re.match(
+        r"(?i)(?:contributed|successor|domain|keyed|published|true|yes|this|read|identity|decision|absence)\b",
+        first,
+    ):
+        return False
+    return bool(re.match(r"[A-Z]", first) and len(first.split()) >= 6)
+
+
+def _plain_title_clause(title: str) -> str | None:
+    """Copy the declaration a fact-type title already names, or nothing.
+
+    When the title is a component tag, a citation parenthetical, and then a
+    sentence, the button keeps that sentence and drops the tag, the
+    parenthetical, and the notes after it. Any other author note is dropped
+    only at a sentence boundary or a clause introducer. A fragment that still
+    carries a note, or that stops on a function word, stores no label.
+    """
+    text = title.strip()
+    shaped = _TAG_THEN_CITATION.match(text)
+    if shaped and _citation_body_names_the_declaration(shaped.group("body")):
+        text = shaped.group("body").strip()
+    kept: list[str] = []
+    for sentence in _split_sentences(text):
+        cut_at = _note_cut_start(sentence)
+        if cut_at is not None:
+            left = _without_dangling_words(sentence[:cut_at])
+            # The note has started, so later sentences are not a separate name.
+            if left and _AUTHOR_NOTE.search(left) is None:
+                kept.append(left)
+            break
+        if _AUTHOR_NOTE.search(sentence):
+            if kept:
+                break
+            continue
+        piece = sentence.strip()
+        if piece:
+            kept.append(piece)
+    clause = " ".join(kept).strip()
+    if not clause or _AUTHOR_NOTE.search(clause) or _ends_mid_phrase(clause):
+        return None
+    return clause
+
+
+def _fact_type_title(
+    type_id: str,
+    state: FindingState,
+    members: Sequence[Mapping[str, Any]] | None = None,
+) -> str | None:
+    declared = state.fact_state.fact_types.get(type_id)
+    title = declared.get("title") if isinstance(declared, Mapping) else None
+    if isinstance(title, str) and title.strip():
+        return title
+    for member in members or ():
+        if not str(member.get("schema", "")).startswith("bundle."):
+            continue
+        for fact_type in member.get("fact_types") or ():
+            if isinstance(fact_type, Mapping) and fact_type.get("id") == type_id:
+                carried = fact_type.get("title")
+                if isinstance(carried, str) and carried.strip():
+                    return carried
+    return None
+
+
+def _finding_record_label(
+    finding_id: str,
+    state: FindingState,
+    *,
+    facts: Mapping[str, Fact] | None = None,
+    members: Sequence[Mapping[str, Any]] | None = None,
+) -> str | None:
+    """Copy a name the record already carries: evidence label, then title clause."""
+    if finding_id not in state.findings:
+        return None
+    evidence = _evidence_label(finding_id, state)
+    if evidence is not None:
+        return evidence
+    fact_id = state.findings[finding_id].get("fact_id")
+    if not isinstance(fact_id, str) or not fact_id:
+        return None
+    fact = None if facts is None else facts.get(fact_id)
+    type_id = fact.fact_type_id if fact is not None else fact_id.split("|", 1)[0]
+    title = _fact_type_title(type_id, state, members)
+    if title is None:
+        return None
+    return _plain_title_clause(title)
 
 
 def _citation_site(site_id: str, finding_id: str, version: str, context: str) -> dict[str, Any]:
@@ -2793,6 +3103,8 @@ def _resolve_field_row(
     state: FindingState,
     run_id: str,
     pin_labels: dict[str, str],
+    facts: Mapping[str, Fact] | None = None,
+    members: Sequence[Mapping[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     disposition = row["disposition"]
     if disposition == "blocked":
@@ -2827,13 +3139,13 @@ def _resolve_field_row(
 
     citation_sites: list[dict[str, Any]] = []
     for index, (leaf_id, leaf_version) in enumerate(sorted(citation_leaves)):
-        label = _evidence_label(leaf_id, state)
-        if label is not None:
-            # The renderer's pinLabel() looks up FIXTURE.pinLabels by bare
-            # pin id only (never id@version) — match that lookup exactly.
-            if leaf_id in pin_labels and pin_labels[leaf_id] != label:
-                raise PresentationModelError(f"conflicting citation labels for pin {leaf_id!r}")
-            pin_labels[leaf_id] = label
+        # The renderer's pinLabel() looks up MODEL.pinLabels by bare pin id
+        # only (never id@version) — match that lookup exactly.
+        _store_pin_label(
+            pin_labels,
+            leaf_id,
+            _finding_record_label(leaf_id, state, facts=facts, members=members),
+        )
         citation_sites.append(_citation_site(f"{section_id}-src-{index}", leaf_id, leaf_version, field["label"]))
 
     act = {"run_id": run_id, "finding": finding}
@@ -6587,6 +6899,8 @@ def _resolve_attachment(
     current_finding_ids: frozenset[str] | None = None,
     run_id: str | None = None,
     provenance_out: list[dict[str, Any]] | None = None,
+    facts: Mapping[str, Fact] | None = None,
+    members: Sequence[Mapping[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Resolve one attachment citizen to its status entry and, only when
     published, its itemization detail (ADR-0056).
@@ -6734,11 +7048,11 @@ def _resolve_attachment(
         for index, (leaf_id, leaf_version) in enumerate(sorted(leaves)):
             if _is_closure_finding(leaf_id, state):
                 continue
-            label = _evidence_label(leaf_id, state)
-            if label is not None:
-                if leaf_id in pin_labels and pin_labels[leaf_id] != label:
-                    raise PresentationModelError(f"conflicting citation labels for pin {leaf_id!r}")
-                pin_labels[leaf_id] = label
+            _store_pin_label(
+                pin_labels,
+                leaf_id,
+                _finding_record_label(leaf_id, state, facts=facts, members=members),
+            )
             sites.append(_citation_site(f"{part_id}-src-{index}", leaf_id, leaf_version, itemization["label"]))
         tie_out_text = f"Reported subtotal: {value}"
         if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and isinstance(value_itemization, dict) and "limited_to" in value_itemization:
@@ -6795,11 +7109,11 @@ def _resolve_attachment(
                         and str(leaf_id).startswith("finding:derived:")
                     ):
                         raise PresentationModelError(f"citation lineage references unrecorded finding {leaf_id!r}")
-                    label = _evidence_label(leaf_id, state) if leaf_id in state.findings else None
-                    if label is not None:
-                        if leaf_id in pin_labels and pin_labels[leaf_id] != label:
-                            raise PresentationModelError(f"conflicting citation labels for pin {leaf_id!r}")
-                        pin_labels[leaf_id] = label
+                    _store_pin_label(
+                        pin_labels,
+                        leaf_id,
+                        _finding_record_label(leaf_id, state, facts=facts, members=members),
+                    )
                     adjustment_sites.append(
                         _citation_site(
                             f"{part_id}-adjustment-{site_offset + index}",
@@ -6862,14 +7176,11 @@ def _resolve_attachment(
                     reader = _reader_label_for_finding(finding, adj_label)
                     sites = []
                     for site_index, (leaf_id, leaf_version) in enumerate(sorted(identities)):
-                        if leaf_id in state.findings:
-                            elabel = _evidence_label(leaf_id, state)
-                            if elabel is not None:
-                                if leaf_id in pin_labels and pin_labels[leaf_id] != elabel:
-                                    raise PresentationModelError(
-                                        f"conflicting citation labels for pin {leaf_id!r}"
-                                    )
-                                pin_labels[leaf_id] = elabel
+                        _store_pin_label(
+                            pin_labels,
+                            leaf_id,
+                            _finding_record_label(leaf_id, state, facts=facts, members=members),
+                        )
                         sites.append(
                             _citation_site(
                                 f"provenance-{fid}-{site_index}",
@@ -7137,7 +7448,7 @@ def build_presentation_model(
         section_id = _section_id(field)
         resolved, citation_sites = _resolve_field_row(
             row, field, section_id=section_id, publications_by_id=publications_by_id,
-            state=state, run_id=run_id, pin_labels=pin_labels,
+            state=state, run_id=run_id, pin_labels=pin_labels, members=resolved_members,
         )
         if resolved["disposition"] in _NUMERIC_DISPOSITIONS | _CATEGORICAL_DISPOSITIONS:
             _require_declared_field_citation_chain(field, row, rules_by_id, citations)
@@ -7212,6 +7523,23 @@ def build_presentation_model(
             "citationSites": citation_sites,
         })
 
+    field_citation_labels: dict[str, str | None] = {}
+    presented = _NUMERIC_DISPOSITIONS | _CATEGORICAL_DISPOSITIONS
+    for section in sections:
+        if section["resolved"]["disposition"] not in presented:
+            continue
+        citation = section["field"].get("citation") or {}
+        citation_id = citation.get("id")
+        field_label = section["field"].get("label")
+        if not isinstance(citation_id, str) or not citation_id:
+            continue
+        if not isinstance(field_label, str) or not field_label:
+            continue
+        previous = field_citation_labels.get(citation_id, field_label)
+        field_citation_labels[citation_id] = field_label if previous == field_label else None
+    for citation_id, field_label in field_citation_labels.items():
+        _store_pin_label(pin_labels, citation_id, field_label)
+
     citation_groups: list[dict[str, Any]] = []
     attachments_out: list[dict[str, Any]] = []
     provenance_groups: list[dict[str, Any]] = []
@@ -7222,6 +7550,7 @@ def build_presentation_model(
             "state": state,
             "pin_labels": pin_labels,
             "dispositions": dispositions,
+            "members": resolved_members,
         }
         # The contract-unit prototype installs a temporary resolver wrapper
         # with the pre-carrier signature. Keep that exploratory harness

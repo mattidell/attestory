@@ -94,7 +94,10 @@ class ProjectorPositive(unittest.TestCase):
         section = model["sections"][0]
         self.assertEqual(section["resolved"], {"disposition": "published_value", "value": 7, "act": {"run_id": "demo.run", "finding": finding}})
         self.assertEqual(section["citationSites"], [{"siteId": "line-x-src-0", "pinId": "demo.raw.a", "pinVersion": "v1", "context": "Demo line"}])
-        self.assertEqual(model["pinLabels"], {"demo.raw.a": "Demo source A"})
+        self.assertEqual(
+            model["pinLabels"],
+            {"demo.raw.a": "Demo source A", "demo.citation.line-x": "Demo line"},
+        )
 
     def test_closure_backed_zero_has_no_citation_site(self) -> None:
         closure = {"schema": "finding.v1", "id": "demo.raw.closure", "fact_id": "demo.family.source-closure|family-horizon=h0", "value": True, "basis": "attested", "evidence_ids": []}
@@ -202,7 +205,88 @@ class ProjectorFailClosed(unittest.TestCase):
             publications=[Publication(act={}, finding=finding_x), Publication(act={}, finding=finding_y)],
             dispositions=[row_x, row_y],
         )
-        self.assertEqual(model["pinLabels"], {"demo.raw.a": "Label one"})
+        self.assertEqual(
+            model["pinLabels"],
+            {"demo.raw.a": "Label one", "demo.citation.line-x": "Demo line"},
+        )
+
+    def test_attested_leaf_without_evidence_uses_fact_title(self) -> None:
+        raw = {
+            "schema": "finding.v1",
+            "id": "demo.raw.status",
+            "fact_id": "demo.fact-type.status|tax-year=2025",
+            "value": "single",
+            "basis": "attested",
+            "evidence_ids": [],
+        }
+        bundle = {
+            "schema": "bundle.v1",
+            "id": "demo.bundle.status",
+            "version": "v1",
+            "fact_types": [
+                {"id": "demo.fact-type.status", "title": "Filing status for the demo year"},
+            ],
+        }
+        finding = _finding(
+            "demo.derived.x",
+            "demo.symbol.line-x",
+            "7",
+            [{"role": "input", "id": "demo.raw.status", "version": "v1"}],
+        )
+        row = {
+            "artifact_id": "demo.rule.line-x",
+            "disposition": "published",
+            "finding_id": "demo.derived.x",
+            "symbol": "demo.symbol.line-x",
+            "pins": finding["pins"],
+        }
+        model = build_presentation_model(
+            run_id="demo.run",
+            resolved_members=[FIELD, RULE, bundle],
+            state=_state({"demo.raw.status": raw}),
+            publications=[Publication(act={}, finding=finding)],
+            dispositions=[row],
+        )
+        self.assertEqual(model["pinLabels"]["demo.raw.status"], "Filing status for the demo year")
+        self.assertEqual(model["pinLabels"]["demo.citation.line-x"], "Demo line")
+
+    def test_shared_field_citation_with_different_line_names_stays_unlabeled(self) -> None:
+        raw = {
+            "schema": "finding.v1",
+            "id": "demo.raw.a",
+            "fact_id": "demo.fact.a",
+            "value": 7,
+            "basis": "attested",
+            "evidence_ids": [],
+        }
+        state = _state({"demo.raw.a": raw})
+        field_two = dict(FIELD, id="demo.field.line-y", line="y", binds_symbol="demo.symbol.line-y", label="Other line")
+        rule_two = {"id": "demo.rule.line-y", "schema": "rule-artifact.v2", "publishes": "demo.symbol.line-y"}
+        finding_x = _finding("demo.derived.x", "demo.symbol.line-x", "7", [{"role": "input", "id": "demo.raw.a", "version": "v1"}])
+        finding_y = _finding("demo.derived.y", "demo.symbol.line-y", "7", [{"role": "input", "id": "demo.raw.a", "version": "v1"}])
+        model = build_presentation_model(
+            run_id="demo.run",
+            resolved_members=[FIELD, field_two, RULE, rule_two],
+            state=state,
+            publications=[Publication(act={}, finding=finding_x), Publication(act={}, finding=finding_y)],
+            dispositions=[
+                {
+                    "artifact_id": "demo.rule.line-x",
+                    "disposition": "published",
+                    "finding_id": "demo.derived.x",
+                    "symbol": "demo.symbol.line-x",
+                    "pins": finding_x["pins"],
+                },
+                {
+                    "artifact_id": "demo.rule.line-y",
+                    "disposition": "published",
+                    "finding_id": "demo.derived.y",
+                    "symbol": "demo.symbol.line-y",
+                    "pins": finding_y["pins"],
+                },
+            ],
+        )
+        self.assertNotIn("demo.citation.line-x", model["pinLabels"])
 
 
 class ValidatorStrictness(unittest.TestCase):

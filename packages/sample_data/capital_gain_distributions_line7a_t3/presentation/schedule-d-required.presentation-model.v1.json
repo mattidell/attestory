@@ -19,7 +19,17 @@
     "status": "AUTHORIZATION_ABSENT"
   },
   "citationGroups": [],
-  "pinLabels": {},
+  "pinLabels": {
+    "demo.cgd.t2.finding.box1a": "Total ordinary dividends reported in box 1a of one logical Form 1099-DIV statement instance furnished by a payer for 2025; the statement instance is peer to evidence and its identity carries no file, upload, scan, document, or evidence key",
+    "demo.cgd.t2.finding.rounding": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+    "demo.cgd.t2.finding.status": "Filing status for tax year 2025",
+    "demo.cgd.t2.finding.wages": "Wages, tips, other compensation in box 1 of one W-2 slip",
+    "tax.us.2025.citation.form1040.line-12": "Standard deduction or itemized deductions",
+    "tax.us.2025.citation.form1040.line-1a": "Total amount from Form(s) W-2, box 1 (see instructions)",
+    "tax.us.2025.citation.form1040.line-2b": "Taxable interest",
+    "tax.us.2025.citation.form1040.line-3a": "Qualified dividends",
+    "tax.us.2025.citation.form1040.line-3b": "Ordinary dividends"
+  },
   "runId": "demo.cgd.t3.schedule-d-required",
   "schema": "presentation-model.v1",
   "sections": [
