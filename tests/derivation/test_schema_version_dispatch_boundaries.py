@@ -419,7 +419,10 @@ class PresentationUnsupportedSuccessors(unittest.TestCase):
             section["citationSites"],
             [{"siteId": "line-x-src-0", "pinId": "demo.raw.a", "pinVersion": "v1", "context": "Demo line"}],
         )
-        self.assertEqual(model["pinLabels"], {"demo.raw.a": "Demo source A"})
+        self.assertEqual(
+            model["pinLabels"],
+            {"demo.raw.a": "Demo source A", "demo.citation.line-x": "Demo line"},
+        )
         self.assertEqual(model["attachments"], [])
         self.assertEqual(model["citationGroups"], [])
 

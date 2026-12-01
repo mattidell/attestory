@@ -97,7 +97,23 @@
       "title": "Schedule B (Interest and Ordinary Dividends)"
     }
   ],
-  "pinLabels": {},
+  "pinLabels": {
+    "demo.cgd.t2.finding.box1a": "Total ordinary dividends reported in box 1a of one logical Form 1099-DIV statement instance furnished by a payer for 2025; the statement instance is peer to evidence and its identity carries no file, upload, scan, document, or evidence key",
+    "demo.cgd.t2.finding.rounding": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+    "demo.cgd.t2.finding.status": "Filing status for tax year 2025",
+    "demo.cgd.t2.finding.wages": "Wages, tips, other compensation in box 1 of one W-2 slip",
+    "demo.md.finding.1099int": "Interest income reported in box 1 of one logical Form 1099-INT statement instance furnished by a payer for 2025; the statement instance is peer to evidence and its identity carries no file, upload, scan, document, or evidence key",
+    "demo.sbia.finding.abp-adjustment.0": "A nonnegative contributed abp adjustment amount for a taxable amortizable bond premium adjustment reported for one logical Schedule B interest-adjustment instance where the payer did not already net the amount; identity is exactly the tax year plus logical adjustment instance and never an evidence, file, upload, scan, or document identifier.",
+    "demo.sbia.finding.accrued-interest.0": "A nonnegative contributed accrued interest amount for an accrued-interest-paid-to-seller adjustment reported for one logical Schedule B interest-adjustment instance; identity is exactly the tax year plus logical adjustment instance and never an evidence, file, upload, scan, or document identifier.",
+    "demo.sbia.finding.nominee.0": "A nonnegative contributed nominee distribution amount for a nominee distribution adjustment reported for one logical Schedule B interest-adjustment instance; identity is exactly the tax year plus logical adjustment instance and never an evidence, file, upload, scan, or document identifier.",
+    "tax.us.2025.citation.form1040.line-12": "Standard deduction or itemized deductions",
+    "tax.us.2025.citation.form1040.line-1a": "Total amount from Form(s) W-2, box 1 (see instructions)",
+    "tax.us.2025.citation.form1040.line-2b": "Taxable interest",
+    "tax.us.2025.citation.form1040.line-3a": "Qualified dividends",
+    "tax.us.2025.citation.form1040.line-3b": "Ordinary dividends",
+    "tax.us.2025.citation.form1040.line-7b": "Schedule D not required",
+    "tax.us.2025.citation.schedule-d.line-13": "Line 13: capital gain distributions"
+  },
   "runId": "demo.sbia.golden.combined",
   "schema": "presentation-model.v1",
   "sections": [

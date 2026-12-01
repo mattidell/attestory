@@ -69,7 +69,27 @@
     }
   ],
   "pinLabels": {
-    "demo.k1.finding.0": "Synthetic Form-1065 K-1 box 5 item 0"
+    "demo.cgd.t2.finding.box1a": "Total ordinary dividends reported in box 1a of one logical Form 1099-DIV statement instance furnished by a payer for 2025; the statement instance is peer to evidence and its identity carries no file, upload, scan, document, or evidence key",
+    "demo.cgd.t2.finding.c1": "whether the return's only capital gains are Form 1099-DIV box-2a capital-gain distributions.",
+    "demo.cgd.t2.finding.c2": "whether the return has no capital losses.",
+    "demo.cgd.t2.finding.c3": "whether no capital gain is being deferred through a qualified opportunity fund.",
+    "demo.cgd.t2.finding.c4": "whether no Form 1099-DIV or substitute statement has an amount in box 2b, 2c, or 2d.",
+    "demo.cgd.t2.finding.rounding": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+    "demo.cgd.t2.finding.status": "Filing status for tax year 2025",
+    "demo.cgd.t2.finding.wages": "Wages, tips, other compensation in box 1 of one W-2 slip",
+    "demo.k1.finding.0": "Synthetic Form-1065 K-1 box 5 item 0",
+    "demo.k1.finding.1099int": "Interest income reported in box 1 of one logical Form 1099-INT statement instance furnished by a payer for 2025; the statement instance is peer to evidence and its identity carries no file, upload, scan, document, or evidence key",
+    "tax.us.2025.citation.form1040.line-11": "Adjusted gross income",
+    "tax.us.2025.citation.form1040.line-12": "Standard deduction or itemized deductions",
+    "tax.us.2025.citation.form1040.line-15": "Taxable income",
+    "tax.us.2025.citation.form1040.line-16": "Tax",
+    "tax.us.2025.citation.form1040.line-1a": "Total amount from Form(s) W-2, box 1 (see instructions)",
+    "tax.us.2025.citation.form1040.line-2b": "Taxable interest",
+    "tax.us.2025.citation.form1040.line-3a": "Qualified dividends",
+    "tax.us.2025.citation.form1040.line-3b": "Ordinary dividends",
+    "tax.us.2025.citation.form1040.line-7a": "Capital gain or (loss)",
+    "tax.us.2025.citation.form1040.line-7b": "Schedule D not required",
+    "tax.us.2025.citation.form1040.line-9": "Total income"
   },
   "runId": "demo.k1.golden.mixed",
   "schema": "presentation-model.v1",

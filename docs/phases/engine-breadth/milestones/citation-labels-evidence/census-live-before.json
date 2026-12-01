@@ -1,0 +1,394 @@
+{
+  "button_count": 1312,
+  "by_kind": {
+    "rule": {
+      "button_count": 113,
+      "labels": [
+        {
+          "count": 4,
+          "label": "Ordinary dividends"
+        },
+        {
+          "count": 4,
+          "label": "Qualified dividends"
+        },
+        {
+          "count": 4,
+          "label": "Taxable interest"
+        },
+        {
+          "count": 3,
+          "label": "Standard deduction or itemized deductions"
+        },
+        {
+          "count": 2,
+          "label": "2025 estimated tax payments"
+        },
+        {
+          "count": 2,
+          "label": "Additional income"
+        },
+        {
+          "count": 2,
+          "label": "Additional income from Schedule 1"
+        },
+        {
+          "count": 2,
+          "label": "Adjusted gross income"
+        },
+        {
+          "count": 2,
+          "label": "Adjustments to income from Schedule 1"
+        },
+        {
+          "count": 2,
+          "label": "Capital gain or (loss)"
+        },
+        {
+          "count": 2,
+          "label": "Child tax credit and credit for other dependents"
+        },
+        {
+          "count": 2,
+          "label": "Credit for other dependents amount"
+        }
+      ]
+    },
+    "source-fact": {
+      "button_count": 1199,
+      "labels": [
+        {
+          "count": 1167,
+          "label": "Supporting record"
+        },
+        {
+          "count": 11,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 8,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 8,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 5,
+          "label": "W-2 \u2014 Synthetic employer, box 1"
+        }
+      ]
+    }
+  },
+  "case_count": 4,
+  "cases": [
+    {
+      "button_count": 49,
+      "key": "canonical_acts",
+      "kinds": {
+        "rule": 9,
+        "source-fact": 40
+      },
+      "labels": [
+        {
+          "count": 15,
+          "label": "Supporting record"
+        },
+        {
+          "count": 8,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 6,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 5,
+          "label": "W-2 \u2014 Synthetic employer, box 1"
+        },
+        {
+          "count": 1,
+          "label": "Adjusted gross income"
+        },
+        {
+          "count": 1,
+          "label": "Ordinary dividends"
+        },
+        {
+          "count": 1,
+          "label": "Qualified dividends"
+        },
+        {
+          "count": 1,
+          "label": "Standard deduction or itemized deductions"
+        },
+        {
+          "count": 1,
+          "label": "Tax"
+        },
+        {
+          "count": 1,
+          "label": "Taxable income"
+        },
+        {
+          "count": 1,
+          "label": "Taxable interest"
+        }
+      ],
+      "pin_label_entries": 5
+    },
+    {
+      "button_count": 17,
+      "key": "recorded-0",
+      "kinds": {
+        "rule": 4,
+        "source-fact": 13
+      },
+      "labels": [
+        {
+          "count": 6,
+          "label": "Supporting record"
+        },
+        {
+          "count": 3,
+          "label": "1099-DIV \u2014 Synthetic dividend payer"
+        },
+        {
+          "count": 2,
+          "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+        },
+        {
+          "count": 2,
+          "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+        },
+        {
+          "count": 1,
+          "label": "Ordinary dividends"
+        },
+        {
+          "count": 1,
+          "label": "Qualified dividends"
+        },
+        {
+          "count": 1,
+          "label": "Standard deduction or itemized deductions"
+        },
+        {
+          "count": 1,
+          "label": "Taxable interest"
+        }
+      ],
+      "pin_label_entries": 4
+    },
+    {
+      "button_count": 107,
+      "key": "recorded-1",
+      "kinds": {
+        "rule": 33,
+        "source-fact": 74
+      },
+      "labels": [
+        {
+          "count": 74,
+          "label": "Supporting record"
+        },
+        {
+          "count": 1,
+          "label": "2025 estimated tax payments"
+        },
+        {
+          "count": 1,
+          "label": "Additional income"
+        },
+        {
+          "count": 1,
+          "label": "Additional income from Schedule 1"
+        },
+        {
+          "count": 1,
+          "label": "Adjustments to income from Schedule 1"
+        },
+        {
+          "count": 1,
+          "label": "Capital gain or (loss)"
+        },
+        {
+          "count": 1,
+          "label": "Credit for other dependents amount"
+        },
+        {
+          "count": 1,
+          "label": "Estimated tax penalty"
+        },
+        {
+          "count": 1,
+          "label": "Federal income tax withheld from Form(s) 1099"
+        },
+        {
+          "count": 1,
+          "label": "Federal income tax withheld from other forms"
+        },
+        {
+          "count": 1,
+          "label": "Gambling"
+        },
+        {
+          "count": 1,
+          "label": "Line 13: capital gain distributions"
+        }
+      ],
+      "pin_label_entries": 0
+    },
+    {
+      "button_count": 1139,
+      "key": "recorded-2",
+      "kinds": {
+        "rule": 67,
+        "source-fact": 1072
+      },
+      "labels": [
+        {
+          "count": 1072,
+          "label": "Supporting record"
+        },
+        {
+          "count": 2,
+          "label": "Child tax credit and credit for other dependents"
+        },
+        {
+          "count": 1,
+          "label": "15 percent of earned income over $2,500"
+        },
+        {
+          "count": 1,
+          "label": "2025 estimated tax payments"
+        },
+        {
+          "count": 1,
+          "label": "Add lines 12e, 13a, and 13b"
+        },
+        {
+          "count": 1,
+          "label": "Additional child tax credit"
+        },
+        {
+          "count": 1,
+          "label": "Additional income"
+        },
+        {
+          "count": 1,
+          "label": "Additional income from Schedule 1"
+        },
+        {
+          "count": 1,
+          "label": "Adjusted gross income"
+        },
+        {
+          "count": 1,
+          "label": "Adjustments to income from Schedule 1"
+        },
+        {
+          "count": 1,
+          "label": "Amount from line 11a (adjusted gross income)"
+        },
+        {
+          "count": 1,
+          "label": "Amount you owe"
+        }
+      ],
+      "pin_label_entries": 0
+    }
+  ],
+  "engine_id_buttons": 0,
+  "error_count": 0,
+  "fallback_where_named": 0,
+  "labels": [
+    {
+      "count": 1167,
+      "label": "Supporting record"
+    },
+    {
+      "count": 11,
+      "label": "1099-DIV \u2014 Synthetic dividend payer"
+    },
+    {
+      "count": 8,
+      "label": "1099-INT box 1 \u2014 Synthetic First Bank"
+    },
+    {
+      "count": 8,
+      "label": "1099-INT box 1 \u2014 Synthetic Second Credit Union"
+    },
+    {
+      "count": 5,
+      "label": "W-2 \u2014 Synthetic employer, box 1"
+    },
+    {
+      "count": 4,
+      "label": "Taxable interest"
+    },
+    {
+      "count": 4,
+      "label": "Qualified dividends"
+    },
+    {
+      "count": 4,
+      "label": "Ordinary dividends"
+    },
+    {
+      "count": 3,
+      "label": "Standard deduction or itemized deductions"
+    },
+    {
+      "count": 2,
+      "label": "Adjusted gross income"
+    },
+    {
+      "count": 2,
+      "label": "Taxable income"
+    },
+    {
+      "count": 2,
+      "label": "Tax"
+    },
+    {
+      "count": 2,
+      "label": "Total amount from Form(s) W-2, box 1 (see instructions)"
+    },
+    {
+      "count": 2,
+      "label": "Total income"
+    },
+    {
+      "count": 2,
+      "label": "Qualifying children under 17 with a valid SSN"
+    },
+    {
+      "count": 2,
+      "label": "Other dependents"
+    },
+    {
+      "count": 2,
+      "label": "Credit for other dependents amount"
+    },
+    {
+      "count": 2,
+      "label": "Adjustments to income from Schedule 1"
+    },
+    {
+      "count": 2,
+      "label": "Qualified business income deduction"
+    },
+    {
+      "count": 2,
+      "label": "Federal income tax withheld from Form(s) 1099"
+    }
+  ],
+  "mode": "before",
+  "named_buttons": 32,
+  "unnamed_fallback_buttons": 1167
+}

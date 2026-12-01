@@ -1,0 +1,451 @@
+{
+  "all_live_models_equal_apart_from_pinLabels": true,
+  "all_live_reports_equal": true,
+  "cases": [
+    {
+      "added": 13,
+      "added_keys": [
+        "demo.presentation-l2.finding.cg-dist",
+        "demo.presentation-l2.finding.rounding",
+        "demo.presentation-l2.finding.sched-d",
+        "demo.presentation-l2.finding.status",
+        "tax.us.2025.citation.form1040.line-11",
+        "tax.us.2025.citation.form1040.line-12",
+        "tax.us.2025.citation.form1040.line-15",
+        "tax.us.2025.citation.form1040.line-16",
+        "tax.us.2025.citation.form1040.line-1a",
+        "tax.us.2025.citation.form1040.line-2b",
+        "tax.us.2025.citation.form1040.line-3a",
+        "tax.us.2025.citation.form1040.line-3b",
+        "tax.us.2025.citation.form1040.line-9"
+      ],
+      "added_sample": [
+        {
+          "label": "Whether the taxpayer has capital-gain distributions to declare for 2025",
+          "pinId": "demo.presentation-l2.finding.cg-dist"
+        },
+        {
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+          "pinId": "demo.presentation-l2.finding.rounding"
+        },
+        {
+          "label": "Whether Schedule D is required for 2025",
+          "pinId": "demo.presentation-l2.finding.sched-d"
+        },
+        {
+          "label": "Filing status for tax year 2025",
+          "pinId": "demo.presentation-l2.finding.status"
+        },
+        {
+          "label": "Adjusted gross income",
+          "pinId": "tax.us.2025.citation.form1040.line-11"
+        },
+        {
+          "label": "Standard deduction or itemized deductions",
+          "pinId": "tax.us.2025.citation.form1040.line-12"
+        },
+        {
+          "label": "Taxable income",
+          "pinId": "tax.us.2025.citation.form1040.line-15"
+        },
+        {
+          "label": "Tax",
+          "pinId": "tax.us.2025.citation.form1040.line-16"
+        },
+        {
+          "label": "Total amount from Form(s) W-2, box 1 (see instructions)",
+          "pinId": "tax.us.2025.citation.form1040.line-1a"
+        },
+        {
+          "label": "Taxable interest",
+          "pinId": "tax.us.2025.citation.form1040.line-2b"
+        },
+        {
+          "label": "Qualified dividends",
+          "pinId": "tax.us.2025.citation.form1040.line-3a"
+        },
+        {
+          "label": "Ordinary dividends",
+          "pinId": "tax.us.2025.citation.form1040.line-3b"
+        }
+      ],
+      "case": "canonical_acts",
+      "changed": 0,
+      "changed_keys": [],
+      "models_equal_apart_from_pinLabels": true,
+      "pinLabels_after": 18,
+      "pinLabels_before": 5,
+      "removed": 0,
+      "removed_keys": [],
+      "reports_equal": true
+    },
+    {
+      "added": 6,
+      "added_keys": [
+        "demo.presentation-l2.finding.rounding",
+        "demo.presentation-l2.finding.status",
+        "tax.us.2025.citation.form1040.line-12",
+        "tax.us.2025.citation.form1040.line-2b",
+        "tax.us.2025.citation.form1040.line-3a",
+        "tax.us.2025.citation.form1040.line-3b"
+      ],
+      "added_sample": [
+        {
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+          "pinId": "demo.presentation-l2.finding.rounding"
+        },
+        {
+          "label": "Filing status for tax year 2025",
+          "pinId": "demo.presentation-l2.finding.status"
+        },
+        {
+          "label": "Standard deduction or itemized deductions",
+          "pinId": "tax.us.2025.citation.form1040.line-12"
+        },
+        {
+          "label": "Taxable interest",
+          "pinId": "tax.us.2025.citation.form1040.line-2b"
+        },
+        {
+          "label": "Qualified dividends",
+          "pinId": "tax.us.2025.citation.form1040.line-3a"
+        },
+        {
+          "label": "Ordinary dividends",
+          "pinId": "tax.us.2025.citation.form1040.line-3b"
+        }
+      ],
+      "case": "recorded-0",
+      "changed": 0,
+      "changed_keys": [],
+      "models_equal_apart_from_pinLabels": true,
+      "pinLabels_after": 10,
+      "pinLabels_before": 4,
+      "removed": 0,
+      "removed_keys": [],
+      "reports_equal": true
+    },
+    {
+      "added": 71,
+      "added_keys": [
+        "demo.cgd.t2.finding.c1",
+        "demo.cgd.t2.finding.c2",
+        "demo.cgd.t2.finding.c3",
+        "demo.cgd.t2.finding.c4",
+        "demo.cgd.t2.finding.rounding",
+        "demo.no-other-dependent",
+        "demo.probe.qbi-no-deduction-declared",
+        "demo.probe.sched1-scope.no-line11-educator",
+        "demo.probe.sched1-scope.no-line12-business-expenses",
+        "demo.probe.sched1-scope.no-line13-hsa",
+        "demo.probe.sched1-scope.no-line14-moving",
+        "demo.probe.sched1-scope.no-line15-deductible-se",
+        "demo.probe.sched1-scope.no-line16-se-retirement",
+        "demo.probe.sched1-scope.no-line17-se-health",
+        "demo.probe.sched1-scope.no-line18-penalty",
+        "demo.probe.sched1-scope.no-line19-alimony-paid",
+        "demo.probe.sched1-scope.no-line20-ira-deduction",
+        "demo.probe.sched1-scope.no-line23-archer-msa",
+        "demo.probe.sched1-scope.no-line25-other-adjustments",
+        "demo.ssa.line2a.no-amt-form-6251",
+        "demo.ssa.line2a.no-child-income-election",
+        "demo.ssa.line2a.no-credit-using-tax-exempt",
+        "demo.ssa.line2a.no-deduction-using-tax-exempt",
+        "demo.ssa.line2a.no-f1099int-tax-exempt",
+        "demo.ssa.line2a.no-f1099oid-tax-exempt",
+        "demo.ssa.line2a.no-premium-adjustment",
+        "demo.ssa.line2a.no-unreported-tax-exempt",
+        "demo.t2.estimated",
+        "demo.t2.no38",
+        "demo.ug.scope.no-f1099g-box2-state-refund",
+        "demo.ug.scope.no-f1099g-other-payment-classes",
+        "demo.ug.scope.no-sch1-line1-taxable-refunds",
+        "demo.ug.scope.no-sch1-line2a-alimony",
+        "demo.ug.scope.no-sch1-line3-business",
+        "demo.ug.scope.no-sch1-line4-other-gains",
+        "demo.ug.scope.no-sch1-line5-rental",
+        "demo.ug.scope.no-sch1-line6-farm",
+        "demo.ug.scope.no-unemployment-repayment",
+        "demo.ug.sd-boundary.no-inbound-capital-loss-carryovers",
+        "demo.w2g.scope.other-income",
+        "tax.us.2025.citation.form1040.line-10",
+        "tax.us.2025.citation.form1040.line-13a",
+        "tax.us.2025.citation.form1040.line-25b",
+        "tax.us.2025.citation.form1040.line-25c",
+        "tax.us.2025.citation.form1040.line-26",
+        "tax.us.2025.citation.form1040.line-2a",
+        "tax.us.2025.citation.form1040.line-2b",
+        "tax.us.2025.citation.form1040.line-38",
+        "tax.us.2025.citation.form1040.line-3a",
+        "tax.us.2025.citation.form1040.line-3b",
+        "tax.us.2025.citation.form1040.line-4b",
+        "tax.us.2025.citation.form1040.line-6a",
+        "tax.us.2025.citation.form1040.line-6c",
+        "tax.us.2025.citation.form1040.line-7a",
+        "tax.us.2025.citation.form1040.line-7b",
+        "tax.us.2025.citation.form1040.line-8",
+        "tax.us.2025.citation.schedule-d.line-13",
+        "tax.us.2025.citation.schedule-d.line-14",
+        "tax.us.2025.citation.schedule-d.line-15",
+        "tax.us.2025.citation.schedule-d.line-16",
+        "tax.us.2025.citation.schedule-d.line-1a",
+        "tax.us.2025.citation.schedule-d.line-1b",
+        "tax.us.2025.citation.schedule-d.line-21",
+        "tax.us.2025.citation.schedule-d.line-6",
+        "tax.us.2025.citation.schedule-d.line-7",
+        "tax.us.2025.citation.schedule-d.line-8a",
+        "tax.us.2025.citation.schedule-d.line-8b",
+        "tax.us.2025.citation.schedule1.line-10",
+        "tax.us.2025.citation.schedule1.line-21",
+        "tax.us.2025.citation.schedule1.line-7",
+        "tax.us.2025.citation.schedule1.line-8b"
+      ],
+      "added_sample": [
+        {
+          "label": "Exception 1 component C1",
+          "pinId": "demo.cgd.t2.finding.c1"
+        },
+        {
+          "label": "Exception 1 component C2",
+          "pinId": "demo.cgd.t2.finding.c2"
+        },
+        {
+          "label": "Exception 1 component C3",
+          "pinId": "demo.cgd.t2.finding.c3"
+        },
+        {
+          "label": "Exception 1 component C4",
+          "pinId": "demo.cgd.t2.finding.c4"
+        },
+        {
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+          "pinId": "demo.cgd.t2.finding.rounding"
+        },
+        {
+          "label": "You claim no dependent on this 2025 return other than the children counted for the child tax credit. Yes means you claim",
+          "pinId": "demo.no-other-dependent"
+        },
+        {
+          "label": "Taxpayer assertion: no-qbi-deduction-declared",
+          "pinId": "demo.probe.qbi-no-deduction-declared"
+        },
+        {
+          "label": "Schedule 1 line 11 educator expenses adjustment is not present for tax year 2025. Contributed categorical assertion, dom",
+          "pinId": "demo.probe.sched1-scope.no-line11-educator"
+        },
+        {
+          "label": "Schedule 1 line 12 certain business expenses of reservists, performing artists, and fee-basis government officials is no",
+          "pinId": "demo.probe.sched1-scope.no-line12-business-expenses"
+        },
+        {
+          "label": "Schedule 1 line 13 health savings account deduction is not present for tax year 2025. Contributed categorical assertion,",
+          "pinId": "demo.probe.sched1-scope.no-line13-hsa"
+        },
+        {
+          "label": "Schedule 1 line 14 moving expenses for members of the Armed Forces is not present for tax year 2025. Contributed categor",
+          "pinId": "demo.probe.sched1-scope.no-line14-moving"
+        },
+        {
+          "label": "Schedule 1 line 15 deductible part of self-employment tax is not present for tax year 2025. Contributed categorical asse",
+          "pinId": "demo.probe.sched1-scope.no-line15-deductible-se"
+        }
+      ],
+      "case": "recorded-1",
+      "changed": 0,
+      "changed_keys": [],
+      "models_equal_apart_from_pinLabels": true,
+      "pinLabels_after": 71,
+      "pinLabels_before": 0,
+      "removed": 0,
+      "removed_keys": [],
+      "reports_equal": true
+    },
+    {
+      "added": 112,
+      "added_keys": [
+        "demo.cgd.t2.finding.c1",
+        "demo.cgd.t2.finding.c2",
+        "demo.cgd.t2.finding.c3",
+        "demo.cgd.t2.finding.c4",
+        "demo.cgd.t2.finding.rounding",
+        "demo.cgd.t2.finding.status",
+        "demo.cgd.t2.finding.wages",
+        "demo.no-other-dependent",
+        "demo.no-other-refundable-credits",
+        "demo.no-puerto-rico-or-4563-exclusion",
+        "demo.no-unsupported-situations",
+        "demo.probe.direct-ftc-scope.no-line17-schedule2-additional",
+        "demo.probe.direct-ftc-scope.no-sch3-line2",
+        "demo.probe.direct-ftc-scope.no-sch3-line3",
+        "demo.probe.direct-ftc-scope.no-sch3-line4",
+        "demo.probe.direct-ftc-scope.no-sch3-line5",
+        "demo.probe.direct-ftc-scope.no-sch3-line6",
+        "demo.probe.f1098.no-mortgage-statement",
+        "demo.probe.qbi-no-deduction-declared",
+        "demo.probe.sched1-scope.no-line11-educator",
+        "demo.probe.sched1-scope.no-line12-business-expenses",
+        "demo.probe.sched1-scope.no-line13-hsa",
+        "demo.probe.sched1-scope.no-line14-moving",
+        "demo.probe.sched1-scope.no-line15-deductible-se",
+        "demo.probe.sched1-scope.no-line16-se-retirement",
+        "demo.probe.sched1-scope.no-line17-se-health",
+        "demo.probe.sched1-scope.no-line18-penalty",
+        "demo.probe.sched1-scope.no-line19-alimony-paid",
+        "demo.probe.sched1-scope.no-line20-ira-deduction",
+        "demo.probe.sched1-scope.no-line23-archer-msa",
+        "demo.probe.sched1-scope.no-line25-other-adjustments",
+        "demo.sdd.can-be-claimed",
+        "demo.sdd.parts-ii-iv",
+        "demo.ssa.line2a.no-amt-form-6251",
+        "demo.ssa.line2a.no-child-income-election",
+        "demo.ssa.line2a.no-credit-using-tax-exempt",
+        "demo.ssa.line2a.no-deduction-using-tax-exempt",
+        "demo.ssa.line2a.no-f1099int-tax-exempt",
+        "demo.ssa.line2a.no-f1099oid-tax-exempt",
+        "demo.ssa.line2a.no-premium-adjustment",
+        "demo.ssa.line2a.no-unreported-tax-exempt",
+        "demo.ssa.scope.no-rrb-or-foreign-social-benefit",
+        "demo.t2.applied2026",
+        "demo.t2.box2.demo.cgd.t2.w2",
+        "demo.t2.estimated",
+        "demo.t2.no21",
+        "demo.t2.no38",
+        "demo.ug.scope.no-f1099g-box2-state-refund",
+        "demo.ug.scope.no-f1099g-other-payment-classes",
+        "demo.ug.scope.no-sch1-line1-taxable-refunds",
+        "demo.ug.scope.no-sch1-line2a-alimony",
+        "demo.ug.scope.no-sch1-line3-business",
+        "demo.ug.scope.no-sch1-line4-other-gains",
+        "demo.ug.scope.no-sch1-line5-rental",
+        "demo.ug.scope.no-sch1-line6-farm",
+        "demo.ug.scope.no-unemployment-repayment",
+        "demo.ug.sd-boundary.no-inbound-capital-loss-carryovers",
+        "demo.w2g.scope.other-income",
+        "tax.us.2025.citation.form1040.line-10",
+        "tax.us.2025.citation.form1040.line-11a",
+        "tax.us.2025.citation.form1040.line-11b",
+        "tax.us.2025.citation.form1040.line-12e",
+        "tax.us.2025.citation.form1040.line-13a",
+        "tax.us.2025.citation.form1040.line-13b",
+        "tax.us.2025.citation.form1040.line-14",
+        "tax.us.2025.citation.form1040.line-15",
+        "tax.us.2025.citation.form1040.line-16",
+        "tax.us.2025.citation.form1040.line-1a",
+        "tax.us.2025.citation.form1040.line-20",
+        "tax.us.2025.citation.form1040.line-22",
+        "tax.us.2025.citation.form1040.line-24",
+        "tax.us.2025.citation.form1040.line-25a",
+        "tax.us.2025.citation.form1040.line-25b",
+        "tax.us.2025.citation.form1040.line-25c",
+        "tax.us.2025.citation.form1040.line-25d",
+        "tax.us.2025.citation.form1040.line-26",
+        "tax.us.2025.citation.form1040.line-2a",
+        "tax.us.2025.citation.form1040.line-2b",
+        "tax.us.2025.citation.form1040.line-32",
+        "tax.us.2025.citation.form1040.line-33",
+        "tax.us.2025.citation.form1040.line-34",
+        "tax.us.2025.citation.form1040.line-35a",
+        "tax.us.2025.citation.form1040.line-37",
+        "tax.us.2025.citation.form1040.line-38",
+        "tax.us.2025.citation.form1040.line-3a",
+        "tax.us.2025.citation.form1040.line-3b",
+        "tax.us.2025.citation.form1040.line-4b",
+        "tax.us.2025.citation.form1040.line-6a",
+        "tax.us.2025.citation.form1040.line-6b",
+        "tax.us.2025.citation.form1040.line-6c",
+        "tax.us.2025.citation.form1040.line-7a",
+        "tax.us.2025.citation.form1040.line-7b",
+        "tax.us.2025.citation.form1040.line-8",
+        "tax.us.2025.citation.form1040.line-9",
+        "tax.us.2025.citation.schedule-d.line-13",
+        "tax.us.2025.citation.schedule-d.line-14",
+        "tax.us.2025.citation.schedule-d.line-15",
+        "tax.us.2025.citation.schedule-d.line-16",
+        "tax.us.2025.citation.schedule-d.line-1a",
+        "tax.us.2025.citation.schedule-d.line-1b",
+        "tax.us.2025.citation.schedule-d.line-21",
+        "tax.us.2025.citation.schedule-d.line-6",
+        "tax.us.2025.citation.schedule-d.line-7",
+        "tax.us.2025.citation.schedule-d.line-8a",
+        "tax.us.2025.citation.schedule-d.line-8b",
+        "tax.us.2025.citation.schedule1.line-10",
+        "tax.us.2025.citation.schedule1.line-21",
+        "tax.us.2025.citation.schedule1.line-7",
+        "tax.us.2025.citation.schedule1.line-8b",
+        "tax.us.2025.citation.schedule3.line1",
+        "tax.us.2025.citation.schedule3.line8",
+        "tax.us.2025.citation.schedule8812.worksheet-a"
+      ],
+      "added_sample": [
+        {
+          "label": "Exception 1 component C1",
+          "pinId": "demo.cgd.t2.finding.c1"
+        },
+        {
+          "label": "Exception 1 component C2",
+          "pinId": "demo.cgd.t2.finding.c2"
+        },
+        {
+          "label": "Exception 1 component C3",
+          "pinId": "demo.cgd.t2.finding.c3"
+        },
+        {
+          "label": "Exception 1 component C4",
+          "pinId": "demo.cgd.t2.finding.c4"
+        },
+        {
+          "label": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+          "pinId": "demo.cgd.t2.finding.rounding"
+        },
+        {
+          "label": "Filing status for tax year 2025",
+          "pinId": "demo.cgd.t2.finding.status"
+        },
+        {
+          "label": "Wages, tips, other compensation in box 1 of one W-2 slip: keyed by employer, tax year, and the W-2-slip thing, never by ",
+          "pinId": "demo.cgd.t2.finding.wages"
+        },
+        {
+          "label": "You claim no dependent on this 2025 return other than the children counted for the child tax credit. Yes means you claim",
+          "pinId": "demo.no-other-dependent"
+        },
+        {
+          "label": "The return claims none of the American opportunity credit, the refundable adoption credit, or Schedule 3 Part II credits",
+          "pinId": "demo.no-other-refundable-credits"
+        },
+        {
+          "label": "Your 2025 return has no income from Puerto Rico that you excluded and no Form 4563 exclusion (Schedule 8812 lines 2a and",
+          "pinId": "demo.no-puerto-rico-or-4563-exclusion"
+        },
+        {
+          "label": "None of these apply for 2025: Form 2555; a reduction or disallowance of the earned income credit for a year after 1996 f",
+          "pinId": "demo.no-unsupported-situations"
+        },
+        {
+          "label": "Direct foreign-tax-credit scope component: Form 1040 line 17 / Schedule 2 additional tax affecting line 18 is absent for",
+          "pinId": "demo.probe.direct-ftc-scope.no-line17-schedule2-additional"
+        }
+      ],
+      "case": "recorded-2",
+      "changed": 0,
+      "changed_keys": [],
+      "models_equal_apart_from_pinLabels": true,
+      "pinLabels_after": 112,
+      "pinLabels_before": 0,
+      "removed": 0,
+      "removed_keys": [],
+      "reports_equal": true
+    },
+    {
+      "added": 13,
+      "case": "production-shaped.v1.json",
+      "changed": 0,
+      "models_equal_apart_from_pinLabels": true,
+      "pinLabels_after": 18,
+      "pinLabels_before": 5,
+      "removed": 0,
+      "reports_equal": null
+    }
+  ],
+  "production_shaped_equal_apart_from_pinLabels": true
+}

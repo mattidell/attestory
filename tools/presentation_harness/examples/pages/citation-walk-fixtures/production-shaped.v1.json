@@ -71,9 +71,22 @@
   "pinLabels": {
     "demo.presentation-l2.finding.box1a": "1099-DIV \u2014 Synthetic dividend payer",
     "demo.presentation-l2.finding.box1b": "1099-DIV \u2014 Synthetic dividend payer",
+    "demo.presentation-l2.finding.cg-dist": "Whether the taxpayer has capital-gain distributions to declare for 2025",
     "demo.presentation-l2.finding.int1": "1099-INT box 1 \u2014 Synthetic First Bank",
     "demo.presentation-l2.finding.int2": "1099-INT box 1 \u2014 Synthetic Second Credit Union",
-    "demo.presentation-l2.finding.wages": "W-2 \u2014 Synthetic employer, box 1"
+    "demo.presentation-l2.finding.rounding": "Rounding convention asserted for the 2025 US federal income-tax computation.",
+    "demo.presentation-l2.finding.sched-d": "Whether Schedule D is required for 2025",
+    "demo.presentation-l2.finding.status": "Filing status for tax year 2025",
+    "demo.presentation-l2.finding.wages": "W-2 \u2014 Synthetic employer, box 1",
+    "tax.us.2025.citation.form1040.line-11": "Adjusted gross income",
+    "tax.us.2025.citation.form1040.line-12": "Standard deduction or itemized deductions",
+    "tax.us.2025.citation.form1040.line-15": "Taxable income",
+    "tax.us.2025.citation.form1040.line-16": "Tax",
+    "tax.us.2025.citation.form1040.line-1a": "Total amount from Form(s) W-2, box 1 (see instructions)",
+    "tax.us.2025.citation.form1040.line-2b": "Taxable interest",
+    "tax.us.2025.citation.form1040.line-3a": "Qualified dividends",
+    "tax.us.2025.citation.form1040.line-3b": "Ordinary dividends",
+    "tax.us.2025.citation.form1040.line-9": "Total income"
   },
   "runId": "demo.presentation-l2.production-shaped",
   "schema": "presentation-model.v1",
