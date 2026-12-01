@@ -1395,6 +1395,18 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — The Mortgage Explanation Shows Every Conflict and Comparison (2025)
+
+[Plan](milestones/mortgage-explanation-membership.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-mortgage-explanation-membership.md`.
+Projection change only.
+
+A Form 1098 report linked to two borrowings shows the answer conflicts
+of both, each naming its borrowing, instead of whichever was visited
+last. Two reports' payment comparisons for one borrowing keep separate
+claim slots, and the consumed findings no longer depend on the walk.
+Nothing else moved on recorded or synthetic returns.
+
 ## Hardening — The Chrome Cleanup Tests Pass Reliably on CI (tooling)
 
 [Plan](milestones/chrome-cleanup-flake.md); retrospective:
@@ -1772,14 +1784,11 @@ delivers an item removes it.
   displayed wording and fact titles are aligned; and a recorded
   "present" narrower answer does not settle the broader question
   ([pair table](milestones/broad-answers-prove-evidence/p0.md)).
-- Two mortgage borrowing explanation fields choose their members by
-  current-finding set order (f1098-box-order): a report linked to two
-  borrowings takes `answerConflicts` from whichever relationship is
-  visited last, so a conflict on one borrowing can disappear; and two
-  report-specific payment comparisons for one borrowing overwrite one
-  fact-type slot in `recordedApplicableClaims`, which also changes
-  `consumedFindingIds`. Each needs a membership decision (merge, show
-  all, or block), which changes what the block presents.
+- The saved page's borrowing-wide claim list draws only each claim's
+  title and value (`citation-walk.v1.html`), so two reports' payment
+  comparisons, and the support-marker rows, repeat the same sentence
+  without naming their statement (mortgage-explanation-membership
+  review). Naming the statement is a page change.
 - An explicit line 25b box 4 "No" beside a positive recorded residual
   total is inconsistent but excludes the amount on explicit precedence;
   a conflict policy is a separate design (capture-once-inventory
