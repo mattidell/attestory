@@ -3368,11 +3368,12 @@ _SLI_SUPPORTED_VALUE = "plain-case-supported"
 LINE21_EXPLANATION_VERSION = "line21-explanation.v1"
 
 _MORTGAGE_BOX1_FACT_TYPE = "tax.us.2025.f1098.box1-mortgage-interest"
-_MORTGAGE_BOX_FACT_TYPES = frozenset({
-    _MORTGAGE_BOX1_FACT_TYPE,
-    "tax.us.2025.f1098.box2-outstanding-principal",
-    "tax.us.2025.f1098.box3-origination-date",
-})
+_MORTGAGE_BOX_NUMBERS = {
+    _MORTGAGE_BOX1_FACT_TYPE: 1,
+    "tax.us.2025.f1098.box2-outstanding-principal": 2,
+    "tax.us.2025.f1098.box3-origination-date": 3,
+}
+_MORTGAGE_BOX_FACT_TYPES = frozenset(_MORTGAGE_BOX_NUMBERS)
 _MORTGAGE_REASON_SYMBOL = "tax.us.2025.f1098.residence-interest-reason"
 _MORTGAGE_REASON_RULE_ID = "tax.us.2025.rule.f1098-residence-interest-reason"
 _MORTGAGE_AMOUNT_SYMBOL = "tax.us.2025.schedule-a.line8a"
@@ -5004,7 +5005,7 @@ def _mortgage_borrowing_explanation(
             {"findingId": source_id, "factType": source_fact.fact_type_id, "value": source.get("value"),
              "title": _mortgage_answer_description(source_fact.fact_type_id, source.get("value"), state)[0],
              "valueLabel": _mortgage_answer_description(source_fact.fact_type_id, source.get("value"), state)[1]}
-            for source_id, source, source_fact in sorted(local, key=lambda item: item[2].fact_type_id)
+            for source_id, source, source_fact in sorted(local, key=lambda item: (item[2].fact_type_id, item[0]))
         ]
         if report_ident in source_reports:
             source_reports[report_ident]["localAnswers"] = list(row["report"]["localAnswers"])
@@ -5021,7 +5022,7 @@ def _mortgage_borrowing_explanation(
                 [(source_id, source, source_fact) for source_id, source, source_fact in current_findings
                  if source_fact is not None and source_fact.fact_type_id in _MORTGAGE_LOCAL_FACT_TYPES
                  and dict(source_fact.keys) == exact_keys],
-                key=lambda item: item[2].fact_type_id,
+                key=lambda item: (item[2].fact_type_id, item[0]),
             )
         ]
 
@@ -5126,6 +5127,7 @@ def _mortgage_borrowing_explanation(
     comparison_readings = current_mortgage_payment_comparison_applicability(
         (), None, state=state, currency=currency, lattice=fact_map,
     )
+    # The applicability reader emits comparisons in finding-id order.
     for reading in comparison_readings:
         statement = reading.get("statement")
         if not isinstance(statement, Mapping):
@@ -5216,6 +5218,7 @@ def _mortgage_borrowing_explanation(
         borrowing = relationship_ident[0]
         borrowing_answers = support.get(borrowing, {})
         conflicts = []
+        # Keep conflicts in the same question order as the local answers.
         for local in row["report"]["localAnswers"]:
             shared_type, question, normalization = _MORTGAGE_SHARED_CONFLICTS.get(
                 str(local["factType"]), ("", "", None))
@@ -5242,6 +5245,8 @@ def _mortgage_borrowing_explanation(
         report_ident = (relationship_ident[1], relationship_ident[2], relationship_ident[3])
         if report_ident in source_reports:
             source_reports[report_ident]["answerConflicts"] = list(conflicts)
+    # Keep saved pins, findings, dispositions and content in their source
+    # sequence (the producing finding, run ledger or resolved package).
     amounts = [dict(row) for row in dispositions if row.get("artifact_id") == "tax.us.2025.rule.f1098-line8a"]
     if (source_reports or orphan_relationships) and len(amounts) != 1:
         raise PresentationModelError(f"mortgage report projection requires one exact line-8a disposition, found {len(amounts)}")
@@ -5280,6 +5285,17 @@ def _mortgage_borrowing_explanation(
         for answer in row["report"]["effectiveAnswers"]:
             answer["consumption"] = "consumed" if answer["findingId"] in consumed_ids else "available-not-consumed"
     for report in source_reports.values():
+        # Order the assembled rows here. The current-finding walk also
+        # selects rows, so reordering that walk could change membership.
+        report["boxObservations"].sort(
+            key=lambda item: (_MORTGAGE_BOX_NUMBERS[item["factType"]], item["findingId"]),
+        )
+        report["relationships"].sort(
+            key=lambda item: (item["borrowing"], item["factType"], item["findingId"]),
+        )
+        report["effectiveAnswers"].sort(
+            key=lambda item: (item["borrowing"], item["factType"], item["findingId"]),
+        )
         for answer in report["effectiveAnswers"]:
             answer["consumption"] = "consumed" if answer["findingId"] in consumed_ids else "available-not-consumed"
     chain_publications = []
@@ -5317,7 +5333,10 @@ def _mortgage_borrowing_explanation(
         "runId": run_id,
         "workspaceRevision": workspace_revision,
         "reports": [row for _, row in sorted(source_reports.items())],
-        "orphanRelationships": orphan_relationships,
+        "orphanRelationships": sorted(orphan_relationships, key=lambda item: (
+            item["payer"], item["statement"], item["taxYear"], item["borrowing"],
+            item["factType"], item["findingId"],
+        )),
         "line8aDispositions": amounts,
         "line8aFindings": line8a_findings,
         "calculationChain": {"publications": chain_publications, "dispositions": chain_dispositions,

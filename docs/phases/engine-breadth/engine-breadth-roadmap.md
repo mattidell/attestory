@@ -1395,6 +1395,19 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — Form 1098 Boxes Show in Box Order (2025)
+
+[Plan](milestones/f1098-box-order.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-f1098-box-order.md`.
+Projection change only; core v116, registry v114 and release v114 stand.
+
+The mortgage borrowing explanation lists Form 1098 box 2 before box 3,
+and its relationships and effective answers in identity order, whatever
+the process hash seed. Twelve before-and-after projections (nine
+synthetic mortgage configurations, three recorded demo histories) match
+after sorting lists, with equal derivation reports. Two fields that pick
+their members by set order are parked.
+
 ## Bounded return — Schedule 8812 Line 2b Counts the Housing Deduction (2025)
 
 [Plan](milestones/sch8812-line2b.md); retrospective:
@@ -1743,11 +1756,14 @@ delivers an item removes it.
   displayed wording and fact titles are aligned; and a recorded
   "present" narrower answer does not settle the broader question
   ([pair table](milestones/broad-answers-prove-evidence/p0.md)).
-- The Form 1098 box display order in the mortgage borrowing explanation
-  (`mortgageBorrowingExplanation.reports[].boxObservations`) follows
-  current-finding set order, so boxes 2 and 3 can swap between processes
-  with different hash seeds; evidence captures fix `PYTHONHASHSEED`
-  (sch8812-line2b). A stable order is a projection change.
+- Two mortgage borrowing explanation fields choose their members by
+  current-finding set order (f1098-box-order): a report linked to two
+  borrowings takes `answerConflicts` from whichever relationship is
+  visited last, so a conflict on one borrowing can disappear; and two
+  report-specific payment comparisons for one borrowing overwrite one
+  fact-type slot in `recordedApplicableClaims`, which also changes
+  `consumedFindingIds`. Each needs a membership decision (merge, show
+  all, or block), which changes what the block presents.
 - An explicit line 25b box 4 "No" beside a positive recorded residual
   total is inconsistent but excludes the amount on explicit precedence;
   a conflict policy is a separate design (capture-once-inventory
