@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "mortgage-explanation-membership",
-  "status": "Open 2026-11-30.",
+  "status": "Closed 2026-11-30. Projection change only; no schema, package or kernel change.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-mortgage-explanation-membership.md",
   "scope": [
     "the mortgage borrowing explanation shows every current answer conflict for a report linked to more than one borrowing, not whichever relationship the finding walk visited last",
     "every current report-specific payment comparison for a borrowing is shown, and consumedFindingIds names the findings actually consumed, independent of the hash seed"
@@ -25,7 +26,7 @@
       "docs/phases/engine-breadth/milestones/mortgage-explanation-membership.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-30-chrome-cleanup-flake.md",
+      "docs/milestone-retrospectives/2026-11-30-mortgage-explanation-membership.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -72,6 +73,22 @@ when they do not.
    that nothing else moved.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate (a `packages/derivation/` change).
+
+## Outcome
+
+A report's `answerConflicts` now merges the conflicts of every borrowing
+it is linked to; each row names its borrowing, and the page's existing
+scope text carries the borrowing label. `recordedApplicableClaims` keys
+a claim by its fact type plus any identity keys beyond borrowing and tax
+year, so two reports' payment comparisons keep separate slots; two
+current findings in one slot raise an error rather than one hiding the
+other. The claims are listed in key order, and `consumedFindingIds` is
+the sorted set of claims in the line 8a closure. Published
+presentation-model schemas leave this block unconstrained, so no schema
+or page template changed. Twelve before-and-after projections have equal
+derivation reports; only these fields moved, and only on synthetic cases
+with a conflict or a report-specific comparison. See the
+[Track 1 evidence](mortgage-explanation-membership-evidence/track1.md).
 
 ## Contracts
 
