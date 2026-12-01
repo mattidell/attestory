@@ -1395,6 +1395,23 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — Every Citation Names Its Record (2025)
+
+[Plan](milestones/citation-labels.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-citation-labels.md`.
+Projection and page change only; no schema file.
+
+Before, nearly every citation button on the saved page read "Supporting
+record" or "Line reference" (32,893 buttons on the committed synthetic
+models, 39 named). Now a source button draws the record's evidence
+label, or else the naming sentence of its fact type's title with ADR
+citations, ids and author notes cut at sentence boundaries; a line
+citation draws its line's name, also where several lines share one
+citation id. The tooltip and detail keep the exact id and version. On
+four live histories no button falls back and none carries an ADR id,
+an engine id, a tag-only label or a cut-off phrase. Derivation reports
+and every other model field are unchanged.
+
 ## Bounded return — A Form 1098 Contradiction Says Why It Blocks (2025), closed on evidence
 
 [Plan](milestones/f1098-contradiction-sentence.md); retrospective:
@@ -1743,9 +1760,12 @@ delivers an item removes it.
   (the line 6d pattern), and since core v92 line 6c does too. Showing one
   section per box, with its own words for a spouse box the return does
   not show, is a page-design decision for the owner.
-- Every citation button on the saved page shows `id@version`; the page
-  takes a readable label only from a source fact's evidence label. A
-  label for a field citation is a projection or page change.
+- Citation buttons for answers without an evidence label draw the
+  naming sentence of the fact type's title (citation-labels). Some still
+  carry author framing ("scope completeness component", "for the bounded
+  class", "Yes means … No blocks", `no-qbi-deduction-declared`). A
+  filer-facing label written for each fact type is content; until then
+  the title is the only name the model carries.
 - The saved page draws a blocked field's question but has no answer
   control, and the entry loop accepts W-2 entries only; questions are
   display-only until a question-entry milestone (line6b-reason Decision

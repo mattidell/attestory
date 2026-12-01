@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "citation-labels",
-  "status": "Open 2026-12-01. Track 1 (confirm, design, then build) chartered.",
+  "status": "Closed 2026-12-01. Projection and page change only; no schema, content bundle or kernel change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-citation-labels.md",
   "scope": [
     "every citation button on the saved page names its record in plain words (the source statement, the answer, the rule) instead of a generic fallback or an engine id",
     "the citation detail keeps the exact id and version for audit"
@@ -24,6 +25,7 @@
       "docs/phases/engine-breadth/milestones/citation-labels.md"
     ],
     "new_milestone": [
+      "docs/milestone-retrospectives/2026-12-01-citation-labels.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -71,6 +73,22 @@ parked wording may be partly stale.
    that only button text moved.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate.
+
+## Outcome
+
+The projector fills `pinLabels` from names the model already carries: a
+finding's evidence label first, else the naming sentence of its fact
+type's title (`_plain_title_clause`: a `{tag} (ADR-…): {sentence}`
+title yields the sentence; ADR citations, ids and author notes are cut
+at sentence boundaries; a label that would be a bare tag or end
+mid-phrase is not stored). A line citation's id gets its field label
+when only one line uses it; the page falls back to each line's own
+label for a shared id. Tooltips and details keep `id@version`. A
+product-page control on four live histories fails on any fallback, ADR
+id, engine id, contract marker, tag-only label or cut-off phrase.
+Derivation reports and every model field but `pinLabels` are unchanged.
+Remaining author framing in some titles is parked as content. See the
+[Track 1 evidence](citation-labels-evidence/track1.md).
 
 ## Contracts
 
