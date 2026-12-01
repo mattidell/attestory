@@ -1395,6 +1395,20 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — A Form 1098 Contradiction Says Why It Blocks (2025), closed on evidence
+
+[Plan](milestones/f1098-contradiction-sentence.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-f1098-contradiction-sentence.md`.
+Evidence only; no code or content change.
+
+The parked item was stale. When a "no mortgage statement" answer sits
+beside a recorded Form 1098, line 12e blocks with
+`F1098_SCOPE_CONTRADICTION`, and the saved page already says that the
+answer says there is no statement while one is recorded, and to correct
+the answer or remove the statement (page copy since "The Saved Page
+Writes Its Own Words Plainly"). The reverse does not block. The
+eighteen lines downstream show the dependency text.
+
 ## Bounded return — Each Borrowing-Wide Answer Names Its Statement (2025)
 
 [Plan](milestones/claim-names-statement.md); retrospective:
@@ -1713,9 +1727,6 @@ delivers an item removes it.
 - A recording surface must not turn a "yes" to a group question into a
   value for every member (answers-record-proves left the other-dependent
   answer's question as it was).
-- The restored Form 1098 contradiction shows the generic blocked text; a
-  sentence saying the answer and the statement disagree is content
-  (answers-record-proves Decision 10).
 - The release surface has no mechanism to retire a defective release.
   Core v111 remains explicitly selectable by its historical pin after
   v112 supersedes it (answers-record-proves).
