@@ -5,6 +5,7 @@ import hashlib
 import json
 import copy
 import re
+import subprocess
 import tempfile
 import unittest
 from dataclasses import replace
@@ -19,7 +20,9 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.marshal import MortgagePaymentApplicabilityInvalid
 from packages.derivation.package_validation import validate_package
-from packages.derivation.presentation_projection import _validate_mortgage_borrowing_explanation, validate_presentation_model
+from packages.derivation.presentation_projection import (
+    PresentationModelError, _validate_mortgage_borrowing_explanation, validate_presentation_model,
+)
 from packages.derivation.projection import compute_derivation_currency
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.act_log import ActLog
@@ -131,6 +134,68 @@ def _has_transitive_pin(report: dict[str, Any], source_id: str, target_pins: set
     return bool(reachable & target_pins)
 
 
+def _report_card_heading(report: Mapping[str, Any]) -> str:
+    """The heading ``renderMortgageBorrowingExplanation`` writes for one report."""
+    raw_label = report.get("statementLabel")
+    label = raw_label if isinstance(raw_label, Mapping) else {}
+    parts = [label.get("statement"), label.get("lender"), report.get("taxYear")]
+    return ", ".join(part for part in parts if isinstance(part, str) and part)
+
+
+def _rendered_borrowing_claim_rows(explanation: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    """Render the product page and return report headings and claim row texts."""
+    script = r"""
+const fs = require("fs");
+const vm = require("vm");
+const html = fs.readFileSync(process.argv[1], "utf8");
+const start = html.indexOf("function validateMortgageBorrowingExplanation(");
+const end = html.indexOf("\ndocument.addEventListener", start);
+if (start < 0 || end < 0) throw new Error("renderer anchors missing");
+class SectionError extends Error {}
+function el(tag, attributes, children) {
+  return {
+    tag, attributes: attributes || {}, children: [...(children || [])],
+    appendChild(child) { this.children.push(child); },
+  };
+}
+const context = { SectionError, el, Set, Number, String, Object, Array };
+vm.runInNewContext(html.slice(start, end), context);
+const root = el("root", null, []);
+context.renderMortgageBorrowingExplanation(root, JSON.parse(fs.readFileSync(0, "utf8")));
+function texts(node) {
+  if (typeof node === "string" || typeof node === "number") return [String(node)];
+  return (node.children || []).flatMap(texts);
+}
+function walk(node, acc) {
+  if (!node || typeof node !== "object") return;
+  if (node.tag === "h3") acc.cards.push(texts(node).join(""));
+  const summary = (node.children || []).find((child) => child && child.tag === "summary");
+  const summaryText = summary ? texts(summary).join("") : "";
+  if (summaryText.startsWith("Recorded borrowing-wide answers")) {
+    const list = (node.children || []).find((child) => child && child.tag === "ul");
+    for (const item of (list && list.children) || []) {
+      if (item && item.tag === "li") acc.rows.push(texts(item).join(""));
+    }
+  }
+  for (const child of node.children || []) walk(child, acc);
+}
+const acc = { cards: [], rows: [] };
+walk(root, acc);
+process.stdout.write(JSON.stringify(acc));
+"""
+    completed = subprocess.run(
+        ["node", "-e", script, str(ROOT / "packages/presentation/pages/citation-walk.v1.html")],
+        input=json.dumps(explanation),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise AssertionError(completed.stderr or completed.stdout)
+    rendered = json.loads(completed.stdout)
+    return list(rendered["cards"]), list(rendered["rows"])
+
+
 def _replace_recorded_source_value(acts: list[dict[str, Any]], fact_id: str, value: Any) -> None:
     matches = [row for row in acts if row.get("kind") == "assertion"
                and row.get("payload", {}).get("finding", {}).get("fact_id") == fact_id]
@@ -182,7 +247,9 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                        asserted_payment_support_markers: bool = False,
                        unresolved_comparison_index: int | None = None,
                        link_one_report_to_two_borrowings: bool = False,
-                       payment_comparison: str | None = "different-payments") -> tuple[dict[str, Any], dict[str, Any], dict[str, str], dict[str, str]]:
+                       payment_comparison: str | None = "different-payments",
+                       entity_labels: Mapping[str, str] | None = None,
+                       one_support_marker: bool = False) -> tuple[dict[str, Any], dict[str, Any], dict[str, str], dict[str, str]]:
     """Run the real recorder and coordinator against the successor package."""
     acts = cast(list[dict[str, Any]], _f1098_acts(
         interest=22000.0,
@@ -303,6 +370,12 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
     if fully_supported_local:
         values["no-one-else-owes-it"] = "yes"
     legacy_local_values = {**values, "no-one-else-owes-it": "yes"}
+    if entity_labels:
+        for batch in (acts, late_member_acts):
+            for row in batch:
+                entity = row.get("payload", {}).get("entity") if row.get("kind") == "entity-introduced" else None
+                if isinstance(entity, dict) and entity.get("id") in entity_labels:
+                    entity["label"] = entity_labels[entity["id"]]
     with tempfile.TemporaryDirectory(prefix="mortgage-calculation-") as tmp:
         registry = tax_registry()
         log = ActLog(Path(tmp) / "workspace", registry)
@@ -761,12 +834,12 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             observed_current_claims["payment-comparison-applicability"] = (
                 current_mortgage_payment_comparison_applicability(log.read().acts, registry))
 
-        if direct_unresolved_comparison or asserted_payment_support_markers:
+        if direct_unresolved_comparison or asserted_payment_support_markers or one_support_marker:
             required_bundles = []
             if direct_unresolved_comparison:
                 required_bundles.append(("mortgage-borrowing.bundle.json",
                                          "tax.us.2025.mortgage.report-payment-comparison"))
-            if asserted_payment_support_markers:
+            if asserted_payment_support_markers or one_support_marker:
                 required_bundles.append(("mortgage-borrowing-calculation.bundle.json",
                                          "tax.us.2025.mortgage.payment-comparison-support-marker"))
             state = project(log.read().acts, registry)
@@ -815,6 +888,24 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                         "committed_against": revision,
                         "payload": {"finding": _attested(finding_id, fact_id, "ready")},
                     }, expected_revision=revision)
+
+        if one_support_marker:
+            if asserted_payment_support_markers:
+                raise AssertionError("one support marker is recorded on its own, not beside the wrong-payer pair")
+            own = report_keys[0]
+            marker_type = "tax.us.2025.mortgage.payment-comparison-support-marker"
+            identity = (
+                ("payer", own["payer"]), ("statement", own["statement"]), ("tax-year", own["tax-year"]),
+                ("borrowing", BORROWING_REF), ("support-kind", "comparison"),
+            )
+            revision = log.read().revision
+            log.append({
+                "schema": "act.v1", "act_id": "demo.mortgage.one-support-marker",
+                "kind": "assertion", "actor": "demo.user.filer-1",
+                "at": "2026-10-23T16:04:59Z", "committed_against": revision,
+                "payload": {"finding": _attested(
+                    "demo.mortgage.one-support-marker", fact_id_for(marker_type, identity), "ready")},
+            }, expected_revision=revision)
 
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "run"), repo_root=ROOT,
@@ -1300,6 +1391,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             for claim in group_row["recordedApplicableClaims"].values():
                 claim.pop("title", None)
                 claim.pop("valueLabel", None)
+                claim.pop("statementLabel", None)
         _validate_mortgage_borrowing_explanation(legacy)
         self.assertEqual(len(explanation["line8aDispositions"]), 1)
         self.assertEqual(explanation["line8aDispositions"][0]["artifact_id"], "tax.us.2025.rule.f1098-line8a")
@@ -1640,6 +1732,9 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         for row in prior_v3["mortgageBorrowingExplanation"]["reports"]:
             for comparison in row["paymentComparisons"]:
                 comparison.pop("peerIdentityStatus")
+        for group in prior_v3["mortgageBorrowingExplanation"]["groups"]:
+            for claim in group["recordedApplicableClaims"].values():
+                claim.pop("statementLabel", None)
         validate_presentation_model(prior_v3)
         self.assertEqual(explanation["line8aFindings"][0]["value"], 44000.0)
         line12e = next(row for row in model["sections"] if row["id"] == "line-12e")
@@ -1742,6 +1837,87 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             list(ascending["groups"][0]["recordedApplicableClaims"]),
             list(descending["groups"][0]["recordedApplicableClaims"]),
         )
+
+    def test_payment_comparison_rows_name_each_statement(self) -> None:
+        _report, model, _local_ids, _shared_ids = _run_connected_case(
+            fully_supported_local=True,
+            entity_labels={
+                "demo.f1098.lender.a": "Synthetic lender A",
+                "demo.f1098.lender.b": "Synthetic lender B",
+            },
+        )
+        explanation = model["mortgageBorrowingExplanation"]
+        validate_presentation_model(model)
+        cards, rows = _rendered_borrowing_claim_rows(explanation)
+        self.assertEqual(cards, [
+            "Synthetic Form 1098, Synthetic lender A, 2025",
+            "Synthetic Form 1098, Synthetic lender B, 2025",
+        ])
+        comparisons = [row for row in rows if "separate from the exact peer report" in row]
+        self.assertEqual(len(comparisons), 2, rows)
+        self.assertNotEqual(comparisons[0], comparisons[1])
+        for card in cards:
+            named = [row for row in comparisons if f"— for {card}" in row]
+            self.assertEqual(named, [
+                "All payments on this report are separate from the exact peer report: "
+                f"different-payments — for {card} — used in this result"
+            ], comparisons)
+        borrowing_wide = [row for row in rows if "— for " not in row]
+        self.assertGreaterEqual(len(borrowing_wide), 1)
+        self.assertTrue(all("separate from the exact peer report" not in row for row in borrowing_wide))
+        for claim in explanation["groups"][0]["recordedApplicableClaims"].values():
+            if isinstance(claim["keys"].get("statement"), str):
+                report_row = next(
+                    row for row in explanation["reports"]
+                    if row["payer"] == claim["keys"]["payer"] and row["statement"] == claim["keys"]["statement"]
+                )
+                self.assertEqual(claim["statementLabel"], _report_card_heading(report_row))
+            else:
+                self.assertNotIn("statementLabel", claim)
+        # v4 requires the label exactly on statement-keyed claims.
+        claims = explanation["groups"][0]["recordedApplicableClaims"]
+        keyed = next(slot for slot, claim in claims.items() if "statementLabel" in claim)
+        wide = next(slot for slot, claim in claims.items() if "statementLabel" not in claim)
+        unlabeled = copy.deepcopy(explanation)
+        unlabeled["groups"][0]["recordedApplicableClaims"][keyed].pop("statementLabel")
+        with self.assertRaisesRegex(PresentationModelError, "must name its statement"):
+            _validate_mortgage_borrowing_explanation(unlabeled)
+        mislabeled = copy.deepcopy(explanation)
+        mislabeled["groups"][0]["recordedApplicableClaims"][wide]["statementLabel"] = cards[0]
+        with self.assertRaisesRegex(PresentationModelError, "must not name a statement"):
+            _validate_mortgage_borrowing_explanation(mislabeled)
+
+    def test_support_marker_row_names_its_statement(self) -> None:
+        _report, model, _local_ids, _shared_ids = _run_connected_case(
+            fully_supported_local=True,
+            payment_comparison=None,
+            one_support_marker=True,
+            entity_labels={
+                "demo.f1098.lender.a": "Synthetic lender A",
+                "demo.f1098.lender.b": "Synthetic lender B",
+            },
+        )
+        explanation = model["mortgageBorrowingExplanation"]
+        validate_presentation_model(model)
+        cards, rows = _rendered_borrowing_claim_rows(explanation)
+        heading = "Synthetic Form 1098, Synthetic lender A, 2025"
+        self.assertIn(heading, cards)
+        markers = [row for row in rows if "payment-comparison readiness gate" in row]
+        self.assertEqual(markers, [
+            "Current exact-pair support used by the payment-comparison readiness gate: "
+            f"ready — for {heading} — not shown as used"
+        ])
+        self.assertTrue(all("Synthetic lender B" not in row for row in markers))
+        self.assertTrue(all(
+            "— for " not in row for row in rows if row not in markers
+        ))
+        named = [
+            claim for claim in explanation["groups"][0]["recordedApplicableClaims"].values()
+            if "statementLabel" in claim
+        ]
+        self.assertEqual(len(named), 1)
+        self.assertEqual(named[0]["keys"]["statement"], "demo.f1098.stmt.a")
+        self.assertEqual(named[0]["statementLabel"], heading)
 
     def test_missing_two_report_comparisons_withhold_both_final_lines(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(

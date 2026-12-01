@@ -72,7 +72,10 @@ page change.
 
 - C1. Every claim row that belongs to one statement names that statement
   on the page, with the same label the report card for that statement
-  uses; two such rows never render the same text.
+  uses; two such rows never render the same text when their report cards'
+  headings differ. Two statements whose label and payer both repeat share
+  one card heading, so their rows also match; telling them apart is the
+  roadmap's parked repeated-label decision (ADR 0089), not this milestone.
 - C2. Claims with no statement key render exactly as before.
 - C3. Only the claim rows (and any field that carries the label) change;
   no line value, block code or other block moves on recorded or
