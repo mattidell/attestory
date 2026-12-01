@@ -195,6 +195,8 @@ const REASON_TEXT = Object.freeze({
   "malformed-question-groups": "The saved question links could not be displayed safely.",
   "malformed-line21-explanation": "This section's saved explanation could not be displayed safely.",
   "malformed-blocked-reason": "This line's saved explanation for why it could not be calculated is incomplete. No detail can be shown safely.",
+  "malformed-tie-breaker": "This line's saved tie-breaker step could not be displayed safely.",
+  "unmapped-tie-breaker": "This line's tie-breaker step has no sentence this page can show.",
   "unmapped-blocked-code": "This section reported a reason code this page does not recognize. No detail can be shown safely.",
   "unrecognized-mortgage-link": "A saved mortgage link has a status this page does not recognize. No account detail can be shown.",
   "unknown-error": "This section could not be displayed safely.",
@@ -1388,6 +1390,84 @@ function hasSaleLabelText(label) {
   return /[^\p{White_Space}\p{M}\p{C}]/u.test(visible);
 }
 
+/* One sentence per deciding fact, answer, and route. The projection emits
+   that key and does not copy a fact-type title. A key with no sentence here
+   is an error, never a gloss. {child} is the recorded child label. */
+const TIE_BREAKER_COPY = Object.freeze({
+  "tax.us.2025.dtb.child.other-is-parent": Object.freeze({
+    no: Object.freeze({
+      only: "{child} counts for you. The other person is not this child's parent.",
+    }),
+  }),
+  "tax.us.2025.dtb.child.more-nights-with-filer": Object.freeze({
+    yes: Object.freeze({
+      only: "{child} counts for you. This child lived with you for more nights than with the other person.",
+    }),
+  }),
+  "tax.us.2025.dtb.child.filer-agi-higher": Object.freeze({
+    yes: Object.freeze({
+      "both-parents-equal-nights": "{child} counts for you. Your adjusted gross income is higher than the other person's.",
+      "parent-will-not-claim": "{child} counts for you. Your adjusted gross income is higher than the other person's.",
+      "two-nonparents": "{child} counts for you. Your adjusted gross income is higher than the other person's.",
+    }),
+    no: Object.freeze({
+      "parent-will-not-claim": "{child} counts for the other person. Your adjusted gross income is not higher than the other person's.",
+    }),
+  }),
+  "tax.us.2025.dtb.child.other-will-claim": Object.freeze({
+    yes: Object.freeze({
+      "fewer-nights": "{child} counts for the other person. The other person will claim this child, or you do not know whether they will.",
+      "parent-will-claim": "{child} counts for the other person. The other person will claim this child, or you do not know whether they will.",
+    }),
+    no: Object.freeze({
+      "equal-nights": "{child} counts for you. The other person will not claim this child.",
+      "fewer-nights": "{child} counts for you. The other person will not claim this child.",
+      "two-nonparents": "{child} counts for you. The other person will not claim this child.",
+    }),
+  }),
+  "tax.us.2025.dtb.child.same-agi": Object.freeze({
+    no: Object.freeze({
+      "both-parents-equal-nights": "{child} counts for the other person. Your adjusted gross income is lower than the other person's.",
+      "two-nonparents": "{child} counts for the other person. Your adjusted gross income is lower than the other person's.",
+    }),
+  }),
+});
+
+function tieBreakerTemplate(factType, answer, path) {
+  if (!Object.prototype.hasOwnProperty.call(TIE_BREAKER_COPY, factType)) return undefined;
+  const byAnswer = TIE_BREAKER_COPY[factType];
+  if (!byAnswer || !Object.prototype.hasOwnProperty.call(byAnswer, answer)) return undefined;
+  const byPath = byAnswer[answer];
+  if (!byPath || !Object.prototype.hasOwnProperty.call(byPath, path)) return undefined;
+  return byPath[path];
+}
+
+function renderTieBreaker(container, section) {
+  if (!Object.prototype.hasOwnProperty.call(section, "tieBreakerDecisions")) return;
+  const rows = section.tieBreakerDecisions;
+  if (!Array.isArray(rows) || rows.length === 0) throw new SectionError("malformed-tie-breaker");
+  for (const row of rows) {
+    const keys = row && typeof row === "object" ? Object.keys(row) : [];
+    if (keys.length !== 4
+        || !Object.prototype.hasOwnProperty.call(row, "childLabel")
+        || !Object.prototype.hasOwnProperty.call(row, "factType")
+        || !Object.prototype.hasOwnProperty.call(row, "answer")
+        || !Object.prototype.hasOwnProperty.call(row, "path")
+        || typeof row.childLabel !== "string" || !row.childLabel
+        || typeof row.factType !== "string" || !row.factType
+        || typeof row.answer !== "string" || !row.answer
+        || typeof row.path !== "string" || !row.path) {
+      throw new SectionError("malformed-tie-breaker");
+    }
+    const template = tieBreakerTemplate(row.factType, row.answer, row.path);
+    const parts = typeof template === "string" ? template.split("{child}") : [];
+    if (parts.length !== 2) throw new SectionError("unmapped-tie-breaker");
+    container.appendChild(el("p", { class: "tie-breaker-decision" }, [
+      parts[0] + row.childLabel + parts[1],
+    ]));
+  }
+}
+
 function renderLine(container, section) {
   const field = section.field;
   const resolved = section.resolved;
@@ -1412,6 +1492,7 @@ function renderLine(container, section) {
       title: "Recorded status: " + disposition,
     }, [badgeLabel]),
   ]));
+  renderTieBreaker(container, section);
 
   if (NUMERIC_DISPOSITIONS.has(disposition)) {
     const value = resolved.value;

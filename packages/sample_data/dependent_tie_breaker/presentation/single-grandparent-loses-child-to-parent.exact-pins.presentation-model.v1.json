@@ -2702,7 +2702,15 @@
         },
         "disposition": "computed_zero",
         "value": 0
-      }
+      },
+      "tieBreakerDecisions": [
+        {
+          "answer": "yes",
+          "childLabel": "Synthetic demo-child-1",
+          "factType": "tax.us.2025.dtb.child.other-will-claim",
+          "path": "parent-will-claim"
+        }
+      ]
     },
     {
       "citationSites": [
