@@ -6,7 +6,7 @@
 //   - inherits the main process's stderr pipe and holds it open,
 //   - keeps writing files into the profile directory.
 // Modes (DEMO_FAKE_MODE): "helper" (default) or "locked" (an unremovable file
-// tree inside the profile). DEMO_FAKE_DIR receives helper.pid.
+// tree inside the profile). DEMO_FAKE_DIR receives group.pid and helper.pid.
 import { spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -21,17 +21,19 @@ writeFileSync(join(stateDir, "profile.path"), profile);
 
 if (process.argv[2] === "--helper") {
   process.on("SIGTERM", () => {});
+  // Keep a live profile writer without making recursive removal depend on
+  // how many files the helper can create during the SIGTERM grace period.
+  const lateWrite = join(profile, "late-write");
+  writeFileSync(lateWrite, "x");
   writeFileSync(join(stateDir, "helper.pid"), String(process.pid));
-  let n = 0;
   const timer = setInterval(() => {
-    for (let k = 0; k < 50; k += 1) {
-      try { writeFileSync(join(profile, `late-${n++}`), "x"); } catch { /* profile removed */ }
-    }
-  }, 1);
+    try { writeFileSync(lateWrite, "x"); } catch { /* profile removed */ }
+  }, 10);
   // A bounded lifetime so a failed test cannot leave this process behind.
   setTimeout(() => { clearInterval(timer); process.exit(0); }, 60000);
 } else {
   if (mode === "helper") {
+    writeFileSync(join(stateDir, "group.pid"), String(process.pid));
     spawn(process.execPath, [fileURLToPath(import.meta.url), "--helper", `--user-data-dir=${profile}`],
       { stdio: ["ignore", "ignore", 2] }).unref();
   } else if (mode === "locked") {

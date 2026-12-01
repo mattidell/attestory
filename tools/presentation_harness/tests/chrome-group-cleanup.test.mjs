@@ -9,13 +9,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChrome } from "../lib/chrome.mjs";
+import { alive, observeProfileRemoval } from "./helpers/observe-profile-removal.mjs";
 
 const fakeChrome = fileURLToPath(new URL("./helpers/fake-chrome-group.mjs", import.meta.url));
 const observer = fileURLToPath(new URL("../sale-page-observation.mjs", import.meta.url));
+const removalProbe = fileURLToPath(new URL("./helpers/observe-profile-removal.mjs", import.meta.url));
 
-function alive(pid) {
-  try { process.kill(pid, 0); return true; } catch (error) { return error.code === "EPERM"; }
-}
 async function waitFor(predicate, what, timeoutMs = 10000) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -31,6 +30,10 @@ async function profileOf(stateDir) {
 async function helperPid(stateDir) {
   return Number(await waitFor(() => readFile(join(stateDir, "helper.pid"), "utf8").catch(() => null), "helper start"));
 }
+async function assertRemovalAfterGroupExit(stateDir) {
+  const groupAtRemoval = await readFile(join(stateDir, "group-at-removal"), "utf8");
+  assert.equal(groupAtRemoval, "ended", "Chrome group must be gone when profile removal begins");
+}
 // Never leave the synthetic helper running, whatever the test outcome.
 function reap(pid) { if (pid) { try { process.kill(pid, "SIGKILL"); } catch { /* gone */ } } }
 
@@ -39,6 +42,7 @@ test("dispose ends the whole Chrome group, and removes a profile a helper was wr
   process.env.DEMO_FAKE_DIR = stateDir;
   process.env.DEMO_FAKE_MODE = "helper";
   let pid = 0;
+  const restore = observeProfileRemoval(stateDir);
   try {
     const chrome = await launchChrome(fakeChrome);
     pid = await helperPid(stateDir);
@@ -50,7 +54,9 @@ test("dispose ends the whole Chrome group, and removes a profile a helper was wr
     assert.ok(Date.now() - started < 8000, "dispose is bounded");
     assert.equal(alive(pid), false, "helper process was ended");
     await assert.rejects(stat(profile), { code: "ENOENT" }, "profile removed");
+    await assertRemovalAfterGroupExit(stateDir);
   } finally {
+    restore();
     reap(pid);
     await rm(stateDir, { recursive: true, force: true });
     delete process.env.DEMO_FAKE_DIR;
@@ -72,9 +78,15 @@ async function runObserver(mode, { cases = 1 } = {}) {
     })),
   }));
   const started = Date.now();
-  const child = spawn(process.execPath, [observer, "temp/sale-page-observation/cases.json"], {
+  const env = { ...process.env, PRESENTATION_HARNESS_CHROME: fakeChrome, DEMO_FAKE_DIR: stateDir, DEMO_FAKE_MODE: mode };
+  const nodeOptions = [];
+  if (mode === "helper") {
+    nodeOptions.push("--import", removalProbe);
+    env.DEMO_PROFILE_REMOVAL_PROBE = stateDir;
+  }
+  const child = spawn(process.execPath, [...nodeOptions, observer, "temp/sale-page-observation/cases.json"], {
     cwd,
-    env: { ...process.env, PRESENTATION_HARNESS_CHROME: fakeChrome, DEMO_FAKE_DIR: stateDir, DEMO_FAKE_MODE: mode },
+    env,
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = ""; let stderr = "";
@@ -97,6 +109,7 @@ test("observer exits promptly with success once the helper group is ended", asyn
     assert.ok(run.elapsedMs < 12000, `observer exit took ${run.elapsedMs} ms`);
     assert.equal(alive(pid), false);
     await assert.rejects(stat(await profileOf(run.stateDir)), { code: "ENOENT" });
+    await assertRemovalAfterGroupExit(run.stateDir);
     assert.match(run.stdout, /"stage":"cleanup-complete"/);
     const result = JSON.parse(await readFile(join(run.outputDir, "dom-observations.json"), "utf8"));
     assert.equal(result.cleanup_completed, true);
