@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "blocked-text-with-questions",
-  "status": "Open 2026-12-01. Track 1 (confirm, design, then build) chartered.",
+  "status": "Closed 2026-12-01. Page change only; no model, schema, content bundle or kernel change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-blocked-text-with-questions.md",
   "scope": [
     "a blocked line that shows its questions also shows its own plain explanation of why it has no value, when that explanation says something the questions do not",
     "lines that are not blocked, and blocked lines without questions, read as before"
@@ -24,6 +25,7 @@
       "docs/phases/engine-breadth/milestones/blocked-text-with-questions.md"
     ],
     "new_milestone": [
+      "docs/milestone-retrospectives/2026-12-01-blocked-text-with-questions.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -68,6 +70,22 @@ every presentation golden module.
    show only those blocked lines' text moved.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate.
+
+## Outcome
+
+On a blocked line with question links the page used to draw only "See
+the question and affected lines above", dropping the line's stored
+explanation. It now draws that explanation above the Why list when it is
+not already a linked question or an unlinked reason on the line and
+when it names what the line waits for (a line, form or schedule; the
+filer-voice "has no value yet" / "is waiting" sentences; records or
+amounts a calculation waits on). Sentences that only restate an unnamed
+input, a worksheet or source dependency, any authority wording or an
+age or blindness answer the question asks, and line 7b's stored sentence,
+are skipped. All 45 distinct explanations in the probe set are
+classified in the evidence note and pinned by a product-page test (24
+kept, 21 skipped). No model, value, block code or pin changed. See the
+[Track 1 evidence](blocked-text-with-questions-evidence/track1.md).
 
 ## Contracts
 

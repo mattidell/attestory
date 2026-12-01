@@ -1395,6 +1395,21 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Bounded return — A Blocked Line Keeps Its Own Words Beside Its Questions (2025)
+
+[Plan](milestones/blocked-text-with-questions.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-blocked-text-with-questions.md`.
+Page change only.
+
+When a blocked line showed the questions that would unblock it, the
+saved page dropped the line's own sentence, so a filer saw what to
+answer but not what the line was waiting for. The page now draws that
+sentence above the questions when it names what the line waits for
+(for example "Your tax has no value yet. It is waiting for your taxable
+income…") and is not already a question. Engine-voice sentences are
+skipped there; a test classifies all 45 distinct sentences in the probe
+set, 24 kept and 21 skipped, and fails on any it has not classified.
+Unblocked lines and blocked lines without questions are unchanged.
 ## Hardening — The Runner Output-Failure Test Passes Reliably on CI (tooling)
 
 [Plan](milestones/runner-epipe-flake.md); retrospective:
@@ -1768,8 +1783,13 @@ delivers an item removes it.
 - Disabled-over-limit relatives and multiple support agreements for the
   credit for other dependents; lines 29-31 refundable credits, Schedule 2
   Part II taxes and the estimated tax penalty, each declared absent.
-- A rule still names only its first cause when it blocks. The page hides
-  a blocked line's own text when it shows questions.
+- A rule still names only its first cause when it blocks. Beside its
+  questions a blocked line now shows its own sentence only when that
+  sentence names what it waits for (blocked-text-with-questions); 21
+  stored sentences in engine voice ("an input it needs is missing or
+  invalid", "a worksheet or source dependency is incomplete", line 7b's
+  Schedule-D-required sentence) are skipped there and still show on
+  blocked lines without questions. Plain wording for them is content.
 - The runner stores every block code outside `RECORD_CODES` as
   `DEPENDENCY_INVALID` (line 12e's `ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES`,
   `LOOKUP_MISS`, `FAMILY_VALIDATION_BLOCKED`), so the
