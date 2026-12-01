@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "f1098-contradiction-sentence",
-  "status": "Open 2026-12-01. Track 1 (design, then build) chartered.",
+  "status": "Closed 2026-12-01 on evidence. The sentence already shows; no code or content change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-f1098-contradiction-sentence.md",
   "scope": [
     "when a recorded Form 1098 and the filer's answer about it disagree, the blocked line says so in plain words and names what to fix, instead of the generic blocked text",
     "the same block, value and which returns compute; only the words shown change"
@@ -25,6 +26,7 @@
       "docs/phases/engine-breadth/milestones/f1098-contradiction-sentence.md"
     ],
     "new_milestone": [
+      "docs/milestone-retrospectives/2026-12-01-f1098-contradiction-sentence.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -70,6 +72,17 @@ block one.
    moved.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate.
+
+## Outcome
+
+Closed on Track 1 evidence. Line 12e is the only line that carries
+`F1098_SCOPE_CONTRADICTION`; the saved page's block copy for that code
+already says that a saved answer says there is no mortgage statement but
+one is recorded, and to correct the answer or remove the statement. That
+copy predates answers-record-proves, whose Decision 10 parked the
+sentence as missing. The reverse case (a "yes" answer with no statement)
+does not block. Nothing was built; the roadmap's parked item is removed.
+See the [Track 1 evidence](f1098-contradiction-sentence-evidence/track1.md).
 
 ## Contracts
 
