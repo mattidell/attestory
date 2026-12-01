@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "claim-names-statement",
-  "status": "Open 2026-11-30. Track 1 (design, then build) chartered.",
+  "status": "Closed 2026-11-30. Projection and page change only; no schema, content bundle or kernel change.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-claim-names-statement.md",
   "scope": [
     "each row of the saved page's borrowing-wide answer list that belongs to one statement names that statement, so two reports' payment comparisons and support-marker rows no longer repeat one sentence",
     "rows that belong to the borrowing as a whole keep their current wording"
@@ -25,6 +26,7 @@
       "docs/phases/engine-breadth/milestones/claim-names-statement.md"
     ],
     "new_milestone": [
+      "docs/milestone-retrospectives/2026-11-30-claim-names-statement.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -67,6 +69,22 @@ page change.
    returns that nothing else moved.
 2. Fresh review and repair; closeout, final review, merge. Full suite is
    the gate (a `packages/derivation/` change).
+
+## Outcome
+
+Each claim in `recordedApplicableClaims` whose identity keys name a
+statement carries `statementLabel`, the same heading as that statement's
+report card (statement label, payer label, tax year). Both page copies
+insert "— for <heading>" between the row's value and its consumption
+clause; claims with no statement key carry
+no label and render as before. The v4 explanation validator requires the
+label exactly on statement-keyed claims, and earlier explanation versions
+refuse it. Published presentation-model schemas leave the block
+unconstrained, so no schema changed. Twelve before-and-after projections
+have equal derivation reports and equal models once the label is
+removed. Statements whose label and payer both repeat share one heading,
+so their rows still match (C1). See the
+[Track 1 evidence](claim-names-statement-evidence/track1.md).
 
 ## Contracts
 
