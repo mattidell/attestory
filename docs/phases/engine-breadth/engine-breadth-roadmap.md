@@ -1395,6 +1395,27 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Hardening — The Runner Output-Failure Test Passes Reliably on CI (tooling)
+
+[Plan](milestones/runner-epipe-flake.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-runner-epipe-flake.md`.
+Test change only.
+
+`test_report_epipe_survives_held_observation[deadline]` failed on one of
+fifteen sampled CI runs (`timed out waiting for stdout-epipe` in 4.326 s
+after `observation-writing` returned in about 0.3 s). A Linux CI diagnostic
+run (`ubuntu-26.04`, 4 vCPUs, Node v24.22.3) proved `run.mjs` and
+`runner-cleanup-probe.mjs` do not drop EPIPE across `OUTPUT_DRAIN_MS`,
+confirmed the one-turn gap between `observation-writing` and `stdout-epipe`,
+and measured loaded maxima of 4.751 s to `observation-writing` and 5.920 s
+to exit against 4 s / 5 s test budgets. `run.mjs` and the probe stay
+unchanged; `tests/test_presentation_runner_cleanup.py` now checks
+`stdout-epipe` after `communicate` on the deadline path (keeping the
+pre-`SIGTERM` wait on interrupt), sizes waits to 10 s (7 s on stalled
+DevTools read) below every backstop timer, and fails fast with exit
+diagnostics in `wait_for_file`. Twelve loaded local runs and six mutation
+checks pass.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:

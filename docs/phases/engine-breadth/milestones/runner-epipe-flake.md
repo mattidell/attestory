@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "runner-epipe-flake",
-  "status": "Open 2026-11-30.",
+  "status": "Closed 2026-12-01. Test change only.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-runner-epipe-flake.md",
   "scope": [
     "tests/test_presentation_runner_cleanup.py::test_report_epipe_survives_held_observation passes reliably on CI suite shards, and still fails when the behavior it guards breaks",
     "the cause is named from CI logs and local reproduction under load; sibling tests in the module that share the cause are fixed with it"
@@ -25,7 +26,7 @@
       "docs/phases/engine-breadth/milestones/runner-epipe-flake.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-30-chrome-cleanup-flake.md",
+      "docs/milestone-retrospectives/2026-12-01-runner-epipe-flake.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -68,6 +69,37 @@ observation), so the fix must keep it able to fail.
    Show the fix holds by repeated runs under load, and that a
    deliberately broken behavior still fails.
 2. Fresh review and repair; closeout, final review, merge.
+
+## Outcome
+
+Across fifteen sampled CI runs with JUnit for this module, fourteen passed
+every case and one (PR #333, run `46571685603`, shard 2) failed
+`test_report_epipe_survives_held_observation[deadline]` in 4.326 s after
+`observation-writing` returned in about 0.3 s and the second 4 s wait for
+`stdout-epipe` expired. A Linux CI diagnostic run (`ubuntu-26.04`, 4 vCPUs,
+Node v24.22.3) against unmodified `tools/presentation_harness/run.mjs` and
+unmodified `runner-cleanup-probe.mjs` proved that `run.mjs` does not drop
+EPIPE: closed-pipe writes of 10 B, 2 KB, and 100 KB invoke their callback
+with `EPIPE` on the first `process.nextTick`, 15 of 15 `SIGSTOP` trials
+held past `OUTPUT_DRAIN_MS` (1.6 s) still wrote `stdout-epipe` and reported
+`"output": "report"` (with 7 of 15 lacking `stdout-epipe` during the stop,
+confirming the one-turn gap after `observation-writing`), and 48 loaded runs
+all passed while reaching 4.751 s to `observation-writing` and 5.920 s to
+exit — both exceeding the test's 4 s wait and 5 s `communicate` budgets.
+
+`run.mjs` and `runner-cleanup-probe.mjs` are unchanged; `stdout-epipe` still
+records only the real `stdout.write` callback. In
+`tests/test_presentation_runner_cleanup.py`, the deadline case now waits for
+`observation-writing`, lets `communicate` cover the drain, and asserts
+`stdout-epipe` afterward, while the interrupt case still waits for
+`stdout-epipe` before sending `SIGTERM`. `MARKER_WAIT_S` and `RUNNER_EXIT_S`
+are sized to 10 s (7 s for stalled DevTools read), above the measured loaded
+Linux maxima and below every backstop timer (12 s fake-Chrome self-exit, 8 s
+launch timeout, 30 s leak and stretched-drain timers), and `wait_for_file`
+fails fast with exit status, marker names, and bounded stderr if the runner
+exits early (rechecking `path.exists()` after `poll()`). Twelve loaded local
+runs (24 cases) and a 4.5 s `SIGSTOP` stall pass; six mutations still fail.
+See the [Track 1 evidence](runner-epipe-flake-evidence/track1.md).
 
 ## Contracts
 
