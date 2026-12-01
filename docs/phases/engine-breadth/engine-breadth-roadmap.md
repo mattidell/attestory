@@ -1395,6 +1395,22 @@ No product change. P0 proved a display-only link from each unlinked asking
 reason to its question; the owner held it for the saved-page rendering
 work.
 
+## Hardening — The Chrome Cleanup Tests Pass Reliably on CI (tooling)
+
+[Plan](milestones/chrome-cleanup-flake.md); retrospective:
+`docs/milestone-retrospectives/2026-11-30-chrome-cleanup-flake.md`.
+Test fixture change only.
+
+`test_chrome_process_group_cleanup` failed on two of ten sampled CI runs
+because its synthetic Chrome helper filled the profile with files until
+it was killed, and removal could outrun its two-second budget on a loaded
+shard (CI logged the timeout in the direct test; the observer test's
+generic cleanup failure reproduced locally as the same timeout). The
+helper still writes while alive, to one file, and the helper subtests
+assert that the process group had ended when removal began. Twelve loaded local
+runs pass; removing SIGKILL escalation, removing profile removal, or
+removing before the group ends each still fails.
+
 ## Bounded return — Form 1098 Boxes Show in Box Order (2025)
 
 [Plan](milestones/f1098-box-order.md); retrospective:

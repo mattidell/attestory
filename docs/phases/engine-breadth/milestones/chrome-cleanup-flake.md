@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "chrome-cleanup-flake",
-  "status": "Open 2026-11-30.",
+  "status": "Closed 2026-11-30. Test fixture change only.",
+  "retrospective": "docs/milestone-retrospectives/2026-11-30-chrome-cleanup-flake.md",
   "scope": [
     "tests/test_presentation_chrome_lifecycle.py::test_chrome_process_group_cleanup passes reliably on CI suite shards, with each subtest still failing when the behavior it guards breaks",
     "the cause of the CI failures is named from CI logs and local reproduction under load, and the fix addresses that cause"
@@ -26,7 +27,7 @@
       "docs/phases/engine-breadth/milestones/chrome-cleanup-flake.md"
     ],
     "new_milestone": [
-      "docs/milestone-retrospectives/2026-11-30-f1098-box-order.md",
+      "docs/milestone-retrospectives/2026-11-30-chrome-cleanup-flake.md",
       "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
     ]
   }
@@ -64,6 +65,22 @@ keep them able to fail.
    still fails when cleanup is broken. Show the fix holds by repeated
    runs under load, and that a deliberately broken cleanup still fails.
 2. Fresh review and repair; closeout, final review, merge.
+
+## Outcome
+
+The synthetic Chrome helper in
+`tools/presentation_harness/tests/helpers/fake-chrome-group.mjs` ignored
+SIGTERM and created 50 new profile files every millisecond until it was
+killed, so the profile's size, and the time to remove it, depended on
+how fast a loaded runner scheduled it. Two of ten completed CI runs
+sampled on 2026-11-30 failed: the direct dispose test logged a removal
+timeout against its two-second budget, and the observer test logged a
+generic cleanup failure that a local loaded run reproduced as the same
+timeout. The helper still writes while alive, but to one file, and both
+helper subtests assert that the process group had ended when profile
+removal began, so a cleanup that removes the profile too early still
+fails. The budgets are
+unchanged. See the [Track 1 evidence](chrome-cleanup-flake-evidence/track1.md).
 
 ## Contracts
 
