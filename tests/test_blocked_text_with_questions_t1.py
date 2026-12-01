@@ -435,6 +435,37 @@ def _probe_models() -> list[tuple[str, dict[str, Any]]]:
     )
     assert recorded["outcome"] == "success", recorded
     found.append(("recorded/v108/s0/b4_two_statements", recorded["model"]))
+
+    # The v117 sentences are not emitted by the older cores above. Render each
+    # one on the product page so a KEEP quote cannot pass unclassified. The
+    # engine control that the new sentence is what v117 stores, and that v116
+    # hides the old one, is tests/test_blocked_plain_sentences_v117_live.py.
+    wording = json.loads(
+        (ROOT / "docs/phases/engine-breadth/milestones/blocked-plain-sentences-evidence/wording.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    question = "Are you filing Form 2555 for 2025?"
+    seen_sentences: set[str] = set()
+    for row in wording["replacements"]:
+        sentence = row["new"]
+        if sentence in seen_sentences:
+            continue
+        seen_sentences.add(sentence)
+        index = len(seen_sentences)
+        found.append((
+            "v117/sentence/" + str(index),
+            _v3_model(
+                [_v3_section(
+                    "line-v117-" + str(index),
+                    explain=sentence,
+                    reasons=[{"sentence": question}],
+                    refs=[_ref("q-v117", 0)],
+                    label="Probe line " + str(index),
+                )],
+                [_group("q-v117", question)],
+            ),
+        ))
     return found
 
 

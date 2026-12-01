@@ -1,0 +1,428 @@
+{
+  "package_version": "v117",
+  "release_version": "v115",
+  "registry_new_key_order": [
+    "checksum",
+    "id",
+    "version"
+  ],
+  "members": [
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.sch8812.worksheet-a.line-5",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form.sch8812.worksheet-a.line-5",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-27a",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-27a",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-19",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-19",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-24",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v1"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-24",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-28",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-28",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-33",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v1"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-33",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-34",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v1"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-34",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.sch8812.line-14",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form.sch8812.line-14",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.sch8812.line-17",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form.sch8812.line-17",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-32",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-32",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.eic-worksheet-a.line-3",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v1"
+      },
+      "new": {
+        "id": "tax.us.2025.form.eic-worksheet-a.line-3",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.eic-worksheet-a.line-5",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form.eic-worksheet-a.line-5",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.eic-worksheet-a.line-6",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form.eic-worksheet-a.line-6",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-6d",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-6d",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-6d-not-checked",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-6d-not-checked",
+        "role": "form-field",
+        "schema": "form-field.v3",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-you-age",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-you-age",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-you-age-not-checked",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-you-age-not-checked",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-you-blind",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-you-blind",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-you-blind-not-checked",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-you-blind-not-checked",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-age",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-age",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-age-not-checked",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-age-not-checked",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-blind",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-blind",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-blind-not-checked",
+        "version": "v1",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-12d-spouse-blind-not-checked",
+        "version": "v2",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-7b",
+        "version": "v4",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-7b",
+        "version": "v5",
+        "schema": "form-field.v3",
+        "role": "form-field"
+      }
+    }
+  ],
+  "entrypoints": [
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.sch8812.worksheet-a.line-5",
+        "version": "v2"
+      },
+      "new": {
+        "id": "tax.us.2025.form.sch8812.worksheet-a.line-5",
+        "version": "v3"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-19",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-19",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form1040.line-28",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form1040.line-28",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.sch8812.line-14",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form.sch8812.line-14",
+        "version": "v4"
+      }
+    },
+    {
+      "op": "replace",
+      "old": {
+        "id": "tax.us.2025.form.sch8812.line-17",
+        "version": "v3"
+      },
+      "new": {
+        "id": "tax.us.2025.form.sch8812.line-17",
+        "version": "v4"
+      }
+    }
+  ]
+}

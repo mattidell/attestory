@@ -276,3 +276,45 @@ The sentence names the records, amounts, or taxes the calculation is waiting on.
 > The taxable part of your Social Security benefits cannot be calculated because the Social Security benefit records, required income amounts, or worksheet answers are incomplete.
 
 > Your foreign tax credit cannot be calculated because the required foreign tax records or answers about claiming the credit, eligible taxes and related income, the dollar limit, or the tax calculation are incomplete or do not meet the conditions for this calculation.
+
+### KEEP — v117 blocked sentences
+
+Core v117 replaces the blocked sentences that v116 still stored in the words the page skips. Each new sentence says the line has no value yet and names what it waits for. The older sentences stay classified above: the v93, v106, v108, and v109 probes still emit them.
+
+> Credit Limit Worksheet A line 5 has no value yet. It is waiting for lines 3 and 4 of Credit Limit Worksheet A.
+
+> The earned income credit has no value yet. It is waiting for your answers about whether you can claim the earned income credit, for line 6 of Worksheet A, for your investment income, for lines 1 and 3 of Worksheet A, for whether a qualifying child is present, and for the Earned Income Credit Table column to be completed.
+
+> Form 1040 line 19 has no value yet. It is waiting for Schedule 8812 line 14, your child tax credit and credit for other dependents.
+
+> Form 1040 line 24 has no value yet. It is waiting for line 22 and for your other taxes on line 23, including self-employment tax from Schedule 2, line 21.
+
+> The additional child tax credit has no value yet. It is waiting for Schedule 8812 lines 17 and 20 and for whether Part II-B applies because you have three or more qualifying children and line 20 is less than line 17. When Part II-B applies, it is also waiting for line 26.
+
+> Form 1040 line 33 has no value yet. It is waiting for line 25d (federal income tax withheld), line 26 (estimated tax payments), and line 32.
+
+> Form 1040 line 34 has no value yet. It is waiting for line 33 and line 24.
+
+> Schedule 8812 line 14 has no value yet. It is waiting for lines 12 and 13, for your filing status, for whether you can claim the child tax credit and the credit for other dependents, and for whether you have a Social Security number valid for employment, issued before the due date of your 2025 return (including extensions). On a joint return, if you do not have that number, it is waiting for whether your spouse's Social Security number allows your spouse to work (an ITIN does not). If you do have that number, it is waiting for whether, on a joint return, your spouse has a social security number, or an individual taxpayer identification number, issued on or before the due date of your 2025 return (including extensions).
+
+> Schedule 8812 line 17 has no value yet. It is waiting for lines 16a and 16b.
+
+> Form 1040 line 32 has no value yet. It is waiting for line 27a, for line 28 (the additional child tax credit), and for whether you claim the American opportunity credit, the refundable adoption credit, or any Schedule 3 Part II credit (Form 1040 lines 29 through 31).
+
+> Worksheet A line 3 has no value yet. It is waiting for your adjusted gross income on Form 1040 line 11b.
+
+> Worksheet A line 5 has no value yet. It is waiting for Worksheet A line 3, for the amount where the Earned Income Credit Table starts to phase out, and for the table column for your filing status and number of qualifying children.
+
+> Worksheet A line 6 has no value yet. It is waiting for Worksheet A lines 2 and 3, for the amount where the Earned Income Credit Table starts to phase out, and for the table column for your filing status and number of qualifying children.
+
+> Line 6d has no value yet. It is waiting for your filing status and for whether you lived apart from your spouse for all of 2025.
+
+> The box 'You were born before January 2, 1961' has no value yet. It is waiting for whether you were born before January 2, 1961.
+
+> The box 'You are blind' has no value yet. It is waiting for whether you are blind.
+
+> The box 'Spouse was born before January 2, 1961' has no value yet. It is waiting for your filing status, for whether your spouse was born before January 2, 1961, and, if you file a separate return, for whether your spouse had no income, is not filing a return, and cannot be claimed as a dependent.
+
+> The box 'Spouse is blind' has no value yet. It is waiting for your filing status, for whether your spouse is blind, and, if you file a separate return, for whether your spouse had no income, is not filing a return, and cannot be claimed as a dependent.
+
+> Line 7b has no value yet. Whether you recorded any sale decides whether this box applies, so it waits for your answers about each kind of sale: short-term and long-term sales whose basis was reported to the IRS, and the proceeds of those sales; sales with a wash-sale loss; sales whose basis was not reported; short-term and long-term sales where the basis the broker reported is wrong (Form 8949 code B, box A or box D); and sales you received no Form 1099-B for. It also waits for your Exception 1 answers about whether Schedule D is required.

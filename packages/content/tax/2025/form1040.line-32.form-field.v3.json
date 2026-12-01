@@ -1,0 +1,45 @@
+{
+  "binds_symbol": "tax.us.2025.payments.line32",
+  "citation": {
+    "id": "tax.us.2025.citation.form1040.line-32",
+    "version": "v1"
+  },
+  "description": "Form 1040 line 32: lines 27a through 31 added.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID"
+      ],
+      "explain": "Form 1040 line 32 has no value yet. It is waiting for line 27a, for line 28 (the additional child tax credit), and for whether you claim the American opportunity credit, the refundable adoption credit, or any Schedule 3 Part II credit (Form 1040 lines 29 through 31).",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "Total other payments and refundable credits publishes zero through an honest closed-empty source family.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "Your other payments and refundable credits round to zero when the completed payment and credit amounts are totaled.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published for Total other payments and refundable credits because its worksheet guard is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Form 1040 line 32: lines 27a through 31 added.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form1040.line-32",
+  "label": "Total other payments and refundable credits",
+  "line": "32",
+  "schema": "form-field.v3",
+  "version": "v3"
+}
