@@ -1431,6 +1431,22 @@ DevTools read) below every backstop timer, and fails fast with exit
 diagnostics in `wait_for_file`. Twelve loaded local runs and six mutation
 checks pass.
 
+## Bounded return — Blocked Lines Say What They Wait For (2025)
+
+[Plan](milestones/blocked-plain-sentences.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-blocked-plain-sentences.md`.
+Core v117, registry v115, release v115 (content successors only).
+
+The blocked-line sentences that blocked-text-with-questions skipped as
+engine voice ("an input it needs is missing or invalid", "a worksheet
+or source dependency is incomplete", line 12d's age-or-blindness
+sentence, line 7b's Schedule-D-required sentence) now say the line has
+no value yet and name what its rule waits for, so they also show beside
+a blocked line's questions. Line 12d's boxes each name their own
+question. Four of the 21 were already plain on core v116 and stay. The
+replay of all 775 recorded lists moved only those 24 sentences and
+their version pins.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1783,13 +1799,12 @@ delivers an item removes it.
 - Disabled-over-limit relatives and multiple support agreements for the
   credit for other dependents; lines 29-31 refundable credits, Schedule 2
   Part II taxes and the estimated tax penalty, each declared absent.
-- A rule still names only its first cause when it blocks. Beside its
-  questions a blocked line now shows its own sentence only when that
-  sentence names what it waits for (blocked-text-with-questions); 21
-  stored sentences in engine voice ("an input it needs is missing or
-  invalid", "a worksheet or source dependency is incomplete", line 7b's
-  Schedule-D-required sentence) are skipped there and still show on
-  blocked lines without questions. Plain wording for them is content.
+- A rule still names only its first cause when it blocks. A blocked
+  line's stored sentence names everything its rule waits for
+  (blocked-plain-sentences), not which of those is missing.
+- `rounding.convention`, a package binding read by lines 24, 32, 33 and
+  34, is not named in their blocked sentences; the core always supplies
+  it (blocked-plain-sentences review).
 - The runner stores every block code outside `RECORD_CODES` as
   `DEPENDENCY_INVALID` (line 12e's `ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES`,
   `LOOKUP_MISS`, `FAMILY_VALIDATION_BLOCKED`), so the

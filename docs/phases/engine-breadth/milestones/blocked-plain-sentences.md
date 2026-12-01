@@ -3,8 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "blocked-plain-sentences",
-  "status": "Open 2026-12-01.",
-  "retrospective": null,
+  "status": "Closed 2026-12-01. Core v117, registry v115, release v115.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-blocked-plain-sentences.md",
   "scope": [
     "each of the 21 stored blocked-line sentences that blocked-text-with-questions skipped as engine voice says, in the filer's words, what the line is waiting for",
     "the new sentences pass the page's blockedExplainNamesTheWait test, so a blocked line with questions shows them above its Why list"
@@ -87,6 +87,22 @@ one citizen.
    those sentences changed. Update the blocked-text-with-questions
    test lists so the new sentences are KEEP and none is SKIP.
 2. **Fresh review, repair, close.** Full suite is the gate.
+
+## Outcome
+
+Twenty-four form fields gained a version whose blocked sentence says the
+line has no value yet and names what its rule waits for, in the 2025
+instructions' words: the earned income credit (with its early-stop
+checks), lines 19, 24, 28, 32, 33 and 34, Schedule 8812 lines 14 and
+17, Credit Limit Worksheet A line 5, EIC Worksheet A lines 3, 5 and 6,
+lines 6d and 7b, and each line 12d box with its not-checked twin. Four
+of the 21 skipped sentences (line 6b, tax after credits, Schedule 3
+lines 1 and 8) were already plain on their v116 pins and stay. Every
+new sentence passes the page's `blockedExplainNamesTheWait`, so it also
+shows beside the line's questions. The replay of all 775 recorded lists
+on v116 against v117 found 0 unexpected differences; only those
+sentences and their version pins moved. See the
+[Track 1 evidence](blocked-plain-sentences-evidence/track1.md).
 
 ## Contracts
 
