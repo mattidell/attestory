@@ -181,6 +181,7 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                        direct_unresolved_comparison: bool = False,
                        asserted_payment_support_markers: bool = False,
                        unresolved_comparison_index: int | None = None,
+                       link_one_report_to_two_borrowings: bool = False,
                        payment_comparison: str | None = "different-payments") -> tuple[dict[str, Any], dict[str, Any], dict[str, str], dict[str, str]]:
     """Run the real recorder and coordinator against the successor package."""
     acts = cast(list[dict[str, Any]], _f1098_acts(
@@ -333,7 +334,7 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             introduce_mortgage_borrowing_reference_durably(
                 log, registry, reference_id=BORROWING_REF, description="Synthetic mortgage borrowing",
                 actor="demo.user.filer-1", at="2026-10-23T16:01:00Z")
-        if second_active_borrowing or dormant_borrowing:
+        if second_active_borrowing or dormant_borrowing or link_one_report_to_two_borrowings:
             introduce_mortgage_borrowing_reference_durably(
                 log, registry, reference_id="demo.mortgage.borrowing.other", description="Other synthetic mortgage borrowing",
                 actor="demo.user.filer-1", at="2026-10-23T16:01:05Z")
@@ -422,6 +423,23 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                 for claim, value in values.items():
                     record(claim, value, borrowing_ref=other_ref)
                 link_ids[1] = record("report-inclusion", "affirmed", second_report, borrowing_ref=other_ref)
+            elif link_one_report_to_two_borrowings:
+                if not report_keys:
+                    raise AssertionError("one report linked to two borrowings requires a current report")
+                first_report = report_keys[0]
+                link_ids[0] = record("report-inclusion", "affirmed", first_report)
+                other_ref = "demo.mortgage.borrowing.other"
+                record("continuing-borrowing", "yes", borrowing_ref=other_ref)
+                if missing_second_account_claim != "annual-ceiling":
+                    record("annual-ceiling", annual_ceiling, borrowing_ref=other_ref)
+                if missing_second_account_claim != "other-secured-home-debt":
+                    record("other-secured-home-debt", "no", borrowing_ref=other_ref)
+                other_values = dict(values)
+                if local_overrides and "this-is-the-original-loan" in local_overrides:
+                    other_values["this-is-the-original-loan"] = local_overrides["this-is-the-original-loan"]
+                for claim, value in other_values.items():
+                    record(claim, value, borrowing_ref=other_ref)
+                record("report-inclusion", "affirmed", first_report, borrowing_ref=other_ref)
             else:
                 for report_index, report in enumerate(report_keys):
                     if missing_link == report_index:
@@ -1119,6 +1137,40 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
         return _load(outcome.output_path), _load(outcome.presentation_path)
 
 
+def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, Any]]:
+    """Project the borrowing block twice, reversing the current-finding walk."""
+    from packages.derivation import presentation_projection
+    from packages.kernel import currency
+
+    class AscendingIds(frozenset[str]):
+        def __iter__(self) -> Iterator[str]:
+            return iter(sorted(super().__iter__()))
+
+    class DescendingIds(frozenset[str]):
+        def __iter__(self) -> Iterator[str]:
+            return iter(sorted(super().__iter__(), reverse=True))
+
+    original = presentation_projection._mortgage_borrowing_explanation
+    comparisons: list[tuple[Any, Any]] = []
+
+    def project_both_orders(**kwargs: Any) -> dict[str, Any] | None:
+        view = compute_currency(kwargs["state"])
+        with patch.object(currency, "compute_currency", return_value=replace(
+            view, current_finding_ids=AscendingIds(view.current_finding_ids),
+        )):
+            ascending = original(**kwargs)
+        with patch.object(currency, "compute_currency", return_value=replace(
+            view, current_finding_ids=DescendingIds(view.current_finding_ids),
+        )):
+            descending = original(**kwargs)
+        comparisons.append((ascending, descending))
+        return ascending
+
+    with patch.object(presentation_projection, "_mortgage_borrowing_explanation", project_both_orders):
+        _run_connected_case(**case)
+    return comparisons
+
+
 class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_v57_admits_mortgage_successors_without_losing_main_v56_members(self) -> None:
         corpus = {}
@@ -1614,39 +1666,82 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertTrue(expected_support_ids <= {pin.get("id") for pin in gate_rows[0].get("pins", [])})
 
     def test_borrowing_explanation_ignores_current_finding_iteration_order(self) -> None:
-        from packages.derivation import presentation_projection
-        from packages.kernel import currency
-
-        class AscendingIds(frozenset[str]):
-            def __iter__(self) -> Iterator[str]:
-                return iter(sorted(super().__iter__()))
-
-        class DescendingIds(frozenset[str]):
-            def __iter__(self) -> Iterator[str]:
-                return iter(sorted(super().__iter__(), reverse=True))
-
-        original = presentation_projection._mortgage_borrowing_explanation
-        comparisons = []
-
-        def project_both_orders(**kwargs: Any) -> dict[str, Any] | None:
-            view = compute_currency(kwargs["state"])
-            with patch.object(currency, "compute_currency", return_value=replace(
-                view, current_finding_ids=AscendingIds(view.current_finding_ids),
-            )):
-                ascending = original(**kwargs)
-            with patch.object(currency, "compute_currency", return_value=replace(
-                view, current_finding_ids=DescendingIds(view.current_finding_ids),
-            )):
-                descending = original(**kwargs)
-            comparisons.append((ascending, descending))
-            return ascending
-
-        with patch.object(presentation_projection, "_mortgage_borrowing_explanation", project_both_orders):
-            _run_connected_case(fully_supported_local=True, payment_comparison=None)
-
+        comparisons = _project_borrowing_explanation_both_orders(
+            fully_supported_local=True, payment_comparison=None)
         (ascending, descending), = comparisons
         self.assertIsNotNone(ascending)
         self.assertEqual(ascending, descending)
+
+    def test_one_report_two_borrowings_keeps_the_named_conflict_in_both_walks(self) -> None:
+        comparisons = _project_borrowing_explanation_both_orders(
+            fully_supported_local=True, single_current_report=True,
+            link_one_report_to_two_borrowings=True, payment_comparison=None,
+            local_overrides={"this-is-the-original-loan": "no"},
+        )
+        (ascending, descending), = comparisons
+        self.assertEqual(ascending, descending)
+        for explanation in (ascending, descending):
+            self.assertIsNotNone(explanation)
+            assert explanation is not None
+            reports = explanation["reports"]
+            self.assertEqual(len(reports), 1)
+            conflicts = reports[0]["answerConflicts"]
+            original_loan = [
+                conflict for conflict in conflicts
+                if conflict["question"] == "Is this the original loan?"
+            ]
+            self.assertEqual(len(original_loan), 1, conflicts)
+            conflict = original_loan[0]
+            self.assertEqual(conflict["borrowing"], BORROWING_REF)
+            self.assertEqual(conflict["local"]["value"], "no")
+            self.assertEqual(conflict["shared"]["value"], "yes")
+            self.assertIn(conflict["borrowingLabel"], conflict["shared"]["scope"])
+            self.assertFalse(any(
+                row["borrowing"] == "demo.mortgage.borrowing.other" for row in original_loan
+            ))
+        self.assertEqual(
+            ascending["reports"][0]["answerConflicts"],
+            descending["reports"][0]["answerConflicts"],
+        )
+
+    def test_two_report_payment_comparisons_keep_both_slots_in_both_walks(self) -> None:
+        comparisons = _project_borrowing_explanation_both_orders(fully_supported_local=True)
+        (ascending, descending), = comparisons
+        self.assertEqual(ascending, descending)
+        for explanation in (ascending, descending):
+            self.assertIsNotNone(explanation)
+            assert explanation is not None
+            group = explanation["groups"][0]
+            claims = group["recordedApplicableClaims"]
+            comparison_claims = [
+                claim for claim in claims.values()
+                if str(claim["keys"].get("statement", "")).startswith("demo.f1098.stmt.")
+            ]
+            self.assertEqual(len(comparison_claims), 2, claims)
+            self.assertEqual(
+                {claim["keys"]["statement"] for claim in comparison_claims},
+                {"demo.f1098.stmt.a", "demo.f1098.stmt.b"},
+            )
+            self.assertEqual(len({claim["findingId"] for claim in comparison_claims}), 2)
+        self.assertEqual(
+            set(ascending["groups"][0]["consumedFindingIds"]),
+            set(descending["groups"][0]["consumedFindingIds"]),
+        )
+        self.assertEqual(
+            ascending["groups"][0]["consumedFindingIds"],
+            descending["groups"][0]["consumedFindingIds"],
+        )
+        self.assertEqual(
+            {key for key in ascending["groups"][0]["recordedApplicableClaims"]
+             if "report-payment" in key},
+            {key for key in descending["groups"][0]["recordedApplicableClaims"]
+             if "report-payment" in key},
+        )
+        # The page draws claims in key order, so both walks list them alike.
+        self.assertEqual(
+            list(ascending["groups"][0]["recordedApplicableClaims"]),
+            list(descending["groups"][0]["recordedApplicableClaims"]),
+        )
 
     def test_missing_two_report_comparisons_withhold_both_final_lines(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
@@ -1883,7 +1978,12 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             self.assertEqual(conflict["local"]["scope"], "this exact Form 1098")
             self.assertEqual(conflict["local"]["value"], "no")
             self.assertIn(conflict["local"]["findingId"], local_ids.values())
-            self.assertEqual(conflict["shared"]["scope"], "this named borrowing for 2025")
+            self.assertEqual(
+                conflict["shared"]["scope"],
+                "this named borrowing (Synthetic mortgage borrowing) for 2025",
+            )
+            self.assertEqual(conflict["borrowing"], BORROWING_REF)
+            self.assertEqual(conflict["borrowingLabel"], "Synthetic mortgage borrowing")
             self.assertEqual(conflict["shared"]["value"], "yes")
             self.assertEqual(conflict["shared"]["findingId"], shared_ids["this-is-the-original-loan"])
             self.assertIn("Correct the answer at the scope where it is wrong", conflict["correctionGuidance"])

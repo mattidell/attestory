@@ -4908,6 +4908,19 @@ _MORTGAGE_SHARED_CONFLICTS = {
 }
 
 
+def _mortgage_support_slot(fact_type_id: str, keys: Mapping[str, Any]) -> str:
+    """Name one recorded-claim slot. Extra identity keys keep sibling facts distinct."""
+    extra = [
+        (name, keys[name]) for name in sorted(keys)
+        if name not in {"borrowing", "tax-year"}
+        and isinstance(keys.get(name), str) and keys[name]
+    ]
+    if not extra:
+        return fact_type_id
+    packed = ",".join(f"{name}={value}" for name, value in extra)
+    return f"{fact_type_id}|{packed}"
+
+
 def _mortgage_borrowing_explanation(
     *, run_id: str, workspace_revision: int | None, resolved_members: Sequence[Mapping[str, Any]], state: FindingState,
     publications: Sequence[Any], dispositions: Sequence[Mapping[str, Any]],
@@ -5209,13 +5222,21 @@ def _mortgage_borrowing_explanation(
                     "tax.us.2025.mortgage.continuing-borrowing-unresolved",
                     "tax.us.2025.mortgage.continuing-borrowing-withdrawn",
                 }):
-            support.setdefault(borrowing, {})[fact.fact_type_id] = {
+            slot = _mortgage_support_slot(fact.fact_type_id, keys)
+            bucket = support.setdefault(borrowing, {})
+            if slot in bucket:
+                raise PresentationModelError(
+                    "multiple current mortgage claims share one explanation slot"
+                )
+            bucket[slot] = {
                 "findingId": finding_id, "value": finding.get("value"), "keys": keys,
                 "title": _mortgage_answer_description(fact.fact_type_id, finding.get("value"), state)[0],
                 "valueLabel": _mortgage_answer_description(fact.fact_type_id, finding.get("value"), state)[1],
             }
+    conflicts_by_report: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for relationship_ident, row in reports.items():
         borrowing = relationship_ident[0]
+        borrowing_label = _recorded_entity_label(borrowing, state)
         borrowing_answers = support.get(borrowing, {})
         conflicts = []
         # Keep conflicts in the same question order as the local answers.
@@ -5230,12 +5251,17 @@ def _mortgage_borrowing_explanation(
                 continue
             conflicts.append({
                 "question": question,
+                "borrowing": borrowing,
+                "borrowingLabel": borrowing_label,
                 "local": {"scope": "this exact Form 1098", "findingId": local["findingId"],
                           "factType": local["factType"], "value": local["value"],
                           "valueLabel": local.get("valueLabel")},
-                "shared": {"scope": "this named borrowing for 2025", "findingId": shared["findingId"],
-                           "factType": shared_type, "value": shared["value"],
-                           "valueLabel": shared.get("valueLabel")},
+                "shared": {
+                    "scope": f"this named borrowing ({borrowing_label}) for 2025",
+                    "findingId": shared["findingId"],
+                    "factType": shared_type, "value": shared["value"],
+                    "valueLabel": shared.get("valueLabel"),
+                },
                 "correctionGuidance": (
                     "Review both answers. Correct the answer at the scope where it is wrong; "
                     "the application does not choose which account is accurate."
@@ -5244,7 +5270,13 @@ def _mortgage_borrowing_explanation(
         row["report"]["answerConflicts"] = conflicts
         report_ident = (relationship_ident[1], relationship_ident[2], relationship_ident[3])
         if report_ident in source_reports:
-            source_reports[report_ident]["answerConflicts"] = list(conflicts)
+            conflicts_by_report.setdefault(report_ident, []).extend(conflicts)
+    for report_ident, merged in conflicts_by_report.items():
+        merged.sort(key=lambda item: (
+            str(item["local"]["factType"]), item["borrowing"],
+            str(item["local"]["findingId"]), str(item["shared"]["findingId"]),
+        ))
+        source_reports[report_ident]["answerConflicts"] = merged
     # Keep saved pins, findings, dispositions and content in their source
     # sequence (the producing finding, run ledger or resolved package).
     amounts = [dict(row) for row in dispositions if row.get("artifact_id") == "tax.us.2025.rule.f1098-line8a"]
@@ -5343,7 +5375,7 @@ def _mortgage_borrowing_explanation(
                              "resolvedContent": chain_content},
         "groups": [{"borrowing": borrowing,
                     "borrowingLabel": _recorded_entity_label(borrowing, state),
-                    "recordedApplicableClaims": support.get(borrowing, {}),
+                    "recordedApplicableClaims": dict(sorted(support.get(borrowing, {}).items())),
                     "consumedFindingIds": consumed_by_borrowing.get(borrowing, []),
                     "reportKeys": [{"payer": relationship_ident[1], "statement": relationship_ident[2], "taxYear": relationship_ident[3]}
                                    for relationship_ident in sorted(reports) if relationship_ident[0] == borrowing and (relationship_ident[1], relationship_ident[2], relationship_ident[3]) in source_reports]}
@@ -5449,7 +5481,15 @@ def _validate_mortgage_borrowing_explanation(value: Any) -> None:
             raise PresentationModelError(f"{rp}.answerConflicts: expected list")
         for cindex, conflict in enumerate(report.get("answerConflicts", [])):
             cp = f"{rp}.answerConflicts[{cindex}]"
-            _require_keys(conflict, frozenset({"question", "local", "shared", "correctionGuidance"}), frozenset(), cp)
+            _require_keys(
+                conflict,
+                frozenset({"question", "local", "shared", "correctionGuidance"}),
+                frozenset({"borrowing", "borrowingLabel"}),
+                cp,
+            )
+            if any(key in conflict and (not isinstance(conflict[key], str) or not conflict[key])
+                   for key in ("borrowing", "borrowingLabel")):
+                raise PresentationModelError(f"{cp}: malformed borrowing attribution")
             for side in ("local", "shared"):
                 answer = conflict[side]
                 _require_keys(answer, frozenset({"scope", "findingId", "factType", "value"}),
