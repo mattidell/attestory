@@ -1447,6 +1447,25 @@ question. Four of the 21 were already plain on core v116 and stay. The
 replay of all 775 recorded lists moved only those 24 sentences and
 their version pins.
 
+## Bounded return — A Blocked Line Keeps the Reason It Blocked (2025)
+
+[Plan](milestones/block-code-kept.md); retrospective:
+`docs/milestone-retrospectives/2026-12-01-block-code-kept.md`.
+derivation-record v11; runner, projection and page change; no ADR.
+
+A blocked row whose code was outside the record's code list was stored
+as `DEPENDENCY_INVALID`, so the page could only say a rule could not use
+the saved information. derivation-record v11 (v10 plus four codes) now
+keeps `ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES`, `FAMILY_VALIDATION_BLOCKED`,
+`LOOKUP_MISS` and `EXCLUSIVE_PRESENCE_CONFLICT`, and a run writes v11
+only when one of them appears. Each has its own page sentence, heading
+and remedy; line 12e now tells the filer to keep either the typed
+itemized total or the gambling losses. A test derives every block code
+the engine can emit from source and fails unless it is recorded and
+worded or listed as a deliberate collapse (`BASIS_NOT_REPORTED_ON_COVERED`
+under ADR 0084, and `MULTIPLE_F1099K_OUT_OF_SCOPE`, which core v117 does
+not use). No recorded list on core v117 reaches these codes.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1764,9 +1783,6 @@ delivers an item removes it.
   the question also counts age at death in 2025 (EAQ-R7). No surface shows
   the title today; if one does, a bundle successor that keeps fact type
   version v1 keeps saved answers (eic-age-title, closed on P0).
-- The covered-flag refusal code sits in `missing` as
-  `BASIS_NOT_REPORTED_ON_COVERED`; a derivation-record successor would put
-  it on the row.
 - Additional seller-paid shipping under platform pass-through.
 - A v1 Form 1099-K workspace re-answers its completeness question under the
   successor package; recovery for a log with two current family versions; a
@@ -1805,12 +1821,11 @@ delivers an item removes it.
 - `rounding.convention`, a package binding read by lines 24, 32, 33 and
   34, is not named in their blocked sentences; the core always supplies
   it (blocked-plain-sentences review).
-- The runner stores every block code outside `RECORD_CODES` as
-  `DEPENDENCY_INVALID` (line 12e's `ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES`,
-  `LOOKUP_MISS`, `FAMILY_VALIDATION_BLOCKED`), so the
-  page can only say a rule could not use the saved information; keeping
-  the specific code on the row is a derivation change (page-plain-words
-  Decision 9).
+- Two block codes still collapse to `DEPENDENCY_INVALID` on purpose
+  (block-code-kept): the covered-flag row keeps ADR 0084's code with
+  `BASIS_NOT_REPORTED_ON_COVERED` in `missing`, and
+  `MULTIPLE_F1099K_OUT_OF_SCOPE` is used only by Schedule 1 top-entry
+  rules core v117 does not adopt.
 - Undrawn rule descriptions and notes still carry engine terms; plain
   wording covers only text a page draws (plain-line-texts).
 - A recording surface must not turn a "yes" to a group question into a

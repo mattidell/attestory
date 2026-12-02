@@ -3,8 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "block-code-kept",
-  "status": "Open 2026-12-01.",
-  "retrospective": null,
+  "status": "Closed 2026-12-01. derivation-record v11; no ADR.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-01-block-code-kept.md",
   "scope": [
     "a blocked row the derivation record now stores as DEPENDENCY_INVALID keeps one of four codes (ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES, FAMILY_VALIDATION_BLOCKED, LOOKUP_MISS, EXCLUSIVE_PRESENCE_CONFLICT)",
     "the saved page says, for each kept code, what is wrong in the filer's words instead of the generic sentence"
@@ -128,6 +128,23 @@ Foreman, 2026-12-01, on the P0 evidence.
    the page shows them as today.
 4. **Live controls** for the two seen codes and a fixture for
    `LOOKUP_MISS`; the two unseen codes get unit controls.
+
+## Outcome
+
+derivation-record v11 is v10 plus four blocked codes:
+`ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES`, `FAMILY_VALIDATION_BLOCKED`,
+`LOOKUP_MISS` and `EXCLUSIVE_PRESENCE_CONFLICT`. The runner keeps them on
+the row at every collapse site, and a run writes v11 only when one
+appears (otherwise v10 or v9 as before). Both page copies carry a
+sentence, heading and remedy for each. Line 12e's remedy names the two
+choices the rule accepts, and on that code the page no longer draws the
+line's "waiting for" sentence. Box C/F sale questions still name their
+sale. `tests/derivation/test_blocked_code_coverage.py` derives every
+block code the engine can emit from source and fails unless it is
+recorded and worded or listed as a deliberate collapse. No recorded list
+on core v117 reaches the kept codes; a 50-list sample replay against the
+old code set found no difference. See the
+[Track 1 evidence](block-code-kept-evidence/track1.md).
 
 ## Contracts
 
