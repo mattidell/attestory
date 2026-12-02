@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "blocked-cause-named",
-  "status": "Open 2026-12-01. P0 census and design.",
+  "status": "Closed 2026-12-02. Core v118; runner and evaluator change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-02-blocked-cause-named.md",
   "scope": [
     "a blocked rule records every cause it could already know, not only the first one evaluation met",
     "the filer sees, in one pass, every question a blocked line is waiting on wherever the engine could know it"
@@ -160,6 +161,26 @@ Foreman, 2026-12-01, on the P0 evidence.
 5. **Live controls** that fail on the base: line 25a names the W-2 wage
    and box 2 closures in round one, and line 25b names the Form 1099-B
    no-sale box 4 question beside the amounts it already names.
+
+## Outcome
+
+From core-calculations v118 a rule blocked on a missing `requires`
+appends the absent inputs and unconfirmed families its `when` and
+`value` reach whatever the unanswered inputs are (the collector stays
+cautious on a few already-decided shapes; see the roadmap's parked
+list), after the recorded list and
+without duplicates. An `any` arm that can only settle true (a blocked
+closure or pairing) ends the `any`, as evaluation does, so the enclosing
+`all` keeps naming its later arms. Invalid and lookup causes still block
+but are not appended: their names are not questions, and the page drops
+every question on a line when one root lacks one. Line 25a names the
+W-2 wage and box 2 closures in round one; line 25b names the Form 1099-B
+no-sale box 4 question and the Form 1099-DIV, 1099-G and 1099-R
+closures. Core v118 republishes v117's members (registry and release
+v116). On the 775 recorded lists 48 line occurrences in 8 lists gain a
+question; no line went silent, nothing changed order, disposition, code
+or pins, and v117 renders byte-identically. See the
+[Track 1 evidence](blocked-cause-named-evidence/track1.md).
 
 ## Contracts
 
