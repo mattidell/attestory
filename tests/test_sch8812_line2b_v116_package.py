@@ -14,7 +14,7 @@ from packages.tax.loader import (
     retired_sale_companions,
 )
 from tools.recorded_replay import CONTENT, resolve_core
-from tools.required_versus_read import index_content, latest_core_package, rule_reads, rule_requires
+from tools.required_versus_read import index_content, rule_reads, rule_requires
 
 P = "tax.us.2025."
 CORE = P + "package.core-calculations"
@@ -39,9 +39,8 @@ def _read(path: Path) -> dict[str, Any]:
     return body
 
 
-def test_latest_core_changes_only_the_schedule_8812_members() -> None:
-    path, successor = latest_core_package(CONTENT)
-    assert Path(path) == AFTER.package_path
+def test_core_v116_changes_only_the_schedule_8812_members() -> None:
+    successor = _read(AFTER.package_path)
     predecessor = _read(BEFORE.package_path)
     old = {member["id"]: member for member in predecessor["members"]}
     new = {member["id"]: member for member in successor["members"]}

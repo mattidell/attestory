@@ -1,0 +1,45 @@
+{
+  "binds_symbol": "tax.us.2025.ctc.sch8812.line-14",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule8812.part-i",
+    "version": "v1"
+  },
+  "description": "Schedule 8812 line 14: the smaller of line 12 and line 13 (Credit Limit Worksheet A), never below zero; published only when the filer and spouse gates have passed.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID"
+      ],
+      "explain": "Schedule 8812 line 14 has no value yet. It is waiting for lines 12 and 13, for your filing status, for whether you can claim the child tax credit and the credit for other dependents, and for whether you have a Social Security number valid for employment, issued before the due date of your 2025 return (including extensions). On a joint return, if you do not have that number, it is waiting for whether your spouse's Social Security number allows your spouse to work (an ITIN does not). If you do have that number, it is waiting for whether, on a joint return, your spouse has a social security number, or an individual taxpayer identification number, issued on or before the due date of your 2025 return (including extensions).",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "Schedule 8812 line 14 publishes zero through an honest closed-empty source family.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "The child tax credit and credit for other dependents on Schedule 8812 line 14 total zero after the eligibility checks and credit limit are applied.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published for Schedule 8812 line 14 because its worksheet guard is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Schedule 8812 line 14: the smaller of line 12 and line 13 (Credit Limit Worksheet A), never below zero; published only when the filer and spouse gates have passed.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "Schedule 8812",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.form.sch8812.line-14",
+  "label": "Child tax credit and credit for other dependents",
+  "line": "8812-14",
+  "schema": "form-field.v3",
+  "version": "v4"
+}
