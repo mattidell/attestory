@@ -1,0 +1,4569 @@
+{
+ "core": "v117",
+ "recorded": {
+  "blocked_lines": 2273,
+  "blocked_rows": 6677,
+  "checks": {
+   "blocked_by_requires_only": 126,
+   "blocked_contains_recorded": 6250,
+   "code_unchanged": 6250,
+   "guard_false_ok": 768,
+   "published_ok": 10690,
+   "subject_value_ok": 152
+  },
+  "conditional_only_rows_by_rule": {
+   "tax.us.2025.rule.ctc-sch8812-line-21": {
+    "hidden:derived": 152,
+    "rows": 76
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-24": {
+    "hidden:derived": 26,
+    "rows": 26
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-27": {
+    "hidden:derived": 76,
+    "rows": 76
+   },
+   "tax.us.2025.rule.eic-answer.age-25-under-65": {
+    "hidden:input": 26,
+    "rows": 26
+   },
+   "tax.us.2025.rule.eic-answer.main-home-in-us": {
+    "hidden:input": 26,
+    "rows": 26
+   },
+   "tax.us.2025.rule.eic-answer.married-taxpayer": {
+    "hidden:input": 26,
+    "rows": 26
+   },
+   "tax.us.2025.rule.form1040-line16": {
+    "hidden:input": 84,
+    "rows": 21
+   },
+   "tax.us.2025.rule.form1040-line25b": {
+    "hidden:derived": 2,
+    "hidden:input": 31,
+    "rows": 31
+   },
+   "tax.us.2025.rule.schedule-d-line10": {
+    "hidden:family": 2,
+    "hidden:input": 14,
+    "rows": 4
+   },
+   "tax.us.2025.rule.schedule-d-line3": {
+    "hidden:family": 2,
+    "hidden:input": 14,
+    "rows": 4
+   },
+   "tax.us.2025.rule.schedule1a-part-v-line-36a": {
+    "hidden:input-no-question": 76,
+    "rows": 76
+   },
+   "tax.us.2025.rule.selected-preferential-base": {
+    "hidden:input": 19,
+    "hidden:input-no-question": 4,
+    "rows": 18
+   },
+   "tax.us.2025.rule.w2-box4-total": {
+    "hidden:family": 74,
+    "hidden:input-no-question": 74,
+    "rows": 74
+   },
+   "tax.us.2025.rule.w2-box6-total": {
+    "hidden:family": 74,
+    "hidden:input-no-question": 74,
+    "rows": 74
+   }
+  },
+  "errors": {
+   "FindingModelError": 10,
+   "HorizonModelError": 1,
+   "refusal": 688
+  },
+  "hook_errors": {},
+  "lines": {
+   "tax.us.2025.form.eic-worksheet-a.line-3": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form.eic-worksheet-a.line-5": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form.eic-worksheet-a.line-6": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form.sch8812.line-14": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form.sch8812.line-17": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form.sch8812.worksheet-a.line-5": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-11a": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form1040.line-11b": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form1040.line-13b": {
+    "grows": 76,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 76
+   },
+   "tax.us.2025.form1040.line-14": {
+    "grows": 76,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 76
+   },
+   "tax.us.2025.form1040.line-15": {
+    "grows": 76,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 76
+   },
+   "tax.us.2025.form1040.line-16": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 76
+   },
+   "tax.us.2025.form1040.line-19": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-20": {
+    "grows": 75,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-24": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-25b": {
+    "grows": 39,
+    "grows_unconditional": 8,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 8
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-25d": {
+    "grows": 39,
+    "grows_unconditional": 8,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 8
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-27a": {
+    "grows": 26,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form1040.line-28": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-32": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-33": {
+    "grows": 76,
+    "grows_unconditional": 12,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 8
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-34": {
+    "grows": 76,
+    "grows_unconditional": 12,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 8
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-35a": {
+    "grows": 76,
+    "grows_unconditional": 12,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 8
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-37": {
+    "grows": 76,
+    "grows_unconditional": 12,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 8
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.form1040.line-6b": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form1040.line-7a": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form1040.line-9": {
+    "grows": 17,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 4
+   },
+   "tax.us.2025.form1040.tax-after-credits": {
+    "grows": 76,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.schedule-d.line-10": {
+    "grows": 7,
+    "grows_unconditional": 3,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-15": {
+    "grows": 10,
+    "grows_unconditional": 8,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-16": {
+    "grows": 9,
+    "grows_unconditional": 3,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-1b": {
+    "grows": 3,
+    "grows_unconditional": 3,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-2": {
+    "grows": 2,
+    "grows_unconditional": 2,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-21": {
+    "grows": 9,
+    "grows_unconditional": 3,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-3": {
+    "grows": 7,
+    "grows_unconditional": 3,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-7": {
+    "grows": 10,
+    "grows_unconditional": 6,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-8b": {
+    "grows": 3,
+    "grows_unconditional": 3,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-9": {
+    "grows": 2,
+    "grows_unconditional": 2,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule3.line-1": {
+    "grows": 75,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   },
+   "tax.us.2025.schedule3.line-8": {
+    "grows": 75,
+    "grows_unconditional": 4,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 75
+   }
+  },
+  "lists": 775,
+  "lists_lines_grow": 76,
+  "lists_new_filer_question": 8,
+  "lists_rows_grow": 76,
+  "mismatch_rules": {},
+  "outcomes": {
+   "error": 11,
+   "refused": 688,
+   "success": 76
+  },
+  "paths": {
+   "_attachment_block": 116,
+   "_record_blocked<-_attempt_v13_selection": 195,
+   "_record_blocked<-_evaluate_family_validation": 16,
+   "_record_blocked<-attempt": 158,
+   "_record_blocked<-finalize_unreached": 4,
+   "finalize_unreached(requires)": 6088,
+   "record_named_block": 100
+  },
+  "shadowed_rows": 6250,
+  "totals": {
+   "lines_grow": 1743,
+   "lines_grow_unconditional": 148,
+   "lines_new_filer_question": 48,
+   "lines_would_go_silent_if_conditional_kept": 1465,
+   "rows_grow": 589,
+   "rows_grow_conditional_only_path:_record_blocked<-attempt": 39,
+   "rows_grow_conditional_only_path:finalize_unreached(requires)": 519,
+   "rows_grow_unconditional": 31,
+   "rows_grow_unconditional_exact_match_reader_rule": 14,
+   "rows_grow_unconditional_exact_match_reader_single_name": 4,
+   "rows_grow_unconditional_path:_record_blocked<-finalize_unreached": 4,
+   "rows_grow_unconditional_path:finalize_unreached(requires)": 27
+  },
+  "unconditional_row_cases": [
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 8,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-lt-count"
+    ],
+    "rows": 8,
+    "rule_id": "tax.us.2025.rule.form1040-line25b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.income.taxable-income",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.capital-gains.selected-preferential-base",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.qdcg-worksheet.line-24",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.qdcg-worksheet.line-25",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 4,
+    "path": "_record_blocked<-finalize_unreached",
+    "recorded_shortest": [
+     "tax.us.2025.exception1.only-box2a-capital-gains"
+    ],
+    "rows": 4,
+    "rule_id": "tax.us.2025.rule.form1040-line16"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f8949.no1099b-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 3,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f8949.no1099b-lt-proceeds-subtotal",
+     "tax.us.2025.f8949.no1099b-lt-basis-subtotal",
+     "tax.us.2025.f8949.no1099b-lt-adjustment-subtotal"
+    ],
+    "rows": 3,
+    "rule_id": "tax.us.2025.rule.schedule-d-line10"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f8949.no1099b-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 3,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f8949.no1099b-st-proceeds-subtotal",
+     "tax.us.2025.f8949.no1099b-st-basis-subtotal",
+     "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
+    ],
+    "rows": 3,
+    "rule_id": "tax.us.2025.rule.schedule-d-line3"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.code-b-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 2,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.code-b-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.code-b-lt-basis-subtotal",
+     "tax.us.2025.f1099b.code-b-lt-adjustment-subtotal"
+    ],
+    "rows": 2,
+    "rule_id": "tax.us.2025.rule.f1099b-code-b-lt-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.code-b-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 2,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.code-b-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.code-b-st-basis-subtotal",
+     "tax.us.2025.f1099b.code-b-st-adjustment-subtotal"
+    ],
+    "rows": 2,
+    "rule_id": "tax.us.2025.rule.f1099b-code-b-st-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.noncovered-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 2,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.noncovered-st-basis-subtotal",
+     "tax.us.2025.f1099b.noncovered-st-adjustment-subtotal"
+    ],
+    "rows": 2,
+    "rule_id": "tax.us.2025.rule.schedule-d-line2"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.noncovered-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 2,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.noncovered-lt-basis-subtotal",
+     "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
+    ],
+    "rows": 2,
+    "rule_id": "tax.us.2025.rule.schedule-d-line9"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.schedule-d-required.conclusion",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.income.taxable-income",
+     "tax.us.2025.capital-gains.selected-preferential-base",
+     "tax.us.2025.qdcg-worksheet.line-24",
+     "tax.us.2025.qdcg-worksheet.line-25"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.form1040-line16"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-st-basis-subtotal",
+     "tax.us.2025.f1099b.covered-st.closure-check"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.schedule-d-line1a-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-w-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-w-st-basis-subtotal",
+     "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal",
+     "tax.us.2025.f1099b.covered-w-st.member-validation"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.schedule-d-line1b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-lt-basis-subtotal",
+     "tax.us.2025.f1099b.covered-lt.closure-check"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.schedule-d-line8a-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-w-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-w-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-w-lt-basis-subtotal",
+     "tax.us.2025.f1099b.covered-w-lt-adjustment-subtotal",
+     "tax.us.2025.f1099b.covered-w-lt.member-validation"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.schedule-d-line8b"
+   }
+  ]
+ },
+ "synthetic": {
+  "blocked_lines": 2108,
+  "blocked_rows": 7703,
+  "checks": {
+   "blocked_by_requires_only": 88,
+   "blocked_contains_recorded": 5858,
+   "code_unchanged": 5858,
+   "guard_false_ok": 275,
+   "published_ok": 2956,
+   "subject_value_ok": 392
+  },
+  "conditional_only_rows_by_rule": {
+   "tax.us.2025.rule.capital-loss-carryover.long-term": {
+    "hidden:input-no-question": 75,
+    "rows": 15
+   },
+   "tax.us.2025.rule.capital-loss-carryover.short-term": {
+    "hidden:input-no-question": 75,
+    "rows": 15
+   },
+   "tax.us.2025.rule.ctc-filer-gate": {
+    "hidden:input": 36,
+    "rows": 9
+   },
+   "tax.us.2025.rule.ctc-filer-ssn-gate": {
+    "hidden:input": 18,
+    "rows": 9
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-21": {
+    "hidden:derived": 62,
+    "rows": 31
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-22": {
+    "hidden:derived": 15,
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-24": {
+    "hidden:derived": 31,
+    "hidden:input": 15,
+    "rows": 31
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-27": {
+    "hidden:derived": 31,
+    "rows": 31
+   },
+   "tax.us.2025.rule.ctc-sch8812-line-6": {
+    "hidden:derived": 16,
+    "rows": 8
+   },
+   "tax.us.2025.rule.ctc-spouse-gate": {
+    "hidden:derived": 9,
+    "hidden:input": 9,
+    "rows": 9
+   },
+   "tax.us.2025.rule.dependents-worksheet-line-1": {
+    "hidden:input": 75,
+    "rows": 15
+   },
+   "tax.us.2025.rule.dependents-worksheet-line-3": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.eic-answer.age-25-under-65": {
+    "hidden:input": 29,
+    "rows": 29
+   },
+   "tax.us.2025.rule.eic-answer.main-home-in-us": {
+    "hidden:input": 29,
+    "rows": 29
+   },
+   "tax.us.2025.rule.eic-answer.married-taxpayer": {
+    "hidden:input": 31,
+    "rows": 31
+   },
+   "tax.us.2025.rule.eic-answer.no-unsupported-situations": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.eic-answer.not-claimable-as-dependent": {
+    "hidden:derived": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.eic-answer.not-married": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.eic-answer.not-nonresident-alien": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.eic-answer.not-qualifying-child-of-another": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.eic-answer.separated-spouse": {
+    "hidden:input": 25,
+    "rows": 25
+   },
+   "tax.us.2025.rule.eic-answer.spouse-valid-ssn": {
+    "hidden:input": 31,
+    "rows": 31
+   },
+   "tax.us.2025.rule.eic-answer.taxpayer-valid-ssn": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.f1098-line8a": {
+    "hidden:derived": 43,
+    "rows": 22
+   },
+   "tax.us.2025.rule.f1099b.covered-w-st-txn.admission": {
+    "hidden:family": 2,
+    "rows": 2
+   },
+   "tax.us.2025.rule.form1040-line12d-spouse-age": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.form1040-line12d-spouse-age-not-checked": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.form1040-line12d-spouse-blind": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.form1040-line12d-spouse-blind-not-checked": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.form1040-line12e": {
+    "hidden:derived": 8,
+    "hidden:family": 8,
+    "rows": 8
+   },
+   "tax.us.2025.rule.form1040-line16": {
+    "hidden:derived": 15,
+    "hidden:input": 184,
+    "rows": 31
+   },
+   "tax.us.2025.rule.form1040-line36": {
+    "hidden:input": 16,
+    "rows": 16
+   },
+   "tax.us.2025.rule.form1040-line6d": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.form1040-line6d-not-checked": {
+    "hidden:input": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.gambling-losses-subtotal": {
+    "hidden:family": 24,
+    "rows": 24
+   },
+   "tax.us.2025.rule.odc-dependent-present": {
+    "hidden:derived": 16,
+    "rows": 8
+   },
+   "tax.us.2025.rule.odc-return-gate": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.odc-spouse-gate": {
+    "hidden:derived": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.qdcg-worksheet.line-13": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.qdcg-worksheet.line-6": {
+    "hidden:input": 30,
+    "rows": 15
+   },
+   "tax.us.2025.rule.schedule1a-part-v-line-36a": {
+    "hidden:input-no-question": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.schedule1a-part-v-line-36b": {
+    "hidden:input": 15,
+    "hidden:input-no-question": 15,
+    "rows": 15
+   },
+   "tax.us.2025.rule.selected-preferential-base": {
+    "hidden:input": 176,
+    "hidden:input-no-question": 15,
+    "rows": 31
+   },
+   "tax.us.2025.rule.w2-box4-total": {
+    "hidden:family": 54,
+    "hidden:input-no-question": 30,
+    "rows": 30
+   },
+   "tax.us.2025.rule.w2-box6-total": {
+    "hidden:family": 54,
+    "hidden:input-no-question": 30,
+    "rows": 30
+   }
+  },
+  "errors": {
+   "FindingModelError": 1
+  },
+  "hook_errors": {},
+  "lines": {
+   "tax.us.2025.form.eic-worksheet-a.line-3": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form.eic-worksheet-a.line-5": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form.eic-worksheet-a.line-6": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form.sch8812.line-14": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form.sch8812.line-17": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form.sch8812.line-6": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 15
+   },
+   "tax.us.2025.form.sch8812.line-7": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 15
+   },
+   "tax.us.2025.form.sch8812.worksheet-a.line-5": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-10": {
+    "grows": 4,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 2
+   },
+   "tax.us.2025.form1040.line-11a": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.line-11b": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.line-12d-spouse-age": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-12d-spouse-age-not-checked": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-12d-spouse-blind": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-12d-spouse-blind-not-checked": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-12e": {
+    "grows": 31,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 21
+   },
+   "tax.us.2025.form1040.line-13b": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.line-14": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-15": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-16": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-19": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-20": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-24": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.form1040.line-25a": {
+    "grows": 24,
+    "grows_unconditional": 24,
+    "new_filer_question": {
+     "tax.us.2025.w2-box2": 24,
+     "tax.us.2025.w2.box2-withholding": 16
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-25b": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 5,
+     "tax.us.2025.f1099div.box4-withholding": 1,
+     "tax.us.2025.f1099int.box4-withholding": 4
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-25d": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {
+     "tax.us.2025.f1099b.no-sale-box4-present": 5,
+     "tax.us.2025.f1099div.box4-withholding": 1,
+     "tax.us.2025.f1099int.box4-withholding": 4,
+     "tax.us.2025.w2-box2": 24,
+     "tax.us.2025.w2.box2-withholding": 16
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-27a": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.line-28": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 30
+   },
+   "tax.us.2025.form1040.line-2a": {
+    "grows": 10,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-32": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 30
+   },
+   "tax.us.2025.form1040.line-33": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099b.no-sale-box4-present": 5,
+     "tax.us.2025.f1099div.box4-withholding": 1,
+     "tax.us.2025.f1099int.b8": 2,
+     "tax.us.2025.f1099int.box4-withholding": 4,
+     "tax.us.2025.w2-box2": 24,
+     "tax.us.2025.w2.box2-withholding": 16
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 30
+   },
+   "tax.us.2025.form1040.line-34": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099b.no-sale-box4-present": 5,
+     "tax.us.2025.f1099div.box4-withholding": 1,
+     "tax.us.2025.f1099int.b8": 2,
+     "tax.us.2025.f1099int.box4-withholding": 4,
+     "tax.us.2025.w2-box2": 24,
+     "tax.us.2025.w2.box2-withholding": 16
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 30
+   },
+   "tax.us.2025.form1040.line-35a": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099b.no-sale-box4-present": 5,
+     "tax.us.2025.f1099div.box4-withholding": 1,
+     "tax.us.2025.f1099int.b8": 2,
+     "tax.us.2025.f1099int.box4-withholding": 4,
+     "tax.us.2025.w2-box2": 24,
+     "tax.us.2025.w2.box2-withholding": 16
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 30
+   },
+   "tax.us.2025.form1040.line-37": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099b.no-sale-box4-present": 5,
+     "tax.us.2025.f1099div.box4-withholding": 1,
+     "tax.us.2025.f1099int.b8": 2,
+     "tax.us.2025.f1099int.box4-withholding": 4,
+     "tax.us.2025.w2-box2": 24,
+     "tax.us.2025.w2.box2-withholding": 16
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 30
+   },
+   "tax.us.2025.form1040.line-6b": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.line-6d": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-6d-not-checked": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.form1040.line-7a": {
+    "grows": 31,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.line-9": {
+    "grows": 31,
+    "grows_unconditional": 2,
+    "new_filer_question": {
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.form1040.tax-after-credits": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.schedule-d.line-10": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 15
+   },
+   "tax.us.2025.schedule-d.line-14": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 15
+   },
+   "tax.us.2025.schedule-d.line-15": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.schedule-d.line-16": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.schedule-d.line-1a": {
+    "grows": 10,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 8
+   },
+   "tax.us.2025.schedule-d.line-1b": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-2": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.schedule-d.line-21": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.schedule-d.line-3": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 15
+   },
+   "tax.us.2025.schedule-d.line-6": {
+    "grows": 15,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 15
+   },
+   "tax.us.2025.schedule-d.line-7": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.schedule-d.line-8a": {
+    "grows": 10,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 8
+   },
+   "tax.us.2025.schedule-d.line-8b": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 0
+   },
+   "tax.us.2025.schedule-d.line-9": {
+    "grows": 31,
+    "grows_unconditional": 31,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 17
+   },
+   "tax.us.2025.schedule1.line-21": {
+    "grows": 4,
+    "grows_unconditional": 0,
+    "new_filer_question": {},
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 2
+   },
+   "tax.us.2025.schedule3.line-1": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   },
+   "tax.us.2025.schedule3.line-8": {
+    "grows": 31,
+    "grows_unconditional": 3,
+    "new_filer_question": {
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div": 1,
+     "tax.us.2025.direct-ftc-scope.all-foreign-income-passive": 1,
+     "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism": 1,
+     "tax.us.2025.direct-ftc-scope.holding-period-16-day-met": 1,
+     "tax.us.2025.direct-ftc-scope.legal-liability-and-paid": 1,
+     "tax.us.2025.direct-ftc-scope.no-carryback-carryforward": 1,
+     "tax.us.2025.direct-ftc-scope.no-excluded-income-association": 1,
+     "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax": 1,
+     "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source": 1,
+     "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election": 1,
+     "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add": 1,
+     "tax.us.2025.direct-ftc-scope.no-short-sale-obligation": 1,
+     "tax.us.2025.direct-ftc-scope.tax-type-creditable": 1,
+     "tax.us.2025.direct-ftc.election": 1,
+     "tax.us.2025.f1099int.b8": 2
+    },
+    "would_go_silent": 0,
+    "would_go_silent_if_conditional_kept": 28
+   }
+  },
+  "lists": 40,
+  "lists_lines_grow": 31,
+  "lists_new_filer_question": 31,
+  "lists_rows_grow": 31,
+  "mismatch_rules": {},
+  "outcomes": {
+   "error": 1,
+   "success": 39
+  },
+  "paths": {
+   "_attachment_block": 143,
+   "_record_blocked<-_attempt_v13_selection": 611,
+   "_record_blocked<-_evaluate_family_validation": 234,
+   "_record_blocked<-attempt": 1059,
+   "finalize_unreached(requires)": 4797,
+   "record_named_block": 825,
+   "subject(requires)": 32,
+   "subject(value)": 2
+  },
+  "shadowed_rows": 5858,
+  "totals": {
+   "lines_grow": 1483,
+   "lines_grow_unconditional": 579,
+   "lines_new_filer_question": 248,
+   "lines_would_go_silent_if_conditional_kept": 919,
+   "rows_grow": 1388,
+   "rows_grow_conditional_only_path:_record_blocked<-attempt": 46,
+   "rows_grow_conditional_only_path:finalize_unreached(requires)": 772,
+   "rows_grow_conditional_only_path:subject(value)": 2,
+   "rows_grow_unconditional": 568,
+   "rows_grow_unconditional_exact_match_reader_rule": 93,
+   "rows_grow_unconditional_path:finalize_unreached(requires)": 568
+  },
+  "unconditional_row_cases": [
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.code-b-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 31,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.code-b-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.code-b-lt-basis-subtotal",
+     "tax.us.2025.f1099b.code-b-lt-adjustment-subtotal"
+    ],
+    "rows": 31,
+    "rule_id": "tax.us.2025.rule.f1099b-code-b-lt-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.code-b-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 31,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.code-b-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.code-b-st-basis-subtotal",
+     "tax.us.2025.f1099b.code-b-st-adjustment-subtotal"
+    ],
+    "rows": 31,
+    "rule_id": "tax.us.2025.rule.f1099b-code-b-st-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f8949.no1099b-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 31,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f8949.no1099b-lt-proceeds-subtotal",
+     "tax.us.2025.f8949.no1099b-lt-basis-subtotal",
+     "tax.us.2025.f8949.no1099b-lt-adjustment-subtotal"
+    ],
+    "rows": 31,
+    "rule_id": "tax.us.2025.rule.schedule-d-line10"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.noncovered-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 31,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.noncovered-st-basis-subtotal",
+     "tax.us.2025.f1099b.noncovered-st-adjustment-subtotal"
+    ],
+    "rows": 31,
+    "rule_id": "tax.us.2025.rule.schedule-d-line2"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f8949.no1099b-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 31,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f8949.no1099b-st-proceeds-subtotal",
+     "tax.us.2025.f8949.no1099b-st-basis-subtotal",
+     "tax.us.2025.f8949.no1099b-st-adjustment-subtotal"
+    ],
+    "rows": 31,
+    "rule_id": "tax.us.2025.rule.schedule-d-line3"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.noncovered-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 31,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.noncovered-lt-basis-subtotal",
+     "tax.us.2025.f1099b.noncovered-lt-adjustment-subtotal"
+    ],
+    "rows": 31,
+    "rule_id": "tax.us.2025.rule.schedule-d-line9"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.1b",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.dividends.1b-subtotal"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.form1040-line3a"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b1",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b3",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099oid.b1",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.non-form-interest",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.form1065-k1.box5",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b10",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099oid.b5",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.interest.b1-subtotal",
+     "tax.us.2025.interest.b3-subtotal",
+     "tax.us.2025.interest.oid-subtotal",
+     "tax.us.2025.interest.non-form-subtotal",
+     "tax.us.2025.interest.form1065-k1-box5-subtotal",
+     "tax.us.2025.interest.b10-market-discount-subtotal",
+     "tax.us.2025.interest.oid-b5-market-discount-subtotal"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.interest-positive-total"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.w2g.b1",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.gambling.b1-winnings-subtotal"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-a-line16"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1098",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.schedule-a.line8a",
+     "tax.us.2025.schedule-a.line16"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-a-total"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1098",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.schedule-a.line16"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-a-total-closed-empty"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-st-basis-subtotal",
+     "tax.us.2025.f1099b.covered-st.closure-check"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-d-line1a-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-w-st",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-w-st-basis-subtotal",
+     "tax.us.2025.f1099b.covered-w-st-adjustment-subtotal",
+     "tax.us.2025.f1099b.code-b-st-gain",
+     "tax.us.2025.f1099b.covered-w-st.member-validation"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-d-line1b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-lt-basis-subtotal",
+     "tax.us.2025.f1099b.covered-lt.closure-check"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-d-line8a-gain"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099b.covered-w-lt",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.covered-w-lt-proceeds-subtotal",
+     "tax.us.2025.f1099b.covered-w-lt-basis-subtotal",
+     "tax.us.2025.f1099b.covered-w-lt-adjustment-subtotal",
+     "tax.us.2025.f1099b.code-b-lt-gain",
+     "tax.us.2025.f1099b.covered-w-lt.member-validation"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule-d-line8b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099g.1",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.unemployment.box1-subtotal"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule1-line7"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.7",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 24,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.tax.total-tax",
+     "tax.us.2025.f1099div.7.closure-check"
+    ],
+    "rows": 24,
+    "rule_id": "tax.us.2025.rule.schedule3-line1-direct-ftc"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.12",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 22,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.dividends.12-subtotal"
+    ],
+    "rows": 22,
+    "rule_id": "tax.us.2025.rule.form1040-line2a"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.b4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099r.box4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099g.b4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.ssa1099.b6",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b1",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 21,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.interest.b4-withholding-subtotal",
+     "tax.us.2025.dividends.b4-withholding-subtotal",
+     "tax.us.2025.ira.box4-withholding-subtotal",
+     "tax.us.2025.unemployment.b4-withholding-subtotal",
+     "tax.us.2025.ssa1099.b6-withholding-subtotal",
+     "tax.us.2025.f1099b.covered-st-count",
+     "tax.us.2025.f1099b.covered-lt-count",
+     "tax.us.2025.f1099b.covered-w-st-count",
+     "tax.us.2025.f1099b.covered-w-lt-count",
+     "tax.us.2025.f1099b.noncovered-st-count",
+     "tax.us.2025.f1099b.noncovered-lt-count",
+     "tax.us.2025.f1099b.code-b-st-count",
+     "tax.us.2025.f1099b.code-b-lt-count"
+    ],
+    "rows": 21,
+    "rule_id": "tax.us.2025.rule.form1040-line25b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.1a",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 21,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.dividends.1a-subtotal"
+    ],
+    "rows": 21,
+    "rule_id": "tax.us.2025.rule.form1040-line3b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1098",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 16,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.schedule-a.line16",
+     "tax.us.2025.schedule-a.total"
+    ],
+    "rows": 16,
+    "rule_id": "tax.us.2025.rule.form1040-line12e"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.w2-box2",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.w2",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.w2.box2-withholding",
+      "kind": "input",
+      "name": "tax.us.2025.w2.box2-withholding",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 16,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.w2.closure-check"
+    ],
+    "rows": 16,
+    "rule_id": "tax.us.2025.rule.form1040-line25a"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.w2-box2",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.w2",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 8,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.w2.closure-check"
+    ],
+    "rows": 8,
+    "rule_id": "tax.us.2025.rule.form1040-line25a"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 5,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-st-count",
+     "tax.us.2025.f1099b.noncovered-lt-count",
+     "tax.us.2025.f1099b.code-b-st-count",
+     "tax.us.2025.f1099b.code-b-lt-count"
+    ],
+    "rows": 5,
+    "rule_id": "tax.us.2025.rule.form1040-line25b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.b4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099r.box4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099g.b4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.ssa1099.b6",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b1",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.f1099int.box4-withholding",
+      "kind": "input",
+      "name": "tax.us.2025.f1099int.box4-withholding",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 3,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.interest.b4-withholding-subtotal",
+     "tax.us.2025.dividends.b4-withholding-subtotal",
+     "tax.us.2025.ira.box4-withholding-subtotal",
+     "tax.us.2025.unemployment.b4-withholding-subtotal",
+     "tax.us.2025.ssa1099.b6-withholding-subtotal",
+     "tax.us.2025.f1099b.covered-st-count",
+     "tax.us.2025.f1099b.covered-lt-count",
+     "tax.us.2025.f1099b.covered-w-st-count",
+     "tax.us.2025.f1099b.covered-w-lt-count",
+     "tax.us.2025.f1099b.noncovered-st-count",
+     "tax.us.2025.f1099b.noncovered-lt-count",
+     "tax.us.2025.f1099b.code-b-st-count",
+     "tax.us.2025.f1099b.code-b-lt-count"
+    ],
+    "rows": 3,
+    "rule_id": "tax.us.2025.rule.form1040-line25b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099div.12",
+      "tier": "unconditional"
+     },
+     {
+      "category": "SOURCE_SET_UNCLOSED",
+      "kind": "family",
+      "name": "tax.us.2025.f1099int.b8",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 2,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.dividends.12-subtotal"
+    ],
+    "rows": 2,
+    "rule_id": "tax.us.2025.rule.form1040-line2a"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.schedule-a.line8a",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "<value-bearing-token>",
+     "tax.us.2025.schedule-a.total"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.form1040-line12e"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.f1099div.box4-withholding",
+      "kind": "input",
+      "name": "tax.us.2025.f1099div.box4-withholding",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-st-count",
+     "tax.us.2025.f1099b.noncovered-lt-count",
+     "tax.us.2025.f1099b.code-b-st-count",
+     "tax.us.2025.f1099b.code-b-lt-count"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.form1040-line25b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.f1099int.box4-withholding",
+      "kind": "input",
+      "name": "tax.us.2025.f1099int.box4-withholding",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.f1099b.noncovered-st-count",
+     "tax.us.2025.f1099b.noncovered-lt-count",
+     "tax.us.2025.f1099b.code-b-st-count",
+     "tax.us.2025.f1099b.code-b-lt-count"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.form1040-line25b"
+   },
+   {
+    "code": "DEPENDENCY_ABSENT",
+    "hidden_unconditional": [
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc.election",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc.election",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.all-foreign-income-passive",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.all-foreign-income-passive",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.all-foreign-income-on-1099div",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-f1099int-foreign-tax",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-k1-k3-foreign-tax",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-other-foreign-tax-source",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.tax-type-creditable",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.tax-type-creditable",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.legal-liability-and-paid",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.legal-liability-and-paid",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-refund-rebate-subsidy",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-excluded-income-association",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-excluded-income-association",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.holding-period-16-day-met",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.holding-period-16-day-met",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-short-sale-obligation",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-short-sale-obligation",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.country-recognized-non-terrorism",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-carryback-carryforward",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-carryback-carryforward",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-schedule-a-deduction-election",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "kind": "derived",
+      "name": "tax.us.2025.direct-ftc-scope.no-schedule2-regular-tax-add-effective",
+      "tier": "unconditional"
+     },
+     {
+      "category": "DEPENDENCY_ABSENT",
+      "fact_type": "tax.us.2025.direct-ftc-scope.no-form-4972-on-line16",
+      "kind": "input",
+      "name": "tax.us.2025.direct-ftc-scope.no-form-4972-on-line16",
+      "tier": "unconditional"
+     }
+    ],
+    "lists": 1,
+    "path": "finalize_unreached(requires)",
+    "recorded_shortest": [
+     "tax.us.2025.tax.total-tax",
+     "filing_status"
+    ],
+    "rows": 1,
+    "rule_id": "tax.us.2025.rule.schedule3-line1-direct-ftc"
+   }
+  ]
+ },
+ "synthetic_cases": {
+  "synthetic/base/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 237,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 3,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 37,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/base/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 236,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 1,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 36,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/base/complete": {
+   "blocked_lines": 0,
+   "blocked_rows": 2,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/base/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 293,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 3,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 1,
+    "late_questions": 6,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 67,
+      "outcome": "success",
+      "restored": 92,
+      "round": 1,
+      "shown": 67
+     },
+     {
+      "blocked_lines": 38,
+      "new": 4,
+      "outcome": "success",
+      "restored": 4,
+      "round": 2,
+      "shown": 4
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/base/scope-withheld": {
+   "blocked_lines": 66,
+   "blocked_rows": 216,
+   "error": null,
+   "lines_grow": 51,
+   "lines_grow_unconditional": 16,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 66,
+      "new": 35,
+      "outcome": "success",
+      "restored": 60,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 36,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 41,
+   "rows_grow_unconditional": 7
+  },
+  "synthetic/dependent/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 237,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 3,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 5,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 8,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 8,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 35,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/dependent/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 236,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 2,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 3,
+    "question_rounds": 3,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 8,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 4,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 34,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/dependent/complete": {
+   "blocked_lines": 0,
+   "blocked_rows": 2,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/dependent/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 305,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 8,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 13,
+    "late_questions": 23,
+    "question_rounds": 8,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 67,
+      "outcome": "success",
+      "restored": 92,
+      "round": 1,
+      "shown": 67
+     },
+     {
+      "blocked_lines": 40,
+      "new": 13,
+      "outcome": "success",
+      "restored": 31,
+      "round": 2,
+      "shown": 13
+     },
+     {
+      "blocked_lines": 18,
+      "new": 2,
+      "outcome": "success",
+      "restored": 4,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 16,
+      "new": 2,
+      "outcome": "success",
+      "restored": 6,
+      "round": 4,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 12,
+      "new": 3,
+      "outcome": "success",
+      "restored": 3,
+      "round": 5,
+      "shown": 3
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 6,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 7,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 8,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/dependent/scope-withheld": {
+   "blocked_lines": 67,
+   "blocked_rows": 235,
+   "error": null,
+   "lines_grow": 51,
+   "lines_grow_unconditional": 16,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 4,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 3,
+    "late_questions": 8,
+    "question_rounds": 4,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 67,
+      "new": 44,
+      "outcome": "success",
+      "restored": 87,
+      "round": 1,
+      "shown": 44
+     },
+     {
+      "blocked_lines": 38,
+      "new": 3,
+      "outcome": "success",
+      "restored": 5,
+      "round": 2,
+      "shown": 3
+     },
+     {
+      "blocked_lines": 16,
+      "new": 2,
+      "outcome": "success",
+      "restored": 6,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 12,
+      "new": 3,
+      "outcome": "success",
+      "restored": 3,
+      "round": 4,
+      "shown": 3
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 43,
+   "rows_grow_unconditional": 7
+  },
+  "synthetic/foreign-tax/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 235,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 3,
+    "question_rounds": 3,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 7,
+      "new": 2,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 7,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 4,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 36,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/foreign-tax/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 234,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 7,
+      "new": 2,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 35,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/foreign-tax/complete": {
+   "blocked_lines": 6,
+   "blocked_rows": 9,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 1,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/foreign-tax/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 291,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 11,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 1,
+    "late_questions": 14,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 67,
+      "outcome": "success",
+      "restored": 92,
+      "round": 1,
+      "shown": 67
+     },
+     {
+      "blocked_lines": 38,
+      "new": 4,
+      "outcome": "success",
+      "restored": 3,
+      "round": 2,
+      "shown": 4
+     },
+     {
+      "blocked_lines": 18,
+      "new": 9,
+      "outcome": "success",
+      "restored": 16,
+      "round": 3,
+      "shown": 10
+     },
+     {
+      "blocked_lines": 17,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 64,
+   "rows_grow_unconditional": 20
+  },
+  "synthetic/foreign-tax/scope-withheld": {
+   "blocked_lines": 66,
+   "blocked_rows": 216,
+   "error": null,
+   "lines_grow": 51,
+   "lines_grow_unconditional": 27,
+   "lines_new_filer_question": 17,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 2,
+    "late_named_unconditional_round1": 9,
+    "late_not_named_round1": 0,
+    "late_questions": 11,
+    "question_rounds": 4,
+    "round1_unconditional_named": 10,
+    "round1_unconditional_named_never_shown": 1,
+    "rounds": [
+     {
+      "blocked_lines": 66,
+      "new": 35,
+      "outcome": "success",
+      "restored": 60,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 36,
+      "new": 2,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 17,
+      "new": 8,
+      "outcome": "success",
+      "restored": 15,
+      "round": 3,
+      "shown": 9
+     },
+     {
+      "blocked_lines": 17,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 42,
+   "rows_grow_unconditional": 8
+  },
+  "synthetic/gambling/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 237,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 2,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 4,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 21,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 37,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/gambling/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 236,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 21,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 36,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/gambling/complete": {
+   "blocked_lines": 0,
+   "blocked_rows": 2,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/gambling/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 293,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 4,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 1,
+    "late_questions": 7,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 67,
+      "outcome": "success",
+      "restored": 92,
+      "round": 1,
+      "shown": 67
+     },
+     {
+      "blocked_lines": 38,
+      "new": 5,
+      "outcome": "success",
+      "restored": 5,
+      "round": 2,
+      "shown": 5
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/gambling/scope-withheld": {
+   "blocked_lines": 66,
+   "blocked_rows": 217,
+   "error": null,
+   "lines_grow": 51,
+   "lines_grow_unconditional": 16,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 66,
+      "new": 35,
+      "outcome": "success",
+      "restored": 60,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 36,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 41,
+   "rows_grow_unconditional": 7
+  },
+  "synthetic/mortgage/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 237,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 3,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 36,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/mortgage/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 236,
+   "error": null,
+   "lines_grow": 42,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 1,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 35,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/mortgage/complete": {
+   "blocked_lines": 0,
+   "blocked_rows": 2,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/mortgage/empty-withheld": {
+   "blocked_lines": 82,
+   "blocked_rows": 295,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 3,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 5,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 82,
+      "new": 68,
+      "outcome": "success",
+      "restored": 92,
+      "round": 1,
+      "shown": 68
+     },
+     {
+      "blocked_lines": 37,
+      "new": 3,
+      "outcome": "success",
+      "restored": 3,
+      "round": 2,
+      "shown": 3
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/mortgage/scope-withheld": {
+   "blocked_lines": 67,
+   "blocked_rows": 219,
+   "error": null,
+   "lines_grow": 51,
+   "lines_grow_unconditional": 16,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 4,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 3,
+    "late_questions": 8,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 67,
+      "new": 28,
+      "outcome": "success",
+      "restored": 48,
+      "round": 1,
+      "shown": 28
+     },
+     {
+      "blocked_lines": 37,
+      "new": 8,
+      "outcome": "success",
+      "restored": 13,
+      "round": 2,
+      "shown": 8
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 42,
+   "rows_grow_unconditional": 8
+  },
+  "synthetic/sale-w-st/amounts-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 241,
+   "error": null,
+   "lines_grow": 44,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 0,
+    "late_questions": 3,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 38,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/sale-w-st/closures-withheld": {
+   "blocked_lines": 60,
+   "blocked_rows": 240,
+   "error": null,
+   "lines_grow": 44,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 1,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 60,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 37,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/sale-w-st/complete": {
+   "blocked_lines": 0,
+   "blocked_rows": 2,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/sale-w-st/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 293,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 1,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 2,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 67,
+      "outcome": "success",
+      "restored": 92,
+      "round": 1,
+      "shown": 67
+     },
+     {
+      "error": "FindingModelError",
+      "outcome": "error",
+      "round": 2
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/sale-w-st/scope-withheld": {
+   "blocked_lines": null,
+   "blocked_rows": null,
+   "error": "FindingModelError",
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "error",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "error": "FindingModelError",
+      "outcome": "error",
+      "round": 1
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/student-loan/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 236,
+   "error": null,
+   "lines_grow": 44,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 1,
+    "late_questions": 4,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 29,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 37,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/student-loan/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 235,
+   "error": null,
+   "lines_grow": 44,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 1,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 34,
+      "outcome": "success",
+      "restored": 34,
+      "round": 1,
+      "shown": 34
+     },
+     {
+      "blocked_lines": 29,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 36,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/student-loan/complete": {
+   "blocked_lines": 0,
+   "blocked_rows": 2,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 0,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/student-loan/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 292,
+   "error": null,
+   "lines_grow": 57,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 3,
+    "late_named_unconditional_round1": 2,
+    "late_not_named_round1": 2,
+    "late_questions": 7,
+    "question_rounds": 4,
+    "round1_unconditional_named": 2,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 69,
+      "outcome": "success",
+      "restored": 96,
+      "round": 1,
+      "shown": 69
+     },
+     {
+      "blocked_lines": 40,
+      "new": 4,
+      "outcome": "success",
+      "restored": 4,
+      "round": 2,
+      "shown": 4
+     },
+     {
+      "blocked_lines": 29,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 1,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 4,
+      "shown": 1
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 5,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/student-loan/scope-withheld": {
+   "blocked_lines": 67,
+   "blocked_rows": 218,
+   "error": null,
+   "lines_grow": 53,
+   "lines_grow_unconditional": 16,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 67,
+      "new": 38,
+      "outcome": "success",
+      "restored": 65,
+      "round": 1,
+      "shown": 38
+     },
+     {
+      "blocked_lines": 38,
+      "new": 2,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 0,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 0
+     }
+    ]
+   },
+   "rows_grow": 41,
+   "rows_grow_unconditional": 7
+  },
+  "synthetic/tax-exempt-interest/amounts-withheld": {
+   "blocked_lines": 62,
+   "blocked_rows": 236,
+   "error": null,
+   "lines_grow": 43,
+   "lines_grow_unconditional": 41,
+   "lines_new_filer_question": 31,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 4,
+    "late_not_named_round1": 0,
+    "late_questions": 4,
+    "question_rounds": 3,
+    "round1_unconditional_named": 4,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 62,
+      "new": 36,
+      "outcome": "success",
+      "restored": 36,
+      "round": 1,
+      "shown": 36
+     },
+     {
+      "blocked_lines": 31,
+      "new": 3,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 3
+     },
+     {
+      "blocked_lines": 7,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 4,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 37,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/tax-exempt-interest/closures-withheld": {
+   "blocked_lines": 61,
+   "blocked_rows": 235,
+   "error": null,
+   "lines_grow": 43,
+   "lines_grow_unconditional": 41,
+   "lines_new_filer_question": 31,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 3,
+    "late_not_named_round1": 0,
+    "late_questions": 3,
+    "question_rounds": 2,
+    "round1_unconditional_named": 3,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 61,
+      "new": 35,
+      "outcome": "success",
+      "restored": 35,
+      "round": 1,
+      "shown": 35
+     },
+     {
+      "blocked_lines": 31,
+      "new": 3,
+      "outcome": "success",
+      "restored": 2,
+      "round": 2,
+      "shown": 3
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 36,
+   "rows_grow_unconditional": 22
+  },
+  "synthetic/tax-exempt-interest/complete": {
+   "blocked_lines": 6,
+   "blocked_rows": 9,
+   "error": null,
+   "lines_grow": 0,
+   "lines_grow_unconditional": 0,
+   "lines_new_filer_question": 0,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 0,
+    "late_named_unconditional_round1": 0,
+    "late_not_named_round1": 0,
+    "late_questions": 0,
+    "question_rounds": 1,
+    "round1_unconditional_named": 0,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 6,
+      "new": 1,
+      "outcome": "success",
+      "restored": 0,
+      "round": 1,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 0,
+   "rows_grow_unconditional": 0
+  },
+  "synthetic/tax-exempt-interest/empty-withheld": {
+   "blocked_lines": 81,
+   "blocked_rows": 291,
+   "error": null,
+   "lines_grow": 55,
+   "lines_grow_unconditional": 17,
+   "lines_new_filer_question": 7,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 2,
+    "late_named_unconditional_round1": 3,
+    "late_not_named_round1": 1,
+    "late_questions": 6,
+    "question_rounds": 3,
+    "round1_unconditional_named": 3,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 81,
+      "new": 66,
+      "outcome": "success",
+      "restored": 91,
+      "round": 1,
+      "shown": 66
+     },
+     {
+      "blocked_lines": 39,
+      "new": 5,
+      "outcome": "success",
+      "restored": 4,
+      "round": 2,
+      "shown": 5
+     },
+     {
+      "blocked_lines": 7,
+      "new": 1,
+      "outcome": "success",
+      "restored": 1,
+      "round": 3,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 4,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 65,
+   "rows_grow_unconditional": 21
+  },
+  "synthetic/tax-exempt-interest/scope-withheld": {
+   "blocked_lines": 66,
+   "blocked_rows": 215,
+   "error": null,
+   "lines_grow": 51,
+   "lines_grow_unconditional": 16,
+   "lines_new_filer_question": 6,
+   "lines_would_go_silent": 0,
+   "outcome": "success",
+   "rounds": {
+    "late_named_conditional_round1": 1,
+    "late_named_unconditional_round1": 1,
+    "late_not_named_round1": 0,
+    "late_questions": 2,
+    "question_rounds": 2,
+    "round1_unconditional_named": 1,
+    "round1_unconditional_named_never_shown": 0,
+    "rounds": [
+     {
+      "blocked_lines": 66,
+      "new": 34,
+      "outcome": "success",
+      "restored": 59,
+      "round": 1,
+      "shown": 34
+     },
+     {
+      "blocked_lines": 36,
+      "new": 2,
+      "outcome": "success",
+      "restored": 1,
+      "round": 2,
+      "shown": 2
+     },
+     {
+      "blocked_lines": 6,
+      "new": 0,
+      "outcome": "success",
+      "restored": 0,
+      "round": 3,
+      "shown": 1
+     }
+    ]
+   },
+   "rows_grow": 41,
+   "rows_grow_unconditional": 7
+  }
+ },
+ "synthetic_round_totals": {
+  "late_named_conditional_round1": 62,
+  "late_named_unconditional_round1": 58,
+  "late_not_named_round1": 27,
+  "late_questions": 147,
+  "question_rounds": 99,
+  "round1_unconditional_named": 61,
+  "round1_unconditional_named_never_shown": 3
+ }
+}

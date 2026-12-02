@@ -103,6 +103,28 @@ def later_any_arm_refs_while_count_blocked(package_id: str, version: str) -> boo
     return _version_rank(version) >= _LATER_ANY_ARM_REFS_FROM
 
 
+# Core v118 is the first package on which a row blocked on its ``requires``
+# also names every cause its ``when`` and ``value`` reach whatever the
+# unanswered inputs are.
+_UNCONDITIONAL_CAUSES_FROM = 118
+
+
+def unconditional_causes_named(package_id: str, version: str) -> bool:
+    """Whether a requires-blocked row also names its unconditional causes.
+
+    On from core-calculations v118. Causes behind an unknown guard, branch,
+    condition or earlier ``all`` / ``any`` arm are not named. A package that
+    is not core-calculations, or an earlier core, keeps the blocked row that
+    core recorded. Values, codes and ``missing[0]`` do not change. No schema
+    carries the switch: it is the adopted package id and version.
+    """
+    if package_id != _CORE_CALCULATIONS:
+        return False
+    if not version.startswith("v") or not version[1:].isdigit():
+        return False
+    return _version_rank(version) >= _UNCONDITIONAL_CAUSES_FROM
+
+
 # Core v86 is the first package on which a selection path's collect of its
 # activity family is not a symbol dependency. Earlier cores keep the stand-in.
 _SELECTION_COLLECT_BY_FAMILY_FROM = 86
@@ -326,9 +348,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v117 change no sale surface.
+# its repair v112, and cores v113 through v118 change no sale surface.
 SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117")
+    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118")
 )
 
 
@@ -440,6 +462,8 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v116"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         # Core v117 rewords blocked line sentences only and carries v116's map.
         ("tax.us.2025.package.core-calculations", "v117"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        # Core v118 republishes v117's members and carries v117's map.
+        ("tax.us.2025.package.core-calculations", "v118"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1116,6 +1140,12 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
         },
         # Core v117 rewords blocked line sentences only and carries v116's declaration.
         ("tax.us.2025.package.core-calculations", "v117"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        # Core v118 republishes v117's members unchanged; a blocked row names
+        # every unconditional cause. It carries v117's declaration.
+        ("tax.us.2025.package.core-calculations", "v118"): {
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },

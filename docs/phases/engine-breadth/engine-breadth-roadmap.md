@@ -1466,6 +1466,22 @@ worded or listed as a deliberate collapse (`BASIS_NOT_REPORTED_ON_COVERED`
 under ADR 0084, and `MULTIPLE_F1099K_OUT_OF_SCOPE`, which core v117 does
 not use). No recorded list on core v117 reaches these codes.
 
+## Bounded return — A Blocked Line Names Every Cause It Can Know (2025)
+
+[Plan](milestones/blocked-cause-named.md); retrospective:
+`docs/milestone-retrospectives/2026-12-02-blocked-cause-named.md`.
+Core v118, registry v116, release v116; runner and evaluator change; no
+schema file.
+
+From core v118 a rule that blocks on a missing input also names every
+other absent input or unconfirmed family it would reach whatever the
+filer answers, appended after the first cause. Causes behind an
+unanswered condition still wait for that answer. Line 25a now asks the
+W-2 wage and box 2 questions together, and line 25b asks the Form
+1099-B no-sale box 4 question and the Form 1099-INT, 1099-DIV, 1099-G
+and 1099-R closures in one round. On the 775 recorded lists, 48 line occurrences in 8 lists gain a
+question; no line lost one, and v117 renders byte-identically.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1815,9 +1831,15 @@ delivers an item removes it.
 - Disabled-over-limit relatives and multiple support agreements for the
   credit for other dependents; lines 29-31 refundable credits, Schedule 2
   Part II taxes and the estimated tax penalty, each declared absent.
-- A rule still names only its first cause when it blocks. A blocked
-  line's stored sentence names everything its rule waits for
-  (blocked-plain-sentences), not which of those is missing.
+- A blocked rule names its unconditional absent causes from core v118
+  (blocked-cause-named), but not causes behind an unanswered condition,
+  nor invalid or lookup causes, which have no question; naming those
+  would silence the line's questions. The collector also reports
+  "unknown" for some results already decided (an `all` with a pending
+  arm then a false arm, `not` or a generic op over a pending node,
+  `choose` on a pending condition), so later `any` arms after one are
+  not named; line 25b has no such shape and the rest of the core was
+  not searched (blocked-cause-named final review).
 - `rounding.convention`, a package binding read by lines 24, 32, 33 and
   34, is not named in their blocked sentences; the core always supplies
   it (blocked-plain-sentences review).

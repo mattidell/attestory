@@ -428,6 +428,157 @@ def evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
     return value
 
 
+class _Unsettled:
+    """A node the engine blocks on. Never a computed value."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def __repr__(self) -> str:
+        return self.name
+
+
+# The node blocks and its answer could go either way.
+_UNKNOWN = _Unsettled("UNKNOWN")
+# The node blocks, but once answered it can only be true: a blocked
+# ``require_closed``, ``require_paired`` or ``conditional_dependency_set``, or
+# an ``all`` / ``any`` that such an answer settles to true.
+_PENDING = _Unsettled("PENDING")
+_ONLY_TRUE_OPS = frozenset({"require_closed", "require_paired"})
+# Only an absent input or an unclosed family is a cause a blocked row names.
+# Other categories still block the node, but their names are not questions.
+_COLLECTED_CATEGORIES = frozenset({BLOCK_ABSENT, BLOCK_CLOSURE})
+
+
+@dataclass(frozen=True)
+class CollectedCauses:
+    """What :func:`collect_unconditional_causes` found in one expression.
+
+    ``state`` is ``"value"`` when the engine computes ``value``, ``"pending"``
+    when the expression blocks but can only settle to true, and ``"unknown"``
+    when it blocks and could settle either way. ``names`` are the absent
+    inputs and unclosed families the engine reaches whatever the unanswered
+    inputs are, once each, in evaluation order.
+    """
+
+    state: str
+    value: Any
+    names: tuple[str, ...]
+
+
+def _expr_children(expr: dict[str, Any]) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    for value in expr.values():
+        if isinstance(value, dict) and isinstance(value.get("op"), str):
+            found.append(value)
+        elif isinstance(value, list):
+            found.extend(
+                item for item in value if isinstance(item, dict) and isinstance(item.get("op"), str)
+            )
+    return found
+
+
+def _unsettled(value: Any) -> bool:
+    return value is _UNKNOWN or value is _PENDING
+
+
+def _collect(expr: Any, env: Environment, access: AccessLog, reached: bool, out: list[str]) -> Any:
+    """Evaluate like ``evaluate`` but keep going past every blocking node.
+
+    ``reached`` is true while the engine reaches this node whatever the
+    unanswered inputs turn out to be. Only then are its causes named. Leaves
+    are evaluated by ``evaluate`` itself, so a computed value is the engine's.
+    """
+    if not isinstance(expr, dict) or not isinstance(expr.get("op"), str):
+        return expr
+    op = expr["op"]
+    if op == "all":
+        uncertain = pending = False
+        for arm in expr["args"]:
+            value = _collect(arm, env, access, reached and not uncertain, out)
+            if value is _UNKNOWN:
+                uncertain = True
+            elif value is _PENDING:
+                pending = True
+            elif not value:
+                return _UNKNOWN if (uncertain or pending) else False
+        if uncertain:
+            return _UNKNOWN
+        return _PENDING if pending else True
+    if op == "any":
+        # The engine short-circuits at the first arm that blocks. An arm that
+        # can only settle to true ends the ``any`` once answered, so the
+        # ``any`` can only settle to true too and later arms are never read.
+        uncertain = False
+        for arm in expr["args"]:
+            value = _collect(arm, env, access, reached and not uncertain, out)
+            if value is _UNKNOWN:
+                uncertain = True
+            elif value is _PENDING:
+                return _PENDING
+            elif value:
+                return _PENDING if uncertain else True
+        return _UNKNOWN if uncertain else False
+    if op == "choose":
+        condition = _collect(expr["when"], env, access, reached, out)
+        if condition is _UNKNOWN:
+            _collect(expr["then"], env, access, False, out)
+            _collect(expr["else"], env, access, False, out)
+            return _UNKNOWN
+        if condition is _PENDING:
+            _collect(expr["then"], env, access, reached, out)
+            return _UNKNOWN
+        return _collect(expr["then"] if condition else expr["else"], env, access, reached, out)
+    if op == "conditional_dependency_set":
+        condition = _collect(expr["condition"], env, access, reached, out)
+        if condition is _UNKNOWN:
+            for member in expr["members"]:
+                _collect(member, env, access, False, out)
+            return _PENDING
+        if condition is not _PENDING and not condition:
+            return True
+        values = [_collect(member, env, access, reached, out) for member in expr["members"]]
+        if condition is _PENDING or any(_unsettled(value) for value in values):
+            return _PENDING
+        return True
+    unsettled = False
+    for child in _expr_children(expr):
+        if _unsettled(_collect(child, env, access, reached, out)):
+            unsettled = True
+    if unsettled:
+        return _UNKNOWN
+    try:
+        return evaluate(expr, env, access)
+    except EvalBlocked as exc:
+        if reached and exc.category in _COLLECTED_CATEGORIES:
+            for name in exc.missing:
+                if isinstance(name, str) and name not in out:
+                    out.append(name)
+        return _PENDING if op in _ONLY_TRUE_OPS else _UNKNOWN
+
+
+def collect_unconditional_causes(expr: Any, env: Environment) -> CollectedCauses:
+    """The causes ``expr`` blocks on that no unanswered input can steer away.
+
+    A collecting evaluation beside :func:`evaluate`, which stops at the first
+    cause. This one keeps going and names each absent input and unclosed
+    family the engine reaches whatever the unanswered inputs turn out to be.
+    A cause behind an unknown guard, an unknown ``choose`` or
+    ``conditional_dependency_set`` condition, or a later ``all`` / ``any``
+    arm after an unknown arm is not named: it waits for that answer. It reads
+    through its own ``AccessLog``, so no caller's pins change.
+    """
+    names: list[str] = []
+    value = _collect(expr, env, AccessLog(), True, names)
+    if value is _UNKNOWN:
+        state = "unknown"
+    elif value is _PENDING:
+        state = "pending"
+    else:
+        state = "value"
+    return CollectedCauses(state=state, value=None if _unsettled(value) else value, names=tuple(names))
+
+
 def _evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
     """Evaluate one expression node. Scalars are literals; objects are ops."""
     if not isinstance(expr, dict):

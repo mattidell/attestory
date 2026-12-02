@@ -35,6 +35,7 @@ from packages.derivation.evaluator import (
     EvalBlocked,
     PairedSourceRow,
     SubjectResults,
+    collect_unconditional_causes,
     categorical_domain_key,
     evaluate,
     parameter_exact,
@@ -1788,6 +1789,32 @@ class _Run:
             return False
         return later_any_arm_refs_while_count_blocked(package_id, version)
 
+    def _unconditional_causes_named(self) -> bool:
+        """The core v118 switch. Off, a requires-blocked row names what it named before."""
+        from packages.tax.loader import unconditional_causes_named
+
+        pin = self.ctx.adoption_pin
+        package_id = pin.get("id")
+        version = pin.get("version")
+        if not isinstance(package_id, str) or not isinstance(version, str):
+            return False
+        return unconditional_causes_named(package_id, version)
+
+    def _unconditional_causes(self, rule: dict[str, Any]) -> list[str]:
+        """Causes a requires-blocked rule reaches in ``when``, then ``value``.
+
+        ``value`` is reached only when ``when`` is known true or can only
+        settle to true. Its own ``AccessLog``: the row's pins do not change.
+        """
+        env = self.env()
+        guard = collect_unconditional_causes(rule["when"], env)
+        names = list(guard.names)
+        if guard.state == "pending" or (guard.state == "value" and guard.value):
+            for name in collect_unconditional_causes(rule["value"], env).names:
+                if name not in names:
+                    names.append(name)
+        return names
+
     def _evaluate_family_validation(self, rule: dict[str, Any], access: AccessLog) -> str:
         rule_id = rule["id"]
         family_id = rule_id[:-len(".member-validation.synthesized")]
@@ -3167,6 +3194,12 @@ class _Run:
                         )
                         continue
                     for name in _later_arm_names(guard_blocked):
+                        if name not in missing:
+                            missing.append(name)
+                if self._unconditional_causes_named():
+                    # Core v118: after the recorded list, every cause the
+                    # rule reaches whatever the unanswered inputs are.
+                    for name in self._unconditional_causes(rule):
                         if name not in missing:
                             missing.append(name)
                 self.blocked.append({"artifact_id": rule["id"], "code": BLOCK_ABSENT, "missing": missing})
