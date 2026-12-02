@@ -260,6 +260,44 @@ document.addEventListener("click", (evt) => {
    render path here, called only from this function — a single
    citation/render-path binding, not one per call site.
    ============================================================ */
+/* Sentences for the four blocked codes derivation-record.v11 keeps.
+   A code with both a sentence and this surface's heading and remedy
+   draws those words. Every other code keeps the evaluation copy's
+   generic blocked text. */
+const BLOCKED_CODE_COPY = Object.freeze({
+  ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES: {
+    sentence: "You entered an itemized-deduction total and also recorded gambling losses. This line needs one itemized figure, so it cannot use both.",
+    lineHeading: "A typed-in itemized total and gambling losses are both recorded.",
+    lineRemedy: "Remove the typed itemized total and keep the gambling losses, or remove the gambling losses and keep the typed total.",
+  },
+  FAMILY_VALIDATION_BLOCKED: {
+    sentence: "A sale you recorded did not pass one of the checks this line makes on its entries.",
+    lineHeading: "A recorded sale needs a correction.",
+    lineRemedy: "Check the sale's recorded amounts, dates, wash-sale entries, and category against the broker statement, and correct what differs.",
+  },
+  LOOKUP_MISS: {
+    sentence: "This line's table or limit has no row for the key it was given.",
+    lineHeading: "This line's table or limit has no row for its key.",
+    lineRemedy: "Correct that key only when it is one you entered.",
+  },
+  EXCLUSIVE_PRESENCE_CONFLICT: {
+    sentence: "Two records that cannot both apply are present.",
+    lineHeading: "Conflicting records are both present.",
+    lineRemedy: "Keep only one of the conflicting records.",
+    attachmentHeading: "Conflicting records are both present.",
+    attachmentRemedy: "Keep only one of the conflicting records.",
+  },
+});
+
+function blockedSurfaceCopy(code, surface) {
+  const copy = BLOCKED_CODE_COPY[code];
+  if (!copy) return null;
+  const heading = copy[surface + "Heading"];
+  const remedy = copy[surface + "Remedy"];
+  if (typeof copy.sentence !== "string" || typeof heading !== "string" || typeof remedy !== "string") return null;
+  return { sentence: copy.sentence, heading: heading, remedy: remedy };
+}
+
 function renderLine(container, section) {
   const field = section.field;
   const resolved = section.resolved;
@@ -326,6 +364,21 @@ function renderLine(container, section) {
       ]))];
       return [el("li", { id: isLine21 ? "line21-reason-" + index : undefined }, [reason.sentence])];
     });
+    const keptCopies = shownCodes.map((code) => blockedSurfaceCopy(code, "line"));
+    if (shownCodes.length && keptCopies.every((copy) => copy) && items.length === 0) {
+      container.appendChild(el("div", { class: "blocked-banner", role: "alert", "data-active-codes": shownCodes.join(",") }, [
+        el("div", null, [
+          el("p", { class: "line-value blocked-value" }, ["This line has no result."]),
+          ...keptCopies.map((copy) => el("p", { class: "blocked-heading" }, [copy.heading])),
+          el("p", null, [keptCopies.map((copy) => copy.sentence).join(" ")]),
+        ]),
+      ]));
+      container.appendChild(el("div", { class: "remedy-box" }, [
+        el("strong", null, ["What to do: "]),
+        keptCopies.map((copy) => copy.remedy).join(" "),
+      ]));
+      return;
+    }
     container.appendChild(el("div", { class: "blocked-banner", role: "alert" }, [
       el("div", null, [
         el("p", { class: "line-value blocked-value" }, ["No value published — cannot compute."]),
@@ -486,6 +539,22 @@ function renderAttachmentStatus(container, attachment) {
   if (disposition === "blocked") {
     container.classList.add("blocked-line");
     const codes = Array.isArray(resolved.activeCodes) ? resolved.activeCodes : [];
+    const keptCopies = codes.map((code) => blockedSurfaceCopy(code, "attachment"));
+    if (codes.length && keptCopies.every((copy) => copy)) {
+      container.appendChild(el("div", { class: "blocked-banner", role: "alert", "data-active-codes": codes.join(",") }, [
+        el("div", null, [
+          ...keptCopies.map((copy, index) => el("p", {
+            class: index === 0 ? "line-value blocked-value" : "blocked-heading",
+          }, [copy.heading])),
+          el("p", null, [keptCopies.map((copy) => copy.sentence).join(" ")]),
+        ]),
+      ]));
+      container.appendChild(el("div", { class: "remedy-box" }, [
+        el("strong", null, ["What to do: "]),
+        keptCopies.map((copy) => copy.remedy).join(" "),
+      ]));
+      return;
+    }
     const shownCodes = [];
     for (const code of codes) {
       if (!ATTACHMENT_KNOWN_CODES.has(code)) throw new SectionError("unrecognized-attachment-code");

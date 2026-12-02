@@ -6,7 +6,7 @@
   "status": "Open 2026-12-01.",
   "retrospective": null,
   "scope": [
-    "a blocked row the derivation record now stores as DEPENDENCY_INVALID keeps the code that actually blocked it (for example line 12e's ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES, LOOKUP_MISS, FAMILY_VALIDATION_BLOCKED)",
+    "a blocked row the derivation record now stores as DEPENDENCY_INVALID keeps one of four codes (ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES, FAMILY_VALIDATION_BLOCKED, LOOKUP_MISS, EXCLUSIVE_PRESENCE_CONFLICT)",
     "the saved page says, for each kept code, what is wrong in the filer's words instead of the generic sentence"
   ],
   "non_goals": [
@@ -104,14 +104,23 @@ pin origin) with the same code set, so the new version is v11.
 
 Foreman, 2026-12-01, on the P0 evidence.
 
-1. **derivation-record v11** copies v10 and adds the five codes to the
-   blocked-code enum. A run writes v11 only when a blocked row carries a
-   newly kept code; otherwise v10 when a derived pin is present, else
-   v9, exactly as today. Start records stay v9. v9 and v10 bytes and
-   manifest entries are untouched.
-2. **ADR.** The record's closed code set is a published contract, so
-   Track 1 drafts an ADR (proposed) for the v11 code set; the PR waits
-   for the owner's acceptance before it is marked ready.
+1. **derivation-record v11** copies v10 and adds four codes to the
+   blocked-code enum: `ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES`,
+   `FAMILY_VALIDATION_BLOCKED`, `LOOKUP_MISS`, and
+   `EXCLUSIVE_PRESENCE_CONFLICT`. A run writes v11 only when a blocked
+   row carries a newly kept code; otherwise v10 when a derived pin is
+   present, else v9, exactly as today. Start records stay v9. v9 and v10
+   bytes and manifest entries are untouched. Every code the engine can
+   put on a blocked row is either recorded, with page copy where the page
+   can draw it, or listed as a deliberate collapse, and
+   `tests/derivation/test_blocked_code_coverage.py` enforces this. The
+   two deliberate collapses are `BASIS_NOT_REPORTED_ON_COVERED`, which
+   stays in `missing` under ADR 0084, and
+   `MULTIPLE_F1099K_OUT_OF_SCOPE`, which only `schedule1-top-entry` v1
+   and v2 use, and core v117 adopts neither.
+2. **No ADR.** The owner dropped the proposed ADR (2026-12-01): a new
+   record version is governed by the schema publication protocol, and
+   the covered-flag row keeps ADR 0084's code.
 3. **Page sentences** start from the P0 drafts in
    `block-code-kept-evidence/wording.json`, each checked against what
    its rule checks. `FAMILY_VALIDATION_BLOCKED` keeps the member

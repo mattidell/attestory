@@ -165,10 +165,9 @@ class GamblingLossesCases(unittest.TestCase):
 
     def test_d2_a_hand_entered_total_and_line_16_are_refused_by_name(self) -> None:
         run = _run(_w2g([(6000.0, 1440.0)], [2000.0], assertion=20000.0), "d2")
-        # The block's own code is not in the closed blocked-code set, so the row is DEPENDENCY_INVALID on
-        # line 12e; the reason is in the rule's notes (decision 4).
+        # The row keeps ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES. The reason stays in the rule's notes.
         code, _ = _roots(run)["rule.form1040-line12e"]
-        self.assertEqual(code, "DEPENDENCY_INVALID")
+        self.assertEqual(code, "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES")
         self.assertIn("ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES", (CONTENT / "rule.form1040-line12e.v3.json").read_text())
         for symbol in (LINE12E, TAXABLE, REFUND):
             self.assertNotIn(symbol, run.pubs, symbol)

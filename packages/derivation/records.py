@@ -51,6 +51,18 @@ CURRENT_RECORD_SCHEMA = "derivation-record.v9"
 # record uses it only when a disposition carries such a pin; every other
 # record, including every start record, stays on CURRENT_RECORD_SCHEMA.
 DERIVED_PIN_RECORD_SCHEMA = "derivation-record.v10"
+# Codes the v9/v10 enum collapsed to DEPENDENCY_INVALID. A closing record
+# uses v11 only when a blocked row carries one of them. Start records stay
+# on CURRENT_RECORD_SCHEMA.
+KEPT_BLOCK_CODES = frozenset(
+    {
+        "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+        "FAMILY_VALIDATION_BLOCKED",
+        "LOOKUP_MISS",
+        "EXCLUSIVE_PRESENCE_CONFLICT",
+    }
+)
+KEPT_BLOCK_RECORD_SCHEMA = "derivation-record.v11"
 _VERSIONED_RECORD_SCHEMAS = frozenset(
     {
         "derivation-record.v2",
@@ -62,6 +74,7 @@ _VERSIONED_RECORD_SCHEMAS = frozenset(
         "derivation-record.v8",
         "derivation-record.v9",
         "derivation-record.v10",
+        "derivation-record.v11",
     }
 )
 
@@ -210,6 +223,15 @@ def _carries_derived_pin(dispositions: list[dict[str, Any]]) -> bool:
     )
 
 
+def _carries_kept_block_code(dispositions: list[dict[str, Any]]) -> bool:
+    return any(
+        isinstance(row, dict)
+        and row.get("disposition") == "blocked"
+        and row.get("code") in KEPT_BLOCK_CODES
+        for row in dispositions
+    )
+
+
 def closing_record(
     *,
     record_id: str,
@@ -228,6 +250,8 @@ def closing_record(
         raise RecordStreamError(f"not a closing phase: {phase}")
     if not use_v2:
         schema = "derivation-record.v1"
+    elif _carries_kept_block_code(dispositions):
+        schema = KEPT_BLOCK_RECORD_SCHEMA
     elif _carries_derived_pin(dispositions):
         schema = DERIVED_PIN_RECORD_SCHEMA
     else:

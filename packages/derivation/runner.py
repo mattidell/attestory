@@ -214,10 +214,12 @@ EXCLUSIVE_PRESENCE_CONFLICT = "EXCLUSIVE_PRESENCE_CONFLICT"
 # (DEPENDENCY_ABSENT), never folded into it, never silence.
 COMPLETENESS_VALUE_VIOLATION = "COMPLETENESS_VALUE_VIOLATION"
 
-# derivation-record.v9 closed blocked-code set. Named pairing/supportability
-# codes must survive `_record_blocked` and pairing-scoped dispatch rather
-# than collapsing to DEPENDENCY_INVALID. ADR-0074 adds
-# NOMINEE_ALLOCATIONS_EXCEED_REPORT.
+# derivation-record.v9 closed blocked-code set, plus the four codes v11
+# keeps. Named pairing/supportability codes must survive `_record_blocked`
+# and pairing-scoped dispatch rather than collapsing to DEPENDENCY_INVALID.
+# ADR-0074 adds NOMINEE_ALLOCATIONS_EXCEED_REPORT. The four v11 codes are
+# the same set as records.KEPT_BLOCK_CODES. ADR 0084 keeps the covered-flag
+# row at DEPENDENCY_INVALID; BASIS_NOT_REPORTED_ON_COVERED stays in missing.
 RECORD_CODES = frozenset(
     {
         "DEPENDENCY_ABSENT",
@@ -239,6 +241,10 @@ RECORD_CODES = frozenset(
         "AGGREGATE_ACCRUED_EXCEEDS_REPORT",
         "ASSOCIATION_MIGRATION_ADOPTION_REQUIRED",
         "NOMINEE_ALLOCATIONS_EXCEED_REPORT",
+        "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+        "FAMILY_VALIDATION_BLOCKED",
+        "LOOKUP_MISS",
+        "EXCLUSIVE_PRESENCE_CONFLICT",
     }
 )
 
