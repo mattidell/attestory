@@ -15,6 +15,7 @@ to ``DEPENDENCY_INVALID``. Every recorded code the page can draw has
 from __future__ import annotations
 
 import ast
+import functools
 import json
 import re
 from collections.abc import Iterator
@@ -165,12 +166,18 @@ def _covered_flag_token_is_returned(tree: ast.AST) -> bool:
     return False
 
 
-def _source_codes(paths: tuple[Path, ...]) -> set[str]:
+@functools.cache
+def _tree(path: Path) -> ast.Module:
+    return ast.parse(path.read_text(encoding="utf-8"))
+
+
+@functools.cache
+def _source_codes(paths: tuple[Path, ...]) -> frozenset[str]:
     """Codes these modules can place on a blocked disposition."""
     cache: dict[Path, dict[str, str]] = {}
     found: set[str] = set()
     for path in paths:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
+        tree = _tree(path)
         consts = {name: {value} for name, value in {**_imported(tree, cache), **_module_constants(tree)}.items()}
         returns_token = path.name == "source_authority.py" and _covered_flag_token_is_returned(tree)
         for node in ast.walk(tree):
@@ -194,14 +201,18 @@ def _source_codes(paths: tuple[Path, ...]) -> set[str]:
                 for child in ast.walk(node):
                     if isinstance(child, ast.Return) and isinstance(child.value, ast.Tuple) and child.value.elts:
                         found |= _resolve(child.value.elts[0], consts, set())
-    return found
+    return frozenset(found)
 
 
 def _calls_a_sink(path: Path) -> bool:
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    return any(isinstance(node, ast.Call) and _call_name(node) in _SINKS for node in ast.walk(tree))
+    # A module whose text names no sink cannot call one; skip parsing it.
+    text = path.read_text(encoding="utf-8")
+    if not any(name in text for name in _SINKS):
+        return False
+    return any(isinstance(node, ast.Call) and _call_name(node) in _SINKS for node in ast.walk(_tree(path)))
 
 
+@functools.cache
 def engine_modules() -> tuple[Path, ...]:
     """Every engine module that places a code on a blocked row, except association."""
     found = []
@@ -232,16 +243,18 @@ def _block_ops(node: Any) -> Iterator[str]:
             yield from _block_ops(value)
 
 
-def _content() -> list[dict[str, Any]]:
+@functools.cache
+def _content() -> tuple[dict[str, Any], ...]:
     docs = []
     for path in sorted(CONTENT.rglob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(doc, dict):
             docs.append(doc)
-    return docs
+    return tuple(docs)
 
 
-def content_block_codes(*, drawn_only: bool = False) -> set[str]:
+@functools.cache
+def content_block_codes(*, drawn_only: bool = False) -> frozenset[str]:
     """Codes rule content raises: ``block`` ops and ``selection.refusal`` codes.
 
     With ``drawn_only``, only rules whose published symbol a form field binds.
@@ -255,15 +268,15 @@ def content_block_codes(*, drawn_only: bool = False) -> set[str]:
         if drawn_only and doc.get("publishes") not in bound:
             continue
         found |= set(_block_ops(doc)) | set(_selection_refusals(doc))
-    return found
+    return frozenset(found)
 
 
-def engine_disposition_codes() -> set[str]:
+def engine_disposition_codes() -> frozenset[str]:
     """Every code the runner or evaluator can place on a blocked disposition."""
     return _source_codes(engine_modules()) | _source_codes((ASSOCIATION,)) | content_block_codes()
 
 
-def drawable_codes() -> set[str]:
+def drawable_codes() -> frozenset[str]:
     """Recorded codes that can reach a form-field line or an attachment on the page."""
     return (_source_codes(engine_modules()) | content_block_codes(drawn_only=True)) & RECORD_CODES
 
