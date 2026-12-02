@@ -1215,6 +1215,10 @@ _SALE_IDENTITY = [
     {"name": "tax-year", "kind": "literal", "values": ["2025"]},
 ]
 _SALE_FIX_CODES = frozenset({"CODE_W_ON_GAIN", "ADJUSTMENT_EXCEEDS_LOSS"})
+# The recorded row code was collapsed to DEPENDENCY_INVALID before v11.
+# A kept family-validation block is the same row; the constraint code
+# still has to be one of the names in missing.
+_SALE_FIX_ROW_CODES = frozenset({"DEPENDENCY_INVALID", "FAMILY_VALIDATION_BLOCKED"})
 _SALE_MEMBER_VALIDATION = ".member-validation.synthesized"
 _SaleQuestionTrace = tuple[str, Mapping[str, Any] | None, str, Mapping[str, Any] | None]
 
@@ -1426,7 +1430,7 @@ class _SaleQuestions:
         artifact = family_id + _SALE_MEMBER_VALIDATION
         missing = row.get("missing")
         if (answer != source + ".adjustment" or row.get("artifact_id") != artifact
-                or row.get("code") != "DEPENDENCY_INVALID" or code not in _SALE_FIX_CODES
+                or row.get("code") not in _SALE_FIX_ROW_CODES or code not in _SALE_FIX_CODES
                 or not isinstance(missing, list) or not all(isinstance(c, str) for c in missing)
                 or code not in missing or declared.get("fact_type") != {"id": answer, "version": "v1"}
                 or declared.get("schema") != "family-block-explanation.v1"

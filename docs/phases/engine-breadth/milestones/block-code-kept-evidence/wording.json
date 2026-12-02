@@ -1,0 +1,88 @@
+{
+  "core": "v117",
+  "page_today": {
+    "DEPENDENCY_INVALID": {
+      "sentence": "A rule could not use the saved information as it stands.",
+      "lineHeading": "This line could not use the saved information as it stands.",
+      "lineRemedy": "Review the related answers and entries for this line."
+    }
+  },
+  "codes": [
+    {
+      "code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+      "seen": "synthetic/itemized-total-with-gambling-losses",
+      "rule_id": "tax.us.2025.rule.form1040-line12e",
+      "line": "tax.us.2025.form1040.line-12e",
+      "what_the_rule_checks": "On the no-Form-1098 route, line 12e blocks when a typed-in itemized-deduction total and Schedule A line 16 (gambling losses limited to winnings) are both above zero, so the two amounts are not added together.",
+      "instruction": "2025 Instructions for Form 1040, Itemized Deductions: federal income tax is usually less if you take the larger of the standard deduction or itemized deductions, and itemized deductions are figured on Schedule A. Gambling winnings are reported on Schedule 1 line 8b; gambling losses are sent to the instructions for Schedule A, line 16 (i1040gi-2025).",
+      "sentence": "You entered an itemized-deduction total and also recorded gambling losses. This line needs one itemized figure, so it cannot use both.",
+      "lineHeading": "A typed-in itemized total and gambling losses are both recorded.",
+      "lineRemedy": "Keep the gambling losses on Schedule A, or enter only the rest of the itemized total, not both.",
+      "classification": "line"
+    },
+    {
+      "code": "FAMILY_VALIDATION_BLOCKED",
+      "seen": "synthetic/family-validation-code-w-on-gain",
+      "rule_id": "tax.us.2025.f1099b.covered-w-st.member-validation.synthesized",
+      "line": null,
+      "what_the_rule_checks": "The synthesized family-validation rule blocks when a current sale member fails a declared member constraint or an identity-exclusivity check. The specific constraint names stay in missing (for example CODE_W_ON_GAIN and ADJUSTMENT_EXCEEDS_LOSS). Those names already have family-block-explanation sentences on the page when reasons are present.",
+      "instruction": "2025 Instructions for Form 8949: report a wash sale with code W and the nondeductible loss in column (g); separate short-term from long-term; a covered sale whose basis was not reported to the IRS is reported as noncovered.",
+      "sentence": "A recorded sale does not match the sale category it was saved in.",
+      "lineHeading": "A recorded sale does not match its sale category.",
+      "lineRemedy": "Correct the sale's category, amounts, holding period, or wash-sale entries.",
+      "classification": "line"
+    },
+    {
+      "code": "LOOKUP_MISS",
+      "seen": null,
+      "rule_id": null,
+      "line": null,
+      "what_the_rule_checks": "The evaluator blocks when a keyed parameter or table has no row for the recorded key (filing status or another single key).",
+      "instruction": "2025 Instructions for Form 1040 use filing status to choose the standard deduction, tax, and other limits. A missing table row is an engine miss of that key, not a named Form 1040 line instruction.",
+      "sentence": "The saved filing status or other key does not match a row in the tax table this line uses.",
+      "lineHeading": "This line has no tax-table row for the saved key.",
+      "lineRemedy": "Replace the filing status or other key with one this line's table includes.",
+      "classification": "line"
+    },
+    {
+      "code": "BASIS_NOT_REPORTED_ON_COVERED",
+      "seen": null,
+      "rule_id": null,
+      "line": null,
+      "what_the_rule_checks": "A covered sale family drops a member whose basis was not reported to the IRS. The runner then names this code on the blocked row.",
+      "instruction": "2025 Instructions for Form 8949: a sale whose basis was not reported to the IRS is reported as a noncovered sale (box B or E), not as a covered sale (box A or D).",
+      "sentence": "Record this sale as a noncovered sale. The broker did not report its basis to the IRS.",
+      "lineHeading": "This covered-sale category needs a basis the broker reported to the IRS.",
+      "lineRemedy": "Record the sale as noncovered, or correct the basis-reported answer.",
+      "classification": "line"
+    },
+    {
+      "code": "EXCLUSIVE_PRESENCE_CONFLICT",
+      "seen": null,
+      "rule_id": "tax.us.2025.rule.attachment.schedule-b",
+      "line": null,
+      "what_the_rule_checks": "An attachment selection refuses when two mutually exclusive records are both present. The Schedule B nominee collision is mapped to DEPENDENCY_INVALID before the attachment helper; other attachments keep this code on the attachment path, which does not pass through RECORD_CODES.",
+      "instruction": "The page already has this sentence from page-plain-words. Keep it.",
+      "sentence": "Two records that cannot both apply are present.",
+      "attachmentHeading": "Conflicting records are both present.",
+      "attachmentRemedy": "Keep only one of the conflicting records.",
+      "classification": "attachment"
+    }
+  ],
+  "not_disposition_codes": [
+    {
+      "code": "CODE_W_ON_GAIN",
+      "role": "family-validation missing token under FAMILY_VALIDATION_BLOCKED",
+      "page_today": "family-block-explanation sentence on the saved page when reasons are present"
+    },
+    {
+      "code": "ADJUSTMENT_EXCEEDS_LOSS",
+      "role": "family-validation missing token under FAMILY_VALIDATION_BLOCKED",
+      "page_today": "family-block-explanation sentence on the saved page when reasons are present"
+    },
+    {
+      "code": "OPEN_DEPENDENCY",
+      "role": "declared blocked.code on some rules; the runner never records it on a row"
+    }
+  ]
+}

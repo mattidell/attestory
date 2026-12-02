@@ -449,7 +449,7 @@ def _blocked(payload: dict[str, Any], artifact_id: str) -> dict[str, Any]:
 
 def _assert_validation_failure(payload: dict[str, Any], question: str, missing: set[str]) -> None:
     synthesized = _blocked(payload, _WASH_SYNTHESIZED)
-    assert synthesized["code"] == "DEPENDENCY_INVALID"
+    assert synthesized["code"] == "FAMILY_VALIDATION_BLOCKED"
     assert set(synthesized["missing"]) == missing
     symbol = _WASH_VALIDATION
     for artifact_id in _WASH_CONSUMERS:

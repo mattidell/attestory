@@ -112,7 +112,7 @@ def test_return_matches_hand_values(key: str) -> None:
 def test_code_w_gain_probe_blocks() -> None:
     """ADR-0062 Decision 2 via ADR-0066: box 1g above 0 on a gain row blocks; no line 16 amount."""
     run = _run(PROBE)
-    assert ["tax.us.2025.f1099b.covered-w-st.member-validation.synthesized", "DEPENDENCY_INVALID"] in run["blocked_rules"]
+    assert ["tax.us.2025.f1099b.covered-w-st.member-validation.synthesized", "FAMILY_VALIDATION_BLOCKED"] in run["blocked_rules"]
     for line in ("schedule-d.line-16", "form1040.line-7a", "form1040.line-16"):
         assert run["lines"][line] == {"disposition": "blocked", "value": None}, line
     assert "schedule-d.line-16" not in run["published"]

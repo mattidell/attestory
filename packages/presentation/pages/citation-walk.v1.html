@@ -1352,6 +1352,21 @@ const BLOCKED_CODE_COPY = Object.freeze({
     lineHeading: "Support for this adjustment is not established.",
     lineRemedy: "Add the records that show this adjustment is supported.",
   },
+  ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES: {
+    sentence: "You entered an itemized-deduction total and also recorded gambling losses. This line needs one itemized figure, so it cannot use both.",
+    lineHeading: "A typed-in itemized total and gambling losses are both recorded.",
+    lineRemedy: "Remove the typed itemized total and keep the gambling losses, or remove the gambling losses and keep the typed total.",
+  },
+  FAMILY_VALIDATION_BLOCKED: {
+    sentence: "A sale you recorded did not pass one of the checks this line makes on its entries.",
+    lineHeading: "A recorded sale needs a correction.",
+    lineRemedy: "Check the sale's recorded amounts, dates, wash-sale entries, and category against the broker statement, and correct what differs.",
+  },
+  LOOKUP_MISS: {
+    sentence: "This line's table or limit has no row for the key it was given.",
+    lineHeading: "This line's table or limit has no row for its key.",
+    lineRemedy: "Correct that key only when it is one you entered.",
+  },
   COMPLETENESS_VALUE_VIOLATION: {
     sentence: "A required confirmation answer does not match what this form needs.",
     attachmentHeading: "A required answer does not match what this form needs.",
@@ -1364,6 +1379,8 @@ const BLOCKED_CODE_COPY = Object.freeze({
   },
   EXCLUSIVE_PRESENCE_CONFLICT: {
     sentence: "Two records that cannot both apply are present.",
+    lineHeading: "Conflicting records are both present.",
+    lineRemedy: "Keep only one of the conflicting records.",
     attachmentHeading: "Conflicting records are both present.",
     attachmentRemedy: "Keep only one of the conflicting records.",
   },
@@ -1595,7 +1612,10 @@ function renderLine(container, section) {
     // field's blocked sentence and the code's heading and remedy would
     // sit beside a reason that already names the cause, so neither is
     // shown on this line. Lines without reasons keep both, and the
-    // heading and remedy come from the code.
+    // heading and remedy come from the code. A typed itemized total
+    // recorded with gambling losses is the exception: that code's own
+    // sentence is the explanation, so the field's sentence about waiting
+    // for the standard deduction and the itemized deductions is not drawn.
     // When a reason is only a link to a question, that link is not the
     // line's own account of why it has no value. Draw the field's blocked
     // sentence above the Why list when it names what the line is waiting
@@ -1618,7 +1638,9 @@ function renderLine(container, section) {
       if (reason && typeof reason.sentence === "string" && reason.sentence) unlinkedReasonTexts.add(reason.sentence);
     });
     const ownExplain = instruction.explain;
-    const showQuestionExplain = questionTexts.size > 0
+    const omitFieldExplain = shownCodes.includes("ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES");
+    const showQuestionExplain = !omitFieldExplain
+      && questionTexts.size > 0
       && typeof ownExplain === "string" && ownExplain
       && !questionTexts.has(ownExplain)
       && !unlinkedReasonTexts.has(ownExplain)
@@ -1639,7 +1661,7 @@ function renderLine(container, section) {
       el("div", null, [
         el("p", { class: "line-value blocked-value" }, ["This line has no result."]),
         ...(items.length ? [] : codeHeadings.map((heading) => el("p", { class: "blocked-heading" }, [heading]))),
-        ...(!items.length ? [el("p", null, [instruction.explain])] : (showQuestionExplain ? [el("p", { class: "explain" }, [ownExplain])] : [])),
+        ...(!items.length && !omitFieldExplain ? [el("p", null, [instruction.explain])] : (showQuestionExplain ? [el("p", { class: "explain" }, [ownExplain])] : [])),
         ...(items.length || !codeSentences.length ? [] : [el("p", null, [codeSentences.join(" ")])]),
         ...(isLine21 && items.length ? [] : [techDetails]),
       ]),

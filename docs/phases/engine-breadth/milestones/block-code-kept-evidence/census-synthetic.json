@@ -1,0 +1,146 @@
+{
+  "results": {
+    "synthetic/base-return": {
+      "actual_codes": {
+        "DEPENDENCY_ABSENT": 132,
+        "SOURCE_SET_UNCLOSED": 12
+      },
+      "blocked_rows": 144,
+      "collapses": [],
+      "outcome": "success",
+      "recorded_codes": {
+        "DEPENDENCY_ABSENT": 132,
+        "SOURCE_SET_UNCLOSED": 12
+      }
+    },
+    "synthetic/family-validation-code-w-on-gain": {
+      "actual_codes": {
+        "DEPENDENCY_ABSENT": 109,
+        "FAMILY_VALIDATION_BLOCKED": 1
+      },
+      "blocked_rows": 110,
+      "collapses": [
+        {
+          "actual_code": "FAMILY_VALIDATION_BLOCKED",
+          "attachments": [],
+          "lines": [],
+          "missing": [
+            "ADJUSTMENT_EXCEEDS_LOSS",
+            "CODE_W_ON_GAIN"
+          ],
+          "recorded_code": "DEPENDENCY_INVALID",
+          "rule_id": "tax.us.2025.f1099b.covered-w-st.member-validation.synthesized",
+          "symbol": ""
+        }
+      ],
+      "outcome": "success",
+      "recorded_codes": {
+        "DEPENDENCY_ABSENT": 109,
+        "DEPENDENCY_INVALID": 1
+      }
+    },
+    "synthetic/family-validation-valid-loss-control": {
+      "actual_codes": {
+        "DEPENDENCY_ABSENT": 2
+      },
+      "blocked_rows": 2,
+      "collapses": [],
+      "outcome": "success",
+      "recorded_codes": {
+        "DEPENDENCY_ABSENT": 2
+      }
+    },
+    "synthetic/gambling-losses-no-itemized-assertion": {
+      "actual_codes": {
+        "DEPENDENCY_ABSENT": 132,
+        "SOURCE_SET_UNCLOSED": 12
+      },
+      "blocked_rows": 144,
+      "collapses": [],
+      "outcome": "success",
+      "recorded_codes": {
+        "DEPENDENCY_ABSENT": 132,
+        "SOURCE_SET_UNCLOSED": 12
+      }
+    },
+    "synthetic/itemized-assertion-no-losses": {
+      "actual_codes": {
+        "DEPENDENCY_ABSENT": 137,
+        "SOURCE_SET_UNCLOSED": 13
+      },
+      "blocked_rows": 150,
+      "collapses": [],
+      "outcome": "success",
+      "recorded_codes": {
+        "DEPENDENCY_ABSENT": 137,
+        "SOURCE_SET_UNCLOSED": 13
+      }
+    },
+    "synthetic/itemized-total-with-gambling-losses": {
+      "actual_codes": {
+        "DEPENDENCY_ABSENT": 132,
+        "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES": 1,
+        "SOURCE_SET_UNCLOSED": 12
+      },
+      "blocked_rows": 145,
+      "collapses": [
+        {
+          "actual_code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+          "attachments": [],
+          "lines": [
+            "tax.us.2025.form1040.line-12e"
+          ],
+          "missing": [],
+          "recorded_code": "DEPENDENCY_INVALID",
+          "rule_id": "tax.us.2025.rule.form1040-line12e",
+          "symbol": "tax.us.2025.deductions.line-12e"
+        }
+      ],
+      "outcome": "success",
+      "recorded_codes": {
+        "DEPENDENCY_ABSENT": 132,
+        "DEPENDENCY_INVALID": 1,
+        "SOURCE_SET_UNCLOSED": 12
+      }
+    }
+  },
+  "summary": {
+    "collapsed_codes": [
+      {
+        "attachments": {},
+        "code": "FAMILY_VALIDATION_BLOCKED",
+        "lines": {},
+        "lists": 1,
+        "recorded_as": {
+          "DEPENDENCY_INVALID": 1
+        },
+        "rows": 1,
+        "rules": {
+          "tax.us.2025.f1099b.covered-w-st.member-validation.synthesized": 1
+        }
+      },
+      {
+        "attachments": {},
+        "code": "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+        "lines": {
+          "tax.us.2025.form1040.line-12e": 1
+        },
+        "lists": 1,
+        "recorded_as": {
+          "DEPENDENCY_INVALID": 1
+        },
+        "rows": 1,
+        "rules": {
+          "tax.us.2025.rule.form1040-line12e": 1
+        }
+      }
+    ],
+    "error_count": 0,
+    "errors": [],
+    "lists": 6,
+    "outcomes": {
+      "success": 6
+    },
+    "refusals": {}
+  }
+}

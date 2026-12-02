@@ -339,6 +339,7 @@ _NON_INPUT_SCHEMAS = frozenset({
     "derivation-record.v8",
     "derivation-record.v9",
     "derivation-record.v10",
+    "derivation-record.v11",
 })
 
 # The closure-mapping schemas a package may carry. v3 adds the declared
