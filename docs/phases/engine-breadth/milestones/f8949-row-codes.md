@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "f8949-row-codes",
-  "status": "Open 2026-12-02. P0 census and design.",
+  "status": "Closed 2026-12-02. Core v119; projection and page change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-02-f8949-row-codes.md",
   "scope": [
     "each Form 8949 row shows its own column (f) code letters (B, W, BW, or none) as the 2025 instructions require",
     "the letters come from the row's recorded adjustments, not from the part label"
@@ -30,7 +31,8 @@
       "docs/phases/engine-breadth/milestones/f8949-row-codes.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-02-f8949-row-codes.md"
     ]
   }
 }
@@ -132,6 +134,29 @@ Foreman, 2026-12-02, on the P0 evidence.
    including a net-zero (g); an unadjusted box B sale next to a W sale
    shows an empty cell. Amounts, subtotals, Schedule D and Form 1040
    match v118.
+
+## Outcome
+
+From core-calculations v119 the projection emits one structured row per
+sale itemized in a Form 8949 attachment's proceeds part, and the page
+draws it with the sale's description, (d) proceeds, (e) basis, (g)
+adjustment and (f) letters. The letters come from the sale's own pinned
+components (Decision 2); box B/E rows never show B (Decision 3). The
+saved-model boundary refuses a row whose subject, citation, letters or
+amounts do not match its pinned sale, including two valid rows swapped,
+and a published v119 attachment without its root, without a row for
+every itemized sale, or with a part whose heading, subtotal or row set
+does not match its pinned itemization. The existing (d), (e) and (g) part sections and subtotals stay. Core
+v119 republishes v118's members with registry and release v117. On the
+recorded lists 764 save on both cores (11 stop at the sale migration);
+371 rows on 310 attachments gained column (f): 117 B, 57 W, 13 BW and
+184 blank. All 207,235 publication values match. The v118 demo's saved
+model and HTML are byte-identical; the recorded-list replay compares
+values. The demonstrated box B pair with one label is told apart by its
+amounts. Two box A rows in the demo share a label and all three amounts
+while carrying B and BW; nothing on the row tells them apart, and
+ordinals stay the parked ADR 0089 question. See
+the [Track 1 evidence](f8949-row-codes-evidence/track1.md).
 
 ## Contracts
 
