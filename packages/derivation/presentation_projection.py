@@ -39,7 +39,7 @@ import math
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from decimal import Decimal, InvalidOperation
-from functools import cached_property
+from functools import cache, cached_property
 from typing import Any, Callable, Sequence, cast
 
 from packages.derivation.derived_enumeration import derived_activity_present, fact_type_matches_symbol
@@ -6990,7 +6990,7 @@ def _validate_serialized_adjustment_correspondence(
     return serialized_rows
 
 
-def _derived_attachment_leaves(
+def _derived_attachment_subject_sources(
     spec: Mapping[str, Any],
     row_set: Mapping[str, Any],
     *,
@@ -7001,7 +7001,7 @@ def _derived_attachment_leaves(
     ledger: Mapping[str, Mapping[str, Any]],
     subjects: Mapping[str, str],
     run_id: str,
-) -> set[tuple[str, str]]:
+) -> dict[str, str]:
     """Reconcile the ordered itemization with the subtotal and recorded subjects."""
     from packages.derivation.publication_correspondence import matches_publication_act
     from packages.derivation.runner import _value_str, itemized_subject_results
@@ -7068,7 +7068,51 @@ def _derived_attachment_leaves(
         or Decimal(str(subtotal["value"])) != total
     ):
         raise PresentationModelError(f"derived attachment rows disagree with the ordered subtotal coverage for {symbol!r}")
-    return {(fid, "v1") for fid in leaves.values()}
+    return leaves
+
+
+_F8949_ATTACHMENT_ID = "tax.us.2025.rule.attachment.f8949"
+_F8949_ATTACHMENT_SYMBOL = "tax.us.2025.form8949.disposition"
+
+
+def _f8949_sale_display(part_id: str, sale: Mapping[str, Any], description: str) -> dict[str, Any]:
+    box = part_id.split("-")[1].upper()
+    correction = Decimal(0)
+    if part_id.endswith("-code-b-proceeds"):
+        correction = Decimal(str(sale["basis"])) - Decimal(str(sale["corrected_basis"]))
+    wash_field = (
+        "box_1g_wash_sale_disallowed_amount"
+        if part_id in {"box-a-proceeds", "box-d-proceeds"} else "wash_disallowed"
+    )
+    amounts = {key: Decimal(str(sale[key])) for key in ("proceeds", "basis", wash_field)}
+    if not all(amount.is_finite() for amount in (*amounts.values(), correction)):
+        raise ValueError("invalid Form 8949 sale amount")
+    wash = amounts[wash_field]
+    code = ("B" if correction else "") + ("W" if wash > 0 else "")
+    return {
+        "box": box, "description": description, "columnF": code,
+        "columnD": format(amounts["proceeds"], "f"),
+        "columnE": format(amounts["basis"], "f"),
+        "columnG": format(correction + wash, "f") if code else None,
+    }
+
+
+def _f8949_sale_rows(
+    part_id: str,
+    sales: Mapping[str, Mapping[str, Any]],
+    sites: Sequence[dict[str, Any]],
+    pin_labels: Mapping[str, str],
+) -> list[dict[str, Any]]:
+    sites_by_pin = {site["pinId"]: site for site in sites}
+    return [
+        {
+            "subject": subject, "citation": sites_by_pin[sale["id"]],
+            **_f8949_sale_display(
+                part_id, sale["value"], pin_labels.get(sale["id"], "Supporting record"),
+            ),
+        }
+        for subject, sale in sales.items()
+    ]
 
 
 def _resolve_attachment(
@@ -7085,6 +7129,7 @@ def _resolve_attachment(
     provenance_out: list[dict[str, Any]] | None = None,
     facts: Mapping[str, Fact] | None = None,
     members: Sequence[Mapping[str, Any]] | None = None,
+    show_f8949_row_codes: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Resolve one attachment citizen to its status entry and, only when
     published, its itemization detail (ADR-0056).
@@ -7164,6 +7209,7 @@ def _resolve_attachment(
                 current[fact_id] = fid
     parts: list[dict[str, Any]] = []
     for itemization in attachment["itemizations"]:
+        subject_sources: dict[str, str] = {}
         if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and not any(
             entry.get("part_id") == itemization["part_id"]
             for entry in (attachment_finding.get("value") or {}).get("itemizations", [])
@@ -7209,11 +7255,12 @@ def _resolve_attachment(
                     finding, publication_acts.get(finding["id"]), run_id, tie_row.get("act_id"),
                 ):
                     raise PresentationModelError("derived attachment subtotal disagrees with its publication act")
-                leaves = _derived_attachment_leaves(
+                subject_sources = _derived_attachment_subject_sources(
                     spec, rows[0], attachment_finding=attachment_finding, subtotal=finding,
                     publications=publications_by_id, acts=publication_acts, ledger=ledger,
                     subjects=current_subjects.get(spec["subject"]["id"], {}), run_id=run_id,
                 )
+                leaves = {(fid, "v1") for fid in subject_sources.values()}
             else:
                 positive_ids = {
                     row["finding_id"]
@@ -7248,11 +7295,15 @@ def _resolve_attachment(
                 f"Recorded: {plain(value_itemization['part_sum'])}. Limited to {limited['label']} of {plain(limited['value'])}. "
                 f"On this line: {plain(value)}. Not counted: {plain(value_itemization['not_counted'])}."
             )
-        parts.append({
+        part_model = {
             "heading": itemization["label"],
             "citationSites": sites,
             "tieOutText": tie_out_text,
-        })
+        }
+        if show_f8949_row_codes and part_id.endswith("-proceeds") and subject_sources:
+            sales = {subject: state.findings[source_id] for subject, source_id in subject_sources.items()}
+            part_model["saleRows"] = _f8949_sale_rows(part_id, sales, sites, pin_labels)
+        parts.append(part_model)
         if attachment.get("schema") in ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS:
             assert isinstance(value_itemization, dict)
             selected_adjustments = _validate_serialized_adjustment_correspondence(
@@ -7448,6 +7499,7 @@ def build_presentation_model(
         explains_identity_exclusivity_collision,
         labels_statement_questions,
         later_any_arm_refs_while_count_blocked,
+        shows_f8949_row_codes,
         unconfirmed_family_names_closure_question,
         withholding_statement_question_entities,
     )
@@ -7756,10 +7808,18 @@ def build_presentation_model(
             resolver_kwargs.update(
                 publication_acts=publication_acts, current_finding_ids=current_finding_ids, run_id=run_id,
             )
+        if (
+            attachment["id"] == _F8949_ATTACHMENT_ID and adopted_package is not None
+            and shows_f8949_row_codes(*adopted_package)
+        ):
+            resolver_kwargs["show_f8949_row_codes"] = True
         status, group = _resolve_attachment(attachment, **resolver_kwargs)
         attachments_out.append(status)
         if group is not None:
             citation_groups.append(group)
+            if resolver_kwargs.get("show_f8949_row_codes"):
+                row = _one_row(by_symbol.get(attachment["publishes"], []), symbol=attachment["publishes"])
+                graph_builder.add_root(row["finding_id"], role="output", authorization=authorization)
 
     unsupported_source_findings = [
         {
@@ -8388,6 +8448,114 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
         raise PresentationModelError("$.questionGroups: every group must be linked from a row")
 
 
+@cache
+def _f8949_itemization_specs() -> tuple[Mapping[str, Any], ...]:
+    # Core v119 adopts this immutable citizen. Its labels are the authority
+    # for saved headings, including headings of parts with no citation sites.
+    from packages.tax.loader import TAX_CONTENT_DIR
+
+    attachment = json.loads((TAX_CONTENT_DIR / "attachment.f8949.v8.json").read_bytes())
+    return tuple(attachment["itemizations"])
+
+
+def _f8949_pinned_parts(
+    model: Mapping[str, Any], graph: Mapping[str, Any],
+) -> list[dict[str, Any]] | None:
+    """Rebuild the complete ordered Form 8949 group from its pinned attachment."""
+    from packages.derivation.runner import derived_finding_id
+    from packages.tax.loader import shows_f8949_row_codes
+
+    published = any(
+        entry["id"] == _F8949_ATTACHMENT_ID and entry["resolved"]["disposition"] == "published"
+        for entry in model["attachments"]
+    )
+    has_group = any(group["id"] == _F8949_ATTACHMENT_ID for group in model["citationGroups"])
+    if not (published or has_group):
+        return None
+
+    nodes = graph["nodes"]
+    # The run's adoption pins identify a successor even when the attachment
+    # root has been removed. No optional presentation row is the version gate.
+    if not any(
+        edge["pin"]["role"] == "adoption"
+        and shows_f8949_row_codes(edge["pin"]["id"], edge["pin"]["version"])
+        for node in nodes.values() for edge in node["edges"]
+    ):
+        return None
+    if not published or not has_group:
+        raise ValueError("Form 8949 group disagrees with the published attachment status")
+    root, = (
+        root for root in graph["roots"] if root["role"] == "output"
+        and nodes[root["target"]]["symbol"] == _F8949_ATTACHMENT_SYMBOL
+    )
+    attachment = nodes[root["target"]]
+    pins = sorted(
+        (edge["pin"] for edge in attachment["edges"]),
+        key=lambda pin: (pin["role"], pin["id"], pin["version"]),
+    )
+    adoption, = (pin for pin in pins if pin["role"] == "adoption")
+    if (
+        not shows_f8949_row_codes(adoption["id"], adoption["version"])
+        or root.get("authorization") != model.get("authorization")
+        or derived_finding_id({"symbol": attachment["symbol"], "value": attachment["value"], "pins": pins})
+        != attachment["id"]
+    ):
+        raise ValueError("invalid Form 8949 attachment publication")
+
+    publications = {
+        edge["pin"]["id"]: nodes[edge["target"]]
+        for edge in attachment["edges"]
+        if edge["pin"]["role"] == "input" and edge["pin"].get("origin") == "derived"
+    }
+    parts = []
+    for spec, itemization in zip(_f8949_itemization_specs(), attachment["value"]["itemizations"], strict=True):
+        part_id, heading = spec["part_id"], spec["label"]
+        row_spec, = spec["row_sets"]
+        row_set, = itemization["row_sets"]
+        tie_out = itemization["tie_out"]
+        if part_id != itemization["part_id"] or tie_out["line_symbol"] != spec["tie_out"]["line_symbol"]:
+            raise ValueError("invalid Form 8949 itemization")
+        subtotal = _numeric_value(tie_out["line_value"], symbol=tie_out["line_symbol"])
+        sales = {}
+        for row in row_set["rows"]:
+            column = publications[row["finding_id"]]
+            symbol, sep, subject = column["symbol"].partition("|")
+            if (
+                column["kind"] != "derived" or not sep or not subject or subject in sales
+                or symbol != row_spec["rows"]["symbol"] or not subject.startswith(row_spec["rows"]["subject"]["id"] + "|")
+                or column["value"] != row["value"]
+            ):
+                raise ValueError("invalid Form 8949 column publication")
+            sale, = (
+                nodes[edge["target"]] for edge in column["edges"]
+                if edge["pin"]["role"] == "input" and edge["pin"].get("origin") == "assertion"
+                and nodes[edge["target"]]["kind"] == "input"
+            )
+            sales[subject] = sale
+        pins_by_sale = sorted({(sale["id"], sale["version"]) for sale in sales.values()})
+        sites = [_citation_site(f"{part_id}-src-{index}", pin_id, version, heading)
+                 for index, (pin_id, version) in enumerate(pins_by_sale)]
+        part: dict[str, Any] = {
+            "heading": heading, "tieOutText": f"Reported subtotal: {subtotal}", "citationSites": sites,
+        }
+        if part_id.endswith("-proceeds") and sales:
+            part["saleRows"] = _f8949_sale_rows(part_id, sales, sites, model["pinLabels"])
+        parts.append(part)
+    return parts
+
+
+def _validate_f8949_part(part: Mapping[str, Any], pinned: Mapping[str, Any], path: str) -> None:
+    for key in ("heading", "tieOutText", "citationSites"):
+        if part[key] != pinned[key]:
+            raise PresentationModelError(f"{path}.{key}: disagrees with the pinned itemization")
+    rows, expected = part.get("saleRows", []), pinned.get("saleRows", [])
+    if part.keys() != pinned.keys() or not isinstance(rows, list) or len(rows) != len(expected):
+        raise PresentationModelError(f"{path}.saleRows: expected complete coverage of the pinned itemization")
+    for index, (row, pinned_row) in enumerate(zip(rows, expected, strict=True)):
+        if row != pinned_row:
+            raise PresentationModelError(f"{path}.saleRows[{index}]: disagrees with the pinned sale")
+
+
 def validate_presentation_model(model: Mapping[str, Any]) -> None:
     """Strict structural validation: unknown keys and invalid combinations reject."""
     if model.get("schema") in {V2_PRESENTATION_MODEL_VERSION, PRESENTATION_MODEL_VERSION}:
@@ -8400,6 +8568,7 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
                 _validate_question_groups(model)
             graph = model["explanationGraph"]
             validate_graph(graph)
+            pinned_parts = _f8949_pinned_parts(model, graph) if schema_name == PRESENTATION_MODEL_VERSION else None
             if graph["run_id"] != model["runId"]:
                 raise ValueError("explanation run mismatch")
             roots = model["sectionRoots"]
@@ -8460,7 +8629,7 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
                 done.add(key)
             for key in disposition_nodes:
                 check_disposition(key)
-        except (KeyError, TypeError, ValueError) as exc:
+        except (AttributeError, InvalidOperation, KeyError, OSError, OverflowError, TypeError, ValueError) as exc:
             raise PresentationModelError("invalid shared explanation") from exc
         legacy = dict(model)
         legacy.pop("explanationGraph")
@@ -8477,8 +8646,14 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
                 legacy_sections.append(row)
             legacy["sections"] = legacy_sections
         legacy["schema"] = LEGACY_PRESENTATION_MODEL_VERSION
-        validate_presentation_model(legacy)
+        _validate_legacy_presentation_model(legacy, pinned_parts=pinned_parts)
         return
+    _validate_legacy_presentation_model(model)
+
+
+def _validate_legacy_presentation_model(
+    model: Mapping[str, Any], *, pinned_parts: Sequence[Mapping[str, Any]] | None = None,
+) -> None:
     _require_keys(
         model,
         frozenset({
@@ -8537,6 +8712,7 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
 
     if not isinstance(model["citationGroups"], list):
         raise PresentationModelError("$.citationGroups: expected a list")
+    seen_pinned_group = False
     for index, group in enumerate(model["citationGroups"]):
         path = f"$.citationGroups[{index}]"
         _require_keys(group, frozenset({"id", "title", "parts"}), frozenset(), path)
@@ -8546,12 +8722,20 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
             raise PresentationModelError(f"{path}.title: expected non-empty string")
         if not isinstance(group["parts"], list) or not group["parts"]:
             raise PresentationModelError(f"{path}.parts: expected a non-empty list")
+        optional_part_keys = {"adjustmentKind"}
+        check_pinned = pinned_parts is not None and group["id"] == _F8949_ATTACHMENT_ID
+        if check_pinned:
+            assert pinned_parts is not None
+            if seen_pinned_group or len(group["parts"]) != len(pinned_parts):
+                raise PresentationModelError(f"{path}.parts: expected the complete pinned Form 8949 group")
+            seen_pinned_group = True
+            optional_part_keys.add("saleRows")
         for part_index, part in enumerate(group["parts"]):
             part_path = f"{path}.parts[{part_index}]"
             _require_keys(
                 part,
                 frozenset({"heading", "citationSites", "tieOutText"}),
-                frozenset({"adjustmentKind"}),
+                frozenset(optional_part_keys),
                 part_path,
             )
             if not isinstance(part["heading"], str) or not part["heading"]:
@@ -8562,6 +8746,9 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
                 raise PresentationModelError(f"{part_path}.citationSites: expected a list")
             for site_index, site in enumerate(part["citationSites"]):
                 _validate_citation_site(site, f"{part_path}.citationSites[{site_index}]")
+            if check_pinned:
+                assert pinned_parts is not None
+                _validate_f8949_part(part, pinned_parts[part_index], part_path)
 
     if not isinstance(model["attachments"], list):
         raise PresentationModelError("$.attachments: expected a list")

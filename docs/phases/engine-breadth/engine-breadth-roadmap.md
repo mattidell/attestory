@@ -1777,9 +1777,9 @@ delivers an item removes it.
   view's private body, is trusted for the body it is handed with.
 - Form 8949 adjustment codes other than B and W (refused by answer on
   core v81).
-- Per-row Form 8949 column (f) code letters: B on a box B/E row with a
-  wrong reported basis, and BW on combined rows. Today the code shows only
-  in the part label.
+- Form 8949 code B on box B/E rows needs a recorded fact that the broker
+  showed a different basis. The current sale facts carry the filer's basis
+  and wash amount.
 - Making ADR-0061 Path B optional for box C/F-only returns changes when
   that answer is required, which is the owner's call. (Since core v89 the
   unanswered Path B is asked rather than blocking with no question.)

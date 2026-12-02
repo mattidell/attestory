@@ -242,12 +242,13 @@ DEMO_ROWS = (
 )
 
 
-def synthetic() -> Json:
+def synthetic_run(version: str, *, distinguish_box_b: bool = False) -> tuple[Json, rr.Acts, bytes, bytes]:
     h = rr._get_harness()
-    core = rr.resolve_core(CORE)
+    core = rr.resolve_core(version)
     acts = h.opened()
     for tag, kind, term, wash, corrected, _ in DEMO_ROWS:
-        acts = h.sale(acts, kind, term, tag=f"rowcodes.{tag}", proceeds=1000, basis=2000,
+        proceeds = 1200 if distinguish_box_b and tag == "b.w" else 1000
+        acts = h.sale(acts, kind, term, tag=f"rowcodes.{tag}", proceeds=proceeds, basis=2000,
                       wash=wash, corrected=corrected)
     acts = h.answer(acts, **h.honest({row[1] for row in DEMO_ROWS}, loss=True))
     acts = migrate_recorded_acts(acts)
@@ -267,13 +268,20 @@ def synthetic() -> Json:
             surface=surface, output_name="out.json",
         )
         require(result.refusal is None and result.publications is not None, "Demo coordinate run refused")
+        model_bytes = result.presentation_path.read_bytes()
         saved = {
             "outcome": "success",
             "findings": {p.finding["id"]: p.finding for p in result.publications},
             "report": json.loads(result.output_path.read_bytes()),
-            "model": json.loads(result.presentation_path.read_bytes()),
+            "model": json.loads(model_bytes),
         }
-        (SCRATCH / "demo.rowcodes.mixed.html").write_bytes(_render_page(REPO, workspace, result.presentation_path))
+        page_bytes = _render_page(REPO, workspace, result.presentation_path)
+    return saved, finished, model_bytes, page_bytes
+
+
+def synthetic() -> Json:
+    saved, finished, _, page = synthetic_run(CORE)
+    (SCRATCH / "demo.rowcodes.mixed.html").write_bytes(page)
     evidence = inspect_saved(saved, finished, demo=True)
     expected = {f"demo.rowcodes.{tag}": (tag[0].upper(), code) for tag, _, _, _, _, code in DEMO_ROWS}
     actual = {row["sale"]: (row["box"], row["codes"]) for row in evidence["rows"]}
