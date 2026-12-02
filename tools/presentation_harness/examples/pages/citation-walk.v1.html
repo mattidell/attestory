@@ -201,7 +201,7 @@ function pinLabel(pinId, pinVersion) {
   return label || (pinId + "@" + pinVersion);
 }
 
-function renderCitation(siteId, pinId, pinVersion) {
+function renderCitation(siteId, pinId, pinVersion, description) {
   const key = pinId + "@" + pinVersion;
   const siblings = (SITES_BY_PIN[key] || []).filter((s) => s.siteId !== siteId);
   const detailId = siteId + "-detail";
@@ -211,7 +211,7 @@ function renderCitation(siteId, pinId, pinVersion) {
     "aria-expanded": "false", "aria-controls": detailId,
     "data-pin-id": pinId, "data-pin-version": pinVersion,
   }, [
-    el("span", { class: "citation-label" }, [pinLabel(pinId, pinVersion)]),
+    el("span", { class: "citation-label" }, [description ?? pinLabel(pinId, pinVersion)]),
   ]);
 
   const dl = el("dl", null, [
@@ -591,6 +591,30 @@ function renderCitationGroup(container, group) {
   for (const part of group.parts || []) {
     container.appendChild(el("h3", null, [part.heading]));
     const wrap = el("div", null, []);
+    // BEGIN FORM 8949 SALE ROWS
+    if (part.saleRows) {
+      const headers = ["Box", "(a) Description", "(d) Proceeds", "(e) Basis", "(f) Code", "(g) Adjustment"].map((label) =>
+        el("th", { scope: "col" }, [label]));
+      const rows = part.saleRows.map(({ subject, box, description, columnD, columnE, columnF, columnG, citation }) =>
+        el("tr", { "data-sale-subject": subject }, [
+          el("td", null, [box]),
+          el("td", { "data-column": "a" }, [
+            renderCitation(citation.siteId, citation.pinId, citation.pinVersion, description),
+          ]),
+          el("td", { "data-column": "d" }, [columnD]),
+          el("td", { "data-column": "e" }, [columnE]),
+          el("td", { "data-column": "f" }, [columnF]),
+          el("td", { "data-column": "g" }, [columnG ?? ""]),
+        ]));
+      wrap.appendChild(el("table", null, [
+        el("thead", null, [el("tr", null, headers)]),
+        el("tbody", null, rows),
+      ]));
+      if (part.tieOutText) wrap.appendChild(el("p", { class: "explain" }, [part.tieOutText]));
+      container.appendChild(wrap);
+      continue;
+    }
+    // END FORM 8949 SALE ROWS
     for (const site of part.citationSites || []) {
       wrap.appendChild(renderCitation(site.siteId, site.pinId, site.pinVersion));
     }

@@ -1482,6 +1482,23 @@ W-2 wage and box 2 questions together, and line 25b asks the Form
 and 1099-R closures in one round. On the 775 recorded lists, 48 line occurrences in 8 lists gain a
 question; no line lost one, and v117 renders byte-identically.
 
+## Bounded return — Each Form 8949 Row Shows Its Own Code Letters (2025)
+
+[Plan](milestones/f8949-row-codes.md); retrospective:
+`docs/milestone-retrospectives/2026-12-02-f8949-row-codes.md`.
+Core v119, registry v117, release v117; projection and page change; no
+schema file.
+
+From core v119 the saved page draws one Form 8949 row per sale with its
+description, proceeds, basis, adjustment and column (f) code letters.
+The letters come from the sale's own recorded components: B for a basis
+correction, W for a positive wash amount, BW for both even when (g)
+nets to zero, and an empty cell for neither. The saved-model boundary
+refuses a row whose citation, letters or amounts do not match its
+pinned sale. On the recorded lists, 371 rows on 310 attachments gained
+column (f) (117 B, 57 W, 13 BW, 184 blank) and every value is
+unchanged; the v118 demo renders byte-identically.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1777,9 +1794,9 @@ delivers an item removes it.
   view's private body, is trusted for the body it is handed with.
 - Form 8949 adjustment codes other than B and W (refused by answer on
   core v81).
-- Per-row Form 8949 column (f) code letters: B on a box B/E row with a
-  wrong reported basis, and BW on combined rows. Today the code shows only
-  in the part label.
+- Form 8949 code B on box B/E rows needs a recorded fact that the broker
+  showed a different basis. The current sale facts carry the filer's basis
+  and wash amount.
 - Making ADR-0061 Path B optional for box C/F-only returns changes when
   that answer is required, which is the owner's call. (Since core v89 the
   unanswered Path B is asked rather than blocking with no question.)
@@ -1920,6 +1937,10 @@ delivers an item removes it.
   every cause that can block the line, and the generic remedy. A reason
   naming only the loss needs a value rule to carry a selection reason or a
   check to carry a subject; both are derivation changes.
+- Two Form 8949 rows can share a description and all three amounts
+  while carrying different code letters (B and BW); nothing on the row
+  tells them apart (f8949-row-codes). The ordinals question below
+  applies.
 - Statements of one form whose labels and payer or broker names both
   repeat still get identical questions (ADR 0089 second amendment);
   ordinals or other details would need their own decision.

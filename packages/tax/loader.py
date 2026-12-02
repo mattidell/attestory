@@ -103,6 +103,16 @@ def later_any_arm_refs_while_count_blocked(package_id: str, version: str) -> boo
     return _version_rank(version) >= _LATER_ANY_ARM_REFS_FROM
 
 
+def shows_f8949_row_codes(package_id: str, version: str) -> bool:
+    """Whether the adopted core projects Form 8949 column (f) by sale."""
+    return (
+        package_id == _CORE_CALCULATIONS
+        and version.startswith("v")
+        and version[1:].isdigit()
+        and _version_rank(version) >= 119
+    )
+
+
 # Core v118 is the first package on which a row blocked on its ``requires``
 # also names every cause its ``when`` and ``value`` reach whatever the
 # unanswered inputs are.
@@ -348,9 +358,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v118 change no sale surface.
+# its repair v112, and cores v113 through v119 keep the same sale inputs.
 SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118")
+    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119")
 )
 
 
@@ -464,6 +474,7 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v117"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         # Core v118 republishes v117's members and carries v117's map.
         ("tax.us.2025.package.core-calculations", "v118"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v119"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1146,6 +1157,10 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
         # Core v118 republishes v117's members unchanged; a blocked row names
         # every unconditional cause. It carries v117's declaration.
         ("tax.us.2025.package.core-calculations", "v118"): {
+            "presence_pairs": dict(gambling["presence_pairs"]),
+            "value_domains": dict(gambling["value_domains"]),
+        },
+        ("tax.us.2025.package.core-calculations", "v119"): {
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },

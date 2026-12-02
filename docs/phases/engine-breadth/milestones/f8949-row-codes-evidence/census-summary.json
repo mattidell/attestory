@@ -1,0 +1,322 @@
+{
+  "core": "v118",
+  "recorded": {
+    "after_sale_migration": {
+      "adjusted_rows": 245,
+      "adjusted_rows_with_published_attachment": 187,
+      "attachments": {
+        "blocked": 256,
+        "inapplicable": 198,
+        "published": 310
+      },
+      "code_counts": {
+        "B": 157,
+        "BW": 13,
+        "W": 75
+      },
+      "lists": 775,
+      "lists_with_computed_adjusted_rows": 221,
+      "outcomes": {
+        "migration error": 11,
+        "success": 764
+      },
+      "rows_by_box_code_and_surface": [
+        {
+          "box": "A",
+          "codes": "B",
+          "count": 35,
+          "fact_type": "tax.us.2025.f1099b.code-b-st-txn",
+          "release_f": "attachment absent",
+          "rule": "tax.us.2025.rule.f1099b.code-b-st-txn.derived-adjustment",
+          "saved_page_context": "omitted",
+          "saved_page_f": "attachment absent"
+        },
+        {
+          "box": "A",
+          "codes": "B",
+          "count": 80,
+          "fact_type": "tax.us.2025.f1099b.code-b-st-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.code-b-st-txn.derived-adjustment",
+          "saved_page_context": "code B part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "A",
+          "codes": "BW",
+          "count": 11,
+          "fact_type": "tax.us.2025.f1099b.code-b-st-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.code-b-st-txn.derived-adjustment",
+          "saved_page_context": "code B part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "A",
+          "codes": "W",
+          "count": 10,
+          "fact_type": "tax.us.2025.f1099b.covered-w-st-txn",
+          "release_f": "attachment absent",
+          "rule": "tax.us.2025.rule.f1099b.covered-w-st-txn.derived-adjustment",
+          "saved_page_context": "omitted",
+          "saved_page_f": "attachment absent"
+        },
+        {
+          "box": "A",
+          "codes": "W",
+          "count": 27,
+          "fact_type": "tax.us.2025.f1099b.covered-w-st-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.covered-w-st-txn.derived-adjustment",
+          "saved_page_context": "wash-sale part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "B",
+          "codes": "W",
+          "count": 2,
+          "fact_type": "tax.us.2025.f1099b.noncovered-st-txn",
+          "release_f": "attachment absent",
+          "rule": "tax.us.2025.rule.f1099b.noncovered-st-txn.derived-adjustment",
+          "saved_page_context": "omitted",
+          "saved_page_f": "attachment absent"
+        },
+        {
+          "box": "B",
+          "codes": "W",
+          "count": 3,
+          "fact_type": "tax.us.2025.f1099b.noncovered-st-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.noncovered-st-txn.derived-adjustment",
+          "saved_page_context": "wash-sale part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "C",
+          "codes": "W",
+          "count": 5,
+          "fact_type": "tax.us.2025.f8949.no1099b-st-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f8949.no1099b-st-txn.derived-adjustment",
+          "saved_page_context": "wash-sale part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "D",
+          "codes": "B",
+          "count": 5,
+          "fact_type": "tax.us.2025.f1099b.code-b-lt-txn",
+          "release_f": "attachment absent",
+          "rule": "tax.us.2025.rule.f1099b.code-b-lt-txn.derived-adjustment",
+          "saved_page_context": "omitted",
+          "saved_page_f": "attachment absent"
+        },
+        {
+          "box": "D",
+          "codes": "B",
+          "count": 37,
+          "fact_type": "tax.us.2025.f1099b.code-b-lt-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.code-b-lt-txn.derived-adjustment",
+          "saved_page_context": "code B part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "D",
+          "codes": "BW",
+          "count": 2,
+          "fact_type": "tax.us.2025.f1099b.code-b-lt-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.code-b-lt-txn.derived-adjustment",
+          "saved_page_context": "code B part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "D",
+          "codes": "W",
+          "count": 6,
+          "fact_type": "tax.us.2025.f1099b.covered-w-lt-txn",
+          "release_f": "attachment absent",
+          "rule": "tax.us.2025.rule.f1099b.covered-w-lt-txn.derived-adjustment",
+          "saved_page_context": "omitted",
+          "saved_page_f": "attachment absent"
+        },
+        {
+          "box": "D",
+          "codes": "W",
+          "count": 20,
+          "fact_type": "tax.us.2025.f1099b.covered-w-lt-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.covered-w-lt-txn.derived-adjustment",
+          "saved_page_context": "wash-sale part heading",
+          "saved_page_f": "no cell"
+        },
+        {
+          "box": "E",
+          "codes": "W",
+          "count": 2,
+          "fact_type": "tax.us.2025.f1099b.noncovered-lt-txn",
+          "release_f": "no field",
+          "rule": "tax.us.2025.rule.f1099b.noncovered-lt-txn.derived-adjustment",
+          "saved_page_context": "wash-sale part heading",
+          "saved_page_f": "no cell"
+        }
+      ]
+    },
+    "as_recorded": {
+      "adjusted_rows": 0,
+      "adjusted_rows_with_published_attachment": 0,
+      "attachments": {
+        "blocked": 19,
+        "inapplicable": 57
+      },
+      "code_counts": {},
+      "lists": 775,
+      "lists_with_computed_adjusted_rows": 0,
+      "outcomes": {
+        "error": 11,
+        "refused": 688,
+        "success": 76
+      },
+      "rows_by_box_code_and_surface": []
+    }
+  },
+  "synthetic": {
+    "attachment": "published",
+    "outcome": "success",
+    "rows": [
+      {
+        "box": "A",
+        "codes": "B",
+        "fact_type": "tax.us.2025.f1099b.code-b-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.code-b-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.a.b",
+        "saved_page_context": "code B part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "A",
+        "codes": "BW",
+        "fact_type": "tax.us.2025.f1099b.code-b-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.code-b-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.a.bw",
+        "saved_page_context": "code B part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "A",
+        "codes": "BW",
+        "fact_type": "tax.us.2025.f1099b.code-b-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.code-b-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.a.bw-zero-net",
+        "saved_page_context": "code B part heading",
+        "saved_page_f": "no cell",
+        "zero_g": true
+      },
+      {
+        "box": "A",
+        "codes": "W",
+        "fact_type": "tax.us.2025.f1099b.covered-w-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.covered-w-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.a.w",
+        "saved_page_context": "wash-sale part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "B",
+        "codes": "",
+        "fact_type": "tax.us.2025.f1099b.noncovered-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.noncovered-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.b.none",
+        "saved_page_context": "no adjustment citation",
+        "saved_page_f": "no cell",
+        "zero_g": true
+      },
+      {
+        "box": "B",
+        "codes": "W",
+        "fact_type": "tax.us.2025.f1099b.noncovered-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.noncovered-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.b.w",
+        "saved_page_context": "wash-sale part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "C",
+        "codes": "W",
+        "fact_type": "tax.us.2025.f8949.no1099b-st-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f8949.no1099b-st-txn.derived-adjustment",
+        "sale": "demo.rowcodes.c.w",
+        "saved_page_context": "wash-sale part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "D",
+        "codes": "B",
+        "fact_type": "tax.us.2025.f1099b.code-b-lt-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.code-b-lt-txn.derived-adjustment",
+        "sale": "demo.rowcodes.d.b",
+        "saved_page_context": "code B part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "D",
+        "codes": "BW",
+        "fact_type": "tax.us.2025.f1099b.code-b-lt-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.code-b-lt-txn.derived-adjustment",
+        "sale": "demo.rowcodes.d.bw",
+        "saved_page_context": "code B part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "D",
+        "codes": "W",
+        "fact_type": "tax.us.2025.f1099b.covered-w-lt-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.covered-w-lt-txn.derived-adjustment",
+        "sale": "demo.rowcodes.d.w",
+        "saved_page_context": "wash-sale part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "E",
+        "codes": "W",
+        "fact_type": "tax.us.2025.f1099b.noncovered-lt-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f1099b.noncovered-lt-txn.derived-adjustment",
+        "sale": "demo.rowcodes.e.w",
+        "saved_page_context": "wash-sale part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      },
+      {
+        "box": "F",
+        "codes": "W",
+        "fact_type": "tax.us.2025.f8949.no1099b-lt-txn",
+        "release_f": "no field",
+        "rule": "tax.us.2025.rule.f8949.no1099b-lt-txn.derived-adjustment",
+        "sale": "demo.rowcodes.f.w",
+        "saved_page_context": "wash-sale part heading",
+        "saved_page_f": "no cell",
+        "zero_g": false
+      }
+    ]
+  }
+}

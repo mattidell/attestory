@@ -35,6 +35,8 @@ from packages.derivation.loader import DerivationSchemas
 
 PAGE_RELATIVE_PATH = Path("packages/presentation/pages/citation-walk.v1.html")
 _MODEL_ASSIGNMENT = "const MODEL = Object.freeze(__MODEL_JSON__);"
+_SALE_ROWS_START = "    // BEGIN FORM 8949 SALE ROWS\n"
+_SALE_ROWS_END = "    // END FORM 8949 SALE ROWS\n"
 
 # The evaluation fixture page under tools/presentation_harness/examples/ states
 # in its title, its header, and its own comment that it carries synthetic
@@ -167,6 +169,15 @@ def _render_page(repo_root: Path, capability: WorkspaceCapability, model_path: P
         raise PresentationSessionError("presentation-page-declares-provenance")
     if page.count(_MODEL_ASSIGNMENT) != 1:
         raise PresentationSessionError("presentation-page-unavailable")
+    # The validated successor payload selects the renderer. Strip its script
+    # from legacy models so the served HTML retains the original bytes.
+    if not any("saleRows" in part for group in model["citationGroups"] for part in group["parts"]):
+        before, start, successor = page.partition(_SALE_ROWS_START)
+        if start:
+            _, end, after = successor.partition(_SALE_ROWS_END)
+            if not end:
+                raise PresentationSessionError("presentation-page-unavailable")
+            page = before + after
     return page.replace(
         _MODEL_ASSIGNMENT,
         f"const MODEL = Object.freeze({payload});",
