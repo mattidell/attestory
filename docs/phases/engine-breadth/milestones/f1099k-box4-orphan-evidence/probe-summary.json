@@ -1,0 +1,362 @@
+{
+  "design": {
+    "route1-answer-matching-statement": {
+      "legacyFindingCurrent": false,
+      "newBox4Reachable": true,
+      "page": {
+        "box4Questions": [],
+        "disposition": "published_value",
+        "value": "150"
+      },
+      "statementKeys": {
+        "payer": "demo.platform.a",
+        "statement": "demo.stmt.a",
+        "tax-year": "2025"
+      }
+    },
+    "route1-answer-no-statement": {
+      "legacyFindingCurrent": false,
+      "legacyFindingKeptInHistory": true,
+      "page": {
+        "box4Questions": [],
+        "disposition": "computed_zero",
+        "value": "0"
+      }
+    },
+    "route1-upgrade-then-answer": {
+      "pageAfterAdoption": {
+        "answerTargets": [
+          "tax.us.2025.f1099k.box1a-gross-amount|payer=demo.platform.a,statement=demo.stmt.a,tax-year=2025"
+        ],
+        "box4Questions": [
+          {
+            "kind": "review",
+            "statementLabel": {
+              "lender": "Synthetic",
+              "statement": "Synthetic",
+              "taxYear": "2025"
+            }
+          }
+        ],
+        "codes": [
+          "DEPENDENCY_ABSENT"
+        ],
+        "disposition": "blocked"
+      },
+      "pageAfterAnswer": {
+        "box4Questions": [],
+        "disposition": "computed_zero",
+        "value": "0"
+      }
+    },
+    "route2b-answer-no-statement": {
+      "pageAfterClosure": {
+        "box4Questions": [],
+        "disposition": "computed_zero",
+        "value": "0"
+      },
+      "pageAfterRetraction": {
+        "box4Questions": [
+          {
+            "kind": "closure"
+          }
+        ],
+        "codes": [
+          "SOURCE_SET_UNCLOSED"
+        ],
+        "disposition": "blocked"
+      }
+    }
+  },
+  "labels": {
+    "one-payer-two-statements": {
+      "line25b": "published_value",
+      "statements": [
+        {
+          "box1a": 880.0,
+          "box4": 0.29,
+          "entryOrder": 2,
+          "payerLabel": "Synthetic platform",
+          "pinLabel": "Synthetic Form 1099-K (Synthetic platform)",
+          "samePayerEntityAsOther": true,
+          "statementLabel": "Synthetic Form 1099-K"
+        },
+        {
+          "box1a": 880.0,
+          "box4": 0.29,
+          "entryOrder": 1,
+          "payerLabel": "Synthetic platform",
+          "pinLabel": "Synthetic Form 1099-K (Synthetic platform)",
+          "samePayerEntityAsOther": true,
+          "statementLabel": "Synthetic Form 1099-K"
+        }
+      ],
+      "value": "1"
+    },
+    "two-payers-same-labels": {
+      "line25b": "published_value",
+      "statements": [
+        {
+          "box1a": 880.0,
+          "box4": 0.29,
+          "entryOrder": 1,
+          "payerLabel": "Synthetic",
+          "pinLabel": "Synthetic (Synthetic)",
+          "samePayerEntityAsOther": false,
+          "statementLabel": "Synthetic"
+        },
+        {
+          "box1a": 880.0,
+          "box4": 0.29,
+          "entryOrder": 2,
+          "payerLabel": "Synthetic",
+          "pinLabel": "Synthetic (Synthetic)",
+          "samePayerEntityAsOther": false,
+          "statementLabel": "Synthetic"
+        }
+      ],
+      "value": "1"
+    }
+  },
+  "routes": {
+    "route1-legacy-box4-only": {
+      "page": {
+        "answerTargets": [
+          "tax.us.2025.f1099k.box1a-gross-amount|payer=demo.platform.a,statement=demo.stmt.a,tax-year=2025"
+        ],
+        "box4Questions": [
+          {
+            "kind": "review",
+            "statementLabel": {
+              "lender": "Synthetic",
+              "statement": "Synthetic",
+              "taxYear": "2025"
+            }
+          }
+        ],
+        "codes": [
+          "DEPENDENCY_ABSENT"
+        ],
+        "disposition": "blocked"
+      },
+      "pageAfterNewStatement": {
+        "answerTargets": [
+          "tax.us.2025.f1099k.box1a-gross-amount|payer=demo.platform.a,statement=demo.stmt.a,tax-year=2025"
+        ],
+        "box4Questions": [
+          {
+            "kind": "review",
+            "statementLabel": {
+              "lender": "Synthetic",
+              "statement": "Synthetic",
+              "taxYear": "2025"
+            }
+          }
+        ],
+        "codes": [
+          "DEPENDENCY_ABSENT"
+        ],
+        "disposition": "blocked"
+      },
+      "recorders": {
+        "prepare_f1099k_statement_review(no keys)": {
+          "closedEmpty": true,
+          "result": "shown",
+          "statementKeys": null
+        },
+        "prepare_f1099k_statement_review(statement_keys=orphan keys)": {
+          "closedEmpty": true,
+          "result": "shown",
+          "statementKeys": null
+        },
+        "record_f1099k_box4_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "statement with keys {'payer': 'demo.platform.a', 'statement': 'demo.stmt.a', 'tax-year': '2025'} is not a current Form 1099-K statement",
+          "result": "refused"
+        },
+        "record_f1099k_box4_durably(corrected=True)": {
+          "error": "F1099KRecordingRefused",
+          "message": "statement with keys {'payer': 'demo.platform.a', 'statement': 'demo.stmt.a', 'tax-year': '2025'} is not a current Form 1099-K statement",
+          "result": "refused"
+        },
+        "record_f1099k_no_statements_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "family closure already recorded for horizon demo.probe.f1099k.h0",
+          "result": "refused"
+        },
+        "record_f1099k_statement_durably(payer, ref=demo.stmt.a)": {
+          "result": "saved",
+          "revision": 415
+        },
+        "retract_f1099k_statement_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "statement with keys {'payer': 'demo.platform.a', 'statement': 'demo.stmt.a', 'tax-year': '2025'} is not a current Form 1099-K statement",
+          "result": "refused"
+        },
+        "withdraw_f1099k_statement_answer_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "withdrawal target is not a Form 1099-K circumstance answer: demo.fk.f1099k.box4",
+          "result": "refused"
+        }
+      }
+    },
+    "route1-legacy-box4-only-recorder-keys": {
+      "page": {
+        "answerTargets": [
+          "tax.us.2025.f1099k.box1a-gross-amount|payer=demo.platform.a,statement=stmt.demo.platform.a.2025.demo.k1,tax-year=2025"
+        ],
+        "box4Questions": [
+          {
+            "kind": "review",
+            "statementLabel": {
+              "lender": "Synthetic",
+              "statement": "Synthetic",
+              "taxYear": "2025"
+            }
+          }
+        ],
+        "codes": [
+          "DEPENDENCY_ABSENT"
+        ],
+        "disposition": "blocked"
+      },
+      "pageAfterRecord": {
+        "box4Questions": [],
+        "disposition": "published_value",
+        "value": "150"
+      },
+      "recorders": {
+        "record_f1099k_statement_durably(payer, ref=demo.k1)": {
+          "result": "saved",
+          "revision": 415
+        }
+      }
+    },
+    "route1-upgrade-from-v119": {
+      "pageV119": {
+        "box4Questions": [],
+        "disposition": "computed_zero",
+        "value": "0"
+      },
+      "recorders": {
+        "record_f1099k_box4_durably(adoption=v120, amounts=[])": {
+          "error": "F1099KRecordingRefused",
+          "message": "review every Form 1099-K statement and answer its box 4 before upgrading",
+          "result": "refused"
+        }
+      }
+    },
+    "route2-product-removal": {
+      "pageAfterClosure": {
+        "box4Questions": [],
+        "disposition": "computed_zero",
+        "value": "0"
+      },
+      "pageAfterRemoval": {
+        "box4Questions": [
+          {
+            "kind": "closure"
+          }
+        ],
+        "codes": [
+          "SOURCE_SET_UNCLOSED"
+        ],
+        "disposition": "blocked"
+      },
+      "pageBefore": {
+        "box4Questions": [],
+        "disposition": "published_value",
+        "value": "150"
+      },
+      "recorders": {
+        "retract_f1099k_statement_durably": {
+          "result": "saved",
+          "revision": 401
+        }
+      }
+    },
+    "route2b-raw-box1a-removal": {
+      "page": {
+        "answerTargets": [
+          "tax.us.2025.f1099k.box1a-gross-amount|payer=demo.platform.a,statement=demo.stmt.a,tax-year=2025"
+        ],
+        "box4Questions": [
+          {
+            "kind": "review",
+            "statementLabel": {
+              "lender": "Synthetic",
+              "statement": "Synthetic",
+              "taxYear": "2025"
+            }
+          }
+        ],
+        "codes": [
+          "DEPENDENCY_ABSENT"
+        ],
+        "disposition": "blocked"
+      },
+      "pageAfterNoStatementsAnswer": {
+        "answerTargets": [
+          "tax.us.2025.f1099k.box1a-gross-amount|payer=demo.platform.a,statement=demo.stmt.a,tax-year=2025"
+        ],
+        "box4Questions": [
+          {
+            "kind": "review",
+            "statementLabel": {
+              "lender": "Synthetic",
+              "statement": "Synthetic",
+              "taxYear": "2025"
+            }
+          }
+        ],
+        "codes": [
+          "DEPENDENCY_ABSENT"
+        ],
+        "disposition": "blocked"
+      },
+      "recorders": {
+        "prepare_f1099k_statement_review(no keys)": {
+          "error": "F1099KReviewRefused",
+          "message": "no Form 1099-K statement found to review",
+          "result": "refused"
+        },
+        "prepare_f1099k_statement_review(statement_keys=orphan keys)": {
+          "error": "F1099KReviewRefused",
+          "message": "no Form 1099-K statement found to review",
+          "result": "refused"
+        },
+        "record_f1099k_box4_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "statement with keys {'payer': 'demo.platform.a', 'statement': 'demo.stmt.a', 'tax-year': '2025'} is not a current Form 1099-K statement",
+          "result": "refused"
+        },
+        "record_f1099k_box4_durably(corrected=True)": {
+          "error": "F1099KRecordingRefused",
+          "message": "statement with keys {'payer': 'demo.platform.a', 'statement': 'demo.stmt.a', 'tax-year': '2025'} is not a current Form 1099-K statement",
+          "result": "refused"
+        },
+        "record_f1099k_no_statements_durably": {
+          "result": "saved",
+          "revision": 388
+        },
+        "retract_f1099k_statement_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "statement with keys {'payer': 'demo.platform.a', 'statement': 'demo.stmt.a', 'tax-year': '2025'} is not a current Form 1099-K statement",
+          "result": "refused"
+        },
+        "withdraw_f1099k_statement_answer_durably": {
+          "error": "F1099KRecordingRefused",
+          "message": "withdrawal target is not a Form 1099-K circumstance answer: f1099k.box4.finding.de8a7be6ed776926f065ba9c.0",
+          "result": "refused"
+        }
+      }
+    },
+    "route3-product-correction": {
+      "page": {
+        "box4Questions": [],
+        "disposition": "published_value",
+        "value": "151"
+      }
+    }
+  }
+}
