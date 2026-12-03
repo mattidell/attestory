@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "f1099k-box4-orphan",
-  "status": "Open 2026-12-02. P0 census and design.",
+  "status": "Closed 2026-12-02. Recorder, review and page change on core v120; no new core.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-02-f1099k-box4-orphan.md",
   "scope": [
     "a Form 1099-K box 4 finding left with no matching statement can be resolved through the product, so line 25b is not blocked with no exit",
     "the same-name, same-payer label question is decided as parked (ADR 0089 ordinals)"
@@ -30,7 +31,8 @@
       "docs/phases/engine-breadth/milestones/f1099k-box4-orphan.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-02-f1099k-box4-orphan.md"
     ]
   }
 }
@@ -141,6 +143,35 @@ Foreman, 2026-12-02, on the P0 evidence.
    the recorder leaves an orphan that the "no Form 1099-K" answer
    clears. Returns without an orphan keep every value, and v119 replays
    unchanged.
+
+## Outcome
+
+On core v120 the statement review shows a Form 1099-K box 4 amount with
+no matching statement: its payer, statement label, amount and statement
+identity, every conflicting box 4 finding at that identity, and the two
+answers with what each does to line 25b. On the read-only page, each
+blocked line 25b question opens a panel for its own amount (with the
+entry position within the payer when two panels would otherwise read
+the same); the answer itself is saved through the revision-checked
+recorders, as for every other question. "Here is the matching
+statement" records box 1a and box 4 at the reviewed identity, keeps one
+current statement, and binds only when the entered box 4 equals the
+reviewed amount in cents, on that answer and on ordinary statement
+entry alike; a different amount is refused with both amounts named and
+a pointer to removal followed by a normal entry. Where more than one
+box 4 finding is current at the identity, binding waits until the filer
+removes the others explicitly. A
+bound statement can be corrected at the same identity. "No Form 1099-K
+shows this amount" (the panel says "Remove this amount from line
+25b") records the answer, its evidence and the exact finding in one
+save with the retraction; the finding stays in history.
+A removed box 1a identity offers only retraction. A v119 log with a
+leftover amount now upgrades to v120 and reaches the review instead of
+being refused. No content successor, core, schema or kernel change; the
+page script is stripped when there is no review data, so other pages
+keep their bytes, and v119 replays unchanged. Two statements sharing
+name and payer still share a label (Decision 5). See the
+[Track 1 evidence](f1099k-box4-orphan-evidence/track1.md).
 
 ## Contracts
 
