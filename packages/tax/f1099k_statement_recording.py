@@ -683,7 +683,7 @@ def record_f1099k_statement_durably(
     before = _read_for_save(log, expected_revision)
 
     package = package_in_force(before.acts)
-    successor_box4 = package == f1099k_box4.CORE
+    successor_box4 = package in f1099k_box4.CORES
     if successor_box4:
         registry = companion_registry_for_package(registry, package)
         _validate_box4_amount(box4)
@@ -698,7 +698,7 @@ def record_f1099k_statement_durably(
         statement_keys = dict(statement_keys)
         _validate_statement_keys(statement_keys)
         if not successor_box4 or statement_ref is not None:
-            raise F1099KRecordingRefused("statement_keys selects a Form 1099-K identity on core v120")
+            raise F1099KRecordingRefused("statement_keys selects a Form 1099-K identity only on a core with box 4 statements")
         if tax_year != statement_keys["tax-year"] or payer_id not in (None, statement_keys["payer"]):
             raise F1099KRecordingRefused("payer and tax year must agree with the statement identity")
         payer_id = statement_keys["payer"]
@@ -1561,7 +1561,7 @@ def retract_f1099k_statement_durably(
     _require_provenance(submission_id, actor, at)
     before = _read_for_save(log, expected_revision)
     package = package_in_force(before.acts)
-    if package == f1099k_box4.CORE:
+    if package in f1099k_box4.CORES:
         registry = companion_registry_for_package(registry, package)
 
     if statement_keys is not None:
@@ -1647,7 +1647,7 @@ def retract_f1099k_statement_durably(
     state = apply_act(state, member_transition_act, registry)
     staged.append(member_transition_act)
 
-    if package == f1099k_box4.CORE:
+    if package in f1099k_box4.CORES:
         successor_id = fact_id_for(f1099k_box4.BOX4, tuple(sorted(norm_keys.items())))
         if _current_finding(state, successor_id, compute_currency(state).current_finding_ids):
             horizon = current_horizon_id(state.horizon_state, family=BOX4_FAMILY, scope=scope)
@@ -1851,7 +1851,7 @@ def record_f1099k_box4_durably(
             raise F1099KRecordingRefused("box 4 upgrade requires a package adoption")
         staged.append({**adoption, "committed_against": expected_revision})
     package = package_in_force(staged)
-    if package != f1099k_box4.CORE:
+    if package not in f1099k_box4.CORES:
         raise F1099KRecordingRefused("the adopted core does not read these box 4 answers")
     registry = companion_registry_for_package(registry, package)
     scope = dict(family_scope or DEFAULT_FAMILY_SCOPE)
@@ -1917,7 +1917,7 @@ def retract_f1099k_box4_unmatched_durably(
     _validate_statement_keys(statement_keys)
     before = _read_for_save(log, expected_revision)
     package = package_in_force(before.acts)
-    if package != f1099k_box4.CORE:
+    if package not in f1099k_box4.CORES:
         raise F1099KRecordingRefused("the adopted core does not review unmatched box 4")
     registry = companion_registry_for_package(registry, package)
     state = _state if _state is not None else project(before.acts, registry)
@@ -2027,7 +2027,7 @@ def close_f1099k_box4_durably(
     _require_provenance(submission_id, actor, at)
     before = _read_for_save(log, expected_revision)
     package = package_in_force(before.acts)
-    if package != f1099k_box4.CORE:
+    if package not in f1099k_box4.CORES:
         raise F1099KRecordingRefused("the adopted core does not read this box 4 closure")
     registry = companion_registry_for_package(registry, package)
     scope = dict(family_scope or DEFAULT_FAMILY_SCOPE)

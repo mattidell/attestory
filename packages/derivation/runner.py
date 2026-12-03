@@ -35,6 +35,7 @@ from packages.derivation.evaluator import (
     EvalBlocked,
     PairedSourceRow,
     SubjectResults,
+    collect_decided_causes,
     collect_unconditional_causes,
     categorical_domain_key,
     evaluate,
@@ -294,7 +295,8 @@ def _is_closure_check_witness(rule: dict[str, Any]) -> bool:
 
 
 def _box4_closure_causes(
-    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment,
+    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment, *,
+    settle_decided: bool,
 ) -> list[str] | None:
     from packages.tax.f1099k_box4 import FAMILY, READINESS
 
@@ -314,7 +316,8 @@ def _box4_closure_causes(
     original = [arg for arg in when["args"] if arg not in new_guards]
     if len(original) != len(when["args"]) - len(new_guards):
         return None
-    other_withholding = collect_unconditional_causes({**when, "args": original}, env)
+    collect = collect_decided_causes if settle_decided else collect_unconditional_causes
+    other_withholding = collect({**when, "args": original}, env)
     subtotal = "tax.us.2025.f1099k.b4-withholding-subtotal"
     causes = [*block.missing, *(name for name in missing if name != subtotal), *other_withholding.names]
     return list(dict.fromkeys(causes))
@@ -538,6 +541,11 @@ class _Run:
         self.symbol_fact_types: dict[str, str] = {}
         self.symbol_fact_versions: dict[str, str] = {}
         self.symbol_result_fact_types: dict[str, tuple[str, str]] = {}
+        self.declared_input_types: dict[str, tuple[str, str]] = {
+            binding["symbol"]: (binding["fact_type"]["id"], version)
+            for binding in ctx.input_bindings
+            if isinstance(version := binding["fact_type"].get("version"), str)
+        }
         self.categorical_domains: dict[str, list[str]] = {}
         fact_versions_by_id: dict[str, set[str]] = {}
 
@@ -703,6 +711,7 @@ class _Run:
             symbol_result_fact_types=self.symbol_result_fact_types,
             record_later_any_refs=self._later_any_arm_refs_while_count_blocked(),
             paired_sources=self.paired_sources(),
+            declared_input_types=self.declared_input_types,
         )
 
     def paired_sources(self) -> dict[str, tuple[PairedSourceRow, ...]]:
@@ -1604,7 +1613,9 @@ class _Run:
                     try:
                         evaluate(rule["when"], self.env(), preflight)
                     except EvalBlocked as exc:
-                        if causes := _box4_closure_causes(rule, exc, missing, self.env()):
+                        if causes := _box4_closure_causes(
+                            rule, exc, missing, self.env(), settle_decided=self._settles_decided_causes(),
+                        ):
                             self._record_blocked(rule, preflight, exc.category, causes)
                             return "blocked"
                         for name in _later_arm_names(exc):
@@ -1830,6 +1841,13 @@ class _Run:
             return False
         return unconditional_causes_named(package_id, version)
 
+    def _settles_decided_causes(self) -> bool:
+        from packages.tax.loader import settles_decided_causes
+
+        pin = self.ctx.adoption_pin
+        package_id, version = pin.get("id"), pin.get("version")
+        return isinstance(package_id, str) and isinstance(version, str) and settles_decided_causes(package_id, version)
+
     def _unconditional_causes(self, rule: dict[str, Any]) -> list[str]:
         """Causes a requires-blocked rule reaches in ``when``, then ``value``.
 
@@ -1837,10 +1855,13 @@ class _Run:
         settle to true. Its own ``AccessLog``: the row's pins do not change.
         """
         env = self.env()
-        guard = collect_unconditional_causes(rule["when"], env)
+        settle_decided = self._settles_decided_causes()
+        collect = collect_decided_causes if settle_decided else collect_unconditional_causes
+        guard = collect(rule["when"], env)
         names = list(guard.names)
-        if guard.state == "pending" or (guard.state == "value" and guard.value):
-            for name in collect_unconditional_causes(rule["value"], env).names:
+        if guard.value or (not settle_decided and guard.state == "pending"):
+            value = collect(rule["value"], env)
+            for name in value.names:
                 if name not in names:
                     names.append(name)
         return names
@@ -3218,7 +3239,10 @@ class _Run:
                     )
                     continue
                 if guard_blocked is not None:
-                    causes = _box4_closure_causes(rule, guard_blocked, missing, self.env())
+                    causes = _box4_closure_causes(
+                        rule, guard_blocked, missing, self.env(),
+                        settle_decided=self._settles_decided_causes(),
+                    )
                     if causes:
                         self._record_blocked(rule, guard_access, guard_blocked.category, causes)
                         continue
