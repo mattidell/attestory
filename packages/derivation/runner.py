@@ -23,7 +23,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from packages.derivation.authorization import AuthorizationResolution
 from packages.derivation.evaluator import (
@@ -72,6 +72,7 @@ from packages.derivation.source_authority import (
     covered_flag_block,
     families_refused_for_unreported_basis,
     group_member_counts,
+    mapping_family_rows,
     resolve_closure_admissions,
 )
 
@@ -406,6 +407,21 @@ def _declared_reads(declaration: dict[str, Any]) -> list[dict[str, Any]]:
         and isinstance(read.get("subject"), dict)
         and isinstance(read["subject"].get("id"), str)
     ]
+
+
+def _inert_selection_path(path: Any) -> bool:
+    """A path whose guard is ``true`` and whose value is a literal refusal.
+
+    The selection shape requires a second path; such a path completes it,
+    names no cause and can only refuse.
+    """
+    return (
+        isinstance(path, dict)
+        and path.get("when", True) is True
+        and isinstance(path.get("value"), dict)
+        and path["value"].get("op") == "block"
+        and not path.get("requires")
+    )
 
 
 def _activity_members(activity: Any) -> tuple[str | None, list[str]]:
@@ -1345,7 +1361,8 @@ class _Run:
         return SubjectResults(uncovered=tuple(uncovered), blocked=tuple(blocked), published=tuple(values))
 
     def _selection_block(self, rule: dict[str, Any], *, code: str, missing: list[str],
-                         extra_pins: list[dict[str, Any]] | None = None) -> str:
+                         extra_pins: list[dict[str, Any]] | None = None,
+                         explanation_causes: Sequence[str] = ()) -> str:
         self.record_named_block(
             rule_id=rule["id"],
             code=code,
@@ -1357,9 +1374,68 @@ class _Run:
                 *(extra_pins or []),
             ]),
             symbol=rule.get("publishes"),
+            explanation_causes=explanation_causes,
         )
         self.resolved.add(rule["id"])
         return "blocked"
+
+    def _selection_env(self, rule: dict[str, Any], declaration: dict[str, Any]) -> Environment:
+        from dataclasses import replace
+
+        env = self.env()
+        # An unconstrained column retains its recorded subtotal even when a
+        # covered-basis refusal prevents the sale from contributing to the
+        # tax line or attachment. Only the column may use that closure.
+        family = rule.get("recorded_column_family")
+        if isinstance(family, str) and family in self.recorded_column_admissions:
+            env = replace(env, closed_sets=env.closed_sets | {family})
+        return replace(
+            env,
+            subject_results={read["symbol"]: self._subject_results(read) for read in _declared_reads(declaration)},
+        )
+
+    def _selection_declaration_causes(self, rule: dict[str, Any], declaration: dict[str, Any]) -> list[str]:
+        """Causes one declaration reaches: its ``when``, and its ``value`` once the guard settles true."""
+        env = self._selection_env(rule, declaration)
+        guard = collect_decided_causes(declaration.get("when", True), env)
+        names = list(guard.names)
+        if guard.state == "value" and guard.value:
+            names.extend(collect_decided_causes(declaration["value"], env).names)
+        return names
+
+    def _selection_closure_causes(self, rule: dict[str, Any], declaration: dict[str, Any]) -> list[str]:
+        # An unanswered binding of a selector's own fact type can add a
+        # source, and derived activity can change even after its publisher
+        # has resolved in the current run.
+        unanswered_types = {
+            fact_type for symbol, (fact_type, _) in self.declared_input_types.items()
+            if symbol not in self.symbols
+        }
+        activities = [_activity_members(path.get("activity")) for path in rule["selection"]["paths"]]
+        if any(kind != "source_nonempty" or unanswered_types.intersection(members)
+               for kind, members in activities):
+            return []
+        names = self._selection_declaration_causes(rule, declaration)
+        if declaration is rule["selection"].get("default"):
+            # An answer can record a path's member source (a scope answer,
+            # or a closure answered by adding a member), moving the rule
+            # off its default. The runner cannot tell which sources an
+            # answer can create, so a default names only what every path
+            # also reaches. The one exception is an inert path, which
+            # only refuses: it is never a route that makes a cause moot.
+            for path in rule["selection"]["paths"]:
+                if _inert_selection_path(path):
+                    continue
+                reached = set(self._selection_declaration_causes(rule, path))
+                names = [name for name in names if name in reached]
+        # Only mapped closure questions can safely extend a question walk.
+        # A derived marker without a mapped question can end the whole walk.
+        question_families = {
+            row["family"]["id"]
+            for mapping in self.ctx.closure_mappings if mapping.get("closure_question")
+            for row in mapping_family_rows(mapping)
+        }
+        return [name for name in dict.fromkeys(names) if name in question_families]
 
     def _attempt_v13_selection(self, rule: dict[str, Any]) -> str:
         """ADR 0077 Part 4 "Runtime": evaluate exactly the selected declaration."""
@@ -1381,7 +1457,15 @@ class _Run:
 
         missing = [req for req in self._selection_requires(rule, plan, declaration) if req not in self.symbols]
         if missing:
-            return self._selection_block(rule, code=BLOCK_ABSENT, missing=missing)
+            from packages.tax.loader import selection_causes_named
+
+            pin = self.ctx.adoption_pin
+            causes = (
+                self._selection_closure_causes(rule, declaration)
+                if selection_causes_named(pin.get("id", ""), pin.get("version", ""))
+                else ()
+            )
+            return self._selection_block(rule, code=BLOCK_ABSENT, missing=missing, explanation_causes=causes)
 
         symbol = rule["publishes"]
         if symbol in self.symbols:
@@ -1393,19 +1477,7 @@ class _Run:
             self.resolved.add(rule["id"])
             return "inapplicable"
 
-        from dataclasses import replace as _replace
-
-        env = self.env()
-        # An unconstrained column retains its recorded subtotal even when a
-        # covered-basis refusal prevents the sale from contributing to the
-        # tax line or attachment. Only the column may use that closure.
-        family = rule.get("recorded_column_family")
-        if isinstance(family, str) and family in self.recorded_column_admissions:
-            env = _replace(env, closed_sets=env.closed_sets | {family})
-        env = _replace(
-            env,
-            subject_results={read["symbol"]: self._subject_results(read) for read in _declared_reads(declaration)},
-        )
+        env = self._selection_env(rule, declaration)
         access = AccessLog()
         try:
             guard = evaluate(declaration.get("when", True), env, access)
@@ -2728,6 +2800,7 @@ class _Run:
         missing: list[str],
         pins: list[dict[str, Any]],
         symbol: str | None = None,
+        explanation_causes: Sequence[str] = (),
     ) -> None:
         """Append one named blocked disposition row without an ``AccessLog``.
 
@@ -2743,6 +2816,11 @@ class _Run:
         for existing aggregate-supportability callers.
         """
         code, missing = self._apply_covered_flag_block(code, missing)
+        # Classification uses the ordinary blocker. Additional names only
+        # explain the already classified result.
+        for name in explanation_causes:
+            if name not in missing:
+                missing.append(name)
         self.blocked.append({"artifact_id": rule_id, "code": code, "missing": list(missing)})
         ledger_pins = [pin for pin in pins if pin["role"] not in _LEDGER_EXCLUDED_PIN_ROLES]
         disposition_row: dict[str, Any] = {

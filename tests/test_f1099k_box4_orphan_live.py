@@ -144,8 +144,8 @@ def test_legacy_orphan_review_retracts_with_filer_evidence(tmp_path: Path, base:
     assert_published_zero(saved(tmp_path, log.read().acts, "v120", "deny.after"), LEGACY_ID)
 
 
-# v121 carries v120's box 4 members forward; an exact-v120 gate must fail here.
-@pytest.mark.parametrize("core", ["v120", "v121"])
+# Successors inherit v120's box 4 members and gates.
+@pytest.mark.parametrize("core", ["v120", "v121", "v122"])
 def test_legacy_orphan_binds_at_the_reviewed_identity(
     tmp_path: Path, base: list[dict[str, Any]], core: str,
 ) -> None:

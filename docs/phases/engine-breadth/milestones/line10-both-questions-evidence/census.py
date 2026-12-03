@@ -30,6 +30,9 @@ Run from the worktree root, in parallel:
 The same runs with ``--line10-only`` measure the narrow route, which
 appends on Schedule 1 line 10 alone; ``--combine`` reads both.
 
+``--track1`` runs the built v122 and checks each saved line against v121.
+On v122 it also compares the report and presentation with the switch off.
+
 ``--trace`` prints the line 10 shape alone. Per-start results stay under
 ``temp/line10-both-questions/`` (ignored). The committed summary holds
 counts, rule ids and line names only. Synthetic starts use demo.* data.
@@ -54,6 +57,7 @@ REPO = HERE.parents[4]
 sys.path.insert(0, str(REPO))
 
 from packages.derivation import evaluator as ev, runner  # noqa: E402
+from packages.tax import loader  # noqa: E402
 from tools import recorded_replay as rr  # noqa: E402
 
 CORE = "v121"
@@ -176,7 +180,8 @@ def completions(declaration: dict[str, Any], env: Any, absent: list[str]) -> lis
 
 
 def hooked_block(self: Any, rule: dict[str, Any], *, code: str, missing: list[str],
-                 extra_pins: list[dict[str, Any]] | None = None) -> str:
+                 extra_pins: list[dict[str, Any]] | None = None,
+                 explanation_causes: tuple[str, ...] = ()) -> str:
     missing = list(missing)
     plan, declaration = self._selection_plan(rule)
     requires = self._selection_requires(rule, plan, declaration) if plan in {"path", "default"} else []
@@ -199,7 +204,10 @@ def hooked_block(self: Any, rule: dict[str, Any], *, code: str, missing: list[st
         RECORDS.append(record)
         if APPLY[0] and (rule["id"] == LINE10 or not ONLY_LINE10[0]):
             missing = missing + added
-    return original_block(self, rule, code=code, missing=missing, extra_pins=extra_pins)
+    return original_block(
+        self, rule, code=code, missing=missing, extra_pins=extra_pins,
+        explanation_causes=explanation_causes,
+    )
 
 
 # ----------------------------------------------------------------------
@@ -261,6 +269,87 @@ class ReplayOne:
                 "page_after": sorted(page_sentences(after["model"])),
             }
         return result
+
+
+def question_sets(model: dict[str, Any]) -> dict[str, set[tuple[str, str]]]:
+    """All question targets and their linked scopes on each line."""
+    groups = {group["id"]: group for group in model["questionGroups"]}
+    return {
+        section["id"]: {
+            (json.dumps(groups[ref["groupId"]]["answerTarget"], sort_keys=True),
+             json.dumps(scope, sort_keys=True))
+            for ref in (section.get("resolved") or {}).get("questionRefs", ())
+            for scope in ref["scopes"]
+        }
+        for section in model["sections"]
+    }
+
+
+def line_codes(model: dict[str, Any]) -> dict[str, list[str]]:
+    return {
+        section["id"]: (section.get("resolved") or {}).get("activeCodes", [])
+        for section in model["sections"]
+    }
+
+
+def block_codes(rows: list[dict[str, Any]]) -> list[tuple[str, str | None, list[str]]]:
+    return [(row["artifact_id"], row.get("code"), (row.get("missing") or [])[:1]) for row in rows]
+
+
+def without_embedded_missing(model: dict[str, Any]) -> dict[str, Any]:
+    page = copy.deepcopy(model)
+    for node in page.get("dispositionNodes", {}).values():
+        for row in node["records"]:
+            row.pop("missing", None)
+    return page
+
+
+class ReplayTrack1:
+    def __init__(self, *, recorded: bool) -> None:
+        self.recorded = recorded
+
+    def __call__(self, key: str, acts: Any, cores: tuple[Any, Any]) -> dict[str, Any]:
+        old, new = cores
+        run_id = "demo.l10bq.replay"
+        before = rr.saved_output(old, acts, run_id, capture_publications=True)
+        after = rr.saved_output(new, acts, run_id, capture_publications=True)
+        if before["outcome"] != "success" or after["outcome"] != "success":
+            result = _bcd().compare(before, after)
+        else:
+            before_model, after_model = before["model"], after["model"]
+            old_questions, new_questions = question_sets(before_model), question_sets(after_model)
+            assert old_questions.keys() == new_questions.keys(), "saved line identities changed"
+            assert all(q <= new_questions[line] for line, q in old_questions.items()), "a line lost a question"
+            assert line_codes(before_model) == line_codes(after_model), "a line changed code"
+            old_rows, new_rows = (saved["report"]["dispositions"] for saved in (before, after))
+            assert block_codes(old_rows) == block_codes(new_rows), "a report code or first cause changed"
+            prefix_violations = sum(
+                (new_row.get("missing") or [])[:len(old_row.get("missing") or [])] != (old_row.get("missing") or [])
+                for old_row, new_row in zip(old_rows, new_rows, strict=True)
+            )
+            grown_question_lines = sum(new_questions[line] > q for line, q in old_questions.items())
+
+            with patch.object(loader, "selection_causes_named", return_value=False):
+                baseline = rr.saved_output(new, acts, run_id, capture_publications=True)
+            result = _bcd().compare(baseline, after)
+            counts = result["counts"]
+            counts["lines_checked"] = len(old_questions)
+            counts["rows_checked"] = len(old_rows)
+            counts["missing_prefix_rows_checked"] = len(old_rows)
+            counts["missing_prefix_violations"] = prefix_violations
+            counts["lines_question_set_grew"] = grown_question_lines
+            counts["new_page_sentences"] = len(page_sentences(after_model) - page_sentences(baseline["model"]))
+            counts["page_model_changes"] = int(baseline["model"] != after_model)
+            if self.recorded:
+                assert without_embedded_missing(baseline["model"]) == without_embedded_missing(after_model), (
+                    "recorded page changed outside the embedded missing lists"
+                )
+        assert not any(
+            count for name, count in result["counts"].items()
+            if name.endswith("_violations") or name == "lines_losing_sentences"
+        ), "a protected output changed"
+        # Per-list artifacts are ignored. Keep only counts for publication.
+        return {"counts": result["counts"]}
 
 
 # ----------------------------------------------------------------------
@@ -448,7 +537,10 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--line10-only", action="store_true",
                         help="apply the candidate on Schedule 1 line 10 alone (the narrow route)")
+    parser.add_argument("--track1", action="store_true", help="replay the built successor against v121")
     args = parser.parse_args()
+    if args.track1 and (args.trace or args.combine or args.line10_only):
+        parser.error("--track1 runs the shipped generic route on a shard or on the demo starts")
     SCRATCH.mkdir(parents=True, exist_ok=True)
     core = rr.resolve_core(CORE)
     if args.trace:
@@ -483,7 +575,7 @@ def main() -> None:
             }
         print(json.dumps(summary, indent=2, sort_keys=True, default=dict))
         return
-    suffix = "-line10" if args.line10_only else ""
+    suffix = "-track1" if args.track1 else "-line10" if args.line10_only else ""
     if args.synthetic:
         lists = targeted_starts(core) + prior_starts(core)
         path = SCRATCH / f"synthetic{suffix}.json"
@@ -491,7 +583,23 @@ def main() -> None:
         lists = rr.recorded_lists()[args.shard::args.shards]
         path = shard_path(args.shards, args.shard, suffix)
     with path.with_suffix(".log").open("a") as log, redirect_stdout(log):
-        results = rr.replay(lists, core, ReplayOne(args.line10_only), workers=args.workers, part=path)
+        if args.track1:
+            results = rr.replay(
+                lists, (core, rr.resolve_core("v122")), ReplayTrack1(recorded=not args.synthetic),
+                workers=args.workers, part=path,
+            )
+        else:
+            results = rr.replay(lists, core, ReplayOne(args.line10_only), workers=args.workers, part=path)
+    if args.track1:
+        if args.synthetic:
+            groups = {
+                "prior_demo": {k: v for k, v in results.items() if k.startswith("synthetic/")},
+                "targeted_demo": {k: v for k, v in results.items() if k.startswith("targeted/")},
+            }
+        else:
+            groups = {"recorded": results}
+        print(json.dumps({group: _bcd().aggregate(rows) for group, rows in groups.items()}, indent=2, sort_keys=True))
+        return
     print(json.dumps(aggregate(results), indent=2, sort_keys=True, default=dict))
 
 
