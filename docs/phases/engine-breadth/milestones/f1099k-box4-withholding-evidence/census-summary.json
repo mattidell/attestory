@@ -1,0 +1,20 @@
+{
+  "core": "v119",
+  "recorded": {
+    "outcomes": {
+      "migration error": 11,
+      "success": 764
+    },
+    "total": 775,
+    "with_1099k": 0,
+    "with_nonzero_box4": 0
+  },
+  "synthetic": {
+    "outcomes": {
+      "success": 10
+    },
+    "total": 10,
+    "with_1099k": 8,
+    "with_nonzero_box4": 4
+  }
+}

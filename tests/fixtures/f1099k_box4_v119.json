@@ -1,0 +1,25 @@
+{
+  "core": "v119",
+  "findings_sha256": "f00360c7be83d523dea26d9c217d29a9de5539c3b853f82f9c83f50bc5b746d8",
+  "lines": {
+    "line-25b": {
+      "disposition": "computed_zero",
+      "value": 0
+    },
+    "line-25d": {
+      "disposition": "published_value",
+      "value": 4500
+    },
+    "line-33": {
+      "disposition": "blocked",
+      "value": null
+    },
+    "line-35a": {
+      "disposition": "blocked",
+      "value": null
+    }
+  },
+  "model_sha256": "e7e67ebade776ba1e22d30882483531e7c66c849ce5efbf467e1c0b3cfded237",
+  "page_sha256": "01cafd25389634ffe1fad8edef4be25f9c8a7dcd5ea4df20a4b9d399b8ef42b3",
+  "report_sha256": "f42b2b7f81b1e524b25eac466f42a232d901fe25f60a12908440f6293eb00d11"
+}

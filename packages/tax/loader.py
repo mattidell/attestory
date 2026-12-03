@@ -26,6 +26,7 @@ from packages.derivation.source_authority import (
     validate_listed_family,
     validate_mapping_against_family,
 )
+from packages.tax import f1099k_box4
 from packages.kernel.schema_registry import (
     KERNEL_SCHEMA_DIR,
     SchemaRegistry,
@@ -36,6 +37,7 @@ _PACKAGES_DIR = Path(__file__).resolve().parent.parent
 TAX_SCHEMA_DIR = _PACKAGES_DIR / "schemas" / "tax"
 TAX_CONTENT_DIR = _PACKAGES_DIR / "content" / "tax" / "2025"
 
+F1099K_BOX4_UNREAD_WITNESS = "tax.us.2025.f1099k.read-by-core-v120-witness"
 W2G_UNREAD_WITNESS = "tax.us.2025.w2g.read-by-core-v65-witness"
 GAMBLING_LOSS_UNREAD_WITNESS = "tax.us.2025.gambling.read-by-core-v67-witness"
 FORM_FIELD_SCHEMA = "form-field.v1"
@@ -358,9 +360,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v119 keep the same sale inputs.
+# its repair v112, and cores v113 through v120 keep the same sale inputs.
 SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119")
+    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120")
 )
 
 
@@ -475,6 +477,7 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         # Core v118 republishes v117's members and carries v117's map.
         ("tax.us.2025.package.core-calculations", "v118"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v119"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v120"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -525,6 +528,11 @@ def domain_companion_presence_pairs() -> dict[str, str | list[str]]:
         # of Schedule 1 line 8b or Form 1040 line 25c. The witness is not a
         # registered fact type, so no log can satisfy it; core v65's
         # package-scoped declaration removes both pairs.
+        # Earlier cores cannot read the successor amount. Coverage markers are
+        # projected by the runner and cannot be recorded under any core.
+        f1099k_box4.BOX4: F1099K_BOX4_UNREAD_WITNESS,
+        f1099k_box4.AMOUNT_NEEDED: F1099K_BOX4_UNREAD_WITNESS,
+        f1099k_box4.STATEMENT_UNMATCHED: F1099K_BOX4_UNREAD_WITNESS,
         "tax.us.2025.w2g.box1-winnings": W2G_UNREAD_WITNESS,
         "tax.us.2025.w2g.box4-withholding": W2G_UNREAD_WITNESS,
         # Gambling losses (ADR-0082, core v67): no package before core v67 reads
@@ -1164,6 +1172,13 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },
+        f1099k_box4.CORE: {
+            "presence_pairs": {
+                **gambling["presence_pairs"],
+                f1099k_box4.BOX4: None,
+            },
+            "value_domains": dict(gambling["value_domains"]),
+        },
     }
 
 
@@ -1286,6 +1301,9 @@ def install_domain_companion_presence(registry: SchemaRegistry) -> SchemaRegistr
     than adding a third call site to each -- reaches the live path without
     touching ``packages/derivation/live.py``.
     """
+    # The new box 4 fact is a family member even in the live projection
+    # registry. The historical box 4 type keeps its plain-assertion route.
+    registry.family_member_predicates.add(f1099k_box4.BOX4)
     registry.companion_presence_pairs.update(domain_companion_presence_pairs())
     domains = getattr(registry, "companion_value_domains", None)
     if domains is None:

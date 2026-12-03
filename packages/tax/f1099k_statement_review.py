@@ -14,7 +14,8 @@ from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
-from packages.kernel.findings import project
+from packages.kernel.findings import package_in_force, project
+from packages.tax import f1099k_box4
 from packages.tax.f1099k_statement_recording import (
     ALL_CIRCUMSTANCE_QUESTIONS,
     AMOUNT_QUESTIONS,
@@ -22,7 +23,6 @@ from packages.tax.f1099k_statement_recording import (
     F1099KAdoptionResolutionError,
     F1099KRecordingRefused,
     STATEMENT_BOX1A,
-    STATEMENT_BOX4,
     _find_current_statement_findings,
     _normalize_question,
     answer_f1099k_statement_answer_durably,
@@ -287,8 +287,8 @@ def _prepare_f1099k_statement_review_impl(
     payer_label = payer_entity.entity["label"] if payer_entity else "Platform"
     stmt_label = statement_entity.entity["label"] if statement_entity else "Form 1099-K"
 
-    # Box 4 finding
-    box4_fact_id = fact_id_for(STATEMENT_BOX4, tuple(sorted(keys.items())))
+    box4_type = f1099k_box4.BOX4 if package_in_force(contents.acts) == f1099k_box4.CORE else f1099k_box4.LEGACY_BOX4
+    box4_fact_id = fact_id_for(box4_type, tuple(sorted(keys.items())))
     box4_match = [
         (fid, row) for fid, row in state.findings.items()
         if fid in current_ids and row.get("fact_id") == box4_fact_id

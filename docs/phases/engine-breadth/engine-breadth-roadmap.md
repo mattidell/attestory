@@ -1499,6 +1499,23 @@ pinned sale. On the recorded lists, 371 rows on 310 attachments gained
 column (f) (117 B, 57 W, 13 BW, 184 blank) and every value is
 unchanged; the v118 demo renders byte-identically.
 
+## Bounded return — Form 1099-K Withholding Reaches Line 25b (2025)
+
+[Plan](milestones/f1099k-box4-withholding.md); retrospective:
+`docs/milestone-retrospectives/2026-12-02-f1099k-box4-withholding.md`.
+Core v120, registry v118, release v118; content successors with runner,
+projection and page change; no schema file.
+
+From core v120 Form 1099-K box 4 withholding is a new statement-keyed
+fact with its own family, closure and subtotal, added to line 25b; the
+published box 4 fact is unchanged. A statement recorded under v119 is
+asked for box 4 again. A missing amount, an open closure or a box 4
+amount with no matching statement blocks line 25b with a question, and
+the questions v119 showed there still show. Schedule 1 line 10 no longer
+blocks on a nonzero box 4, since box 4 now has a route. The explanation
+names each statement, with its payer when names collide. No recorded list carries
+a Form 1099-K; with the closure answered empty every value is unchanged.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1830,9 +1847,14 @@ delivers an item removes it.
   second-home extension, mixed-use amounts, refinancing and the mortgage credit.
 - When a Schedule 1 Part I absence answer is also missing, line 10 names the
   absence first and the Form 1099-K only once it is answered.
-- Form 1099-K box 4 on line 25b (SC-R1); routing the 1098, 1099-K and nominee
-  recorders through the package overlay first (ADR-0082 production
-  condition 2).
+- Routing the 1098, 1099-K and nominee recorders through the package overlay
+  first (ADR-0082 production condition 2). (Form 1099-K box 4 reaches line
+  25b from core v120, f1099k-box4-withholding.)
+- A Form 1099-K box 4 finding left on the v119 fact with no matching
+  statement asks for statement review on v120, but no recorder retracts
+  it, so line 25b can stay blocked with no exit through the product; and
+  two 1099-K statements sharing both name and payer get identical labels
+  in the line 25b explanation (f1099k-box4-withholding).
 - Package companion declarations in package content (the W-2G guard is a
   presence pair naming an unregistered witness, removed by v65's declaration;
   a successor that omits its declaration refuses every W-2G log); an

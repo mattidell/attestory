@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from hmac import compare_digest
 from pathlib import Path
+import re
 from secrets import token_urlsafe
 from threading import Thread
 from typing import Any, Mapping, Sequence
@@ -31,12 +32,17 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
 from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.loader import DerivationSchemas
+from packages.tax.f1099k_box4 import BOX4
 
 
 PAGE_RELATIVE_PATH = Path("packages/presentation/pages/citation-walk.v1.html")
 _MODEL_ASSIGNMENT = "const MODEL = Object.freeze(__MODEL_JSON__);"
 _SALE_ROWS_START = "    // BEGIN FORM 8949 SALE ROWS\n"
 _SALE_ROWS_END = "    // END FORM 8949 SALE ROWS\n"
+_BOX4_TRACE = re.compile(
+    r"/\* BEGIN FORM 1099-K BOX 4 TRACE \*/.*?/\* END FORM 1099-K BOX 4 TRACE \*/(?:\n(?=function renderShared))?",
+    re.DOTALL,
+)
 
 # The evaluation fixture page under tools/presentation_harness/examples/ states
 # in its title, its header, and its own comment that it carries synthetic
@@ -178,6 +184,9 @@ def _render_page(repo_root: Path, capability: WorkspaceCapability, model_path: P
             if not end:
                 raise PresentationSessionError("presentation-page-unavailable")
             page = before + after
+    nodes = model.get("explanationGraph", {}).get("nodes", {})
+    if not any(node["kind"] == "input" and node["symbol"] == BOX4 for node in nodes.values()):
+        page = _BOX4_TRACE.sub("", page)
     return page.replace(
         _MODEL_ASSIGNMENT,
         f"const MODEL = Object.freeze({payload});",

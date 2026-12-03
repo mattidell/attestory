@@ -30,9 +30,11 @@ from packages.kernel.act_log import ActLog, ActLogError, LogContents
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
-from packages.kernel.findings import apply_act, project
+from packages.kernel.findings import apply_act, companion_registry_for_package, package_in_force, project
 from packages.kernel.horizons import current_horizon_id
+from packages.tax import f1099k_box4
 from packages.tax.loader import (
+    TAX_CONTENT_DIR,
     load_f1099k_bundle,
     load_f1099k_circumstances_bundle,
 )
@@ -563,6 +565,61 @@ def _stage_family_handover(
     return state, successor_h
 
 
+BOX4_FAMILY = {"id": f1099k_box4.FAMILY, "version": "v1"}
+
+
+def _stage_box4_horizon(
+    staged: list[dict[str, Any]], state: Any, registry: Any, *,
+    scope: dict[str, str], actor: str, at: str, suffix: str,
+) -> tuple[Any, str]:
+    if f1099k_box4.BOX4 not in state.fact_state.fact_types:
+        bundle = json.loads((TAX_CONTENT_DIR / "f1099k-box4.bundle.json").read_text("utf-8"))
+        act = _act(len(staged), "bundle-adoption", {"bundle": bundle}, actor, at, f"{suffix}.box4.bundle")
+        state = apply_act(state, act, registry)
+        staged.append(act)
+    horizon = current_horizon_id(state.horizon_state, family=BOX4_FAMILY, scope=scope)
+    if horizon is None:
+        horizon = f"f1099k.box4.horizon.{suffix}.genesis"
+        act = _act(len(staged), "horizon-genesis", {
+            "family": BOX4_FAMILY, "scope": scope, "horizon_id": horizon,
+        }, actor, at, f"{suffix}.box4.genesis")
+        state = apply_act(state, act, registry)
+        staged.append(act)
+    return state, horizon
+
+
+def _box4_write(
+    state: Any, index: int, finding: dict[str, Any], *,
+    scope: dict[str, str], horizon: str, actor: str, at: str, suffix: str,
+) -> dict[str, Any]:
+    if _current_finding(state, finding["fact_id"], compute_currency(state).current_finding_ids):
+        return _act(index, "assertion", {"finding": finding}, actor, at, f"{suffix}.box4.correct")
+    return _act(index, "member-transition", {
+        "family": BOX4_FAMILY, "scope": scope,
+        "member": {"action": "assert", "finding": finding},
+        "successor": {"id": f"f1099k.box4.horizon.{suffix}.add", "predecessor": horizon},
+    }, actor, at, f"{suffix}.box4.add")
+
+
+def _retire_legacy_box4(
+    staged: list[dict[str, Any]], state: Any, registry: Any, *,
+    keys: dict[str, str], actor: str, at: str, suffix: str, removing: bool = False,
+) -> Any:
+    old_id = fact_id_for(STATEMENT_BOX4, tuple(sorted(keys.items())))
+    old = _current_finding(state, old_id, compute_currency(state).current_finding_ids)
+    if old is not None:
+        act = _act(len(staged), "finding-retracted", {"finding_id": old[0]},
+                   actor, at, f"{suffix}.b4_retract" if removing else f"{suffix}.box4.retire")
+        state = apply_act(state, act, registry)
+        staged.append(act)
+    return state
+
+
+def _validate_box4_amount(value: Any) -> None:
+    if not f1099k_box4.valid_amount(value):
+        raise F1099KRecordingRefused("box 4 must be a nonnegative amount in cents")
+
+
 def record_f1099k_statement_durably(
     log: ActLog,
     registry: Any,
@@ -597,6 +654,12 @@ def record_f1099k_statement_durably(
         )
     _require_provenance(submission_id, actor, at)
     before = _read_for_save(log, expected_revision)
+
+    package = package_in_force(before.acts)
+    successor_box4 = package == f1099k_box4.CORE
+    if successor_box4:
+        registry = companion_registry_for_package(registry, package)
+        _validate_box4_amount(box4)
 
     if not isinstance(box1a, (int, float)) or isinstance(box1a, bool) or box1a < 0:
         raise F1099KRecordingRefused("box1a gross amount must be a non-negative number")
@@ -646,6 +709,13 @@ def record_f1099k_statement_durably(
     scope = dict(family_scope or DEFAULT_FAMILY_SCOPE)
     family_ref = {"id": FAMILY_ID, "version": family_version}
     finding_ids: list[str] = []
+    box4_horizon = ""
+    box4_type = STATEMENT_BOX4
+    if successor_box4:
+        state, box4_horizon = _stage_box4_horizon(
+            staged, state, registry, scope=scope, actor=actor, at=at, suffix=suffix,
+        )
+        box4_type = f1099k_box4.BOX4
 
     if classification == "new-original":
         if payer_id not in state.fact_state.entities:
@@ -735,7 +805,7 @@ def record_f1099k_statement_durably(
             "schema": "evidence.v1",
             "id": evidence_id,
             "kind": STATEMENT_EVIDENCE_KIND,
-            "label": f"Form 1099-K statement from {payer_label}",
+            "label": statement_label if successor_box4 else f"Form 1099-K statement from {payer_label}",
             "content": {
                 "submission_id": submission_id,
                 "statement": statement_keys,
@@ -785,7 +855,7 @@ def record_f1099k_statement_durably(
         finding_ids.append(finding_b1a_id)
 
         finding_b4_id = f"f1099k.b4.finding.{suffix}"
-        fact_b4_id = fact_id_for(STATEMENT_BOX4, tuple(sorted(statement_keys.items())))
+        fact_b4_id = fact_id_for(box4_type, tuple(sorted(statement_keys.items())))
         finding_b4 = {
             "schema": "finding.v2",
             "id": finding_b4_id,
@@ -796,6 +866,11 @@ def record_f1099k_statement_durably(
             "contribution_id": contrib_id,
         }
         assertion_b4_act = _act(len(staged) + 2, "assertion", {"finding": finding_b4}, actor, at, f"{suffix}.b4")
+        if successor_box4:
+            assertion_b4_act = _box4_write(
+                state, len(staged) + 2, finding_b4, scope=scope, horizon=box4_horizon,
+                actor=actor, at=at, suffix=suffix,
+            )
         finding_ids.append(finding_b4_id)
 
         successor_acts: list[dict[str, Any]] = [member_transition_act, assertion_b4_act]
@@ -859,7 +934,10 @@ def record_f1099k_statement_durably(
             "schema": "evidence.v1",
             "id": evidence_id,
             "kind": STATEMENT_EVIDENCE_KIND,
-            "label": f"Corrected Form 1099-K statement from {payer_label}",
+            "label": (
+                state.fact_state.entities[stmt_entity].entity["label"] if successor_box4
+                else f"Corrected Form 1099-K statement from {payer_label}"
+            ),
             "content": {
                 "submission_id": submission_id,
                 "statement": statement_keys,
@@ -900,7 +978,7 @@ def record_f1099k_statement_durably(
         finding_ids.append(finding_b1a_id)
 
         finding_b4_id = f"f1099k.b4.finding.{suffix}"
-        fact_b4_id = fact_id_for(STATEMENT_BOX4, tuple(sorted(statement_keys.items())))
+        fact_b4_id = fact_id_for(box4_type, tuple(sorted(statement_keys.items())))
         finding_b4 = {
             "schema": "finding.v2",
             "id": finding_b4_id,
@@ -911,6 +989,11 @@ def record_f1099k_statement_durably(
             "contribution_id": contrib_id,
         }
         assertion_b4_act = _act(len(staged) + 2, "assertion", {"finding": finding_b4}, actor, at, f"{suffix}.corr_b4")
+        if successor_box4:
+            assertion_b4_act = _box4_write(
+                state, len(staged) + 2, finding_b4, scope=scope, horizon=box4_horizon,
+                actor=actor, at=at, suffix=suffix,
+            )
         finding_ids.append(finding_b4_id)
 
         corr_successor_acts = [assertion_b1a_act, assertion_b4_act]
@@ -948,6 +1031,11 @@ def record_f1099k_statement_durably(
         staged.append(contrib_act)
         staged.extend(corr_successor_acts)
         state = admission.state
+
+    if successor_box4:
+        state = _retire_legacy_box4(
+            staged, state, registry, keys=statement_keys, actor=actor, at=at, suffix=suffix,
+        )
 
     if answers:
         norm_answers = {_normalize_question(k): v for k, v in answers.items()}
@@ -1404,6 +1492,9 @@ def retract_f1099k_statement_durably(
     """
     _require_provenance(submission_id, actor, at)
     before = _read_for_save(log, expected_revision)
+    package = package_in_force(before.acts)
+    if package == f1099k_box4.CORE:
+        registry = companion_registry_for_package(registry, package)
 
     if statement_keys is not None:
         norm_keys = dict(statement_keys)
@@ -1488,21 +1579,22 @@ def retract_f1099k_statement_durably(
     state = apply_act(state, member_transition_act, registry)
     staged.append(member_transition_act)
 
+    if package == f1099k_box4.CORE:
+        successor_id = fact_id_for(f1099k_box4.BOX4, tuple(sorted(norm_keys.items())))
+        if _current_finding(state, successor_id, compute_currency(state).current_finding_ids):
+            horizon = current_horizon_id(state.horizon_state, family=BOX4_FAMILY, scope=scope)
+            act = _act(len(staged), "member-transition", {
+                "family": BOX4_FAMILY, "scope": scope,
+                "member": {"action": "remove", "fact_id": successor_id},
+                "successor": {"id": f"f1099k.box4.horizon.{suffix}.remove", "predecessor": horizon},
+            }, actor, at, f"{suffix}.box4.remove")
+            state = apply_act(state, act, registry)
+            staged.append(act)
+
+    state = _retire_legacy_box4(
+        staged, state, registry, keys=norm_keys, actor=actor, at=at, suffix=suffix, removing=True,
+    )
     current_ids = compute_currency(state).current_finding_ids
-    fact_b4_id = fact_id_for(STATEMENT_BOX4, tuple(sorted(norm_keys.items())))
-    b4_match = _current_finding(state, fact_b4_id, current_ids)
-    if b4_match is not None:
-        b4_fid, _ = b4_match
-        b4_retract_act = _act(
-            len(staged),
-            "finding-retracted",
-            {"finding_id": b4_fid},
-            actor,
-            at,
-            f"{suffix}.b4_retract",
-        )
-        state = apply_act(state, b4_retract_act, registry)
-        staged.append(b4_retract_act)
 
     for q in sorted(ALL_CIRCUMSTANCE_QUESTIONS):
         ans_fact_id = fact_id_for(f"tax.us.2025.f1099k.{q}", tuple(sorted(norm_keys.items())))
@@ -1667,3 +1759,149 @@ def close_f1099k_family_durably(
     )
     committed["horizon"] = target_h
     return committed
+
+
+def record_f1099k_box4_durably(
+    log: ActLog,
+    registry: Any,
+    *,
+    amounts: Sequence[tuple[dict[str, str], float]],
+    submission_id: str,
+    actor: str,
+    at: str,
+    expected_revision: int,
+    adoption: Mapping[str, Any] | None = None,
+    family_scope: dict[str, str] | None = None,
+    corrected: bool = False,
+) -> dict[str, Any]:
+    """Save explicit box 4 answers, optionally in the same batch as core adoption."""
+    _require_provenance(submission_id, actor, at)
+    before = _read_for_save(log, expected_revision)
+    staged = list(before.acts)
+    if adoption is not None:
+        if adoption.get("kind") != "package-adoption":
+            raise F1099KRecordingRefused("box 4 upgrade requires a package adoption")
+        staged.append({**adoption, "committed_against": expected_revision})
+    package = package_in_force(staged)
+    if package != f1099k_box4.CORE:
+        raise F1099KRecordingRefused("the adopted core does not read these box 4 answers")
+    registry = companion_registry_for_package(registry, package)
+    scope = dict(family_scope or DEFAULT_FAMILY_SCOPE)
+    base_suffix = _token(submission_id)
+    state = project(tuple(staged), registry)
+    finding_ids: list[str] = []
+    seen: set[tuple[tuple[str, str], ...]] = set()
+    for index, (keys, amount) in enumerate(amounts):
+        _validate_statement_keys(keys)
+        _validate_box4_amount(amount)
+        _require_statement_exists(state, keys)
+        identity = tuple(sorted(keys.items()))
+        if identity in seen:
+            raise F1099KRecordingRefused("box 4 was submitted twice for the same statement")
+        seen.add(identity)
+        fact_id = fact_id_for(f1099k_box4.BOX4, identity)
+        already_answered = _current_finding(state, fact_id, compute_currency(state).current_finding_ids) is not None
+        if already_answered != corrected:
+            raise F1099KRecordingRefused("a box 4 correction must replace a current answer")
+        suffix = f"{base_suffix}.{index}"
+        state, horizon = _stage_box4_horizon(
+            staged, state, registry, scope=scope, actor=actor, at=at, suffix=suffix,
+        )
+        statement = state.fact_state.entities[keys["statement"]].entity
+        evidence_id = f"f1099k.box4.evidence.{suffix}"
+        finding_id = f"f1099k.box4.finding.{suffix}"
+        state = _stage_box4_attestation(
+            staged, state, registry, actor=actor, at=at, suffix=suffix,
+            evidence_id=evidence_id, label=statement["label"], fact_id=fact_id,
+            value=amount, finding_id=finding_id, amount_scope=(scope, horizon),
+        )
+        state = _retire_legacy_box4(
+            staged, state, registry, keys=keys, actor=actor, at=at, suffix=suffix,
+        )
+        finding_ids.append(finding_id)
+
+    if adoption is not None:
+        current = compute_currency(state).current_finding_ids
+        if f1099k_box4.coverage_issues((state.findings[fid] for fid in current), facts_of(state.fact_state)):
+            raise F1099KRecordingRefused("review every Form 1099-K statement and answer its box 4 before upgrading")
+    return _commit(
+        log, registry, before, staged, actor=actor, at=at, suffix=base_suffix,
+        finding_ids=finding_ids, expected_revision=expected_revision, _state=state,
+    )
+
+
+def _stage_box4_attestation(
+    staged: list[dict[str, Any]], state: Any, registry: Any, *,
+    actor: str, at: str, suffix: str, evidence_id: str, label: str,
+    fact_id: str, value: float | bool, finding_id: str,
+    amount_scope: tuple[dict[str, str], str] | None = None,
+) -> Any:
+    _check_evidence_ids([evidence_id], suffix, staged)
+    evidence_kind = CLOSURE_EVIDENCE_KIND if amount_scope is None else ANSWER_EVIDENCE_KIND
+    evidence = {"schema": "evidence.v1", "id": evidence_id, "kind": evidence_kind,
+                "label": label, "content": {"target": fact_id, "answer": value}}
+    ev_act = _act(len(staged), "evidence-submitted", {"evidence": evidence}, actor, at, f"{suffix}.box4.ev")
+    state = apply_act(state, ev_act, registry)
+    staged.append(ev_act)
+
+    contribution_id = f"f1099k.box4.contribution.{suffix}"
+    contribution = {"schema": "contribution.v1", "id": contribution_id, "evidence_id": evidence_id,
+                    "content": {"mode": "manual-entry", "source": "f1099k-box4"}}
+    contribution_act = _act(len(staged), "contribution", {"contribution": contribution},
+                            actor, at, f"{suffix}.box4.contribution")
+    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id, "value": value,
+               "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
+    if amount_scope is None:
+        answer_act = _act(len(staged) + 1, "assertion", {"finding": finding}, actor, at, f"{suffix}.box4.closure")
+    else:
+        scope, horizon = amount_scope
+        answer_act = _box4_write(
+            state, len(staged) + 1, finding, scope=scope, horizon=horizon, actor=actor, at=at, suffix=suffix,
+        )
+    admission = apply_contribution_batch(
+        state, contribution_act=contribution_act, successor_acts=[answer_act], registry=registry,
+        record_id=f"f1099k.box4.record.{suffix}", workspace_revision=len(staged),
+    )
+    if admission.terminal_record["phase"] != "completed":
+        raise F1099KRecordingRefused("the Form 1099-K box 4 answer could not be admitted")
+    staged.extend((contribution_act, answer_act))
+    return admission.state
+
+
+def close_f1099k_box4_durably(
+    log: ActLog,
+    registry: Any,
+    *,
+    submission_id: str,
+    actor: str,
+    at: str,
+    expected_revision: int,
+    family_scope: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Record an independent box 4 closure, including for an empty family."""
+    _require_provenance(submission_id, actor, at)
+    before = _read_for_save(log, expected_revision)
+    package = package_in_force(before.acts)
+    if package != f1099k_box4.CORE:
+        raise F1099KRecordingRefused("the adopted core does not read this box 4 closure")
+    registry = companion_registry_for_package(registry, package)
+    scope = dict(family_scope or DEFAULT_FAMILY_SCOPE)
+    staged = list(before.acts)
+    suffix = _token(submission_id)
+    state, horizon = _stage_box4_horizon(
+        staged, project(tuple(staged), registry), registry, scope=scope, actor=actor, at=at, suffix=suffix,
+    )
+    fact_id = fact_id_for(f1099k_box4.CLOSURE, (("family-horizon", horizon), ("tax-year", scope["tax-year"])))
+    existing = _current_finding(state, fact_id, compute_currency(state).current_finding_ids)
+    if existing is not None and existing[1]["value"] is True:
+        raise F1099KRecordingRefused("box 4 closure is already recorded for the current horizon")
+    finding_id = f"f1099k.box4.closure.{suffix}"
+    state = _stage_box4_attestation(
+        staged, state, registry, actor=actor, at=at, suffix=suffix,
+        evidence_id=f"f1099k.box4.evidence.{suffix}", label="All Form 1099-K box 4 amounts checked",
+        fact_id=fact_id, value=True, finding_id=finding_id,
+    )
+    return _commit(
+        log, registry, before, staged, actor=actor, at=at, suffix=suffix,
+        finding_ids=[finding_id], expected_revision=expected_revision, _state=state,
+    )

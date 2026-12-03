@@ -624,6 +624,17 @@ def marshal_run_context(
             )
         )
 
+    from packages.tax.f1099k_box4 import AMOUNT_NEEDED, STATEMENT_UNMATCHED, coverage_issues
+
+    # The adopted readiness rule reads only transient coverage markers. Each
+    # points to the current finding whose full statement identity needs review.
+    if {AMOUNT_NEEDED, STATEMENT_UNMATCHED} & emission_names:
+        for marker, finding_id, keys in coverage_issues(current_findings, _lattice):
+            sources.append(SourceFact(
+                name=marker, value="unresolved", finding_id=finding_id,
+                fact_id=kernel_facts.fact_id_for(marker, keys), keys=keys,
+            ))
+
     for reading in mortgage_payment_applicability or ():
         if reading.get("applicability") != "current" or reading.get("value") != "different-payments":
             continue

@@ -1076,6 +1076,13 @@ function renderAuditDl(entries) {
   ]);
 }
 
+/* BEGIN FORM 1099-K BOX 4 TRACE */
+function box4TraceLabel(node) {
+  if (!node || node.kind !== "input" || node.symbol !== "tax.us.2025.f1099k.box4-withholding") return null;
+  const label = MODEL.pinLabels[node.id];
+  return typeof label === "string" && label ? label : null;
+}
+/* END FORM 1099-K BOX 4 TRACE */
 function renderShared(container, shared) {
   if (!shared) return;
   const details = el("details", {class: "shared-explanation"}, [el("summary", null, ["How this line was determined"])]);
@@ -1085,7 +1092,7 @@ function renderShared(container, shared) {
     const node = shared.graph.nodes[key];
     const item = el("div", {"data-explanation-node": key, tabindex: "-1"}, []);
     const roleText = traceRoleLabel(role, node.kind);
-    const subject = traceNodeSubject(node);
+    const subject = /* BEGIN FORM 1099-K BOX 4 TRACE */box4TraceLabel(node) || /* END FORM 1099-K BOX 4 TRACE */traceNodeSubject(node);
     if (visited.has(key)) {
       const reuseLabel = "Jump to earlier " + roleText + (subject ? ": " + subject : "");
       const reference = el("button", {
@@ -1103,7 +1110,7 @@ function renderShared(container, shared) {
         : subject
           ? roleText + ": " + subject
           : roleText;
-      item.appendChild(el("span", null, [caption]));
+      item.appendChild(el("span", null, [/* BEGIN FORM 1099-K BOX 4 TRACE */numeric && box4TraceLabel(node) ? `${roleText}: ${subject} (${node.value})` : /* END FORM 1099-K BOX 4 TRACE */caption]));
       const auditEntries = [["Role", role]];
       if (node.symbol) auditEntries.push(["Symbol", node.symbol]);
       auditEntries.push(["ID", node.id]);
@@ -1116,7 +1123,7 @@ function renderShared(container, shared) {
       for (const edge of node.edges) {
         const targetNode = shared.graph.nodes[edge.target];
         const edgeRoleText = traceRoleLabel(edge.pin.role, targetNode && targetNode.kind);
-        const edgeSubject = targetNode && typeof targetNode.symbol === "string" && FIELD_LABEL_BY_SYMBOL[targetNode.symbol];
+        const edgeSubject = /* BEGIN FORM 1099-K BOX 4 TRACE */box4TraceLabel(targetNode) || /* END FORM 1099-K BOX 4 TRACE */targetNode && typeof targetNode.symbol === "string" && FIELD_LABEL_BY_SYMBOL[targetNode.symbol];
         const buttonLabel = "Show " + edgeRoleText + (edgeSubject ? ": " + edgeSubject : "");
         const button = el("button", {
           type: "button",
