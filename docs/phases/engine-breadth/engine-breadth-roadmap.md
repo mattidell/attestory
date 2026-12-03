@@ -1546,6 +1546,19 @@ blindness questions, and Schedule 3 line 1 the foreign tax credit
 election and scope questions, in round one. Nothing changed on the
 recorded lists; v120 renders byte-identically.
 
+## Bounded return — Schedule 1 Line 10 Asks Both Questions at Once (2025)
+
+[Plan](milestones/line10-both-questions.md); retrospective:
+`docs/milestone-retrospectives/2026-12-03-line10-both-questions.md`.
+Core v122, registry v120, release v120; runner change; no schema file.
+
+From core v122 a selection rule blocked on a missing input also names
+the family closures it needs whatever the open answers are, when its
+selection cannot change. Line 10 asks the Form 1099-K closure beside the
+Part I absence questions; the sale subtotals and the student loan
+interest worksheet name their closures too. Codes, first causes and
+every earlier question stay; no recorded list gains a question.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1875,8 +1888,6 @@ delivers an item removes it.
   ordinary-row display before choosing a production repair.
 - Multiple Form 1098 support, interest allocation above the debt limit,
   second-home extension, mixed-use amounts, refinancing and the mortgage credit.
-- When a Schedule 1 Part I absence answer is also missing, line 10 names the
-  absence first and the Form 1099-K only once it is answered.
 - Routing the 1098, 1099-K and nominee recorders through the package overlay
   first (ADR-0082 production condition 2). (Form 1099-K box 4 reaches line
   25b from core v120, f1099k-box4-withholding.)

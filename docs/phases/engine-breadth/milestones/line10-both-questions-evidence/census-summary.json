@@ -1,0 +1,1571 @@
+{
+  "core": "v121",
+  "generic": {
+    "prior_demo": {
+      "added_causes": 755,
+      "added_sentences_by_line": {
+        "tax.us.2025.form.eic-worksheet-a.line-3": 24,
+        "tax.us.2025.form.eic-worksheet-a.line-5": 24,
+        "tax.us.2025.form.eic-worksheet-a.line-6": 24,
+        "tax.us.2025.form.sch8812.line-14": 24,
+        "tax.us.2025.form.sch8812.line-17": 24,
+        "tax.us.2025.form.sch8812.worksheet-a.line-5": 24,
+        "tax.us.2025.form1040.line-10": 3,
+        "tax.us.2025.form1040.line-11a": 24,
+        "tax.us.2025.form1040.line-11b": 24,
+        "tax.us.2025.form1040.line-13b": 24,
+        "tax.us.2025.form1040.line-14": 24,
+        "tax.us.2025.form1040.line-15": 24,
+        "tax.us.2025.form1040.line-16": 24,
+        "tax.us.2025.form1040.line-19": 24,
+        "tax.us.2025.form1040.line-20": 24,
+        "tax.us.2025.form1040.line-24": 24,
+        "tax.us.2025.form1040.line-27a": 24,
+        "tax.us.2025.form1040.line-28": 24,
+        "tax.us.2025.form1040.line-32": 24,
+        "tax.us.2025.form1040.line-33": 24,
+        "tax.us.2025.form1040.line-34": 24,
+        "tax.us.2025.form1040.line-35a": 24,
+        "tax.us.2025.form1040.line-37": 24,
+        "tax.us.2025.form1040.line-6b": 24,
+        "tax.us.2025.form1040.line-8": 24,
+        "tax.us.2025.form1040.line-9": 24,
+        "tax.us.2025.form1040.tax-after-credits": 24,
+        "tax.us.2025.schedule1.line-10": 24,
+        "tax.us.2025.schedule1.line-21": 3,
+        "tax.us.2025.schedule3.line-1": 24,
+        "tax.us.2025.schedule3.line-8": 24
+      },
+      "blocked_lines": 2144,
+      "blocked_rows": 7784,
+      "duplicate_violations": 0,
+      "error": 1,
+      "failure_violations": 0,
+      "first_cause_violations": 0,
+      "grown_missing_by_line": {},
+      "grown_rows": 731,
+      "grown_rows_by_rule": {
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b.covered-w-st-txn.admission-check": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.schedule1-line10": 24,
+        "tax.us.2025.rule.sli-worksheet": 3
+      },
+      "line10": {
+        "k_cause_every_completion": 8,
+        "k_cause_some_completions_only": 0,
+        "k_closure_question_new_to_page": 0,
+        "k_sentence_added_by_design": 8,
+        "k_sentence_on_line_base": 0,
+        "line10_absence_blocked": 15,
+        "with_k_question_open": 8
+      },
+      "line_disposition_value_violations": 0,
+      "lines_losing_sentences": 0,
+      "lines_with_added_sentences": 702,
+      "lines_with_grown_missing": 0,
+      "lines_with_question_new_to_page": 81,
+      "lists": 40,
+      "lists_with_added_sentences": 24,
+      "lists_with_grown_rows": 31,
+      "outcome_violations": 0,
+      "prefix_violations": 0,
+      "publication_violations": 0,
+      "records_mismatch": 0,
+      "report_violations": 0,
+      "row_count_violations": 0,
+      "row_violations": 0,
+      "rows": 14466,
+      "selection_candidate_names": {
+        "tax.us.2025.f1098e.1": 3,
+        "tax.us.2025.f1099b.code-b-lt": 93,
+        "tax.us.2025.f1099b.code-b-st": 93,
+        "tax.us.2025.f1099b.covered-w-lt": 72,
+        "tax.us.2025.f1099b.covered-w-st": 74,
+        "tax.us.2025.f1099b.noncovered-lt": 93,
+        "tax.us.2025.f1099b.noncovered-st": 93,
+        "tax.us.2025.f1099g.1": 24,
+        "tax.us.2025.f1099k": 24,
+        "tax.us.2025.f8949.no1099b-lt": 93,
+        "tax.us.2025.f8949.no1099b-st": 93
+      },
+      "selection_requires_blocks_by_rule": {
+        "tax.us.2025.rule.eic-married-taxpayer-from-separated": 31,
+        "tax.us.2025.rule.eic-married-taxpayer-recorded": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b.covered-w-st-txn.admission-check": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.schedule1-line10": 31,
+        "tax.us.2025.rule.sli-worksheet": 4
+      },
+      "selection_rows_with_candidates_by_rule": {
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b.covered-w-st-txn.admission-check": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.schedule1-line10": 24,
+        "tax.us.2025.rule.sli-worksheet": 3
+      },
+      "success": 39
+    },
+    "recorded": {
+      "added_causes": 48,
+      "added_sentences_by_line": {},
+      "blocked_lines": 2343,
+      "blocked_rows": 6823,
+      "duplicate_violations": 0,
+      "error": 11,
+      "failure_violations": 0,
+      "first_cause_violations": 0,
+      "grown_missing_by_line": {},
+      "grown_rows": 48,
+      "grown_rows_by_rule": {
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 3
+      },
+      "line10": {},
+      "line_disposition_value_violations": 0,
+      "lines_losing_sentences": 0,
+      "lines_with_added_sentences": 0,
+      "lines_with_grown_missing": 0,
+      "lines_with_question_new_to_page": 0,
+      "lists": 775,
+      "lists_with_added_sentences": 0,
+      "lists_with_grown_rows": 9,
+      "outcome_violations": 0,
+      "prefix_violations": 0,
+      "publication_violations": 0,
+      "records_mismatch": 0,
+      "refused": 688,
+      "report_violations": 0,
+      "row_count_violations": 0,
+      "row_violations": 0,
+      "rows": 27512,
+      "selection_candidate_names": {
+        "tax.us.2025.f1099b.code-b-lt": 6,
+        "tax.us.2025.f1099b.code-b-st": 6,
+        "tax.us.2025.f1099b.covered-w-lt": 3,
+        "tax.us.2025.f1099b.covered-w-st": 3,
+        "tax.us.2025.f1099b.noncovered-lt": 6,
+        "tax.us.2025.f1099b.noncovered-st": 6,
+        "tax.us.2025.f8949.no1099b-lt": 9,
+        "tax.us.2025.f8949.no1099b-st": 9
+      },
+      "selection_requires_blocks_by_rule": {
+        "tax.us.2025.rule.eic-married-taxpayer-from-separated": 26,
+        "tax.us.2025.rule.eic-married-taxpayer-recorded": 26,
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 3
+      },
+      "selection_rows_with_candidates_by_rule": {
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 3
+      },
+      "success": 76
+    },
+    "targeted_demo": {
+      "added_causes": 6,
+      "added_sentences_by_line": {
+        "tax.us.2025.form.eic-worksheet-a.line-3": 6,
+        "tax.us.2025.form.eic-worksheet-a.line-5": 6,
+        "tax.us.2025.form.eic-worksheet-a.line-6": 6,
+        "tax.us.2025.form.sch8812.line-14": 6,
+        "tax.us.2025.form.sch8812.line-17": 6,
+        "tax.us.2025.form.sch8812.worksheet-a.line-5": 6,
+        "tax.us.2025.form1040.line-11a": 6,
+        "tax.us.2025.form1040.line-11b": 6,
+        "tax.us.2025.form1040.line-13b": 6,
+        "tax.us.2025.form1040.line-14": 6,
+        "tax.us.2025.form1040.line-15": 6,
+        "tax.us.2025.form1040.line-16": 6,
+        "tax.us.2025.form1040.line-19": 6,
+        "tax.us.2025.form1040.line-20": 6,
+        "tax.us.2025.form1040.line-24": 6,
+        "tax.us.2025.form1040.line-27a": 6,
+        "tax.us.2025.form1040.line-28": 6,
+        "tax.us.2025.form1040.line-32": 6,
+        "tax.us.2025.form1040.line-33": 6,
+        "tax.us.2025.form1040.line-34": 6,
+        "tax.us.2025.form1040.line-35a": 6,
+        "tax.us.2025.form1040.line-37": 6,
+        "tax.us.2025.form1040.line-6b": 6,
+        "tax.us.2025.form1040.line-8": 6,
+        "tax.us.2025.form1040.line-9": 6,
+        "tax.us.2025.form1040.tax-after-credits": 6,
+        "tax.us.2025.schedule1.line-10": 6,
+        "tax.us.2025.schedule3.line-1": 6,
+        "tax.us.2025.schedule3.line-8": 6
+      },
+      "blocked_lines": 715,
+      "blocked_rows": 2214,
+      "duplicate_violations": 0,
+      "first_cause_violations": 0,
+      "grown_missing_by_line": {},
+      "grown_rows": 6,
+      "grown_rows_by_rule": {
+        "tax.us.2025.rule.schedule1-line10": 6
+      },
+      "line10": {
+        "k_cause_every_completion": 6,
+        "k_cause_some_completions_only": 4,
+        "k_closure_question_new_to_page": 0,
+        "k_sentence_added_by_design": 6,
+        "k_sentence_on_line_base": 4,
+        "line10_absence_blocked": 12,
+        "with_k_question_open": 8
+      },
+      "line_disposition_value_violations": 0,
+      "lines_losing_sentences": 0,
+      "lines_with_added_sentences": 174,
+      "lines_with_grown_missing": 0,
+      "lines_with_question_new_to_page": 0,
+      "lists": 24,
+      "lists_with_added_sentences": 6,
+      "lists_with_grown_rows": 6,
+      "outcome_violations": 0,
+      "prefix_violations": 0,
+      "publication_violations": 0,
+      "records_mismatch": 0,
+      "report_violations": 0,
+      "row_count_violations": 0,
+      "row_violations": 0,
+      "rows": 8736,
+      "selection_candidate_names": {
+        "tax.us.2025.f1099k": 6
+      },
+      "selection_requires_blocks_by_rule": {
+        "tax.us.2025.rule.eic-married-taxpayer-from-separated": 22,
+        "tax.us.2025.rule.eic-married-taxpayer-recorded": 22,
+        "tax.us.2025.rule.schedule1-line10": 12
+      },
+      "selection_rows_with_candidates_by_rule": {
+        "tax.us.2025.rule.schedule1-line10": 6
+      },
+      "success": 24
+    },
+    "targeted_table": {
+      "none-open/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 1024
+        },
+        "completions": 1024,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 6,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "none-open/answered": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "none-open/one-no": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "none-open/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 2
+        },
+        "completions": 2,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 2,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "none/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1023,
+          "published": 1
+        },
+        "completions": 1024,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 5,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "none/answered": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "published",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "none/one-no": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "inapplicable",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "none/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1,
+          "published": 1
+        },
+        "completions": 2,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 1,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "open/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 1024
+        },
+        "completions": 1024,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 6,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "open/answered": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "open/one-no": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "open/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 2
+        },
+        "completions": 2,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 2,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "resolved/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1023,
+          "published": 1
+        },
+        "completions": 1024,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 5,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "resolved/answered": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "published",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "resolved/one-no": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "inapplicable",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "resolved/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1,
+          "published": 1
+        },
+        "completions": 2,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 1,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved-open/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 1024
+        },
+        "completions": 1024,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 2,
+        "design_line_sentences": 7,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 6,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved-open/answered": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 2,
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "unresolved-open/one-no": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 2,
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "unresolved-open/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 2
+        },
+        "completions": 2,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 2,
+        "design_line_sentences": 3,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked DEPENDENCY_ABSENT tax.us.2025.f1099k.unresolved": 1,
+          "inapplicable": 1023
+        },
+        "completions": 1024,
+        "design_adds": [],
+        "design_k_sentences": 1,
+        "design_line_sentences": 6,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 6,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved/answered": {
+        "code": "DEPENDENCY_ABSENT",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "outcome": "success"
+      },
+      "unresolved/one-no": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "inapplicable",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "unresolved/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked DEPENDENCY_ABSENT tax.us.2025.f1099k.unresolved": 1,
+          "inapplicable": 1
+        },
+        "completions": 2,
+        "design_adds": [],
+        "design_k_sentences": 1,
+        "design_line_sentences": 2,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      }
+    }
+  },
+  "line10_only": {
+    "prior_demo": {
+      "added_causes": 48,
+      "added_sentences_by_line": {
+        "tax.us.2025.form.eic-worksheet-a.line-3": 24,
+        "tax.us.2025.form.eic-worksheet-a.line-5": 24,
+        "tax.us.2025.form.eic-worksheet-a.line-6": 24,
+        "tax.us.2025.form.sch8812.line-14": 24,
+        "tax.us.2025.form.sch8812.line-17": 24,
+        "tax.us.2025.form.sch8812.worksheet-a.line-5": 24,
+        "tax.us.2025.form1040.line-10": 3,
+        "tax.us.2025.form1040.line-11a": 24,
+        "tax.us.2025.form1040.line-11b": 24,
+        "tax.us.2025.form1040.line-13b": 24,
+        "tax.us.2025.form1040.line-14": 24,
+        "tax.us.2025.form1040.line-15": 24,
+        "tax.us.2025.form1040.line-16": 24,
+        "tax.us.2025.form1040.line-19": 24,
+        "tax.us.2025.form1040.line-20": 24,
+        "tax.us.2025.form1040.line-24": 24,
+        "tax.us.2025.form1040.line-27a": 24,
+        "tax.us.2025.form1040.line-28": 24,
+        "tax.us.2025.form1040.line-32": 24,
+        "tax.us.2025.form1040.line-33": 24,
+        "tax.us.2025.form1040.line-34": 24,
+        "tax.us.2025.form1040.line-35a": 24,
+        "tax.us.2025.form1040.line-37": 24,
+        "tax.us.2025.form1040.line-6b": 24,
+        "tax.us.2025.form1040.line-8": 24,
+        "tax.us.2025.form1040.line-9": 24,
+        "tax.us.2025.form1040.tax-after-credits": 24,
+        "tax.us.2025.schedule1.line-10": 24,
+        "tax.us.2025.schedule1.line-21": 3,
+        "tax.us.2025.schedule3.line-1": 24,
+        "tax.us.2025.schedule3.line-8": 24
+      },
+      "blocked_lines": 2144,
+      "blocked_rows": 7784,
+      "duplicate_violations": 0,
+      "error": 1,
+      "failure_violations": 0,
+      "first_cause_violations": 0,
+      "grown_missing_by_line": {},
+      "grown_rows": 24,
+      "grown_rows_by_rule": {
+        "tax.us.2025.rule.schedule1-line10": 24
+      },
+      "line10": {
+        "k_cause_every_completion": 8,
+        "k_cause_some_completions_only": 0,
+        "k_closure_question_new_to_page": 0,
+        "k_sentence_added_by_design": 8,
+        "k_sentence_on_line_base": 0,
+        "line10_absence_blocked": 15,
+        "with_k_question_open": 8
+      },
+      "line_disposition_value_violations": 0,
+      "lines_losing_sentences": 0,
+      "lines_with_added_sentences": 702,
+      "lines_with_grown_missing": 0,
+      "lines_with_question_new_to_page": 0,
+      "lists": 40,
+      "lists_with_added_sentences": 24,
+      "lists_with_grown_rows": 24,
+      "outcome_violations": 0,
+      "prefix_violations": 0,
+      "publication_violations": 0,
+      "records_mismatch": 0,
+      "report_violations": 0,
+      "row_count_violations": 0,
+      "row_violations": 0,
+      "rows": 14466,
+      "selection_candidate_names": {
+        "tax.us.2025.f1098e.1": 3,
+        "tax.us.2025.f1099b.code-b-lt": 93,
+        "tax.us.2025.f1099b.code-b-st": 93,
+        "tax.us.2025.f1099b.covered-w-lt": 72,
+        "tax.us.2025.f1099b.covered-w-st": 74,
+        "tax.us.2025.f1099b.noncovered-lt": 93,
+        "tax.us.2025.f1099b.noncovered-st": 93,
+        "tax.us.2025.f1099g.1": 24,
+        "tax.us.2025.f1099k": 24,
+        "tax.us.2025.f8949.no1099b-lt": 93,
+        "tax.us.2025.f8949.no1099b-st": 93
+      },
+      "selection_requires_blocks_by_rule": {
+        "tax.us.2025.rule.eic-married-taxpayer-from-separated": 31,
+        "tax.us.2025.rule.eic-married-taxpayer-recorded": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b.covered-w-st-txn.admission-check": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.schedule1-line10": 31,
+        "tax.us.2025.rule.sli-worksheet": 4
+      },
+      "selection_rows_with_candidates_by_rule": {
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 24,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 24,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f1099b.covered-w-st-txn.admission-check": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 31,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 31,
+        "tax.us.2025.rule.schedule1-line10": 24,
+        "tax.us.2025.rule.sli-worksheet": 3
+      },
+      "success": 39
+    },
+    "recorded": {
+      "added_causes": 0,
+      "added_sentences_by_line": {},
+      "blocked_lines": 2343,
+      "blocked_rows": 6823,
+      "duplicate_violations": 0,
+      "error": 11,
+      "failure_violations": 0,
+      "first_cause_violations": 0,
+      "grown_missing_by_line": {},
+      "grown_rows": 0,
+      "grown_rows_by_rule": {},
+      "line10": {},
+      "line_disposition_value_violations": 0,
+      "lines_losing_sentences": 0,
+      "lines_with_added_sentences": 0,
+      "lines_with_grown_missing": 0,
+      "lines_with_question_new_to_page": 0,
+      "lists": 775,
+      "lists_with_added_sentences": 0,
+      "lists_with_grown_rows": 0,
+      "outcome_violations": 0,
+      "prefix_violations": 0,
+      "publication_violations": 0,
+      "records_mismatch": 0,
+      "refused": 688,
+      "report_violations": 0,
+      "row_count_violations": 0,
+      "row_violations": 0,
+      "rows": 27512,
+      "selection_candidate_names": {
+        "tax.us.2025.f1099b.code-b-lt": 6,
+        "tax.us.2025.f1099b.code-b-st": 6,
+        "tax.us.2025.f1099b.covered-w-lt": 3,
+        "tax.us.2025.f1099b.covered-w-st": 3,
+        "tax.us.2025.f1099b.noncovered-lt": 6,
+        "tax.us.2025.f1099b.noncovered-st": 6,
+        "tax.us.2025.f8949.no1099b-lt": 9,
+        "tax.us.2025.f8949.no1099b-st": 9
+      },
+      "selection_requires_blocks_by_rule": {
+        "tax.us.2025.rule.eic-married-taxpayer-from-separated": 26,
+        "tax.us.2025.rule.eic-married-taxpayer-recorded": 26,
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 3
+      },
+      "selection_rows_with_candidates_by_rule": {
+        "tax.us.2025.rule.f1099b-code-b-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-code-b-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": 1,
+        "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": 1,
+        "tax.us.2025.rule.f1099b-noncovered-lt-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-lt-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-adjustment-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal": 2,
+        "tax.us.2025.rule.f1099b-noncovered-st-proceeds-subtotal": 2,
+        "tax.us.2025.rule.f8949-no1099b-lt-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-lt-proceeds-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-adjustment-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-basis-subtotal": 3,
+        "tax.us.2025.rule.f8949-no1099b-st-proceeds-subtotal": 3
+      },
+      "success": 76
+    },
+    "targeted_demo": {
+      "added_causes": 6,
+      "added_sentences_by_line": {
+        "tax.us.2025.form.eic-worksheet-a.line-3": 6,
+        "tax.us.2025.form.eic-worksheet-a.line-5": 6,
+        "tax.us.2025.form.eic-worksheet-a.line-6": 6,
+        "tax.us.2025.form.sch8812.line-14": 6,
+        "tax.us.2025.form.sch8812.line-17": 6,
+        "tax.us.2025.form.sch8812.worksheet-a.line-5": 6,
+        "tax.us.2025.form1040.line-11a": 6,
+        "tax.us.2025.form1040.line-11b": 6,
+        "tax.us.2025.form1040.line-13b": 6,
+        "tax.us.2025.form1040.line-14": 6,
+        "tax.us.2025.form1040.line-15": 6,
+        "tax.us.2025.form1040.line-16": 6,
+        "tax.us.2025.form1040.line-19": 6,
+        "tax.us.2025.form1040.line-20": 6,
+        "tax.us.2025.form1040.line-24": 6,
+        "tax.us.2025.form1040.line-27a": 6,
+        "tax.us.2025.form1040.line-28": 6,
+        "tax.us.2025.form1040.line-32": 6,
+        "tax.us.2025.form1040.line-33": 6,
+        "tax.us.2025.form1040.line-34": 6,
+        "tax.us.2025.form1040.line-35a": 6,
+        "tax.us.2025.form1040.line-37": 6,
+        "tax.us.2025.form1040.line-6b": 6,
+        "tax.us.2025.form1040.line-8": 6,
+        "tax.us.2025.form1040.line-9": 6,
+        "tax.us.2025.form1040.tax-after-credits": 6,
+        "tax.us.2025.schedule1.line-10": 6,
+        "tax.us.2025.schedule3.line-1": 6,
+        "tax.us.2025.schedule3.line-8": 6
+      },
+      "blocked_lines": 715,
+      "blocked_rows": 2214,
+      "duplicate_violations": 0,
+      "first_cause_violations": 0,
+      "grown_missing_by_line": {},
+      "grown_rows": 6,
+      "grown_rows_by_rule": {
+        "tax.us.2025.rule.schedule1-line10": 6
+      },
+      "line10": {
+        "k_cause_every_completion": 6,
+        "k_cause_some_completions_only": 4,
+        "k_closure_question_new_to_page": 0,
+        "k_sentence_added_by_design": 6,
+        "k_sentence_on_line_base": 4,
+        "line10_absence_blocked": 12,
+        "with_k_question_open": 8
+      },
+      "line_disposition_value_violations": 0,
+      "lines_losing_sentences": 0,
+      "lines_with_added_sentences": 174,
+      "lines_with_grown_missing": 0,
+      "lines_with_question_new_to_page": 0,
+      "lists": 24,
+      "lists_with_added_sentences": 6,
+      "lists_with_grown_rows": 6,
+      "outcome_violations": 0,
+      "prefix_violations": 0,
+      "publication_violations": 0,
+      "records_mismatch": 0,
+      "report_violations": 0,
+      "row_count_violations": 0,
+      "row_violations": 0,
+      "rows": 8736,
+      "selection_candidate_names": {
+        "tax.us.2025.f1099k": 6
+      },
+      "selection_requires_blocks_by_rule": {
+        "tax.us.2025.rule.eic-married-taxpayer-from-separated": 22,
+        "tax.us.2025.rule.eic-married-taxpayer-recorded": 22,
+        "tax.us.2025.rule.schedule1-line10": 12
+      },
+      "selection_rows_with_candidates_by_rule": {
+        "tax.us.2025.rule.schedule1-line10": 6
+      },
+      "success": 24
+    },
+    "targeted_table": {
+      "none-open/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 1024
+        },
+        "completions": 1024,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 6,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "none-open/answered": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "none-open/one-no": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "none-open/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 2
+        },
+        "completions": 2,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 2,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "none/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1023,
+          "published": 1
+        },
+        "completions": 1024,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 5,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "none/answered": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "published",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "none/one-no": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "inapplicable",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "none/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1,
+          "published": 1
+        },
+        "completions": 2,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 1,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "neither"
+      },
+      "open/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 1024
+        },
+        "completions": 1024,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 6,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "open/answered": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "open/one-no": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "open/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 2
+        },
+        "completions": 2,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 1,
+        "design_line_sentences": 2,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "resolved/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1023,
+          "published": 1
+        },
+        "completions": 1024,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 5,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 5,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "resolved/answered": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "published",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "resolved/one-no": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "inapplicable",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "resolved/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "inapplicable": 1,
+          "published": 1
+        },
+        "completions": 2,
+        "design_adds": [],
+        "design_k_sentences": 0,
+        "design_line_sentences": 1,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 0,
+        "k_some_only": [],
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved-open/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 1024
+        },
+        "completions": 1024,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 2,
+        "design_line_sentences": 7,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 6,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved-open/answered": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 2,
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "unresolved-open/one-no": {
+        "code": "SOURCE_SET_UNCLOSED",
+        "k_sentences": 2,
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k"
+        ],
+        "outcome": "success"
+      },
+      "unresolved-open/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked SOURCE_SET_UNCLOSED tax.us.2025.f1099k": 2
+        },
+        "completions": 2,
+        "design_adds": [
+          "tax.us.2025.f1099k"
+        ],
+        "design_k_sentences": 2,
+        "design_line_sentences": 3,
+        "design_questions_new_to_page": 0,
+        "k_every": [
+          "tax.us.2025.f1099k"
+        ],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved/all-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked DEPENDENCY_ABSENT tax.us.2025.f1099k.unresolved": 1,
+          "inapplicable": 1023
+        },
+        "completions": 1024,
+        "design_adds": [],
+        "design_k_sentences": 1,
+        "design_line_sentences": 6,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 6,
+        "missing_absence": 10,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      },
+      "unresolved/answered": {
+        "code": "DEPENDENCY_ABSENT",
+        "k_sentences": 1,
+        "line10": "blocked",
+        "line_sentences": 1,
+        "missing_absence": 0,
+        "missing_k": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "outcome": "success"
+      },
+      "unresolved/one-no": {
+        "code": null,
+        "k_sentences": 0,
+        "line10": "inapplicable",
+        "line_sentences": 0,
+        "missing_absence": 0,
+        "missing_k": [],
+        "outcome": "success"
+      },
+      "unresolved/one-withheld": {
+        "code": "DEPENDENCY_ABSENT",
+        "completion_outcomes": {
+          "blocked DEPENDENCY_ABSENT tax.us.2025.f1099k.unresolved": 1,
+          "inapplicable": 1
+        },
+        "completions": 2,
+        "design_adds": [],
+        "design_k_sentences": 1,
+        "design_line_sentences": 2,
+        "design_questions_new_to_page": 0,
+        "k_every": [],
+        "k_sentences": 1,
+        "k_some_only": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "line10": "blocked",
+        "line_sentences": 2,
+        "missing_absence": 1,
+        "missing_k": [],
+        "outcome": "success",
+        "path": "statements"
+      }
+    }
+  },
+  "trace": {
+    "inert": {
+      "absence_requires": 0,
+      "reads_subject_results": [],
+      "requires": 0,
+      "value_op": "block",
+      "when_arms": [],
+      "when_op": true
+    },
+    "neither": {
+      "absence_requires": 10,
+      "reads_subject_results": [],
+      "requires": 12,
+      "value_op": "add",
+      "when_arms": [
+        "require_closed tax.us.2025.f1099g.1",
+        "require_closed tax.us.2025.f1099k",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line3-business eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm eq yes",
+        "categorical_compare tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-unemployment-repayment eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes eq yes"
+      ],
+      "when_op": "all"
+    },
+    "rule": "tax.us.2025.rule.schedule1-line10",
+    "schema": "rule-artifact.v14",
+    "statements": {
+      "absence_requires": 10,
+      "reads_subject_results": [
+        "tax.us.2025.f1099k.statement-loss-reason"
+      ],
+      "requires": 12,
+      "value_op": "choose",
+      "value_shape": {
+        "else": "conditional_dependency_set",
+        "else_members": [
+          "tax.us.2025.f1099k.unresolved"
+        ],
+        "then": "add",
+        "when": "collect_categorical_all_equal"
+      },
+      "when_arms": [
+        "require_closed tax.us.2025.f1099g.1",
+        "require_closed tax.us.2025.f1099k",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line3-business eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm eq yes",
+        "categorical_compare tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-unemployment-repayment eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund eq yes",
+        "categorical_compare tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes eq yes"
+      ],
+      "when_op": "all"
+    },
+    "version": "v3"
+  }
+}
