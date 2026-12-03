@@ -9,6 +9,7 @@ import { join, relative, isAbsolute, sep } from "node:path";
 import { InfraError } from "./reasons.mjs";
 
 const FIXTURE_TOKEN = "__FIXTURE_JSON__";
+const ORPHAN_REVIEW_SCRIPT = /\/\* BEGIN FORM 1099-K ORPHAN REVIEWS \*\/.*?\/\* END FORM 1099-K ORPHAN REVIEWS \*\/\n/s;
 
 async function readConfinedFile(repoRoot, relativePath) {
   let root;
@@ -77,6 +78,8 @@ async function handleRequest(req, res, repoRoot, allowedPaths) {
     res.end();
     return;
   }
+  // Harness fixtures supply a presentation model without live review data.
+  if (pathname.endsWith(".html")) body = body.replace(ORPHAN_REVIEW_SCRIPT, "");
 
   const fixtureParam = url.searchParams.get("fixture");
   if (fixtureParam !== null) {

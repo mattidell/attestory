@@ -43,6 +43,11 @@ _BOX4_TRACE = re.compile(
     r"/\* BEGIN FORM 1099-K BOX 4 TRACE \*/.*?/\* END FORM 1099-K BOX 4 TRACE \*/(?:\n(?=function renderShared))?",
     re.DOTALL,
 )
+_BOX4_ORPHAN_REVIEW = re.compile(
+    r"/\* BEGIN FORM 1099-K ORPHAN REVIEWS \*/.*?/\* END FORM 1099-K ORPHAN REVIEWS \*/\n",
+    re.DOTALL,
+)
+_ORPHAN_REVIEWS_ASSIGNMENT = "const F1099K_ORPHAN_REVIEWS = {};"
 
 # The evaluation fixture page under tools/presentation_harness/examples/ states
 # in its title, its header, and its own comment that it carries synthetic
@@ -155,7 +160,10 @@ def _confined_path(path: Path, root: Path, *, reason: str) -> Path:
     return resolved_path
 
 
-def _render_page(repo_root: Path, capability: WorkspaceCapability, model_path: Path) -> bytes:
+def _render_page(
+    repo_root: Path, capability: WorkspaceCapability, model_path: Path,
+    *, f1099k_orphan_reviews: Mapping[str, Any] | None = None,
+) -> bytes:
     root = _confined_path(repo_root, repo_root, reason="presentation-page-unavailable")
     page_path = _confined_path(root / PAGE_RELATIVE_PATH, root, reason="presentation-page-unavailable")
     model_path = _confined_path(model_path, capability.location, reason="presentation-model-unavailable")
@@ -187,6 +195,11 @@ def _render_page(repo_root: Path, capability: WorkspaceCapability, model_path: P
     nodes = model.get("explanationGraph", {}).get("nodes", {})
     if not any(node["kind"] == "input" and node["symbol"] == BOX4 for node in nodes.values()):
         page = _BOX4_TRACE.sub("", page)
+    if f1099k_orphan_reviews:
+        reviews_payload = json.dumps(f1099k_orphan_reviews, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
+        page = page.replace(_ORPHAN_REVIEWS_ASSIGNMENT, f"const F1099K_ORPHAN_REVIEWS = {reviews_payload};", 1)
+    else:
+        page = _BOX4_ORPHAN_REVIEW.sub("", page)
     return page.replace(
         _MODEL_ASSIGNMENT,
         f"const MODEL = Object.freeze({payload});",
@@ -357,7 +370,9 @@ def open_presentation_session(
         raise PresentationSessionError("presentation-model-unavailable")
 
     try:
-        page = _render_page(repo_root, capability, outcome.presentation_path)
+        page = _render_page(
+            repo_root, capability, outcome.presentation_path, f1099k_orphan_reviews=outcome.f1099k_orphan_reviews,
+        )
         server = _PresentationServer(page)
     except PresentationSessionError:
         raise

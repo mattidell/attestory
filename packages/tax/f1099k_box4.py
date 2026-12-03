@@ -30,6 +30,12 @@ def valid_amount(value: object) -> bool:
     return exponent >= -2 or not any(amount.as_tuple().digits[exponent + 2:])
 
 
+def display_amount(value: int | float) -> str:
+    """Display cents, preserving any extra precision on a legacy finding."""
+    amount = Decimal(str(value))
+    return f"${amount:,.2f}" if valid_amount(value) else f"${amount:,f}"
+
+
 def coverage_issues(
     current_findings: Iterable[Mapping[str, Any]],
     facts: Mapping[str, Fact],

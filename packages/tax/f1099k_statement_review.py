@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
-from typing import Any, Mapping
+from typing import AbstractSet, Any, Mapping, Sequence
 
 from packages.derivation.presentation_projection import (
     PresentationModelError,
@@ -14,7 +14,7 @@ from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
-from packages.kernel.findings import package_in_force, project
+from packages.kernel.findings import FindingState, package_in_force, project
 from packages.tax import f1099k_box4
 from packages.tax.f1099k_statement_recording import (
     ALL_CIRCUMSTANCE_QUESTIONS,
@@ -24,13 +24,17 @@ from packages.tax.f1099k_statement_recording import (
     F1099KRecordingRefused,
     STATEMENT_BOX1A,
     _find_current_statement_findings,
+    _has_current_statement_entities,
     _normalize_question,
+    _unmatched_box4_findings,
     answer_f1099k_statement_answer_durably,
     close_f1099k_family_durably,
     correct_f1099k_statement_answer_durably,
     f1099k_family_version_for_workspace,
     f1099k_family_version_from_package,
     record_f1099k_statement_answers_durably,
+    record_f1099k_statement_durably,
+    retract_f1099k_box4_unmatched_durably,
     retract_f1099k_statement_durably,
     withdraw_f1099k_statement_answer_durably,
 )
@@ -225,6 +229,116 @@ def prepare_f1099k_statement_review(
     return review
 
 
+def _orphan_review_details(
+    state: FindingState, identity: tuple[tuple[str, str], ...], finding_ids: Sequence[str],
+) -> dict[str, Any]:
+    keys = dict(identity)
+    payer = state.fact_state.entities[keys["payer"]].entity
+    statement = state.fact_state.entities[keys["statement"]].entity
+    options = {"no-matching-statement": "No Form 1099-K shows this amount"}
+    findings = [
+        {
+            "findingId": fid,
+            "amount": state.findings[fid]["value"],
+            "source": (
+                "Box 4 from an earlier return version"
+                if state.findings[fid]["fact_id"].partition("|")[0] == f1099k_box4.LEGACY_BOX4
+                else "Box 4 from the current return version"
+            ),
+        }
+        for fid in finding_ids
+    ]
+    single = findings[0] if len(findings) == 1 else None
+    if (
+        single is not None
+        and fact_id_for(STATEMENT_BOX1A, identity) not in state.withdrawn_fact_ids
+        and _has_current_statement_entities(state, keys)
+    ):
+        options = {"matching-statement": "Here is the matching statement", **options}
+    return {
+        "statement": {
+            "keys": keys,
+            "payerLabel": payer["label"],
+            "statementLabel": statement["label"],
+            "taxYear": keys["tax-year"],
+            "box1a": None,
+            "box1aFindingId": None,
+            "box4": single["amount"] if single is not None else None,
+            "box4FindingId": single["findingId"] if single is not None else None,
+            "box4Findings": findings,
+            "box4Unmatched": True,
+        },
+        "orphanQuestion": (
+            "Do you have the Form 1099-K that shows this box 4 amount?"
+            if single is not None else "Which box 4 amount is on the Form 1099-K?"
+        ),
+        "orphanAnswers": options,
+        "questions": {},
+    }
+
+
+def f1099k_orphan_reviews_for_page(
+    state: FindingState, current_ids: AbstractSet[str], question_groups: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Prepare display-only reviews for the v120 page's existing question groups."""
+    targets = {
+        group["answerTarget"]["factId"]: group["id"]
+        for group in question_groups
+        if any(
+            producer["id"] == "tax.us.2025.input-question.f1099k.box4-review-statement"
+            for producer in group["producers"]
+        )
+    }
+    if not targets:
+        return {}
+    lattice = facts_of(state.fact_state, include_displaced=True)
+    orphans = _unmatched_box4_findings(state, current_ids, lattice)
+    reviews = {}
+    panels_by_label: dict[tuple[str, str, tuple[str, ...]], list[tuple[str, str]]] = {}
+    for keys, finding_ids in orphans.items():
+        target = fact_id_for(STATEMENT_BOX1A, keys)
+        if target in targets:
+            review = _orphan_review_details(state, keys, finding_ids)
+            statement = review["statement"]
+            group = targets[target]
+            amounts = [
+                {"amount": f1099k_box4.display_amount(row["amount"]), "source": row["source"]}
+                for row in statement["box4Findings"]
+            ]
+            reviews[group] = {
+                "payerLabel": statement["payerLabel"],
+                "statementLabel": statement["statementLabel"],
+                "amounts": amounts,
+                "question": review["orphanQuestion"],
+                "answers": review["orphanAnswers"],
+            }
+            identity = dict(keys)
+            display_key = (identity["payer"], statement["statementLabel"], tuple(sorted(row["amount"] for row in amounts)))
+            panels_by_label.setdefault(display_key, []).append((group, identity["statement"]))
+
+    ambiguous_payers = {key[0] for key, panels in panels_by_label.items() if len(panels) > 1}
+    if ambiguous_payers:
+        statements_by_payer: dict[str, set[str]] = {payer: set() for payer in ambiguous_payers}
+        for finding in state.findings.values():
+            fact = lattice.get(finding["fact_id"])
+            if fact is None or fact.fact_type_id not in (STATEMENT_BOX1A, f1099k_box4.LEGACY_BOX4, f1099k_box4.BOX4):
+                continue
+            identity = dict(fact.keys)
+            if identity["payer"] in statements_by_payer:
+                statements_by_payer[identity["payer"]].add(identity["statement"])
+        for (payer, _, _), panels in panels_by_label.items():
+            if len(panels) > 1:
+                positions = {
+                    statement: position
+                    for position, statement in enumerate(
+                        (eid for eid in state.fact_state.entities if eid in statements_by_payer[payer]), start=1,
+                    )
+                }
+                for group, statement_id in panels:
+                    reviews[group]["statementPosition"] = positions[statement_id]
+    return reviews
+
+
 def _prepare_f1099k_statement_review_impl(
     log: ActLog,
     registry: Any,
@@ -246,6 +360,23 @@ def _prepare_f1099k_statement_review_impl(
     state = project(tuple(copy.deepcopy(row) for row in contents.acts), registry)
     current_ids = compute_currency(state).current_finding_ids
     lattice = facts_of(state.fact_state, include_displaced=True)
+
+    successor_box4 = package_in_force(contents.acts) == f1099k_box4.CORE
+    orphans = _unmatched_box4_findings(state, current_ids, lattice) if successor_box4 else {}
+    if statement_keys is None and orphans:
+        if len(orphans) != 1:
+            raise F1099KReviewRefused("more than one box 4 is unmatched; specify statement_keys to review one")
+        statement_keys = dict(next(iter(orphans)))
+    if statement_keys is not None:
+        identity = tuple(sorted(statement_keys.items()))
+        if identity in orphans:
+            return {
+                "schema": "tax.f1099k.statement-review.v1",
+                "reviewId": review_id,
+                "shownAt": shown_at,
+                "revision": contents.revision,
+                **_orphan_review_details(state, identity, orphans[identity]),
+            }, state
 
     statement_rows = _find_current_statement_findings(state)
     if not statement_rows:
@@ -287,7 +418,7 @@ def _prepare_f1099k_statement_review_impl(
     payer_label = payer_entity.entity["label"] if payer_entity else "Platform"
     stmt_label = statement_entity.entity["label"] if statement_entity else "Form 1099-K"
 
-    box4_type = f1099k_box4.BOX4 if package_in_force(contents.acts) == f1099k_box4.CORE else f1099k_box4.LEGACY_BOX4
+    box4_type = f1099k_box4.BOX4 if successor_box4 else f1099k_box4.LEGACY_BOX4
     box4_fact_id = fact_id_for(box4_type, tuple(sorted(keys.items())))
     box4_match = [
         (fid, row) for fid, row in state.findings.items()
@@ -377,7 +508,73 @@ def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any]) -> tuple[
         raise F1099KReviewRefused("review is stale: statement source or ActLog revision changed")
     if current["questions"] != review.get("questions"):
         raise F1099KReviewRefused("review is stale: current circumstance answer snapshot changed")
+    if current.get("orphanAnswers") != review.get("orphanAnswers"):
+        raise F1099KReviewRefused("review is stale: unmatched box 4 answers changed")
     return current, state
+
+
+def record_f1099k_matching_statement_review(
+    log: ActLog,
+    registry: Any,
+    review: Mapping[str, Any],
+    *,
+    box1a: float,
+    box4: float,
+    submission_id: str,
+    evidence_id: str,
+    actor: str,
+    at: str,
+    answers: dict[str, Any] | None = None,
+    answer_evidence_ids: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Record the matching Form 1099-K at the identity shown in the review."""
+    current, state = _revalidate(log, registry, review)
+    if "matching-statement" not in current.get("orphanAnswers", {}):
+        raise F1099KReviewRefused("review does not offer recording a matching statement")
+    keys = current["statement"]["keys"]
+    try:
+        return record_f1099k_statement_durably(
+            log, registry, statement_keys=keys, tax_year=keys["tax-year"], box1a=box1a, box4=box4,
+            submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+            answers=answers, answer_evidence_ids=answer_evidence_ids,
+            expected_revision=current["revision"], _state=state,
+        )
+    except F1099KRecordingRefused as exc:
+        raise F1099KReviewRefused(str(exc)) from exc
+
+
+def retract_f1099k_box4_unmatched_review(
+    log: ActLog,
+    registry: Any,
+    review: Mapping[str, Any],
+    *,
+    submission_id: str,
+    evidence_id: str,
+    actor: str,
+    at: str,
+    finding_id: str | None = None,
+) -> dict[str, Any]:
+    """Save the filer's answer that no Form 1099-K shows the reviewed amount."""
+    current, state = _revalidate(log, registry, review)
+    if "no-matching-statement" not in current.get("orphanAnswers", {}):
+        raise F1099KReviewRefused("review does not offer retracting an unmatched box 4")
+    statement = current["statement"]
+    findings = statement["box4Findings"]
+    if finding_id is None:
+        if len(findings) != 1:
+            raise F1099KReviewRefused("Choose which unmatched box 4 entry to remove.")
+        finding_id = findings[0]["findingId"]
+    if not any(row["findingId"] == finding_id for row in findings):
+        raise F1099KReviewRefused("The selected box 4 entry is not in this review.")
+    assert finding_id is not None
+    try:
+        return retract_f1099k_box4_unmatched_durably(
+            log, registry, statement_keys=statement["keys"], finding_id=finding_id,
+            submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+            expected_revision=current["revision"], _state=state,
+        )
+    except F1099KRecordingRefused as exc:
+        raise F1099KReviewRefused(str(exc)) from exc
 
 
 def save_f1099k_statement_review(
@@ -628,6 +825,17 @@ def review_f1099k_statement_with_saved_presentation(
             "savedUnresolvedExplanation": None,
             "calculationAssociation": association,
             "savedCalculationState": "recalculation-needed",
+        }
+
+    if (review.get("statement") or {}).get("box4Unmatched"):
+        return {
+            **review,
+            "savedCalculation": None,
+            "savedUnresolvedExplanation": None,
+            "savedMissingOutput": None,
+            "calculationAssociation": association,
+            "savedCalculationState": "current-unmatched-box4",
+            "savedState": "unmatched-box4",
         }
 
     sections = presentation.get("sections", [])

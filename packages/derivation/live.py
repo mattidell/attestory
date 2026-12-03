@@ -113,6 +113,8 @@ class LiveCoordinatorOutcome:
     publications: "tuple[Publication, ...] | None" = None
     current: bool | None = None
     authorization_status: str | None = None
+    # Display-only data for the live viewer, available from this run's fold.
+    f1099k_orphan_reviews: Mapping[str, Any] | None = None
 
 
 def _iter_link_coverage_link_types(expr: Any) -> Iterable[str]:
@@ -825,11 +827,19 @@ def live_coordinate_run(
         "authorization_grant_id": authorization.grant_id,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     presentation_path.write_text(json.dumps(model, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    from packages.tax.f1099k_box4 import CORE as F1099K_BOX4_CORE
+
+    orphan_reviews = None
+    if (resolved.package["id"], resolved.package["version"]) == F1099K_BOX4_CORE:
+        from packages.tax.f1099k_statement_review import f1099k_orphan_reviews_for_page
+
+        orphan_reviews = f1099k_orphan_reviews_for_page(state, currency.current_finding_ids, model["questionGroups"])
     return LiveCoordinatorOutcome(
         refusal=None, output_path=output_path, run_id=run_id, presentation_path=presentation_path,
         publications=tuple(result.publications),
         current=result.current,
         authorization_status=result.authorization_status,
+        f1099k_orphan_reviews=orphan_reviews,
     )
 
 

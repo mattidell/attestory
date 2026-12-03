@@ -21,6 +21,7 @@ letting the earlier closure cease counting.
 from __future__ import annotations
 
 import copy
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
@@ -29,7 +30,7 @@ from typing import AbstractSet, Any, Mapping, Sequence
 from packages.kernel.act_log import ActLog, ActLogError, LogContents
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
-from packages.kernel.facts import fact_id_for, facts_of
+from packages.kernel.facts import Fact, fact_id_for, facts_of
 from packages.kernel.findings import apply_act, companion_registry_for_package, package_in_force, project
 from packages.kernel.horizons import current_horizon_id
 from packages.tax import f1099k_box4
@@ -413,6 +414,30 @@ def _current_finding(state: Any, fact_id: str, current_ids: AbstractSet[str]) ->
     return rows[0] if rows else None
 
 
+def _unmatched_box4_findings(
+    state: Any, current_ids: AbstractSet[str], lattice: Mapping[str, Fact],
+) -> dict[tuple[tuple[str, str], ...], list[str]]:
+    statements = set()
+    amounts: dict[tuple[tuple[str, str], ...], list[str]] = {}
+    for fid in sorted(current_ids):
+        fact = lattice.get(state.findings[fid]["fact_id"])
+        if fact is None:
+            continue
+        if fact.fact_type_id == STATEMENT_BOX1A:
+            statements.add(fact.keys)
+        elif fact.fact_type_id in (STATEMENT_BOX4, f1099k_box4.BOX4):
+            amounts.setdefault(fact.keys, []).append(fid)
+    return {keys: findings for keys, findings in amounts.items() if keys not in statements}
+
+
+def _has_current_statement_entities(state: Any, keys: dict[str, str]) -> bool:
+    for key, kind in (("payer", PAYER_ENTITY_KIND), ("statement", STATEMENT_ENTITY_KIND)):
+        entity = state.fact_state.entities.get(keys[key])
+        if entity is None or entity.status != "current" or entity.entity["kind"] != kind:
+            return False
+    return True
+
+
 def _check_evidence_ids(
     evidence_ids: Sequence[str] | dict[str, str],
     submission_id: str,
@@ -624,8 +649,9 @@ def record_f1099k_statement_durably(
     log: ActLog,
     registry: Any,
     *,
-    payer_id: str,
-    statement_ref: str,
+    payer_id: str | None = None,
+    statement_ref: str | None = None,
+    statement_keys: dict[str, str] | None = None,
     box1a: float,
     box4: float,
     submission_id: str,
@@ -642,8 +668,9 @@ def record_f1099k_statement_durably(
     answers: dict[str, Any] | None = None,
     answer_evidence_ids: dict[str, str] | None = None,
     family_version: str | None = None,
+    _state: Any = None,
 ) -> dict[str, Any]:
-    """Record one Form 1099-K statement as a member of the tax.us.2025.f1099k family."""
+    """Record a Form 1099-K or use exact keys to bind an orphan or correct a current form."""
     if family_version is None:
         family_version = f1099k_family_version_for_workspace(
             log,
@@ -666,27 +693,66 @@ def record_f1099k_statement_durably(
     if not isinstance(box4, (int, float)) or isinstance(box4, bool) or box4 < 0:
         raise F1099KRecordingRefused("box4 withholding amount must be a non-negative number")
 
-    try:
-        stmt_sameness_key = statement_key(payer_id=payer_id, tax_year=tax_year, payer_ref=statement_ref)
-    except StatementIdentityError as exc:
-        raise F1099KRecordingRefused(str(exc)) from exc
-
-    stmt_entity = statement_entity_id(stmt_sameness_key)
-    statement_keys = {"payer": payer_id, "statement": stmt_entity, "tax-year": tax_year}
-    _validate_statement_keys(statement_keys)
+    binding_orphan = statement_keys is not None and not corrected
+    if statement_keys is not None:
+        statement_keys = dict(statement_keys)
+        _validate_statement_keys(statement_keys)
+        if not successor_box4 or statement_ref is not None:
+            raise F1099KRecordingRefused("statement_keys selects a Form 1099-K identity on core v120")
+        if tax_year != statement_keys["tax-year"] or payer_id not in (None, statement_keys["payer"]):
+            raise F1099KRecordingRefused("payer and tax year must agree with the statement identity")
+        payer_id = statement_keys["payer"]
+        stmt_entity = statement_keys["statement"]
+    else:
+        if payer_id is None or statement_ref is None:
+            raise F1099KRecordingRefused("payer_id and statement_ref (or statement_keys) must be provided")
+        try:
+            stmt_sameness_key = statement_key(payer_id=payer_id, tax_year=tax_year, payer_ref=statement_ref)
+        except StatementIdentityError as exc:
+            raise F1099KRecordingRefused(str(exc)) from exc
+        stmt_entity = statement_entity_id(stmt_sameness_key)
+        statement_keys = {"payer": payer_id, "statement": stmt_entity, "tax-year": tax_year}
+        _validate_statement_keys(statement_keys)
 
     suffix = _token(submission_id)
     staged = list(copy.deepcopy(before.acts))
-    state = _ensure_bundles(staged, registry, actor, at, suffix)
+    state = _ensure_bundles(staged, registry, actor, at, suffix, _state=_state)
 
-    fact_b1a_id = fact_id_for(STATEMENT_BOX1A, tuple(sorted(statement_keys.items())))
+    target_tuple = tuple(sorted(statement_keys.items()))
+    fact_b1a_id = fact_id_for(STATEMENT_BOX1A, target_tuple)
+    orphan_ids: list[str] = []
+    if successor_box4:
+        current_ids = compute_currency(state).current_finding_ids
+        orphan_ids = _unmatched_box4_findings(state, current_ids, facts_of(state.fact_state)).get(target_tuple, [])
+    if binding_orphan and not orphan_ids:
+        raise F1099KRecordingRefused("statement identity has no current unmatched box 4")
+    if len(orphan_ids) > 1:
+        raise F1099KRecordingRefused(
+            "This statement identity has more than one unmatched box 4 entry. "
+            "Review the entries and remove each amount that does not match before recording the statement."
+        )
+    if orphan_ids:
+        reviewed = state.findings[orphan_ids[0]]["value"]
+        if Decimal(str(box4)) != Decimal(str(reviewed)):
+            entered = f1099k_box4.display_amount(box4)
+            shown = f1099k_box4.display_amount(reviewed)
+            raise F1099KRecordingRefused(
+                f"The Form 1099-K shows {entered} in box 4. You reviewed {shown}. "
+                'Choose "No Form 1099-K shows this amount," then record the Form 1099-K as a new statement.'
+            )
+    if statement_ref is None or orphan_ids:
+        if not _has_current_statement_entities(state, statement_keys):
+            raise F1099KRecordingRefused("statement identity must name a current Form 1099-K statement and payer")
+        payer_label = state.fact_state.entities[payer_id].entity["label"]
+        statement_label = state.fact_state.entities[stmt_entity].entity["label"]
     if fact_b1a_id in state.withdrawn_fact_ids:
+        if statement_ref is None:
+            raise F1099KRecordingRefused("the statement identity was removed")
         raise F1099KRecordingRefused(
             f"statement {statement_ref!r} from {payer_id!r} was removed and cannot be recorded again under the same identity"
         )
 
     current_stmts = _find_current_statement_findings(state)
-    target_tuple = tuple(sorted(statement_keys.items()))
     recorded_tuples = {tuple(sorted(keys.items())) for _, _, keys in current_stmts}
     if target_tuple in recorded_tuples:
         if not corrected:
@@ -696,6 +762,8 @@ def record_f1099k_statement_durably(
         classification = "correction"
     else:
         if corrected:
+            if statement_ref is None:
+                raise F1099KRecordingRefused("the supplied identity has no current Form 1099-K to correct")
             raise F1099KRecordingRefused(
                 f"corrected return {statement_ref!r} matches no recorded statement; a correction must correct something"
             )
@@ -1822,11 +1890,88 @@ def record_f1099k_box4_durably(
 
     if adoption is not None:
         current = compute_currency(state).current_finding_ids
-        if f1099k_box4.coverage_issues((state.findings[fid] for fid in current), facts_of(state.fact_state)):
+        issues = f1099k_box4.coverage_issues((state.findings[fid] for fid in current), facts_of(state.fact_state))
+        if any(marker == f1099k_box4.AMOUNT_NEEDED for marker, _, _ in issues):
             raise F1099KRecordingRefused("review every Form 1099-K statement and answer its box 4 before upgrading")
     return _commit(
         log, registry, before, staged, actor=actor, at=at, suffix=base_suffix,
         finding_ids=finding_ids, expected_revision=expected_revision, _state=state,
+    )
+
+
+def retract_f1099k_box4_unmatched_durably(
+    log: ActLog,
+    registry: Any,
+    *,
+    statement_keys: dict[str, str],
+    finding_id: str,
+    submission_id: str,
+    evidence_id: str,
+    actor: str,
+    at: str,
+    expected_revision: int,
+    _state: Any = None,
+) -> dict[str, Any]:
+    """Record the filer's answer and remove the exact unmatched box 4 they reviewed."""
+    _require_provenance(submission_id, actor, at)
+    _validate_statement_keys(statement_keys)
+    before = _read_for_save(log, expected_revision)
+    package = package_in_force(before.acts)
+    if package != f1099k_box4.CORE:
+        raise F1099KRecordingRefused("the adopted core does not review unmatched box 4")
+    registry = companion_registry_for_package(registry, package)
+    state = _state if _state is not None else project(before.acts, registry)
+    current_ids = compute_currency(state).current_finding_ids
+    lattice = facts_of(state.fact_state)
+    identity = tuple(sorted(statement_keys.items()))
+    unmatched = _unmatched_box4_findings(state, current_ids, lattice)
+    if finding_id not in unmatched.get(identity, []):
+        raise F1099KRecordingRefused("the reviewed finding is not the current unmatched box 4 for this statement")
+
+    staged = list(before.acts)
+    _check_evidence_ids([evidence_id], submission_id, staged)
+    suffix = _token(submission_id)
+    finding = state.findings[finding_id]
+    fact_id = finding["fact_id"]
+    evidence = {
+        "schema": "evidence.v1",
+        "id": evidence_id,
+        "kind": ANSWER_EVIDENCE_KIND,
+        "label": "Box 4 amount reviewed: no matching Form 1099-K",
+        "content": {
+            "submission_id": submission_id,
+            "statement": dict(statement_keys),
+            "target": finding_id,
+            "shown": finding["value"],
+            "answer": "no-matching-statement",
+        },
+    }
+    staged.append(_act(len(staged), "evidence-submitted", {"evidence": evidence}, actor, at, f"{suffix}.evidence"))
+    if lattice[fact_id].fact_type_id == f1099k_box4.BOX4:
+        # A later amount correction uses a plain assertion. Follow the most
+        # recent member admission for this fact to find its family scope.
+        scope = next((
+            row["payload"]["scope"]
+            for row in reversed(before.acts)
+            if row["kind"] == "member-transition" and row["payload"]["family"] == BOX4_FAMILY
+            and row["payload"]["member"].get("finding", {}).get("fact_id") == fact_id
+        ), DEFAULT_FAMILY_SCOPE)
+        horizon = current_horizon_id(state.horizon_state, family=BOX4_FAMILY, scope=scope)
+        if horizon is None:
+            raise F1099KRecordingRefused("no active Form 1099-K box 4 family chain found for scope")
+        staged.append(_act(len(staged), "member-transition", {
+            "family": BOX4_FAMILY, "scope": scope,
+            "member": {"action": "remove", "fact_id": fact_id},
+            "successor": {"id": f"f1099k.box4.horizon.{suffix}.remove", "predecessor": horizon},
+        }, actor, at, f"{suffix}.box4.remove"))
+    else:
+        staged.append(_act(len(staged), "finding-retracted", {"finding_id": finding_id},
+                           actor, at, f"{suffix}.box4.retract"))
+    for act in staged[before.revision:]:
+        state = apply_act(state, act, registry)
+    return _commit(
+        log, registry, before, staged, actor=actor, at=at, suffix=suffix,
+        finding_ids=[], expected_revision=expected_revision, _state=state,
     )
 
 
