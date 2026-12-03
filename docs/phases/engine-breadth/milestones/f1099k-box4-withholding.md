@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "f1099k-box4-withholding",
-  "status": "Open 2026-12-02. P0 census and design.",
+  "status": "Closed 2026-12-02. Core v120; content successors and runner, projection and page change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-02-f1099k-box4-withholding.md",
   "scope": [
     "federal income tax withheld in Form 1099-K box 4 reaches Form 1040 line 25b and the refund or amount owed",
     "a 1099-K box 4 amount the engine cannot read is refused, never left out silently"
@@ -30,7 +31,8 @@
       "docs/phases/engine-breadth/milestones/f1099k-box4-withholding.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-02-f1099k-box4-withholding.md"
     ]
   }
 }
@@ -147,6 +149,33 @@ Foreman, 2026-12-02, on the P0 evidence.
    box-4-only assertion blocks with a question; a v119 revision replays
    unchanged and re-answers under v120 to the same amount. Returns
    without a Form 1099-K keep every value.
+
+## Outcome
+
+From core-calculations v120 each Form 1099-K box 4 amount is recorded as
+its own statement-keyed fact with its own family and closure, summed in
+a subtotal that keeps cents, and added to Form 1040 line 25b, which
+rounds the combined withholding once. The published box 4 fact and its
+existing uses are unchanged. A statement recorded under v119 is asked
+for box 4 again and the new finding becomes current; the old answer
+stays in history and v119 revisions replay to a snapshot produced on
+the milestone base. A missing amount, an open closure or a box 4
+finding with no matching statement blocks line 25b and its dependents
+with a question; the questions line 25b already asked on v119 still
+show beside the new closure, amount or review question. Schedule 1 line
+10 no longer blocks on a nonzero box 4: the v119 loss-reason rule
+stopped there because box 4 had no route, and its v120 successor drops
+that stop now that box 4 reaches line 25b. A return without a Form 1099-K is
+asked the new closure once, like the other withholding families. The
+line 25b explanation walks through the subtotal to each statement by
+its recorded name, with the payer when names collide (two statements
+sharing both name and payer show identical labels), and statement
+review reads the successor fact. Core v120 carries v119's members forward
+with registry and release v118. On the recorded lists none carries a
+Form 1099-K; with the new closure answered empty, the 764 that pass the
+sale migration keep all 207,235 publication values and 32,287 displayed
+values (11 stop at the sale migration before either core runs). See the
+[Track 1 evidence](f1099k-box4-withholding-evidence/track1.md).
 
 ## Contracts
 
