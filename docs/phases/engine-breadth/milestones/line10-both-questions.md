@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "line10-both-questions",
-  "status": "Open 2026-12-03. P0 census and design.",
+  "status": "Closed 2026-12-03. Core v122; runner change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-03-line10-both-questions.md",
   "scope": [
     "when Schedule 1 line 10 waits on both a Part I absence answer and a Form 1099-K question, the filer sees both in one round",
     "selection rules name their unconditional causes past a missing requires, as ordinary rules do from core v118"
@@ -30,7 +31,8 @@
       "docs/phases/engine-breadth/milestones/line10-both-questions.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-03-line10-both-questions.md"
     ]
   }
 }
@@ -128,6 +130,30 @@ Foreman, 2026-12-03, on the P0 evidence.
    family closure, with its line's new question. The 775 recorded lists
    change no line question, value or page. Record the demo counts (rows,
    lines, new questions) in the Track 1 evidence.
+
+## Outcome
+
+From core-calculations v122, when a selection rule's selected
+declaration is blocked on a missing `requires`, the runner first
+classifies the block exactly as v121 does, then appends the closure
+causes the v121 collector reaches, after the recorded `missing` and once
+each, only when the selection cannot change: no unanswered input binding
+drives it, and a default declaration appends only what every path
+declaration also reaches (a path that always blocks with a literal is
+set aside), since an answer can add the source that selects a path. Appended names are explanation only: they never feed
+a code classification, and no question v121 showed is removed. Line 10
+asks the Form 1099-K family closure (and the unemployment closure when
+open) in the same round as the Part I absence answers; the unresolved
+statement still waits, since only an all-"yes" answer reaches it. The
+sale subtotals and the student loan interest worksheet gain their
+family closures the same way. On the 775 recorded lists 48 rows gain a
+name and no line gains a question; on the 40 earlier demo.* starts 731
+rows gain names, 702 lines a reason sentence and a linked question, and
+81 lines a question new to their page (one Form 1098-E closure card on three student-loan starts).
+Every saved line keeps its v121 questions, every row its code, and every
+v121 `missing` list is an ordered prefix of v122's. Core v122 carries v121's members forward with registry and
+release v120; v121 and earlier render byte-identically. See the
+[Track 1 evidence](line10-both-questions-evidence/track1.md).
 
 ## Contracts
 
