@@ -1532,6 +1532,20 @@ was removed offers removal only. Answers are saved through the
 recorders; the page stays read-only. A v119 log with such an amount now
 upgrades and reaches the review.
 
+## Bounded return — A Blocked Line Names Causes Past Already-Decided Shapes (2025)
+
+[Plan](milestones/blocked-cause-decided.md); retrospective:
+`docs/milestone-retrospectives/2026-12-03-blocked-cause-decided.md`.
+Core v121, registry v119, release v119; evaluator and runner change; no
+schema file.
+
+From core v121 a blocked rule also names the unconditional causes past
+results already settled for every possible answer, such as a decisive
+`all` arm or a determined `choose`. Line 12e asks the taxpayer age and
+blindness questions, and Schedule 3 line 1 the foreign tax credit
+election and scope questions, in round one. Nothing changed on the
+recorded lists; v120 renders byte-identically.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1888,12 +1902,13 @@ delivers an item removes it.
 - A blocked rule names its unconditional absent causes from core v118
   (blocked-cause-named), but not causes behind an unanswered condition,
   nor invalid or lookup causes, which have no question; naming those
-  would silence the line's questions. The collector also reports
-  "unknown" for some results already decided (an `all` with a pending
-  arm then a false arm, `not` or a generic op over a pending node,
-  `choose` on a pending condition), so later `any` arms after one are
-  not named; line 25b has no such shape and the rest of the core was
-  not searched (blocked-cause-named final review).
+  would silence the line's questions (blocked-cause-decided settled the
+  shapes already decided from core v121).
+- Schedule 3 line 1 shows the foreign tax credit scope questions as 23
+  cards with 11 distinct prompts, five of them the same other-credit
+  card; v120 shows the same set in a later round. Grouping repeated
+  prompts while keeping each answer target is a page-design decision
+  (blocked-cause-decided review).
 - `rounding.convention`, a package binding read by lines 24, 32, 33 and
   34, is not named in their blocked sentences; the core always supplies
   it (blocked-plain-sentences review).

@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "blocked-cause-decided",
-  "status": "Open 2026-12-03. P0 census and design.",
+  "status": "Closed 2026-12-03. Core v121; evaluator and runner change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-03-blocked-cause-decided.md",
   "scope": [
     "the collecting evaluator settles results already decided while another input is unanswered, so later unconditional causes are named in round one",
     "a blocked line names every cause it could know, wherever the collector was cautious"
@@ -30,7 +31,8 @@
       "docs/phases/engine-breadth/milestones/blocked-cause-decided.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-03-blocked-cause-decided.md"
     ]
   }
 }
@@ -129,6 +131,31 @@ Foreman, 2026-12-03, on the P0 evidence.
    with no positive box 7 subtotal the scope causes stay out; spouse
    answers stay out of the dependents worksheet additions. Each fails on
    v120. The recorded lists keep every name, value and page.
+
+## Outcome
+
+From core-calculations v121 the collecting evaluator settles a result
+only where every completion of the unanswered inputs gives the ordinary
+evaluator the same behavior: a decisive `all` arm, a determined `choose`
+condition, two branches that agree in every evaluator-visible
+representation, and other operators only once their operands are fixed
+and known to convert. An explicit block and an empty fold end their path
+during collection, and a declared enum whose members are all strings
+lets the collector read past an unanswered operand, since every
+admitted answer then validates; an enum with any other member stays
+cautious. The runner appends
+the newly reached absence and closure causes after the recorded
+`missing`, once each. Line 12e asks the taxpayer age and blindness
+questions in round one, and Schedule 3 line 1 asks the direct foreign
+tax credit election and 22 scope questions in round one when box 7 is
+positive. Expression controls enumerate the ordinary completions and
+check every named cause is reached in each, with the earlier names an
+ordered prefix. Core v121 carries v120's members forward with registry
+and release v119. On the 775 recorded lists nothing changed (no name,
+question, value or page); v120 renders byte-identically. On the 40
+demo.* starts 53 names were appended to 16 rows and 15 line occurrences
+show a question new to their page. See the
+[Track 1 evidence](blocked-cause-decided-evidence/track1.md).
 
 ## Contracts
 
