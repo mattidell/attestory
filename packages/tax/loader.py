@@ -137,6 +137,11 @@ def unconditional_causes_named(package_id: str, version: str) -> bool:
     return _version_rank(version) >= _UNCONDITIONAL_CAUSES_FROM
 
 
+def settles_decided_causes(package_id: str, version: str) -> bool:
+    """Whether the adopted core collects past a determined blocked result."""
+    return unconditional_causes_named(package_id, version) and _version_rank(version) >= 121
+
+
 # Core v86 is the first package on which a selection path's collect of its
 # activity family is not a symbol dependency. Earlier cores keep the stand-in.
 _SELECTION_COLLECT_BY_FAMILY_FROM = 86
@@ -360,9 +365,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v120 keep the same sale inputs.
+# its repair v112, and cores v113 through v121 keep the same sale inputs.
 SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120")
+    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120", "v121")
 )
 
 
@@ -478,6 +483,7 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v118"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v119"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v120"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v121"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
@@ -1172,12 +1178,15 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
             "presence_pairs": dict(gambling["presence_pairs"]),
             "value_domains": dict(gambling["value_domains"]),
         },
-        f1099k_box4.CORE: {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                f1099k_box4.BOX4: None,
-            },
-            "value_domains": dict(gambling["value_domains"]),
+        **{
+            core: {
+                "presence_pairs": {
+                    **gambling["presence_pairs"],
+                    f1099k_box4.BOX4: None,
+                },
+                "value_domains": dict(gambling["value_domains"]),
+            }
+            for core in sorted(f1099k_box4.CORES)
         },
     }
 

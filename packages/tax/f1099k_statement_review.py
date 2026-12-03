@@ -361,7 +361,7 @@ def _prepare_f1099k_statement_review_impl(
     current_ids = compute_currency(state).current_finding_ids
     lattice = facts_of(state.fact_state, include_displaced=True)
 
-    successor_box4 = package_in_force(contents.acts) == f1099k_box4.CORE
+    successor_box4 = package_in_force(contents.acts) in f1099k_box4.CORES
     orphans = _unmatched_box4_findings(state, current_ids, lattice) if successor_box4 else {}
     if statement_keys is None and orphans:
         if len(orphans) != 1:

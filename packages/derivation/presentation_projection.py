@@ -809,9 +809,9 @@ class _StatementQuestions:
 
     def applies(self, fact_type: str) -> bool:
         """Whether ``fact_type`` is a per-statement fact this decision labels."""
-        from packages.tax.f1099k_box4 import CORE, QUESTION_MARKERS
+        from packages.tax.f1099k_box4 import CORES, QUESTION_MARKERS
 
-        return fact_type in self._identity or (self._adopted_package == CORE and fact_type in QUESTION_MARKERS)
+        return fact_type in self._identity or (self._adopted_package in CORES and fact_type in QUESTION_MARKERS)
 
     def is_line25b_withholding(self, fact_type: str) -> bool:
         return fact_type in self._withholding_entities
@@ -900,9 +900,9 @@ class _StatementQuestions:
         return needed
 
     def f1099k_targets(self, row: Mapping[str, Any], fact_type: str) -> list[tuple[str, dict[str, str]]] | None:
-        from packages.tax.f1099k_box4 import CORE, QUESTION_MARKERS, coverage_issues
+        from packages.tax.f1099k_box4 import CORES, QUESTION_MARKERS, coverage_issues
 
-        if (self._adopted_package != CORE or fact_type not in QUESTION_MARKERS
+        if (self._adopted_package not in CORES or fact_type not in QUESTION_MARKERS
                 or row.get("artifact_id") != "tax.us.2025.rule.f1099k-box4-amounts-ready"):
             return None
         if self._f1099k_coverage is None:
@@ -7905,9 +7905,9 @@ def build_presentation_model(
         for reference in section["resolved"].get("questionRefs", [])
     }
     explanation_graph = graph_builder.to_dict()
-    from packages.tax.f1099k_box4 import CORE as F1099K_BOX4_CORE
+    from packages.tax.f1099k_box4 import CORES as F1099K_BOX4_CORES
 
-    if adopted_package == F1099K_BOX4_CORE:
+    if adopted_package in F1099K_BOX4_CORES:
         _label_f1099k_box4_trace(explanation_graph, pin_labels, state)
     model = {
         "schema": PRESENTATION_MODEL_VERSION,

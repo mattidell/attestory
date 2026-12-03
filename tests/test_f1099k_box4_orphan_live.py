@@ -144,10 +144,14 @@ def test_legacy_orphan_review_retracts_with_filer_evidence(tmp_path: Path, base:
     assert_published_zero(saved(tmp_path, log.read().acts, "v120", "deny.after"), LEGACY_ID)
 
 
-def test_legacy_orphan_binds_at_the_reviewed_identity(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = legacy_orphan(tmp_path / "log", base, "v120")
+# v121 carries v120's box 4 members forward; an exact-v120 gate must fail here.
+@pytest.mark.parametrize("core", ["v120", "v121"])
+def test_legacy_orphan_binds_at_the_reviewed_identity(
+    tmp_path: Path, base: list[dict[str, Any]], core: str,
+) -> None:
+    log = legacy_orphan(tmp_path / "log", base, core)
     close(log, "orphan.bind")
-    before = saved(tmp_path, log.read().acts, "v120", "bind.before")
+    before = saved(tmp_path, log.read().acts, core, "bind.before")
     blocked(before, "DEPENDENCY_ABSENT", REVIEW_QUESTION)
     refs = {ref["groupId"] for ref in line(before, "25b")["questionRefs"]}
     box1a_fact = fact_id_for(box4.BOX1A, IDENTITY)
@@ -173,7 +177,7 @@ def test_legacy_orphan_binds_at_the_reviewed_identity(tmp_path: Path, base: list
     new_id, = (fid for fid in current if state.findings[fid]["fact_id"] == fact_id_for(box4.BOX4, IDENTITY))
     assert state.findings[new_id]["value"] == 150
     close(log, "orphan.bind.after")
-    after = saved(tmp_path, log.read().acts, "v120", "bind.after")
+    after = saved(tmp_path, log.read().acts, core, "bind.after")
     assert line(after, "25b")["disposition"] == "published_value"
     assert amount(after, "25b") == 150
     assert not line(after, "25b").get("questionRefs")

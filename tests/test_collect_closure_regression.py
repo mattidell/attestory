@@ -14,7 +14,11 @@ v62. No run is made; the live cases are in tests/test_collect_closure.py.
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 from tools.collect_closure_survey import CONTENT, survey
 
@@ -115,9 +119,14 @@ CLOSED_BY_V62 = {
 }
 
 
+@cache
+def _survey(package: Path) -> dict[str, Any]:
+    return survey(package)
+
+
 def _flagged(package: Path) -> set[str]:
     """Source sets whose subtotal reaches a bound field without passing a held rule."""
-    out = survey(package)
+    out = _survey(package)
     return {
         e["source_set"] for e in out["inventory"]
         if e["auto_class"] == "unguarded" and e["reaches_bound_fields_unguarded"]
@@ -126,7 +135,7 @@ def _flagged(package: Path) -> set[str]:
 
 def _flagged_attachments(package: Path) -> set[str]:
     """Source sets whose subtotal reaches an attachment citizen without passing a held rule."""
-    out = survey(package)
+    out = _survey(package)
     return {e["source_set"] for e in out["inventory"] if e["reaches_attachments_unguarded"]}
 
 
@@ -170,8 +179,10 @@ def test_core_v63_attachment_known_gaps_are_exactly_what_remains() -> None:
     assert KNOWN_GAP_ATTACHMENTS_V63 < KNOWN_GAP_ATTACHMENTS
 
 
-def test_safe_by_construction_cases_are_the_counted_sets() -> None:
-    for package in (PACKAGE_V61, PACKAGE_V62, PACKAGE_V63):
-        out = survey(package)
-        counted = {e["source_set"] for e in out["inventory"] if e["auto_class"] == "guarded-by-own-count-in-when"}
-        assert counted == SAFE_BY_CONSTRUCTION
+@pytest.mark.parametrize("package", [PACKAGE_V61, PACKAGE_V62, PACKAGE_V63], ids=["v61", "v62", "v63"])
+def test_safe_by_construction_cases_are_the_counted_sets(package: Path) -> None:
+    counted = {
+        entry["source_set"] for entry in _survey(package)["inventory"]
+        if entry["auto_class"] == "guarded-by-own-count-in-when"
+    }
+    assert counted == SAFE_BY_CONSTRUCTION

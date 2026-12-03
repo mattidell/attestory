@@ -15,8 +15,8 @@ unclosed empty source set are distinct codes the runner records.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, ROUND_UP
-from typing import Any, Mapping, Sequence
+from decimal import Decimal, DecimalException, ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, ROUND_UP
+from typing import Any, Callable, Mapping, Sequence
 
 from packages.derivation.authorization import AuthorizationResolution
 
@@ -252,6 +252,8 @@ class Environment:
     # the slot was not installed and the operation fail-closes. An installed
     # map with no entry for a name means zero rows of that name.
     paired_sources: Mapping[str, tuple[PairedSourceRow, ...]] | None = None
+    # A collector can reason about valid answers before the symbol is bound.
+    declared_input_types: Mapping[str, tuple[str, str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -393,9 +395,12 @@ def _any_recording_later_refs(expr: dict[str, Any], env: Environment, access: Ac
     return False
 
 
-def evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
+def evaluate(
+    expr: Any, env: Environment, access: AccessLog, *,
+    read: Callable[[Any, Environment, AccessLog], Any] | None = None,
+) -> Any:
     """Evaluate while retaining the exact type of a category-producing node."""
-    value = _evaluate(expr, env, access)
+    value = _evaluate(expr, env, access, evaluate if read is None else read)
     result_type: tuple[str, str] | None = None
     if isinstance(expr, dict):
         op = expr.get("op")
@@ -455,8 +460,10 @@ class CollectedCauses:
     """What :func:`collect_unconditional_causes` found in one expression.
 
     ``state`` is ``"value"`` when the engine computes ``value``, ``"pending"``
-    when the expression blocks but can only settle to true, and ``"unknown"``
-    when it blocks and could settle either way. ``names`` are the absent
+    when the expression blocks with a determined result, and ``"unknown"``
+    when a blocked expression has no determined result. The legacy
+    collector only recognizes pending true and leaves ``value`` empty for it.
+    ``names`` are the absent
     inputs and unclosed families the engine reaches whatever the unanswered
     inputs are, once each, in evaluation order.
     """
@@ -557,6 +564,213 @@ def _collect(expr: Any, env: Environment, access: AccessLog, reached: bool, out:
         return _PENDING if op in _ONLY_TRUE_OPS else _UNKNOWN
 
 
+@dataclass(frozen=True)
+class _Deferred:
+    """A blocked expression with a fixed value on successful completion."""
+
+    value: Any
+
+
+# A possible failure cannot be bypassed to infer the result of a parent.
+_MAY_FAIL = _Unsettled("MAY_FAIL")
+_FAILED = _Unsettled("FAILED")
+
+
+class _Alternatives(_Unsettled):
+    """Known values of an unanswered choice that has no failing branch."""
+
+    def __init__(self, left: Any, right: Any) -> None:
+        super().__init__("ALTERNATIVES")
+        self.values = (left, right)
+
+
+def _same_representation(left: Any, right: Any) -> bool:
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, Decimal) and isinstance(right, Decimal):
+        return left.as_tuple() == right.as_tuple()
+    if isinstance(left, float) and isinstance(right, float):
+        return left.hex() == right.hex()
+    if isinstance(left, list):
+        return len(left) == len(right) and all(_same_representation(a, b) for a, b in zip(left, right))
+    return left is None or (isinstance(left, (bool, int, str)) and left == right)
+
+
+def _determined(result: Any) -> Any:
+    return result.value if isinstance(result, _Deferred) else result
+
+
+class _IndeterminateOperand(Exception):
+    """Stop the ordinary operator before it uses an unknown operand."""
+
+    def __init__(self, result: _Unsettled) -> None:
+        self.result = result
+
+
+_NUMERIC_LEFT_OPS = frozenset({"subtract", "multiply", "divide", "compare"})
+# Table operators read both operands before validating either one.
+_TABLE_OPS = frozenset({"range_lookup", "bracket_fold"})
+
+
+def _collect_decided(
+    expr: Any, env: Environment, access: AccessLog, names: list[str] | None,
+) -> Any:
+    if not isinstance(expr, dict):
+        return expr
+    op = expr["op"]
+
+    if op in {"all", "any"}:
+        stop = op == "any"
+        unknown = deferred = False
+        for arm in expr["args"]:
+            result = _collect_decided(arm, env, access, None if unknown else names)
+            value = _determined(result)
+            if value is _FAILED:
+                return _MAY_FAIL if unknown else _FAILED
+            if value is _MAY_FAIL:
+                return _MAY_FAIL
+            if isinstance(value, _Unsettled):
+                unknown = True
+            elif bool(value) == stop:
+                return _Deferred(stop) if unknown or deferred or isinstance(result, _Deferred) else stop
+            elif isinstance(result, _Deferred):
+                deferred = True
+        if unknown:
+            return _UNKNOWN
+        return _Deferred(not stop) if deferred else not stop
+
+    if op == "choose":
+        condition = _collect_decided(expr["when"], env, access, names)
+        decision = _determined(condition)
+        if decision is _FAILED or decision is _MAY_FAIL:
+            return decision
+        if isinstance(decision, _Unsettled):
+            left = _determined(_collect_decided(expr["then"], env, access, None))
+            right = _determined(_collect_decided(expr["else"], env, access, None))
+            if any(value is _FAILED or value is _MAY_FAIL for value in (left, right)):
+                return _MAY_FAIL
+            if isinstance(left, _Unsettled) or isinstance(right, _Unsettled):
+                return _UNKNOWN
+            return _Deferred(left) if _same_representation(left, right) else _Alternatives(left, right)
+        branch = "then" if decision else "else"
+        result = _collect_decided(expr[branch], env, access, names)
+        if isinstance(condition, _Deferred) and not isinstance(result, _Unsettled):
+            return _Deferred(_determined(result))
+        return result
+
+    if op == "conditional_dependency_set":
+        condition = _collect_decided(expr["condition"], env, access, names)
+        decision = _determined(condition)
+        if decision is _FAILED or decision is _MAY_FAIL:
+            return decision
+        if isinstance(decision, _Unsettled):
+            for member in expr["members"]:
+                result = _collect_decided(member, env, access, None)
+                if result is _FAILED or result is _MAY_FAIL:
+                    return _MAY_FAIL
+            return _Deferred(True)
+        deferred = isinstance(condition, _Deferred)
+        if decision:
+            for member in expr["members"]:
+                result = _collect_decided(member, env, access, names)
+                if result is _FAILED or result is _MAY_FAIL:
+                    return result
+                deferred |= isinstance(result, (_Unsettled, _Deferred))
+        return _Deferred(True) if deferred else True
+
+    return _collect_operation(expr, env, access, names)
+
+
+def _collect_operation(
+    expr: dict[str, Any], env: Environment, access: AccessLog, names: list[str] | None,
+) -> Any:
+    """Reuse the evaluator's operand order, validation and operation semantics."""
+    op = expr["op"]
+    eager_reads = 1
+    if op in {"add", "max"}:
+        eager_reads = len(expr["args"])
+    elif op in _TABLE_OPS:
+        eager_reads = 2
+    unknown = deferred = sampled_enum = False
+    reads = 0
+
+    def read(operand: Any, env: Environment, access: AccessLog) -> Any:
+        nonlocal reads, unknown, deferred, sampled_enum
+        reads += 1
+        result = _collect_decided(operand, env, access, names)
+        value = _determined(result)
+        if value is _FAILED or value is _MAY_FAIL:
+            raise _IndeterminateOperand(value)
+        if reads == 1 and isinstance(value, _Unsettled):
+            if op in _NUMERIC_LEFT_OPS and isinstance(value, _Alternatives):
+                # The ordinary evaluator validates the left before it reads
+                # the right. Prove that step for every possible left value.
+                try:
+                    for alternative in value.values:
+                        _as_decimal(alternative)
+                except EvalBlocked:
+                    raise _IndeterminateOperand(_MAY_FAIL) from None
+                _collect_decided(expr["right"], env, access, names)
+        if op == "categorical_compare" and value is _UNKNOWN:
+            enum = _declared_enum(operand, env)
+            if enum:
+                # Membership and domain checks behave the same for every
+                # admitted member. Run those checks with an actual member
+                # and discard the resulting comparison.
+                sampled_enum = True
+                return enum[0]
+        unknown |= isinstance(value, _Unsettled)
+        if unknown and reads >= eager_reads:
+            raise _IndeterminateOperand(_UNKNOWN if op == "not" else _MAY_FAIL)
+        deferred |= isinstance(result, _Deferred)
+        # Eager reads carry unresolved values only until the last operand.
+        # The callback unwinds before the operator can use any of them.
+        return value
+
+    try:
+        value = evaluate(expr, env, access, read=read)
+    except _IndeterminateOperand as exc:
+        return exc.result
+    except EvalBlocked as exc:
+        if exc.category not in _COLLECTED_CATEGORIES:
+            return _FAILED
+        if names is not None and not deferred:
+            for name in exc.missing:
+                if isinstance(name, str) and name not in names:
+                    names.append(name)
+        if exc.from_declaring_block:
+            return _FAILED
+        if op in _ONLY_TRUE_OPS:
+            return _Deferred(True)
+        if op == "ref" and expr.get("field") is None:
+            domain = _declared_domain(expr, env)
+            if domain is not None and not all(isinstance(member, str) for member in domain):
+                # A non-string member answer fails its own validation.
+                return _MAY_FAIL
+            return _UNKNOWN
+        return _MAY_FAIL
+    except DecimalException:
+        return _FAILED
+    except ValueError:
+        if op != "max":
+            raise
+        return _FAILED
+    if sampled_enum:
+        return _UNKNOWN
+    return _Deferred(value) if deferred else value
+
+
+def collect_decided_causes(expr: Any, env: Environment) -> CollectedCauses:
+    """Collect causes through results determined on successful completion."""
+    names: list[str] = []
+    result = _collect_decided(expr, env, AccessLog(), names)
+    if isinstance(result, _Unsettled):
+        return CollectedCauses("unknown", None, tuple(names))
+    if isinstance(result, _Deferred):
+        return CollectedCauses("pending", result.value, tuple(names))
+    return CollectedCauses("value", result, tuple(names))
+
+
 def collect_unconditional_causes(expr: Any, env: Environment) -> CollectedCauses:
     """The causes ``expr`` blocks on that no unanswered input can steer away.
 
@@ -579,7 +793,10 @@ def collect_unconditional_causes(expr: Any, env: Environment) -> CollectedCauses
     return CollectedCauses(state=state, value=None if _unsettled(value) else value, names=tuple(names))
 
 
-def _evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
+def _evaluate(
+    expr: Any, env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any],
+) -> Any:
     """Evaluate one expression node. Scalars are literals; objects are ops."""
     if not isinstance(expr, dict):
         return expr  # string/number/bool/null literal
@@ -675,63 +892,63 @@ def _evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
         access.parameter_versions.add((param_id, str(param["version"])))
         values = param["values"]
         if "key" in expr:
-            key = evaluate(expr["key"], env, access)
+            key = read(expr["key"], env, access)
             if not isinstance(values, dict) or key not in values:
                 raise EvalBlocked(BLOCK_LOOKUP_MISS, [f"{expr['parameter_id']}[{key!r}]"])
             return _as_decimal(values[key])
         return _as_decimal(values)
 
     if op == "add":
-        return sum((_as_decimal(v) for v in _flatten(evaluate_args(expr["args"], env, access))), Decimal(0))
+        return sum((_as_decimal(v) for v in _flatten(evaluate_args(expr["args"], env, access, read))), Decimal(0))
 
     if op == "subtract":
-        return _as_decimal(evaluate(expr["left"], env, access)) - _as_decimal(evaluate(expr["right"], env, access))
+        return _as_decimal(read(expr["left"], env, access)) - _as_decimal(read(expr["right"], env, access))
 
     if op == "multiply":
-        return _as_decimal(evaluate(expr["left"], env, access)) * _as_decimal(evaluate(expr["right"], env, access))
+        return _as_decimal(read(expr["left"], env, access)) * _as_decimal(read(expr["right"], env, access))
 
     if op == "divide":
-        return _divide(expr, env, access)
+        return _divide(expr, env, access, read)
 
     if op == "max":
-        return max(_as_decimal(v) for v in _flatten(evaluate_args(expr["args"], env, access)))
+        return max(_as_decimal(v) for v in _flatten(evaluate_args(expr["args"], env, access, read)))
 
     if op == "compare":
-        left = _as_decimal(evaluate(expr["left"], env, access))
-        right = _as_decimal(evaluate(expr["right"], env, access))
+        left = _as_decimal(read(expr["left"], env, access))
+        right = _as_decimal(read(expr["right"], env, access))
         return _compare(left, right, expr["cmp"])
 
     if op == "date_compare":
-        return _date_compare(expr, env, access)
+        return _date_compare(expr, env, access, read)
 
     if op == "all":
-        return all(bool(evaluate(a, env, access)) for a in expr["args"])
+        return all(bool(read(a, env, access)) for a in expr["args"])
 
     if op == "any":
         if env.record_later_any_refs:
             return _any_recording_later_refs(expr, env, access)
-        return any(bool(evaluate(a, env, access)) for a in expr["args"])
+        return any(bool(read(a, env, access)) for a in expr["args"])
 
     if op == "not":
-        return not bool(evaluate(expr["value"], env, access))
+        return not bool(read(expr["value"], env, access))
 
     if op == "choose":
-        branch = "then" if bool(evaluate(expr["when"], env, access)) else "else"
-        return evaluate(expr[branch], env, access)
+        branch = "then" if bool(read(expr["when"], env, access)) else "else"
+        return read(expr[branch], env, access)
 
     if op == "round":
         access.operations.add("round")
-        return _round(expr, env, access)
+        return _round(expr, env, access, read)
 
     if op == "range_lookup":
         access.operations.add("range_lookup")
         access.tables.add(expr["table_id"])
-        return _range_lookup(expr, env, access)
+        return _range_lookup(expr, env, access, read)
 
     if op == "bracket_fold":
         access.operations.add("bracket_fold")
         access.tables.add(expr["table_id"])
-        return _bracket_fold(expr, env, access)
+        return _bracket_fold(expr, env, access, read)
 
     if op == "require_closed":
         source_set = expr["source_set"]
@@ -741,8 +958,8 @@ def _evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
         return True
 
     if op == "categorical_compare":
-        left_domain, left_val = _eval_categorical_operand(expr["left"], env, access)
-        right_domain, right_val = _eval_categorical_operand(expr["right"], env, access)
+        left_domain, left_val = _eval_categorical_operand(expr["left"], env, access, read)
+        right_domain, right_val = _eval_categorical_operand(expr["right"], env, access, read)
         if left_domain != right_domain:
             raise EvalBlocked(BLOCK_CATEGORICAL_DOMAIN_MISMATCH, [f"{left_domain} != {right_domain}"])
         return left_val == right_val if expr["cmp"] == "eq" else left_val != right_val
@@ -772,7 +989,7 @@ def _evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
             rows = env.sources.get(name, [])
         if not rows:
             raise EvalBlocked(BLOCK_ABSENT, [name])
-        expected_domain, expected_val = _eval_categorical_operand(expr["value"], env, access)
+        expected_domain, expected_val = _eval_categorical_operand(expr["value"], env, access, read)
         enum = env.categorical_domains.get(expected_domain)
         for row in rows:
             if enum is not None and row not in enum:
@@ -786,12 +1003,12 @@ def _evaluate(expr: Any, env: Environment, access: AccessLog) -> Any:
         # so one dependency-absence disposition can honestly name the complete
         # declared list, while retaining the ordinary propagation of every
         # non-absence evaluator failure.
-        if not bool(evaluate(expr["condition"], env, access)):
+        if not bool(read(expr["condition"], env, access)):
             return True
         absent: list[str] = []
         for member in expr["members"]:
             try:
-                evaluate(member, env, access)
+                read(member, env, access)
             except EvalBlocked as exc:
                 if exc.category != BLOCK_ABSENT:
                     raise
@@ -1064,8 +1281,11 @@ def paired_coverage(
     return PairedCoverage(bad=tuple(bad), examined=tuple(examined), uncovered=uncovered)
 
 
-def evaluate_args(args: list[Any], env: Environment, access: AccessLog) -> list[Any]:
-    return [evaluate(a, env, access) for a in args]
+def evaluate_args(
+    args: list[Any], env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> list[Any]:
+    return [read(a, env, access) for a in args]
 
 
 def _flatten(values: list[Any]) -> list[Any]:
@@ -1138,7 +1358,10 @@ def _parse_iso_date(value: Any) -> tuple[int, int, int] | None:
     return (year, month, day)
 
 
-def _date_compare(expr: dict[str, Any], env: Environment, access: AccessLog) -> bool:
+def _date_compare(
+    expr: dict[str, Any], env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> bool:
     """ADR 0078: compare one date-valued expression with one fixed ISO date.
 
     A missing ``left`` value blocks through the underlying ``ref``
@@ -1147,7 +1370,7 @@ def _date_compare(expr: dict[str, Any], env: Environment, access: AccessLog) -> 
     ``date``, blocks ``DEPENDENCY_INVALID`` naming the offending value — the
     rule language's existing "present but invalid" code (decision 8).
     """
-    left_raw = evaluate(expr["left"], env, access)
+    left_raw = read(expr["left"], env, access)
     left_date = _parse_iso_date(left_raw)
     if left_date is None:
         raise EvalBlocked(BLOCK_INVALID, [str(left_raw)])
@@ -1164,17 +1387,23 @@ def _date_compare(expr: dict[str, Any], env: Environment, access: AccessLog) -> 
     }[expr["cmp"]]
 
 
-def _round(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _round(
+    expr: dict[str, Any], env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> Decimal:
     canon = env.canon["round"]["spec"]
-    mode = evaluate(expr["mode"], env, access)
+    mode = read(expr["mode"], env, access)
     if mode not in _ROUND_MODES or mode not in canon["modes"]:
         raise EvalBlocked(BLOCK_INVALID, [f"unknown rounding mode: {mode!r}"])
-    value = _as_decimal(evaluate(expr["value"], env, access))
+    value = _as_decimal(read(expr["value"], env, access))
     unit = Decimal(canon["unit"])
     return (value / unit).quantize(Decimal(1), rounding=_ROUND_MODES[mode]) * unit
 
 
-def _divide(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _divide(
+    expr: dict[str, Any], env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> Decimal:
     """left / right, floored to at least `min_decimal_places` decimal digits.
 
     This is a precision floor on the ratio's own decimal representation,
@@ -1184,8 +1413,8 @@ def _divide(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decima
     Infinity, so the op is safe for any future consumer even though this
     milestone's divisor is always a fixed nonzero parameter.
     """
-    left = _as_decimal(evaluate(expr["left"], env, access))
-    right = _as_decimal(evaluate(expr["right"], env, access))
+    left = _as_decimal(read(expr["left"], env, access))
+    right = _as_decimal(read(expr["right"], env, access))
     if right == 0:
         raise EvalBlocked(BLOCK_INVALID, ["division by zero"])
     mode = expr["rounding"]
@@ -1196,7 +1425,10 @@ def _divide(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decima
     return (left / right).quantize(quantum, rounding=_ROUND_MODES[mode])
 
 
-def _range_lookup(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _range_lookup(
+    expr: dict[str, Any], env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> Decimal:
     canon = env.canon["range_lookup"]["spec"]
     param = parameter_unversioned(env.parameters, expr["table_id"], env.parameter_index)
     if param is None:
@@ -1204,8 +1436,8 @@ def _range_lookup(expr: dict[str, Any], env: Environment, access: AccessLog) -> 
             raise EvalBlocked(BLOCK_INVALID, [expr["table_id"]])
         raise EvalBlocked(BLOCK_ABSENT, [expr["table_id"]])
     access.parameter_versions.add((expr["table_id"], str(param["version"])))
-    key = evaluate(expr["key"], env, access)
-    value = _as_decimal(evaluate(expr["value"], env, access))
+    key = read(expr["key"], env, access)
+    value = _as_decimal(read(expr["value"], env, access))
     for row in _lookup_rows(param, str(key)):
         lower = Decimal(row["lower"])
         upper = None if row.get("upper") is None else Decimal(row["upper"])
@@ -1216,7 +1448,10 @@ def _range_lookup(expr: dict[str, Any], env: Environment, access: AccessLog) -> 
     raise EvalBlocked(BLOCK_LOOKUP_MISS, [f"{expr['table_id']}[{key}] @ {value}"])
 
 
-def _bracket_fold(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _bracket_fold(
+    expr: dict[str, Any], env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> Decimal:
     canon = env.canon["bracket_fold"]["spec"]
     param = parameter_unversioned(env.parameters, expr["table_id"], env.parameter_index)
     if param is None:
@@ -1224,8 +1459,8 @@ def _bracket_fold(expr: dict[str, Any], env: Environment, access: AccessLog) -> 
             raise EvalBlocked(BLOCK_INVALID, [expr["table_id"]])
         raise EvalBlocked(BLOCK_ABSENT, [expr["table_id"]])
     access.parameter_versions.add((expr["table_id"], str(param["version"])))
-    key = evaluate(expr["key"], env, access)
-    value = _as_decimal(evaluate(expr["value"], env, access))
+    key = read(expr["key"], env, access)
+    value = _as_decimal(read(expr["value"], env, access))
     total = Decimal(0)
     for row in _lookup_rows(param, str(key)):
         lower = Decimal(row["lower"])
@@ -1286,7 +1521,51 @@ def _resolve_categorical_domain(
     return None
 
 
-def _eval_categorical_operand(expr: Any, env: Environment, access: AccessLog) -> tuple[str, str]:
+def _categorical_ref_type(expr: dict[str, Any], env: Environment) -> tuple[str, str | None]:
+    name = expr["name"]
+    produced_type = env.symbol_result_fact_types.get(name)
+    if produced_type is not None:
+        return produced_type
+    declared_type = env.declared_input_types.get(name)
+    if name not in env.symbols and declared_type is not None:
+        return declared_type
+    return str(env.symbol_fact_types.get(name, name)), env.symbol_fact_versions.get(name)
+
+
+def _declared_enum(expr: dict[str, Any], env: Environment) -> list[str] | None:
+    """The declared enum when every member validates as itself.
+
+    Validation checks ``str(value)`` against the enum, so an admitted
+    non-string member such as ``None`` or ``0`` fails it. Only an all-string
+    enum lets the collector read past an unanswered operand.
+    """
+    domain = _declared_domain(expr, env)
+    if domain is None or not all(isinstance(member, str) for member in domain):
+        return None
+    return domain
+
+
+def _declared_domain(expr: dict[str, Any], env: Environment) -> list[Any] | None:
+    if expr.get("field") is not None:
+        return None
+    fact_type_id, version = _categorical_ref_type(expr, env)
+    if (
+        version is not None
+        and version in env.fact_type_versions.get(fact_type_id, frozenset())
+        and categorical_domain_key(fact_type_id, version) not in env.categorical_domains
+    ):
+        return None
+    try:
+        domain = _resolve_categorical_domain(env, fact_type_id, version)
+    except EvalBlocked:
+        return None
+    return None if domain is None else domain[1]
+
+
+def _eval_categorical_operand(
+    expr: Any, env: Environment, access: AccessLog,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
+) -> tuple[str, str]:
     if not isinstance(expr, dict):
         raise EvalBlocked(BLOCK_CATEGORICAL_DOMAIN_MISMATCH, [f"not a categorical expression: {expr}"])
     op = expr.get("op")
@@ -1302,8 +1581,7 @@ def _eval_categorical_operand(expr: Any, env: Environment, access: AccessLog) ->
         val = str(expr["value"])
         return _validate_categorical_value(fact_type_id, val, env, version), val
     if op == "ref":
-        name = expr["name"]
-        val = evaluate(expr, env, access)
+        val = read(expr, env, access)
         if expr.get("field") is not None:
             # A field projection has no category declaration of its own.
             # Do not borrow the enclosing symbol's type in a categorical
@@ -1312,9 +1590,7 @@ def _eval_categorical_operand(expr: Any, env: Environment, access: AccessLog) ->
                 BLOCK_CATEGORICAL_DOMAIN_MISMATCH,
                 [f"not a categorical expression: {expr}"],
             )
-        produced_type = env.symbol_result_fact_types.get(name)
-        fact_type_id = produced_type[0] if produced_type is not None else str(env.symbol_fact_types.get(name, name))
-        version = produced_type[1] if produced_type is not None else env.symbol_fact_versions.get(name)
+        fact_type_id, version = _categorical_ref_type(expr, env)
         versions = env.fact_type_versions.get(fact_type_id, frozenset())
         if (
             version is not None
