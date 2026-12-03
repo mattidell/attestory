@@ -1516,6 +1516,22 @@ blocks on a nonzero box 4, since box 4 now has a route. The explanation
 names each statement, with its payer when names collide. No recorded list carries
 a Form 1099-K; with the closure answered empty every value is unchanged.
 
+## Bounded return — A Leftover Form 1099-K Box 4 Answer Has a Way Out (2025)
+
+[Plan](milestones/f1099k-box4-orphan.md); retrospective:
+`docs/milestone-retrospectives/2026-12-02-f1099k-box4-orphan.md`.
+Recorder, review and page change on core v120; no new core, content or
+schema file.
+
+On core v120 a box 4 amount with no matching statement opens its own
+review panel from line 25b, showing the payer, statement, amount and two
+answers: record the matching statement at that identity (only for the
+same amount to the cent, on any entry route), or remove the amount from
+line 25b with evidence, keeping it in history. A statement whose box 1a
+was removed offers removal only. Answers are saved through the
+recorders; the page stays read-only. A v119 log with such an amount now
+upgrades and reaches the review.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1850,11 +1866,10 @@ delivers an item removes it.
 - Routing the 1098, 1099-K and nominee recorders through the package overlay
   first (ADR-0082 production condition 2). (Form 1099-K box 4 reaches line
   25b from core v120, f1099k-box4-withholding.)
-- A Form 1099-K box 4 finding left on the v119 fact with no matching
-  statement asks for statement review on v120, but no recorder retracts
-  it, so line 25b can stay blocked with no exit through the product; and
-  two 1099-K statements sharing both name and payer get identical labels
-  in the line 25b explanation (f1099k-box4-withholding).
+- Two Form 1099-K statements sharing both name and payer get identical
+  labels in the line 25b explanation; the only recorded detail that tells
+  them apart is entry order, an ordinal ADR 0089 holds for its own
+  decision (f1099k-box4-withholding, f1099k-box4-orphan Decision 5).
 - Package companion declarations in package content (the W-2G guard is a
   presence pair naming an unregistered witness, removed by v65's declaration;
   a successor that omits its declaration refuses every W-2G log); an

@@ -1924,6 +1924,42 @@ const diagnosticsRoot = document.getElementById("diagnostics-root");
 for (const diag of MODEL.diagnostics || []) {
   renderDiagnostic(diagnosticsRoot, diag);
 }
+/* BEGIN FORM 1099-K ORPHAN REVIEWS */
+// The live run supplies review display data for the exact question groups below.
+const F1099K_ORPHAN_REVIEWS = {};
+const orphanStatementPositions = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+const orphanAnswerEffects = {
+  "matching-statement": "Record the matching Form 1099-K with the same box 4 amount. After you confirm box 4 is complete, this amount is included in line 25b.",
+  "no-matching-statement": "Remove this amount from line 25b. You may be asked to confirm box 4 again.",
+};
+for (const [id, review] of Object.entries(F1099K_ORPHAN_REVIEWS)) {
+  const card = document.getElementById("question-group-" + id);
+  if (!card) continue;
+  const multiple = review.amounts.length > 1;
+  const amounts = review.amounts.map(({amount}) => amount).join(", ");
+  const position = review.statementPosition;
+  const order = position ? orphanStatementPositions[position - 1] : null;
+  const entered = position ? (order ? order + " statement" : "statement " + position) +
+    " entered for " + review.payerLabel : null;
+  const label = (multiple ? "Review box 4 amounts of " : "Review box 4 amount of ") +
+    amounts + " from " + review.payerLabel + " — " + review.statementLabel + (entered ? " (" + entered + ")" : "");
+  card.querySelector("h3").textContent = review.question;
+  const details = el("details", { "data-f1099k-orphan-review": "" }, [
+    el("summary", null, [label]),
+    multiple ? el("ul", null, review.amounts.map(({amount, source}) =>
+      el("li", null, [amount + " — " + source]))) : null,
+    multiple ? el("p", null, ["Remove each amount that does not match before recording the matching statement."]) : null,
+    el("ul", null, Object.entries(review.answers).map(([answer, title]) => el("li", null, [
+      el("strong", null, [title]), el("p", null, [orphanAnswerEffects[answer]]),
+    ]))),
+  ]);
+  card.appendChild(details);
+  document.querySelectorAll('#line-25b a[href="#' + card.id + '"]').forEach((link) => {
+    link.textContent = label;
+    link.addEventListener("click", () => { details.open = true; });
+  });
+}
+/* END FORM 1099-K ORPHAN REVIEWS */
 </script>
 </body>
 </html>
