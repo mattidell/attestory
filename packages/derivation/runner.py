@@ -293,6 +293,33 @@ def _is_closure_check_witness(rule: dict[str, Any]) -> bool:
     )
 
 
+def _box4_closure_causes(
+    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment,
+) -> list[str] | None:
+    from packages.tax.f1099k_box4 import FAMILY, READINESS
+
+    if (rule.get("id"), rule.get("version")) != ("tax.us.2025.rule.form1040-line25b", "v11"):
+        return None
+    # v11 prepends the new closure and readiness checks to the other
+    # withholding guards. When either new check blocks, collect the original
+    # guards independently so the new prerequisites cannot hide questions the
+    # filer could already answer.
+    if (block.category, block.missing) not in ((BLOCK_CLOSURE, [FAMILY]), ("DEPENDENCY_ABSENT", [READINESS])):
+        return None
+    when = rule["when"]
+    new_guards = (
+        {"op": "require_closed", "source_set": FAMILY},
+        {"op": "compare", "cmp": "eq", "left": {"op": "ref", "name": READINESS}, "right": 0},
+    )
+    original = [arg for arg in when["args"] if arg not in new_guards]
+    if len(original) != len(when["args"]) - len(new_guards):
+        return None
+    other_withholding = collect_unconditional_causes({**when, "args": original}, env)
+    subtotal = "tax.us.2025.f1099k.b4-withholding-subtotal"
+    causes = [*block.missing, *(name for name in missing if name != subtotal), *other_withholding.names]
+    return list(dict.fromkeys(causes))
+
+
 def _expr_has_op(node: Any, op: str) -> bool:
     if isinstance(node, dict):
         if node.get("op") == op:
@@ -1577,6 +1604,9 @@ class _Run:
                     try:
                         evaluate(rule["when"], self.env(), preflight)
                     except EvalBlocked as exc:
+                        if causes := _box4_closure_causes(rule, exc, missing, self.env()):
+                            self._record_blocked(rule, preflight, exc.category, causes)
+                            return "blocked"
                         for name in _later_arm_names(exc):
                             if name not in missing:
                                 missing.append(name)
@@ -3187,6 +3217,11 @@ class _Run:
                         rule, guard_access, guard_blocked.category, list(guard_blocked.missing)
                     )
                     continue
+                if guard_blocked is not None:
+                    causes = _box4_closure_causes(rule, guard_blocked, missing, self.env())
+                    if causes:
+                        self._record_blocked(rule, guard_access, guard_blocked.category, causes)
+                        continue
                 if guard_blocked is not None and self._later_any_arm_refs_while_count_blocked():
                     if _is_closure_check_witness(rule):
                         self._record_blocked(

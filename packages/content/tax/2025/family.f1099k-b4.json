@@ -1,0 +1,16 @@
+{
+  "authorizes_subtotal": "tax.us.2025.f1099k.b4-withholding-subtotal",
+  "closure_claim": "The taxpayer checked box 4 of every Form 1099-K the taxpayer or spouse received for 2025 and recorded every withheld amount as of this horizon. This claim covers box 4 only.",
+  "id": "tax.us.2025.f1099k.b4",
+  "member_predicate": {
+    "fact_type": "tax.us.2025.f1099k.box4-withholding"
+  },
+  "schema": "source-family.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "title": "Form 1099-K box 4 statement amounts, tax year 2025",
+  "version": "v1"
+}

@@ -1836,6 +1836,12 @@ class TestOrderedRetractabilityOnRealContent(unittest.TestCase):
         self.assertEqual(pairs["tax.us.2025.gambling.loss"], GAMBLING_LOSS_UNREAD_WITNESS)
         declared -= {W2G_UNREAD_WITNESS, "tax.us.2025.w2g.box1-winnings", "tax.us.2025.w2g.box4-withholding"}
         declared -= {GAMBLING_LOSS_UNREAD_WITNESS, "tax.us.2025.gambling.loss"}
+        from packages.tax.f1099k_box4 import AMOUNT_NEEDED, BOX4, STATEMENT_UNMATCHED
+        from packages.tax.loader import F1099K_BOX4_UNREAD_WITNESS
+
+        for fact_type in (BOX4, AMOUNT_NEEDED, STATEMENT_UNMATCHED):
+            self.assertEqual(pairs[fact_type], F1099K_BOX4_UNREAD_WITNESS)
+        declared -= {F1099K_BOX4_UNREAD_WITNESS, BOX4, AMOUNT_NEEDED, STATEMENT_UNMATCHED}
         covered = {t for _, types, _ in _RELATION_GROUPS for t in types}
         self.assertEqual(declared, covered)
         self.assertEqual(len(declared), 24)

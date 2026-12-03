@@ -298,6 +298,269 @@ function blockedSurfaceCopy(code, surface) {
   return { sentence: copy.sentence, heading: heading, remedy: remedy };
 }
 
+function checkExplanationNode(node) {
+  if (!node || typeof node.id !== "string" || !["derived", "input", "reference"].includes(node.kind) || !Array.isArray(node.edges)) throw new SectionError("malformed-shared-explanation");
+  if (node.kind !== "derived" && node.edges.length) throw new SectionError("malformed-shared-explanation");
+  if (node.kind === "reference" && (node.symbol !== null || node.value !== null || node.produced_by !== null)) throw new SectionError("malformed-shared-explanation");
+}
+
+function checkExplanationEdge(edge, graph) {
+  const target = edge && graph.nodes[edge.target];
+  if (!edge || !edge.pin || typeof edge.pin.role !== "string" || !target || edge.pin.id !== target.id ||
+      (!["input", "choice"].includes(edge.pin.role) && target.kind !== "reference") ||
+      (target.kind !== "derived" && edge.pin.version !== target.version)) throw new SectionError("malformed-shared-explanation");
+}
+
+function sharedSection(section) {
+  if (FIXTURE.schema === "presentation-model.v1") return null;
+  if (FIXTURE.schema !== "presentation-model.v2" && FIXTURE.schema !== "presentation-model.v3") throw new SectionError("malformed-shared-explanation");
+  const graph = FIXTURE.explanationGraph;
+  const sectionRoot = FIXTURE.sectionRoots && FIXTURE.sectionRoots[section.id];
+  if (!graph || graph.schema !== "explanation-graph.v1" || graph.run_id !== FIXTURE.runId || !Array.isArray(graph.roots) ||
+      !graph.nodes || !sectionRoot) throw new SectionError("malformed-shared-explanation");
+  if (sectionRoot.kind === "disposition") {
+    if (NUMERIC_DISPOSITIONS.has(section.resolved.disposition) || section.resolved.disposition === "published_categorical") throw new SectionError("malformed-shared-explanation");
+    const table = FIXTURE.dispositionNodes;
+    const seen = new Set();
+    const active = new Set();
+    const graphSeen = new Set();
+    const graphActive = new Set();
+    function checkFinding(key) {
+      if (graphActive.has(key)) throw new SectionError("malformed-shared-explanation");
+      if (graphSeen.has(key)) return;
+      const node = graph.nodes[key];
+      checkExplanationNode(node);
+      graphActive.add(key);
+      for (const edge of node.edges) {
+        checkExplanationEdge(edge, graph);
+        checkFinding(edge.target);
+      }
+      graphActive.delete(key); graphSeen.add(key);
+    }
+    function check(key) {
+      if (active.has(key)) throw new SectionError("malformed-shared-explanation");
+      if (seen.has(key)) return;
+      const node = table && table[key];
+      if (!node || node.symbol !== key || !Array.isArray(node.records) || !Array.isArray(node.children)) throw new SectionError("malformed-shared-explanation");
+      if (node.findingRoot) checkFinding(node.findingRoot);
+      active.add(key);
+      for (const child of node.children) check(child);
+      active.delete(key); seen.add(key);
+    }
+    check(sectionRoot.root);
+    const root = table[sectionRoot.root];
+    const expected = section.resolved.disposition === "guard_inapplicable" ? "inapplicable" : section.resolved.disposition;
+    if (root.symbol !== section.field.binds_symbol || !root.records.length || root.records.some(row => row.disposition !== expected)) throw new SectionError("malformed-shared-explanation");
+    return {graph, disposition: sectionRoot.root};
+  }
+  if (sectionRoot.kind !== "published" || !Number.isInteger(sectionRoot.root) ||
+      !graph.roots[sectionRoot.root]) throw new SectionError("malformed-shared-explanation");
+  const root = graph.roots[sectionRoot.root];
+  const colors = new Map();
+  function validate(key) {
+    if (colors.get(key) === 1) throw new SectionError("malformed-shared-explanation");
+    if (colors.get(key) === 2) return;
+    const node = graph.nodes[key];
+    checkExplanationNode(node);
+    colors.set(key, 1);
+    for (const edge of node.edges) {
+      checkExplanationEdge(edge, graph);
+      validate(edge.target);
+    }
+    colors.set(key, 2);
+  }
+  validate(root.target);
+  const act = section.resolved.act;
+  const finding = act && act.finding;
+  const node = graph.nodes[root.target];
+  if (!finding || act.run_id !== FIXTURE.runId || node.kind !== "derived" ||
+      node.id !== finding.id || node.version !== finding.version || node.symbol !== finding.symbol ||
+      node.value !== finding.value || !Array.isArray(finding.pins)) throw new SectionError("malformed-shared-explanation");
+  const pins = [...finding.pins].sort((a, b) => (a.role < b.role ? -1 : a.role > b.role ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  if (JSON.stringify(pins) !== JSON.stringify(node.edges.map(edge => edge.pin))) throw new SectionError("malformed-shared-explanation");
+  const rules = finding.pins.filter(pin => ["computation", "applicability", "field-mapping", "cross-form-bridge"].includes(pin.role));
+  if (JSON.stringify(rules.length ? rules[rules.length - 1] : null) !== JSON.stringify(node.produced_by)) throw new SectionError("malformed-shared-explanation");
+  return {graph, root};
+}
+
+const FIELD_LABEL_BY_SYMBOL = Object.create(null);
+for (const section of FIXTURE.sections || []) {
+  const field = section && section.field;
+  if (field && typeof field.binds_symbol === "string" && field.binds_symbol) {
+    const lbl = typeof field.label === "string" && field.label ? field.label : section.id;
+    if (!FIELD_LABEL_BY_SYMBOL[field.binds_symbol]) FIELD_LABEL_BY_SYMBOL[field.binds_symbol] = lbl;
+  }
+}
+
+const TRACE_ROLE_LABELS = Object.freeze({
+  output: "Line result",
+  input: "Input",
+  choice: "Recorded answer",
+  computation: "Calculation rule",
+  applicability: "Eligibility rule",
+  "field-mapping": "Form line rule",
+  "cross-form-bridge": "Cross-form rule",
+  citation: "Form instructions reference",
+  parameter: "Tax limit or parameter",
+  composition: "Source-group rule",
+  "operation-semantics": "Calculation method",
+  package: "Tax rules bundle",
+  adoption: "Active tax rules set",
+});
+
+const TRACE_DISP_LABELS = Object.freeze({
+  published: "has a result",
+  blocked: "has no result",
+  inapplicable: "not applicable",
+});
+
+function traceRoleLabel(role, nodeKind) {
+  if (role === "input") {
+    if (nodeKind === "input") return "Recorded input";
+    if (nodeKind === "derived") return "Earlier calculation";
+  }
+  return TRACE_ROLE_LABELS[role] || "Supporting record";
+}
+
+function traceNodeSubject(node) {
+  if (node && typeof node.symbol === "string" && FIELD_LABEL_BY_SYMBOL[node.symbol]) {
+    return FIELD_LABEL_BY_SYMBOL[node.symbol];
+  }
+  if (node && node.kind === "derived") return "Intermediate calculation";
+  return null;
+}
+
+function renderAuditDl(entries) {
+  const children = [];
+  for (const [term, value] of entries) {
+    if (value === undefined || value === null || value === "") continue;
+    children.push(el("dt", null, [term]), el("dd", null, [String(value)]));
+  }
+  return el("details", { class: "audit-ids" }, [
+    el("summary", null, ["Technical IDs"]),
+    el("dl", null, children),
+  ]);
+}
+
+/* BEGIN FORM 1099-K BOX 4 TRACE */
+function box4TraceLabel(node) {
+  if (!node || node.kind !== "input" || node.symbol !== "tax.us.2025.f1099k.box4-withholding") return null;
+  const label = FIXTURE.pinLabels[node.id];
+  return typeof label === "string" && label ? label : null;
+}
+/* END FORM 1099-K BOX 4 TRACE */
+function renderShared(container, shared) {
+  if (!shared) return;
+  const details = el("details", {class: "shared-explanation"}, [el("summary", null, ["How this line was determined"])]);
+  const visited = new Map();
+  const body = el("div", null, []);
+  function show(key, role, target) {
+    const node = shared.graph.nodes[key];
+    const item = el("div", {"data-explanation-node": key, tabindex: "-1"}, []);
+    const roleText = traceRoleLabel(role, node.kind);
+    const subject = /* BEGIN FORM 1099-K BOX 4 TRACE */box4TraceLabel(node) || /* END FORM 1099-K BOX 4 TRACE */traceNodeSubject(node);
+    if (visited.has(key)) {
+      const reuseLabel = "Jump to earlier " + roleText + (subject ? ": " + subject : "");
+      const reference = el("button", {
+        type: "button",
+        "data-explanation-reuse": key,
+        title: role + ": " + (node.symbol || node.id),
+      }, [reuseLabel]);
+      reference.addEventListener("click", () => { const original = visited.get(key); original.focus(); original.scrollIntoView({block: "nearest"}); });
+      item.appendChild(reference);
+    } else {
+      visited.set(key, item);
+      const numeric = node.kind === "input" && (typeof node.value === "number" || (typeof node.value === "string" && /^-?\d+(?:\.\d+)?$/.test(node.value)));
+      const caption = numeric
+        ? roleText + ": " + node.value
+        : subject
+          ? roleText + ": " + subject
+          : roleText;
+      item.appendChild(el("span", null, [/* BEGIN FORM 1099-K BOX 4 TRACE */numeric && box4TraceLabel(node) ? `${roleText}: ${subject} (${node.value})` : /* END FORM 1099-K BOX 4 TRACE */caption]));
+      const auditEntries = [["Role", role]];
+      if (node.symbol) auditEntries.push(["Symbol", node.symbol]);
+      auditEntries.push(["ID", node.id]);
+      if (numeric) auditEntries.push(["Value", node.value]);
+      if (node.version) auditEntries.push(["Version", node.version]);
+      if (node.produced_by && typeof node.produced_by.id === "string") {
+        auditEntries.push(["Rule ID", node.produced_by.id]);
+      }
+      item.appendChild(renderAuditDl(auditEntries));
+      for (const edge of node.edges) {
+        const targetNode = shared.graph.nodes[edge.target];
+        const edgeRoleText = traceRoleLabel(edge.pin.role, targetNode && targetNode.kind);
+        const edgeSubject = /* BEGIN FORM 1099-K BOX 4 TRACE */box4TraceLabel(targetNode) || /* END FORM 1099-K BOX 4 TRACE */targetNode && typeof targetNode.symbol === "string" && FIELD_LABEL_BY_SYMBOL[targetNode.symbol];
+        const buttonLabel = "Show " + edgeRoleText + (edgeSubject ? ": " + edgeSubject : "");
+        const button = el("button", {
+          type: "button",
+          "data-explanation-target": edge.target,
+          "data-pin-id": edge.pin.id,
+          title: edge.pin.role + ": " + edge.pin.id,
+        }, [buttonLabel]);
+        const child = el("div", null, []);
+        button.addEventListener("click", () => { if (!child.firstChild) show(edge.target, edge.pin.role, child); });
+        item.appendChild(button);
+        item.appendChild(child);
+      }
+    }
+    target.appendChild(item);
+  }
+  const dispositionVisited = new Map();
+  function showDisposition(key, target) {
+    const node = FIXTURE.dispositionNodes[key];
+    const dispSubject = FIELD_LABEL_BY_SYMBOL[node.symbol] || "Related calculation";
+    if (dispositionVisited.has(key)) {
+      const reference = el("button", {
+        type: "button",
+        "data-explanation-reuse": key,
+        "data-dependency-symbol": node.symbol,
+        title: node.symbol,
+      }, ["Jump to earlier " + dispSubject]);
+      reference.addEventListener("click", () => { const original = dispositionVisited.get(key); original.focus(); original.scrollIntoView({block: "nearest"}); });
+      target.appendChild(reference);
+      return;
+    }
+    const statusText = node.records.length
+      ? (TRACE_DISP_LABELS[node.records[0].disposition] || "status recorded")
+      : "no result recorded";
+    const item = el("div", {tabindex: "-1", "data-disposition-node": key}, [
+      el("span", null, [dispSubject + ": " + statusText]),
+    ]);
+    const dispAudit = [["Symbol", node.symbol]];
+    if (node.records.length) {
+      dispAudit.push(["Disposition", node.records[0].disposition]);
+      if (node.records[0].artifact_id) dispAudit.push(["Rule ID", node.records[0].artifact_id]);
+    }
+    item.appendChild(renderAuditDl(dispAudit));
+    dispositionVisited.set(key, item);
+    if (node.findingRoot) {
+      const button = el("button", {type: "button"}, ["Show earlier result"]);
+      const child = el("div", null, []);
+      button.addEventListener("click", () => { if (!child.firstChild) show(node.findingRoot, "input", child); });
+      item.appendChild(button); item.appendChild(child);
+    }
+    for (const ref of node.children) {
+      const childSubject = FIELD_LABEL_BY_SYMBOL[ref] || "related step";
+      const button = el("button", {
+        type: "button",
+        "data-dependency-symbol": ref,
+        title: ref,
+      }, ["Show what this waits on: " + childSubject]);
+      const child = el("div", null, []);
+      button.addEventListener("click", () => { if (!child.firstChild) showDisposition(ref, child); });
+      item.appendChild(button); item.appendChild(child);
+    }
+    target.appendChild(item);
+  }
+  details.addEventListener("toggle", () => {
+    if (!details.open || body.firstChild) return;
+    if (shared.disposition) showDisposition(shared.disposition, body);
+    else show(shared.root.target, shared.root.role, body);
+  });
+  details.appendChild(body);
+  container.appendChild(details);
+}
+
 function renderLine(container, section) {
   const field = section.field;
   const resolved = section.resolved;
@@ -328,6 +591,7 @@ function renderLine(container, section) {
       container.appendChild(renderCitation(site.siteId, site.pinId, site.pinVersion));
     }
     container.appendChild(renderFieldCitation(fieldCitationSiteId(section.id), field));
+    if (section.id === "line-25b" && field.version === "v8") renderShared(container, sharedSection(section));
     return;
   }
 

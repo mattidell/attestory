@@ -704,6 +704,7 @@ class _StatementQuestions:
         self._withholding_entities = withholding_entities or {}
         self._current_finding_ids = current_finding_ids
         self._adopted_package = adopted_package
+        self._f1099k_coverage: list[tuple[str, str, tuple[tuple[str, str], ...]]] | None = None
         self._fact_map: dict[str, Fact] | None = None
         self._identity: dict[str, list[str]] = {}
         self._withholding_years: dict[str, frozenset[str]] = {}
@@ -808,7 +809,9 @@ class _StatementQuestions:
 
     def applies(self, fact_type: str) -> bool:
         """Whether ``fact_type`` is a per-statement fact this decision labels."""
-        return fact_type in self._identity
+        from packages.tax.f1099k_box4 import CORE, QUESTION_MARKERS
+
+        return fact_type in self._identity or (self._adopted_package == CORE and fact_type in QUESTION_MARKERS)
 
     def is_line25b_withholding(self, fact_type: str) -> bool:
         return fact_type in self._withholding_entities
@@ -896,9 +899,28 @@ class _StatementQuestions:
                     needed.add(statement)
         return needed
 
+    def f1099k_targets(self, row: Mapping[str, Any], fact_type: str) -> list[tuple[str, dict[str, str]]] | None:
+        from packages.tax.f1099k_box4 import CORE, QUESTION_MARKERS, coverage_issues
+
+        if (self._adopted_package != CORE or fact_type not in QUESTION_MARKERS
+                or row.get("artifact_id") != "tax.us.2025.rule.f1099k-box4-amounts-ready"):
+            return None
+        if self._f1099k_coverage is None:
+            findings = (self._state.findings[fid] for fid in self._current_ids() if fid in self._state.findings)
+            self._f1099k_coverage = coverage_issues(findings, self._facts())
+        return [
+            (fact_id_for(fact_type, keys), dict(keys))
+            for marker, _, keys in self._f1099k_coverage
+            if marker == QUESTION_MARKERS[fact_type]
+        ]
+
     def targets(self, row: Mapping[str, Any], fact_type: str) -> list[tuple[str, dict[str, str]]] | None:
         """``(fact id, identity keys)`` of each answer the blocked row waits on, or None when it cannot say."""
         from packages.derivation.evaluator import PairedSourceRow, paired_coverage
+
+        coverage_targets = self.f1099k_targets(row, fact_type)
+        if coverage_targets is not None:
+            return coverage_targets
 
         names = self._identity.get(fact_type)
         rule = self._rules.get(str(row.get("artifact_id")))
@@ -1773,6 +1795,9 @@ def _closure_question_reasons(
                 if current is not None and key == bound:
                     paired_rows[id(current)] = current
                     frames[-1].paired.add((bound, id(current)))
+                    for target, _ in statement_questions.f1099k_targets(current, bound) or ():
+                        if target in question_target_ids.get(bound, set()):
+                            frames[-1].fact_targets.add((bound, target))
                 else:
                     frames[-1].unattributed.add(bound)
             if key in question_target_ids.get(bound, set()):
@@ -3260,18 +3285,60 @@ def _finding_record_label(
     """Copy a name the record already carries: evidence label, then title clause."""
     if finding_id not in state.findings:
         return None
-    evidence = _evidence_label(finding_id, state)
-    if evidence is not None:
-        return evidence
+    from packages.tax.f1099k_box4 import BOX4
+
     fact_id = state.findings[finding_id].get("fact_id")
     if not isinstance(fact_id, str) or not fact_id:
         return None
     fact = None if facts is None else facts.get(fact_id)
     type_id = fact.fact_type_id if fact is not None else fact_id.split("|", 1)[0]
+    if type_id == BOX4:
+        statement_fact = fact if fact is not None else facts_of(state.fact_state).get(fact_id)
+        if statement_fact is not None:
+            label = _statement_label(dict(statement_fact.keys), state).get("statement")
+            if label is not None:
+                return label
+    evidence = _evidence_label(finding_id, state)
+    if evidence is not None:
+        return evidence
     title = _fact_type_title(type_id, state, members)
     if title is None:
         return None
     return _plain_title_clause(title)
+
+
+def _label_f1099k_box4_trace(
+    graph: dict[str, Any], pin_labels: dict[str, str], state: FindingState,
+) -> None:
+    """Mark box 4 inputs and qualify colliding statement names with the payer."""
+    from packages.tax.f1099k_box4 import BOX4
+
+    sources: dict[str, tuple[str, str]] = {}
+    names: Counter[str] = Counter()
+    for node in graph["nodes"].values():
+        if node["kind"] != "input":
+            continue
+        finding_id = node["id"]
+        finding = state.findings[finding_id]
+        if finding["fact_id"].partition("|")[0] != BOX4:
+            continue
+        if finding_id not in pin_labels:
+            continue
+        fact = facts_of(state.fact_state).get(finding["fact_id"])
+        if fact is None:
+            continue
+        node["symbol"] = BOX4
+        label = _statement_label(dict(fact.keys), state)
+        name = label.get("statement")
+        if name is None:
+            continue
+        folded = " ".join(name.split()).casefold()
+        names[folded] += 1
+        if payer := label.get("lender"):
+            sources[finding_id] = (folded, payer)
+    for finding_id, (folded, payer) in sources.items():
+        if names[folded] > 1:
+            pin_labels[finding_id] = f"{pin_labels[finding_id]} ({payer})"
 
 
 def _citation_site(site_id: str, finding_id: str, version: str, context: str) -> dict[str, Any]:
@@ -7837,6 +7904,11 @@ def build_presentation_model(
         for section in sections
         for reference in section["resolved"].get("questionRefs", [])
     }
+    explanation_graph = graph_builder.to_dict()
+    from packages.tax.f1099k_box4 import CORE as F1099K_BOX4_CORE
+
+    if adopted_package == F1099K_BOX4_CORE:
+        _label_f1099k_box4_trace(explanation_graph, pin_labels, state)
     model = {
         "schema": PRESENTATION_MODEL_VERSION,
         "runId": run_id,
@@ -7845,7 +7917,7 @@ def build_presentation_model(
         "citationGroups": citation_groups,
         "attachments": attachments_out,
         "unsupportedSourceFindings": unsupported_source_findings,
-        "explanationGraph": graph_builder.to_dict(),
+        "explanationGraph": explanation_graph,
         "sectionRoots": section_roots,
         "dispositionNodes": disposition_nodes,
         "questionGroups": [
