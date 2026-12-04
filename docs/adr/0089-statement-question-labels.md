@@ -212,6 +212,42 @@ sale entity's recorded label can name the sale.
    existing statement and roster labels. The saved page supplies display
    only.
 
+## Amendment (2026-12-03, fourth) — A box 7 loss names its statement on line 16
+
+Status: **accepted** (owner, 2026-12-03, before merge). Milestone:
+box7-loss-reason. Evidence:
+`docs/phases/engine-breadth/milestones/box7-loss-reason-evidence/p0.md`.
+
+A loss on a Form 1099-B statement whose box 7 is checked blocks its
+family's box 7 loss check with an empty `missing`, and Schedule D line
+16 then shows only its field sentence. No question is unanswered, so the
+decisions above do not reach it, and no mechanism carries the cause and
+the statement to the page.
+
+1. On core-calculations v123 and successor cores retaining the same
+   check and identity contracts, a blocked selection rule that declares
+   a rule-level `wording`, blocks with `DEPENDENCY_ABSENT` and an empty
+   `missing`, explains its own block on the saved page. The explanation
+   holds only when the selected path's declared per-subject read is keyed
+   by (broker, statement, tax year) and has at least one current subject
+   whose published value is not the path's expected value; a rule whose
+   subjects carry no statement identity stays unexplained.
+2. The walk adds the `wording` once per (broker, statement, tax year) of
+   those subjects, as a display reason with the statement's
+   `statementLabel`, and `statementPayerLabel` under the second
+   amendment's collision rule. Reasons sort by label and identity.
+3. A row the walk cannot recompute or label stays unexplained; the line
+   keeps its existing sentence. The page still attaches reasons only when
+   every root is explained, so a line also waiting on a cause without a
+   sentence keeps its field sentence. Dependents of the line show the
+   same reasons wherever their walk is fully explained, as closure
+   questions already do. Once a walk is fully explained, the other
+   declared question sentences on it are shown as reasons too, without
+   new question links; question groups are unchanged.
+4. The reason is display-only. Preserve every rule result, code,
+   disposition, `missing` list, pin, report row, question and question
+   group; v122 and earlier render byte-identically.
+
 ## Parked
 
 Other statement pairings; per-statement question wording; naming the sale
@@ -224,4 +260,5 @@ disagrees.
 - Amendment plan: `docs/phases/engine-breadth/milestones/statement-labels-forms.md`
 - Second amendment plan: `docs/phases/engine-breadth/milestones/statement-label-payer.md`
 - Third amendment plan: `docs/phases/engine-breadth/milestones/sale-question-names.md`
+- Fourth amendment plan: `docs/phases/engine-breadth/milestones/box7-loss-reason.md`
 - ADR 0087 (roster member labels), ADR 0046 (presentation surface contract)
