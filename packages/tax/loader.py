@@ -307,6 +307,11 @@ def labels_statement_questions(package_id: str, version: str) -> bool:
     return _version_rank(version) >= _STATEMENT_QUESTION_LABELS_FROM
 
 
+def labels_empty_selection_blocks(package_id: str, version: str) -> bool:
+    """Whether an empty selection block can name its statements (ADR 0089)."""
+    return labels_statement_questions(package_id, version) and _version_rank(version) >= 123
+
+
 def noncovered_scalar_presence_pairs() -> dict[str, str]:
     """Each noncovered scalar amount requires its sale object on the same identity.
 
@@ -370,9 +375,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v122 keep the same sale inputs.
+# its repair v112, and cores v113 through v123 keep the same sale inputs.
 SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120", "v121", "v122")
+    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120", "v121", "v122", "v123")
 )
 
 
@@ -490,6 +495,7 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v120"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v121"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v122"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        ("tax.us.2025.package.core-calculations", "v123"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 

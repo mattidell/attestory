@@ -988,6 +988,71 @@ class _StatementQuestions:
     def label(self, identity: Mapping[str, str]) -> dict[str, str]:
         return _statement_label(identity, self._state)
 
+    def empty_selection_block(
+        self, row: Mapping[str, Any],
+    ) -> dict[tuple[str, str, str, str], dict[str, Any]]:
+        """Name the statements whose current subject results explain an empty block."""
+        if (row.get("disposition") != "blocked" or row.get("code") != "DEPENDENCY_ABSENT"
+                or row.get("missing") != []):
+            return {}
+        rule = self._rules.get(str(row.get("artifact_id")))
+        if rule is None or rule.get("schema") not in RULE_V13_SELECTION_SCHEMAS:
+            return {}
+        wording = rule.get("wording")
+        selection = rule.get("selection")
+        if not isinstance(wording, str) or not wording.strip() or not isinstance(selection, Mapping):
+            return {}
+        sources = self._current_sources_by_type()
+        active = []
+        for path in selection.get("paths") or ():
+            try:
+                activity = _activity_fact_type_ids(path)
+            except PresentationModelError:
+                return {}
+            if self._unresolved_source_types.intersection(activity):
+                return {}
+            if any(sources.get(fact_type) for fact_type in activity):
+                active.append(path)
+        if len(active) > 1:
+            return {}
+        declaration = active[0] if active else selection.get("default") or {}
+        reasons: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+        for read in declaration.get("reads_subject_results") or ():
+            symbol = read["symbol"]
+            subject_type = read["subject"]["id"]
+            favorable = _favorable_values(declaration, symbol)
+            if len(favorable) != 1 or subject_type in self._unresolved_source_types:
+                return {}
+            for subject in sources.get(subject_type, {}).values():
+                results = self._by_symbol.get(f"{symbol}|{subject.fact_id}", ())
+                publication = (
+                    self._publications.get(str(results[0].get("finding_id")))
+                    if len(results) == 1 and results[0].get("disposition") == "published" else None
+                )
+                value = publication.get("value") if publication is not None else None
+                if not isinstance(value, str):
+                    return {}
+                if value in favorable:
+                    continue
+                keys = dict(subject.keys)
+                broker, statement, year = (keys.get(key, "") for key in ("broker", "statement", "tax-year"))
+                if not broker or not statement or year not in self._source_years.get(subject_type, ()):
+                    return {}
+                label = self._current_label(statement, STATEMENT_BROKER_ENTITIES["statement"])
+                if label is None:
+                    return {}
+                reason: dict[str, Any] = {
+                    "sentence": wording, "statementLabel": {"statement": label, "taxYear": year},
+                }
+                party = self._cohort_party(
+                    STATEMENT_BROKER_ENTITIES, "broker", year, label, statement,
+                    STATEMENT_BROKER_SALES | {STATEMENT_BROKER_ANCHOR},
+                )
+                if party is not None and party[0] == broker:
+                    reason["statementPayerLabel"] = party[1]
+                reasons[wording, broker, statement, year] = reason
+        return reasons
+
     def _current_label(self, entity_id: str, kind: str) -> str | None:
         entity = self._state.fact_state.entities.get(entity_id)
         if entity is None or entity.status != "current" or entity.entity.get("kind") != kind:
@@ -1054,6 +1119,17 @@ class _StatementQuestions:
             normalized.add(folded)
             names[statement] = (party, name)
         return names
+
+    def _cohort_party(
+        self, entities: Mapping[str, str], party_key: str, year: str, label: str,
+        statement: str, sources: frozenset[str],
+    ) -> tuple[str, str] | None:
+        if any(year not in self._source_years.get(source, ()) for source in sources):
+            return None
+        kind = entities["statement"]
+        if kind not in self._cohorts:
+            self._cohorts[kind] = self._party_cohorts(entities, party_key, sources)
+        return self._cohorts[kind].get((year, label), {}).get(statement)
 
     def _party_inputs(self, row: Mapping[str, Any], fact_type: str) -> list[Fact] | None:
         """Establish the pairing's current, versioned source inputs before naming a party."""
@@ -1137,15 +1213,10 @@ class _StatementQuestions:
         expected_keys = ({"statement"} if broker else set(entities)) | {"tax-year"}
         if not sources or set(identity) != expected_keys or year not in years or not rows:
             return None
-        if any(year not in self._source_years.get(source, ()) for source in sources):
-            return None
         label = self._current_label(statement, entities["statement"])
         if label is None:
             return None
-        kind = entities["statement"]
-        if kind not in self._cohorts:
-            self._cohorts[kind] = self._party_cohorts(entities, party_key, sources)
-        party = self._cohorts[kind].get((year, label), {}).get(statement)
+        party = self._cohort_party(entities, party_key, year, label, statement, sources)
         if party is None:
             return None
         party_id, name = party
@@ -1625,6 +1696,7 @@ def _closure_question_reasons(
     withholding_reasons_out: dict[str, list[dict[str, Any]]] | None = None,
     sale_questions: _SaleQuestions | None = None,
     sale_reasons_out: dict[str, list[dict[str, Any]]] | None = None,
+    labels_selection_blocks: bool = False,
 ) -> list[dict[str, Any]]:
     """The declared question for every cause a blocked line waits on and a filer can answer.
 
@@ -1874,7 +1946,9 @@ def _closure_question_reasons(
             frame = _WalkFrame()
             frames.append(frame)
             try:
-                result = walk(current, seen)
+                if labels_selection_blocks and statement_questions is not None:
+                    frame.selection_reasons.update(statement_questions.empty_selection_block(current))
+                result = bool(frame.selection_reasons) or walk(current, seen)
             finally:
                 frames.pop()
             frames[-1].absorb(frame)
@@ -2193,7 +2267,11 @@ def _closure_question_reasons(
                     for reason in reasons)
     ):
         reasons = [{"sentence": refusal_sentence}, *reasons]
-    if question_refs_out is not None and reasons:
+    adds_selection_reasons = all_roots_explained and valid_questions and bool(root.selection_reasons)
+    # The newly explained empty block previously stopped this walk. Other
+    # question sentences can now be read as reasons, with their existing
+    # question groups and line links preserved.
+    if question_refs_out is not None and reasons and not adds_selection_reasons:
         reason_indices: dict[str, list[int]] = {}
         for index, reason in enumerate(reasons):
             sentence = reason.get("sentence")
@@ -2252,6 +2330,11 @@ def _closure_question_reasons(
                     })
     if answer_sentences_out is not None and all_roots_explained and valid_questions:
         answer_sentences_out.update(root.answer_sentences)
+    if adds_selection_reasons:
+        reasons.extend(reason for _, reason in sorted(
+            root.selection_reasons.items(),
+            key=lambda item: (item[1]["statementLabel"]["statement"], item[0][1:], item[0][0]),
+        ))
     return reasons
 
 
@@ -2626,6 +2709,7 @@ class _WalkFrame:
     __slots__ = (
         "families", "facts", "fact_targets", "unbound_fact_types",
         "extras", "answer_sentences", "member_facts", "paired", "unattributed", "examined", "hits", "sale_traces",
+        "selection_reasons",
     )
 
     def __init__(
@@ -2649,6 +2733,7 @@ class _WalkFrame:
         self.paired: set[tuple[str, int]] = set()
         self.unattributed: set[str] = set()
         self.sale_traces: dict[tuple[str, int, str], _SaleQuestionTrace] = {}
+        self.selection_reasons: dict[tuple[str, str, str, str], dict[str, Any]] = {}
         self.examined: set[str] = set()
         self.hits: set[str] = set()
 
@@ -2663,6 +2748,7 @@ class _WalkFrame:
         self.paired |= other.paired
         self.unattributed |= other.unattributed
         self.sale_traces.update(other.sale_traces)
+        self.selection_reasons.update(other.selection_reasons)
         self.examined |= other.examined
         self.hits |= other.hits
 
@@ -7564,6 +7650,7 @@ def build_presentation_model(
         STATEMENT_QUESTION_NEEDS,
         covered_flag_refusal_map,
         explains_identity_exclusivity_collision,
+        labels_empty_selection_blocks,
         labels_statement_questions,
         later_any_arm_refs_while_count_blocked,
         shows_f8949_row_codes,
@@ -7636,6 +7723,7 @@ def build_presentation_model(
         if adopted_package is not None and labels_statement_questions(adopted_package[0], adopted_package[1])
         else None
     )
+    labels_selection_blocks = adopted_package is not None and labels_empty_selection_blocks(*adopted_package)
     sale_questions = _SaleQuestions(
         adopted_package, state, current_finding_ids, resolved_members, publications_by_id, publication_act_findings,
     )
@@ -7730,6 +7818,7 @@ def build_presentation_model(
             "collision_sentence": collision_sentence,
             "collision_category_labels": collision_category_labels,
             "statement_questions": statement_questions,
+            "labels_selection_blocks": labels_selection_blocks,
             "answer_explanations": answer_explanations,
             "answer_sentences_out": answer_sentences,
         }

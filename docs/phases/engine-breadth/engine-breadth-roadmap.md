@@ -1559,6 +1559,20 @@ Part I absence questions; the sale subtotals and the student loan
 interest worksheet name their closures too. Codes, first causes and
 every earlier question stay; no recorded list gains a question.
 
+## Bounded return — A Box 7 Loss Says Why Line 16 Stops (2025)
+
+[Plan](milestones/box7-loss-reason.md); retrospective:
+`docs/milestone-retrospectives/2026-12-03-box7-loss-reason.md`.
+Core v123, registry v121, release v121; content successors and
+projection change; ADR 0089 fourth amendment; no schema file.
+
+From core v123 a Schedule D line 16 refusal caused by a Form 1099-B
+statement with box 7 answered yes and a sale at a loss says so, names
+the statement, and tells the filer to change the answer if no sale has
+box 7 checked. Its dependents show the same reason, and the other
+question sentences on a now-explained line show beside it. No number,
+code or question group changes.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1996,10 +2010,12 @@ delivers an item removes it.
 - A loss on a Form 1099-B statement whose box 7 is checked refuses
   Schedule D line 16 (core v84). The code L row is an open owner-held
   question (f8949-code-l, closed on P0).
-- On a box 7 loss the filer sees the line 16 explanation, a disjunction of
-  every cause that can block the line, and the generic remedy. A reason
-  naming only the loss needs a value rule to carry a selection reason or a
-  check to carry a subject; both are derivation changes.
+- The box 7 answer is recorded per statement, not per sale, so the line 16
+  reason cannot say which sale's loss box 7 disallows. On lines 21 and 7a
+  "the line is not worked out" refers to line 16; two statements repeat
+  the full wording; an unanswered box 7 question beside a labelled
+  reason carries no statement label or link (box7-loss-reason final
+  review).
 - Two Form 8949 rows can share a description and all three amounts
   while carrying different code letters (B and BW); nothing on the row
   tells them apart (f8949-row-codes). The ordinals question below

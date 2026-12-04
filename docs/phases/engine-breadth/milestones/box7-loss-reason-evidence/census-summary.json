@@ -1,0 +1,1275 @@
+{
+  "core": "v122",
+  "recorded": {
+    "blocked_check_rows_loss": 15,
+    "blocked_check_rows_unanswered": 228,
+    "blocked_dependent_lines": {
+      "tax.us.2025.form.eic-worksheet-a.line-3": 15,
+      "tax.us.2025.form.eic-worksheet-a.line-5": 15,
+      "tax.us.2025.form.eic-worksheet-a.line-6": 15,
+      "tax.us.2025.form.sch8812.line-14": 15,
+      "tax.us.2025.form.sch8812.line-17": 15,
+      "tax.us.2025.form.sch8812.worksheet-a.line-5": 15,
+      "tax.us.2025.form1040.line-11a": 15,
+      "tax.us.2025.form1040.line-11b": 15,
+      "tax.us.2025.form1040.line-13b": 15,
+      "tax.us.2025.form1040.line-14": 15,
+      "tax.us.2025.form1040.line-15": 15,
+      "tax.us.2025.form1040.line-16": 15,
+      "tax.us.2025.form1040.line-19": 15,
+      "tax.us.2025.form1040.line-20": 15,
+      "tax.us.2025.form1040.line-24": 15,
+      "tax.us.2025.form1040.line-27a": 15,
+      "tax.us.2025.form1040.line-28": 15,
+      "tax.us.2025.form1040.line-32": 15,
+      "tax.us.2025.form1040.line-33": 15,
+      "tax.us.2025.form1040.line-34": 15,
+      "tax.us.2025.form1040.line-35a": 15,
+      "tax.us.2025.form1040.line-37": 15,
+      "tax.us.2025.form1040.line-6b": 15,
+      "tax.us.2025.form1040.line-7a": 15,
+      "tax.us.2025.form1040.line-9": 15,
+      "tax.us.2025.form1040.tax-after-credits": 15,
+      "tax.us.2025.schedule-d.line-21": 15,
+      "tax.us.2025.schedule3.line-1": 15,
+      "tax.us.2025.schedule3.line-8": 15
+    },
+    "dependent_page_field_sentence": 435,
+    "design_dependents": {
+      "loss_reason": 435
+    },
+    "design_line16": {
+      "loss_reason": 15
+    },
+    "line16_blocked": 392,
+    "line16_code_DEPENDENCY_ABSENT": 15,
+    "line16_field_sentence": {
+      "explain_is_v5_disjunction": 15
+    },
+    "line16_missing_length": {
+      "1": 15
+    },
+    "line16_other_missing_names": {},
+    "line16_page_field_sentence": 15,
+    "line16_published": 372,
+    "line16_refused_by_box7_loss": 15,
+    "lists": 775,
+    "lists_with_a_blocked_box7_check": 207,
+    "loss_check_rule_counts": {
+      "tax.us.2025.rule.f1099b.code-b-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.code-b-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-st-txn.box7-loss-check": 5,
+      "tax.us.2025.rule.f1099b.covered-w-lt-txn.box7-loss-check": 2,
+      "tax.us.2025.rule.f1099b.covered-w-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.noncovered-lt-txn.box7-loss-check": 3,
+      "tax.us.2025.rule.f1099b.noncovered-st-txn.box7-loss-check": 1
+    },
+    "loss_statements_per_list": {
+      "1": 15
+    },
+    "outcome_error": 11,
+    "outcome_success": 764
+  },
+  "targeted_demo": {
+    "blocked_check_rows_loss": 16,
+    "blocked_check_rows_unanswered": 3,
+    "blocked_dependent_lines": {
+      "tax.us.2025.form.eic-worksheet-a.line-3": 15,
+      "tax.us.2025.form.eic-worksheet-a.line-5": 15,
+      "tax.us.2025.form.eic-worksheet-a.line-6": 15,
+      "tax.us.2025.form.sch8812.line-14": 15,
+      "tax.us.2025.form.sch8812.line-17": 15,
+      "tax.us.2025.form.sch8812.worksheet-a.line-5": 15,
+      "tax.us.2025.form1040.line-11a": 15,
+      "tax.us.2025.form1040.line-11b": 15,
+      "tax.us.2025.form1040.line-13b": 15,
+      "tax.us.2025.form1040.line-14": 15,
+      "tax.us.2025.form1040.line-15": 15,
+      "tax.us.2025.form1040.line-16": 15,
+      "tax.us.2025.form1040.line-19": 15,
+      "tax.us.2025.form1040.line-20": 15,
+      "tax.us.2025.form1040.line-24": 15,
+      "tax.us.2025.form1040.line-27a": 15,
+      "tax.us.2025.form1040.line-28": 15,
+      "tax.us.2025.form1040.line-32": 15,
+      "tax.us.2025.form1040.line-33": 15,
+      "tax.us.2025.form1040.line-34": 15,
+      "tax.us.2025.form1040.line-35a": 15,
+      "tax.us.2025.form1040.line-37": 15,
+      "tax.us.2025.form1040.line-6b": 15,
+      "tax.us.2025.form1040.line-7a": 15,
+      "tax.us.2025.form1040.line-9": 15,
+      "tax.us.2025.form1040.tax-after-credits": 15,
+      "tax.us.2025.schedule-d.line-21": 15,
+      "tax.us.2025.schedule3.line-1": 15,
+      "tax.us.2025.schedule3.line-8": 15
+    },
+    "dependent_page_field_sentence": 435,
+    "design_dependents": {
+      "field_sentence": 29,
+      "loss_reason": 406
+    },
+    "design_line16": {
+      "field_sentence": 1,
+      "loss_reason": 14
+    },
+    "line16_blocked": 18,
+    "line16_code_DEPENDENCY_ABSENT": 15,
+    "line16_field_sentence": {
+      "explain_is_v5_disjunction": 15
+    },
+    "line16_missing_length": {
+      "1": 12,
+      "2": 1,
+      "3": 1,
+      "4": 1
+    },
+    "line16_other_missing_names": {
+      "tax.us.2025.f1099b.covered-lt-count": 1,
+      "tax.us.2025.f1099b.statement-box7-loss-not-allowed": 1,
+      "tax.us.2025.schedule-d.line-15": 1,
+      "tax.us.2025.schedule-d.line-7": 1
+    },
+    "line16_page_field_sentence": 15,
+    "line16_published": 2,
+    "line16_refused_by_box7_loss": 15,
+    "lists": 20,
+    "lists_with_a_blocked_box7_check": 17,
+    "loss_check_rule_counts": {
+      "tax.us.2025.rule.f1099b.code-b-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.code-b-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-st-txn.box7-loss-check": 8,
+      "tax.us.2025.rule.f1099b.covered-w-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-w-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.noncovered-lt-txn.box7-loss-check": 2,
+      "tax.us.2025.rule.f1099b.noncovered-st-txn.box7-loss-check": 1
+    },
+    "loss_statements_per_list": {
+      "1": 13,
+      "2": 2
+    },
+    "outcome_success": 20
+  },
+  "targeted_table": {
+    "count_not_ready_alone": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "design_dependents": {
+        "none": 29
+      },
+      "design_line16": null,
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "schedule-d.line-15",
+        "f1099b.covered-lt-count"
+      ],
+      "line16_questions": 1,
+      "line16_reasons": 1,
+      "loss_checks": [],
+      "loss_sales": {},
+      "loss_statements": 0,
+      "other_blocked_checks": []
+    },
+    "loss_beside_count_not_ready": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "field_sentence": 29
+      },
+      "design_line16": "field_sentence",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "schedule-d.line-7",
+        "schedule-d.line-15",
+        "f1099b.covered-lt-count",
+        "f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "loss_beside_no_loss": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "loss_beside_unanswered_other_family": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [
+        "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+      ],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check",
+        "f1099b.covered-lt-txn.box7-loss-check",
+        "f1099b.statement-box7-loss-not-allowed"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": [
+        {
+          "missing": [
+            "f1099b.statement-box7-loss-not-allowed"
+          ],
+          "rule": "rule.f1099b.covered-lt-txn.box7-loss-check"
+        }
+      ]
+    },
+    "loss_beside_unanswered_same_family": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "design_dependents": {
+        "none": 29
+      },
+      "design_line16": null,
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check",
+        "f1099b.statement-box7-loss-not-allowed"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 1,
+      "loss_checks": [],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": [
+        {
+          "missing": [
+            "f1099b.statement-box7-loss-not-allowed"
+          ],
+          "rule": "rule.f1099b.covered-st-txn.box7-loss-check"
+        }
+      ]
+    },
+    "loss_beside_yes_gain": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "no_loss": {
+      "blocked_dependents": [],
+      "dependents_with_reasons": [],
+      "design_dependents": {},
+      "design_line16": null,
+      "design_line16_other_sentences": [],
+      "line16": "published",
+      "line16_code": null,
+      "line16_missing": [],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [],
+      "loss_sales": {},
+      "loss_statements": 0,
+      "other_blocked_checks": []
+    },
+    "one_loss/code-b-lt": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.code-b-lt-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.code-b-lt-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "code-b-lt": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/code-b-st": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.code-b-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.code-b-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "code-b-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/covered-lt": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-lt-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-lt-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-lt": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/covered-st": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/covered-w-lt": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-w-lt-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-w-lt-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-w-lt": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/covered-w-st": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-w-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-w-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-w-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/noncovered-lt": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.noncovered-lt-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.noncovered-lt-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "noncovered-lt": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "one_loss/noncovered-st": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.noncovered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.noncovered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "noncovered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "same_statement_gain_and_loss": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1
+      },
+      "loss_statements": 1,
+      "other_blocked_checks": []
+    },
+    "two_statements_two_families": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check",
+        "f1099b.noncovered-lt-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check",
+        "rule.f1099b.noncovered-lt-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 1,
+        "noncovered-lt": 1
+      },
+      "loss_statements": 2,
+      "other_blocked_checks": []
+    },
+    "two_statements_two_losses": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [],
+      "design_dependents": {
+        "loss_reason": 29
+      },
+      "design_line16": "loss_reason",
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_sales": {
+        "covered-st": 2
+      },
+      "loss_statements": 2,
+      "other_blocked_checks": []
+    },
+    "unanswered_gain": {
+      "blocked_dependents": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "dependents_with_reasons": [
+        "form.eic-worksheet-a.line-3",
+        "form.eic-worksheet-a.line-5",
+        "form.eic-worksheet-a.line-6",
+        "form.sch8812.line-14",
+        "form.sch8812.line-17",
+        "form.sch8812.worksheet-a.line-5",
+        "form1040.line-11a",
+        "form1040.line-11b",
+        "form1040.line-13b",
+        "form1040.line-14",
+        "form1040.line-15",
+        "form1040.line-16",
+        "form1040.line-19",
+        "form1040.line-20",
+        "form1040.line-24",
+        "form1040.line-27a",
+        "form1040.line-28",
+        "form1040.line-32",
+        "form1040.line-33",
+        "form1040.line-34",
+        "form1040.line-35a",
+        "form1040.line-37",
+        "form1040.line-6b",
+        "form1040.line-7a",
+        "form1040.line-9",
+        "form1040.tax-after-credits",
+        "schedule-d.line-21",
+        "schedule3.line-1",
+        "schedule3.line-8"
+      ],
+      "design_dependents": {
+        "none": 29
+      },
+      "design_line16": null,
+      "design_line16_other_sentences": [],
+      "line16": "blocked",
+      "line16_code": "DEPENDENCY_ABSENT",
+      "line16_missing": [
+        "f1099b.covered-st-txn.box7-loss-check",
+        "f1099b.statement-box7-loss-not-allowed"
+      ],
+      "line16_questions": 0,
+      "line16_reasons": 1,
+      "loss_checks": [],
+      "loss_sales": {},
+      "loss_statements": 0,
+      "other_blocked_checks": [
+        {
+          "missing": [
+            "f1099b.statement-box7-loss-not-allowed"
+          ],
+          "rule": "rule.f1099b.covered-st-txn.box7-loss-check"
+        }
+      ]
+    },
+    "yes_gain": {
+      "blocked_dependents": [],
+      "dependents_with_reasons": [],
+      "design_dependents": {},
+      "design_line16": null,
+      "design_line16_other_sentences": [],
+      "line16": "published",
+      "line16_code": null,
+      "line16_missing": [],
+      "line16_questions": 0,
+      "line16_reasons": 0,
+      "loss_checks": [],
+      "loss_sales": {},
+      "loss_statements": 0,
+      "other_blocked_checks": []
+    }
+  }
+}
