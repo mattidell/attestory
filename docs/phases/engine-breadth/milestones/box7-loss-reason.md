@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "box7-loss-reason",
-  "status": "Open 2026-12-03. P0 census and design.",
+  "status": "Closed 2026-12-03. Core v123; content successors and projection change; ADR 0089 fourth amendment.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-03-box7-loss-reason.md",
   "scope": [
     "when Schedule D line 16 is refused because of a loss on a Form 1099-B statement with box 7 checked, the page says that, names the statement, and gives the remedy for that cause"
   ],
@@ -29,7 +30,8 @@
       "docs/phases/engine-breadth/milestones/box7-loss-reason.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-03-box7-loss-reason.md"
     ]
   }
 }
@@ -126,13 +128,36 @@ Foreman, 2026-12-03, on the P0 evidence.
    case.
 4. **ADR.** The ADR 0089 fourth amendment is proposed with this plan.
    The build may proceed; the PR does not merge until the owner accepts
-   the amendment.
+   the amendment. The owner accepted it on 2026-12-03.
 5. **Live controls** (P0 evidence section 6): one loss per family, two
    statements in one and two families, loss beside a gain, gain and loss
    on one statement, loss beside an unanswered statement in another
    family, line 21 and line 7a on a one-loss start; each fails on v122.
    The guard controls pass on both cores. On the 775 recorded lists only
    the 15 loss refusals change, and only in reasons.
+
+## Outcome
+
+From core-calculations v123 eight successors of the Form 1099-B box 7
+loss checks carry the Decision 2 wording, with logic, `requires`,
+`missing`, code and values unchanged. Under the ADR 0089 fourth
+amendment, the saved page explains such a check's empty block once per
+statement that has a sale at a loss and a box 7 "yes", labelled with the
+statement (and its payer when labels repeat). Schedule D line 16 shows
+the reason, and so does each dependent whose walk is fully explained. A
+line that also waits on a cause without a sentence keeps its field
+sentence, and an unanswered question still shows beside the reason. The
+wording says what the record proves (a "yes" for the statement and a
+sale at a loss), not which sale's loss is disallowed, and names the
+limit as the app's. The product page and the harness copy draw the same
+labels. Core v123 carries v122's members forward with registry and
+release v121; v122 and earlier render byte-identically. On the recorded
+lists 15 line 16 refusals and 435 dependent lines gain the reason; on
+20 targeted demo starts 14 and 406. Because those walks are now fully
+explained, existing declared question sentences also show as reasons,
+without new links, on 285 recorded and 82 demo line occurrences.
+Nothing else changes. See the
+[Track 1 evidence](box7-loss-reason-evidence/track1.md).
 
 ## Contracts
 
