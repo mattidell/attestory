@@ -1,9 +1,16 @@
 # Track 1 evidence
 
 Core v123 adopts eight v2 Form 1099-B box 7 loss checks. Each successor adds
-the exact wording in Decision 2. Registry and demo release v121 pin the
-successor package. Core v123 carries forward the covered-basis refusal and
-the sale-only and Form 1099-K box 4 admissions.
+the revised Decision 2 wording verbatim. It states the filer's recorded
+statement-level Yes answer and the presence of a sale at a loss. It
+explains that box 7 marks a sale, identifies the calculation limit as
+the app's, and tells the filer to change the statement answer to No if
+no sale has box 7 checked. The saved page is read-only.
+[2025 Form 1099-B](https://www.irs.gov/pub/irs-prior/f1099b--2025.pdf#page=7)
+
+Registry and demo release v121 pin the successor content. Core v123
+carries forward the covered-basis refusal and the sale-only and Form
+1099-K box 4 admissions.
 
 The shared saved-page walk explains an empty `DEPENDENCY_ABSENT` block
 from a wording-bearing selection rule when its selected path reads a
@@ -24,8 +31,9 @@ expectation on v122. The mixed-family case recovers the existing box 7
 question sentence with its existing generic attribution. The loss reason
 names the loss statement. A same-label control checks broker labels and
 identity order across families. With age and blindness unanswered, a
-dependent gains both question sentences along with the loss reason and
-retains its existing question links.
+dependent gains the exact age and blindness question sentences alongside
+the loss reason. The three reasons stay unlinked. The same-label and
+age-and-blindness loss-reason assertions also fail on v122.
 
 The guard controls pass on both cores. A gain with box 7 yes and a loss
 with box 7 no publish. An unanswered box 7 alone or beside a loss in its
@@ -34,11 +42,10 @@ its closure question. A loss beside that missing closure keeps the field
 explanation.
 
 Headless Chromium checked Schedule D lines 16 and 21 and Form 1040 line
-7a for one statement, two statements in one family, and two statements
-in two families. The product page showed the wording under each expected
-statement label. The harness example showed the correct number of copies
-of the wording. Its blocked-reason renderer omits the statement label
-prefixes.
+7a on both the product page and the harness. The controls assert the
+exact displayed prefixes and their order for one statement with both a
+gain and loss, two differently labelled statements, and two statements
+with the same label and distinguishable brokers.
 
 The 20 demo starts were also rendered on v122 and v121 before and after
 the projection change. All 40 HTML hashes and saved model and report
@@ -52,8 +59,9 @@ demo starts. The comparison checks the report, saved model and captured
 publications. It matches regenerated finding and act IDs by publication
 symbol and accounts for the deliberate package and citizen pin versions.
 The initial comparison caught new links to existing questions on some
-dependents. After the correction, every loss case was replayed. Cases
-whose walks never attached a loss reason reused their completed comparisons.
+dependents. The projection preserves the original links. All three
+recorded shards and the 20 targeted starts were replayed after the
+wording repair. The counts below match the original Track 1 census.
 
 | Measure | Recorded lists | Targeted demo starts |
 | --- | ---: | ---: |
@@ -86,6 +94,7 @@ ordered missing lists, question groups and question references match.
 | --- | --- |
 | `python -m mypy` | No issues in 606 source files |
 | `pytest -m "not live"` | 2,456 passed, 8 skipped |
-| `pytest` | 8,585 passed, 25 skipped |
+| `pytest tests/test_box7_loss_reason_live.py -k chromium` | 3 passed |
+| `pytest` | 8,588 passed, 25 skipped |
 
 The fast lane ran alone.

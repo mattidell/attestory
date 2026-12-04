@@ -73,9 +73,10 @@ VERDICT_PREFIX = {P + f"f1099b.{slug}-txn.box7-verdict|": slug for slug in SLUGS
 TOKEN = "demo.box7-loss-reason.design-token"
 STAND_IN = "[candidate: the box 7 loss reason, one per statement]"
 WORDING = (
-    "Box 7 is checked on this statement and a sale on it is at a loss. Box 7 means that loss is not allowed, "
-    "and this return cannot yet report a disallowed loss, so Schedule D line 16 is not worked out. "
-    "If box 7 is not checked on your statement, change your box 7 answer to no."
+    "You answered yes to box 7 for this statement, and a sale on it is at a loss. "
+    "Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 "
+    "when a statement with box 7 checked has a sale at a loss, so the line is not worked out. "
+    "If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
 )
 
 
