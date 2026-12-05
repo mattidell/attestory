@@ -190,7 +190,9 @@ def _referenced_fact_type_ids(package_members: Iterable[Mapping[str, Any]]) -> s
     (T9, milestone exit criterion 8)."""
     referenced: set[str] = set()
     for member in package_members:
-        if member.get("schema") in _BUNDLE_SCHEMAS:
+        schema = member.get("schema")
+        # A display name points to a fact type without consuming an amount.
+        if schema in _BUNDLE_SCHEMAS or schema == "citation-name.v1":
             continue
         _walk_semantic_fact_type_refs(member, referenced)
     return referenced

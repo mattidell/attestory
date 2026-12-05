@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098e.no-qtp-earnings-used",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1098e.no-qtp-earnings-used",
+  "name": "Whether you used no earnings from a qualified tuition program to pay the interest reported in Form 1098-E box 1",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

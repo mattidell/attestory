@@ -1908,6 +1908,8 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
                 "artifact-package.v46.schema.json",
                 # v47 is v46 plus attachment-rule.v14 only (omit_zero_rows).
                 "artifact-package.v47.schema.json",
+                # v48 (ADR 0093) adds citation-name.v1 to v47.
+                "artifact-package.v48.schema.json",
             ],
         )
 

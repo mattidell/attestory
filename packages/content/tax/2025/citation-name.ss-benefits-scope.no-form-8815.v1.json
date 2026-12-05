@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-form-8815",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-form-8815",
+  "name": "Whether you excluded no Series EE or I savings bond interest on Form 8815",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

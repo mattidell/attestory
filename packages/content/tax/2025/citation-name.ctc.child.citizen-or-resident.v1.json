@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.child.citizen-or-resident",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ctc.child.citizen-or-resident",
+  "name": "Whether this child meets the child tax credit citizenship test",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-pension-annuity-line5b",
+  "name": "Whether you had no taxable pensions or annuities on Form 1040 line 5b",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

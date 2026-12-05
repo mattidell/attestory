@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-traditional-ira-deduction",
+  "name": "Whether you had no traditional IRA contribution deduction tied to workplace retirement plan coverage",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

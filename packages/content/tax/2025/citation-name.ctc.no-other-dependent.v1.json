@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.no-other-dependent",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ctc.no-other-dependent",
+  "name": "Whether you claimed no dependents besides the children counted for the child tax credit",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

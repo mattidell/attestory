@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.dtb.child.another-could-claim",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.dtb.child.another-could-claim",
+  "name": "Whether someone else could claim this child as a qualifying child, excluding your spouse if you filed jointly",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

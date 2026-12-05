@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099b.statement-box7-loss-not-allowed",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099b.statement-box7-loss-not-allowed",
+  "name": "Whether box 7 is checked for any sale on this Form 1099-B",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

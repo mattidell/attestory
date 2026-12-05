@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.child.no-over-half-support",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ctc.child.no-over-half-support",
+  "name": "Whether this child did not provide over half of their own support",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

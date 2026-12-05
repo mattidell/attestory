@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.line38-scope.no-estimated-tax-penalty",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.line38-scope.no-estimated-tax-penalty",
+  "name": "Whether you reported no estimated tax penalty on Form 1040 line 38",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

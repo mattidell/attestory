@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.child.joint-return",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.eic.child.joint-return",
+  "name": "Whether this child meets the earned income credit joint-return test",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

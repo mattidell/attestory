@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098e.box2-checked-authority",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1098e.box2-checked-authority",
+  "name": "Whether Form 1098-E box 2 is unchecked",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

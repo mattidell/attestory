@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.taxpayer-valid-ssn",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.eic.taxpayer-valid-ssn",
+  "name": "Whether your Social Security number qualifies for the earned income credit",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

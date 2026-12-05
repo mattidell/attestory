@@ -75,6 +75,7 @@ ROLE_VOCABULARY = frozenset(
         "input-question",
         "family-block-explanation",
         "answer-explanation",
+        "citation-name",
         "fact-type",
         "fact-type-bundle",
         "dividend-universe",

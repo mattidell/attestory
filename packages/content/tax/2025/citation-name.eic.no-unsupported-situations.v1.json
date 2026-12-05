@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.no-unsupported-situations",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.eic.no-unsupported-situations",
+  "name": "Whether your earned income credit involves none of the following: Form 2555, a prior credit reduction or denial that requires Form 8862 or bars you from claiming the credit, Worksheet B, an election to include nontaxable combat pay, a waiver payment excluded on Schedule 1 line 8s that Worksheet A would subtract, or Worksheet 1 income or losses",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

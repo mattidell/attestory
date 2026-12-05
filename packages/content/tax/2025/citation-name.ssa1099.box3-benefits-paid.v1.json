@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ssa1099.box3-benefits-paid",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ssa1099.box3-benefits-paid",
+  "name": "Social Security benefits paid in 2025 (Form SSA-1099 box 3)",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

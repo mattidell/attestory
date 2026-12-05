@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+  "name": "Whether you had no income as a bona fide resident of Puerto Rico or American Samoa",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

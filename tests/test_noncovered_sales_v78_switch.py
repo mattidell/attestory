@@ -23,8 +23,8 @@ from packages.tax.loader import (
 CORE = "tax.us.2025.package.core-calculations"
 
 
-def test_only_cores_v79_through_v123_name_the_covered_flag_refusal() -> None:
-    covered = tuple(f"v{rank}" for rank in range(79, 124))
+def test_only_cores_v79_through_v124_name_the_covered_flag_refusal() -> None:
+    covered = tuple(f"v{rank}" for rank in range(79, 125))
     assert named_covered_flag_refusal_maps() == {
         (CORE, version): COVERED_FLAG_REFUSAL_OBJECTS
         for version in covered

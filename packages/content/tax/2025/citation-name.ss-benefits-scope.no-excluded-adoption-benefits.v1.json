@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-excluded-adoption-benefits",
+  "name": "Whether you excluded no employer-provided adoption benefits from income",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

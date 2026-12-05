@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.sli-scope.legally-obligated-for-interest",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.sli-scope.legally-obligated-for-interest",
+  "name": "Whether you were legally required to pay the student loan interest",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

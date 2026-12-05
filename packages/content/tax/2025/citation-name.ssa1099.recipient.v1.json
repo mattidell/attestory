@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ssa1099.recipient",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ssa1099.recipient",
+  "name": "Who received the Social Security benefits",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

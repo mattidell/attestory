@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ssa1099.lump-sum-election",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ssa1099.lump-sum-election",
+  "name": "Whether you made no lump-sum election for benefits reported on this Form SSA-1099",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

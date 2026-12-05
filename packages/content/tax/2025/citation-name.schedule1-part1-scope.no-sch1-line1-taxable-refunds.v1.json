@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+  "name": "Whether you had no taxable state or local income tax refund, credit, or offset on Schedule 1 line 1",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

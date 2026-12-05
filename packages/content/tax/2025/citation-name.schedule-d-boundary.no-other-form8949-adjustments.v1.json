@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule-d-boundary.no-other-form8949-adjustments",
+  "name": "Whether Form 8949 has no codes other than W, no rows with multiple codes, and no sales with basis unreported to the IRS",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-form-2555",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-form-2555",
+  "name": "Whether you had no foreign earned income on Form 2555",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

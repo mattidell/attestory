@@ -45,15 +45,17 @@ value), shown only beside a blocked question.
    `CITATION_NAME_FACT_TYPE_NOT_ADMITTED` (the pin is not in the package's
    fact surface); `CITATION_NAME_DUPLICATE` (more than one citizen for one
    pin); `CITATION_NAME_SHARED_LABEL` (the fact type's label also supplies
-   a saved Form 8949 description, Decision 3). Authorization-closure and reachability edges run from the citizen
-   to its fact type's bundle, as for `input-question`.
+   a saved Form 8949 description, Decision 3). Authorization-closure
+   and reachability edges follow the exact fact-type pin to its
+   declaring member at every v48 package version.
 
 3. **Projection.** The projection indexes the citizens of the package the
    run executes by fact-type pin. A citation button that would draw from a
    fact-type title draws the declared name instead. A recorded evidence
    label keeps precedence. Nothing reads the name from workspace
-   adoptions, so switching a package needs no other act. A fact type with
-   no citizen draws exactly as before. No other reader of a title changes.
+   adoptions, so switching a package needs no other act. A button
+   without a declared name keeps the fact type's title naming sentence.
+   No other reader of a title changes.
    A pin label that also supplies a saved Form 8949 row's description
    (the sale fact types) is not a citation-name target: package
    validation refuses a citizen for such a fact type
@@ -61,9 +63,12 @@ value), shown only beside a blocked question.
    shares with the row, so the description and its validation are
    unchanged.
 
-4. **Content.** The next core adopts one citizen for each fact type whose
-   title reads as author framing, with names reviewed against each
-   definition (the milestone's Decisions and Track 1 table).
+4. **Content.** The next core adopts one citizen for each fact type in
+   the census whose title reads as author framing, subject to the Form
+   8949 sale-type exception in Decision 3. Four author-framed sale types
+   account for 2,553 recorded buttons that keep their labels. The
+   milestone's Track 1 table records the names reviewed against each
+   definition.
 
 5. **What does not change.** No kernel, schema of an existing citizen,
    fact type, bundle, title, rule, question, value, disposition or code
@@ -72,9 +77,12 @@ value), shown only beside a blocked question.
 
 ## Consequences
 
-- Plain names reach every title-drawn button on the new core without any
-  workspace migration; upgrade and downgrade are an ordinary package
-  adoption.
+- The new core uses declared names for the covered title-drawn buttons,
+  with the Form 8949 sale-type exception above. An ordinary package
+  adoption handles upgrade or downgrade.
+- The paired census found no other differences in the saved model,
+  report or publications after normalizing package pins and generated
+  identifiers and accounting for the declared button names.
 - A later name fix is a citizen successor in the next core.
 - The definition stays whole in the title, where authors and reviewers
   read it.

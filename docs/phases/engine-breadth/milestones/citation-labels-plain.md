@@ -17,7 +17,7 @@
       "docs/process/planning-and-development.md",
       "docs/phases/engine-breadth/milestones/citation-labels-plain.md",
       "docs/phases/engine-breadth/milestones/citation-labels.md#Outcome",
-      "docs/phases/engine-breadth/milestones/page-plain-words.md#Outcome"
+      "docs/phases/engine-breadth/milestones/page-plain-words.md#Closeout"
     ],
     "implementation": [
       "docs/process/planning-and-development.md",

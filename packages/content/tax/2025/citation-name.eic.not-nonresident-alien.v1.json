@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.not-nonresident-alien",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.eic.not-nonresident-alien",
+  "name": "Whether neither you nor your spouse was a nonresident alien for any part of 2025, treating a spouse you elected to treat as a U.S. resident as a U.S. resident for the entire year",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

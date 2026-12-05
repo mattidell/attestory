@@ -17,7 +17,7 @@ STATEMENT_UNMATCHED = "tax.us.2025.f1099k.box4-statement-unmatched"
 QUESTION_MARKERS = {BOX4: AMOUNT_NEEDED, BOX1A: STATEMENT_UNMATCHED}
 
 CORE = ("tax.us.2025.package.core-calculations", "v120")
-CORES = frozenset({CORE, (CORE[0], "v121"), (CORE[0], "v122"), (CORE[0], "v123")})
+CORES = frozenset({CORE, (CORE[0], "v121"), (CORE[0], "v122"), (CORE[0], "v123"), (CORE[0], "v124")})
 
 
 def valid_amount(value: object) -> bool:
