@@ -248,6 +248,47 @@ the statement to the page.
    disposition, `missing` list, pin, report row, question and question
    group; v122 and earlier render byte-identically.
 
+## Amendment (2026-12-04, fifth) — One box 7 loss sentence per line, and a labelled box 7 question
+
+Status: **accepted** (owner, 2026-12-05). Milestone:
+box7-reason-polish. Evidence:
+`docs/phases/engine-breadth/milestones/box7-reason-polish-evidence/p0.md`.
+
+The fourth amendment records the box 7 loss wording once per statement.
+On a line that reaches several such statements, the page repeats the
+sentence. An unanswered box 7 question on the same walk stays unlabelled,
+because a paired row that cannot name statements hides a row that can.
+The question still has no link. That link stays parked with the
+owner-held reason-question-links hold.
+
+1. From core-calculations v125, where a line's walk records the same box 7
+   loss wording for more than one statement, the saved page draws that
+   sentence once. The statements' recorded names are shown together, in
+   workspace entry order: two names join with "and", and more join with
+   commas and a final "and". Each name is the statement label, plus the
+   payer or broker name when the second amendment supplies one. The walk
+   still records one reason per statement identity. Each of those reasons
+   carries `box7LossGroup`. The key is the declared box 7 loss check ids
+   joined, one key shared by every check, and the projection sets it only
+   when this core polishes those reasons. The page joins consecutive
+   reasons that carry the same key and the same recorded sentence. It
+   does not search the sentence. A saved model whose reasons carry no key
+   is served the previous page bytes. The projection orders those reasons
+   by the statement entity's place in the workspace. A single statement
+   stays one reason and one list item. Reasons whose tax years differ, or
+   whose statement name is empty, stay separate items. The joined text is
+   display only and is not written into `statementLabel`.
+2. From v125, an unanswered box 7 question on these walks carries its
+   statement's label, whether or not a loss reason is beside it. A paired
+   row that cannot name statements is skipped when another row of this
+   fact type can. If none can, the sentence stays unlabelled. Identity,
+   the label-then-identity sort of question reasons, and
+   `statementPayerLabel` stay as amended above. The question still has
+   no link.
+3. Both behaviors are display-only. Preserve every rule result, number,
+   disposition, code, refusal, `missing` list, pin, report row, question
+   group, and schema. v124 and earlier render byte-identically.
+
 ## Parked
 
 Other statement pairings; per-statement question wording; naming the sale
@@ -261,4 +302,5 @@ disagrees.
 - Second amendment plan: `docs/phases/engine-breadth/milestones/statement-label-payer.md`
 - Third amendment plan: `docs/phases/engine-breadth/milestones/sale-question-names.md`
 - Fourth amendment plan: `docs/phases/engine-breadth/milestones/box7-loss-reason.md`
+- Fifth amendment plan: `docs/phases/engine-breadth/milestones/box7-reason-polish.md`
 - ADR 0087 (roster member labels), ADR 0046 (presentation surface contract)

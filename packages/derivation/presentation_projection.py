@@ -813,6 +813,12 @@ class _StatementQuestions:
 
         return fact_type in self._identity or (self._adopted_package in CORES and fact_type in QUESTION_MARKERS)
 
+    def polishes_box7_loss_page(self) -> bool:
+        """Core v125 orders box 7 loss reasons by entry and labels the question."""
+        from packages.tax.loader import polishes_box7_loss_reasons
+
+        return self._adopted_package is not None and polishes_box7_loss_reasons(*self._adopted_package)
+
     def is_line25b_withholding(self, fact_type: str) -> bool:
         return fact_type in self._withholding_entities
 
@@ -992,6 +998,12 @@ class _StatementQuestions:
         self, row: Mapping[str, Any],
     ) -> dict[tuple[str, str, str, str], dict[str, Any]]:
         """Name the statements whose current subject results explain an empty block."""
+        from packages.tax.loader import box7_loss_reason_group
+
+        group_key = (
+            box7_loss_reason_group(*self._adopted_package, str(row.get("artifact_id")))
+            if self._adopted_package is not None else None
+        )
         if (row.get("disposition") != "blocked" or row.get("code") != "DEPENDENCY_ABSENT"
                 or row.get("missing") != []):
             return {}
@@ -1050,6 +1062,8 @@ class _StatementQuestions:
                 )
                 if party is not None and party[0] == broker:
                     reason["statementPayerLabel"] = party[1]
+                if group_key is not None:
+                    reason["box7LossGroup"] = group_key
                 reasons[wording, broker, statement, year] = reason
         return reasons
 
@@ -2333,9 +2347,29 @@ def _closure_question_reasons(
     if adds_selection_reasons:
         reasons.extend(reason for _, reason in sorted(
             root.selection_reasons.items(),
-            key=lambda item: (item[1]["statementLabel"]["statement"], item[0][1:], item[0][0]),
+            key=_selection_reason_order(statement_questions),
         ))
     return reasons
+
+
+def _selection_reason_order(
+    statement_questions: _StatementQuestions | None,
+) -> Callable[[tuple[tuple[str, str, str, str], dict[str, Any]]], tuple[Any, ...]]:
+    """Label order through v124. From v125, workspace entry order of the statement."""
+    if statement_questions is None or not statement_questions.polishes_box7_loss_page():
+        return lambda item: (item[1]["statementLabel"]["statement"], item[0][1:], item[0][0])
+    entities = statement_questions._state.fact_state.entities
+    order = {entity_id: index for index, entity_id in enumerate(entities)}
+    missing = len(order)
+
+    def by_entry(item: tuple[tuple[str, str, str, str], dict[str, Any]]) -> tuple[Any, ...]:
+        wording, broker, statement, year = item[0]
+        return (order.get(statement, missing), statement, broker, year, wording)
+
+    return by_entry
+
+
+_BOX7_LOSS_QUESTION = "tax.us.2025.f1099b.statement-box7-loss-not-allowed"
 
 
 def _statement_reasons(
@@ -2354,6 +2388,10 @@ def _statement_reasons(
     sentence is not also another cause's, and every statement has a current
     recorded label. Identity is the fact id; two statements with one label
     give two reasons. Sorted by label, then fact id.
+
+    From core v125, for the box 7 loss question only, a paired row that
+    cannot name statements is skipped when another row of that fact type
+    can. If none can, the sentence stays unlabelled.
     """
     out: dict[str, list[dict[str, Any]]] = {}
     if statement_questions is None:
@@ -2373,9 +2411,14 @@ def _statement_reasons(
             continue
         targets: dict[str, dict[str, str]] = {}
         origins: dict[str, list[Mapping[str, Any]]] = {}
+        skip_unnamed_box7 = (
+            fact_type == _BOX7_LOSS_QUESTION and statement_questions.polishes_box7_loss_page()
+        )
         for row in rows:
             found = statement_questions.targets(row, fact_type)
             if not found:
+                if skip_unnamed_box7:
+                    continue
                 targets = {}
                 break
             targets.update(found)
@@ -8210,6 +8253,7 @@ def _validate_resolved(resolved: Mapping[str, Any], path: str) -> None:
                 rp = f"{path}.reasons[{index}]"
                 _require_keys(reason, frozenset({"sentence"}), frozenset({
                     "factId", "statementLabel", "statementPayerLabel", "memberLabel", "memberOrdinal", "saleLabel",
+                    "box7LossGroup",
                 }), rp)
                 if not isinstance(reason["sentence"], str) or not reason["sentence"]:
                     raise PresentationModelError(f"{rp}.sentence: expected non-empty string")
@@ -8236,6 +8280,14 @@ def _validate_resolved(resolved: Mapping[str, Any], path: str) -> None:
                             or not label.get("statement", "").strip() or not label.get("taxYear", "").strip()
                             or "memberLabel" in reason or "factId" in reason):
                         raise PresentationModelError(f"{rp}.statementPayerLabel: expected a recorded name beside a statement")
+                if "box7LossGroup" in reason:
+                    group = reason["box7LossGroup"]
+                    if (not isinstance(group, str) or not group.strip()
+                            or not label.get("statement", "").strip() or not label.get("taxYear", "").strip()
+                            or "memberLabel" in reason or "factId" in reason or "saleLabel" in reason):
+                        raise PresentationModelError(
+                            f"{rp}.box7LossGroup: expected a declared grouping key beside a statement"
+                        )
     else:  # guard_inapplicable
         _require_keys(resolved, frozenset({"disposition", "act"}), frozenset(), path)
         if resolved["act"] is not None:
@@ -8602,6 +8654,10 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
                     raise PresentationModelError(f"{p}.reasonIndices: sale names cannot link to a question group")
                 if "statementPayerLabel" in reason:
                     raise PresentationModelError(f"{p}.reasonIndices: payer-labelled reasons cannot link to a question group")
+                if "box7LossGroup" in reason:
+                    raise PresentationModelError(
+                        f"{p}.reasonIndices: grouped loss reasons cannot link to a question group"
+                    )
                 seen_indices.add(reason_index)
             scopes = reference["scopes"]
             if not isinstance(scopes, list) or not scopes:

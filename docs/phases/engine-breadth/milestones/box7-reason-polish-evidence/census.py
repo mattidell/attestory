@@ -25,6 +25,16 @@ Run from the worktree root, in parallel:
     python3 <this file> --build && python3 <this file> --synthetic
     python3 <this file> --shards 3 --shard 0   (and 1, 2)
     python3 <this file> --combine --shards 3
+
+``--track1`` compares saved v124 and v125 output. Per-list results stay
+under ``temp/box7-reason-polish-track1/`` (ignored). Only counts are printed.
+The comparison folds the v125 pin, the check version, the new loss sentence,
+the box 7 loss grouping key, and box 7 labels. A consecutive run of the same
+unanswered box 7 question, one copy per statement, folds back to one sentence
+and question links are remapped through the removed copies.
+
+    python3 <this file> --track1 --shards 3 --shard 0 --workers 3   (and 1, 2)
+    python3 <this file> --track1 --combine --shards 3
 """
 
 from __future__ import annotations
@@ -67,6 +77,14 @@ WORDING = (
     "Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 "
     "when a statement with box 7 checked has a sale at a loss, so the line is not worked out. "
     "If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+)
+SUCCESSOR = "v125"
+NEW_WORDING = (
+    "You answered yes to box 7 for each named statement, and each has a sale at a loss. "
+    "Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 "
+    "when a statement with box 7 checked has a sale at a loss, so line 16 and the lines that use it "
+    "are not worked out. If no sale on a named statement has box 7 checked, change your box 7 answer "
+    "for it to no."
 )
 BOX7_QUESTION = (
     "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 "
@@ -336,11 +354,194 @@ def targeted_table(results: dict[str, Any]) -> dict[str, Any]:
     return table
 
 
+def _map_tree(value: Any, transform: Any) -> Any:
+    if isinstance(value, list):
+        return [_map_tree(item, transform) for item in value]
+    if isinstance(value, dict):
+        mapped = {key: _map_tree(item, transform) for key, item in value.items()}
+        return transform(mapped)
+    return value
+
+
+def _fold_versions(node: dict[str, Any]) -> dict[str, Any]:
+    if node.get("id") == P + "package.core-calculations" and node.get("version") == SUCCESSOR:
+        node["version"] = CORE
+    if isinstance(node.get("id"), str) and node["id"] in CHECK_RULE and node.get("version") == "v3":
+        node["version"] = "v2"
+    return node
+
+
+def _fold_display(node: dict[str, Any]) -> dict[str, Any]:
+    node = _fold_versions(node)
+    for key in ("sentence", "wording"):
+        if node.get(key) == NEW_WORDING:
+            node[key] = WORDING
+    if node.get("sentence") == BOX7_QUESTION:
+        node.pop("statementLabel", None)
+        node.pop("statementPayerLabel", None)
+    node.pop("box7LossGroup", None)
+    return node
+
+
+def _section_reasons(saved: dict[str, Any]) -> list[dict[str, Any]]:
+    model = saved.get("model") or {}
+    reasons: list[dict[str, Any]] = []
+    for section in model.get("sections") or []:
+        resolved = section.get("resolved") or {}
+        reasons.extend(resolved.get("reasons") or [])
+    return reasons
+
+
+def _collapse_box7_question_runs(saved: dict[str, Any]) -> dict[str, Any]:
+    """Fold a consecutive run of the same unanswered box 7 question to one sentence.
+
+    From v125 the walk records that question once per statement. After the
+    labels are removed, those copies are the same sentence. Question links
+    are remapped through the removed copies. Comparison only.
+    """
+    model = saved.get("model")
+    if not isinstance(model, dict):
+        return saved
+    plain = {"sentence": BOX7_QUESTION}
+    for section in model.get("sections") or []:
+        if not isinstance(section, dict):
+            continue
+        resolved = section.get("resolved")
+        if not isinstance(resolved, dict) or not isinstance(resolved.get("reasons"), list):
+            continue
+        reasons = resolved["reasons"]
+        folded: list[Any] = []
+        index_map: dict[int, int] = {}
+        index = 0
+        while index < len(reasons):
+            if reasons[index] == plain:
+                new_index = len(folded)
+                end = index
+                while end < len(reasons) and reasons[end] == plain:
+                    index_map[end] = new_index
+                    end += 1
+                folded.append(dict(plain))
+                index = end
+                continue
+            index_map[index] = len(folded)
+            folded.append(reasons[index])
+            index += 1
+        if folded == reasons:
+            continue
+        resolved["reasons"] = folded
+        for ref in resolved.get("questionRefs") or []:
+            if not isinstance(ref, dict) or not isinstance(ref.get("reasonIndices"), list):
+                continue
+            seen: list[Any] = []
+            for old in ref["reasonIndices"]:
+                mapped = index_map.get(old)
+                if mapped is not None and mapped not in seen:
+                    seen.append(mapped)
+            ref["reasonIndices"] = seen
+    return saved
+
+
+def compare_saved(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
+    """Fold v125's package pin, check version, loss sentence and box 7 labels onto v124."""
+    if before.get("outcome") != "success" or after.get("outcome") != "success":
+        return {
+            "protected_violation": before != after,
+            "changed": before != after,
+            "loss_wording": False,
+            "box7_label": False,
+            "diff_attributes": ["outcome"],
+        }
+    versioned = _map_tree(after, _fold_versions)
+    displayed = _collapse_box7_question_runs(_map_tree(after, _fold_display))
+    snap = prior().protected_snapshot
+    raw = rr.diff_snapshots(snap(before), snap(versioned))
+    clean = rr.diff_snapshots(snap(before), snap(displayed))
+    after_reasons = _section_reasons(after)
+    before_reasons = _section_reasons(before)
+    before_labels = sum(
+        1 for reason in before_reasons
+        if reason.get("sentence") == BOX7_QUESTION and "statementLabel" in reason
+    )
+    after_labels = sum(
+        1 for reason in after_reasons
+        if reason.get("sentence") == BOX7_QUESTION and "statementLabel" in reason
+    )
+    return {
+        "protected_violation": bool(clean),
+        "changed": bool(raw),
+        "loss_wording": any(reason.get("sentence") == NEW_WORDING for reason in after_reasons),
+        "box7_label": after_labels > before_labels,
+        "diff_attributes": sorted({f"{diff['kind']}:{diff['attribute']}" for diff in clean}),
+        "report_rows": len(before.get("report", {}).get("dispositions", [])),
+        "publications": len(before.get("findings", {})),
+    }
+
+
+def track1_tally(results: dict[str, Any]) -> dict[str, Any]:
+    counts: Counter[str] = Counter()
+    attributes: Counter[str] = Counter()
+    for result in results.values():
+        counts["lists"] += 1
+        comparison = result.get("comparison") or {}
+        if result.get("outcome") != "success":
+            counts["not_success"] += 1
+            counts["protected"] += bool(comparison.get("protected_violation"))
+            continue
+        counts["success"] += 1
+        if comparison.get("protected_violation"):
+            counts["protected"] += 1
+            attributes.update(comparison.get("diff_attributes") or [])
+        loss = bool(comparison.get("loss_wording"))
+        labelled = bool(comparison.get("box7_label"))
+        if loss and labelled:
+            counts["both"] += 1
+        elif loss:
+            counts["loss_only"] += 1
+        elif labelled:
+            counts["label_only"] += 1
+        elif comparison.get("changed"):
+            counts["other_change"] += 1
+        else:
+            counts["unchanged"] += 1
+        counts["report_rows"] += int(comparison.get("report_rows") or 0)
+        counts["publications"] += int(comparison.get("publications") or 0)
+    return {**dict(counts), "diff_attributes": dict(attributes)}
+
+
+class CompareReplay:
+    def __init__(self, *, targeted: bool) -> None:
+        self.targeted = targeted
+
+    def __call__(self, key: str, acts: Any, cores: tuple[Any, Any]) -> dict[str, Any]:
+        try:
+            run_acts = acts if self.targeted else prior().migrated(acts)
+        except Exception as exc:  # noqa: BLE001 - both cores use this same migration
+            return {
+                "outcome": "error",
+                "error": "migration:" + type(exc).__name__,
+                "comparison": {
+                    "protected_violation": False,
+                    "changed": False,
+                    "loss_wording": False,
+                    "box7_label": False,
+                    "diff_attributes": [],
+                },
+            }
+        before, after = [
+            rr.saved_output(core, run_acts, "demo.b7p.replay", capture_publications=True)
+            for core in cores
+        ]
+        result = observe(after) if after.get("outcome") == "success" else {"outcome": after.get("outcome", "error")}
+        result["comparison"] = compare_saved(before, after)
+        return result
+
+
 def shard_path(shards: int, shard: int) -> Path:
     return SCRATCH / f"recorded-{shards}-{shard}.json"
 
 
 def main() -> None:
+    global SCRATCH
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", action="store_true", help="build the targeted starts into temp/")
     parser.add_argument("--synthetic", action="store_true")
@@ -348,9 +549,12 @@ def main() -> None:
     parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--track1", action="store_true")
     args = parser.parse_args()
+    if args.track1:
+        SCRATCH = REPO / "temp/box7-reason-polish-track1"
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    core = rr.resolve_core(CORE)
+    core = (rr.resolve_core(CORE), rr.resolve_core(SUCCESSOR)) if args.track1 else rr.resolve_core(CORE)
     if args.combine:
         lists = rr.recorded_lists()
         recorded: dict[str, Any] = {}
@@ -359,9 +563,16 @@ def main() -> None:
             if set(part) != {key for key, _ in lists[shard::args.shards]}:
                 raise ValueError("recorded shard is incomplete")
             recorded.update(part)
-        synthetic = json.loads((SCRATCH / "synthetic.json").read_text())["results"]
         if len(recorded) != 775:
             raise AssertionError("the recorded corpus is incomplete")
+        if args.track1:
+            summary = {"core": SUCCESSOR, "predecessor": CORE, "recorded": track1_tally(recorded)}
+            (SCRATCH / "census-summary.json").write_text(
+                json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+            )
+            print(json.dumps(summary, indent=2, sort_keys=True))
+            return
+        synthetic = json.loads((SCRATCH / "synthetic.json").read_text())["results"]
         summary = {
             "core": CORE,
             "recorded": aggregate(recorded),
@@ -384,9 +595,11 @@ def main() -> None:
         lists = rr.recorded_lists()[args.shard::args.shards]
         path = shard_path(args.shards, args.shard)
         per_list = ReplayOne(render=False)
+    if args.track1:
+        per_list = CompareReplay(targeted=args.synthetic)
     with path.with_suffix(".log").open("a") as log, redirect_stdout(log):
         results = rr.replay(lists, core, per_list, workers=args.workers, part=path)
-    print(json.dumps(aggregate(results), indent=2, sort_keys=True))
+    print(json.dumps(track1_tally(results) if args.track1 else aggregate(results), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

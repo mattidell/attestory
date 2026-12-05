@@ -47,6 +47,11 @@ _BOX4_ORPHAN_REVIEW = re.compile(
     r"/\* BEGIN FORM 1099-K ORPHAN REVIEWS \*/.*?/\* END FORM 1099-K ORPHAN REVIEWS \*/\n",
     re.DOTALL,
 )
+_BOX7_REASON_POLISH = re.compile(
+    r"    // BEGIN BOX 7 REASON POLISH\n.*?    // END BOX 7 REASON POLISH\n",
+    re.DOTALL,
+)
+_BOX7_LOSS_GROUP_FIELD = "box7LossGroup"
 _ORPHAN_REVIEWS_ASSIGNMENT = "const F1099K_ORPHAN_REVIEWS = {};"
 
 # The evaluation fixture page under tools/presentation_harness/examples/ states
@@ -160,6 +165,33 @@ def _confined_path(path: Path, root: Path, *, reason: str) -> Path:
     return resolved_path
 
 
+def _model_carries_box7_loss_group(model: Mapping[str, Any]) -> bool:
+    """Whether any saved reason carries the declared box 7 loss grouping key.
+
+    The decision is the field on the reason. A label or sentence that merely
+    contains the field's name, or the loss sentence, does not count.
+    """
+    sections = model.get("sections")
+    if not isinstance(sections, list):
+        return False
+    for section in sections:
+        if not isinstance(section, Mapping):
+            continue
+        resolved = section.get("resolved")
+        if not isinstance(resolved, Mapping):
+            continue
+        reasons = resolved.get("reasons")
+        if not isinstance(reasons, list):
+            continue
+        for reason in reasons:
+            if not isinstance(reason, Mapping):
+                continue
+            group = reason.get(_BOX7_LOSS_GROUP_FIELD)
+            if isinstance(group, str) and group.strip():
+                return True
+    return False
+
+
 def _render_page(
     repo_root: Path, capability: WorkspaceCapability, model_path: Path,
     *, f1099k_orphan_reviews: Mapping[str, Any] | None = None,
@@ -183,6 +215,12 @@ def _render_page(
         raise PresentationSessionError("presentation-page-declares-provenance")
     if page.count(_MODEL_ASSIGNMENT) != 1:
         raise PresentationSessionError("presentation-page-unavailable")
+    # From v125 each box 7 loss reason carries box7LossGroup. A model with
+    # no such field keeps the previous renderer bytes.
+    if not _model_carries_box7_loss_group(model):
+        page, removed = _BOX7_REASON_POLISH.subn("", page)
+        if removed != 2:
+            raise PresentationSessionError("presentation-page-unavailable")
     # The validated successor payload selects the renderer. Strip its script
     # from legacy models so the served HTML retains the original bytes.
     if not any("saleRows" in part for group in model["citationGroups"] for part in group["parts"]):

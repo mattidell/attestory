@@ -312,6 +312,40 @@ def labels_empty_selection_blocks(package_id: str, version: str) -> bool:
     return labels_statement_questions(package_id, version) and _version_rank(version) >= 123
 
 
+def polishes_box7_loss_reasons(package_id: str, version: str) -> bool:
+    """Whether this core draws one box 7 loss sentence per line and labels the question.
+
+    From core-calculations v125. The walk still records one loss reason per
+    statement. The projection orders those reasons by workspace entry, stamps
+    the key from ``box7_loss_reason_group`` on each, and an unanswered box 7
+    question on
+    the same walk carries its statement's label. Earlier cores stay as recorded.
+    """
+    return labels_empty_selection_blocks(package_id, version) and _version_rank(version) >= 125
+
+
+def box7_loss_check_ids() -> tuple[str, ...]:
+    """The box 7 loss checks the box 7 pairing declares, in that declaration's order.
+
+    Schedule D line 16 is the consumer of those checks, not one of them.
+    """
+    pairing = STATEMENT_BROKER_PAIRINGS["tax.us.2025.f1099b.statement-box7-loss-not-allowed"]
+    return tuple(rule_id for rule_id in pairing if rule_id.endswith(".box7-loss-check"))
+
+
+def box7_loss_reason_group(package_id: str, version: str, rule_id: str) -> str | None:
+    """Grouping key for one box 7 loss reason, or None when this core does not stamp one.
+
+    The key is the declared check ids joined, shared by every check, so two
+    families still draw once. It is not the check's wording. Earlier cores,
+    and any rule that is not one of those checks, leave the reason without a key.
+    """
+    checks = box7_loss_check_ids()
+    if rule_id not in checks or not polishes_box7_loss_reasons(package_id, version):
+        return None
+    return "|".join(checks)
+
+
 def noncovered_scalar_presence_pairs() -> dict[str, str]:
     """Each noncovered scalar amount requires its sale object on the same identity.
 
@@ -375,9 +409,9 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
 
 
 # Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v124 keep the same sale inputs.
+# its repair v112, and cores v113 through v125 keep the same sale inputs.
 SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120", "v121", "v122", "v123", "v124")
+    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120", "v121", "v122", "v123", "v124", "v125")
 )
 
 
@@ -497,6 +531,8 @@ def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
         ("tax.us.2025.package.core-calculations", "v122"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v123"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
         ("tax.us.2025.package.core-calculations", "v124"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
+        # Core v125 changes only box 7 loss wording and how that reason is drawn. It adds no covered sale object.
+        ("tax.us.2025.package.core-calculations", "v125"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
     }
 
 
