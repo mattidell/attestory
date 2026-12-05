@@ -3367,8 +3367,9 @@ def _finding_record_label(
     *,
     facts: Mapping[str, Fact] | None = None,
     members: Sequence[Mapping[str, Any]] | None = None,
+    citation_names: Mapping[tuple[str, str], str] | None = None,
 ) -> str | None:
-    """Copy a name the record already carries: evidence label, then title clause."""
+    """Use the record label, or name a title-drawn citation from the package."""
     if finding_id not in state.findings:
         return None
     from packages.tax.f1099k_box4 import BOX4
@@ -3390,7 +3391,13 @@ def _finding_record_label(
     title = _fact_type_title(type_id, state, members)
     if title is None:
         return None
-    return _plain_title_clause(title)
+    clause = _plain_title_clause(title)
+    if clause is not None and citation_names:
+        fact_type = state.fact_state.fact_types.get(type_id, {})
+        version = fact_type.get("version")
+        if isinstance(version, str):
+            return citation_names.get((type_id, version), clause)
+    return clause
 
 
 def _label_f1099k_box4_trace(
@@ -3442,6 +3449,7 @@ def _resolve_field_row(
     pin_labels: dict[str, str],
     facts: Mapping[str, Fact] | None = None,
     members: Sequence[Mapping[str, Any]] | None = None,
+    citation_names: Mapping[tuple[str, str], str] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     disposition = row["disposition"]
     if disposition == "blocked":
@@ -3481,7 +3489,9 @@ def _resolve_field_row(
         _store_pin_label(
             pin_labels,
             leaf_id,
-            _finding_record_label(leaf_id, state, facts=facts, members=members),
+            _finding_record_label(
+                leaf_id, state, facts=facts, members=members, citation_names=citation_names,
+            ),
         )
         citation_sites.append(_citation_site(f"{section_id}-src-{index}", leaf_id, leaf_version, field["label"]))
 
@@ -7282,6 +7292,7 @@ def _resolve_attachment(
     provenance_out: list[dict[str, Any]] | None = None,
     facts: Mapping[str, Fact] | None = None,
     members: Sequence[Mapping[str, Any]] | None = None,
+    citation_names: Mapping[tuple[str, str], str] | None = None,
     show_f8949_row_codes: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """Resolve one attachment citizen to its status entry and, only when
@@ -7435,7 +7446,9 @@ def _resolve_attachment(
             _store_pin_label(
                 pin_labels,
                 leaf_id,
-                _finding_record_label(leaf_id, state, facts=facts, members=members),
+                _finding_record_label(
+                    leaf_id, state, facts=facts, members=members, citation_names=citation_names,
+                ),
             )
             sites.append(_citation_site(f"{part_id}-src-{index}", leaf_id, leaf_version, itemization["label"]))
         tie_out_text = f"Reported subtotal: {value}"
@@ -7500,7 +7513,9 @@ def _resolve_attachment(
                     _store_pin_label(
                         pin_labels,
                         leaf_id,
-                        _finding_record_label(leaf_id, state, facts=facts, members=members),
+                        _finding_record_label(
+                            leaf_id, state, facts=facts, members=members, citation_names=citation_names,
+                        ),
                     )
                     adjustment_sites.append(
                         _citation_site(
@@ -7567,7 +7582,9 @@ def _resolve_attachment(
                         _store_pin_label(
                             pin_labels,
                             leaf_id,
-                            _finding_record_label(leaf_id, state, facts=facts, members=members),
+                            _finding_record_label(
+                                leaf_id, state, facts=facts, members=members, citation_names=citation_names,
+                            ),
                         )
                         sites.append(
                             _citation_site(
@@ -7683,6 +7700,10 @@ def build_presentation_model(
     fields = [m for m in resolved_members if m.get("schema") in FIELD_SCHEMAS]
     attachments = [m for m in resolved_members if m.get("schema") in ATTACHMENT_SCHEMAS]
     rules_by_id = _rules_by_id(resolved_members)
+    citation_names = {
+        (member["fact_type"]["id"], member["fact_type"]["version"]): member["name"]
+        for member in resolved_members if member.get("schema") == "citation-name.v1"
+    }
     citations: dict[tuple[str, str], Mapping[str, Any]] = {}
     for member in resolved_members:
         if member.get("schema") == "citation.v1":
@@ -7841,6 +7862,7 @@ def build_presentation_model(
         resolved, citation_sites = _resolve_field_row(
             row, field, section_id=section_id, publications_by_id=publications_by_id,
             state=state, run_id=run_id, pin_labels=pin_labels, members=resolved_members,
+            citation_names=citation_names,
         )
         if resolved["disposition"] in _NUMERIC_DISPOSITIONS | _CATEGORICAL_DISPOSITIONS:
             _require_declared_field_citation_chain(field, row, rules_by_id, citations)
@@ -7954,6 +7976,8 @@ def build_presentation_model(
             "dispositions": dispositions,
             "members": resolved_members,
         }
+        if citation_names:
+            resolver_kwargs["citation_names"] = citation_names
         # The contract-unit prototype installs a temporary resolver wrapper
         # with the pre-carrier signature. Keep that exploratory harness
         # runnable while the production resolver receives the new collector

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ss-benefits-scope.no-unsupported-line1-entries",
+  "name": "Whether you had no other amounts besides W-2 wages on Form 1040 line 1",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

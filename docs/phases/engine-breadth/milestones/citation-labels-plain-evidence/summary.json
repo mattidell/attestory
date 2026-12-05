@@ -1,0 +1,495 @@
+{
+  "demo": {
+    "citation_buttons": 574,
+    "fact_types": 59,
+    "lists": 5,
+    "rendered_pages": 5,
+    "title_buttons": 421
+  },
+  "fact_types": {
+    "rounding.convention": {
+      "demo": 90,
+      "recorded": 17920
+    },
+    "tax.us.2025.ctc.child.citizen-or-resident": {
+      "demo": 3,
+      "recorded": 6
+    },
+    "tax.us.2025.ctc.child.claimed-as-dependent": {
+      "demo": 3,
+      "recorded": 6
+    },
+    "tax.us.2025.ctc.child.lived-with-you": {
+      "demo": 3,
+      "recorded": 6
+    },
+    "tax.us.2025.ctc.child.no-over-half-support": {
+      "demo": 3,
+      "recorded": 6
+    },
+    "tax.us.2025.ctc.child.under-17": {
+      "demo": 3,
+      "recorded": 6
+    },
+    "tax.us.2025.ctc.no-other-dependent": {
+      "demo": 10,
+      "recorded": 1528
+    },
+    "tax.us.2025.dtb.child.another-could-claim": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.dtb.child.filer-is-parent": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.dtb.child.multiple-other-claimants": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.dtb.child.other-is-parent": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.eic.child.age": {
+      "demo": 3,
+      "recorded": 18
+    },
+    "tax.us.2025.eic.child.joint-return": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.eic.child.relationship": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.eic.child.residency": {
+      "demo": 3,
+      "recorded": 18
+    },
+    "tax.us.2025.eic.child.ssn": {
+      "demo": 6,
+      "recorded": 24
+    },
+    "tax.us.2025.eic.no-unsupported-situations": {
+      "demo": 5,
+      "recorded": 768
+    },
+    "tax.us.2025.eic.not-nonresident-alien": {
+      "demo": 0,
+      "recorded": 2
+    },
+    "tax.us.2025.eic.not-qualifying-child-of-another": {
+      "demo": 0,
+      "recorded": 2
+    },
+    "tax.us.2025.eic.taxpayer-valid-ssn": {
+      "demo": 0,
+      "recorded": 2
+    },
+    "tax.us.2025.exception1.no-boxes-2b-2c-2d": {
+      "demo": 0,
+      "recorded": 398
+    },
+    "tax.us.2025.exception1.no-capital-losses": {
+      "demo": 0,
+      "recorded": 398
+    },
+    "tax.us.2025.exception1.no-qof-deferral": {
+      "demo": 0,
+      "recorded": 398
+    },
+    "tax.us.2025.exception1.only-box2a-capital-gains": {
+      "demo": 0,
+      "recorded": 398
+    },
+    "tax.us.2025.f1098e.box1-student-loan-interest": {
+      "demo": 0,
+      "recorded": 18
+    },
+    "tax.us.2025.f1098e.box2-checked-authority": {
+      "demo": 0,
+      "recorded": 18
+    },
+    "tax.us.2025.f1098e.no-employer-educational-assistance-interest": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.f1098e.no-non-qualified-loan-component": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.f1098e.no-qtp-earnings-used": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.f1098e.no-qualified-employer-plan-interest": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.f1098e.no-related-person-interest": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.f1099b.code-b-lt-txn": {
+      "demo": 0,
+      "recorded": 525
+    },
+    "tax.us.2025.f1099b.code-b-st-txn": {
+      "demo": 0,
+      "recorded": 1298
+    },
+    "tax.us.2025.f1099b.covered-lt-txn": {
+      "demo": 0,
+      "recorded": 283
+    },
+    "tax.us.2025.f1099b.covered-st-txn": {
+      "demo": 0,
+      "recorded": 1694
+    },
+    "tax.us.2025.f1099b.covered-w-lt-txn": {
+      "demo": 0,
+      "recorded": 286
+    },
+    "tax.us.2025.f1099b.covered-w-st-txn": {
+      "demo": 0,
+      "recorded": 444
+    },
+    "tax.us.2025.f1099b.noncovered-lt-txn": {
+      "demo": 0,
+      "recorded": 873
+    },
+    "tax.us.2025.f1099b.noncovered-st-txn": {
+      "demo": 0,
+      "recorded": 813
+    },
+    "tax.us.2025.f1099b.statement-box7-loss-not-allowed": {
+      "demo": 0,
+      "recorded": 3230
+    },
+    "tax.us.2025.f1099div.box12-exempt-interest-dividends": {
+      "demo": 1,
+      "recorded": 2
+    },
+    "tax.us.2025.f1099div.box13-specified-pab-authority": {
+      "demo": 1,
+      "recorded": 2
+    },
+    "tax.us.2025.f1099div.box1a-ordinary": {
+      "demo": 1,
+      "recorded": 68
+    },
+    "tax.us.2025.f1099div.box2a-capital-gain-distribution": {
+      "demo": 0,
+      "recorded": 68
+    },
+    "tax.us.2025.f1099g.box1-unemployment": {
+      "demo": 0,
+      "recorded": 70
+    },
+    "tax.us.2025.f1099int.box1-interest": {
+      "demo": 0,
+      "recorded": 60
+    },
+    "tax.us.2025.f1099int.box8-tax-exempt-interest": {
+      "demo": 1,
+      "recorded": 0
+    },
+    "tax.us.2025.f1099int.box9-specified-pab-authority": {
+      "demo": 1,
+      "recorded": 0
+    },
+    "tax.us.2025.f1099r.box2b-not-determined": {
+      "demo": 0,
+      "recorded": 52
+    },
+    "tax.us.2025.f1099r.distribution-code": {
+      "demo": 0,
+      "recorded": 52
+    },
+    "tax.us.2025.f1099r.ira-box1-taxable-distribution": {
+      "demo": 0,
+      "recorded": 52
+    },
+    "tax.us.2025.f1099r.ira-box2a-taxable-amount": {
+      "demo": 0,
+      "recorded": 52
+    },
+    "tax.us.2025.f1099r.ira-sep-simple-checkbox": {
+      "demo": 0,
+      "recorded": 52
+    },
+    "tax.us.2025.f8949.no1099b-lt-txn": {
+      "demo": 0,
+      "recorded": 168
+    },
+    "tax.us.2025.f8949.no1099b-st-txn": {
+      "demo": 0,
+      "recorded": 609
+    },
+    "tax.us.2025.filing-status": {
+      "demo": 5,
+      "recorded": 2305
+    },
+    "tax.us.2025.line2a-scope.no-amt-form-6251": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-child-income-election": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-credit-using-tax-exempt": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-deduction-using-tax-exempt": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-f1099int-tax-exempt": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-premium-adjustment": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line2a-scope.no-unreported-tax-exempt": {
+      "demo": 5,
+      "recorded": 1161
+    },
+    "tax.us.2025.line38-scope.no-estimated-tax-penalty": {
+      "demo": 5,
+      "recorded": 764
+    },
+    "tax.us.2025.payments.estimated-and-prior-year-applied": {
+      "demo": 5,
+      "recorded": 764
+    },
+    "tax.us.2025.qbi.no-qbi-deduction-declared": {
+      "demo": 5,
+      "recorded": 764
+    },
+    "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class": {
+      "demo": 0,
+      "recorded": 1504
+    },
+    "tax.us.2025.schedule-d-boundary.form8949-in-class": {
+      "demo": 0,
+      "recorded": 553
+    },
+    "tax.us.2025.schedule-d-boundary.no-form8949-sources": {
+      "demo": 0,
+      "recorded": 6437
+    },
+    "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers": {
+      "demo": 10,
+      "recorded": 6234
+    },
+    "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments": {
+      "demo": 0,
+      "recorded": 1679
+    },
+    "tax.us.2025.schedule-d-boundary.noncovered-in-class": {
+      "demo": 0,
+      "recorded": 1147
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line11-educator": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line14-moving": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments": {
+      "demo": 4,
+      "recorded": 2904
+    },
+    "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment": {
+      "demo": 10,
+      "recorded": 4019
+    },
+    "tax.us.2025.sli-scope.legally-obligated-for-interest": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.sli-scope.no-form-2555": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.sli-scope.no-form-4563": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.sli-scope.not-claimed-as-dependent": {
+      "demo": 0,
+      "recorded": 16
+    },
+    "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-form-2555": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-form-4563": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-form-8815": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-lump-sum-election": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit": {
+      "demo": 0,
+      "recorded": 2840
+    },
+    "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries": {
+      "demo": 0,
+      "recorded": 48
+    },
+    "tax.us.2025.ssa1099.box3-benefits-paid": {
+      "demo": 0,
+      "recorded": 54
+    },
+    "tax.us.2025.ssa1099.box4-repayment": {
+      "demo": 0,
+      "recorded": 54
+    },
+    "tax.us.2025.ssa1099.box5-net-benefits": {
+      "demo": 0,
+      "recorded": 54
+    },
+    "tax.us.2025.ssa1099.lump-sum-election": {
+      "demo": 0,
+      "recorded": 54
+    },
+    "tax.us.2025.ssa1099.recipient": {
+      "demo": 0,
+      "recorded": 54
+    },
+    "tax.us.2025.ssa1099.statement-kind": {
+      "demo": 0,
+      "recorded": 54
+    },
+    "tax.us.2025.w2.box1-wages": {
+      "demo": 25,
+      "recorded": 6311
+    },
+    "tax.us.2025.w2.box2-withholding": {
+      "demo": 5,
+      "recorded": 764
+    },
+    "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g": {
+      "demo": 10,
+      "recorded": 4019
+    }
+  },
+  "recorded": {
+    "citation_buttons": 183072,
+    "fact_types": 117,
+    "lists": 775,
+    "migration_errors": 11,
+    "rendered_pages": 764,
+    "title_buttons": 150193
+  }
+}

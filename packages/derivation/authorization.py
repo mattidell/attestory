@@ -35,7 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import Any, Iterable, Mapping
 
-from packages.derivation.authorization_closure import package_boundary_digest
+from packages.derivation.authorization_closure import Corpus, package_boundary_digest
 
 GRANT_ACT_KIND = "calculation-authorization"
 END_ACT_KIND = "calculation-authorization-end"
@@ -268,7 +268,7 @@ def resolve_for_composition(
     subject_id: str,
     tax_year: str,
     root_rule_ids: set[str],
-    corpus: Mapping[str, dict[str, Any]],
+    corpus: Corpus,
     named_authorization_id: str | None = None,
     package: Mapping[str, Any] | None = None,
 ) -> AuthorizationResolution:

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line5-rental",
+  "name": "Whether you had no rental, royalty, pass-through, trust, or similar income on Schedule 1 line 5",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

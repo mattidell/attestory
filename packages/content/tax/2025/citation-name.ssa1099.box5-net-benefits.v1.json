@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ssa1099.box5-net-benefits",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ssa1099.box5-net-benefits",
+  "name": "Net Social Security benefits (Form SSA-1099 box 5)",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

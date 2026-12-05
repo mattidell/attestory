@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.not-qualifying-child-of-another",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.eic.not-qualifying-child-of-another",
+  "name": "Whether you could not be someone else's qualifying child under the earned income credit rules",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

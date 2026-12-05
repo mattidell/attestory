@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-in-class",
+  "name": "Whether your Form 8949 sales beyond covered sales and code W were limited to stocks or other securities recorded once in the proper box B, C, E, or F, with basis you supplied, net proceeds you supplied for boxes C and F, and at most a wash-sale adjustment",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

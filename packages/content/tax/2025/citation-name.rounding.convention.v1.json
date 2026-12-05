@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "rounding.convention",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.rounding.convention",
+  "name": "How amounts were rounded for 2025 federal income tax",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

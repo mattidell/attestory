@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ctc.child.claimed-as-dependent",
+  "name": "Whether you claimed this child as a dependent and checked the child tax credit box for them",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

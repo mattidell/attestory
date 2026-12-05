@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099div.box12-exempt-interest-dividends",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099div.box12-exempt-interest-dividends",
+  "name": "The exempt-interest dividend amount in Form 1099-DIV box 12",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

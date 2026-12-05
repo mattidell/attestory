@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.sli-scope.no-form-2555",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.sli-scope.no-form-2555",
+  "name": "Whether you filed no Form 2555 (foreign earned income exclusion)",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

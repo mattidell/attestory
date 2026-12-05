@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.child.under-17",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ctc.child.under-17",
+  "name": "Whether this child was under 17 at the end of 2025",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

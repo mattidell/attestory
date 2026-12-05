@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098e.no-qualified-employer-plan-interest",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1098e.no-qualified-employer-plan-interest",
+  "name": "Whether Form 1098-E box 1 excludes interest on loans from qualified employer plans",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

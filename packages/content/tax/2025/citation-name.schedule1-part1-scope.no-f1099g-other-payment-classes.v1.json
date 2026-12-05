@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-f1099g-other-payment-classes",
+  "name": "Whether you had no Form 1099-G payments other than unemployment compensation and state or local tax refunds, credits, or offsets in box 2",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule-d-boundary.noncovered-in-class",
+  "name": "Whether your Form 8949 sales beyond covered sales and code W were limited to boxes B and E, with basis you supplied and at most a wash-sale adjustment",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

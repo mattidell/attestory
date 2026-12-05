@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099r.ira-sep-simple-checkbox",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099r.ira-sep-simple-checkbox",
+  "name": "Whether the IRA, SEP, or SIMPLE checkbox in Form 1099-R box 7 is checked",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

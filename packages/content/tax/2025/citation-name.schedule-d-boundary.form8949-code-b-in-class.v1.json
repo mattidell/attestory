@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule-d-boundary.form8949-code-b-in-class",
+  "name": "Whether your Form 8949 sales were limited to broker-reported sales with basis reported to the IRS and only wash-sale or basis corrections, or stocks or other securities in boxes B, C, E and F with the correct basis you supplied, net proceeds you supplied for boxes C and F, and at most a wash-sale adjustment, with each sale recorded once in its proper box",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

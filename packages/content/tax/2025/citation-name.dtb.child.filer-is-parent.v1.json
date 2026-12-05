@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.dtb.child.filer-is-parent",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.dtb.child.filer-is-parent",
+  "name": "Whether you or your spouse on a joint return are this child's birth or adoptive parent",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

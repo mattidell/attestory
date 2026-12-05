@@ -71,7 +71,7 @@ import re
 import sys
 import tempfile
 from collections import Counter
-from typing import Any, Callable
+from typing import Any, Callable, Sequence, cast
 
 REPO = Path(__file__).resolve().parent.parent
 if str(REPO) not in sys.path:
@@ -366,13 +366,64 @@ def fake_per_list(key: str, acts: Acts, cores: Any = None) -> dict[str, Any]:
     return {"key": key, "acts_count": len(acts)}
 
 
-def pin_run(core: Any, acts: Acts, run_id: str) -> dict[str, Any]:
+def prepare_replay_acts(
+    core: Any, acts: Sequence[dict[str, Any]], run_id: str, *,
+    harness: Any, add_v88_facts: bool = False,
+) -> Acts:
+    """Finish a fixture, or use the adoption already selected in a journal."""
+    from packages.derivation.loader import DerivationSchemas
+    from packages.derivation.production_resolver import Refusal, select_current_adoption
+    from packages.kernel.findings import companion_registry_for_package, project
+    from packages.tax.ssa_family_handover import (
+        DEFAULT_FAMILY_SCOPE,
+        _active_family_chain,
+        ssa_family_version_from_package,
+    )
+    from tools.sale_amounts_migration import registry
+
+    finished = list(acts)
+    run_scope = {"jurisdiction": "us", "year": harness.YEAR}
+    # Keep fixture preparation for journals that only adopted for another year.
+    # An adoption in this scope still goes through the production selector.
+    if any(
+        act.get("kind") == "package-adoption"
+        and isinstance(payload := act.get("payload"), dict)
+        and payload.get("scope") == run_scope
+        for act in finished
+    ):
+        selected = select_current_adoption(
+            finished, run_scope=run_scope,
+            scope_user=harness.ccr.USER, workspace_revision=len(finished), schemas=DerivationSchemas(),
+        )
+        if isinstance(selected, Refusal):
+            raise ValueError(f"current adoption selection refused: {selected.reason} ({selected.detail})")
+        package_pin = selected["payload"]["package"]
+        if package_pin["version"] != core.version or selected["payload"]["release"]["version"] != core.release_version:
+            raise ValueError("the journal's current adoption does not match the requested core and release")
+        state = project(tuple(finished), companion_registry_for_package(
+            registry(), (package_pin["id"], package_pin["version"]),
+        ))
+        active = _active_family_chain(state, DEFAULT_FAMILY_SCOPE)
+        if active is not None and active[0] == ssa_family_version_from_package(core.package_path):
+            return finished
+    else:
+        if add_v88_facts:
+            finished = harness.ccr.state_taxpayer_facts(finished, core=core.version)
+        finished = harness._finish(
+            finished, package_path=core.package_path, package_version=core.version,
+            release_path=core.release_path, release_version=core.release_version, note=run_id,
+        )
+    return cast(Acts, harness._handover(finished, surface=core.surface(), reconfirm=True))
+
+
+def pin_run(core: Any, acts: Sequence[dict[str, Any]], run_id: str) -> dict[str, Any]:
     """Run a coordinate run against a core and return the projected pin."""
     test = _get_test()
     resolved_core = resolve_core(core)
     track = test.track0()
     with track.h.loader_entries(resolved_core):
-        return test.pin(track.run_coordinate(resolved_core, acts, run_id))  # type: ignore[no-any-return]
+        result = track.run_coordinate(resolved_core, list(acts), run_id)
+        return test.pin(result)  # type: ignore[no-any-return]
 
 
 _pin_run = pin_run
@@ -1100,7 +1151,7 @@ def classify_full(
 
 
 def saved_output(
-    core: Any, acts: Acts, run_id: str, *, capture_publications: bool = False,
+    core: Any, acts: Sequence[dict[str, Any]], run_id: str, *, capture_publications: bool = False,
 ) -> dict[str, Any]:
     """Run one list on a core through the real coordinate run; return what is saved.
 
@@ -1113,11 +1164,7 @@ def saved_output(
     harness = _get_harness()
     try:
         with harness.loader_entries(resolved):
-            finished = harness._finish(
-                acts, package_path=resolved.package_path, package_version=resolved.version,
-                release_path=resolved.release_path, release_version=resolved.release_version, note=run_id,
-            )
-            finished = harness._handover(finished, surface=resolved.surface(), reconfirm=True)
+            finished = prepare_replay_acts(resolved, acts, run_id, harness=harness)
             with tempfile.TemporaryDirectory() as tmp:
                 capability = harness.WorkspaceCapability(Path(tmp) / "L")
                 outcome = harness.live_coordinate_run(

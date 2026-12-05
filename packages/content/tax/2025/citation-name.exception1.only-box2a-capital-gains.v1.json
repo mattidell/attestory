@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.exception1.only-box2a-capital-gains",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.exception1.only-box2a-capital-gains",
+  "name": "Whether your only capital gains came from Form 1099-DIV box 2a and you had no sales to report on Form 8949 or Schedule D",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

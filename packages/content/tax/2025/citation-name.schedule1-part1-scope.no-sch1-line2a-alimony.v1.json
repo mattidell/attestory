@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.schedule1-part1-scope.no-sch1-line2a-alimony",
+  "name": "Whether you received no alimony on Schedule 1 line 2a",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

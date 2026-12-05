@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.dtb.child.multiple-other-claimants",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.dtb.child.multiple-other-claimants",
+  "name": "Whether more than one other person could claim this child as a qualifying child, excluding your spouse if you filed jointly",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

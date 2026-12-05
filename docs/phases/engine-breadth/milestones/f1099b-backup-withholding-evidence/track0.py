@@ -69,6 +69,7 @@ proto = load_unique("f1099b_b4_t0_prototype", HERE / "prototype.py")
 from packages.derivation.live import live_coordinate_run  # noqa: E402
 from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
 from packages.derivation.presentation_projection import validate_presentation_model  # noqa: E402
+from tools.recorded_replay import prepare_replay_acts  # noqa: E402
 
 PUBLISHED_ROW: list[Any] = ["published", None, []]
 
@@ -166,23 +167,10 @@ def say_b7_reported(acts: list[dict[str, Any]], core: Any, statement: str, value
 # ---- Runner -----------------------------------------------------------------------
 
 def run_coordinate(core: Any, acts: list[dict[str, Any]], run_id: str) -> dict[str, Any]:
-    # v88 requires the taxpayer's two facts (Decision 6). Earlier cores keep the list.
-    prepared = h.ccr.state_taxpayer_facts(acts, core=core.version)
     with h.loader_entries(core):
         surface = core.surface()
         try:
-            finished = h._handover(
-                h._finish(
-                    copy.deepcopy(prepared),
-                    package_path=core.package_path,
-                    package_version=core.version,
-                    release_path=core.release_path,
-                    release_version=core.release_version,
-                    note=run_id,
-                ),
-                surface=surface,
-                reconfirm=True,
-            )
+            finished = prepare_replay_acts(core, acts, run_id, harness=h, add_v88_facts=True)
             with tempfile.TemporaryDirectory() as tmp:
                 outcome = live_coordinate_run(
                     WorkspaceCapability(Path(tmp) / "L"),

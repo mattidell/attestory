@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1099div.box13-specified-pab-authority",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1099div.box13-specified-pab-authority",
+  "name": "Whether Form 1099-DIV box 13 was blank or zero",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

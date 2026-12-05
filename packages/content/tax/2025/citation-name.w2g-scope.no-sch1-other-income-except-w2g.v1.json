@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.w2g-scope.no-sch1-other-income-except-w2g",
+  "name": "Whether Schedule 1 lines 8a through 8z had no income besides nonbusiness gambling winnings on recorded Forms W-2G in your name",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

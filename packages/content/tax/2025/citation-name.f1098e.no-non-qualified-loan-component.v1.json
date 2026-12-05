@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.f1098e.no-non-qualified-loan-component",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.f1098e.no-non-qualified-loan-component",
+  "name": "Whether Form 1098-E box 1 excludes interest on any part of the loan that did not qualify as a student loan",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

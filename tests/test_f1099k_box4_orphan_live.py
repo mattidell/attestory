@@ -145,7 +145,7 @@ def test_legacy_orphan_review_retracts_with_filer_evidence(tmp_path: Path, base:
 
 
 # Successors inherit v120's box 4 members and gates.
-@pytest.mark.parametrize("core", ["v120", "v121", "v122", "v123"])
+@pytest.mark.parametrize("core", ["v120", "v121", "v122", "v123", "v124"])
 def test_legacy_orphan_binds_at_the_reviewed_identity(
     tmp_path: Path, base: list[dict[str, Any]], core: str,
 ) -> None:

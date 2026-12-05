@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.payments.estimated-and-prior-year-applied",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.payments.estimated-and-prior-year-applied",
+  "name": "2025 estimated tax payments and 2024 overpayment applied to 2025",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

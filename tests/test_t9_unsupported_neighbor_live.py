@@ -282,7 +282,15 @@ class T9UnsupportedNeighborDescribedNotSilent(unittest.TestCase):
             "notes": f"Mentions {BOX11_FACT_TYPE} in free text, not a real reference.",
         }
 
-        untranslated = untranslated_source_findings(state, list(members) + [decoy])
+        citation_name = {
+            "schema": "citation-name.v1",
+            "id": "demo.citation-name.box11",
+            "version": "v1",
+            "fact_type": {"id": BOX11_FACT_TYPE, "version": "v1"},
+            "name": "Demo bond premium",
+        }
+
+        untranslated = untranslated_source_findings(state, [*members, decoy, citation_name])
 
         untranslated_ids = {item.fact_type_id for item in untranslated}
         self.assertIn(

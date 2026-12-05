@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
 
 from packages.derivation.authorization import authorization_provenance
+from packages.derivation.authorization_closure import Corpus
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.marshal import ClaimApplicabilityMissing, marshal_live_run_context
 from packages.derivation.package_validation import (
@@ -721,7 +722,7 @@ def live_coordinate_run(
         run_scope=run_scope,
         scope_user=scope_user,
         rules=rules,
-        corpus={member["id"]: member for member in resolved.resolved_members},
+        corpus={(member["id"], member["version"]): member for member in resolved.resolved_members},
         package=resolved.package,
     )
     # ADR-0068: the run's own reporting-year context for
@@ -849,7 +850,7 @@ def _resolve_run_authorization(
     run_scope: Mapping[str, str],
     scope_user: str,
     rules: Sequence[dict[str, Any]],
-    corpus: Mapping[str, dict[str, Any]],
+    corpus: Corpus,
     package: Mapping[str, Any],
 ) -> Any:
     """Always resolve standing authorization -- absence is explicit, not unbound.

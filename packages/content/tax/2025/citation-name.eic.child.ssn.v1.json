@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.child.ssn",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.eic.child.ssn",
+  "name": "Whether this child has a Social Security number valid for the earned income credit",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}
