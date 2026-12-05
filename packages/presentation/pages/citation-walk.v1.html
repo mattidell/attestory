@@ -1588,6 +1588,93 @@ function renderLine(container, section) {
     // it names. Rendered as text only; a malformed entry is an error.
     const reasons = Array.isArray(resolved.reasons) ? resolved.reasons : [];
     const questionRefsByReason = questionGroupRefsForReasons(resolved);
+    // BEGIN BOX 7 REASON POLISH
+    // Consecutive reasons that carry the same declared box7LossGroup draw
+    // once, with every statement's recorded name, in the order the walk
+    // emitted. The sentence is shown as recorded; it is not searched.
+    const items = (function () {
+      function box7LossDisplayName(reason) {
+        if (!reason || hasSaleLabelText(reason.saleLabel)) return "";
+        if (typeof reason.memberLabel === "string" && reason.memberLabel) return "";
+        const label = reason.statementLabel || {};
+        if (typeof label.statement !== "string" || !label.statement) return "";
+        if (typeof label.taxYear !== "string" || !label.taxYear) return "";
+        const payer = reason.statementPayerLabel || label.lender;
+        return [label.statement].concat(typeof payer === "string" && payer ? [payer] : []).join(", ");
+      }
+      function box7LossGroup(reason) {
+        const group = reason && reason.box7LossGroup;
+        return typeof group === "string" && group.trim() ? group : "";
+      }
+      const built = [];
+      let index = 0;
+      while (index < reasons.length) {
+        const reason = reasons[index];
+        if (!reason || typeof reason.sentence !== "string" || !reason.sentence) {
+          throw new SectionError("malformed-blocked-reason");
+        }
+        const groupKey = box7LossGroup(reason);
+        const groupable = groupKey !== ""
+          && !questionRefsByReason.get(index)
+          && box7LossDisplayName(reason) !== "";
+        if (groupable) {
+          const sentence = reason.sentence;
+          const year = reason.statementLabel.taxYear;
+          const group = [index];
+          let next = index + 1;
+          while (next < reasons.length && box7LossGroup(reasons[next]) === groupKey
+              && !questionRefsByReason.get(next)
+              && reasons[next].sentence === sentence
+              && reasons[next].statementLabel
+              && reasons[next].statementLabel.taxYear === year
+              && box7LossDisplayName(reasons[next]) !== "") {
+            group.push(next);
+            next += 1;
+          }
+          if (group.length > 1) {
+            const names = group.map((at) => box7LossDisplayName(reasons[at]));
+            const joined = names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+            const payer = group.some((at) => reasons[at].statementPayerLabel);
+            built.push(el("li", { id: isLine21 ? "line21-reason-" + group[0] : undefined }, [
+              el("strong", payer ? { class: "statement-payer-label" } : null, [joined + ": "]),
+              sentence,
+            ]));
+            index = next;
+            continue;
+          }
+        }
+        const questionGroups = questionRefsByReason.get(index);
+        if (questionGroups) {
+          built.push(el("li", { id: isLine21 ? "line21-reason-" + index : undefined }, questionGroups.flatMap((group, groupIndex) => [
+            ...(groupIndex ? ["; "] : []),
+            el("a", { href: "#question-group-" + group.id }, ["See the question and affected lines above"]),
+          ])));
+          index += 1;
+          continue;
+        }
+        if (hasSaleLabelText(reason.saleLabel)) {
+          built.push(el("li", { id: isLine21 ? "line21-reason-" + index : undefined }, [
+            el("strong", { class: "sale-label" }, [reason.saleLabel + ": "]), reason.sentence,
+          ]));
+          index += 1;
+          continue;
+        }
+        const label = reason.statementLabel || {};
+        // A roster member's question names that member by the label the filer recorded (ADR 0087).
+        // Members who share a recorded label are told apart by the order they were added (ADR 0090).
+        const ordinal = Number.isInteger(reason.memberOrdinal) && reason.memberOrdinal > 0 ? reason.memberOrdinal : null;
+        const which = ordinal ? " (the " + (ORDINAL_WORDS[ordinal - 1] || "number " + ordinal) + " one you added with this name)" : "";
+        const name = typeof reason.memberLabel === "string" && reason.memberLabel
+          ? reason.memberLabel + which
+          : [label.statement, reason.statementPayerLabel || label.lender].filter((part) => typeof part === "string" && part).join(", ");
+        const prefixAttrs = reason.statementPayerLabel ? { class: "statement-payer-label" } : null;
+        built.push(el("li", { id: isLine21 ? "line21-reason-" + index : undefined }, name ? [el("strong", prefixAttrs, [name + ": "]), reason.sentence] : [reason.sentence]));
+        index += 1;
+      }
+      return built;
+    })();
+    if (false) {
+    // END BOX 7 REASON POLISH
     const items = reasons.flatMap((reason, index) => {
       if (!reason || typeof reason.sentence !== "string" || !reason.sentence) {
         throw new SectionError("malformed-blocked-reason");
@@ -1615,6 +1702,9 @@ function renderLine(container, section) {
       const prefixAttrs = reason.statementPayerLabel ? { class: "statement-payer-label" } : null;
       return [el("li", { id: isLine21 ? "line21-reason-" + index : undefined }, name ? [el("strong", prefixAttrs, [name + ": "]), reason.sentence] : [reason.sentence])];
     });
+    // BEGIN BOX 7 REASON POLISH
+    }
+    // END BOX 7 REASON POLISH
     // When the line says why it is blocked, that is its explanation: the
     // field's blocked sentence and the code's heading and remedy would
     // sit beside a reason that already names the cause, so neither is

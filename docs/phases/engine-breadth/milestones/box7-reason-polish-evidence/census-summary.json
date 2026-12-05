@@ -1,0 +1,1336 @@
+{
+  "core": "v124",
+  "recorded": {
+    "blocked_check_rows_loss": 15,
+    "blocked_check_rows_unanswered": 228,
+    "blocked_dependent_lines_with_loss_reason": {
+      "tax.us.2025.form.eic-worksheet-a.line-3": 15,
+      "tax.us.2025.form.eic-worksheet-a.line-5": 15,
+      "tax.us.2025.form.eic-worksheet-a.line-6": 15,
+      "tax.us.2025.form.sch8812.line-14": 15,
+      "tax.us.2025.form.sch8812.line-17": 15,
+      "tax.us.2025.form.sch8812.worksheet-a.line-5": 15,
+      "tax.us.2025.form1040.line-11a": 15,
+      "tax.us.2025.form1040.line-11b": 15,
+      "tax.us.2025.form1040.line-13b": 15,
+      "tax.us.2025.form1040.line-14": 15,
+      "tax.us.2025.form1040.line-15": 15,
+      "tax.us.2025.form1040.line-16": 15,
+      "tax.us.2025.form1040.line-19": 15,
+      "tax.us.2025.form1040.line-20": 15,
+      "tax.us.2025.form1040.line-24": 15,
+      "tax.us.2025.form1040.line-27a": 15,
+      "tax.us.2025.form1040.line-28": 15,
+      "tax.us.2025.form1040.line-32": 15,
+      "tax.us.2025.form1040.line-33": 15,
+      "tax.us.2025.form1040.line-34": 15,
+      "tax.us.2025.form1040.line-35a": 15,
+      "tax.us.2025.form1040.line-37": 15,
+      "tax.us.2025.form1040.line-6b": 15,
+      "tax.us.2025.form1040.line-7a": 15,
+      "tax.us.2025.form1040.line-9": 15,
+      "tax.us.2025.form1040.tax-after-credits": 15,
+      "tax.us.2025.schedule-d.line-21": 15,
+      "tax.us.2025.schedule3.line-1": 15,
+      "tax.us.2025.schedule3.line-8": 15
+    },
+    "box7_labelled": 0,
+    "box7_linked": 0,
+    "box7_question_reasons": 4922,
+    "box7_unlabelled": 4922,
+    "box7_unlinked": 4922,
+    "dependent_with_loss_reason": 435,
+    "gap_section_counts": {
+      "gap_box7_unlabelled:line-1040-14": 164,
+      "gap_box7_unlabelled:line-11a": 164,
+      "gap_box7_unlabelled:line-11b": 164,
+      "gap_box7_unlabelled:line-13b": 164,
+      "gap_box7_unlabelled:line-15": 164,
+      "gap_box7_unlabelled:line-16": 164,
+      "gap_box7_unlabelled:line-19": 164,
+      "gap_box7_unlabelled:line-20": 164,
+      "gap_box7_unlabelled:line-21": 165,
+      "gap_box7_unlabelled:line-22": 164,
+      "gap_box7_unlabelled:line-24": 164,
+      "gap_box7_unlabelled:line-27a": 164,
+      "gap_box7_unlabelled:line-28": 164,
+      "gap_box7_unlabelled:line-32": 164,
+      "gap_box7_unlabelled:line-33": 164,
+      "gap_box7_unlabelled:line-34": 164,
+      "gap_box7_unlabelled:line-35a": 164,
+      "gap_box7_unlabelled:line-37": 164,
+      "gap_box7_unlabelled:line-6b": 164,
+      "gap_box7_unlabelled:line-7a": 164,
+      "gap_box7_unlabelled:line-8812-14": 164,
+      "gap_box7_unlabelled:line-8812-17": 164,
+      "gap_box7_unlabelled:line-8812-wa-5": 164,
+      "gap_box7_unlabelled:line-9": 164,
+      "gap_box7_unlabelled:line-Sch3-1": 164,
+      "gap_box7_unlabelled:line-Sch3-8": 164,
+      "gap_box7_unlabelled:line-eic-a-3": 164,
+      "gap_box7_unlabelled:line-eic-a-5": 164,
+      "gap_box7_unlabelled:line-eic-a-6": 164,
+      "gap_box7_unlabelled:line-sch-d-16": 165,
+      "gap_box7_unlinked:line-1040-14": 164,
+      "gap_box7_unlinked:line-11a": 164,
+      "gap_box7_unlinked:line-11b": 164,
+      "gap_box7_unlinked:line-13b": 164,
+      "gap_box7_unlinked:line-15": 164,
+      "gap_box7_unlinked:line-16": 164,
+      "gap_box7_unlinked:line-19": 164,
+      "gap_box7_unlinked:line-20": 164,
+      "gap_box7_unlinked:line-21": 165,
+      "gap_box7_unlinked:line-22": 164,
+      "gap_box7_unlinked:line-24": 164,
+      "gap_box7_unlinked:line-27a": 164,
+      "gap_box7_unlinked:line-28": 164,
+      "gap_box7_unlinked:line-32": 164,
+      "gap_box7_unlinked:line-33": 164,
+      "gap_box7_unlinked:line-34": 164,
+      "gap_box7_unlinked:line-35a": 164,
+      "gap_box7_unlinked:line-37": 164,
+      "gap_box7_unlinked:line-6b": 164,
+      "gap_box7_unlinked:line-7a": 164,
+      "gap_box7_unlinked:line-8812-14": 164,
+      "gap_box7_unlinked:line-8812-17": 164,
+      "gap_box7_unlinked:line-8812-wa-5": 164,
+      "gap_box7_unlinked:line-9": 164,
+      "gap_box7_unlinked:line-Sch3-1": 164,
+      "gap_box7_unlinked:line-Sch3-8": 164,
+      "gap_box7_unlinked:line-eic-a-3": 164,
+      "gap_box7_unlinked:line-eic-a-5": 164,
+      "gap_box7_unlinked:line-eic-a-6": 164,
+      "gap_box7_unlinked:line-sch-d-16": 165,
+      "gap_line_identity:line-1040-14": 15,
+      "gap_line_identity:line-11a": 15,
+      "gap_line_identity:line-11b": 15,
+      "gap_line_identity:line-13b": 15,
+      "gap_line_identity:line-15": 15,
+      "gap_line_identity:line-16": 15,
+      "gap_line_identity:line-19": 15,
+      "gap_line_identity:line-20": 15,
+      "gap_line_identity:line-21": 15,
+      "gap_line_identity:line-22": 15,
+      "gap_line_identity:line-24": 15,
+      "gap_line_identity:line-27a": 15,
+      "gap_line_identity:line-28": 15,
+      "gap_line_identity:line-32": 15,
+      "gap_line_identity:line-33": 15,
+      "gap_line_identity:line-34": 15,
+      "gap_line_identity:line-35a": 15,
+      "gap_line_identity:line-37": 15,
+      "gap_line_identity:line-6b": 15,
+      "gap_line_identity:line-7a": 15,
+      "gap_line_identity:line-8812-14": 15,
+      "gap_line_identity:line-8812-17": 15,
+      "gap_line_identity:line-8812-wa-5": 15,
+      "gap_line_identity:line-9": 15,
+      "gap_line_identity:line-Sch3-1": 15,
+      "gap_line_identity:line-Sch3-8": 15,
+      "gap_line_identity:line-eic-a-3": 15,
+      "gap_line_identity:line-eic-a-5": 15,
+      "gap_line_identity:line-eic-a-6": 15
+    },
+    "line16_blocked": 392,
+    "line16_published": 372,
+    "line16_refused_by_box7_loss": 15,
+    "line16_with_loss_reason": 15,
+    "lists": 775,
+    "lists_gap_box7_unlabelled": 165,
+    "lists_gap_box7_unlinked": 165,
+    "lists_gap_line_identity": 15,
+    "lists_showing_a_box7_loss_reason": 15,
+    "lists_with_a_blocked_box7_check": 207,
+    "loss_check_rule_counts": {
+      "tax.us.2025.rule.f1099b.code-b-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.code-b-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-st-txn.box7-loss-check": 5,
+      "tax.us.2025.rule.f1099b.covered-w-lt-txn.box7-loss-check": 2,
+      "tax.us.2025.rule.f1099b.covered-w-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.noncovered-lt-txn.box7-loss-check": 3,
+      "tax.us.2025.rule.f1099b.noncovered-st-txn.box7-loss-check": 1
+    },
+    "loss_statements_per_list": {
+      "1": 15
+    },
+    "outcome_error": 11,
+    "outcome_success": 764,
+    "section_occurrences_gap_box7_unlabelled": 4922,
+    "section_occurrences_gap_box7_unlinked": 4922,
+    "section_occurrences_gap_line_identity": 435,
+    "wording_reasons": 450
+  },
+  "targeted_demo": {
+    "blocked_check_rows_loss": 16,
+    "blocked_check_rows_unanswered": 3,
+    "blocked_dependent_lines_with_loss_reason": {
+      "tax.us.2025.form.eic-worksheet-a.line-3": 14,
+      "tax.us.2025.form.eic-worksheet-a.line-5": 14,
+      "tax.us.2025.form.eic-worksheet-a.line-6": 14,
+      "tax.us.2025.form.sch8812.line-14": 14,
+      "tax.us.2025.form.sch8812.line-17": 14,
+      "tax.us.2025.form.sch8812.worksheet-a.line-5": 14,
+      "tax.us.2025.form1040.line-11a": 14,
+      "tax.us.2025.form1040.line-11b": 14,
+      "tax.us.2025.form1040.line-13b": 14,
+      "tax.us.2025.form1040.line-14": 14,
+      "tax.us.2025.form1040.line-15": 14,
+      "tax.us.2025.form1040.line-16": 14,
+      "tax.us.2025.form1040.line-19": 14,
+      "tax.us.2025.form1040.line-20": 14,
+      "tax.us.2025.form1040.line-24": 14,
+      "tax.us.2025.form1040.line-27a": 14,
+      "tax.us.2025.form1040.line-28": 14,
+      "tax.us.2025.form1040.line-32": 14,
+      "tax.us.2025.form1040.line-33": 14,
+      "tax.us.2025.form1040.line-34": 14,
+      "tax.us.2025.form1040.line-35a": 14,
+      "tax.us.2025.form1040.line-37": 14,
+      "tax.us.2025.form1040.line-6b": 14,
+      "tax.us.2025.form1040.line-7a": 14,
+      "tax.us.2025.form1040.line-9": 14,
+      "tax.us.2025.form1040.tax-after-credits": 14,
+      "tax.us.2025.schedule-d.line-21": 14,
+      "tax.us.2025.schedule3.line-1": 14,
+      "tax.us.2025.schedule3.line-8": 14
+    },
+    "box7_labelled": 0,
+    "box7_linked": 0,
+    "box7_question_reasons": 90,
+    "box7_unlabelled": 90,
+    "box7_unlinked": 90,
+    "dependent_with_loss_reason": 406,
+    "gap_section_counts": {
+      "gap_box7_beside_labelled_reason:line-1040-14": 1,
+      "gap_box7_beside_labelled_reason:line-11a": 1,
+      "gap_box7_beside_labelled_reason:line-11b": 1,
+      "gap_box7_beside_labelled_reason:line-13b": 1,
+      "gap_box7_beside_labelled_reason:line-15": 1,
+      "gap_box7_beside_labelled_reason:line-16": 1,
+      "gap_box7_beside_labelled_reason:line-19": 1,
+      "gap_box7_beside_labelled_reason:line-20": 1,
+      "gap_box7_beside_labelled_reason:line-21": 1,
+      "gap_box7_beside_labelled_reason:line-22": 1,
+      "gap_box7_beside_labelled_reason:line-24": 1,
+      "gap_box7_beside_labelled_reason:line-27a": 1,
+      "gap_box7_beside_labelled_reason:line-28": 1,
+      "gap_box7_beside_labelled_reason:line-32": 1,
+      "gap_box7_beside_labelled_reason:line-33": 1,
+      "gap_box7_beside_labelled_reason:line-34": 1,
+      "gap_box7_beside_labelled_reason:line-35a": 1,
+      "gap_box7_beside_labelled_reason:line-37": 1,
+      "gap_box7_beside_labelled_reason:line-6b": 1,
+      "gap_box7_beside_labelled_reason:line-7a": 1,
+      "gap_box7_beside_labelled_reason:line-8812-14": 1,
+      "gap_box7_beside_labelled_reason:line-8812-17": 1,
+      "gap_box7_beside_labelled_reason:line-8812-wa-5": 1,
+      "gap_box7_beside_labelled_reason:line-9": 1,
+      "gap_box7_beside_labelled_reason:line-Sch3-1": 1,
+      "gap_box7_beside_labelled_reason:line-Sch3-8": 1,
+      "gap_box7_beside_labelled_reason:line-eic-a-3": 1,
+      "gap_box7_beside_labelled_reason:line-eic-a-5": 1,
+      "gap_box7_beside_labelled_reason:line-eic-a-6": 1,
+      "gap_box7_beside_labelled_reason:line-sch-d-16": 1,
+      "gap_box7_unlabelled:line-1040-14": 3,
+      "gap_box7_unlabelled:line-11a": 3,
+      "gap_box7_unlabelled:line-11b": 3,
+      "gap_box7_unlabelled:line-13b": 3,
+      "gap_box7_unlabelled:line-15": 3,
+      "gap_box7_unlabelled:line-16": 3,
+      "gap_box7_unlabelled:line-19": 3,
+      "gap_box7_unlabelled:line-20": 3,
+      "gap_box7_unlabelled:line-21": 3,
+      "gap_box7_unlabelled:line-22": 3,
+      "gap_box7_unlabelled:line-24": 3,
+      "gap_box7_unlabelled:line-27a": 3,
+      "gap_box7_unlabelled:line-28": 3,
+      "gap_box7_unlabelled:line-32": 3,
+      "gap_box7_unlabelled:line-33": 3,
+      "gap_box7_unlabelled:line-34": 3,
+      "gap_box7_unlabelled:line-35a": 3,
+      "gap_box7_unlabelled:line-37": 3,
+      "gap_box7_unlabelled:line-6b": 3,
+      "gap_box7_unlabelled:line-7a": 3,
+      "gap_box7_unlabelled:line-8812-14": 3,
+      "gap_box7_unlabelled:line-8812-17": 3,
+      "gap_box7_unlabelled:line-8812-wa-5": 3,
+      "gap_box7_unlabelled:line-9": 3,
+      "gap_box7_unlabelled:line-Sch3-1": 3,
+      "gap_box7_unlabelled:line-Sch3-8": 3,
+      "gap_box7_unlabelled:line-eic-a-3": 3,
+      "gap_box7_unlabelled:line-eic-a-5": 3,
+      "gap_box7_unlabelled:line-eic-a-6": 3,
+      "gap_box7_unlabelled:line-sch-d-16": 3,
+      "gap_box7_unlinked:line-1040-14": 3,
+      "gap_box7_unlinked:line-11a": 3,
+      "gap_box7_unlinked:line-11b": 3,
+      "gap_box7_unlinked:line-13b": 3,
+      "gap_box7_unlinked:line-15": 3,
+      "gap_box7_unlinked:line-16": 3,
+      "gap_box7_unlinked:line-19": 3,
+      "gap_box7_unlinked:line-20": 3,
+      "gap_box7_unlinked:line-21": 3,
+      "gap_box7_unlinked:line-22": 3,
+      "gap_box7_unlinked:line-24": 3,
+      "gap_box7_unlinked:line-27a": 3,
+      "gap_box7_unlinked:line-28": 3,
+      "gap_box7_unlinked:line-32": 3,
+      "gap_box7_unlinked:line-33": 3,
+      "gap_box7_unlinked:line-34": 3,
+      "gap_box7_unlinked:line-35a": 3,
+      "gap_box7_unlinked:line-37": 3,
+      "gap_box7_unlinked:line-6b": 3,
+      "gap_box7_unlinked:line-7a": 3,
+      "gap_box7_unlinked:line-8812-14": 3,
+      "gap_box7_unlinked:line-8812-17": 3,
+      "gap_box7_unlinked:line-8812-wa-5": 3,
+      "gap_box7_unlinked:line-9": 3,
+      "gap_box7_unlinked:line-Sch3-1": 3,
+      "gap_box7_unlinked:line-Sch3-8": 3,
+      "gap_box7_unlinked:line-eic-a-3": 3,
+      "gap_box7_unlinked:line-eic-a-5": 3,
+      "gap_box7_unlinked:line-eic-a-6": 3,
+      "gap_box7_unlinked:line-sch-d-16": 3,
+      "gap_line_identity:line-1040-14": 14,
+      "gap_line_identity:line-11a": 14,
+      "gap_line_identity:line-11b": 14,
+      "gap_line_identity:line-13b": 14,
+      "gap_line_identity:line-15": 14,
+      "gap_line_identity:line-16": 14,
+      "gap_line_identity:line-19": 14,
+      "gap_line_identity:line-20": 14,
+      "gap_line_identity:line-21": 14,
+      "gap_line_identity:line-22": 14,
+      "gap_line_identity:line-24": 14,
+      "gap_line_identity:line-27a": 14,
+      "gap_line_identity:line-28": 14,
+      "gap_line_identity:line-32": 14,
+      "gap_line_identity:line-33": 14,
+      "gap_line_identity:line-34": 14,
+      "gap_line_identity:line-35a": 14,
+      "gap_line_identity:line-37": 14,
+      "gap_line_identity:line-6b": 14,
+      "gap_line_identity:line-7a": 14,
+      "gap_line_identity:line-8812-14": 14,
+      "gap_line_identity:line-8812-17": 14,
+      "gap_line_identity:line-8812-wa-5": 14,
+      "gap_line_identity:line-9": 14,
+      "gap_line_identity:line-Sch3-1": 14,
+      "gap_line_identity:line-Sch3-8": 14,
+      "gap_line_identity:line-eic-a-3": 14,
+      "gap_line_identity:line-eic-a-5": 14,
+      "gap_line_identity:line-eic-a-6": 14,
+      "gap_repeat_wording:line-1040-14": 2,
+      "gap_repeat_wording:line-11a": 2,
+      "gap_repeat_wording:line-11b": 2,
+      "gap_repeat_wording:line-13b": 2,
+      "gap_repeat_wording:line-15": 2,
+      "gap_repeat_wording:line-16": 2,
+      "gap_repeat_wording:line-19": 2,
+      "gap_repeat_wording:line-20": 2,
+      "gap_repeat_wording:line-21": 2,
+      "gap_repeat_wording:line-22": 2,
+      "gap_repeat_wording:line-24": 2,
+      "gap_repeat_wording:line-27a": 2,
+      "gap_repeat_wording:line-28": 2,
+      "gap_repeat_wording:line-32": 2,
+      "gap_repeat_wording:line-33": 2,
+      "gap_repeat_wording:line-34": 2,
+      "gap_repeat_wording:line-35a": 2,
+      "gap_repeat_wording:line-37": 2,
+      "gap_repeat_wording:line-6b": 2,
+      "gap_repeat_wording:line-7a": 2,
+      "gap_repeat_wording:line-8812-14": 2,
+      "gap_repeat_wording:line-8812-17": 2,
+      "gap_repeat_wording:line-8812-wa-5": 2,
+      "gap_repeat_wording:line-9": 2,
+      "gap_repeat_wording:line-Sch3-1": 2,
+      "gap_repeat_wording:line-Sch3-8": 2,
+      "gap_repeat_wording:line-eic-a-3": 2,
+      "gap_repeat_wording:line-eic-a-5": 2,
+      "gap_repeat_wording:line-eic-a-6": 2,
+      "gap_repeat_wording:line-sch-d-16": 2
+    },
+    "line16_blocked": 18,
+    "line16_published": 2,
+    "line16_refused_by_box7_loss": 15,
+    "line16_with_loss_reason": 14,
+    "lists": 20,
+    "lists_gap_box7_beside_labelled_reason": 1,
+    "lists_gap_box7_unlabelled": 3,
+    "lists_gap_box7_unlinked": 3,
+    "lists_gap_line_identity": 14,
+    "lists_gap_repeat_wording": 2,
+    "lists_showing_a_box7_loss_reason": 14,
+    "lists_with_a_blocked_box7_check": 17,
+    "loss_check_rule_counts": {
+      "tax.us.2025.rule.f1099b.code-b-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.code-b-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-st-txn.box7-loss-check": 7,
+      "tax.us.2025.rule.f1099b.covered-w-lt-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.covered-w-st-txn.box7-loss-check": 1,
+      "tax.us.2025.rule.f1099b.noncovered-lt-txn.box7-loss-check": 2,
+      "tax.us.2025.rule.f1099b.noncovered-st-txn.box7-loss-check": 1
+    },
+    "loss_statements_per_list": {
+      "1": 12,
+      "2": 2
+    },
+    "outcome_success": 20,
+    "section_occurrences_gap_box7_beside_labelled_reason": 30,
+    "section_occurrences_gap_box7_unlabelled": 90,
+    "section_occurrences_gap_box7_unlinked": 90,
+    "section_occurrences_gap_line_identity": 406,
+    "section_occurrences_gap_repeat_wording": 60,
+    "wording_reasons": 480
+  },
+  "targeted_table": {
+    "count_not_ready_alone": {
+      "box7_loss": false,
+      "dependent_gap_counts": {},
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [
+            {
+              "factTypeId": "tax.us.2025.f1099b.covered-lt.source-closure",
+              "question": "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?",
+              "reasonIndices": [
+                0
+              ]
+            }
+          ],
+          "rendered_reasons": [
+            "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [
+            {
+              "factTypeId": "tax.us.2025.f1099b.covered-lt.source-closure",
+              "question": "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?",
+              "reasonIndices": [
+                0
+              ]
+            }
+          ],
+          "rendered_reasons": [
+            "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [
+            {
+              "factTypeId": "tax.us.2025.f1099b.covered-lt.source-closure",
+              "question": "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?",
+              "reasonIndices": [
+                0
+              ]
+            }
+          ],
+          "rendered_reasons": [
+            "Have you recorded every covered long-term sale (a sale of an investment you held more than a year, with your cost basis reported to the IRS) on every Form 1099-B you or your spouse received for 2025?"
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [],
+      "loss_statements": 0
+    },
+    "loss_beside_count_not_ready": {
+      "box7_loss": true,
+      "dependent_gap_counts": {},
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": []
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": []
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": []
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "loss_beside_no_loss": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "loss_beside_unanswered_other_family": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "box7_beside_labelled_reason": 27,
+        "box7_unlabelled": 27,
+        "box7_unlinked": 27,
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": true,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?",
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": true,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?",
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": true,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?",
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "loss_beside_unanswered_same_family": {
+      "box7_loss": false,
+      "dependent_gap_counts": {
+        "box7_unlabelled": 27,
+        "box7_unlinked": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [],
+      "loss_statements": 1
+    },
+    "loss_beside_yes_gain": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "no_loss": {
+      "box7_loss": false,
+      "dependent_gap_counts": {},
+      "focus": {
+        "line-sch-d-16": {
+          "disposition": "published_value",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": []
+        }
+      },
+      "line16": "published",
+      "loss_checks": [],
+      "loss_statements": 0
+    },
+    "one_loss/code-b-lt": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.code-b-lt-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/code-b-st": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.code-b-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/covered-lt": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-lt-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/covered-st": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/covered-w-lt": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-w-lt-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/covered-w-st": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-w-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/noncovered-lt": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.noncovered-lt-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "one_loss/noncovered-st": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement S: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.noncovered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "same_statement_gain_and_loss": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 1
+    },
+    "two_statements_two_families": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27,
+        "repeat_wording": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": true,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no.",
+            "demo statement B: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": true,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no.",
+            "demo statement B: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": true,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no.",
+            "demo statement B: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check",
+        "rule.f1099b.noncovered-lt-txn.box7-loss-check"
+      ],
+      "loss_statements": 2
+    },
+    "two_statements_two_losses": {
+      "box7_loss": true,
+      "dependent_gap_counts": {
+        "line_identity": 27,
+        "repeat_wording": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": true,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no.",
+            "demo statement B: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": true,
+          "gap_repeat_wording": true,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no.",
+            "demo statement B: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": true,
+          "questions": [],
+          "rendered_reasons": [
+            "demo statement A: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no.",
+            "demo statement B: You answered yes to box 7 for this statement, and a sale on it is at a loss. Box 7 marks a sale whose loss is not allowed. This app cannot yet work out Schedule D line 16 when a statement with box 7 checked has a sale at a loss, so the line is not worked out. If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [
+        "rule.f1099b.covered-st-txn.box7-loss-check"
+      ],
+      "loss_statements": 2
+    },
+    "unanswered_gain": {
+      "box7_loss": false,
+      "dependent_gap_counts": {
+        "box7_unlabelled": 27,
+        "box7_unlinked": 27
+      },
+      "focus": {
+        "line-21": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+          ]
+        },
+        "line-7a": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+          ]
+        },
+        "line-sch-d-16": {
+          "disposition": "blocked",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": true,
+          "gap_box7_unlinked": true,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": [
+            "For each Form 1099-B or substitute statement you recorded a sale from, is box 7 (\"If checked, loss is not allowed based on amount in 1d\") checked for any sale on it?"
+          ]
+        }
+      },
+      "line16": "blocked",
+      "loss_checks": [],
+      "loss_statements": 0
+    },
+    "yes_gain": {
+      "box7_loss": false,
+      "dependent_gap_counts": {},
+      "focus": {
+        "line-sch-d-16": {
+          "disposition": "published_value",
+          "gap_box7_beside_labelled_reason": false,
+          "gap_box7_unlabelled": false,
+          "gap_box7_unlinked": false,
+          "gap_line_identity": false,
+          "gap_repeat_wording": false,
+          "questions": [],
+          "rendered_reasons": []
+        }
+      },
+      "line16": "published",
+      "loss_checks": [],
+      "loss_statements": 0
+    }
+  }
+}
