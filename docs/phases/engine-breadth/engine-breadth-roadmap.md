@@ -1573,6 +1573,20 @@ box 7 checked. Its dependents show the same reason, and the other
 question sentences on a now-explained line show beside it. No number,
 code or question group changes.
 
+## Bounded return — Citation Buttons Use Plain Names (2025)
+
+[Plan](milestones/citation-labels-plain.md); retrospective:
+`docs/milestone-retrospectives/2026-12-04-citation-labels-plain.md`.
+Core v124, registry v122, release v122; new `citation-name.v1` and
+`artifact-package.v48` schemas (ADR 0093) and projection change.
+
+From core v124 a citation button for an answer without an evidence label
+shows the plain name the package declares for its fact-type pin. A
+button without a declared name keeps the title's naming sentence.
+Ninety author-framed fact types gained names.
+Titles, bundles and adoptions are unchanged, so switching packages
+needs no other act. The Form 8949 sale buttons keep their labels.
+
 ## Bounded return — The Page Names the Tie-Breaker Step That Decided a Child (2025)
 
 [Plan](milestones/tiebreaker-step-shown.md); retrospective:
@@ -1963,12 +1977,15 @@ delivers an item removes it.
   (the line 6d pattern), and since core v92 line 6c does too. Showing one
   section per box, with its own words for a spouse box the return does
   not show, is a page-design decision for the owner.
-- Citation buttons for answers without an evidence label draw the
-  naming sentence of the fact type's title (citation-labels). Some still
-  carry author framing ("scope completeness component", "for the bounded
-  class", "Yes means … No blocks", `no-qbi-deduction-declared`). A
-  filer-facing label written for each fact type is content; until then
-  the title is the only name the model carries.
+- Citation buttons for one fact recorded for several children (for
+  example "Whether this child was under 17 at the end of 2025" on
+  Schedule 8812) are identical; the child's label or roster ordinal
+  beside the button would need its own decision (citation-labels-plain;
+  ADR 0087 labels questions, not citations).
+- The eight Form 8949 sale fact types keep their pin label as the
+  citation button, because the same label is the saved row description
+  (ADR 0093 Decision 3). Naming those buttons separately from the
+  description is its own decision (citation-labels-plain).
 - The saved page draws a blocked field's question but has no answer
   control, and the entry loop accepts W-2 entries only; questions are
   display-only until a question-entry milestone (line6b-reason Decision

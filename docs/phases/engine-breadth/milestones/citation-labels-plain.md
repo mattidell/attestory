@@ -3,9 +3,10 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "citation-labels-plain",
-  "status": "Open 2026-12-03. P0 census and design.",
+  "status": "Closed 2026-12-04. Core v124; citation-name.v1 package content (ADR 0093) and projection change.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-04-citation-labels-plain.md",
   "scope": [
-    "every citation button for an answer without an evidence label reads as plain words a filer would recognize, with no author framing"
+    "citation buttons for answers without evidence labels use plain words, with the Form 8949 sale-type exception in C1"
   ],
   "non_goals": [
     "no change to any number, disposition, code, question or question group",
@@ -29,7 +30,8 @@
       "docs/phases/engine-breadth/milestones/citation-labels-plain.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-04-citation-labels-plain.md"
     ]
   }
 }
@@ -134,7 +136,9 @@ owner chose the redesign below; the first build is not published.
    answer changes; evidence labels keep precedence. The Form 8949 sale
    fact types share one label between their citation button and the
    saved row description, so they get no citizen and keep today's label
-   (ADR 0093 Decision 3); naming those buttons separately is parked.
+   (ADR 0093 Decision 3). The census found 2,553 recorded buttons across
+   the four author-framed sale types. Naming those buttons separately is
+   parked.
 5. **ADR.** ADR 0093 was proposed with this revision and accepted by
    the owner on 2026-12-04. The build may
    proceed; the PR does not merge until the owner accepts it.
@@ -142,14 +146,53 @@ owner chose the redesign below; the first build is not published.
    v124 and fail on v123; an upgrade and a downgrade are ordinary package
    adoptions that draw the right names with no bundle act; package
    validation refuses an unadmitted pin and a duplicate; the recorded
-   corpus replay compares every title-drawn button to its name and
-   everything else to v123.
+   corpus replay compares every title-drawn button to its declared name
+   or its v123 label, including the Form 8949 sale types. It compares the
+   saved model, report and publications to v123 after normalizing
+   package pins and generated identifiers and accounting for the
+   declared button names.
+
+## Outcome
+
+From core-calculations v124, 90 `citation-name.v1` citizens, admitted by
+`artifact-package.v48`, give the author-framed fact types covered by C1 a plain name
+(ADR 0093). A citation button that v123 drew from a fact-type title
+shows the name declared in the package the run executes. If the package
+declares no name for that fact-type pin, the button keeps the title's
+naming sentence. Evidence labels keep precedence. Titles, bundles, fact
+types and adoptions are unchanged, so a package switch in either
+direction needs no other act. Each yes/no name is a question true
+whatever the stored answer is,
+naming exactly the definition's test, form, election or checkbox; a test
+with many parts takes its form-instruction name; amounts take nouns.
+The eight Form 8949 sale fact types whose button label is also the saved
+row description get no name: package validation refuses one for that
+exact pin (`CITATION_NAME_SHARED_LABEL`), and the saved rows and their
+checks are byte-identical to v123. Validation also refuses an unadmitted
+pin, a duplicate and a wrong role. Both reachability walkers follow the
+exact fact-type pin at every v48 package version. Both replay helpers
+reuse the selected adoption and completed Social Security handover in a
+switched journal. A list with no adoption for the run's scope still uses
+fixture preparation. No other reader of a fact-type title
+changes; v123 and earlier render byte-identically; no kernel change and
+no published file edited. On the 764 recorded pages that render, 87,036
+of the 150,193 title-drawn buttons show a declared name. The 2,553
+buttons for the four author-framed Form 8949 sale types keep their labels.
+The census found no other differences in the saved model, report or
+publications after normalizing package pins and generated identifiers
+and accounting for the declared names. Identical buttons for one fact on
+different children, and plain
+names for the Form 8949 sale buttons, remain parked. See the
+[Track 1 evidence](citation-labels-plain-evidence/track1.md).
 
 ## Contracts
 
-- C1. No citation button drawn from a fact-type title shows author
-  framing or an id; each names the answer in words a filer would
-  recognize.
+- C1. A citation button drawn from a fact-type title shows the answer's
+  plain name when the executing package declares one for that pin. A
+  button without a declared name keeps the title's naming sentence.
+  Form 8949 sale types that share their label with a saved row
+  description cannot declare a name. The four author-framed sale types
+  account for 2,553 recorded buttons that keep their labels.
 - C2. No value, disposition, code, question or saved answer changes;
   earlier cores render byte-identically; no published file is edited;
   no kernel change.
