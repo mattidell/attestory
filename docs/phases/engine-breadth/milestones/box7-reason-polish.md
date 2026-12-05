@@ -3,7 +3,8 @@
   "version": 1,
   "phase": "Engine Breadth",
   "topic": "box7-reason-polish",
-  "status": "Open 2026-12-04. P0 census and design.",
+  "status": "Closed 2026-12-05. Core v125; content successors and projection change; ADR 0089 fifth amendment.",
+  "retrospective": "docs/milestone-retrospectives/2026-12-05-box7-reason-polish.md",
   "scope": [
     "a page that explains a box 7 loss reads once per page, says which line is not worked out, and labels and links the box 7 question it asks"
   ],
@@ -29,7 +30,8 @@
       "docs/phases/engine-breadth/milestones/box7-reason-polish.md"
     ],
     "new_milestone": [
-      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions"
+      "docs/phases/engine-breadth/engine-breadth-roadmap.md#Parked work and open questions",
+      "docs/milestone-retrospectives/2026-12-05-box7-reason-polish.md"
     ]
   }
 }
@@ -143,3 +145,21 @@ Foreman, 2026-12-04, on the P0 evidence.
    question. On the 775 recorded lists only the 15 loss refusals and the
    165 lists with an unanswered box 7 question change, and only in those
    sentences and labels.
+
+## Outcome
+
+From core-calculations v125 (registry and release v123) the eight Form
+1099-B box 7 loss checks carry the Decision 2 wording, which names
+Schedule D line 16 on every line and reads the same for one statement or
+several. The projection marks each box 7 loss reason with a declared
+grouping key, and the saved page draws that sentence once per line with
+the statements' labels together in entry order. The page joins reasons
+that share the key and an equal recorded sentence and never selects its
+renderer by wording; a model without the key is served the previous
+page bytes. An unanswered box 7 question on these walks carries its
+statement's label, one per unanswered statement, still without a link
+(the owner-held reason-question-links hold). No number, disposition,
+code or refusal changes; no schema version or kernel change. On the 775
+recorded lists only the 15 loss refusals and the 165 lists with an
+unanswered box 7 question change, and only in those sentences and
+labels. See the [Track 1 evidence](box7-reason-polish-evidence/track1.md).

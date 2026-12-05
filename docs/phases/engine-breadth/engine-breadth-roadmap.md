@@ -1573,6 +1573,18 @@ box 7 checked. Its dependents show the same reason, and the other
 question sentences on a now-explained line show beside it. No number,
 code or question group changes.
 
+## Bounded return — The Box 7 Loss Reason Reads Plainly on Every Line (2025)
+
+[Plan](milestones/box7-reason-polish.md); retrospective:
+`docs/milestone-retrospectives/2026-12-05-box7-reason-polish.md`.
+Core v125, registry v123, release v123; content successors and
+projection change; ADR 0089 fifth amendment; no schema file.
+
+From core v125 the box 7 loss reason names Schedule D line 16 on every
+line that shows it, appears once per line with every affected
+statement named, and an unanswered box 7 question says which statement
+it asks about. No number, code or refusal changes.
+
 ## Bounded return — Citation Buttons Use Plain Names (2025)
 
 [Plan](milestones/citation-labels-plain.md); retrospective:
@@ -2028,11 +2040,10 @@ delivers an item removes it.
   Schedule D line 16 (core v84). The code L row is an open owner-held
   question (f8949-code-l, closed on P0).
 - The box 7 answer is recorded per statement, not per sale, so the line 16
-  reason cannot say which sale's loss box 7 disallows. On lines 21 and 7a
-  "the line is not worked out" refers to line 16; two statements repeat
-  the full wording; an unanswered box 7 question beside a labelled
-  reason carries no statement label or link (box7-loss-reason final
-  review).
+  reason cannot say which sale's loss box 7 disallows. The unanswered box
+  7 question is labelled from core v125 but has no link (the
+  reason-question-links hold); statements that share a label and have no
+  payer still read alike (box7-reason-polish).
 - Two Form 8949 rows can share a description and all three amounts
   while carrying different code letters (B and BW); nothing on the row
   tells them apart (f8949-row-codes). The ordinals question below
