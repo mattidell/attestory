@@ -61,7 +61,7 @@ This is the project's third iteration. The first proved a working return generat
   supported classes.
 - **Planning** (`docs/plans/`): the current plan. `docs/phases/` holds earlier phase and milestone documents as history.
 - **Agent guide** (`AGENTS.md`) and **workflow** (`docs/workflow.md`): operating rules for development agents. The retired process documents are in `docs/archive/process/`.
-- **Decisions** (`docs/adr/`) and **retrospectives** (`docs/milestone-retrospectives/`).
+- **Specs** (`docs/specs/`): how each subsystem behaves today. **Domain notes** (`docs/domain/`). The former ADRs are archived, non-binding, under `docs/archive/adr/`; **retrospectives** are in `docs/milestone-retrospectives/`.
 - **Package successor tool** ([usage guide](docs/tools/package-successor.md)):
   construct and validate candidate package, registry, and release chains from
   explicit changes; publication and companion admission remain separate.

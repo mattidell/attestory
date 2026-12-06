@@ -1,7 +1,7 @@
 # Investment basis: a fluid domain model
 
 This is a working map, not a schema, in the same spirit as
-`docs/domain-models/taxable-interest-translation.md`. It exists so a reader
+`docs/domain/taxable-interest-translation.md`. It exists so a reader
 can understand the shape of investment-property basis — what has it, how it
 originates, what changes it, when changes apply, how reports and ordinary
 circumstances contribute, how overlapping accounts are reconciled, how an

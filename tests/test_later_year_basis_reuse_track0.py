@@ -1071,7 +1071,7 @@ class Track0PersistedBoundaryExperiment(unittest.TestCase):
         # 2029`; the run below carries `reporting_year=REPORT_TAX_YEAR`
         # (2025) -- the report filter that governs which 1099-INT reports
         # may associate, not the year the disposition consumer's own rule is
-        # scoped to (see `docs/domain-models/taxable-interest-translation.md`
+        # scoped to (see `docs/domain/taxable-interest-translation.md`
         # "Cross-year handling"). NOTHING IN THE EVALUATED PATH COMPARES
         # `reporting_year` TO A RULE'S DECLARED `scope.tax_year`; the raw
         # runner does not check or enforce a match between them at all. This
@@ -2505,14 +2505,14 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         The file selector being non-vacuous says nothing about whether
         ``BASIS_COMPARISON`` could ever match. Run that exact pattern over a
         committed file known to discuss reconciling broker-reported basis --
-        ``docs/domain-models/investment-basis.md``, whose "Reconciliation
+        ``docs/domain/investment-basis.md``, whose "Reconciliation
         with institutionally reported basis" section is precisely the
         subject matter C11 claims no *mechanism* implements. The pattern
         matches there, so its zero result over the ``taxpayer_side_adjustment``
         files is a genuine absence of a comparison mechanism, not a pattern
         that could never match anything.
         """
-        prose = (ROOT / "docs" / "domain-models" / "investment-basis.md").read_text(encoding="utf-8")
+        prose = (ROOT / "docs" / "domain" / "investment-basis.md").read_text(encoding="utf-8")
         matches = [line for line in prose.splitlines() if self.BASIS_COMPARISON.search(line)]
         self.assertTrue(
             matches,
