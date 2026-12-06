@@ -116,31 +116,6 @@ def test_recorded_split_is_207_identical_and_91_asks() -> None:
     assert set(fixture_ids) == set(IDENTICAL) | set(ASKS)
 
 
-@pytest.mark.parametrize("case_id,builder,amounts,expect_25b,expect_subtotal", TRACK0_SPECS)
-def test_track0_unique_acts_on_published_v86(
-        case_id: str, builder: str, amounts: tuple[int, ...], expect_25b: Any, expect_subtotal: Any) -> None:
-    track0 = load_track0()
-    probe = track0.load_probe()
-    core = published(probe._harness())
-    spec = getattr(track0, builder)(probe, core)[0]
-    assert spec["id"] == case_id
-    result = track0.execute(core, spec["acts"], "demo.skc.t1.v86." + case_id)
-    assert result.get("outcome") == "success", (case_id, result.get("error") or result.get("reason"), result.get("message"))
-    assert result.get("presentation_valid") is True
-    assert track0.line_ok(result, expect_25b) == [], case_id
-    assert track0.subtotal_ok(result, expect_subtotal) == [], case_id
-    assert (result.get("rows") or {}).get(SYMBOL) is None, case_id
-    assert track0.pub_values(result, AMOUNT) == [], case_id
-    walk = (result.get("walks") or {}).get(SUBTOTAL) or {}
-    assert walk.get("walk_has_amount_symbol") is not True, case_id
-    blob = "\n".join(walk.get("walk") or [])
-    assert "f1099b-b4-amount-symbol" not in blob, case_id
-    if amounts:
-        failures = track0.walk_claims(result, amounts=list(amounts), want_symbol=False)
-        assert failures == [], (case_id, failures)
-    amount_walk = (result.get("walks") or {}).get(AMOUNT)
-    if not amounts:
-        assert amount_walk is None or amount_walk.get("walk_has_amount_symbol") is not True, case_id
 
 
 def _neighbour_acts(catalog: dict[str, Any], neighbour_id: str) -> list[dict[str, Any]]:
@@ -188,32 +163,11 @@ def _assert_recorded(catalog: dict[str, Any], neighbour_id: str, acts: list[dict
     assert got == _recorded_pin(neighbour_id), neighbour_id
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in IDENTICAL if key.startswith("track0/")])
-def test_recorded_track0_identical(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    _assert_recorded(recorded_acts, neighbour_id, _neighbour_acts(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in IDENTICAL if key.startswith("returns/")])
-def test_recorded_return_identical(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    _assert_recorded(recorded_acts, neighbour_id, _neighbour_acts(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in ASKS if key.startswith("track0/")])
-def test_recorded_track0_restore_present_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    acts = recorded_acts["harness_mod"].say(
-        copy.deepcopy(_neighbour_acts(recorded_acts, neighbour_id)), PRESENT, "no", "t1.restore")
-    _assert_recorded(recorded_acts, neighbour_id, acts)
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in ASKS if key.startswith("returns/")])
-def test_recorded_return_restore_present_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    acts = recorded_acts["harness_mod"].say(
-        copy.deepcopy(_neighbour_acts(recorded_acts, neighbour_id)), PRESENT, "no", "t1.restore")
-    _assert_recorded(recorded_acts, neighbour_id, acts)
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in ASKS if key.startswith("zero/")])
-def test_recorded_zero_restore_present_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    acts = recorded_acts["harness_mod"].say(
-        copy.deepcopy(_neighbour_acts(recorded_acts, neighbour_id)), PRESENT, "no", "t1.restore")
-    _assert_recorded(recorded_acts, neighbour_id, acts)

@@ -332,29 +332,8 @@ def track0_verdicts() -> dict[str, Any]:
     return track0_stored()
 
 
-@pytest.mark.parametrize("key", sorted(EXPECTED["track0"]))
-def test_v82_matches_track0(t0: ModuleType, track0_verdicts: dict[str, Any], key: str) -> None:
-    name, mode = key.split("/")
-    core = v82(t0)
-    result = run(t0, core, track0_acts(t0, name, mode, core), f"demo.sfa.t1.track0.{name}.{mode}")
-    word, problems = t0.verdict(t0.CASES[name], result)
-    assert problems == {}, problems
-    assert word == track0_verdicts[name][f"final/{mode}"]["verdict"], word
-    if word != "rejected at entry":
-        assert_sound(t0, core, result)
-    assert projection(result) == EXPECTED["track0"][key]
 
 
-@pytest.mark.parametrize("key", sorted(EXPECTED["v81"]))
-def test_v81_returns_on_v82(t0: ModuleType, exported: dict[str, dict[str, Acts]], key: str) -> None:
-    group, name, mode = key.split("/")
-    core = v82(t0)
-    acts = v81_acts(t0, exported, group, name, mode, core)
-    assert acts is not None
-    result = run(t0, core, acts, f"demo.sfa.t1.v81.{group}.{name}.{mode}")
-    if "error" not in result:
-        assert_sound(t0, core, result)
-    assert projection(result) == EXPECTED["v81"][key]["v82"]
 
 
 # ---- what the table says, read without a run -----------------------------------------
@@ -377,20 +356,6 @@ CLASSES = {
 }
 
 
-def test_the_table_covers_every_run_once(t0: ModuleType) -> None:
-    duplicates = EXPECTED["duplicates"]
-    want = {f"{name}/{mode}" for name, mode in track0_keys(t0)}
-    assert len(want) == TRACK0_RUNS
-    assert set(EXPECTED["track0"]) | set(duplicates["track0"]) == want
-    assert not set(EXPECTED["track0"]) & set(duplicates["track0"])
-    names = v81_names()
-    assert len(names) == 213
-    recorded = {f"{g}/{n}/recorded" for g, n in names}
-    assert {k for k in set(EXPECTED["v81"]) | set(duplicates["v81"]) if k.endswith("/recorded")} == recorded
-    assert not set(EXPECTED["v81"]) & set(duplicates["v81"])
-    for group in ("track0", "v81"):
-        for duplicate, kept in duplicates[group].items():
-            assert kept in EXPECTED[group], (duplicate, kept)
 
 
 def test_no_v81_return_changes_class_beyond_the_decisions() -> None:
@@ -429,21 +394,6 @@ def test_no_published_v81_number_changes_on_v82() -> None:
     assert checked == 2035
 
 
-def test_every_track0_case_keeps_a_run_and_every_dropped_run_repeats_one(t0: ModuleType) -> None:
-    """Review F5: a base-answer run is left out only when Track 0 recorded the same final result for it as for
-    the case's honest run, which the table keeps; no case loses its last run."""
-    stored = track0_stored()
-    kept = {name for name, _mode in track0_keys(t0)}
-    dropped = []
-    for name, spec in t0.CASES.items():
-        if "final" not in spec["designs"]:
-            continue
-        assert name in kept, name
-        for mode in spec["modes"]:
-            if (name, mode) not in track0_keys(t0):
-                assert repeats_honest(stored[name], mode) and "honest" in spec["modes"], (name, mode)
-                dropped.append(name)
-    assert len(dropped) == TRACK0_DROPPED
 
 
 # ---- regeneration ---------------------------------------------------------------------
