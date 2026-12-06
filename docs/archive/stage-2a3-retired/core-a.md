@@ -186,3 +186,38 @@ direct assertions on the v1 result.
 `test_k1_n8_*` and `test_k1_n9_*` validate the whole v1 core package (about
 1,250 citizens, tens of seconds of schema validation). They are marked
 `@pytest.mark.live` with that reason.
+
+## Continuation (broad answers prove)
+
+`tests/test_broad_answers_prove_v115_live.py` builds its returns with the
+shared builders (`tests/test_derived_answers.py`,
+`tests/helpers/current_core_returns.py`,
+`tests/test_other_dependents_credit_track1.py`) and runs them on v1. It no
+longer loads the removed-core probe. `ccr._record_members` reads
+`tests.test_collect_closure._package_index`, which still loads a removed
+package; this file patches that one function, for the duration of its own
+template builds only, with an index of the current package. No shared file is
+edited.
+
+### Retired
+
+| Test | Why | What covers the invariant now |
+| --- | --- | --- |
+| tests/test_broad_answers_prove_v115_live.py::test_every_applied_narrow_is_covered | Checked the test's key list against the removed-core probe. | Nothing needed. |
+| tests/test_broad_answers_prove_v115_live.py::test_published_successor_reproduces_pinned_provenance | Replayed every probe case on v115 and compared it to committed v115 provenance and to v114. | The three v1 tests in the same file (a proving source settles the narrower question; a non-proving one does not). |
+| tests/test_broad_answers_prove_v115_live.py::test_resolving_adopted_v115_history_keeps_saved_results | Resolved a v115 adoption over v114 and v113 histories. | Nothing needed (history). |
+| tests/test_broad_answers_prove_v115_live.py::test_pinned_provenance_holds_the_contracts | Checked the committed v115 replay controls file. | Nothing needed (history). |
+
+### Added
+
+`test_answered_exclusion_publishes_schedule_8812_magi` (ctc, odc): the
+territorial returns publish Schedule 8812 lines 2d and 3 once the child tax
+credit exclusion is answered, so the territorial test's blocked lines are
+caused by that missing answer and not by an incomplete return.
+
+### Expected values
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| test_grouped_sli_question_keeps_both_unanswered_members | the v115 page equals the v114 page minus the Form 2555 member | every asking field names exactly the Form 4563 and Puerto Rico members | No v114 baseline; same invariant stated directly. |
+| test_territorial_absence_leaves_schedule_8812_magi_unpublished | lines 2d and 3 absent from the findings | the line 2d and line 3 rules are `blocked` in the record | The v1 record carries publications on dispositions. |
