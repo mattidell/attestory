@@ -850,9 +850,10 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertEqual(_disposition(model, "line-6b"), "computed_zero")
         self.assertEqual(_published_numeric(model, "line-6b"), 0)
 
-    def test_member_present_no_closure_publishes(self) -> None:
-        """A nonempty family publishes on present-source aggregation without
-        any closure at all — closure only ever gates the empty case."""
+    def test_member_present_no_closure_blocks(self) -> None:
+        """A recorded member still blocks line 6a/6b until the family is
+        closed: the worksheet requires closure whether or not a member is
+        recorded."""
         acts = _renumber(
             _ssa_acts(
                 benefits=[(12000.0, 0.0, 12000.0)],
@@ -905,14 +906,14 @@ class TestSsaWorksheetLive(unittest.TestCase):
             self.assertIn(symbol, pin_ids)
             self.assertEqual(sum(1 for p in rule["pins"] if p["id"] == symbol), 1)
 
-    def test_line9_v7_includes_line6b_once(self) -> None:
+    def test_line9_includes_line6b_once(self) -> None:
         rule = _load("rule.form1040-line9.v7.json")
         refs = [a["name"] for a in rule["value"]["args"]]
         self.assertEqual(refs.count(LINE6B), 1)
         self.assertNotIn(LINE2A, refs)
         self.assertIn("tax.us.2025.ira.distributions.line4b", refs)
 
-    def test_line2a_v3_drops_ss_residual(self) -> None:
+    def test_line2a_drops_ss_residual(self) -> None:
         rule = _load("rule.form1040-line2a.v3.json")
         self.assertNotIn(
             "tax.us.2025.line2a-scope.no-taxable-social-security", rule["requires"]
@@ -1675,14 +1676,15 @@ class TestSsaVerificationRepair(unittest.TestCase):
         """Closure freshness (ADR-0017): a closed-empty family's zero cannot
         survive a horizon that has moved past the closure it stood on.
 
-        Closure only ever gates the *empty* collect (``packages/derivation/
-        evaluator.py``): a nonempty family aggregates present members and
-        never consults closure at all, so a lifecycle built only on a
-        nonempty family cannot witness freshness. This test carries the
-        family through closed-empty -> late real member (nonempty, no
-        closure needed) -> member withdrawn (empty again, but on a horizon
-        the h0 closure never attested) -> reclosed, and asserts a different
-        disposition at each step. Unlike the test this replaces, the
+        The current worksheet requires the family closed on the horizon it
+        stands on, so a late member publishes only after its own closure.
+        This test carries the family through closed-empty -> late real
+        member (published 4000 only after a closure on ``demo.ssa.h.late``)
+        -> member withdrawn (the family is empty again on
+        ``demo.ssa.h.late2``, a horizon no closure has attested; this empty
+        family is the freshness witness) -> reclosed on
+        ``demo.ssa.h.late2``, and asserts a different disposition at each
+        step. Unlike the test this replaces, the
         assertions here would not all pass unchanged if closure freshness
         were not honoured: with the h0 closure finding still authorizing an
         empty result on a horizon it was never attested against, the third

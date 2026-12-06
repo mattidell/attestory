@@ -343,7 +343,7 @@ class TwoFamiliesUnanswered(unittest.TestCase):
         _assert_blocked_at_25b(self, blocked, FAMILIES["g"][2])
 
 
-class CompleteWithholdingIsUnchanged(unittest.TestCase):
+class CompleteWithholdingPublishesLine25b(unittest.TestCase):
     def test_every_family_complete(self) -> None:
         done = _run(_all_families(closed=ALL), "complete.single")
         self.assertEqual(done.value(L25B), 4340)
@@ -368,10 +368,10 @@ class CompleteWithholdingIsUnchanged(unittest.TestCase):
         self.assertEqual(list(row["missing"]), [G_B4])
 
 
-class W2BoxTwoIsUnchanged(unittest.TestCase):
+class W2BoxTwoClosure(unittest.TestCase):
     """Form W-2 box 2 blocks on its own closure."""
 
-    def test_unanswered_box_2_closure_blocks_line_25a_on_both(self) -> None:
+    def test_unanswered_box_2_closure_blocks_line_25a(self) -> None:
         done = _run(
             _strip_closure(_no_withholding(), "tax.us.2025.w2-box2.source-closure"),
             "w2.unanswered",
@@ -381,7 +381,7 @@ class W2BoxTwoIsUnchanged(unittest.TestCase):
         self.assertEqual(row["code"], "SOURCE_SET_UNCLOSED")
         self.assertEqual(list(row["missing"]), ["tax.us.2025.w2-box2"])
 
-    def test_answered_box_2_is_identical(self) -> None:
+    def test_answered_box_2_publishes_line_25a(self) -> None:
         done = _run(_no_withholding(), "w2.answered")
         self.assertEqual(done.value(L25A), 4500)
 
