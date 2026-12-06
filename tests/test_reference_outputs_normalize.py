@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import copy
 import json
+import lzma
+import re
 from pathlib import Path
 from typing import Any
 
@@ -185,3 +187,70 @@ def test_structured_values_lose_generated_ids_and_versions() -> None:
         "note": "see finding~demo.sym.a",
     }
     assert ro.normalize(with_itemization("finding:derived:" + "f" * 24, "v1")) == record
+
+
+def test_every_row_of_a_multi_row_rule_is_keyed_by_symbol() -> None:
+    first = saved()
+    rows = first["report"]["dispositions"]
+    rows.append({"artifact_id": "demo.rule.b", "disposition": "published", "symbol": "demo.sym.b2",
+                 "finding_id": F2, "act_id": ACT, "pins": []})
+    record = ro.normalize(first)
+    assert "demo.rule.b" not in record["rows"]
+    assert {"demo.rule.b|None", "demo.rule.b|demo.sym.b2"} <= record["rows"].keys()
+    rows.reverse()
+    assert ro.normalize(first) == record
+
+
+def test_materialize_pins_the_current_tree() -> None:
+    person: dict[str, Any] = {"bundles": ["tax.us.2025.w2-vocabulary"], "acts": [
+        {"act_id": "demo.genesis", "kind": "horizon-genesis", "payload": {
+            "family": {"id": "tax.us.2025.w2"}, "scope": {"tax-year": "2025", "subject": "demo.primary"},
+            "horizon_id": "demo.h0"}},
+    ]}
+    acts = ro.materialize(person)
+    assert [act["kind"] for act in acts] == ["bundle-adoption", "horizon-genesis", "package-adoption"]
+    assert [act["committed_against"] for act in acts] == [0, 1, 2]
+    package = ro.current_package()
+    assert acts[1]["payload"]["family"] == {
+        "id": "tax.us.2025.w2",
+        "version": next(m["version"] for m in package["members"] if m["id"] == "tax.us.2025.w2"),
+    }
+    assert acts[2]["payload"]["package"]["version"] == package["version"]
+    assert person["acts"][0]["payload"]["family"] == {"id": "tax.us.2025.w2"}
+    with pytest.raises(ValueError, match="not a member"):
+        ro.materialize({"bundles": ["demo.no-such-bundle"], "acts": []})
+
+
+# Ids the committed fixtures may carry: synthetic person data, the product's
+# own generated box 4 ids, and current-tree content ids.
+ALLOWED_ID = re.compile(r"^(?:demo[.-]|f\.closure\.demo\.|f1099k\.|tax\.us\.2025\.)")
+ID_KEYS = ("id", "act_id", "horizon_id", "predecessor", "evidence_id", "contribution_id", "finding_id")
+
+
+def _ids(node: Any, key: str = "") -> list[str]:
+    if isinstance(node, dict):
+        return [found for k, v in node.items() for found in _ids(v, k)]
+    if isinstance(node, list):
+        return [found for item in node for found in _ids(item, key)]
+    return [node] if isinstance(node, str) and key in ID_KEYS else []
+
+
+def test_committed_fixtures_hold_no_local_paths_and_only_synthetic_ids() -> None:
+    # envelope_scan cannot read inside the .xz files, so check them here.
+    for path in (ro.INPUTS, ro.RECORDS):
+        text = lzma.decompress(path.read_bytes()).decode("utf-8")
+        assert not ro.LOCAL_PATH.search(text), path.name
+        assert not re.search(r"@[A-Za-z0-9-]+\.[A-Za-z]{2,}", text), path.name
+    inputs = ro.load_inputs()
+    bad = sorted({i for person in inputs.values() for i in _ids(person["acts"]) if not ALLOWED_ID.match(i)})
+    assert not bad, bad[:10]
+    refs = {
+        ref.split(":", 1)[1].removeprefix("finding~")
+        for record in ro.load_records().values()
+        for section in ("rows", "publications")
+        for entry in (record.get(section) or {}).values()
+        for item in (entry if isinstance(entry, list) else [entry])
+        for ref in item.get("depends_on", [])
+    }
+    bad = sorted(ref for ref in refs if not ALLOWED_ID.match(ref))
+    assert not bad, bad[:10]

@@ -7,7 +7,8 @@ invariant record: run outcome, every report row (disposition, block or
 refusal code, missing names, value) with the set of facts it depends on, the
 publications no row names, and every page line's value, disposition and
 codes. Presentation (sentences, layout, question wording, ordering) is not in
-the record. ``tests/fixtures/reference_outputs/README.md`` says exactly what
+the record. Inputs are committed version-free (``person_acts``) and made
+runnable on whatever tree is checked out by ``materialize``. ``tests/fixtures/reference_outputs/README.md`` says exactly what
 is kept, what is normalized and why.
 
 Generate (slow; the inputs build from old-core test helpers, once):
@@ -42,6 +43,8 @@ import re
 import sys
 import tempfile
 import time
+from datetime import datetime, timedelta, timezone
+from functools import cache
 from typing import Any, Iterable, Mapping, Sequence
 
 REPO = Path(__file__).resolve().parent.parent
@@ -57,9 +60,12 @@ ALLOWED = FIXTURES / "allowed_differences.json"
 CONTENT = REPO / "packages/content/tax/2025"
 RELEASES = REPO / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
 RECORD_FORMAT = "reference-record.1"
-INPUT_FORMAT = "reference-inputs.1"
+INPUT_FORMAT = "reference-inputs.2"
 SOURCE_CORE = "v125"  # the core the inputs were migrated to when generated
 RUN_ID = "demo.reference-outputs.run"
+PACKAGE_STEM = "core-calculations"
+ACT_EPOCH = datetime(2026, 1, 1, tzinfo=timezone.utc)
+RELEASE_ID = "demo.release.sli-worksheet-integration.2025"
 RUN_SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_USER = "demo.user.filer-1"
 
@@ -82,16 +88,98 @@ Acts = list[Json]
 # --------------------------------------------------------------------------
 
 
-def current_surface() -> Any:
-    """The publication surface: the newest published-packages registry."""
-    from packages.derivation.production_resolver import PublicationSurface
-
+def _newest(paths: Iterable[Path]) -> Path:
     def number(path: Path) -> int:
         match = re.search(r"\.v(\d+)\.json$", path.name)
         return int(match.group(1)) if match else -1
 
-    registry = max(CONTENT.glob("published-packages.v*.json"), key=number)
-    return PublicationSurface(RELEASES, registry, CONTENT)
+    return max(paths, key=number)
+
+
+def current_surface() -> Any:
+    """The publication surface: the newest published-packages registry."""
+    from packages.derivation.production_resolver import PublicationSurface
+
+    return PublicationSurface(RELEASES, _newest(CONTENT.glob("published-packages.v*.json")), CONTENT)
+
+
+@cache
+def current_package() -> Json:
+    """The newest core-calculations package of the current tree."""
+    return dict(json.loads(_newest(CONTENT.glob(f"package.{PACKAGE_STEM}.v*.json")).read_bytes()))
+
+
+@cache
+def current_release() -> Path:
+    return _newest(RELEASES.glob(f"{RELEASE_ID}.v*.json"))
+
+
+@cache
+def _member_versions(role: str) -> dict[str, str]:
+    return {m["id"]: m["version"] for m in current_package()["members"] if m["role"] == role}
+
+
+@cache
+def _bundle_bodies() -> dict[tuple[str, str], Json]:
+    found: dict[tuple[str, str], Json] = {}
+    for path in CONTENT.glob("*.json"):
+        if "vocabulary" not in path.name and "bundle" not in path.name:
+            continue
+        body = json.loads(path.read_bytes())
+        if isinstance(body, dict) and str(body.get("schema", "")).startswith("bundle."):
+            found[body["id"], body["version"]] = body
+    return found
+
+
+def bundle_body(bundle_id: str) -> Json:
+    """The current tree's body of one fact-type bundle (the package's version)."""
+    version = _member_versions("fact-type-bundle").get(bundle_id)
+    if version is None:
+        raise ValueError(f"bundle {bundle_id} is not a member of the current package")
+    return _bundle_bodies()[bundle_id, version]
+
+
+def materialize(person: Mapping[str, Any]) -> Acts:
+    """A runnable act list from version-free person acts and the current tree.
+
+    Adds one bundle adoption per named bundle (the current package's version
+    and body), fills every family pin with the current package's family
+    version, numbers the envelopes, and appends the adoption of the current
+    package and release.
+    """
+    families = _member_versions("source-family")
+    acts: Acts = []
+
+    def append(act_id: str, kind: str, payload: Json) -> None:
+        acts.append({
+            "schema": "act.v1", "act_id": act_id, "kind": kind, "actor": SCOPE_USER,
+            "at": (ACT_EPOCH + timedelta(seconds=len(acts))).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "committed_against": len(acts), "payload": payload,
+        })
+
+    for index, bundle_id in enumerate(person["bundles"]):
+        append(f"demo.reference.bundle.{index:03d}", "bundle-adoption", {"bundle": bundle_body(bundle_id)})
+    for act in person["acts"]:
+        payload = json.loads(json.dumps(act["payload"]))
+        if "family" in payload:
+            family_id = payload["family"]["id"]
+            if family_id not in families:
+                raise ValueError(f"family {family_id} is not a member of the current package")
+            payload["family"] = {"id": family_id, "version": families[family_id]}
+        append(act["act_id"], act["kind"], payload)
+    package = current_package()
+    release = current_release()
+    append("demo.reference.adopt", "package-adoption", {
+        "audit": {"note": RUN_ID},
+        "package": {"id": package["id"], "version": package["version"], "checksum": package["package_checksum"]},
+        "release": {
+            "id": RELEASE_ID, "version": json.loads(release.read_bytes())["version"],
+            "checksum": hashlib.sha256(release.read_bytes()).hexdigest(),
+        },
+        "revision": len(acts),
+        "scope": dict(RUN_SCOPE),
+    })
+    return acts
 
 
 def run_saved(acts: Sequence[Mapping[str, Any]]) -> Json:
@@ -189,9 +277,15 @@ def normalize(saved: Mapping[str, Any]) -> Json:
 
     rows: Json = {}
     named: set[str] = set()
-    for row in report.get("dispositions") or []:
+    dispositions = report.get("dispositions") or []
+    per_rule: dict[str, int] = {}
+    for row in dispositions:
+        per_rule[str(row.get("artifact_id"))] = per_rule.get(str(row.get("artifact_id")), 0) + 1
+    for row in dispositions:
+        # A rule with several rows keys every one of them by symbol too, so
+        # no key depends on row order.
         key = str(row.get("artifact_id"))
-        if key in rows:
+        if per_rule[key] > 1:
             key = f"{key}|{row.get('symbol')}"
         if key in rows:
             raise ValueError(f"two report rows share artifact and symbol: {key}")
@@ -385,13 +479,20 @@ def _load_gz(path: Path) -> Any:
         return json.loads(handle.read())
 
 
-def load_inputs(path: Path = INPUTS) -> dict[str, Acts]:
-    """Committed inputs: a pool of distinct acts and, per list, its indexes."""
+def load_inputs(path: Path = INPUTS) -> dict[str, Json]:
+    """Committed inputs: per list, its bundle ids and version-free person acts.
+
+    Distinct acts are stored once in ``pool``; a list names them by index.
+    ``materialize`` turns one into a runnable list on the current tree.
+    """
     body = _load_xz(path)
     if body.get("format") != INPUT_FORMAT:
         raise ValueError("unexpected reference input format")
     pool = body["pool"]
-    return {key: [pool[i] for i in indexes] for key, indexes in body["lists"].items()}
+    return {
+        key: {"bundles": entry["bundles"], "acts": [pool[i] for i in entry["acts"]]}
+        for key, entry in body["lists"].items()
+    }
 
 
 def load_records(path: Path = RECORDS) -> dict[str, Json]:
@@ -401,8 +502,8 @@ def load_records(path: Path = RECORDS) -> dict[str, Json]:
     return dict(body["records"])
 
 
-def _compare_one(key: str, acts: Acts, expected: Json) -> tuple[str, list[Json]]:
-    return key, diff_records(expected, record_for(acts))
+def _compare_one(key: str, person: Json, expected: Json) -> tuple[str, list[Json]]:
+    return key, diff_records(expected, record_for(materialize(person)))
 
 
 def compare(keys: Sequence[str] | None = None, workers: int | None = None) -> tuple[dict[str, list[Json]], int]:
@@ -465,6 +566,13 @@ def demo_lists() -> list[tuple[str, Acts, bool]]:
     found += [(f"demo/blocked-cause-named/{k.removeprefix('synthetic/')}", list(a), False)
               for k, a in l10.prior_starts(l10_core)]
 
+    for name, source in (("coverage", coverage_lists), ("eic", eic_lists), ("sch8812-line2b", sch8812_lists),
+                         ("ctc-presentation", ctc_presentation_lists)):
+        try:
+            found += source()
+        except Exception as exc:  # noqa: BLE001 - a source that cannot build is reported, not fatal
+            print(f"demo source {name} failed: {type(exc).__name__}: {_mask(str(exc))[:200]}", flush=True)
+
     try:
         from tests import evidence_loader
 
@@ -474,6 +582,134 @@ def demo_lists() -> list[tuple[str, Acts, bool]]:
     except (ImportError, AttributeError):
         pass
     return found
+
+
+def coverage_lists() -> list[tuple[str, Acts, bool]]:
+    """Complete returns that reach the bottom line, one per form family.
+
+    Built like the blocked-cause-named personas (complete for core v117 with
+    the sale harness's standard answers, which answer the bottom-line questions), with the
+    1099-K family closed so lines 25b to 37 can publish, at several amounts
+    and with and without estimated payments.
+    """
+    import copy
+
+    from tests import test_w2g_gambling as w2g
+    from tests.helpers import current_core_returns as ccr
+    from tests.test_form_1099_k_income import _splice_many
+    from tools import recorded_replay as rr
+
+    h = rr._get_harness()
+    probe = rr._module("ro_inventory_probe", MILESTONES / "sale-block-explanations-evidence/inventory_probe.py")
+    core = rr.resolve_core("v117")
+
+    def complete(acts: Acts) -> Acts:
+        acts = copy.deepcopy(acts)
+        for name in h.OPEN_BUNDLES:
+            h.adopt(acts, name)
+        for kind in ("noncovered", "no1099b", "codeb"):
+            for term in h.TERMS:
+                for scalar in (None, *h.SALE_KINDS[kind]["kinds"]):
+                    fam = h.family_id(kind, term, scalar)
+                    h._add(acts, "horizon-genesis", {
+                        "family": {"id": fam, "version": h.SALE_KINDS[kind]["version"]},
+                        "scope": {"tax-year": h.YEAR, "subject": "demo.primary"},
+                        "horizon_id": f"demo.cov.{fam.removeprefix('tax.us.2025.')}.h0",
+                    })
+        acts = h.answer(h.renumber(acts), **h.honest(set()))
+        return list(probe.add_standard_answers(acts, core, h, ccr, has_1099b=False, tag="cov"))
+
+    def base(wages: float = 50000.0) -> Acts:
+        acts: Acts = json.loads(json.dumps(ccr.base_return()))
+        if wages != 50000.0:
+            for act in acts:
+                finding = (act.get("payload") or {}).get("finding") or \
+                    ((act.get("payload") or {}).get("member") or {}).get("finding") or {}
+                if str(finding.get("fact_id", "")).startswith("tax.us.2025.w2.box1-wages|"):
+                    finding["value"] = wages
+        return acts
+
+    people: dict[str, Acts] = {
+        "wages-30000": base(30000.0),
+        "wages-50000": base(),
+        "wages-120000": base(120000.0),
+        "mortgage-8400": ccr.add_mortgage_itemizer(base(), 8400.0),
+        "mortgage-24000": ccr.add_mortgage_itemizer(base(120000.0), 24000.0),
+        "student-loan-600": ccr.add_student_loan_interest_1098e(base(), [600.0]),
+        "student-loan-2500": ccr.add_student_loan_interest_1098e(base(30000.0), [2500.0]),
+        "w2g-6000": ccr.add_gambling_losses(w2g._w2g_return([(6000.0, 1440.0)]), [2000.0]),
+        "w2g-12000": w2g._w2g_return([(12000.0, 2880.0), (1500.0, 0.0)]),
+        "foreign-tax-30": ccr.add_foreign_tax_1099div(base(), [30.0]),
+        "tax-exempt-interest-120": ccr.add_tax_exempt_interest_1099int(base(), [120.0]),
+        "children-3": ccr.part_ii_b_return(box4=300.0, box6=200.0),
+        "children-1": ccr.part_ii_b_return(box4=0.0, box6=0.0, wages=30000.0, children=1),
+        "children-2": ccr.part_ii_b_return(box4=500.0, box6=300.0, wages=60000.0, children=2),
+        "f1099k-box4-50": _splice_many(base(), statements=[(0.0, None)]),
+        "f1099k-two-statements": _splice_many(base(), statements=[(0.0, None), (0.0, None)]),
+    }
+    found: list[tuple[str, Acts, bool]] = []
+    for name, acts in people.items():
+        if not name.startswith("f1099k"):
+            acts = _splice_many(acts, statements=[], closed=True)
+        done = complete(acts)
+        found.append((f"demo/coverage/{name}", done, True))
+        estimated = json.loads(json.dumps(done))
+        for act in estimated:
+            finding = (act.get("payload") or {}).get("finding") or {}
+            if finding.get("id") == "demo.t2.estimated":
+                finding["value"] = 3000.0
+        if estimated != done:
+            found.append((f"demo/coverage/{name}/estimated-3000", estimated, True))
+    return found
+
+
+def eic_lists() -> list[tuple[str, Acts, bool]]:
+    """Earned income credit returns of the EIC census probe (head of household
+    with a child at several earnings, and the claimable-as-dependent cases)."""
+    from tools import recorded_replay as rr
+
+    probe = rr._module("ro_eicq_probe", MILESTONES / "eic-answer-questions-evidence/probe.py")
+    keys = [key for key in probe.base.KEYS]
+    keys += ["single/none/7000", "mfj/none/16000"]
+    found: list[tuple[str, Acts, bool]] = []
+    for key in keys:
+        try:
+            found.append((f"demo/eic/{key}", list(probe.build(key, "-")), True))
+        except Exception as exc:  # noqa: BLE001 - a key this probe cannot build is reported
+            print(f"eic {key} failed: {type(exc).__name__}", flush=True)
+    return found
+
+
+def sch8812_lists() -> list[tuple[str, Acts, bool]]:
+    """Schedule 8812 line 2b controls (every template, the explicit answers)."""
+    from tools import recorded_replay as rr
+
+    probe = rr._module("ro_sch8812_probe", MILESTONES / "sch8812-line2b-evidence/probe.py")
+    found: list[tuple[str, Acts, bool]] = []
+    for name, case in sorted(probe.cases().items()):
+        if not any(tag in name for tag in ("explicit-absent-wins", "eic-proves", "neither-answered", "exclusion-only")):
+            continue
+        acts = case[0] if isinstance(case, tuple) else case
+        found.append((f"demo/sch8812-line2b/{name}", list(acts), True))
+    return found
+
+
+def ctc_presentation_lists() -> list[tuple[str, Acts, bool]]:
+    """The child tax credit and dependent tie-breaker presentation returns."""
+    from tests import test_child_tax_credit_presentation as ctc
+    from tests import test_dtb_presentation as dtb
+
+    def person(acts: Any) -> Acts:
+        # These tests adopt the core they were written for; the reference
+        # adopts the current core, so their own adoption is left out.
+        return [act for act in json.loads(json.dumps(acts)) if act["kind"] != "package-adoption"]
+
+    return [
+        ("demo/ctc/joint-two-children", person(ctc._acts_joint_two_children()), True),
+        ("demo/ctc/hoh-one-child-and-unclaimed-17", person(ctc._acts_hoh_one_child_and_unclaimed_17()), True),
+        ("demo/dtb/single-parent-wins", person(dtb._acts_single_parent_wins()), True),
+        ("demo/dtb/single-grandparent-loses", person(dtb._acts_single_grandparent_loses()), True),
+    ]
 
 
 def corpus() -> list[tuple[str, Acts, bool]]:
@@ -498,6 +734,154 @@ def _scratch_name(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()[:20] + ".json"
 
 
+HORIZON_KEY = re.compile(r"(?:^|[|,])family-horizon=([^,]+)")
+
+
+def person_acts(prepared: Acts) -> Json:
+    """The version-free person acts of a list prepared for the source core.
+
+    Projects the prepared list, keeps the current findings and rebuilds the
+    record from them: entities as recorded; per current horizon chain of a
+    family the current package still has, a genesis and one member
+    transition per current member, ending at the recorded current horizon
+    id (closure facts key on it); every other current finding as a plain
+    assertion. Bundle adoptions, package adoption, family handovers,
+    retractions, withdrawn members, displaced corrections and anything on a
+    retired family or fact type are left out; ``materialize`` adds the
+    current tree's bundles and adoption back. Acts keep their recorded order;
+    an assertion keyed on a horizon waits until that horizon exists.
+    """
+    from packages.kernel.currency import compute_currency
+    from packages.kernel.findings import companion_registry_for_package, project
+    from tools.sale_amounts_migration import registry
+
+    core_id = f"tax.us.2025.package.{PACKAGE_STEM}"
+    state = project(tuple(prepared), companion_registry_for_package(registry(), (core_id, SOURCE_CORE)))
+    current = compute_currency(state).current_finding_ids
+    package_bundles = _member_versions("fact-type-bundle")
+    families = _member_versions("source-family")
+
+    bundles: list[str] = []
+    origin: dict[str, int] = {}  # finding id -> position of the act that recorded it
+    member_of: dict[str, tuple[str, Json, int]] = {}  # fact id -> family id, scope, transition position
+    genesis_at: dict[tuple[str, str], int] = {}
+    entities: list[tuple[int, Json]] = []
+    supports: dict[str, tuple[int, Json]] = {}  # evidence or contribution id -> its act
+    for position, act in enumerate(prepared):
+        kind, payload = act["kind"], act["payload"]
+        if kind == "bundle-adoption":
+            bundle_id = payload["bundle"]["id"]
+            if bundle_id in package_bundles and bundle_id not in bundles:
+                bundles.append(bundle_id)
+        elif kind == "assertion":
+            origin[payload["finding"]["id"]] = position
+        elif kind == "member-transition" and payload["member"]["action"] in ("assert", "reclassify"):
+            finding = payload["member"]["finding"]
+            origin[finding["id"]] = position
+            member_of[finding["fact_id"]] = (payload["family"]["id"], payload["scope"], position)
+        elif kind == "horizon-genesis":
+            genesis_at.setdefault((payload["family"]["id"], json.dumps(payload["scope"], sort_keys=True)), position)
+        elif kind == "entity-introduced":
+            entities.append((position, {"act_id": act["act_id"], "kind": kind, "payload": payload}))
+        elif kind == "evidence-submitted":
+            supports[payload["evidence"]["id"]] = (position, {"act_id": act["act_id"], "kind": kind, "payload": payload})
+        elif kind == "contribution":
+            supports[payload["contribution"]["id"]] = (position, {"act_id": act["act_id"], "kind": kind, "payload": payload})
+
+    plan: list[tuple[float, int, Json]] = [(float(p), 0, a) for p, a in entities]
+    created_at: dict[str, float] = {}
+    kept: set[str] = set()
+    for (family_id, _version, scope_items), final in sorted(state.horizon_state.current_by_chain.items()):
+        if family_id not in families:
+            continue
+        scope = dict(scope_items)
+        chain = (family_id, json.dumps(scope, sort_keys=True))
+        members = sorted(
+            (member_of[f["fact_id"]][2], fid, f) for fid, f in state.findings.items()
+            if fid in current and f["fact_id"] in member_of
+            and member_of[f["fact_id"]][:2] == (family_id, scope)
+        )
+        ids = [f"{final}.rebuilt.{i}" for i in range(len(members))] + [final]
+        start = float(genesis_at.get(chain, members[0][0] if members else 0))
+        plan.append((start, 1, {"act_id": f"{ids[0]}.genesis", "kind": "horizon-genesis", "payload": {
+            "family": {"id": family_id}, "scope": scope, "horizon_id": ids[0]}}))
+        created_at[ids[0]] = start
+        for index, (position, fid, finding) in enumerate(members):
+            at = max(float(position), start)
+            plan.append((at, 2, {"act_id": f"{ids[index + 1]}.member", "kind": "member-transition", "payload": {
+                "family": {"id": family_id}, "scope": scope,
+                "member": {"action": "assert", "finding": finding},
+                "successor": {"id": ids[index + 1], "predecessor": ids[index]}}}))
+            created_at[ids[index + 1]] = at
+            kept.add(fid)
+
+    dropped: dict[str, int] = {}
+    for fid in sorted(current - kept, key=lambda f: origin.get(f, -1)):
+        finding = state.findings[fid]
+        if fid not in origin:
+            dropped["not recorded by an assertion"] = dropped.get("not recorded by an assertion", 0) + 1
+            continue
+        if finding["fact_id"] in member_of:
+            dropped["member of a retired family"] = dropped.get("member of a retired family", 0) + 1
+            continue
+        at = float(origin[fid])
+        horizon = HORIZON_KEY.search(finding["fact_id"])
+        if horizon:
+            if horizon.group(1) not in created_at:
+                dropped["keyed on a retired horizon"] = dropped.get("keyed on a retired horizon", 0) + 1
+                continue
+            at = max(at, created_at[horizon.group(1)] + 0.5)
+        plan.append((at, 3, {"act_id": f"{fid}.assert", "kind": "assertion", "payload": {"finding": finding}}))
+    # Evidence and contributions the kept findings name (or a kept
+    # contribution names) stay at their recorded positions.
+    wanted: set[str] = set()
+    for _, _, act in plan:
+        finding = act["payload"].get("finding") or (act["payload"].get("member") or {}).get("finding") or {}
+        wanted.update(finding.get("evidence_ids") or ())
+        if finding.get("contribution_id"):
+            wanted.add(finding["contribution_id"])
+    for ident in list(wanted):
+        if ident in supports and supports[ident][1]["kind"] == "contribution":
+            wanted.add(supports[ident][1]["payload"]["contribution"].get("evidence_id", ""))
+    for ident in sorted(wanted & supports.keys(), key=lambda i: supports[i][0]):
+        position, act = supports[ident]
+        plan.append((float(position), 0, act))
+    plan.sort(key=lambda item: (item[0], item[1]))
+    return {"bundles": bundles, "acts": [act for _, _, act in plan], "dropped": dropped}
+
+
+def _answer_f1099k_box4(key: str, prepared: Acts) -> Acts:
+    """Close the Form 1099-K box 4 family (with box 4 amounts for the 1099-K
+    returns) through the product's own durable writers, so line 25b and the
+    lines after it can publish."""
+    from packages.kernel.act_log import ActLog
+    from packages.tax.f1099k_statement_recording import close_f1099k_box4_durably, record_f1099k_box4_durably
+    from tools.sale_amounts_migration import registry
+
+    with tempfile.TemporaryDirectory() as tmp:
+        log = ActLog(Path(tmp) / "acts.jsonl", registry())
+        package_act, = (act for act in prepared if act["kind"] == "package-adoption")
+        ordered = [package_act, *(act for act in prepared if act is not package_act)]
+        ordered = [{**act, "committed_against": index} for index, act in enumerate(ordered)]
+        log.append_batch(ordered, expected_revision=0)
+
+        def provenance(note: str) -> Json:
+            return {"submission_id": f"demo.reference.{note}", "actor": SCOPE_USER,
+                    "at": "2026-12-02T12:00:00Z", "expected_revision": log.read().revision}
+
+        if "f1099k-box4-50" in key:
+            record_f1099k_box4_durably(log, log.registry, amounts=[(
+                {"payer": "demo.platform.a", "statement": "demo.stmt.a", "tax-year": "2025"}, 50.0,
+            )], **provenance("box4"))
+        if "f1099k-two-statements" in key:
+            record_f1099k_box4_durably(log, log.registry, amounts=[
+                ({"payer": "demo.platform.a", "statement": "demo.stmt.a", "tax-year": "2025"}, 25.0),
+                ({"payer": "demo.platform.b", "statement": "demo.stmt.b", "tax-year": "2025"}, 0.0),
+            ], **provenance("box4"))
+        close_f1099k_box4_durably(log, log.registry, **provenance("box4-closed"))
+        return [dict(act) for act in log.read().acts]
+
+
 def build_one(key: str, acts: Acts, migrate: bool, out_dir: str) -> str:
     """Migrate, prepare for the current core, run, and save to the scratch dir."""
     from tools import recorded_replay as rr
@@ -515,6 +899,9 @@ def build_one(key: str, acts: Acts, migrate: bool, out_dir: str) -> str:
         harness = rr._get_harness()
         with harness.loader_entries(core):
             prepared = rr.prepare_replay_acts(core, migrated, RUN_ID, harness=harness)
+        if key.startswith("demo/coverage/"):
+            stage = "form 1099-K box 4 answers"
+            prepared = _answer_f1099k_box4(key, prepared)
     except Exception as exc:  # noqa: BLE001 - recorded as an exclusion with its reason
         result["excluded"] = {"stage": stage, "error": type(exc).__name__, "message": _mask(str(exc))[:400]}
     else:
@@ -548,12 +935,14 @@ def build(scratch: Path, workers: int) -> None:
                 print(f"[{done}/{len(futures)}] {time.time() - started:.0f}s", flush=True)
 
 
-def assemble(scratch: Path) -> None:
+def _person_one(path: str) -> Json:
+    return person_acts(json.loads(Path(path).read_text(encoding="utf-8"))["acts"])
+
+
+def assemble(scratch: Path, workers: int) -> None:
+    """Write the fixtures: version-free inputs, records from the prepared runs."""
     keys = json.loads((scratch / "keys.json").read_text(encoding="utf-8"))
-    pool: list[Json] = []
-    index: dict[str, int] = {}
-    lists: dict[str, list[int]] = {}
-    records: dict[str, Json] = {}
+    results: dict[str, Json] = {}
     excluded: dict[str, Json] = {}
     row_keys: set[str] = set()
     for key in keys:
@@ -563,27 +952,37 @@ def assemble(scratch: Path) -> None:
             continue
         row_keys.update(result["row_keys"])
         raw = scratch / "lists" / _scratch_name(key).replace(".json", ".saved.json.gz")
-        if raw.exists():
-            result["record"] = normalize(_load_gz(raw))
+        results[key] = normalize(_load_gz(raw))
+    ctx = multiprocessing.get_context("spawn")
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as pool_exec:
+        people = dict(zip(results, pool_exec.map(
+            _person_one, [str(scratch / "lists" / _scratch_name(key)) for key in results], chunksize=8,
+        )))
+    pool: list[Json] = []
+    index: dict[str, int] = {}
+    lists: dict[str, Json] = {}
+    dropped: dict[str, int] = {}
+    for key, person in people.items():
         refs = []
-        for act in result["acts"]:
+        for act in person["acts"]:
             d = digest(act)
             if d not in index:
                 index[d] = len(pool)
                 pool.append(act)
             refs.append(index[d])
-        lists[key] = refs
-        records[key] = result["record"]
+        lists[key] = {"bundles": person["bundles"], "acts": refs}
+        for reason, count in person["dropped"].items():
+            dropped[reason] = dropped.get(reason, 0) + count
     FIXTURES.mkdir(parents=True, exist_ok=True)
-    _dump_xz(INPUTS, {"format": INPUT_FORMAT, "source_core": SOURCE_CORE, "pool": pool, "lists": lists})
-    _dump_xz(RECORDS, {"format": RECORD_FORMAT, "records": records})
+    _dump_xz(INPUTS, {"format": INPUT_FORMAT, "pool": pool, "lists": lists})
+    _dump_xz(RECORDS, {"format": RECORD_FORMAT, "records": results})
     EXCLUDED.write_text(json.dumps({"excluded": excluded}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     outcomes: dict[str, int] = {}
-    for record in records.values():
+    for record in results.values():
         outcomes[str(record["outcome"])] = outcomes.get(str(record["outcome"]), 0) + 1
     print(json.dumps({
-        "lists": len(keys), "kept": len(records), "excluded": len(excluded), "outcomes": outcomes,
-        "distinct_acts": len(pool), "report_row_keys": sorted(row_keys),
+        "lists": len(keys), "kept": len(results), "excluded": len(excluded), "outcomes": outcomes,
+        "distinct_acts": len(pool), "report_row_keys": sorted(row_keys), "dropped_findings": dropped,
         "inputs_bytes": INPUTS.stat().st_size, "records_bytes": RECORDS.stat().st_size,
     }, indent=2))
 
@@ -596,6 +995,7 @@ def main() -> None:
     b.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     a = sub.add_parser("assemble")
     a.add_argument("--scratch", type=Path, required=True)
+    a.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     c = sub.add_parser("compare")
     c.add_argument("--workers", type=int, default=None)
     c.add_argument("--only", default="*", help="fnmatch glob over list keys")
@@ -605,7 +1005,7 @@ def main() -> None:
     if args.command == "build":
         build(args.scratch, args.workers)
     elif args.command == "assemble":
-        assemble(args.scratch)
+        assemble(args.scratch, args.workers)
     elif args.command == "show":
         print(json.dumps(load_records()[args.key], indent=1, sort_keys=True))
     else:

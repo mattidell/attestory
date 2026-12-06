@@ -1,13 +1,14 @@
 """The Stage 2A oracle: committed inputs, run on this tree, match the records.
 
 `tests/fixtures/reference_outputs/` holds every recorded act list and demo
-start, already migrated to the current core, and the invariant record each
-produced (see the README there). A difference fails unless
+start as version-free person acts, and the invariant record each produced on
+core v125 (see the README there). `materialize` adds the current tree's
+bundles, family versions and package adoption at run time. A difference fails unless
 `allowed_differences.json` names it with a reason.
 
 Two tests, both in the live lane (they drive the real coordinator):
 
-* a fixed sample of lists, always run with the full suite (~1 minute);
+* one list from each source, always run with the full suite (~1 minute);
 * every list, only with REFERENCE_OUTPUTS=1, because the whole corpus costs
   about 20 CPU-minutes, several minutes even across all cores, which the
   merge gate should not pay on every PR. Run it before merging any change
@@ -29,7 +30,8 @@ pytestmark = pytest.mark.live
 SAMPLE_PREFIXES = (
     "recorded/v83/track0/", "recorded/v83/returns/", "recorded/v83/zero/", "recorded/v84/", "recorded/v85/",
     "recorded/v82/", "recorded/v81/", "demo/citation-labels-plain/", "demo/box7-loss-reason/",
-    "demo/line10-both-questions/", "demo/blocked-cause-named/",
+    "demo/line10-both-questions/", "demo/blocked-cause-named/", "demo/coverage/", "demo/eic/",
+    "demo/sch8812-line2b/", "demo/ctc/", "demo/dtb/",
 )
 
 
