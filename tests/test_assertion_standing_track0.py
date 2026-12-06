@@ -91,7 +91,7 @@ CP_KEYS: list[dict[str, Any]] = [
 ]
 
 BUNDLE_V1 = {
-    "schema": "bundle.v1",
+    "schema": "bundle.v1", "version": "v1",
     "id": "demo.track0.vocabulary",
     "label": "Track 0 vocabulary",
     "fact_types": [
@@ -108,17 +108,17 @@ BUNDLE_V1 = {
 # bundle's declared schema and has no v3 branch - so the policy-gate cases are
 # exercised at the projection boundary only (P2 observation O8a-V3).
 BUNDLE_V3 = {
-    "schema": "bundle.v3",
+    "schema": "bundle.v1", "version": "v1",
     "id": "demo.track0.policies",
     "label": "Track 0 policy vocabulary",
     "fact_types": [
-        ft(LOCKED, LITERAL_YEAR, {"enum": ["a", "b"]}, schema="fact-type.v3", policy="locked"),
-        ft(GATE, LITERAL_YEAR, {"type": "boolean"}, schema="fact-type.v3"),
+        ft(LOCKED, LITERAL_YEAR, {"enum": ["a", "b"]}, schema="fact-type.v1", policy="locked"),
+        ft(GATE, LITERAL_YEAR, {"type": "boolean"}, schema="fact-type.v1"),
         ft(
             GATED,
             LITERAL_YEAR,
             {"type": "number"},
-            schema="fact-type.v3",
+            schema="fact-type.v1",
             policy="closed-on-attestation",
             gate=GATE,
         ),
@@ -236,7 +236,7 @@ class TestRevisionLayer(Track0Base):
         revision = 0
         # bundle.v3 cannot be committed to the log (see BUNDLE_V3's note), so
         # the logged prefix carries the v1 vocabulary only.
-        logged = [a for a in base_acts() if a["payload"].get("bundle", {}).get("schema") != "bundle.v3"]
+        logged = [a for a in base_acts() if a["payload"].get("bundle", {}).get("schema") != "bundle.v1"]
         committed: list[dict[str, Any]] = []
         for index, a in enumerate(logged):
             entry = {**a, "act_id": f"demo-log-act-{index:03d}", "committed_against": index}
@@ -790,13 +790,13 @@ class TestL11MeasuredDisagreements(Track0Base):
     SOURCE_TYPE = "demo.unconsumed.amount"
     SOURCE_FACT = f"{SOURCE_TYPE}|tax-year=2025"
     SOURCE_BUNDLE = {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "demo.track0b.source",
         "version": "v1",
         "label": "Track 0-B source bundle",
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": SOURCE_TYPE,
                 "version": "v1",
                 "title": "Unconsumed demo amount",

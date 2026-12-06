@@ -15,7 +15,6 @@ import pytest
 from packages.derivation.evaluator import AccessLog, Environment, EvalBlocked, evaluate
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.presentation_projection import _closure_question_reasons
-from packages.tax.loader import later_any_arm_refs_while_count_blocked
 from tests import evidence_loader
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -189,14 +188,6 @@ def _scalars(values: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def test_switch_is_on_from_core_v76() -> None:
-    assert live_coordinate_run.__module__ == "packages.derivation.live"
-    assert later_any_arm_refs_while_count_blocked(CORE, "v76") is True
-    assert later_any_arm_refs_while_count_blocked(CORE, "v75") is False
-    assert later_any_arm_refs_while_count_blocked(CORE, "v74") is False
-    assert later_any_arm_refs_while_count_blocked("tax.us.2025.package.interest-slice", "v76") is False
-
-
 def test_later_ref_is_recorded_only_when_a_compared_set_has_a_member() -> None:
     when = {
         "op": "any",
@@ -251,7 +242,7 @@ def test_mixed_closure_row_names_the_family_and_the_later_ref() -> None:
     asked = "Enter the Social Security tax withheld."
     members = [
         {
-            "schema": "source-closure-mapping.v3",
+            "schema": "source-closure-mapping.v1",
             "closure_question": closure,
             "family": {"id": family},
         },

@@ -70,7 +70,7 @@ def test_npe_v4_run_scoped_blocked_predecessor_and_sparse() -> None:
     derived = {'demo.finding':finding('demo.finding',[pin('demo.source')])}
     derived['demo.finding']['symbol'] = 'demo.b'
     one = walk_npe(run_id='demo.one', symbol='demo.a', rules=rules, records=records, derived=derived)
-    assert one['schema'] == 'npe-walk.v4'
+    assert one['schema'] == 'npe-walk.v1'
     root = one['nodes'][one['root']]
     assert root['code'] == 'COMPLETENESS_VALUE_VIOLATION'
     predecessor = one['nodes'][root['children'][0]]
@@ -258,7 +258,7 @@ def test_npe_published_finding_cannot_point_to_bare_reference() -> None:
 def test_disposition_finding_cannot_point_to_bare_reference() -> None:
     from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
     graph: dict[str, Any] = {'schema': 'explanation-graph.v1', 'run_id': 'demo.run', 'roots': [], 'nodes': {}}
-    model: dict[str, Any] = {'schema': 'presentation-model.v2', 'runId': 'demo.run', 'pinLabels': {},
+    model: dict[str, Any] = {'schema': 'presentation-model.v1', 'runId': 'demo.run', 'pinLabels': {},
              'sections': [], 'citationGroups': [], 'attachments': [], 'unsupportedSourceFindings': [],
              'explanationGraph': graph, 'sectionRoots': {}, 'dispositionNodes': {}}
     target = _add_valid_bare_reference(graph, 'demo.finding')
@@ -372,7 +372,6 @@ def test_new_publication_retains_exact_version_through_later_collect() -> None:
     fixture = RunnerFixture()
     fixture.setUp()
     run = _Run(fixture.context(sources=[]), fixture.schemas)
-    run.use_v2 = True
     source = run.publish_symbol_finding(rule_id='demo.source.rule', symbol='demo.source', value='1',
         pins=[pin('demo.source.rule', 'computation')], source_name='demo.source', source_fact_id='demo.source.fact')
     access = AccessLog()

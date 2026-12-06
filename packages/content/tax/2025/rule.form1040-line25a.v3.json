@@ -28,7 +28,7 @@
     "tax.us.2025.w2.closure-check"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v15",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

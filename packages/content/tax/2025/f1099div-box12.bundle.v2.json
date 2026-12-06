@@ -26,7 +26,7 @@
         "id": "tax.us.2025.quantity.exempt-interest-dividends",
         "version": "v1"
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "source_amount": true,
       "supersession": {
         "policy": "free"
@@ -55,7 +55,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -87,7 +87,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -107,6 +107,6 @@
   ],
   "id": "tax.us.2025.f1099div.box12.vocabulary",
   "label": "Form 1099-DIV box-12 exempt-interest dividends and box-13 absence/zero authority for tax year 2025 without residual recorded-boxes (box-7 residual succession)",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v2"
 }

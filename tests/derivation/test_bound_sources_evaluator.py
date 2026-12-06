@@ -18,7 +18,7 @@ from packages.derivation.evaluator import (
     EvalBlocked,
     evaluate,
 )
-from packages.derivation.records import CURRENT_RECORD_SCHEMA
+from packages.derivation.records import RECORD_SCHEMA
 from packages.derivation.runner import RECORD_CODES
 from packages.tax.pairing_consequences import _pairing_local_environment
 
@@ -105,7 +105,7 @@ class BoundSourcesEvaluator(unittest.TestCase):
         self.assertEqual(env.bound_sources, {})
 
     def test_record_codes_and_current_schema_include_v9(self) -> None:
-        self.assertEqual(CURRENT_RECORD_SCHEMA, "derivation-record.v9")
+        self.assertEqual(RECORD_SCHEMA, "derivation-record.v1")
         self.assertIn("NOMINEE_ALLOCATIONS_EXCEED_REPORT", RECORD_CODES)
 
 

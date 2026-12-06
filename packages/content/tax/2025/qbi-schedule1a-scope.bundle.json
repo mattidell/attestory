@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.qbi-schedule1a-scope.vocabulary",
   "version": "v1",
   "label": "QBI (line 13a) and Schedule 1-A (line 13b) absence-declaration scope vocabulary",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.qbi.no-qbi-deduction-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-qbi-deduction-declared",
@@ -30,7 +30,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule1a.no-additional-deductions-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-additional-deductions-declared",

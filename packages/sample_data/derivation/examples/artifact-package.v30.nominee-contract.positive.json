@@ -1,5 +1,5 @@
 {
-  "schema": "artifact-package.v30",
+  "schema": "artifact-package.v1",
   "id": "demo.package.nominee-v9-contract",
   "version": "v1",
   "scope": {
@@ -8,30 +8,30 @@
     "family": "individual-income-tax"
   },
   "admitted_schemas": [
-    "bundle.v2",
+    "bundle.v1",
     "citation.v1",
     "quantity-vocabulary.v1",
-    "rule-artifact.v8",
-    "rule-artifact.v9",
+    "rule-artifact.v1",
+    "rule-artifact.v1",
     "source-family.v1"
   ],
   "members": [
     {
       "id": "tax.us.nominee-allocation.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.interest.nominee-reduction.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.scheduleb.adjustment.nominee.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
@@ -55,19 +55,19 @@
     {
       "id": "tax.us.2025.rule.interest.nominee-reduction",
       "role": "computation",
-      "schema": "rule-artifact.v8",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line2b",
       "role": "computation",
-      "schema": "rule-artifact.v9",
+      "schema": "rule-artifact.v1",
       "version": "v8"
     },
     {
       "id": "tax.us.2025.rule.interest.derived-nominee-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v9",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {

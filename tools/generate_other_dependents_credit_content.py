@@ -147,7 +147,7 @@ def _block(code: str) -> dict[str, Any]:
 def _rule(rule_id: str, *, requires: list[str], pins: list[str], value: Any, publishes: str,
           notes: str, subject: str | None = None) -> dict[str, Any]:
     body: dict[str, Any] = {
-        "schema": "rule-artifact.v14", "id": rule_id, "version": "v1", "scope": dict(SCOPE),
+        "schema": "rule-artifact.v1", "id": rule_id, "version": "v1", "scope": dict(SCOPE),
         "role": "computation", "requires": requires,
         "pins": [{"id": p, "origin": "assertion", "role": "input", "version": "v1"} for p in pins],
         "when": True, "value": value, "publishes": publishes,
@@ -164,7 +164,7 @@ def _fact(fact_id: str, entity: tuple[str, str] | None, values: dict[str, Any]) 
     if entity is not None:
         keys.append({"kind": "entity", "name": entity[0], "entity_kind": entity[1]})
     keys.append({"kind": "literal", "name": "tax-year", "values": ["2025"]})
-    return {"id": fact_id, "identity_keys": keys, "nature": "determinable", "schema": "fact-type.v2",
+    return {"id": fact_id, "identity_keys": keys, "nature": "determinable", "schema": "fact-type.v1",
             "supersession": {"policy": "free"}, **values, "version": "v1"}
 
 
@@ -176,13 +176,13 @@ def _closure(fact_id: str, key: str, entity_kind: str, title: str) -> dict[str, 
     return {"id": fact_id, "identity_keys": [
         {"kind": "entity", "name": key, "entity_kind": entity_kind},
         {"kind": "literal", "name": "tax-year", "values": ["2025"]}],
-        "nature": "determinable", "schema": "fact-type.v2", "supersession": {"policy": "free"},
+        "nature": "determinable", "schema": "fact-type.v1", "supersession": {"policy": "free"},
         "title": title, "value_schema": {"type": "boolean"}, "version": "v1"}
 
 
 def _inert(fact_id: str) -> dict[str, Any]:
     return {"id": fact_id, "identity_keys": [{"kind": "literal", "name": "marker", "values": ["unused"]}],
-            "nature": "determinable", "schema": "fact-type.v2", "supersession": {"policy": "free"},
+            "nature": "determinable", "schema": "fact-type.v1", "supersession": {"policy": "free"},
             "title": "Internal marker used only to complete an inert rule path for the other-dependent "
                      "roster selection rule.", "value_schema": {"enum": ["unused"], "type": "string"},
             "version": "v1"}
@@ -208,7 +208,7 @@ def child_bundle() -> dict[str, Any]:
                  "free supersession."),
         _inert(C_INERT),
     ], "id": "tax.us.2025.odc-child-roster.vocabulary", "label":
-        "2025 other-dependent child roster vocabulary", "schema": "bundle.v2", "version": "v1"}
+        "2025 other-dependent child roster vocabulary", "schema": "bundle.v1", "version": "v1"}
 
 
 def relative_bundle() -> dict[str, Any]:
@@ -255,7 +255,7 @@ def relative_bundle() -> dict[str, Any]:
                  "assertion, free supersession."),
         _inert(R_INERT),
     ], "id": "tax.us.2025.odc-relative-roster.vocabulary", "label":
-        "2025 other-dependent relative roster vocabulary", "schema": "bundle.v2", "version": "v1"}
+        "2025 other-dependent relative roster vocabulary", "schema": "bundle.v1", "version": "v1"}
 
 
 def return_bundle() -> dict[str, Any]:
@@ -276,7 +276,7 @@ def return_bundle() -> dict[str, Any]:
             "f1040s8.txt:13). Asked when any dependent counts."),),
     ]
     return {"fact_types": fam, "id": "tax.us.2025.odc-return-questions.vocabulary",
-            "label": "2025 other-dependent return questions", "schema": "bundle.v2", "version": "v1"}
+            "label": "2025 other-dependent return questions", "schema": "bundle.v1", "version": "v1"}
 
 
 def child_family() -> dict[str, Any]:
@@ -301,7 +301,7 @@ def mapping(mapping_id: str, family: str, member: str, close: str, admits: str) 
     return {"admission": {"condition": "current-literal-true"}, "admits_symbol": admits,
             "closure_fact_type": _pin(close), "closure_horizon_key": "family-horizon",
             "family": _pin(family), "id": mapping_id, "member_fact_type": _pin(member),
-            "schema": "source-closure-mapping.v2", "version": "v1"}
+            "schema": "source-closure-mapping.v1", "version": "v1"}
 
 
 def other_tests_rule() -> dict[str, Any]:
@@ -396,7 +396,7 @@ def relative_count_rule() -> dict[str, Any]:
 def _count_rule(name: str, family: str, member: str, per: str, inert: str, publishes: str,
                 notes: str) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v14", "id": f"tax.us.2025.rule.{name}", "version": "v1",
+        "schema": "rule-artifact.v1", "id": f"tax.us.2025.rule.{name}", "version": "v1",
         "scope": dict(SCOPE), "role": "computation", "requires": [], "pins": [], "when": True,
         "blocked": {"code": "DEPENDENCY_ABSENT", "missing": []}, "citations": CITE,
         "publishes": publishes, "notes": notes,
@@ -498,7 +498,7 @@ def _conflict_rule(rule_id: str, member: str, publishes: str, label: str) -> dic
              "reads_subject_results": [], "requires": [], "pins": [], "when": True,
              "value": {"op": "block", "code": "DEPENDENCY_ABSENT"}}
     return {
-        "schema": "rule-artifact.v14", "id": rule_id, "version": "v1", "scope": dict(SCOPE),
+        "schema": "rule-artifact.v1", "id": rule_id, "version": "v1", "scope": dict(SCOPE),
         "role": "computation", "requires": [], "pins": [], "when": True,
         "blocked": {"code": "DEPENDENCY_ABSENT", "missing": []}, "citations": CITE,
         "publishes": publishes,
@@ -531,7 +531,7 @@ def line6_rule() -> dict[str, Any]:
              "then": _rosters_read({"op": "add", "args": [_ref(C_CNT), _ref(R_CNT)]}),
              "else": _block("DEPENDENCY_INVALID")}
     return {
-        "schema": "rule-artifact.v14", "id": "tax.us.2025.rule.ctc-sch8812-line-6", "version": "v2",
+        "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.ctc-sch8812-line-6", "version": "v2",
         "scope": dict(SCOPE), "role": "computation",
         "requires": [OD, C_CONFLICT, R_CONFLICT, GATE, SPOUSE_GATE], "pins": [],
         "when": True, "value": value, "publishes": LINE6,
@@ -603,7 +603,7 @@ def _form_field(field_id: str, symbol: str, line: str, label: str, description: 
         },
         "form": {"authority": "IRS", "form_id": "Schedule 8812", "jurisdiction": "US-federal",
                  "tax_year": 2025},
-        "id": field_id, "label": label, "line": f"8812-{line}", "schema": "form-field.v3", "version": "v1",
+        "id": field_id, "label": label, "line": f"8812-{line}", "schema": "form-field.v1", "version": "v1",
     }
 
 

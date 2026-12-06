@@ -1,5 +1,5 @@
 {
-  "schema": "form-field.v2",
+  "schema": "form-field.v1",
   "id": "tax.us.2025.form1040.line-15",
   "version": "v2",
   "form": {

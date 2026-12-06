@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v8",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.interest.nominee-reduction",
   "version": "v1",
   "scope": {

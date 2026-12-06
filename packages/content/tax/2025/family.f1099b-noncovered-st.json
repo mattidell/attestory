@@ -1,5 +1,5 @@
 {
-  "schema": "source-family.v2",
+  "schema": "source-family.v1",
   "id": "tax.us.2025.f1099b.noncovered-st",
   "version": "v1",
   "title": "short-term sales whose basis was not reported to the IRS, tax year 2025",

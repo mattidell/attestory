@@ -1,5 +1,5 @@
 {
-  "schema": "finding.v2",
+  "schema": "finding.v1",
   "id": "demo.finding.pair.a1-s1",
   "fact_id": "tax.us.2025.identity-association.acquisition-to-box1|left=DEMO-BOND-001,right=s1",
   "value": {

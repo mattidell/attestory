@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form.sch8812.line-17",
   "label": "Smaller of unused credit and the refundable cap",
   "line": "8812-17",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v4"
 }

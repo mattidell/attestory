@@ -190,7 +190,7 @@ def _two_report_acts() -> tuple[list[dict[str, object]], list[dict[str, str]]]:
             "assertion",
             {
                 "finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": str(spec["alloc_finding"]),
                     "fact_id": derive_nominee_allocation_fact_id(
                         payer_name=payer,
@@ -328,7 +328,7 @@ def _c1_acts(
         "assertion",
         {
             "finding": {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": "demo.f.pat.1",
                 "fact_id": alloc_fact_id,
                 "value": 450.0,
@@ -505,7 +505,7 @@ def _workspace_acts(
             "assertion",
             {
                 "finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": str(spec["alloc_finding"]),
                     "fact_id": derive_nominee_allocation_fact_id(
                         payer_name=payer,
@@ -1141,7 +1141,7 @@ class NomineeConsequencesLive(unittest.TestCase):
                 "assertion",
                 {
                     "finding": {
-                        "schema": "finding.v2",
+                        "schema": "finding.v1",
                         "id": "demo.f.pat.2",
                         "fact_id": alloc_fact_id,
                         "value": 400.0,
@@ -1188,7 +1188,7 @@ class NomineeConsequencesLive(unittest.TestCase):
                 "assertion",
                 {
                     "finding": {
-                        "schema": "finding.v2",
+                        "schema": "finding.v1",
                         "id": "demo.f.pat.3",
                         "fact_id": alloc_fact_id,
                         "value": 250.0,

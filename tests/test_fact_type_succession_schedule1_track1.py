@@ -150,7 +150,7 @@ class TestPublishedCitizens(unittest.TestCase):
     def test_successor_bundle_has_exactly_the_thirteen_and_no_predecessors(self) -> None:
         bundle = _load("schedule1-adjustments-scope.bundle.json")
         self.assertEqual(bundle["id"], SUCCESSOR_BUNDLE_ID)
-        self.assertEqual(bundle["schema"], "bundle.v2")
+        self.assertEqual(bundle["schema"], "bundle.v1")
         ids = [ft["id"] for ft in bundle["fact_types"]]
         self.assertEqual(tuple(ids), SUCCESSOR_IDS)
         for predecessor in PREDECESSOR_IDS:
@@ -159,7 +159,7 @@ class TestPublishedCitizens(unittest.TestCase):
         for other in NON_SCHEDULE1_SCOPE_IDS:
             self.assertNotIn(other, ids)
         for fact_type in bundle["fact_types"]:
-            self.assertEqual(fact_type["schema"], "fact-type.v2")
+            self.assertEqual(fact_type["schema"], "fact-type.v1")
             self.assertEqual(fact_type["value_schema"]["enum"], ["yes", "no"])
             self.assertEqual(fact_type["identity_keys"], [{"kind": "literal", "name": "tax-year", "values": ["2025"]}])
             self.assertNotIn("Social Security Benefits Worksheet", fact_type["title"])
@@ -235,7 +235,7 @@ class TestPackageAdmission(unittest.TestCase):
         for member in mutant_package["members"]:
             if member["id"] == "tax.us.2025.rule.ss-benefits-worksheet":
                 member["version"] = "v2"
-                member["schema"] = "rule-artifact.v4"
+                member["schema"] = "rule-artifact.v1"
         for entry in mutant_package["entrypoints"]:
             if entry["id"] == "tax.us.2025.rule.ss-benefits-worksheet":
                 entry["version"] = "v2"
@@ -312,7 +312,7 @@ class TestLiveEvidence(unittest.TestCase):
 
     def test_line21_standin_does_not_revive_predecessors_or_touch_no_rrb(self) -> None:
         standin_type = {
-            "schema": "fact-type.v2",
+            "schema": "fact-type.v1",
             "id": LINE21_STANDIN_ID,
             "version": "v1",
             "title": "Synthetic Schedule 1 line 21 stand-in; not Form 1098-E.",
@@ -322,7 +322,7 @@ class TestLiveEvidence(unittest.TestCase):
             "supersession": {"policy": "free"},
         }
         standin_bundle = {
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "id": "demo.schedule1-adjustments-scope.line21-standin.vocabulary",
             "version": "v1",
             "label": "Synthetic line-21 stand-in vocabulary",

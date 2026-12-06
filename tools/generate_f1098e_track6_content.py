@@ -104,15 +104,15 @@ def _member_pin(citizen: dict[str, Any]) -> dict[str, Any]:
     schema = citizen["schema"]
     if schema.startswith("rule-artifact."):
         role = citizen["role"]
-    elif schema in ("form-field.v1", "form-field.v2", "form-field.v3"):
+    elif schema in ("form-field.v1", "form-field.v1", "form-field.v1"):
         role = "form-field"
     elif schema == "citation.v1":
         role = "citation"
     elif schema == "source-family.v1":
         role = "source-family"
-    elif schema == "source-closure-mapping.v2":
+    elif schema == "source-closure-mapping.v1":
         role = "source-closure-mapping"
-    elif schema in ("bundle.v1", "bundle.v2"):
+    elif schema in ("bundle.v1", "bundle.v1"):
         role = "fact-type-bundle"
     elif schema == "parameter-declaration.v1":
         role = "parameter"
@@ -128,7 +128,7 @@ def build_package() -> dict[str, Any]:
     # rule-artifact.v6 (Track 1's multiply/divide successor) is new to this
     # package's own admitted-schema chain: artifact-package.v25 is v24's own
     # additive successor admitting it.
-    package["schema"] = "artifact-package.v25"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v33"
 
     members = [dict(member) for member in package["members"] if member["id"] not in _DROPPED_MEMBER_IDS]
@@ -145,7 +145,7 @@ def build_package() -> dict[str, Any]:
         members.append(_member_pin(citizen))
 
     package["members"] = sorted(members, key=lambda m: (m["id"], m["version"]))
-    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) | {"rule-artifact.v6"})
+    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) | {"rule-artifact.v1"})
 
     entrypoints = [dict(e) for e in package["entrypoints"] if e["id"] not in _DROPPED_MEMBER_IDS]
     entrypoints = [

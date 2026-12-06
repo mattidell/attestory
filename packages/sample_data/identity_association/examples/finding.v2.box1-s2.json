@@ -1,5 +1,5 @@
 {
-  "schema": "finding.v2",
+  "schema": "finding.v1",
   "id": "demo.finding.box1.s2",
   "fact_id": "tax.us.2025.f1099int.box1-interest|payer=demo.payer.bank-a,statement=demo.1099int-statement.s2,tax-year=2025",
   "value": 500.0,

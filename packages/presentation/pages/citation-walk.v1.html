@@ -946,8 +946,8 @@ function checkExplanationEdge(edge, graph) {
 }
 
 function sharedSection(section) {
-  if (MODEL.schema === "presentation-model.v1") return null;
-  if (MODEL.schema !== "presentation-model.v2" && MODEL.schema !== "presentation-model.v3") throw new SectionError("malformed-shared-explanation");
+  if (MODEL.schema === "presentation-model.flat") return null;
+  if (MODEL.schema !== "presentation-model.v1") throw new SectionError("malformed-shared-explanation");
   const graph = MODEL.explanationGraph;
   const sectionRoot = MODEL.sectionRoots && MODEL.sectionRoots[section.id];
   if (!graph || graph.schema !== "explanation-graph.v1" || graph.run_id !== MODEL.runId || !Array.isArray(graph.roots) ||
@@ -1206,7 +1206,7 @@ function questionGroupStatusText(status) {
 }
 
 function questionGroupRefsForReasons(resolved) {
-  if (MODEL.schema !== "presentation-model.v3") return new Map();
+  if (MODEL.schema !== "presentation-model.v1") return new Map();
   const refs = resolved.questionRefs;
   if (refs === undefined) return new Map();
   if (resolved.disposition !== "blocked" || !Array.isArray(refs)) throw new SectionError("malformed-question-groups");
@@ -1231,7 +1231,7 @@ function questionGroupRefsForReasons(resolved) {
 }
 
 function renderQuestionGroups(container) {
-  if (MODEL.schema !== "presentation-model.v3") return;
+  if (MODEL.schema !== "presentation-model.v1") return;
   if (!Array.isArray(MODEL.questionGroups)) throw new SectionError("malformed-question-groups");
   const sectionsByGroup = new Map();
   for (const section of MODEL.sections || []) {

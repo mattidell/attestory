@@ -181,7 +181,7 @@ def _box1_fact_id(statement: str) -> str:
 
 def _rule(*, requires: list[str], when: Any) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": RULE_ID,
         "version": RULE_VERSION,
         "role": "applicability",
@@ -1300,7 +1300,7 @@ def _t2_rule(
     publishes: str,
 ) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "role": role,
@@ -2578,7 +2578,7 @@ def _p3b_execute(
 def _scenario_reduction() -> dict[str, Any]:
     """Validated v10 reduction. Refs the link; does not require it."""
     return {
-        "schema": "rule-artifact.v10",
+        "schema": "rule-artifact.v1",
         "id": P3B_LINK_RULE,
         "version": "v1",
         "scope": dict(COVERAGE_SCOPE),
@@ -2614,13 +2614,13 @@ def _status_surface_bundle() -> dict[str, Any]:
     The bundle also names the link type, so the coverage edge reaches it.
     """
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "demo.bundle.statement-links",
         "version": "v1",
         "label": "Demo statement links",
         "fact_types": [
-            {"schema": "fact-type.v2", "id": STATEMENT_BORROWING, "version": "v1"},
-            {"schema": "fact-type.v2", "id": STATUS, "version": "v1"},
+            {"schema": "fact-type.v1", "id": STATEMENT_BORROWING, "version": "v1"},
+            {"schema": "fact-type.v1", "id": STATUS, "version": "v1"},
         ],
     }
 
@@ -2964,7 +2964,7 @@ class UnresolvedLinkBlocksTheStatement(unittest.TestCase):
         rules = _coverage_rules()
         link = next(rule for rule in rules if rule["id"] == P3B_LINK_RULE)
         amount = next(rule for rule in rules if rule["id"] == P3B_AMOUNT_RULE)
-        self.assertEqual(link["schema"], "rule-artifact.v10")
+        self.assertEqual(link["schema"], "rule-artifact.v1")
         self.assertEqual(link["requires"], [STATUS])
         self.assertNotIn(STATEMENT_BORROWING, link["requires"])
         self.assertEqual(link["value"]["else"], 0)
@@ -3632,7 +3632,6 @@ def _p4_completed_record(run: _Run) -> dict[str, Any]:
         published=[],
         blocked=list(run.blocked),
         dispositions=run.dispositions,
-        use_v2=True,
     )
     SCHEMAS.validate_declared(record)
     return record
@@ -3665,7 +3664,7 @@ def _p4_out_text(document: dict[str, Any]) -> str:
 
 def _p4_amount_field(symbol: str) -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": "demo.field.statement-amount",
         "version": "v1",
         "form": {
@@ -3881,7 +3880,7 @@ class DurableReaderCoverageBlock(unittest.TestCase):
         for run in (uncovered, nonnum, orphan, duplicate):
             record = _p4_completed_record(run)
             document = _p4_out_document(run)
-            self.assertEqual(record["schema"], "derivation-record.v9")
+            self.assertEqual(record["schema"], "derivation-record.v1")
             self.assertNotIn("published", record)
             self.assertNotIn("blocked", record)
             self.assertNotIn("subject_fact_id", json.dumps(record))
@@ -4100,7 +4099,7 @@ class DurableReaderCoveredReduction(unittest.TestCase):
         self.assertNotIn(default_id, state.findings)
         recorded = [pub.finding for pub in run.publications if pub.finding["id"] == default_id]
         self.assertEqual(len(recorded), 1)
-        self.assertEqual(recorded[0]["schema"], "derived-finding.v2")
+        self.assertEqual(recorded[0]["schema"], "derived-finding.v1")
         self.assertEqual(recorded[0]["symbol"], ENROLMENT)
         self.assertEqual(recorded[0]["value"], "not-adverse")
         self.assertEqual(

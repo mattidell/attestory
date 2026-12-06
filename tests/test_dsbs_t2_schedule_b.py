@@ -146,7 +146,7 @@ def _schedule_b_acts(
             "family": {"id": "tax.us.2025.f1099div.1a", "version": "v1"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.dsbs.t2.schb.finding.box1a",
+                "schema": "finding.v1", "id": "demo.dsbs.t2.schb.finding.box1a",
                 "fact_id": "tax.us.2025.f1099div.box1a-ordinary|payer=demo.dsbs.t2.schb.payer,statement=demo.dsbs.t2.schb.stmt,tax-year=2025",
                 "value": box1a, "basis": "attested", "evidence_ids": [],
             }},
@@ -160,7 +160,7 @@ def _schedule_b_acts(
             "family": {"id": "tax.us.2025.f1099int.b1", "version": "v1"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.dsbs.t2.schb.finding.int-box1",
+                "schema": "finding.v1", "id": "demo.dsbs.t2.schb.finding.int-box1",
                 "fact_id": "tax.us.2025.f1099int.box1-interest|payer=demo.dsbs.t2.schb.int-payer,statement=demo.dsbs.t2.schb.int-stmt,tax-year=2025",
                 "value": box1_interest, "basis": "attested", "evidence_ids": [],
             }},
@@ -174,7 +174,7 @@ def _schedule_b_acts(
             "family": {"id": "tax.us.2025.f1099int.b3", "version": "v1"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.dsbs.t2.schb.finding.int-box3",
+                "schema": "finding.v1", "id": "demo.dsbs.t2.schb.finding.int-box3",
                 "fact_id": "tax.us.2025.f1099int.box3-interest|payer=demo.dsbs.t2.schb.int-payer,statement=demo.dsbs.t2.schb.int-stmt,tax-year=2025",
                 "value": box3_interest, "basis": "attested", "evidence_ids": [],
             }},

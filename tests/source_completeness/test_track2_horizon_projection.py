@@ -27,7 +27,7 @@ ADMISSION_NEGATIVES = Path("packages/sample_data/source_authority/negatives/admi
 FAMILY = {"id": "sc.family.demo", "version": "v1"}
 SCOPE = {"subject": "s1"}
 MEMBER_FACT_TYPE = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "sc.member.amount",
     "title": "Demo member amount",
     "nature": "determinable",
@@ -39,7 +39,7 @@ MEMBER_FACT_TYPE = {
     "supersession": {"policy": "free"},
 }
 CLOSURE_FACT_TYPE = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "sc.family.closure",
     "title": "Demo family closure",
     "nature": "determinable",
@@ -93,7 +93,7 @@ def base_acts() -> list[dict[str, Any]]:
             "bundle-adoption",
             {
                 "bundle": {
-                    "schema": "bundle.v1",
+                    "schema": "bundle.v1", "version": "v1",
                     "id": "sc.vocabulary",
                     "label": "Source-completeness demo vocabulary",
                     "fact_types": [MEMBER_FACT_TYPE, CLOSURE_FACT_TYPE],

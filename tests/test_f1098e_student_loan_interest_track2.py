@@ -74,7 +74,7 @@ def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,

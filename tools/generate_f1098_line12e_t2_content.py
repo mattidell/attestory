@@ -128,15 +128,15 @@ def _member_pin(citizen: dict[str, Any]) -> dict[str, Any]:
     schema = citizen["schema"]
     if schema.startswith("rule-artifact."):
         role = citizen["role"]
-    elif schema in ("form-field.v1", "form-field.v2", "form-field.v3"):
+    elif schema in ("form-field.v1", "form-field.v1", "form-field.v1"):
         role = "form-field"
     elif schema == "citation.v1":
         role = "citation"
     elif schema == "source-family.v1":
         role = "source-family"
-    elif schema == "source-closure-mapping.v2":
+    elif schema == "source-closure-mapping.v1":
         role = "source-closure-mapping"
-    elif schema in ("bundle.v1", "bundle.v2"):
+    elif schema in ("bundle.v1", "bundle.v1"):
         role = "fact-type-bundle"
     elif schema == "parameter-declaration.v1":
         role = "parameter"
@@ -149,7 +149,7 @@ def _member_pin(citizen: dict[str, Any]) -> dict[str, Any]:
 
 def build_package() -> dict[str, Any]:
     package = _load("package.core-calculations.v28.json")
-    package["schema"] = "artifact-package.v22"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v29"
 
     members = [dict(member) for member in package["members"] if member["id"] not in _DROPPED_MEMBER_IDS]
@@ -165,7 +165,7 @@ def build_package() -> dict[str, Any]:
     package["members"] = sorted(members, key=lambda m: (m["id"], m["version"]))
     package["admitted_schemas"] = sorted(
         set(package["admitted_schemas"])
-        | {"rule-artifact.v4", "attachment-rule.v1", "form-field.v3"}
+        | {"rule-artifact.v1", "attachment-rule.v1", "form-field.v1"}
     )
 
     # tax.us.2025.schedule-a.total has two producers with provably mutually

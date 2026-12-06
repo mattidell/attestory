@@ -210,7 +210,7 @@ class TestPayloadInstantiation(unittest.TestCase):
             "finding.v2.box1-s2.json",
         ):
             payload = _example(name)
-            self.registry.validate("finding.v2", payload)
+            self.registry.validate("finding.v1", payload)
 
     def test_positive_acquisition_findings_validate_against_the_real_circumstance_schema(
         self,
@@ -239,8 +239,8 @@ class TestPayloadInstantiation(unittest.TestCase):
 
     def test_positive_association_payload_validates_as_derived_finding_v2(self) -> None:
         payload = _example("derived-finding.v2.one-match.json")
-        self.registry.validate("derived-finding.v2", payload)
-        self.assertEqual(payload["schema"], "derived-finding.v2")
+        self.registry.validate("derived-finding.v1", payload)
+        self.assertEqual(payload["schema"], "derived-finding.v1")
         input_pins = [p for p in payload["pins"] if p["role"] == "input"]
         self.assertEqual(
             {p["id"] for p in input_pins},
@@ -252,13 +252,13 @@ class TestPayloadInstantiation(unittest.TestCase):
     def test_input_pin_without_origin_is_rejected(self) -> None:
         payload = _negative("derived-finding.v2.input-without-origin.json")
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("derived-finding.v2", payload)
+            self.registry.validate("derived-finding.v1", payload)
 
     def test_one_sided_pins_are_schema_legal_but_not_a_producer_record(self) -> None:
         """Candidate A's pin gap: schema allows a single input pin; the
         producer must never emit that shape (ADR-0068 Decision 5)."""
         payload = _negative("derived-finding.v2.one-sided-pins.json")
-        self.registry.validate("derived-finding.v2", payload)
+        self.registry.validate("derived-finding.v1", payload)
         a1 = _example("finding.v2.acquisition-a1.json")
         r1 = _example("finding.v2.box1-s1.json")
         result = _associate({a1["id"]: a1, r1["id"]: r1})
@@ -280,7 +280,7 @@ class TestOneMatch(unittest.TestCase):
         self.assertEqual(result.refusals, ())
         self.assertEqual(len(result.publications), 1)
         assoc = result.publications[0]
-        self.assertEqual(assoc["schema"], "derived-finding.v2")
+        self.assertEqual(assoc["schema"], "derived-finding.v1")
         self.assertEqual(
             assoc["value"],
             {"left_fact_id": a1["fact_id"], "right_fact_id": r1["fact_id"]},
@@ -566,7 +566,7 @@ class TestConfirmationScopedToNamedReport(unittest.TestCase):
             ),
         )
         narrowed: dict[str, Any] = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.finding.acq.strict-stale",
             "fact_id": acq_fact_id,
             "value": {
@@ -590,7 +590,7 @@ class TestConfirmationScopedToNamedReport(unittest.TestCase):
             "evidence_ids": ["demo.evidence.acq.strict-stale"],
         }
         sole_report: dict[str, Any] = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.finding.box1.strict-stale-sole",
             "fact_id": sole_report_fact_id,
             "value": 500.0,
@@ -796,7 +796,7 @@ class TestMalformedConfirmationAssertedDirectlyFailsClosed(unittest.TestCase):
 
     def test_malformed_confirmation_refuses_rather_than_associates(self) -> None:
         malformed: dict[str, Any] = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.finding.acq.malformed-shaped",
             "fact_id": fact_id_for(
                 ACQUISITION_FACT_TYPE,
@@ -824,7 +824,7 @@ class TestMalformedConfirmationAssertedDirectlyFailsClosed(unittest.TestCase):
             "evidence_ids": ["demo.evidence.acq.malformed-shaped"],
         }
         report: dict[str, Any] = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.finding.box1.malformed-shaped",
             "fact_id": fact_id_for(
                 REPORT_FACT_TYPE,
@@ -915,7 +915,7 @@ class TestMalformedConfirmationRejectedAtAdmission(unittest.TestCase):
                 ),
             )
             finding = {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": "demo.finding.acq.mcra",
                 "fact_id": fact_id,
                 "value": {
@@ -964,7 +964,7 @@ class TestReportingYearIsRunScopeNotUserAnswer(unittest.TestCase):
 
     def _acquisition(self) -> dict[str, Any]:
         return {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.finding.acq.reporting-year-proof",
             "fact_id": fact_id_for(
                 ACQUISITION_FACT_TYPE,
@@ -992,7 +992,7 @@ class TestReportingYearIsRunScopeNotUserAnswer(unittest.TestCase):
 
     def _report(self, *, tax_year: str) -> dict[str, Any]:
         return {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": f"demo.finding.box1.reporting-year-proof-{tax_year}",
             "fact_id": fact_id_for(
                 REPORT_FACT_TYPE,
@@ -1046,7 +1046,7 @@ class TestReportingYearIsRunScopeNotUserAnswer(unittest.TestCase):
         original = self._report(tax_year="2025")
         replacement_statement_entity_id = f"{self.PAYER}::statement::RY-STMT-REPLACEMENT"
         replacement: dict[str, Any] = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.finding.box1.reporting-year-proof-replacement",
             "fact_id": fact_id_for(
                 REPORT_FACT_TYPE,
@@ -1178,7 +1178,7 @@ class TestOutOfScopeReportTaxYearIsRejectedAtAdmission(unittest.TestCase):
             )
             self.assertNotIn("tax-year=2025", out_of_scope_fact_id)
             finding = {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": "demo.finding.box1.oosry",
                 "fact_id": out_of_scope_fact_id,
                 "value": 500.0,

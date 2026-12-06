@@ -19,7 +19,7 @@ from packages.kernel.schema_registry import SchemaRegistry, SchemaValidationErro
 
 DERIVATION_SCHEMA_DIR = Path(__file__).resolve().parents[2] / "packages" / "schemas" / "derivation"
 EXAMPLES = Path(__file__).resolve().parents[2] / "packages" / "sample_data" / "derivation" / "examples"
-RULE_ARTIFACT_V6 = "rule-artifact.v6"
+RULE_ARTIFACT_V6 = "rule-artifact.v1"
 
 
 def _example(name: str) -> dict[str, Any]:

@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form1040.line-37",
   "label": "Amount you owe",
   "line": "37",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

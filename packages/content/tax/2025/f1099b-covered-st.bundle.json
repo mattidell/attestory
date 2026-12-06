@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.covered-st.vocabulary",
   "version": "v1",
   "label": "2025 Form 1099-B covered short-term gain-or-loss vocabulary (ADR-0057)",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-st-txn",
       "version": "v1",
       "title": "Eligible covered, short-term, gain-or-loss Form 1099-B transaction for tax year 2025 (ADR-0057): no gain_only gate; signed gain is proceeds-basis.",
@@ -120,7 +120,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-st.source-closure",
       "version": "v1",
       "title": "User-attested closure of the 2025 covered-st eligible-transaction family (ADR-0057).",

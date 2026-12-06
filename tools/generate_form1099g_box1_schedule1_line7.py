@@ -157,7 +157,7 @@ def _statement_keys() -> list[dict[str, Any]]:
 
 def _box1_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": BOX1_BUNDLE,
         "version": "v1",
         "label": (
@@ -166,7 +166,7 @@ def _box1_bundle() -> dict[str, Any]:
         ),
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX1_AMOUNT,
                 "version": "v1",
                 "title": (
@@ -188,7 +188,7 @@ def _box1_bundle() -> dict[str, Any]:
                 "quantity": {"id": QUANTITY_ID, "version": "v1"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX1_CLOSURE,
                 "version": "v1",
                 "title": (
@@ -215,7 +215,7 @@ def _box1_bundle() -> dict[str, Any]:
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX4_AUTH,
                 "version": "v1",
                 "title": (
@@ -241,7 +241,7 @@ def _scope_bundle() -> dict[str, Any]:
     for token, title in SCOPE_COMPONENTS:
         fact_types.append(
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": _scope_id(token),
                 "version": "v1",
                 "title": (
@@ -262,7 +262,7 @@ def _scope_bundle() -> dict[str, Any]:
             }
         )
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": SCH1_SCOPE_BUNDLE,
         "version": "v1",
         "label": (
@@ -298,7 +298,7 @@ def _family() -> dict[str, Any]:
 
 def _mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.f1099g-1",
         "version": "v1",
         "family": {"id": BOX1_FAMILY, "version": "v1"},
@@ -312,7 +312,7 @@ def _mapping() -> dict[str, Any]:
 
 def _subtotal_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.f1099g-1-subtotal",
         "version": "v1",
         "scope": SCOPE,
@@ -374,7 +374,7 @@ def _scope_ids() -> list[str]:
 
 def _line7_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": LINE7_RULE,
         "version": "v1",
         "scope": SCOPE,
@@ -418,7 +418,7 @@ def _line10_rule() -> dict[str, Any]:
     ]
     when_args.extend(_yes_compare(sid) for sid in scope_ids)
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": LINE10_RULE,
         "version": "v1",
         "scope": SCOPE,
@@ -461,7 +461,7 @@ def _line10_rule() -> dict[str, Any]:
 
 def _line8_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": LINE8_RULE,
         "version": "v1",
         "scope": SCOPE,
@@ -562,7 +562,7 @@ def _line9_v5() -> dict[str, Any]:
             LINE8_TOTAL,
         ],
         "role": "computation",
-        "schema": "rule-artifact.v2",
+        "schema": "rule-artifact.v1",
         "scope": SCOPE,
         "value": {
             "args": [
@@ -624,7 +624,7 @@ def _field_dispositions(
 
 def _line7_field() -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": LINE7_FIELD,
         "version": "v1",
         "form": {
@@ -660,7 +660,7 @@ def _line7_field() -> dict[str, Any]:
 
 def _line10_field() -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": LINE10_FIELD,
         "version": "v1",
         "form": {
@@ -698,7 +698,7 @@ def _line10_field() -> dict[str, Any]:
 
 def _line8_field() -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": LINE8_FIELD,
         "version": "v1",
         "form": {
@@ -754,7 +754,7 @@ def _attachment_rule() -> dict[str, Any]:
         for sid in _scope_ids()
     ]
     return {
-        "schema": "attachment-rule.v4",
+        "schema": "attachment-rule.v1",
         "id": ATTACHMENT_RULE,
         "version": "v1",
         "title": (
@@ -872,7 +872,7 @@ def _citations() -> dict[str, dict[str, Any]]:
 
 def _quantity() -> dict[str, Any]:
     return {
-        "schema": "quantity-vocabulary.v9",
+        "schema": "quantity-vocabulary.v1",
         "id": QUANTITY_ID,
         "version": "v1",
         "quantities": ["unemployment-compensation"],
@@ -881,16 +881,16 @@ def _quantity() -> dict[str, Any]:
 
 def _package_v20() -> dict[str, Any]:
     package = copy.deepcopy(_load(CONTENT / "package.core-calculations.v19.json"))
-    package["schema"] = "artifact-package.v17"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v20"
     package["admitted_schemas"] = sorted(
-        set(package["admitted_schemas"]) | {"quantity-vocabulary.v9"}
+        set(package["admitted_schemas"]) | {"quantity-vocabulary.v1"}
     )
 
     replacements: dict[str, dict[str, Any]] = {
         LINE9_RULE: {
             "role": "computation",
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "version": "v5",
         },
     }
@@ -906,13 +906,13 @@ def _package_v20() -> dict[str, Any]:
         {
             "id": BOX1_BUNDLE,
             "role": "fact-type-bundle",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "version": "v1",
         },
         {
             "id": SCH1_SCOPE_BUNDLE,
             "role": "fact-type-bundle",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "version": "v1",
         },
         {
@@ -924,55 +924,55 @@ def _package_v20() -> dict[str, Any]:
         {
             "id": "tax.us.2025.closure-mapping.f1099g-1",
             "role": "source-closure-mapping",
-            "schema": "source-closure-mapping.v2",
+            "schema": "source-closure-mapping.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.rule.f1099g-1-subtotal",
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": LINE7_RULE,
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": LINE10_RULE,
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": LINE8_RULE,
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": LINE7_FIELD,
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
             "id": LINE10_FIELD,
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
             "id": LINE8_FIELD,
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
             "id": ATTACHMENT_RULE,
             "role": "attachment-rule",
-            "schema": "attachment-rule.v4",
+            "schema": "attachment-rule.v1",
             "version": "v1",
         },
         {
@@ -1008,7 +1008,7 @@ def _package_v20() -> dict[str, Any]:
         {
             "id": QUANTITY_ID,
             "role": "parameter",
-            "schema": "quantity-vocabulary.v9",
+            "schema": "quantity-vocabulary.v1",
             "version": "v1",
         },
     ]

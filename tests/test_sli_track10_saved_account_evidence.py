@@ -121,7 +121,7 @@ def _save(name: str, acts: list[dict[str, Any]], surface: Any,
 
 
 def _identity_type(type_id: str, title: str, keys: list[dict[str, Any]], values: list[str]) -> dict[str, Any]:
-    return {"schema": "fact-type.v2", "id": type_id, "version": "v1", "title": title,
+    return {"schema": "fact-type.v1", "id": type_id, "version": "v1", "title": title,
             "nature": "determinable", "identity_keys": keys,
             "value_schema": {"enum": values}, "supersession": {"policy": "free"}}
 
@@ -138,7 +138,7 @@ def _answer_finding(
     finding_id: str, fact_type: str, key_pairs: tuple[tuple[str, str], ...], value: str,
     evidence_id: str, contribution_id: str,
 ) -> dict[str, Any]:
-    return {"schema": "finding.v2", "id": finding_id,
+    return {"schema": "finding.v1", "id": finding_id,
             "fact_id": fact_id_for(fact_type, key_pairs), "value": value,
             "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
 
@@ -347,7 +347,7 @@ def _track9_unknown_case(name: str, *, supplied: bool) -> tuple[Any, list[dict[s
     sys.modules[spec.name] = track9
     spec.loader.exec_module(track9)
     original_members, original_seal = generator._package_members, generator._seal_disposable_reader_package
-    account_bundle = {"schema": "bundle.v2", "id": "demo.sli.track9.account-vocabulary", "version": "v1",
+    account_bundle = {"schema": "bundle.v1", "id": "demo.sli.track9.account-vocabulary", "version": "v1",
                       "label": "Synthetic Track 9 relationship account declaration",
                       "fact_types": [track9._fact_type()]}
     rule_id = "demo.rule.sli.track9.account-state"

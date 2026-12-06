@@ -68,10 +68,10 @@ def test_block_without_declared_names_is_unchanged() -> None:
 def test_v17_accepts_only_nonempty_unique_declared_names() -> None:
     schemas = DerivationSchemas()
     rule = json.loads((CONTENT / "rule.schedule-d-line3.v2.json").read_text(encoding="utf-8"))
-    rule["schema"] = "rule-artifact.v17"
+    rule["schema"] = "rule-artifact.v1"
     block = _first_block(rule)
     block["missing"] = ["demo.question.alpha", "demo.question.beta"]
-    assert schemas.validate_declared(rule) == "rule-artifact.v17"
+    assert schemas.validate_declared(rule) == "rule-artifact.v1"
 
     for invalid in ([], [""], ["demo.question.alpha", "demo.question.alpha"]):
         bad = copy.deepcopy(rule)
@@ -86,7 +86,7 @@ def test_v16_schema_bytes_and_expression_behavior_are_stable() -> None:
     assert hashlib.sha256(schema_path.read_bytes()).hexdigest() == manifest[schema_path.name]
 
     rule = json.loads((CONTENT / "rule.f1099b-b4-withholding-subtotal.v2.json").read_text(encoding="utf-8"))
-    assert DerivationSchemas().validate_declared(rule) == "rule-artifact.v16"
+    assert DerivationSchemas().validate_declared(rule) == "rule-artifact.v1"
     with pytest.raises(EvalBlocked) as raised:
         evaluate({"op": "block", "code": "DEPENDENCY_ABSENT"}, _environment(), AccessLog())
     assert raised.value.missing == []
@@ -95,8 +95,8 @@ def test_v16_schema_bytes_and_expression_behavior_are_stable() -> None:
 def test_v16_rejects_the_v17_property() -> None:
     schemas = DerivationSchemas()
     rule = json.loads((CONTENT / "rule.schedule-d-line3.v2.json").read_text(encoding="utf-8"))
-    rule["schema"] = "rule-artifact.v16"
+    rule["schema"] = "rule-artifact.v1"
     _first_block(rule)["missing"] = ["demo.question.alpha"]
     with pytest.raises(SchemaValidationError) as raised:
         schemas.validate_declared(rule)
-    assert raised.value.schema_id == "rule-artifact.v16"
+    assert raised.value.schema_id == "rule-artifact.v1"

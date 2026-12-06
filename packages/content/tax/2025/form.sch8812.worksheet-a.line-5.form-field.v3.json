@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form.sch8812.worksheet-a.line-5",
   "label": "Credit Limit Worksheet A line 5",
   "line": "8812-wa-5",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

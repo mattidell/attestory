@@ -137,15 +137,15 @@ def _member_pin(citizen: dict[str, Any]) -> dict[str, Any]:
         role = citizen["role"]
     elif schema == "migration-artifact.v1":
         role = "migration-artifact"
-    elif schema in ("form-field.v1", "form-field.v2", "form-field.v3"):
+    elif schema in ("form-field.v1", "form-field.v1", "form-field.v1"):
         role = "form-field"
     elif schema == "citation.v1":
         role = "citation"
     elif schema == "source-family.v1":
         role = "source-family"
-    elif schema == "source-closure-mapping.v2":
+    elif schema == "source-closure-mapping.v1":
         role = "source-closure-mapping"
-    elif schema in ("bundle.v1", "bundle.v2"):
+    elif schema in ("bundle.v1", "bundle.v1"):
         role = "fact-type-bundle"
     elif schema == "parameter-declaration.v1":
         role = "parameter"
@@ -166,7 +166,7 @@ def _apply_step(
     admitted_schema_additions: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     package = dict(package)
-    package["schema"] = "artifact-package.v26"
+    package["schema"] = "artifact-package.v1"
     package["version"] = version
 
     members = [
@@ -212,7 +212,7 @@ def build_package() -> dict[str, Any]:
         new_member_files=_V34_NEW_MEMBER_FILES,
         dropped_members=_V34_DROPPED_MEMBERS,
         new_entrypoint_ids=_V34_NEW_ENTRYPOINT_IDS,
-        admitted_schema_additions=frozenset({"rule-artifact.v7"}),
+        admitted_schema_additions=frozenset({"rule-artifact.v1"}),
     )
 
 

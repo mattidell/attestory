@@ -88,7 +88,7 @@ def _both_runners(rules: list[dict[str, Any]], sources: list[SourceFact]) -> tup
 def _echo_rule_v11() -> dict[str, Any]:
     """A minimal declared-subject rule: no ``link_coverage``, no ``joined``."""
     return {
-        "schema": "rule-artifact.v11",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.echo-box1",
         "version": "v1",
         "subject": {"id": BOX1, "version": "v1"},
@@ -102,7 +102,7 @@ def _echo_rule_v11() -> dict[str, Any]:
 
 def _status_rule_v11(*, when: Any = True) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v11",
+        "schema": "rule-artifact.v1",
         "id": STATUS_RULE_ID,
         "version": "v1",
         "subject": {"id": FINANCING, "version": "v1"},
@@ -117,7 +117,7 @@ def _status_rule_v11(*, when: Any = True) -> dict[str, Any]:
 
 def _reduction_rule_v11() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v11",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.link-reduction",
         "version": "v1",
         "subject": {"id": LINKS, "version": "v1"},
@@ -134,7 +134,7 @@ def _coverage_rule_v11() -> dict[str, Any]:
     """Declares ``subject`` only (Part 1). ``joined``/``direction`` are
     Part 2 and are exercised in ``test_relationship_presence.py``."""
     return {
-        "schema": "rule-artifact.v11",
+        "schema": "rule-artifact.v1",
         "id": COVERAGE_ID,
         "version": "v2",
         "subject": {"id": BOX1, "version": "v1"},

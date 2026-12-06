@@ -63,7 +63,7 @@ def _fact_type(fact_id: str, key_names: list[str], *, version: str = "v1") -> di
     ``test_link_coverage_contract._fact_type`` already uses.
     """
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": version,
         "title": fact_id,
@@ -89,7 +89,7 @@ def _v11_rule(
     version: str = "v1",
 ) -> dict[str, Any]:
     rule: dict[str, Any] = {
-        "schema": "rule-artifact.v11",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": version,
         "scope": dict(SCOPE),
@@ -114,7 +114,7 @@ def _package(
     *,
     bindings: list[dict[str, Any]] | None = None,
     entrypoints: list[dict[str, str]] | None = None,
-    schema: str = "artifact-package.v32",
+    schema: str = "artifact-package.v1",
 ) -> dict[str, Any]:
     body: dict[str, Any] = {
         "schema": schema,
@@ -196,11 +196,11 @@ class RuleArtifactV11Schema(unittest.TestCase):
             {"id": rule["id"], "version": rule["version"]},
             {"id": STATEMENT, "version": "v1"},
         ]
-        v31_result, _pkg = _validate(parts, schema="artifact-package.v31", entrypoints=entrypoints)
+        v31_result, _pkg = _validate(parts, schema="artifact-package.v1", entrypoints=entrypoints)
         self.assertFalse(v31_result.ok)
         self.assertIn(PACKAGE_SCHEMA_INVALID, _codes(v31_result))
 
-        v32_result, _pkg = _validate(parts, schema="artifact-package.v32", entrypoints=entrypoints)
+        v32_result, _pkg = _validate(parts, schema="artifact-package.v1", entrypoints=entrypoints)
         self.assertTrue(v32_result.ok, v32_result.issues)
 
 
@@ -359,7 +359,7 @@ class LinkCoverageRelationshipRequirement(unittest.TestCase):
         direction: str | None,
     ) -> dict[str, Any]:
         rule = copy.deepcopy(_coverage())
-        rule["schema"] = "rule-artifact.v11"
+        rule["schema"] = "rule-artifact.v1"
         rule["subject"] = {"id": BOX1, "version": "v1"}
         if joined is not None:
             rule["joined"] = joined
@@ -432,7 +432,7 @@ class AdmissionSetsTreatV11LikeV10(unittest.TestCase):
 
     def _v11_coverage_rule(self) -> dict[str, Any]:
         rule = copy.deepcopy(_coverage())
-        rule["schema"] = "rule-artifact.v11"
+        rule["schema"] = "rule-artifact.v1"
         rule["id"] = "demo.rule.v11-statement-box-minus-reductions"
         rule["subject"] = {"id": BOX1, "version": "v1"}
         rule["joined"] = {"id": LINKS, "version": "v1"}
@@ -461,11 +461,11 @@ class AdmissionSetsTreatV11LikeV10(unittest.TestCase):
         reduction_rule = _reduction()
         param = _parameter()
         links_fact_type = _statement_fact_type(LINKS, "Demo statement to borrowing link")
-        for schema in ("rule-artifact.v10", "rule-artifact.v11"):
+        for schema in ("rule-artifact.v1", "rule-artifact.v1"):
             with self.subTest(schema=schema):
                 rule = self._v11_coverage_rule()
                 rule["schema"] = schema
-                if schema == "rule-artifact.v10":
+                if schema == "rule-artifact.v1":
                     del rule["subject"]
                     del rule["joined"]
                     del rule["direction"]

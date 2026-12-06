@@ -1,5 +1,5 @@
 {
-  "schema": "attachment-rule.v14",
+  "schema": "attachment-rule.v1",
   "id": "tax.us.2025.rule.attachment.f8949",
   "version": "v8",
   "title": "Form 8949 (Sales and Other Dispositions of Capital Assets): the previous requirement, plus the box C and box F sale counts, so a box C or F sale for 0 with basis 0 requires it.",

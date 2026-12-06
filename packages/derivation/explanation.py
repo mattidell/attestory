@@ -397,7 +397,7 @@ def walk_npe(
 
     root_node = walk_symbol(symbol, frozenset())
     result = {
-        "schema": "npe-walk.v4",
+        "schema": "npe-walk.v1",
         "id": f"walk:{run_id}:{symbol}",
         "run_id": run_id,
         "workspace_revision": workspace_revision,
@@ -411,10 +411,10 @@ def walk_npe(
 
 def validate_npe(walk: dict[str, Any]) -> None:
     """Reject broken NPE references and run-context mismatches."""
-    validate_output_schema("npe-walk.v4", walk)
+    validate_output_schema("npe-walk.v1", walk)
     graph = walk["explanation_graph"]
     validate_graph(graph)
-    if walk.get("schema") != "npe-walk.v4" or graph["run_id"] != walk.get("run_id"):
+    if walk.get("schema") != "npe-walk.v1" or graph["run_id"] != walk.get("run_id"):
         raise ValueError("invalid NPE context")
     nodes = walk["nodes"]
     if not isinstance(nodes, dict) or walk["root"] not in nodes:
@@ -442,20 +442,3 @@ def validate_npe(walk: dict[str, Any]) -> None:
         done.add(key)
     for key in nodes:
         visit(key)
-
-
-def walk_npe_legacy(**kwargs: Any) -> dict[str, Any]:
-    """Explicit adapter for historical npe-walk.v3 recursive consumers."""
-    graph = walk_npe(**kwargs)
-    memo: dict[str, dict[str, Any]] = {}
-    def expand(key: str) -> dict[str, Any]:
-        if key in memo:
-            return memo[key]
-        source = graph['nodes'][key]
-        node = {name: value for name, value in source.items() if name not in ('children', 'explanation_root')}
-        memo[key] = node
-        if 'children' in source:
-            node['children'] = [expand(child) for child in source['children']]
-        return node
-    return {'schema': 'npe-walk.v3', 'id': graph['id'], 'run_id': graph['run_id'],
-            'workspace_revision': graph['workspace_revision'], 'root': expand(graph['root'])}

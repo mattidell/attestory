@@ -243,7 +243,7 @@ class TestCoreTaxConditions(unittest.TestCase):
         # Run categorical compare on mismatched domains
         # We construct a context with a rule comparing filing_status to a category literal of another domain
         bad_rule = {
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.bad-compare",
             "version": "v1",
             "scope": { "tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax" },

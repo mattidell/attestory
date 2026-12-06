@@ -1,22 +1,22 @@
 {
   "admitted_schemas": [
     "attachment-rule.v1",
-    "bundle.v2",
+    "bundle.v1",
     "checked-conclusion-binding.v1",
     "citation.v1",
     "dividend-universe.v1",
-    "dividend-universe.v2",
-    "fact-type.v2",
-    "form-field.v2",
-    "form-field.v3",
+    "dividend-universe.v1",
+    "fact-type.v1",
+    "form-field.v1",
+    "form-field.v1",
     "parameter-declaration.v1",
     "quantity-vocabulary.v1",
-    "quantity-vocabulary.v2",
-    "quantity-vocabulary.v3",
+    "quantity-vocabulary.v1",
+    "quantity-vocabulary.v1",
     "role-canon.v1",
-    "rule-artifact.v2",
-    "rule-artifact.v3",
-    "source-closure-mapping.v2",
+    "rule-artifact.v1",
+    "rule-artifact.v1",
+    "source-closure-mapping.v1",
     "source-family.v1",
     "taxable-interest-composition.v1"
   ],
@@ -254,73 +254,73 @@
     {
       "id": "tax.us.2025.closure-mapping.f1099div-1a",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.f1099div-1b",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.f1099div-2a",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.f1099int-b1",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.f1099int-b3",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.f1099oid-b1",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.form1065-k1-box5",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.non-form-interest",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.closure-mapping.w2",
       "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v2",
+      "schema": "source-closure-mapping.v1",
       "version": "v3"
     },
     {
       "id": "tax.us.2025.core_calculations.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v2"
     },
     {
       "id": "tax.us.2025.dividend-universe",
       "role": "dividend-universe",
-      "schema": "dividend-universe.v2",
+      "schema": "dividend-universe.v1",
       "version": "v2"
     },
     {
       "id": "tax.us.2025.exception1.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
@@ -344,13 +344,13 @@
     {
       "id": "tax.us.2025.f1099div.box2a.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.f1099div.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v2"
     },
     {
@@ -368,7 +368,7 @@
     {
       "id": "tax.us.2025.f1099int.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
@@ -380,67 +380,67 @@
     {
       "id": "tax.us.2025.form1040.line-11",
       "role": "form-field",
-      "schema": "form-field.v2",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-12",
       "role": "form-field",
-      "schema": "form-field.v2",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-15",
       "role": "form-field",
-      "schema": "form-field.v2",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-16",
       "role": "form-field",
-      "schema": "form-field.v2",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-1a",
       "role": "form-field",
-      "schema": "form-field.v2",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-2b",
       "role": "form-field",
-      "schema": "form-field.v3",
+      "schema": "form-field.v1",
       "version": "v3"
     },
     {
       "id": "tax.us.2025.form1040.line-3a",
       "role": "form-field",
-      "schema": "form-field.v3",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-3b",
       "role": "form-field",
-      "schema": "form-field.v3",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-7a",
       "role": "form-field",
-      "schema": "form-field.v3",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.form1040.line-7b",
       "role": "form-field",
-      "schema": "form-field.v3",
+      "schema": "form-field.v1",
       "version": "v2"
     },
     {
       "id": "tax.us.2025.form1040.line-9",
       "role": "form-field",
-      "schema": "form-field.v2",
+      "schema": "form-field.v1",
       "version": "v1"
     },
     {
@@ -452,7 +452,7 @@
     {
       "id": "tax.us.2025.form1065-k1.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
@@ -464,7 +464,7 @@
     {
       "id": "tax.us.2025.interest_composition.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
@@ -494,25 +494,25 @@
     {
       "id": "tax.us.2025.qdcg.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.quantity.capital-gain-distributions",
       "role": "parameter",
-      "schema": "quantity-vocabulary.v3",
+      "schema": "quantity-vocabulary.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.quantity.ordinary-dividends",
       "role": "parameter",
-      "schema": "quantity-vocabulary.v2",
+      "schema": "quantity-vocabulary.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.quantity.qualified-dividends",
       "role": "parameter",
-      "schema": "quantity-vocabulary.v2",
+      "schema": "quantity-vocabulary.v1",
       "version": "v1"
     },
     {
@@ -536,133 +536,133 @@
     {
       "id": "tax.us.2025.rule.attachment.schedule-b",
       "role": "attachment-rule",
-      "schema": "attachment-rule.v2",
+      "schema": "attachment-rule.v1",
       "version": "v2"
     },
     {
       "id": "tax.us.2025.rule.f1099div-1a-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.f1099div-1b-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.f1099div-2a-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.f1099int-b1-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.f1099int-b3-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.f1099oid-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line11",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line12",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line15",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line16",
       "role": "computation",
-      "schema": "rule-artifact.v3",
+      "schema": "rule-artifact.v1",
       "version": "v3"
     },
     {
       "id": "tax.us.2025.rule.form1040-line2b",
       "role": "computation",
-      "schema": "rule-artifact.v3",
+      "schema": "rule-artifact.v1",
       "version": "v2"
     },
     {
       "id": "tax.us.2025.rule.form1040-line3a",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line3b",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line7a",
       "role": "computation",
-      "schema": "rule-artifact.v3",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line7b",
       "role": "computation",
-      "schema": "rule-artifact.v3",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1040-line9",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v3"
     },
     {
       "id": "tax.us.2025.rule.form1040-standard-deduction",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.form1065-k1-box5-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v3",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.non-form-interest-subtotal",
       "role": "computation",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.schedule-d-required.conclusion",
       "role": "computation",
-      "schema": "rule-artifact.v3",
+      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.w2-box1-to-line1a",
       "role": "field-mapping",
-      "schema": "rule-artifact.v2",
+      "schema": "rule-artifact.v1",
       "version": "v2"
     },
     {
@@ -674,7 +674,7 @@
     {
       "id": "tax.us.2025.scheduleb.vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v1"
     },
     {
@@ -686,12 +686,12 @@
     {
       "id": "tax.us.2025.w2-vocabulary",
       "role": "fact-type-bundle",
-      "schema": "bundle.v2",
+      "schema": "bundle.v1",
       "version": "v3"
     }
   ],
   "package_checksum": "d93c96f1002c1145ada02996d07a85b3da4178def2fb70f23f2887c531462c3c",
-  "schema": "artifact-package.v6",
+  "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

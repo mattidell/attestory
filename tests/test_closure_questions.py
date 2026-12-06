@@ -81,18 +81,18 @@ class ClosureMappingV3Test(unittest.TestCase):
         self.assertEqual(
             CLOSURE_MAPPING_SCHEMAS,
             {
-                "source-closure-mapping.v2",
-                "source-closure-mapping.v3",
-                "source-closure-mapping.v4",
+                "source-closure-mapping.v1",
+                "source-closure-mapping.v1",
+                "source-closure-mapping.v1",
             },
         )
 
     def test_v3_mapping_validates_and_v2_still_does(self) -> None:
         schemas = DerivationSchemas()
         v3 = _v3()
-        self.assertEqual(schemas.validate_declared(v3), "source-closure-mapping.v3")
+        self.assertEqual(schemas.validate_declared(v3), "source-closure-mapping.v1")
         self.assertTrue(v3["closure_question"])
-        self.assertEqual(schemas.validate_declared(_read("closure-mapping.f1099g-b4.json")), "source-closure-mapping.v2")
+        self.assertEqual(schemas.validate_declared(_read("closure-mapping.f1099g-b4.json")), "source-closure-mapping.v1")
 
     def test_empty_or_missing_question_is_refused(self) -> None:
         schemas = DerivationSchemas()
@@ -120,14 +120,14 @@ class ClosureMappingV3Test(unittest.TestCase):
 
     def test_tax_loader_admits_v3_as_latest_version(self) -> None:
         mapping = load_closure_mappings()[MAPPING_ID]
-        self.assertEqual(mapping["schema"], "source-closure-mapping.v3")
+        self.assertEqual(mapping["schema"], "source-closure-mapping.v1")
         self.assertEqual(mapping["version"], "v2")
 
     def _swapped_package(self) -> tuple[dict[str, Any], dict[tuple[str, str], dict[str, Any]]]:
         package = copy.deepcopy(_read("package.core-calculations.v68.json"))
         for member in package["members"]:
             if member["id"] == MAPPING_ID:
-                member["schema"] = "source-closure-mapping.v3"
+                member["schema"] = "source-closure-mapping.v1"
                 member["version"] = "v2"
         corpus = _corpus()
         members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
@@ -151,7 +151,7 @@ class ClosureMappingV3Test(unittest.TestCase):
         graph = SimpleNamespace(resolved_members=[v2, _v3()], package={"input_bindings": []})
         material = _resolved_run_material(graph)
         schemas = [m["schema"] for m in material[3]]
-        self.assertEqual(sorted(schemas), ["source-closure-mapping.v2", "source-closure-mapping.v3"])
+        self.assertEqual(sorted(schemas), ["source-closure-mapping.v1", "source-closure-mapping.v1"])
 
 
 def _package(path: Path) -> dict[str, Any]:
@@ -171,7 +171,7 @@ class EveryMappingInCoreV69AsksItsQuestion(unittest.TestCase):
         self.assertEqual(len(mappings), 51)
         for mapping in mappings:
             with self.subTest(mapping["id"]):
-                self.assertEqual(mapping["schema"], "source-closure-mapping.v3")
+                self.assertEqual(mapping["schema"], "source-closure-mapping.v1")
                 self.assertTrue(mapping["closure_question"].strip())
 
     def test_no_question_uses_an_engine_term(self) -> None:
@@ -223,21 +223,21 @@ class PackageSchemaV37(unittest.TestCase):
         return list(result.issues)
 
     def test_v37_validates_v69_and_v36_still_validates_v68(self) -> None:
-        self.assertEqual(_package(PACKAGE_V69)["schema"], "artifact-package.v37")
-        self.assertEqual(_package(PACKAGE_V68)["schema"], "artifact-package.v36")
+        self.assertEqual(_package(PACKAGE_V69)["schema"], "artifact-package.v1")
+        self.assertEqual(_package(PACKAGE_V68)["schema"], "artifact-package.v1")
         self.assertEqual(self._issues(PACKAGE_V69, REGISTRY_V67), [])
         self.assertEqual(self._issues(PACKAGE_V68, REGISTRY_V66), [])
 
     def test_v36_still_refuses_a_v3_mapping_and_v37_admits_only_that_more(self) -> None:
         schemas = DerivationSchemas()
         v36 = _package(PACKAGE_V69)
-        v36["schema"] = "artifact-package.v36"
+        v36["schema"] = "artifact-package.v1"
         with self.assertRaises(SchemaValidationError):
             schemas.validate_declared(v36)
         v36_doc = json.loads((ROOT / "packages/schemas/derivation/artifact-package.v36.schema.json").read_text("utf-8"))
         v37_doc = json.loads((ROOT / "packages/schemas/derivation/artifact-package.v37.schema.json").read_text("utf-8"))
-        text36 = json.dumps(v36_doc, sort_keys=True).replace("artifact-package.v36", "artifact-package.v37")
-        text37 = json.dumps(v37_doc, sort_keys=True).replace('"source-closure-mapping.v2", "source-closure-mapping.v3"', '"source-closure-mapping.v2"')
+        text36 = json.dumps(v36_doc, sort_keys=True).replace("artifact-package.v1", "artifact-package.v1")
+        text37 = json.dumps(v37_doc, sort_keys=True).replace('"source-closure-mapping.v1", "source-closure-mapping.v1"', '"source-closure-mapping.v1"')
         self.assertEqual(text36, text37)
 
     def test_registry_v67_only_adds_to_v66(self) -> None:

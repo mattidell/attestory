@@ -11,7 +11,6 @@ import pytest
 
 from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.tax.loader import labels_empty_selection_blocks
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tools import recorded_replay as rr
 
@@ -143,14 +142,6 @@ def test_other_outcomes_keep_their_live_state(case: str, disposition: str) -> No
         assert question[0] == "tax.us.2025.f1099b.covered-lt.source-closure"
     if case == "loss_beside_count_not_ready":
         assert not _resolved(new).get("reasons")
-
-
-def test_statement_loss_explanation_starts_at_v123() -> None:
-    core = "tax.us.2025.package.core-calculations"
-    assert not labels_empty_selection_blocks(core, BASE)
-    assert labels_empty_selection_blocks(core, CORE)
-    assert labels_empty_selection_blocks(core, "v124")
-    assert not labels_empty_selection_blocks("demo.package.other", CORE)
 
 
 @cache

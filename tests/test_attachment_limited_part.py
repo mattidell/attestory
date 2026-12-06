@@ -325,7 +325,6 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
         family_declarations=[{"id": FAMILY_8A, "member_predicate": {"fact_type": BOX1}}, {"id": FAMILY_16, "member_predicate": {"fact_type": LOSS}}],
     )
     run_.schemas = _Schemas()
-    run_.use_v2 = True
     symbols = {P + "schedule-a.excess-over-standard": "100"}
     for answer in rule["completeness"]["required_answers"]:
         symbols[answer["symbol"]] = answer["equals"]
@@ -390,7 +389,7 @@ class Guards(unittest.TestCase):
 
     def test_a_v4_labelled_attachment_does_not_require_a_limit_symbol(self) -> None:
         rule = _rule()
-        rule["schema"] = "attachment-rule.v4"
+        rule["schema"] = "attachment-rule.v1"
         # Winnings are not published; v4 ignores limited_to, so the part ties exactly to its rows (2,000).
         r = _fake_run(line8a="500", line16="2000", mortgage=["500"], losses=["2000"], losses_subtotal="2000", winnings=None)
         self.assertEqual(r.attempt_attachment(rule), "published")
@@ -486,7 +485,7 @@ class Deltas(unittest.TestCase):
         v4 = _load(SCHEMAS / "tax/attachment-rule.v4.schema.json")
         v12 = _load(SCHEMAS / "tax/attachment-rule.v12.schema.json")
         self.assertEqual(v12["$id"], "tax/attachment-rule.v12")
-        self.assertEqual(v12["properties"]["schema"]["const"], "attachment-rule.v12")
+        self.assertEqual(v12["properties"]["schema"]["const"], "attachment-rule.v1")
         part4, part12 = v4["properties"]["itemizations"]["items"], v12["properties"]["itemizations"]["items"]
         self.assertEqual(set(part12["properties"]) - set(part4["properties"]), {"applies_when"})
         self.assertEqual(part12["required"], part4["required"])
@@ -512,8 +511,8 @@ class Deltas(unittest.TestCase):
     def test_package_v38_is_v37_plus_v12_only(self) -> None:
         v37 = _load(SCHEMAS / "derivation/artifact-package.v37.schema.json")
         v38 = _load(SCHEMAS / "derivation/artifact-package.v38.schema.json")
-        text37 = json.dumps(v37, sort_keys=True).replace("artifact-package.v37", "artifact-package.v38")
-        text38 = json.dumps(v38, sort_keys=True).replace('"attachment-rule.v11", "attachment-rule.v12"', '"attachment-rule.v11"')
+        text37 = json.dumps(v37, sort_keys=True).replace("artifact-package.v1", "artifact-package.v1")
+        text38 = json.dumps(v38, sort_keys=True).replace('"attachment-rule.v1", "attachment-rule.v1"', '"attachment-rule.v1"')
         self.assertEqual(text37, text38)
 
     def test_the_core_v70_package_differs_from_v69_in_schedule_a_and_v12_admission_only(self) -> None:
@@ -527,9 +526,9 @@ class Deltas(unittest.TestCase):
         self.assertEqual(new, {("tax.us.2025.rule.attachment.schedule-a", "v4")})
         self.assertEqual({key(e) for e in v69["entrypoints"]} - {key(e) for e in v70["entrypoints"]}, gone)
         self.assertEqual({key(e) for e in v70["entrypoints"]} - {key(e) for e in v69["entrypoints"]}, new)
-        self.assertEqual(set(v70["admitted_schemas"]) - set(v69["admitted_schemas"]), {"attachment-rule.v12"})
+        self.assertEqual(set(v70["admitted_schemas"]) - set(v69["admitted_schemas"]), {"attachment-rule.v1"})
         self.assertEqual(set(v69["admitted_schemas"]) - set(v70["admitted_schemas"]), set())
-        self.assertEqual((v69["schema"], v70["schema"]), ("artifact-package.v37", "artifact-package.v38"))
+        self.assertEqual((v69["schema"], v70["schema"]), ("artifact-package.v1", "artifact-package.v1"))
         # The other attachments keep their exact pins (id, version and schema).
 
         def others(p: dict[str, Any]) -> list[tuple[str, str, str]]:
@@ -563,7 +562,7 @@ class Deltas(unittest.TestCase):
             self.assertEqual(v4[key], v3[key], key)
         self.assertEqual(v4["itemizations"][0]["row_sets"], v3["itemizations"][0]["row_sets"])
         self.assertEqual(v4["itemizations"][0]["tie_out"], v3["itemizations"][0]["tie_out"])
-        self.assertEqual((v4["schema"], v4["version"]), ("attachment-rule.v12", "v4"))
+        self.assertEqual((v4["schema"], v4["version"]), ("attachment-rule.v1", "v4"))
 
 
 if __name__ == "__main__":

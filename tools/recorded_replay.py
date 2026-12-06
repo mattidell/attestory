@@ -157,7 +157,7 @@ def resolve_core(core_spec: Any, harness: Any | None = None) -> Any:
     Accepts:
     - An existing Core or ReplayCore object.
     - A Path or string path to a core.json file.
-    - A published version string such as 'v86' or 'v87'.
+    - A published version string such as 'v1' (core, registry and release share it).
     """
     if hasattr(core_spec, "version") and hasattr(core_spec, "package_path"):
         return core_spec
@@ -175,15 +175,10 @@ def resolve_core(core_spec: Any, harness: Any | None = None) -> Any:
                 presence_pairs=tuple(tuple(pair) for pair in body.get("presence_pairs", ())),
             )
         s = str(core_spec).strip()
-        m = re.match(r"^v(\d+)$", s)
-        if m:
-            n = int(m.group(1))
-            reg_rel = f"v{n - 2}"
-            return ReplayCore(
-                version=s,
-                registry=reg_rel,
-                release_version=reg_rel,
-            )
+        if re.match(r"^v(\d+)$", s):
+            # Since the Stage 2A squash the one core, its registry and its
+            # release are all v1.
+            return ReplayCore(version=s, registry=s, release_version=s)
     raise ValueError(f"Cannot resolve core from specification: {core_spec!r}")
 
 

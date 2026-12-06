@@ -503,7 +503,7 @@ def _stage_link_outcome(staged: list[dict[str, Any]], registry: Any, *, relation
         "content": {"mode": "manual-entry", "source": f"relationship-{outcome}",
                     "claim_id": claim_id, "response_field": response_field},
     }}, actor, at, suffix)
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id, "value": value,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": value,
                "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     assertion = _act(len(staged) + 1, "assertion", {"finding": finding}, actor, at, suffix)
     base = project(tuple(copy.deepcopy(row) for row in staged), registry)
@@ -694,7 +694,7 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
             "content": {"mode": "manual-entry", "source": "ordinary-relationship-answer",
                         "claim_id": claim_id, "response_field": clause},
         }}, submission["actor"], submission["at"], suffix)
-        finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id,
+        finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id,
                    "value": value, "basis": "attested", "evidence_ids": [evidence_id],
                    "contribution_id": contribution_id}
         assertion = _act(len(staged) + 1, "assertion", {"finding": finding},
@@ -1044,7 +1044,7 @@ def _stage_unresolved_inclusion(staged: list[dict[str, Any]], registry: Any, *, 
                     "claim_id": f"{submission_id}.statement-inclusion-unresolved",
                     "response_field": "inclusion_response"},
     }}, actor, at, suffix)
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id,
                "value": "sli.statement-inclusion.unresolved", "basis": "attested",
                "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     assertion = _act(len(staged) + 1, "assertion", {"finding": finding}, actor, at, suffix)
@@ -1188,7 +1188,7 @@ def _record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: st
         "content": {"mode": "manual-entry", "source": "ordinary-borrowing-answer",
                     "question": question},
     }}, actor, at, suffix)
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id, "value": response,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": response,
                "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     assertion = _act(revision + 2, "assertion", {"finding": finding}, actor, at, suffix)
     # ``state`` already folds exactly ``staged``; ``evidence_act`` is the

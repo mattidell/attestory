@@ -33,7 +33,7 @@ from packages.derivation.package_validation import (
     FIELD_REF_UNKNOWN_FIELD,
     check_field_ref_bindings,
 )
-from packages.derivation.records import CURRENT_RECORD_SCHEMA, RecordStream
+from packages.derivation.records import RECORD_SCHEMA, RecordStream
 from packages.derivation.runner import RunContext, RunResult, run, run_and_record
 from packages.kernel.currency import CurrencyView
 from packages.kernel.facts import fact_id_for
@@ -140,7 +140,7 @@ def _pin_ids(finding: dict[str, Any]) -> set[str]:
 
 def _acquisition_fact_type() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": ACQUISITION_FACT_TYPE,
         "version": "v1",
         "title": "Synthetic obligation-acquisition circumstance",
@@ -173,7 +173,7 @@ class TestProductionSchemaIds(unittest.TestCase):
         rule = load_rule()
         self.assertEqual(rule, _load(RULE_CONTENT))
         self.assertEqual(rule["id"], RULE_ID)
-        self.assertEqual(rule["schema"], "rule-artifact.v7")
+        self.assertEqual(rule["schema"], "rule-artifact.v1")
         self.assertEqual(rule["publishes"], SUPPORTABILITY_SYMBOL)
 
     def test_fixture_fact_ids_compose_from_production_types(self) -> None:
@@ -222,7 +222,7 @@ class TestPayloadInstantiation(unittest.TestCase):
 
     def test_committed_rule_validates_as_rule_artifact_v7(self) -> None:
         rule = load_rule()
-        self.registry.validate("rule-artifact.v7", rule)
+        self.registry.validate("rule-artifact.v1", rule)
         self.assertNotIn("literal", json.dumps(rule["value"]))
         left = rule["value"]["when"]["left"]
         self.assertEqual(left["op"], "ref")
@@ -236,7 +236,7 @@ class TestPayloadInstantiation(unittest.TestCase):
     def test_literal_else_is_rejected_by_the_real_grammar(self) -> None:
         payload = _negative("rule-artifact.v7.literal-else.json")
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v7", payload)
+            self.registry.validate("rule-artifact.v1", payload)
 
     def test_positive_source_findings_validate_as_finding_v2(self) -> None:
         for name in (
@@ -247,14 +247,14 @@ class TestPayloadInstantiation(unittest.TestCase):
             "finding.v2.pairing-supported.json",
             "finding.v2.pairing-sharing.json",
         ):
-            self.registry.validate("finding.v2", _example(name))
+            self.registry.validate("finding.v1", _example(name))
 
     def test_negative_exceeds_findings_validate_as_finding_v2(self) -> None:
         self.registry.validate(
-            "finding.v2", _negative("finding.v2.acquisition-exceeds.json")
+            "finding.v1", _negative("finding.v2.acquisition-exceeds.json")
         )
         self.registry.validate(
-            "finding.v2", _negative("finding.v2.pairing-exceeds.json")
+            "finding.v1", _negative("finding.v2.pairing-exceeds.json")
         )
 
     def test_field_ref_is_accepted_against_the_circumstance_schema(self) -> None:
@@ -286,7 +286,7 @@ class TestOnePairingPasses(unittest.TestCase):
         self.assertEqual(result.blocked, [])
         self.assertEqual(len(result.publications), 1)
         finding = result.publications[0].finding
-        self.assertEqual(finding["schema"], "derived-finding.v2")
+        self.assertEqual(finding["schema"], "derived-finding.v1")
         self.assertEqual(
             finding["symbol"], f"{SUPPORTABILITY_SYMBOL}|{pairing['fact_id']}"
         )
@@ -338,7 +338,7 @@ class TestAmountExceeds(unittest.TestCase):
             )
             closing = stream.standings()[ctx.run_id].closing
         assert closing is not None
-        self.assertEqual(closing["schema"], CURRENT_RECORD_SCHEMA)
+        self.assertEqual(closing["schema"], RECORD_SCHEMA)
         self.assertEqual(result.blocked[0]["code"], ACCRUED_EXCEEDS_ASSOCIATED_REPORT)
         ledger = {row["artifact_id"]: row for row in closing["dispositions"]}
         self.assertEqual(ledger[RULE_ID]["disposition"], "blocked")

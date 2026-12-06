@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "demo.tax.2025.sli-relationship-unresolved-vocabulary",
   "version": "v1",
   "label": "Synthetic unresolved statement-inclusion status for the relationship diagnostic",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "demo.tax.2025.sli.statement-inclusion-unresolved",
       "version": "v1",
       "title": "Saved cannot-tell standing for one identified statement and borrowing pair",
@@ -44,7 +44,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "demo.tax.2025.sli.statement-inclusion-unresolved-observation",
       "version": "v1",
       "title": "Neutral diagnostic observation that one identified inclusion remains unresolved",

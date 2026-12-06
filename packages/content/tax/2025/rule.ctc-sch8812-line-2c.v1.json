@@ -15,7 +15,7 @@
   "publishes": "tax.us.2025.ctc.sch8812.line-2c",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

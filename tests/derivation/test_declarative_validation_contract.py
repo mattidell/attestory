@@ -220,7 +220,7 @@ class RegisteredSchemaContractTest(unittest.TestCase):
         # source-family.v2 with none of its additive fields present still
         # validates - the new contract is strictly additive over v1.
         minimal = {
-            "schema": "source-family.v2",
+            "schema": "source-family.v1",
             "id": "declarativevalidation.demo-minimal-family",
             "version": "v1",
             "title": "Minimal",
@@ -232,7 +232,7 @@ class RegisteredSchemaContractTest(unittest.TestCase):
         self.schemas.validate_declared(minimal)
 
         minimal_rule = {
-            "schema": "rule-artifact.v5",
+            "schema": "rule-artifact.v1",
             "id": "declarativevalidation.demo-minimal-rule",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "us", "family": "declarativevalidation.demo-family"},

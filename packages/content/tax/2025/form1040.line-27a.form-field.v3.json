@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form1040.line-27a",
   "label": "Earned income credit",
   "line": "27a",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

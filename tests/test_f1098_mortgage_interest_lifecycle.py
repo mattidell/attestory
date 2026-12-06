@@ -94,7 +94,7 @@ def _surface() -> PublicationSurface:
 
 def _line8a_form_field() -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": LINE8A,
         "version": "v1",
         "binds_symbol": LINE8A,

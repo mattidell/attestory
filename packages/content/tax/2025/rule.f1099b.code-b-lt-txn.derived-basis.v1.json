@@ -6,7 +6,7 @@
   },
   "role": "computation",
   "id": "tax.us.2025.rule.f1099b.code-b-lt-txn.derived-basis",
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "version": "v1",
   "subject": {
     "id": "tax.us.2025.f1099b.code-b-lt-txn",

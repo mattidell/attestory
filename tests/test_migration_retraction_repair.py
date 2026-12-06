@@ -69,7 +69,7 @@ PRED_FACT_ID = f"{PRED_TYPE}|instance=only"
 
 def _fact_type(type_id: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v1",
+        "schema": "fact-type.v1", "version": "v1",
         "id": type_id,
         "title": type_id,
         "nature": "determinable",
@@ -80,7 +80,7 @@ def _fact_type(type_id: str) -> dict[str, Any]:
 
 
 BUNDLE = {
-    "schema": "bundle.v1",
+    "schema": "bundle.v1", "version": "v1",
     "id": "demo.migration-retraction.bundle",
     "label": "Migration/retraction repair vocabulary",
     "fact_types": [_fact_type(PRED_TYPE), _fact_type(SUCC_TYPE)],
@@ -111,7 +111,7 @@ PRED_ENTITY_FACT_ID = f"{PRED_ENTITY_TYPE}|counterparty={ENTITY_ID}"
 
 def _entity_fact_type(type_id: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v1",
+        "schema": "fact-type.v1", "version": "v1",
         "id": type_id,
         "title": type_id,
         "nature": "determinable",
@@ -124,7 +124,7 @@ def _entity_fact_type(type_id: str) -> dict[str, Any]:
 
 
 ENTITY_BUNDLE = {
-    "schema": "bundle.v1",
+    "schema": "bundle.v1", "version": "v1",
     "id": "demo.migration-retraction.entity-bundle",
     "label": "Migration/retraction repair entity vocabulary",
     "fact_types": [_entity_fact_type(PRED_ENTITY_TYPE), _entity_fact_type(SUCC_ENTITY_TYPE)],

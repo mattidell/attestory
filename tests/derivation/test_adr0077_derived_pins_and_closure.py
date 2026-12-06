@@ -43,19 +43,19 @@ class DerivedPinRecords(unittest.TestCase):
 
     def test_a_run_with_a_derived_entry_pin_closes_on_v10(self) -> None:
         records = self._record("old-only")
-        self.assertEqual(records["start"]["schema"], "derivation-record.v9")
-        self.assertEqual(records["close"]["schema"], "derivation-record.v10")
+        self.assertEqual(records["start"]["schema"], "derivation-record.v1")
+        self.assertEqual(records["close"]["schema"], "derivation-record.v1")
         worksheet_rows = [row for row in records["close"]["dispositions"] if row["artifact_id"] == fx.WORKSHEET]
         self.assertEqual(len(derived_pins(worksheet_rows[0]["pins"])), 5)
 
     def test_a_run_without_one_stays_on_v9(self) -> None:
         records = self._record("closed-empty")
-        self.assertEqual(records["close"]["schema"], "derivation-record.v9")
+        self.assertEqual(records["close"]["schema"], "derivation-record.v1")
 
     def test_the_published_v9_and_v2_schemas_reject_a_derived_origin(self) -> None:
         forward, _reference = run_case(fx.case_rows("new-only"))
         finding = copy.deepcopy(fx.line21(forward)["finding"])
-        finding["schema"] = "derived-finding.v2"
+        finding["schema"] = "derived-finding.v1"
         finding["version"] = "v2"
         with self.assertRaises(Exception):
             DerivationSchemas().validate_declared(finding)

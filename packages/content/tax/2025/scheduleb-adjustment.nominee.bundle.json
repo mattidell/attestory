@@ -21,7 +21,7 @@
         "id": "tax.us.2025.quantity.taxable-interest",
         "version": "v1"
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "source_amount": true,
       "supersession": {
         "policy": "free"
@@ -50,7 +50,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -63,6 +63,6 @@
   ],
   "id": "tax.us.2025.scheduleb.adjustment.nominee.vocabulary",
   "label": "Synthetic 2025 Schedule B Nominee Distribution adjustment vocabulary",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

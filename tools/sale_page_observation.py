@@ -751,7 +751,7 @@ def _question_group_link_by_reason(
     throws, so this section does not render reason text. Callers then keep
     the labeled sentence, and an empty DOM reason list still disagrees.
     """
-    if model.get("schema") != "presentation-model.v3":
+    if model.get("schema") != "presentation-model.v1":
         return {}
     if "questionRefs" not in resolved:
         return {}

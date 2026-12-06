@@ -155,7 +155,7 @@ def _v6_dividend_acts(
             "family": {"id": "tax.us.2025.w2", "version": "v2"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.dsbs.t4.finding.wages",
+                "schema": "finding.v1", "id": "demo.dsbs.t4.finding.wages",
                 "fact_id": "tax.us.2025.w2.box1-wages|employer=demo.dsbs.t4.employer,w2-slip=demo.dsbs.t4.w2,tax-year=2025",
                 "value": wages, "basis": "attested", "evidence_ids": [],
             }},
@@ -168,7 +168,7 @@ def _v6_dividend_acts(
             "family": {"id": family_id, "version": family_version},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": finding_id,
+                "schema": "finding.v1", "id": finding_id,
                 "fact_id": f"{fact_type}|payer=demo.dsbs.t4.payer,statement=demo.dsbs.t4.stmt,tax-year=2025",
                 "value": value, "basis": "attested", "evidence_ids": [],
             }},

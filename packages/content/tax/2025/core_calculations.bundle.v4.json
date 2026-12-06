@@ -12,7 +12,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -47,7 +47,7 @@
           "version": "v1"
         }
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -75,7 +75,7 @@
           "version": "v1"
         }
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -103,7 +103,7 @@
           "version": "v1"
         }
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -131,7 +131,7 @@
           "version": "v1"
         }
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -159,7 +159,7 @@
           "version": "v1"
         }
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -187,7 +187,7 @@
           "version": "v1"
         }
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -209,7 +209,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -224,6 +224,6 @@
   ],
   "id": "tax.us.2025.core_calculations.vocabulary",
   "label": "Filing status, taxpayer and spouse demographics, the separate-return spouse condition, and itemized deductions fact types for tax year 2025",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v4"
 }

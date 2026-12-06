@@ -104,7 +104,7 @@ def record_explicit_claim(acts: list[dict[str, Any]], claim: dict[str, Any], reg
         "schema": "contribution.v1", "id": contribution_id, "evidence_id": evidence_id,
         "content": {"mode": "manual-entry", "synthetic": True},
     }})
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id,
                "value": value, "basis": "attested", "evidence_ids": [evidence_id],
                "contribution_id": contribution_id}
     assertion = act(len(staged) + 1, "assertion", {"finding": finding})

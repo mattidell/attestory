@@ -12,7 +12,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -28,6 +28,6 @@
   ],
   "id": "tax.us.2025.sch8812-line2b-questions.vocabulary",
   "label": "2025 Schedule 8812 line 2b question",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

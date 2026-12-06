@@ -612,7 +612,7 @@ def _stage_statement_source_correction(staged: list[dict[str, Any]], registry: A
                                                        "evidence_id": source_evidence_id,
                                                        "content": {"mode": "manual-entry",
                                                                    "source": "corrected-form-1098e"}}}}
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": statement_fact_id,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": statement_fact_id,
                "value": corrected_total, "basis": "attested",
                "evidence_ids": [source_evidence_id, scope_evidence_id],
                "contribution_id": contribution_id}

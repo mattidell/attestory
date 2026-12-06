@@ -272,7 +272,7 @@ def _graph(rng: random.Random) -> tuple[dict[str, Any], dict[str, Any]]:
                                            "demo.famB.member-validation.synthesized"]),
             })
     members: list[dict[str, Any]] = [
-        {"schema": "source-closure-mapping.v2", "family": {"id": fam}, "closure_question": f"demo question {fam}"}
+        {"schema": "source-closure-mapping.v1", "family": {"id": fam}, "closure_question": f"demo question {fam}"}
         for fam in families[: rng.randint(1, 3)]
     ]
     for fam, symbol in (("demo.famA", "demo.s1"), ("demo.famB", "demo.s1"), ("demo.famA", "demo.s3")):
@@ -317,7 +317,7 @@ class ClosureWalkMemo(unittest.TestCase):
             {"disposition": "blocked", "code": "SOURCE_SET_UNCLOSED", "missing": ["demo.fam0"]}]
         by_symbol[f"demo.l{layers}b"] = [
             {"disposition": "blocked", "code": "SOURCE_SET_UNCLOSED", "missing": ["demo.fam0"]}]
-        members = [{"schema": "source-closure-mapping.v2", "family": {"id": "demo.fam0"},
+        members = [{"schema": "source-closure-mapping.v1", "family": {"id": "demo.fam0"},
                     "closure_question": "demo question"}]
         row = {"disposition": "blocked", "code": "DEPENDENCY_ABSENT", "missing": ["demo.l0a", "demo.l0b"]}
         got = _closure_question_reasons(row, resolved_members=members, by_symbol=by_symbol)
@@ -346,7 +346,7 @@ class ClosureWalkMemo(unittest.TestCase):
                         "artifact_id": "demo.rule.q"}],
         }
         members = [
-            {"schema": "source-closure-mapping.v2", "family": {"id": "demo.fam0"}, "closure_question": "Q0"},
+            {"schema": "source-closure-mapping.v1", "family": {"id": "demo.fam0"}, "closure_question": "Q0"},
             {"schema": "source-family.v1", "id": "demo.famA",
              "member_constraints": [{"block_code": "demo.K", "meaning": "famA meaning of K"}]},
         ]
@@ -358,7 +358,7 @@ class ClosureWalkMemo(unittest.TestCase):
         self.assertEqual(_closure_question_reasons(row, **args), want)
 
     def test_a_changed_row_changes_the_answer(self) -> None:
-        members = [{"schema": "source-closure-mapping.v2", "family": {"id": "demo.fam0"},
+        members = [{"schema": "source-closure-mapping.v1", "family": {"id": "demo.fam0"},
                     "closure_question": "demo question"}]
         by_symbol = {"demo.x": [{"disposition": "blocked", "code": "SOURCE_SET_UNCLOSED", "missing": ["demo.fam0"]}]}
         row = {"disposition": "blocked", "code": "DEPENDENCY_ABSENT", "missing": ["demo.x"]}
@@ -388,8 +388,8 @@ class MarshalRequiredSymbols(unittest.TestCase):
     """The fallback binds a type exactly when some rule names it, as the per-rule check did."""
 
     RULES: list[dict[str, Any]] = [
-        {"schema": "rule-artifact.v2", "id": "demo.rule.one", "requires": ["demo.t.one"]},
-        {"schema": "rule-artifact.v3", "id": "demo.rule.two", "requires": [],
+        {"schema": "rule-artifact.v1", "id": "demo.rule.one", "requires": ["demo.t.one"]},
+        {"schema": "rule-artifact.v1", "id": "demo.rule.two", "requires": [],
          "when": {"op": "ref", "name": "demo.t.when"}, "value": {"op": "ref", "name": "demo.t.value"}},
         {"schema": "attachment-rule.v1", "id": "demo.rule.three",
          "requirement": {"subtotals": ["demo.t.subtotal"], "triggers": []},

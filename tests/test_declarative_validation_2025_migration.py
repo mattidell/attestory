@@ -156,7 +156,7 @@ class MigrationDeclarations(unittest.TestCase):
 
     def test_whole_families_carry_c1_c4_and_exclusivity_shape(self) -> None:
         for family_id, family in _family_docs().items():
-            self.assertEqual(family["schema"], "source-family.v2")
+            self.assertEqual(family["schema"], "source-family.v1")
             self.assertEqual(family["version"], "v2")
             codes = [item["block_code"] for item in family["member_constraints"]]
             self.assertEqual(
@@ -186,7 +186,7 @@ class MigrationDeclarations(unittest.TestCase):
             suffix = scalar_id.split("f1099b.", 1)[1]  # covered-w-st-proceeds
             family = _load(f"family.f1099b-{suffix}.v2.json")
             self.assertEqual(family["id"], scalar_id)
-            self.assertEqual(family["schema"], "source-family.v2")
+            self.assertEqual(family["schema"], "source-family.v1")
             self.assertEqual(
                 family["projects_from"],
                 {"id": whole_id, "version": "v2"},
@@ -199,7 +199,7 @@ class PackagePublication(unittest.TestCase):
     @pytest.mark.live  # Validates the whole v32 package and checks its compiled member-validation graph.
     def test_v32_validates_and_compiled_graph(self) -> None:
         pkg = _load("package.core-calculations.v32.json")
-        self.assertEqual(pkg["schema"], "artifact-package.v24")
+        self.assertEqual(pkg["schema"], "artifact-package.v1")
         self.assertEqual(pkg["version"], "v32")
         self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
         corpus = _content_corpus()
@@ -303,7 +303,7 @@ class PackagePublication(unittest.TestCase):
         families_by_id = {
             citizen["id"]: citizen
             for citizen in members.values()
-            if citizen["schema"] in {"source-family.v1", "source-family.v2"}
+            if citizen["schema"] in {"source-family.v1", "source-family.v1"}
         }
         families_by_subtotal = {
             family["authorizes_subtotal"]: family["id"]

@@ -54,10 +54,10 @@ def test_core_through_v78_does_not_name_the_refusal() -> None:
 
 def test_core_v78_package_does_not_admit_grouped_closure() -> None:
     citizen = json.loads((TAX_CONTENT_DIR / "package.core-calculations.v78.json").read_text())
-    assert citizen["schema"] == "artifact-package.v40"
+    assert citizen["schema"] == "artifact-package.v1"
     assert citizen["version"] == "v78"
-    assert "source-closure-mapping.v4" not in citizen["admitted_schemas"]
-    assert all(member.get("schema") != "source-closure-mapping.v4" for member in citizen["members"])
+    assert "source-closure-mapping.v1" not in citizen["admitted_schemas"]
+    assert all(member.get("schema") != "source-closure-mapping.v1" for member in citizen["members"])
 
 
 def test_empty_refusal_leaves_the_recorded_block_unchanged() -> None:

@@ -31,7 +31,7 @@ LEGACY_NOMINEE_SUBTOTAL = "tax.us.2025.interest.scheduleb-nominee-subtotal"
 LEGACY_NOMINEE_FAMILY = "tax.us.2025.scheduleb.adjustment.nominee"
 LINE2B_RULE_ID = "tax.us.2025.rule.form1040-line2b"
 LINE2B_SUCCESSOR_VERSION = "v7"
-DECLARED_LINE2B_SCHEMA = "rule-artifact.v9"
+DECLARED_LINE2B_SCHEMA = "rule-artifact.v1"
 DECLARED_LINE2B_VERSION = "v8"
 NOMINEE_AGGREGATE_RULE_ID = "tax.us.2025.rule.interest.derived-nominee-subtotal"
 NOMINEE_AGGREGATE_VERSION = "v1"
@@ -686,7 +686,7 @@ def nominee_aggregation_enabled(run: Any) -> bool:
             return False
         if is_line2b_nominee_successor(candidate):
             return True
-        if candidate.get("schema") == "attachment-rule.v11":
+        if candidate.get("schema") == "attachment-rule.v1":
             return True
     return False
 

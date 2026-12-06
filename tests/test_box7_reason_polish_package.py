@@ -9,8 +9,6 @@ from packages.derivation.package_validation import package_instance_checksum
 from packages.tax.loader import (
     box7_loss_check_ids,
     box7_loss_reason_group,
-    labels_empty_selection_blocks,
-    polishes_box7_loss_reasons,
 )
 from tools.recorded_replay import resolve_core
 
@@ -39,7 +37,7 @@ def test_each_v3_check_changes_only_version_and_wording() -> None:
     for slug in SLUGS:
         stem = f"rule.f1099b.{slug}-txn.box7-loss-check"
         before, after = _load(f"{stem}.v2.json"), _load(f"{stem}.v3.json")
-        assert after["schema"] == before["schema"] == "rule-artifact.v15"
+        assert after["schema"] == before["schema"] == "rule-artifact.v1"
         assert {**before, "version": "v3", "wording": WORDING} == after
 
 
@@ -91,13 +89,6 @@ def test_registry_and_release_v123_append_the_successor() -> None:
     release = json.loads(resolved.release_path.read_bytes())
     assert release["version"] == "v123"
     assert release["package_registry_sha256"] == sha256(registry_bytes).hexdigest()
-
-
-def test_box7_polish_starts_at_v125() -> None:
-    assert labels_empty_selection_blocks(CORE, "v124")
-    assert not polishes_box7_loss_reasons(CORE, "v124")
-    assert polishes_box7_loss_reasons(CORE, "v125")
-    assert not polishes_box7_loss_reasons("demo.package.other", "v125")
 
 
 def test_group_key_is_the_declared_checks_from_v125() -> None:

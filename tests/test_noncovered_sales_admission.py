@@ -52,7 +52,7 @@ def _declaration(family_id: str, member: str) -> dict[str, Any]:
 
 def _group() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v4",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.ns.t1.mapping.noncovered",
         "version": "v1",
         "closure_fact_type": {"id": SHARED, "version": "v1"},
@@ -186,7 +186,7 @@ def test_other_values_admit_nothing() -> None:
 
 def test_v3_still_requires_boolean_true_on_its_horizon() -> None:
     mapping: dict[str, Any] = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.ns.t1.mapping.covered-lt",
         "version": "v1",
         "family": {"id": "demo.ns.t1.covered-lt", "version": "v1"},
@@ -235,7 +235,7 @@ def test_member_counts_follow_the_listed_fact_type() -> None:
 
 def test_covered_flag_no_drops_admission_and_names_the_token() -> None:
     mapping: dict[str, Any] = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.ns.t1.mapping.covered-lt",
         "version": "v1",
         "family": {"id": "tax.us.2025.f1099b.covered-lt", "version": "v1"},
@@ -314,7 +314,7 @@ def test_the_refusal_sentence_is_shown_and_a_constraint_meaning_fills_an_empty_r
         "missing": ["demo.ns.t1.noncovered-lt.member-validation"],
     }
     members = [{
-        "schema": "source-family.v2",
+        "schema": "source-family.v1",
         "member_constraints": [
             {"block_code": "CODE_W_ON_GAIN", "meaning": WASH},
             {"block_code": "ADJUSTMENT_EXCEEDS_LOSS", "meaning": "The disallowance is larger than the loss."},
@@ -386,23 +386,16 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
         amount_check: [amount_check_row],
     }
     mapping = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "closure_question": question,
         "family": {"id": family, "version": "v1"},
     }
 
     mixed_explanation = _line9_mixed_blocker_explanation(
-        field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v91"),
+        field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v1"),
     )
     transaction_leaf = amount_check_row["missing"][0]
     assert mixed_explanation == (explanation, transaction_leaf)
-    assert _line9_mixed_blocker_explanation(
-        field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v90"),
-    ) is None
-    for version in ("v91", "v99", "v100"):
-        assert _line9_mixed_blocker_explanation(
-            field, row, by_symbol, ("tax.us.2025.package.core-calculations", version),
-        ) == (explanation, transaction_leaf)
     assert _line9_mixed_blocker_explanation(
         field, row, by_symbol, ("demo.other.package", "v100"),
     ) is None
@@ -458,14 +451,14 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
 
     wrong_field = {**field, "binds_symbol": "tax.us.2025.form1040.line-9"}
     assert _line9_mixed_blocker_explanation(
-        wrong_field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v91"),
+        wrong_field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     wrong_fact = {
         **by_symbol,
         amount_check: [{**amount_check_row, "missing": ["tax.us.2025.other-sale-txn|broker=demo-broker"]}],
     }
     assert _line9_mixed_blocker_explanation(
-        field, row, wrong_fact, ("tax.us.2025.package.core-calculations", "v91"),
+        field, row, wrong_fact, ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     second_transaction_leaf = transaction_type + "|broker=demo-other,statement=demo-statement,transaction=demo-second,tax-year=2025"
     multiple_transaction_facts = {
@@ -474,7 +467,7 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
     }
     assert _line9_mixed_blocker_explanation(
         field, row, multiple_transaction_facts,
-        ("tax.us.2025.package.core-calculations", "v91"),
+        ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     assert _closure_question_reasons(
         row,
@@ -488,7 +481,7 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
 
     unanswered = {**row, "missing": list(subtotals)}
     assert _line9_mixed_blocker_explanation(
-        field, unanswered, by_symbol, ("tax.us.2025.package.core-calculations", "v91"),
+        field, unanswered, by_symbol, ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     assert _closure_question_reasons(
         unanswered, resolved_members=[mapping], by_symbol=by_symbol, later_any_arm_refs=True,
@@ -515,7 +508,7 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
     rule_id = "tax.us.2025.rule.schedule-d-line9"
     transaction_leaf = transaction_type + "|broker=demo-broker,statement=demo-statement,transaction=demo-late,tax-year=2025"
     field = {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": line9,
         "version": "v1",
         "form": {"authority": "IRS", "form_id": "1040-SCH-D", "tax_year": 2025, "jurisdiction": "US-federal"},
@@ -527,7 +520,7 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
         "dispositions": {"blocked": {"render": "", "explain": explanation, "codes": ["DEPENDENCY_ABSENT"]}},
     }
     rule = {
-        "schema": "rule-artifact.v15",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v3",
         "publishes": line9,
@@ -565,7 +558,7 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
         "missing": [transaction_leaf],
     }
     mapping = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.demo-noncovered-lt",
         "version": "v1",
         "closure_question": question,
@@ -585,6 +578,4 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
         )
         return cast(list[dict[str, Any]], model["sections"][0]["resolved"].get("reasons", []))
 
-    assert projected("v90") == []
-    assert projected("v91") == [{"sentence": question}, {"sentence": explanation}]
-    assert projected("v99") == [{"sentence": question}, {"sentence": explanation}]
+    assert projected("v1") == [{"sentence": question}, {"sentence": explanation}]

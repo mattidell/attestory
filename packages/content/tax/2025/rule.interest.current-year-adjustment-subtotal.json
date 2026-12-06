@@ -15,7 +15,7 @@
   "publishes": "tax.us.2025.interest.current-year-adjustment-subtotal",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v7",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

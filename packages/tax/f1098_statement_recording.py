@@ -19,8 +19,8 @@ from packages.tax.loader import load_f1098_circumstances_bundle
 
 
 BUNDLE_ID = "tax.us.2025.f1098-successor.vocabulary"
-BUNDLE_VERSION = "v1"
-SUPPORTED_BUNDLE_VERSIONS = frozenset({"v1", "v2"})
+BUNDLE_VERSION = "v2"
+SUPPORTED_BUNDLE_VERSIONS = frozenset({BUNDLE_VERSION})
 ANSWER_EVIDENCE_KIND = "tax.mortgage.f1098-statement-answer"
 STATEMENT_BOX1 = "tax.us.2025.f1098.box1-mortgage-interest"
 TIMING_QUESTIONS = frozenset({
@@ -40,8 +40,6 @@ V2_ORDINARY_QUESTIONS = (ORDINARY_QUESTIONS - {
 
 
 def _questions_for_version(version: str) -> frozenset[str]:
-    if version == "v1":
-        return ORDINARY_QUESTIONS
     if version == "v2":
         return V2_ORDINARY_QUESTIONS
     raise F1098RecordingRefused("the adopted mortgage answer vocabulary is unsupported")
@@ -161,7 +159,7 @@ def _stage_answer(
                     "content": {"mode": "manual-entry", "source": "f1098-statement-answer",
                                 "claim_id": claim_id, "question": question}}
     contribution_act = _act(len(staged), "contribution", {"contribution": contribution}, actor, at, suffix)
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id, "value": answer,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": answer,
                "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     assertion_act = _act(len(staged) + 1, "assertion", {"finding": finding}, actor, at, suffix)
     if finding_id in state.findings:

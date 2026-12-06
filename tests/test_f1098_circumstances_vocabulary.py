@@ -37,7 +37,7 @@ def _record_answer(log: ActLog, registry: Any, fact_type: str, statement: str, v
         (("payer", PAYER), ("statement", statement), ("tax-year", "2025"))
     )
     finding = {
-        "schema": "finding.v2", "id": finding_id,
+        "schema": "finding.v1", "id": finding_id,
         "fact_id": fact_id_for(fact_type, identity_keys),
         "value": value, "basis": "attested", "evidence_ids": [evidence_id],
         "contribution_id": contribution_id,

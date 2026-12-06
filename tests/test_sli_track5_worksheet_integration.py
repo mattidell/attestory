@@ -405,7 +405,7 @@ class WorksheetSelection(unittest.TestCase):
         validation = validate_package(json.loads(V40_PACKAGE.read_text("utf-8")), _corpus(), DerivationSchemas())
         self.assertTrue(validation.ok, [issue.detail for issue in validation.issues])
         worksheet = _load(WORKSHEET_V3)
-        self.assertEqual((worksheet["schema"], worksheet["version"]), ("rule-artifact.v13", "v3"))
+        self.assertEqual((worksheet["schema"], worksheet["version"]), ("rule-artifact.v1", "v3"))
         paths = {path["id"]: path for path in worksheet["selection"]["paths"]}
         self.assertEqual(set(paths), {"yes-no-answers", "loan-links"})
         self.assertEqual(worksheet["selection"]["refusal"]["missing"], [BOTH_TOKEN])
@@ -948,7 +948,7 @@ class Publication(unittest.TestCase):
         v39 = json.loads(track4.V39_PACKAGE.read_text("utf-8"))
         v40 = json.loads(V40_PACKAGE.read_text("utf-8"))
         self.assertEqual(v40["package_checksum"], package_instance_checksum(v40))
-        self.assertEqual((v40["schema"], v40["version"]), ("artifact-package.v35", "v40"))
+        self.assertEqual((v40["schema"], v40["version"]), ("artifact-package.v1", "v40"))
         before = {(m["id"], m["version"]) for m in v39["members"]}
         after = {(m["id"], m["version"]) for m in v40["members"]}
         added = {(_load(name)["id"], _load(name)["version"]) for name in (*TRACK5_FILES, WORKSHEET_V3)}
@@ -979,7 +979,7 @@ class Publication(unittest.TestCase):
         v40 = json.loads(V40_PACKAGE.read_text("utf-8"))
         v41 = json.loads(V41_PACKAGE.read_text("utf-8"))
         self.assertEqual(v41["package_checksum"], package_instance_checksum(v41))
-        self.assertEqual((v41["schema"], v41["version"]), ("artifact-package.v35", "v41"))
+        self.assertEqual((v41["schema"], v41["version"]), ("artifact-package.v1", "v41"))
         validation = validate_package(v41, _corpus(), DerivationSchemas())
         self.assertTrue(validation.ok, [issue.detail for issue in validation.issues])
         for field in ("members", "entrypoints"):

@@ -93,8 +93,8 @@ def prepare_f1098_statement_review(
     if payer is None or statement is None:
         raise F1098ReviewRefused("current Form 1098 statement entities are unavailable")
     adoption = _bundle_adoption(contents.acts)
-    version = adoption["version"] if adoption is not None else (bundle_version or "v1")
-    if version not in {"v1", "v2"}:
+    version = adoption["version"] if adoption is not None else (bundle_version or "v2")
+    if version != "v2":
         raise F1098ReviewRefused("the current mortgage answer vocabulary adoption is unsupported")
     if adoption is not None and bundle_version not in (None, version):
         raise F1098ReviewRefused("the requested review vocabulary conflicts with current adoption")
@@ -171,7 +171,7 @@ def _bundle_adoption(acts: tuple[dict[str, Any], ...]) -> dict[str, Any] | None:
     return None
 
 
-def _timing_defaults(registry: Any, version: str = "v1") -> dict[str, dict[str, Any]]:
+def _timing_defaults(registry: Any, version: str = "v2") -> dict[str, dict[str, Any]]:
     bundle = load_f1098_circumstances_bundle(registry, version=version)
     declarations = {row["id"]: row for row in bundle["fact_types"]}
     result: dict[str, dict[str, Any]] = {}
@@ -188,8 +188,8 @@ def _timing_defaults(registry: Any, version: str = "v1") -> dict[str, dict[str, 
 
 
 def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any]) -> dict[str, Any]:
-    selected_version = review.get("bundleVersion", "v1")
-    if selected_version not in {"v1", "v2"}:
+    selected_version = review.get("bundleVersion", "v2")
+    if selected_version != "v2":
         raise F1098ReviewRefused("review has no supported selected vocabulary version")
     current = prepare_f1098_statement_review(log, registry,
                                             review_id=str(review.get("reviewId", "revalidation")),

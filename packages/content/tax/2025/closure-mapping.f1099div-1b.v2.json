@@ -18,6 +18,6 @@
     "id": "tax.us.2025.f1099div.box1b-qualified",
     "version": "v1"
   },
-  "schema": "source-closure-mapping.v3",
+  "schema": "source-closure-mapping.v1",
   "version": "v2"
 }

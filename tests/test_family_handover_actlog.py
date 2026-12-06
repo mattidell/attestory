@@ -38,7 +38,7 @@ from packages.kernel.schema_registry import (
 )
 
 STATEMENT_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "demo.sales.amount",
     "title": "Demo statement amount",
     "nature": "determinable",
@@ -52,7 +52,7 @@ STATEMENT_FACT_TYPE: dict[str, Any] = {
 }
 
 CLOSURE_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "demo.sales.closure",
     "title": "Demo sales closure",
     "nature": "determinable",
@@ -69,7 +69,7 @@ CLOSURE_FACT_TYPE: dict[str, Any] = {
 }
 
 BUNDLE: dict[str, Any] = {
-    "schema": "bundle.v1",
+    "schema": "bundle.v1", "version": "v1",
     "id": "demo.sales.bundle",
     "label": "Demo sales bundle",
     "fact_types": [STATEMENT_FACT_TYPE, CLOSURE_FACT_TYPE],

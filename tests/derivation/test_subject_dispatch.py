@@ -180,7 +180,7 @@ def _all(*terms: dict[str, Any]) -> dict[str, Any]:
 
 def _rule(*, requires: list[str], when: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": RULE_ID,
         "version": RULE_VERSION,
         "role": "applicability",
@@ -754,9 +754,8 @@ class DurableRecord(unittest.TestCase):
             published=[],
             blocked=[],
             dispositions=run.dispositions,
-            use_v2=True,
         )
-        SCHEMAS.validate("derivation-record.v9", record)
+        SCHEMAS.validate("derivation-record.v1", record)
 
 
 class SameRunSourceKeys(unittest.TestCase):
@@ -823,9 +822,8 @@ class SameRunSourceKeys(unittest.TestCase):
             published=[],
             blocked=[],
             dispositions=run.dispositions,
-            use_v2=True,
         )
-        SCHEMAS.validate("derivation-record.v9", record)
+        SCHEMAS.validate("derivation-record.v1", record)
         self.assertTrue(all("keys" not in row for row in record["dispositions"]))
         self.assertTrue(all("keys" not in row for row in run.dispositions))
 
@@ -953,10 +951,10 @@ class DeclaredDefaultRecording(unittest.TestCase):
         finding = publication.finding
         self.assertIs(publication.act["finding"], finding)
         self.assertEqual(publication.act["run_id"], ctx.run_id)
-        self.assertEqual(finding["schema"], "derived-finding.v2")
+        self.assertEqual(finding["schema"], "derived-finding.v1")
         self.assertEqual(finding["id"], default_id)
         self.assertEqual(finding["symbol"], CIRCUMSTANCE)
-        self.assertEqual(finding["version"], "v2")
+        self.assertEqual(finding["version"], "v1")
         self.assertEqual(finding["value"], "not-adverse")
         self.assertEqual(
             finding["resolved_input"],

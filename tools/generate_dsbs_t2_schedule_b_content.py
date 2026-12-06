@@ -48,7 +48,7 @@ _NEW_CITIZEN_FILES = (
 )
 
 _NEW_MEMBERS = (
-    {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.scheduleb.vocabulary", "version": "v1"},
+    {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.scheduleb.vocabulary", "version": "v1"},
     {"role": "citation", "schema": "citation.v1", "id": "tax.us.2025.citation.schedule-b", "version": "v1"},
     {"role": "parameter", "schema": "parameter-declaration.v1", "id": "tax.us.2025.parameter.schedule-b-threshold", "version": "v1"},
     {"role": "attachment-rule", "schema": "attachment-rule.v1", "id": "tax.us.2025.rule.attachment.schedule-b", "version": "v1"},
@@ -59,7 +59,7 @@ def render() -> dict[str, bytes]:
     rendered: dict[str, bytes] = {}
 
     package_v5 = _load("package.core-calculations.v4.json")
-    package_v5["schema"] = "artifact-package.v4"
+    package_v5["schema"] = "artifact-package.v1"
     package_v5["version"] = "v5"
     package_v5["members"] = [dict(member) for member in package_v5["members"]]
     package_v5["admitted_schemas"] = sorted(

@@ -52,7 +52,7 @@ def _allocation_assertion(
     *, finding_id: str, fact_id: str, value: float, evidence_id: str
 ) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -386,14 +386,14 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
         ]
         self.assertEqual(len(line2b_members), 1)
         self.assertEqual(line2b_members[0]["role"], "form-field")
-        self.assertEqual(line2b_members[0]["schema"], "form-field.v3")
+        self.assertEqual(line2b_members[0]["schema"], "form-field.v1")
         self.assertEqual(line2b_members[0]["version"], "v5")
 
         form_field = json.loads(
             (CONTENT / "form1040.line-2b.form-field.v5.json").read_text("utf-8")
         )
         self.assertEqual(form_field["id"], "tax.us.2025.form1040.line-2b")
-        self.assertEqual(form_field["schema"], "form-field.v3")
+        self.assertEqual(form_field["schema"], "form-field.v1")
         self.assertEqual(form_field["version"], "v5")
         self.assertEqual(form_field["binds_symbol"], LINE2B_SYMBOL)
         self.assertNotEqual(

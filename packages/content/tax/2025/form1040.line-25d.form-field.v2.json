@@ -41,6 +41,6 @@
   "id": "tax.us.2025.form1040.line-25d",
   "label": "Total federal income tax withheld",
   "line": "25d",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

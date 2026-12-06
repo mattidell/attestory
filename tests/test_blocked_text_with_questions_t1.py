@@ -69,7 +69,7 @@ def _v3_model(
         roots[section["id"]] = {"kind": "disposition", "root": symbol}
         nodes[symbol] = {"symbol": symbol, "records": [{"disposition": "blocked"}], "children": []}
     return {
-        "schema": "presentation-model.v3",
+        "schema": "presentation-model.v1",
         "runId": run_id,
         "pinLabels": {},
         "questionGroups": groups,

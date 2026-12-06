@@ -67,12 +67,12 @@ class DeclaredAbsenceBundleCitizens(unittest.TestCase):
         rule = load("rule.form1040-line16.v2.json")
         self.assertIn(CG_DIST, bundle_ids)
         self.assertIn(SCHED_D, bundle_ids)
-        self.assertEqual(rule["schema"], "rule-artifact.v3")
+        self.assertEqual(rule["schema"], "rule-artifact.v1")
 
 
 def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": f"Demo fact type {fact_id}",
@@ -85,7 +85,7 @@ def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any
 
 def _demo_bundle(fact_types: list[dict[str, Any]]) -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "demo.bundle.dsbs-t3-guard",
         "version": "v1",
         "label": "Demo declared-absence guard bundle",
@@ -108,7 +108,7 @@ def _demo_cds_rule(member_names: list[str]) -> dict[str, Any]:
         for name in member_names
     ]
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.dsbs-t3-guard",
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -140,16 +140,16 @@ class DeclaredAbsenceDomainAdmissionGuard(unittest.TestCase):
         self.schemas = DerivationSchemas()
 
     def _package(self, members: list[dict[str, Any]]) -> dict[str, Any]:
-        roles = {"fact-type-bundle": "fact-type-bundle", "rule-artifact.v3": "computation"}
+        roles = {"fact-type-bundle": "fact-type-bundle", "rule-artifact.v1": "computation"}
         member_pins = []
         for m in members:
-            if m["schema"] == "bundle.v2":
+            if m["schema"] == "bundle.v1":
                 role = "fact-type-bundle"
             else:
                 role = "computation"
             member_pins.append({"role": role, "schema": m["schema"], "id": m["id"], "version": m["version"]})
         return {
-            "schema": "artifact-package.v4",
+            "schema": "artifact-package.v1",
             "id": "demo.package.dsbs-t3-guard",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -260,7 +260,7 @@ class CategoryLiteralPinFidelityGuard(unittest.TestCase):
     def _package(self, members: list[dict[str, Any]]) -> dict[str, Any]:
         member_pins = [
             {
-                "role": "fact-type-bundle" if m["schema"] == "bundle.v2" else "computation",
+                "role": "fact-type-bundle" if m["schema"] == "bundle.v1" else "computation",
                 "schema": m["schema"],
                 "id": m["id"],
                 "version": m["version"],
@@ -268,7 +268,7 @@ class CategoryLiteralPinFidelityGuard(unittest.TestCase):
             for m in members
         ]
         return {
-            "schema": "artifact-package.v4",
+            "schema": "artifact-package.v1",
             "id": "demo.package.category-literal-pin",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},

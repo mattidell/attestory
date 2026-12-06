@@ -93,7 +93,7 @@ def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -362,7 +362,7 @@ class PackageExclusivityCases(unittest.TestCase):
         family = _load("family.f1099int-b8.json")
         bundle = _load("f1099int-box8.bundle.json")
         package = {
-            "schema": "artifact-package.v16",
+            "schema": "artifact-package.v1",
             "id": "demo.package.mixed-line2a",
             "version": "v1",
             "scope": {
@@ -371,15 +371,15 @@ class PackageExclusivityCases(unittest.TestCase):
                 "family": "individual-income-tax",
             },
             "admitted_schemas": [
-                "rule-artifact.v3",
+                "rule-artifact.v1",
                 "source-family.v1",
-                "bundle.v2",
-                "quantity-vocabulary.v8",
+                "bundle.v1",
+                "quantity-vocabulary.v1",
             ],
             "members": [
                 {
                     "role": "computation",
-                    "schema": "rule-artifact.v3",
+                    "schema": "rule-artifact.v1",
                     "id": hist_rule["id"],
                     "version": hist_rule["version"],
                 },
@@ -391,13 +391,13 @@ class PackageExclusivityCases(unittest.TestCase):
                 },
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": bundle["id"],
                     "version": bundle["version"],
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v8",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.tax-exempt-interest",
                     "version": "v1",
                 },
@@ -427,7 +427,7 @@ class PackageExclusivityCases(unittest.TestCase):
 
     def test_line9_raw_box8_read_rejects(self) -> None:
         bad_line9 = {
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.line9-raw-box8",
             "version": "v1",
             "scope": {
@@ -447,7 +447,7 @@ class PackageExclusivityCases(unittest.TestCase):
         family = _load("family.f1099int-b8.json")
         bundle = _load("f1099int-box8.bundle.json")
         package = {
-            "schema": "artifact-package.v16",
+            "schema": "artifact-package.v1",
             "id": "demo.package.raw-box8",
             "version": "v1",
             "scope": {
@@ -456,15 +456,15 @@ class PackageExclusivityCases(unittest.TestCase):
                 "family": "individual-income-tax",
             },
             "admitted_schemas": [
-                "rule-artifact.v2",
+                "rule-artifact.v1",
                 "source-family.v1",
-                "bundle.v2",
-                "quantity-vocabulary.v8",
+                "bundle.v1",
+                "quantity-vocabulary.v1",
             ],
             "members": [
                 {
                     "role": "computation",
-                    "schema": "rule-artifact.v2",
+                    "schema": "rule-artifact.v1",
                     "id": bad_line9["id"],
                     "version": "v1",
                 },
@@ -476,13 +476,13 @@ class PackageExclusivityCases(unittest.TestCase):
                 },
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": bundle["id"],
                     "version": bundle["version"],
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v8",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.tax-exempt-interest",
                     "version": "v1",
                 },

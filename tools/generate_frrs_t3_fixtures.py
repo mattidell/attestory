@@ -71,7 +71,7 @@ def render_line7b_prerequisite_content_files() -> dict[str, bytes]:
     package_v8["members"].append({
         "id": LINE7B_FIELD_ID,
         "role": "form-field",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2",
     })
     package_v8["members"].sort(key=lambda member: (member["id"], member["version"]))

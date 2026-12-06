@@ -1,11 +1,11 @@
 {
-  "schema": "artifact-package.v3",
+  "schema": "artifact-package.v1",
   "id": "demo.package.conditional-dependency-set",
   "version": "v2",
   "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
-  "admitted_schemas": ["rule-artifact.v3"],
+  "admitted_schemas": ["rule-artifact.v1"],
   "members": [
-    {"role": "computation", "schema": "rule-artifact.v3", "id": "demo.rule.conditional-dependency-set", "version": "v1"}
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "demo.rule.conditional-dependency-set", "version": "v1"}
   ],
   "input_bindings": [],
   "entrypoints": [{"id": "demo.rule.conditional-dependency-set", "version": "v1"}],

@@ -36,8 +36,8 @@ def _numeric_citation() -> dict[str, Any]:
 def _categorical_model(*, field: dict[str, Any] | None = None, value: Any = "checked", citations: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     field = field or _field()
     raw = {"schema": "finding.v1", "id": "demo.raw", "fact_id": "demo.checked", "value": "no", "basis": "attested", "evidence_ids": []}
-    finding = {"schema": "derived-finding.v2", "id": "demo.derived", "symbol": field["binds_symbol"], "value": value, "version": "v2", "pins": [{"role": "input", "id": "demo.raw", "version": "v1"}]}
-    rule = {"schema": "rule-artifact.v2", "id": "demo.rule", "publishes": field["binds_symbol"], "citations": [_field()["citation"]]}
+    finding = {"schema": "derived-finding.v1", "id": "demo.derived", "symbol": field["binds_symbol"], "value": value, "version": "v1", "pins": [{"role": "input", "id": "demo.raw", "version": "v1"}]}
+    rule = {"schema": "rule-artifact.v1", "id": "demo.rule", "publishes": field["binds_symbol"], "citations": [_field()["citation"]]}
     row = {"artifact_id": "demo.rule", "symbol": field["binds_symbol"], "disposition": "published", "finding_id": "demo.derived", "pins": finding["pins"]}
     members = [field, rule] + ([_citation()] if citations is None else citations)
     return build_presentation_model(run_id="demo.t3", resolved_members=members, state=FindingState(findings={"demo.raw": raw}, evidence={}), publications=[Publication(act={}, finding=finding)], dispositions=[row])
@@ -46,8 +46,8 @@ def _categorical_model(*, field: dict[str, Any] | None = None, value: Any = "che
 def _numeric_model(*, field: dict[str, Any] | None = None, citations: list[dict[str, Any]] | None = None, declared: bool = True) -> dict[str, Any]:
     field = field or _numeric_field()
     raw = {"schema": "finding.v1", "id": "demo.numeric.raw", "fact_id": "demo.numeric", "value": 1500, "basis": "attested", "evidence_ids": []}
-    finding = {"schema": "derived-finding.v2", "id": "demo.numeric.derived", "symbol": field["binds_symbol"], "value": "1500", "version": "v2", "pins": [{"role": "input", "id": "demo.numeric.raw", "version": "v1"}]}
-    rule: dict[str, Any] = {"schema": "rule-artifact.v2", "id": "demo.numeric.rule", "publishes": field["binds_symbol"]}
+    finding = {"schema": "derived-finding.v1", "id": "demo.numeric.derived", "symbol": field["binds_symbol"], "value": "1500", "version": "v1", "pins": [{"role": "input", "id": "demo.numeric.raw", "version": "v1"}]}
+    rule: dict[str, Any] = {"schema": "rule-artifact.v1", "id": "demo.numeric.rule", "publishes": field["binds_symbol"]}
     if declared:
         rule["citations"] = [_numeric_field()["citation"]]
     row = {"artifact_id": "demo.numeric.rule", "symbol": field["binds_symbol"], "disposition": "published", "finding_id": "demo.numeric.derived", "pins": finding["pins"]}

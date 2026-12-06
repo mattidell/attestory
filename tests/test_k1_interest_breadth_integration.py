@@ -96,7 +96,7 @@ def _k1_acts(
             "family": {"id": "tax.us.2025.form1065-k1.box5", "version": "v1"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": f"demo.k1.finding.{index}",
                 "fact_id": f"tax.us.2025.form1065-k1.box5-interest|partnership=demo.k1.partnership,k1-statement=demo.k1.statement.{index},tax-year=2025",
                 "value": value,
@@ -113,7 +113,7 @@ def _k1_acts(
             "family": {"id": "tax.us.2025.f1099int.b1", "version": "v1"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.k1.finding.1099int",
+                "schema": "finding.v1", "id": "demo.k1.finding.1099int",
                 "fact_id": "tax.us.2025.f1099int.box1-interest|payer=demo.k1.bank,statement=demo.k1.1099int,tax-year=2025",
                 "value": box1_interest, "basis": "attested", "evidence_ids": [],
             }},
@@ -190,7 +190,7 @@ class PositiveLineAndIdentityCases(unittest.TestCase):
         acts.append(_act(len(acts), "evidence-submitted", {"evidence": {"schema": "evidence.v1", "id": evidence_id, "kind": "demo.statement.form1065-k1", "label": "Synthetic corrected Form-1065 K-1", "content": {"value": 90}}}))
         acts.append(_act(len(acts), "contribution", {"contribution": {"schema": "contribution.v1", "id": contribution_id, "evidence_id": evidence_id, "content": {"mode": "manual-entry", "synthetic": True}}}))
         acts.append(_act(len(acts), "assertion", {"finding": {
-            "schema": "finding.v2", "id": "demo.k1.finding.correction",
+            "schema": "finding.v1", "id": "demo.k1.finding.correction",
             "fact_id": "tax.us.2025.form1065-k1.box5-interest|partnership=demo.k1.partnership,k1-statement=demo.k1.statement.0,tax-year=2025",
             "value": 90, "basis": "documentary", "evidence_ids": [evidence_id], "contribution_id": contribution_id,
         }}))
@@ -254,7 +254,7 @@ class ClosureAndScheduleBCases(unittest.TestCase):
         acts.append(_act(len(acts), "member-transition", {
             "family": {"id": "tax.us.2025.form1065-k1.box5", "version": "v1"}, "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.k1.finding.late",
+                "schema": "finding.v1", "id": "demo.k1.finding.late",
                 "fact_id": "tax.us.2025.form1065-k1.box5-interest|partnership=demo.k1.partnership,k1-statement=demo.k1.statement.late,tax-year=2025",
                 "value": 20, "basis": "attested", "evidence_ids": [],
             }},

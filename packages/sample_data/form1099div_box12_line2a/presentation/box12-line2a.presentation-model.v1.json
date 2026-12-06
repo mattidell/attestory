@@ -26,7 +26,7 @@
   "citationGroups": [],
   "pinLabels": {},
   "runId": "demo.b12.presentation-golden",
-  "schema": "presentation-model.v1",
+  "schema": "presentation-model.flat",
   "sections": [
     {
       "citationSites": [],
@@ -72,7 +72,7 @@
         "id": "tax.us.2025.form1040.line-11",
         "label": "Adjusted gross income",
         "line": "11",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-11",
@@ -135,7 +135,7 @@
         "id": "tax.us.2025.form1040.line-12",
         "label": "Standard deduction or itemized deductions",
         "line": "12",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-12",
@@ -167,10 +167,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.deductions.total",
             "value": "15000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -222,7 +222,7 @@
         "id": "tax.us.2025.form1040.line-15",
         "label": "Taxable income",
         "line": "15",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-15",
@@ -278,7 +278,7 @@
         "id": "tax.us.2025.form1040.line-16",
         "label": "Tax",
         "line": "16",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-16",
@@ -347,7 +347,7 @@
         "id": "tax.us.2025.form1040.line-1a",
         "label": "Total amount from Form(s) W-2, box 1 (see instructions)",
         "line": "1a",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-1a",
@@ -384,10 +384,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.wages.total-w2-box1",
             "value": "90000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -508,7 +508,7 @@
         "id": "tax.us.2025.form1040.line-2a",
         "label": "Tax-exempt interest",
         "line": "2a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-2a",
@@ -619,10 +619,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax-exempt-interest.line2a-total",
             "value": "140",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -676,7 +676,7 @@
         "id": "tax.us.2025.form1040.line-2b",
         "label": "Taxable interest",
         "line": "2b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v5"
       },
       "id": "line-2b",
@@ -741,7 +741,7 @@
         "id": "tax.us.2025.form1040.line-3a",
         "label": "Qualified dividends",
         "line": "3a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-3a",
@@ -783,10 +783,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.qualified-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -847,7 +847,7 @@
         "id": "tax.us.2025.form1040.line-3b",
         "label": "Ordinary dividends",
         "line": "3b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-3b",
@@ -889,10 +889,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.ordinary-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -946,7 +946,7 @@
         "id": "tax.us.2025.form1040.line-7a",
         "label": "Capital gain or (loss)",
         "line": "7a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-7a",
@@ -1004,7 +1004,7 @@
         "id": "tax.us.2025.form1040.line-7b",
         "label": "Schedule D not required",
         "line": "7b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2"
       },
       "id": "line-7b",
@@ -1035,10 +1035,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.form1040.line7b-schedule-d-not-required",
             "value": "checked",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -1089,7 +1089,7 @@
         "id": "tax.us.2025.form1040.line-9",
         "label": "Total income",
         "line": "9",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-9",
@@ -1151,7 +1151,7 @@
         "id": "tax.us.2025.schedule-d.line-13",
         "label": "Line 13: capital gain distributions",
         "line": "sch-d-13",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch-d-13",
@@ -1198,10 +1198,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.2a-subtotal",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.b12.presentation-golden"
         },
@@ -1253,7 +1253,7 @@
         "id": "tax.us.2025.schedule-d.line-15",
         "label": "Line 15: net long-term capital gain",
         "line": "sch-d-15",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch-d-15",
@@ -1309,7 +1309,7 @@
         "id": "tax.us.2025.schedule-d.line-16",
         "label": "Line 16: total gain",
         "line": "sch-d-16",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch-d-16",
@@ -1365,7 +1365,7 @@
         "id": "tax.us.2025.schedule-d.line-8a",
         "label": "Line 8a, column (h): gain",
         "line": "8a-h",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8a-h",

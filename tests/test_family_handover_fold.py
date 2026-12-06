@@ -25,7 +25,7 @@ from packages.kernel.horizons import HorizonModelError, chain_key
 from packages.kernel.schema_registry import SchemaRegistry
 
 STATEMENT_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "demo.statement.amount",
     "title": "Demo statement amount",
     "nature": "determinable",
@@ -39,7 +39,7 @@ STATEMENT_FACT_TYPE: dict[str, Any] = {
 }
 
 CLOSURE_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "demo.family.closure",
     "title": "Demo family closure",
     "nature": "determinable",
@@ -91,7 +91,7 @@ def setup_base_state(registry: SchemaRegistry) -> tuple[FindingState, tuple[dict
             "bundle-adoption",
             {
                 "bundle": {
-                    "schema": "bundle.v1",
+                    "schema": "bundle.v1", "version": "v1",
                     "id": "demo.bundle",
                     "label": "Demo bundle",
                     "fact_types": [STATEMENT_FACT_TYPE, CLOSURE_FACT_TYPE],
@@ -664,7 +664,7 @@ def test_historical_two_genesis_log_projects() -> None:
             "bundle-adoption",
             {
                 "bundle": {
-                    "schema": "bundle.v1",
+                    "schema": "bundle.v1", "version": "v1",
                     "id": "demo.bundle",
                     "label": "Demo bundle",
                     "fact_types": [STATEMENT_FACT_TYPE, CLOSURE_FACT_TYPE],

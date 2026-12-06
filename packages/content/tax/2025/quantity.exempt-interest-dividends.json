@@ -3,6 +3,6 @@
   "quantities": [
     "exempt-interest-dividends"
   ],
-  "schema": "quantity-vocabulary.v6",
+  "schema": "quantity-vocabulary.v1",
   "version": "v1"
 }

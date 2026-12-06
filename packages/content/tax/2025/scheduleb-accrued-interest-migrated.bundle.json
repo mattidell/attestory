@@ -21,7 +21,7 @@
         "id": "tax.us.2025.quantity.taxable-interest",
         "version": "v1"
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "source_amount": true,
       "supersession": {
         "policy": "free"
@@ -36,6 +36,6 @@
   ],
   "id": "tax.us.2025.interest.accrued-interest-migrated.vocabulary",
   "label": "Successor vocabulary: presented claim for a migrated legacy accrued-interest finding (ADR-0072/ADR-0063)",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

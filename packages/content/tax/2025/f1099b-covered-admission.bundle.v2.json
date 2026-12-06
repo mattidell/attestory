@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.covered-admission.vocabulary",
   "version": "v2",
   "label": "Whether each covered or code W Form 1099-B sale is admitted to this return (v2: term, box 1g and amount checks)",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-st-txn.admission",
       "version": "v2",
       "title": "Whether one short-term Form 1099-B sale reported on line 1a is admitted to this return.",
@@ -71,7 +71,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-st-txn.admission-check-inert-path-unwritten",
       "version": "v1",
       "title": "Never recorded; the second selection path the selection shape requires.",
@@ -93,7 +93,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-lt-txn.admission",
       "version": "v2",
       "title": "Whether one long-term Form 1099-B sale reported on line 8a is admitted to this return.",
@@ -159,7 +159,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-lt-txn.admission-check-inert-path-unwritten",
       "version": "v1",
       "title": "Never recorded; the second selection path the selection shape requires.",
@@ -181,7 +181,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-st-txn.admission",
       "version": "v2",
       "title": "Whether one short-term code W sale in box A is admitted to this return.",
@@ -247,7 +247,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-st-txn.admission-check-inert-path-unwritten",
       "version": "v1",
       "title": "Never recorded; the second selection path the selection shape requires.",
@@ -269,7 +269,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-lt-txn.admission",
       "version": "v2",
       "title": "Whether one long-term code W sale in box D is admitted to this return.",
@@ -335,7 +335,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-lt-txn.admission-check-inert-path-unwritten",
       "version": "v1",
       "title": "Never recorded; the second selection path the selection shape requires.",

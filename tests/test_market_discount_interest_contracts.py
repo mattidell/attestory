@@ -118,7 +118,7 @@ class IdentityAndSourceAdmission(unittest.TestCase):
                     "family": {"id": "tax.us.2025.f1099int.b10", "version": "v1"},
                     "scope": {"tax-year": "2025", "subject": "demo.primary"},
                     "member": {"action": "assert", "finding": {
-                        "schema": "finding.v2", "id": "demo.md.finding.invalid",
+                        "schema": "finding.v1", "id": "demo.md.finding.invalid",
                         "fact_id": fact_id, "value": -1, "basis": "documentary",
                         "evidence_ids": [evidence_id], "contribution_id": contribution_id,
                     }},
@@ -193,9 +193,9 @@ class SuccessorPackageContracts(unittest.TestCase):
         """MD-N10: v10 rejects composition/line2b/attachment/field version mixing."""
         replacements = (
             ("tax.us.2025.interest-composition", "taxable-interest-composition.v1", "v2"),
-            ("tax.us.2025.rule.form1040-line2b", "rule-artifact.v3", "v2"),
-            ("tax.us.2025.form1040.line-2b", "form-field.v3", "v3"),
-            ("tax.us.2025.rule.attachment.schedule-b", "attachment-rule.v2", "v2"),
+            ("tax.us.2025.rule.form1040-line2b", "rule-artifact.v1", "v2"),
+            ("tax.us.2025.form1040.line-2b", "form-field.v1", "v3"),
+            ("tax.us.2025.rule.attachment.schedule-b", "attachment-rule.v1", "v2"),
         )
         for member_id, schema, version in replacements:
             with self.subTest(member_id=member_id, version=version):

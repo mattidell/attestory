@@ -81,7 +81,7 @@ def _buttons(model: dict[str, Any]) -> list[dict[str, Any]]:
 
 def test_shared_field_citation_draws_each_line_name() -> None:
     field = {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": "demo.field.line-a",
         "version": "v1",
         "form": {"authority": "IRS", "form_id": "1040", "tax_year": 2025, "jurisdiction": "US-federal"},
@@ -96,7 +96,7 @@ def test_shared_field_citation_draws_each_line_name() -> None:
     }
     field_two = dict(field, id="demo.field.line-b", line="b", label="Worksheet A line 2", binds_symbol="demo.symbol.b")
     model = {
-        "schema": "presentation-model.v1",
+        "schema": "presentation-model.flat",
         "runId": "demo.run.citation-labels.shared",
         "pinLabels": {},
         "sections": [
@@ -439,7 +439,7 @@ def _project_leaf(
         "fact_types": [{"id": fact_id.split("|", 1)[0], "title": title}],
     }
     field = {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": "demo.field.line-x",
         "version": "v1",
         "form": {"authority": "IRS", "form_id": "1040", "tax_year": 2025, "jurisdiction": "US-federal"},
@@ -450,13 +450,13 @@ def _project_leaf(
         "citation": {"id": citation_id, "version": "v1"},
         "dispositions": {"published_value": {"render": "{value}", "explain": "Saved explanation."}},
     }
-    rule = {"id": "demo.rule.line-x", "schema": "rule-artifact.v2", "publishes": "demo.symbol.line-x"}
+    rule = {"id": "demo.rule.line-x", "schema": "rule-artifact.v1", "publishes": "demo.symbol.line-x"}
     finding = {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": "demo.derived.x",
         "symbol": "demo.symbol.line-x",
         "value": "7",
-        "version": "v2",
+        "version": "v1",
         "pins": [{"role": "input", "id": raw_id, "version": "v1"}],
     }
     row = {

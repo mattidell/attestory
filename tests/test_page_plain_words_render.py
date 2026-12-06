@@ -176,7 +176,7 @@ def _section(section_id: str, disposition: str, **resolved_extra: object) -> dic
 
 def _model(sections: list[dict[str, Any]], attachments: list[dict[str, Any]] | None = None, mortgage: dict[str, Any] | None = None) -> dict[str, Any]:
     model: dict[str, Any] = {
-        "schema": "presentation-model.v1",
+        "schema": "presentation-model.flat",
         "runId": "demo.run.ppw-render",
         "pinLabels": {},
         "questionGroups": [],

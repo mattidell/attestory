@@ -319,7 +319,7 @@
       }
     ]
   },
-  "schema": "attachment-rule.v11",
+  "schema": "attachment-rule.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

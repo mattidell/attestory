@@ -55,7 +55,7 @@ SYMBOL = P + "branch-result"
 
 def _fact_type(fact_id: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": f"Synthetic answer {fact_id}",
@@ -68,7 +68,7 @@ def _fact_type(fact_id: str) -> dict[str, Any]:
 
 def _bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": BUNDLE,
         "version": "v1",
         "label": "Synthetic required-versus-read vocabulary",
@@ -87,7 +87,7 @@ def _yes(fact_id: str) -> dict[str, Any]:
 
 def _rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": RULE_ID,
         "version": RULE_VERSION,
         "scope": dict(SCOPE),
@@ -172,7 +172,7 @@ def _act(index: int, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 def _finding(finding_id: str, fact_type: str, value: str) -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id_for(fact_type, (("tax-year", YEAR),)),
         "value": value,

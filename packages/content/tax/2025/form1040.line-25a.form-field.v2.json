@@ -41,6 +41,6 @@
   "id": "tax.us.2025.form1040.line-25a",
   "label": "Federal income tax withheld from Form(s) W-2",
   "line": "25a",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

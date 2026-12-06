@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099k.vocabulary",
   "version": "v3",
   "label": "Form 1099-K vocabulary for personal item sale loss reporting and single-source computation",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.box1a-gross-amount",
       "version": "v1",
       "title": "Form 1099-K box 1a gross payment amount",
@@ -38,7 +38,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.box4-federal-withholding",
       "version": "v1",
       "title": "Form 1099-K box 4 federal income tax withheld",
@@ -77,7 +77,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.source-closure",
       "version": "v1",
       "title": "Closure witness for Form 1099-K source family at a keyed horizon",
@@ -104,7 +104,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.statement-loss-reason",
       "version": "v2",
       "title": "Categorical reason classification for Form 1099-K statement loss eligibility",
@@ -305,7 +305,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.unresolved",
       "version": "v1",
       "title": "Unresolved condition sentinel for Form 1099-K personal item sale reporting",
@@ -330,7 +330,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.inert-path-unwritten",
       "version": "v1",
       "title": "Named by the selection rule inert second path. Nothing writes it.",
@@ -355,7 +355,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.amount-realized",
       "version": "v1",
       "title": "Amount realized from single personal item sale",
@@ -398,7 +398,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.selling-expenses",
       "version": "v1",
       "title": "Selling expenses for single personal item sale",
@@ -441,7 +441,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.net-proceeds",
       "version": "v1",
       "title": "Net proceeds from single personal item sale",
@@ -483,7 +483,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.adjusted-basis",
       "version": "v1",
       "title": "Adjusted basis of personal item",
@@ -526,7 +526,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.expected-box1a-gross-amount",
       "version": "v1",
       "title": "Expected Form 1099-K box 1a gross amount from item transaction breakdown",

@@ -136,7 +136,7 @@ def canonical_acts() -> list[dict[str, object]]:
             "family": {"id": family_id, "version": family_version},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": finding_id, "fact_id": fact_id,
+                "schema": "finding.v1", "id": finding_id, "fact_id": fact_id,
                 "value": value, "basis": "documentary", "evidence_ids": [evidence_id],
                 "contribution_id": contribution_id,
             }},

@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v3",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.schedule-d-line6",
   "version": "v1",
   "notes": "Schedule D line 6 = \u2212W8 signed short-term capital loss carryover (ADR-0060 Decision 4).",

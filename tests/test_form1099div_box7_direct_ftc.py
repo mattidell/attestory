@@ -115,7 +115,7 @@ def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -126,7 +126,7 @@ def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]
 
 def _elective(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -617,7 +617,7 @@ class PackageExclusivityCases(unittest.TestCase):
         hist = _load("f1099div-box12.bundle.json")  # residual v3 with 7
         succ = _load("f1099div-box7.bundle.json")
         package = {
-            "schema": "artifact-package.v18",
+            "schema": "artifact-package.v1",
             "id": "demo.package.mixed-box7",
             "version": "v1",
             "scope": {
@@ -626,32 +626,32 @@ class PackageExclusivityCases(unittest.TestCase):
                 "family": "individual-income-tax",
             },
             "admitted_schemas": [
-                "bundle.v2",
-                "quantity-vocabulary.v3",
-                "quantity-vocabulary.v10",
+                "bundle.v1",
+                "quantity-vocabulary.v1",
+                "quantity-vocabulary.v1",
             ],
             "members": [
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": hist["id"],
                     "version": hist["version"],
                 },
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": succ["id"],
                     "version": succ["version"],
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v3",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.capital-gain-distributions",
                     "version": "v1",
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v10",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.foreign-tax-paid",
                     "version": "v1",
                 },

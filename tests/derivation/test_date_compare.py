@@ -171,7 +171,7 @@ class DateCompareEvaluation(unittest.TestCase):
 
 def _rule(**overrides: Any) -> dict[str, Any]:
     rule: dict[str, Any] = {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.adr0078.grandfathered",
         "version": "v1",
         "scope": dict(SCOPE),
@@ -197,7 +197,7 @@ class DateCompareSchemaAdmission(unittest.TestCase):
         self.schemas.validate_declared(_rule())
 
     def test_v13_rejects_the_same_rule_body(self) -> None:
-        rule = _rule(schema="rule-artifact.v13")
+        rule = _rule(schema="rule-artifact.v1")
         with self.assertRaises(SchemaValidationError):
             self.schemas.validate_declared(rule)
 
@@ -206,7 +206,7 @@ class DateCompareSchemaAdmission(unittest.TestCase):
         # an existing v13 shape (shared_key_count, ADR 0077 Part 1) still
         # validates on v13 exactly as before this change.
         rule = {
-            "schema": "rule-artifact.v13",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.adr0077.count",
             "version": "v1",
             "scope": dict(SCOPE),
@@ -238,12 +238,12 @@ class DateCompareSchemaAdmission(unittest.TestCase):
 
     def test_artifact_package_v36_admits_rule_artifact_v14(self) -> None:
         package = {
-            "schema": "artifact-package.v36",
+            "schema": "artifact-package.v1",
             "id": "demo.package.adr0078",
             "version": "v1",
             "scope": dict(SCOPE),
-            "admitted_schemas": ["rule-artifact.v14"],
-            "members": [{"role": "computation", "schema": "rule-artifact.v14", "id": "demo.rule", "version": "v1"}],
+            "admitted_schemas": ["rule-artifact.v1"],
+            "members": [{"role": "computation", "schema": "rule-artifact.v1", "id": "demo.rule", "version": "v1"}],
             "input_bindings": [],
             "entrypoints": [{"id": "demo.rule", "version": "v1"}],
             "composition_obligations": [],
@@ -256,12 +256,12 @@ class DateCompareSchemaAdmission(unittest.TestCase):
         # (boundary: "do not adopt the operator into any published tax
         # package"); only the new v36 schema successor admits v14.
         package = {
-            "schema": "artifact-package.v35",
+            "schema": "artifact-package.v1",
             "id": "demo.package.adr0078.rejected",
             "version": "v1",
             "scope": dict(SCOPE),
-            "admitted_schemas": ["rule-artifact.v14"],
-            "members": [{"role": "computation", "schema": "rule-artifact.v14", "id": "demo.rule", "version": "v1"}],
+            "admitted_schemas": ["rule-artifact.v1"],
+            "members": [{"role": "computation", "schema": "rule-artifact.v1", "id": "demo.rule", "version": "v1"}],
             "input_bindings": [],
             "entrypoints": [{"id": "demo.rule", "version": "v1"}],
             "composition_obligations": [],
@@ -308,8 +308,8 @@ class DateComparePackageSchemaInheritance(unittest.TestCase):
         # ``ENTRYPOINT_VERSION_MISMATCH`` — is schema-generation-scoped, not
         # rule-schema-scoped, and must fire on both pairings alike.
         for package_schema, rule_schema in (
-            ("artifact-package.v35", "rule-artifact.v13"),
-            ("artifact-package.v36", "rule-artifact.v14"),
+            ("artifact-package.v1", "rule-artifact.v1"),
+            ("artifact-package.v1", "rule-artifact.v1"),
         ):
             with self.subTest(package_schema=package_schema):
                 rule = _rule(schema=rule_schema)
@@ -324,15 +324,15 @@ class DateComparePackageSchemaInheritance(unittest.TestCase):
 
     def test_v36_rejects_a_misplaced_linenote_the_same_as_v35(self) -> None:
         for package_schema, rule_schema in (
-            ("artifact-package.v35", "rule-artifact.v13"),
-            ("artifact-package.v36", "rule-artifact.v14"),
+            ("artifact-package.v1", "rule-artifact.v1"),
+            ("artifact-package.v1", "rule-artifact.v1"),
         ):
             with self.subTest(package_schema=package_schema):
                 # v13 does not admit date_compare; give each generation an
                 # ordinary, schema-valid value expression of its own — the
                 # check under test is reader-role text placement, not the
                 # date operator.
-                value = _node(left_name=BOX3_SYMBOL) if rule_schema == "rule-artifact.v14" else {
+                value = _node(left_name=BOX3_SYMBOL) if rule_schema == "rule-artifact.v1" else {
                     "op": "compare", "left": {"op": "ref", "name": "demo.other"}, "right": 0, "cmp": "gt",
                 }
                 rule = _rule(
@@ -367,7 +367,7 @@ class DateCompareLiveCoordinator(unittest.TestCase):
     @staticmethod
     def _fact_type(identifier: str, value_schema: dict[str, Any]) -> dict[str, Any]:
         return {
-            "schema": "fact-type.v2", "id": identifier, "version": "v1",
+            "schema": "fact-type.v1", "id": identifier, "version": "v1",
             "title": f"Synthetic {identifier}", "nature": "determinable",
             "identity_keys": [{"name": "tax-year", "kind": "literal", "values": ["2025"]}],
             "value_schema": value_schema, "supersession": {"policy": "free"},
@@ -382,19 +382,19 @@ class DateCompareLiveCoordinator(unittest.TestCase):
         release_dir.mkdir()
         rule = _rule()
         bundle = {
-            "schema": "bundle.v2", "id": "demo.bundle.adr0078", "version": "v1",
+            "schema": "bundle.v1", "id": "demo.bundle.adr0078", "version": "v1",
             "label": "ADR 0078 synthetic box-3 date",
             "fact_types": [self._fact_type(BOX3_SYMBOL, {"type": "string", "format": "date"})],
         }
         package: dict[str, Any] = {
-            "schema": "artifact-package.v36",
+            "schema": "artifact-package.v1",
             "id": "demo.package.adr0078",
             "version": "v2",
             "scope": dict(SCOPE),
-            "admitted_schemas": ["bundle.v2", "rule-artifact.v14"],
+            "admitted_schemas": ["bundle.v1", "rule-artifact.v1"],
             "members": [
-                {"role": "fact-type-bundle", "schema": "bundle.v2", "id": bundle["id"], "version": "v1"},
-                {"role": "computation", "schema": "rule-artifact.v14", "id": rule["id"], "version": "v1"},
+                {"role": "fact-type-bundle", "schema": "bundle.v1", "id": bundle["id"], "version": "v1"},
+                {"role": "computation", "schema": "rule-artifact.v1", "id": rule["id"], "version": "v1"},
             ],
             "input_bindings": [
                 {"symbol": BOX3_SYMBOL, "fact_type": {"id": BOX3_SYMBOL, "version": "v1"}, "mode": "required"},
@@ -492,7 +492,7 @@ class DateCompareLiveCoordinator(unittest.TestCase):
         # v13 numeric `compare` rule, run the same way, through the same
         # coordinator, is untouched by this addition.
         rule = {
-            "schema": "rule-artifact.v13",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.adr0078.v13-control",
             "version": "v1",
             "scope": dict(SCOPE),

@@ -724,9 +724,9 @@ class BoundedNomineeContractValidation(unittest.TestCase):
 
     def test_predecessor_schemas_reject_the_additive_v9_shapes(self) -> None:
         with self.assertRaises(SchemaValidationError):
-            self.schemas.validate("rule-artifact.v8", self.line)
+            self.schemas.validate("rule-artifact.v1", self.line)
         with self.assertRaises(SchemaValidationError):
-            self.schemas.validate("artifact-package.v29", self.package)
+            self.schemas.validate("artifact-package.v1", self.package)
 
     def test_missing_aggregate_producer_is_rejected(self) -> None:
         package = copy.deepcopy(self.package)

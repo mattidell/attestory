@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v3",
+  "schema": "rule-artifact.v1",
   "id": "demo.rule.missing-condition",
   "version": "v1",
   "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},

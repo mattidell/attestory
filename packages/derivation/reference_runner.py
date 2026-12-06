@@ -21,7 +21,8 @@ from __future__ import annotations
 from typing import Any
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.runner import ATTACHMENT_SCHEMAS, RunContext, RunResult, _Run
+from packages.derivation.runner import RunContext, RunResult, _Run
+from packages.derivation.shapes import is_attachment
 
 
 def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
@@ -47,7 +48,7 @@ def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
             for req in state.demand_names(rule):
                 resolve(req)
             if state.is_eligible(rule):
-                if rule.get("schema") in ATTACHMENT_SCHEMAS:
+                if is_attachment(rule):
                     state.attempt_attachment(rule)
                 else:
                     state.attempt(rule)

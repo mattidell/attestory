@@ -112,7 +112,7 @@ def _dsbs_t2_acts(
             "family": {"id": family_id, "version": family_version},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": finding_id,
+                "schema": "finding.v1", "id": finding_id,
                 "fact_id": f"{fact_type}|payer=demo.dsbs.t2.payer,statement=demo.dsbs.t2.stmt,tax-year=2025",
                 "value": value, "basis": "attested", "evidence_ids": [],
             }},

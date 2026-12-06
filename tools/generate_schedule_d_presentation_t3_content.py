@@ -48,10 +48,10 @@ _NEW_CITIZEN_FILES = (
 )
 
 _NEW_MEMBERS = (
-    {"role": "form-field", "schema": "form-field.v3", "id": "tax.us.2025.schedule-d.line-8a", "version": "v1"},
-    {"role": "form-field", "schema": "form-field.v3", "id": "tax.us.2025.schedule-d.line-13", "version": "v1"},
-    {"role": "form-field", "schema": "form-field.v3", "id": "tax.us.2025.schedule-d.line-15", "version": "v1"},
-    {"role": "form-field", "schema": "form-field.v3", "id": "tax.us.2025.schedule-d.line-16", "version": "v1"},
+    {"role": "form-field", "schema": "form-field.v1", "id": "tax.us.2025.schedule-d.line-8a", "version": "v1"},
+    {"role": "form-field", "schema": "form-field.v1", "id": "tax.us.2025.schedule-d.line-13", "version": "v1"},
+    {"role": "form-field", "schema": "form-field.v1", "id": "tax.us.2025.schedule-d.line-15", "version": "v1"},
+    {"role": "form-field", "schema": "form-field.v1", "id": "tax.us.2025.schedule-d.line-16", "version": "v1"},
 )
 
 

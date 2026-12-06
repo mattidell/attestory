@@ -461,7 +461,7 @@ class NomineeAllocationLifecycleTests(unittest.TestCase):
             "assertion",
             {
                 "finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": "box1.a.correction",
                     "fact_id": self.box1_a,
                     "value": 1300.0,
@@ -1207,7 +1207,7 @@ class NomineeAllocationStructuralChecksTests(unittest.TestCase):
         offending: list[str] = []
         for path in TAX_CONTENT_DIR.glob("rule.*.json"):
             content = json.loads(path.read_text("utf-8"))
-            if content.get("schema") != "rule-artifact.v2":
+            if content.get("schema") != "rule-artifact.v1":
                 continue
             if content.get("publishes") in forbidden and references_allocation_fact(
                 content.get("value")

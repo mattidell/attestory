@@ -19,7 +19,7 @@ MIGRATION_ID = "demo.schedule1.succession"
 
 def _type(type_id: str, title: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": type_id,
         "version": "v1",
         "title": title,
@@ -32,7 +32,7 @@ def _type(type_id: str, title: str) -> dict[str, Any]:
 
 def _bundle(bundle_id: str, *types: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": bundle_id,
         "version": "v1",
         "label": bundle_id,

@@ -92,7 +92,7 @@ def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -617,8 +617,8 @@ class PackageExclusivityCases(unittest.TestCase):
                     member["version"],
                     member["id"],
                 )
-        self.assertEqual(v20["schema"], "artifact-package.v17")
-        self.assertIn("quantity-vocabulary.v9", v20["admitted_schemas"])
+        self.assertEqual(v20["schema"], "artifact-package.v1")
+        self.assertIn("quantity-vocabulary.v1", v20["admitted_schemas"])
 
     def test_historical_v17_still_validates(self) -> None:
         package = _load("package.core-calculations.v17.json")

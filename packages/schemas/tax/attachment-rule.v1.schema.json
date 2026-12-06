@@ -1,151 +1,1999 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "tax/attachment-rule.v1",
-  "title": "Schedule attachment rule",
-  "description": "The declared rule that computes a schedule attachment's existence, content, and completeness (ADR-0036 decisions 1-4). The published disposition rides the ratified triad with no embedded state field: not-required publishes a walkable inapplicability disposition, required-and-complete publishes the whole form content pinned to every consumed fact, required-and-incomplete blocks naming each missing contributable fact. The requirement conditional reads existing subtotal symbols against a cited threshold parameter, strictly greater than. Itemization rows come only from collect_members - same closed family, same horizon, per-row member-finding pins; row shape is per-schedule content and has no surface here. The row-sum-equals-line tie-out is the named ITEMIZATION_TIE_OUT_VIOLATION invariant (record/walk vocabularies); its derivation-time check is owed to later tracks. Completeness is presence-semantics with pinned categorical encoding: every required answer is an independent presence check (never a value read), and branch requirements read an answer's value only after presence holds. This surface is generic: no Schedule-B-specific field, trigger shape, or completeness structure (decision 5). Execution semantics are not defined by this schema.",
-  "type": "object",
-  "properties": {
-    "schema": { "const": "attachment-rule.v1" },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$" },
-    "version": { "type": "string", "pattern": "^v[0-9]+$" },
-    "title": { "type": "string", "minLength": 1 },
-    "scope": {
-      "type": "object",
-      "properties": {
-        "tax_year": { "type": "integer" },
-        "jurisdiction": { "type": "string", "minLength": 1 },
-        "family": { "type": "string", "minLength": 1 }
-      },
-      "required": ["tax_year", "jurisdiction", "family"],
-      "additionalProperties": false
+  "title": "Attachment rule",
+  "description": "An attachment's requirement, itemized parts, row sets and tie-out. Four layouts: equals-answer requirements, exclusive-presence adjustment rows, conditional and limited parts, and derived subject-result rows. Canonical pre-1.0 baseline (Stage 2A squash); earlier versions are in git history at tag pre-1.0-squash.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/required_equals_parts"
     },
-    "attachment": {
-      "type": "object",
-      "properties": {
-        "authority": { "type": "string", "minLength": 1 },
-        "form_id": { "type": "string", "minLength": 1 },
-        "tax_year": { "type": "integer" },
-        "jurisdiction": { "type": "string", "minLength": 1 }
-      },
-      "required": ["authority", "form_id", "tax_year", "jurisdiction"],
-      "additionalProperties": false
+    {
+      "$ref": "#/$defs/exclusive_adjustment_rows"
     },
-    "publishes": { "type": "string", "minLength": 1 },
-    "requirement": {
-      "type": "object",
+    {
+      "$ref": "#/$defs/conditional_parts"
+    },
+    {
+      "$ref": "#/$defs/derived_rows"
+    }
+  ],
+  "$defs": {
+    "required_equals_parts": {
+      "additionalProperties": false,
       "properties": {
-        "subtotals": {
-          "type": "array", "minItems": 1, "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
+        "attachment": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "form_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authority",
+            "form_id",
+            "tax_year",
+            "jurisdiction"
+          ],
+          "type": "object"
         },
-        "threshold_parameter": { "$ref": "#/$defs/pin" },
-        "comparison": { "const": "strictly_greater_than" },
-        "citation": { "$ref": "#/$defs/pin" }
+        "completeness": {
+          "additionalProperties": false,
+          "properties": {
+            "branch_requirements": {
+              "items": {
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "adds_required"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "names_obligations"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "adds_required": {
+                    "items": {
+                      "$ref": "#/$defs/required_equals_parts_required_answer"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "names_obligations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "label": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "label"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "when_answer": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "equals": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "symbol",
+                      "equals"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "when_answer"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "required_answers": {
+              "items": {
+                "$ref": "#/$defs/required_equals_parts_required_answer"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "required_answers"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+          "type": "string"
+        },
+        "itemizations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "authority": {
+                "$ref": "#/$defs/required_equals_parts_itemization_authority"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "part_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "row_sets": {
+                "items": {
+                  "$ref": "#/$defs/required_equals_parts_row_set"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "tie_out": {
+                "additionalProperties": false,
+                "properties": {
+                  "line_symbol": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line_symbol"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "part_id",
+              "label",
+              "authority",
+              "row_sets",
+              "tie_out"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "publishes": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "requirement": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "citation": {
+                  "$ref": "#/$defs/required_equals_parts_pin"
+                },
+                "comparison": {
+                  "const": "strictly_greater_than"
+                },
+                "subtotals": {
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "threshold_parameter": {
+                  "$ref": "#/$defs/required_equals_parts_pin"
+                }
+              },
+              "required": [
+                "subtotals",
+                "threshold_parameter",
+                "comparison",
+                "citation"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "citation": {
+                  "$ref": "#/$defs/required_equals_parts_pin"
+                },
+                "kind": {
+                  "const": "family_nonempty"
+                },
+                "source_family": {
+                  "$ref": "#/$defs/required_equals_parts_pin"
+                }
+              },
+              "required": [
+                "kind",
+                "source_family",
+                "citation"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "schema": {
+          "const": "attachment-rule.v1"
+        },
+        "scope": {
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tax_year",
+            "jurisdiction",
+            "family"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
       },
-      "required": ["subtotals", "threshold_parameter", "comparison", "citation"],
-      "additionalProperties": false
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "scope",
+        "attachment",
+        "publishes",
+        "requirement",
+        "itemizations",
+        "completeness"
+      ],
+      "type": "object"
     },
-    "itemizations": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "part_id": { "type": "string", "minLength": 1 },
-          "label": { "type": "string", "minLength": 1 },
-          "rows": { "$ref": "#/$defs/collect_members" },
-          "tie_out": {
-            "type": "object",
-            "properties": { "line_symbol": { "type": "string", "minLength": 1 } },
-            "required": ["line_symbol"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["part_id", "label", "rows", "tie_out"],
-        "additionalProperties": false
-      }
-    },
-    "completeness": {
-      "type": "object",
+    "required_equals_parts_collect_members": {
+      "additionalProperties": false,
       "properties": {
-        "required_answers": {
-          "type": "array", "minItems": 1,
-          "items": { "$ref": "#/$defs/required_answer" }
+        "member_fact_type": {
+          "$ref": "#/$defs/required_equals_parts_pin"
         },
-        "branch_requirements": {
+        "op": {
+          "const": "collect_members"
+        },
+        "source_family": {
+          "$ref": "#/$defs/required_equals_parts_pin"
+        }
+      },
+      "required": [
+        "op",
+        "member_fact_type",
+        "source_family"
+      ],
+      "type": "object"
+    },
+    "required_equals_parts_itemization_authority": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "single_family"
+            },
+            "source_family": {
+              "$ref": "#/$defs/required_equals_parts_pin"
+            }
+          },
+          "required": [
+            "kind",
+            "source_family"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "composition": {
+              "$ref": "#/$defs/required_equals_parts_pin"
+            },
+            "kind": {
+              "const": "composition"
+            }
+          },
+          "required": [
+            "kind",
+            "composition"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "required_equals_parts_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "required_equals_parts_required_answer": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "const": "presence"
+            },
+            "fact_type": {
+              "$ref": "#/$defs/required_equals_parts_pin"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "fact_type",
+            "check"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "const": "value"
+            },
+            "equals": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "fact_type": {
+              "$ref": "#/$defs/required_equals_parts_pin"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "fact_type",
+            "check",
+            "equals"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "required_equals_parts_row_set": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "$ref": "#/$defs/required_equals_parts_collect_members"
+        },
+        "subtotal_symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "subtotal_symbol"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows": {
+      "additionalProperties": false,
+      "properties": {
+        "attachment": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "form_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authority",
+            "form_id",
+            "tax_year",
+            "jurisdiction"
+          ],
+          "type": "object"
+        },
+        "completeness": {
+          "additionalProperties": false,
+          "properties": {
+            "branch_requirements": {
+              "items": {
+                "$ref": "#/$defs/exclusive_adjustment_rows_branch_requirement"
+              },
+              "type": "array"
+            },
+            "required_answers": {
+              "items": {
+                "$ref": "#/$defs/exclusive_adjustment_rows_required_answer"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "required_answers"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+          "type": "string"
+        },
+        "itemizations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "adjustment_rows": {
+                "items": {
+                  "$ref": "#/$defs/exclusive_adjustment_rows_adjustment_row"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "authority": {
+                "$ref": "#/$defs/exclusive_adjustment_rows_itemization_authority"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "part_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "row_sets": {
+                "items": {
+                  "$ref": "#/$defs/exclusive_adjustment_rows_row_set"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "tie_out": {
+                "additionalProperties": false,
+                "properties": {
+                  "adjustment_subtotals": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "line_symbol": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "operation": {
+                    "const": "subtract"
+                  },
+                  "positive_subtotals": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "line_symbol",
+                  "operation",
+                  "positive_subtotals",
+                  "adjustment_subtotals"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "part_id",
+              "label",
+              "authority",
+              "row_sets",
+              "adjustment_rows",
+              "tie_out"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "publishes": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "requirement": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/exclusive_adjustment_rows_threshold_requirement"
+            },
+            {
+              "$ref": "#/$defs/exclusive_adjustment_rows_any_trigger_requirement"
+            }
+          ]
+        },
+        "schema": {
+          "const": "attachment-rule.v1"
+        },
+        "scope": {
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tax_year",
+            "jurisdiction",
+            "family"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        },
+        "accounts_for": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "when_answer": {
-                "type": "object",
-                "properties": {
-                  "symbol": { "type": "string", "minLength": 1 },
-                  "equals": { "type": "string", "minLength": 1 }
-                },
-                "required": ["symbol", "equals"],
-                "additionalProperties": false
+              "relationship": {
+                "enum": [
+                  "composes_line",
+                  "itemizes_members",
+                  "reads_subtotal"
+                ]
               },
-              "adds_required": {
-                "type": "array", "minItems": 1,
-                "items": { "$ref": "#/$defs/required_answer" }
-              },
-              "names_obligations": {
-                "type": "array", "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "string", "minLength": 1 },
-                    "label": { "type": "string", "minLength": 1 }
-                  },
-                  "required": ["code", "label"],
-                  "additionalProperties": false
-                }
+              "family": {
+                "$ref": "#/$defs/exclusive_adjustment_rows_pin"
               }
             },
-            "required": ["when_answer"],
-            "anyOf": [
-              { "required": ["adds_required"] },
-              { "required": ["names_obligations"] }
+            "required": [
+              "relationship",
+              "family"
             ],
             "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "scope",
+        "attachment",
+        "publishes",
+        "requirement",
+        "itemizations",
+        "completeness"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_collect_members": {
+      "additionalProperties": false,
+      "properties": {
+        "member_fact_type": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        },
+        "op": {
+          "const": "collect_members"
+        },
+        "source_family": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        }
+      },
+      "required": [
+        "op",
+        "member_fact_type",
+        "source_family"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_row_set": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_collect_members"
+        },
+        "subtotal_symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "subtotal_symbol"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_adjustment_row": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/exclusive_adjustment_rows_adjustment_row_direct"
+        },
+        {
+          "$ref": "#/$defs/exclusive_adjustment_rows_adjustment_row_exclusive"
+        }
+      ]
+    },
+    "exclusive_adjustment_rows_itemization_authority": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "single_family"
+            },
+            "source_family": {
+              "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+            }
+          },
+          "required": [
+            "kind",
+            "source_family"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "composition": {
+              "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+            },
+            "kind": {
+              "const": "composition"
+            }
+          },
+          "required": [
+            "kind",
+            "composition"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "exclusive_adjustment_rows_required_answer": {
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "const": "presence"
+        },
+        "fact_type": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        },
+        "symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "fact_type",
+        "check"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_branch_requirement": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "adds_required"
+          ]
+        },
+        {
+          "required": [
+            "names_obligations"
+          ]
+        }
+      ],
+      "properties": {
+        "adds_required": {
+          "items": {
+            "$ref": "#/$defs/exclusive_adjustment_rows_required_answer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "names_obligations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "label"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "when_answer": {
+          "additionalProperties": false,
+          "properties": {
+            "equals": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "equals"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "when_answer"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_enumerate_published": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "enumerate_published"
+        },
+        "fact_type": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        }
+      },
+      "required": [
+        "op",
+        "fact_type"
+      ]
+    },
+    "exclusive_adjustment_rows_row_source": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/exclusive_adjustment_rows_collect_members"
+        },
+        {
+          "$ref": "#/$defs/exclusive_adjustment_rows_enumerate_published"
+        }
+      ]
+    },
+    "exclusive_adjustment_rows_exclusive_presence_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_row_source"
+        },
+        "subtotal_symbol": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "rows",
+        "subtotal_symbol"
+      ]
+    },
+    "exclusive_adjustment_rows_exclusive_presence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "exclusive_presence"
+        },
+        "conflict": {
+          "const": "refuse"
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/exclusive_adjustment_rows_exclusive_presence_path"
           }
         }
       },
-      "required": ["required_answers"],
-      "additionalProperties": false
-    }
-  },
-  "required": ["schema", "id", "version", "title", "scope", "attachment", "publishes", "requirement", "itemizations", "completeness"],
-  "additionalProperties": false,
-  "$defs": {
-    "pin": {
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "pattern": "^v[0-9]+$" }
-      },
-      "required": ["id", "version"],
-      "additionalProperties": false
+      "required": [
+        "mode",
+        "conflict",
+        "paths"
+      ]
     },
-    "collect_members": {
+    "exclusive_adjustment_rows_adjustment_row_direct": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "op": { "const": "collect_members" },
-        "member_fact_type": { "$ref": "#/$defs/pin" },
-        "source_family": { "$ref": "#/$defs/pin" }
+        "kind": {
+          "enum": [
+            "nominee_distribution",
+            "accrued_interest",
+            "abp_adjustment"
+          ]
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sign": {
+          "const": "negative"
+        },
+        "rows": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_row_source"
+        },
+        "subtotal_symbol": {
+          "type": "string",
+          "minLength": 1
+        }
       },
-      "required": ["op", "member_fact_type", "source_family"],
-      "additionalProperties": false
+      "required": [
+        "kind",
+        "label",
+        "sign",
+        "rows",
+        "subtotal_symbol"
+      ]
     },
-    "required_answer": {
+    "exclusive_adjustment_rows_adjustment_row_exclusive": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "symbol": { "type": "string", "minLength": 1 },
-        "fact_type": { "$ref": "#/$defs/pin" },
-        "check": { "const": "presence" }
+        "kind": {
+          "enum": [
+            "nominee_distribution",
+            "accrued_interest",
+            "abp_adjustment"
+          ]
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sign": {
+          "const": "negative"
+        },
+        "selection": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_exclusive_presence"
+        }
       },
-      "required": ["symbol", "fact_type", "check"],
-      "additionalProperties": false
+      "required": [
+        "kind",
+        "label",
+        "sign",
+        "selection"
+      ]
+    },
+    "exclusive_adjustment_rows_threshold_requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        },
+        "comparison": {
+          "const": "strictly_greater_than"
+        },
+        "subtotals": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "threshold_parameter": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        }
+      },
+      "required": [
+        "subtotals",
+        "threshold_parameter",
+        "comparison",
+        "citation"
+      ],
+      "type": "object"
+    },
+    "exclusive_adjustment_rows_derived_activity_trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "derived_activity"
+        },
+        "fact_type": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        },
+        "citation": {
+          "$ref": "#/$defs/exclusive_adjustment_rows_pin"
+        }
+      },
+      "required": [
+        "kind",
+        "fact_type",
+        "citation"
+      ]
+    },
+    "exclusive_adjustment_rows_any_trigger_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "any_trigger"
+        },
+        "triggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/exclusive_adjustment_rows_threshold_requirement"
+              },
+              {
+                "$ref": "#/$defs/exclusive_adjustment_rows_derived_activity_trigger"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "triggers"
+      ]
+    },
+    "conditional_parts": {
+      "additionalProperties": false,
+      "properties": {
+        "attachment": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "form_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authority",
+            "form_id",
+            "tax_year",
+            "jurisdiction"
+          ],
+          "type": "object"
+        },
+        "completeness": {
+          "additionalProperties": false,
+          "properties": {
+            "branch_requirements": {
+              "items": {
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "adds_required"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "names_obligations"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "adds_required": {
+                    "items": {
+                      "$ref": "#/$defs/conditional_parts_required_answer"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "names_obligations": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "label": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "label"
+                      ],
+                      "type": "object"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "when_answer": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "equals": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "symbol",
+                      "equals"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "when_answer"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "required_answers": {
+              "items": {
+                "$ref": "#/$defs/conditional_parts_required_answer"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "required_answers"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+          "type": "string"
+        },
+        "itemizations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "applies_when": {
+                "enum": [
+                  "always",
+                  "line_nonzero",
+                  "family_nonempty"
+                ]
+              },
+              "authority": {
+                "$ref": "#/$defs/conditional_parts_itemization_authority"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "part_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "row_sets": {
+                "items": {
+                  "$ref": "#/$defs/conditional_parts_row_set"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "tie_out": {
+                "additionalProperties": false,
+                "properties": {
+                  "limited_to": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "label": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "symbol",
+                      "label"
+                    ],
+                    "type": "object"
+                  },
+                  "line_symbol": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line_symbol"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "part_id",
+              "label",
+              "authority",
+              "row_sets",
+              "tie_out"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "publishes": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "requirement": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "citation": {
+                  "$ref": "#/$defs/conditional_parts_pin"
+                },
+                "comparison": {
+                  "const": "strictly_greater_than"
+                },
+                "subtotals": {
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "threshold_parameter": {
+                  "$ref": "#/$defs/conditional_parts_pin"
+                }
+              },
+              "required": [
+                "subtotals",
+                "threshold_parameter",
+                "comparison",
+                "citation"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "citation": {
+                  "$ref": "#/$defs/conditional_parts_pin"
+                },
+                "kind": {
+                  "const": "family_nonempty"
+                },
+                "source_family": {
+                  "$ref": "#/$defs/conditional_parts_pin"
+                }
+              },
+              "required": [
+                "kind",
+                "source_family",
+                "citation"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "schema": {
+          "const": "attachment-rule.v1"
+        },
+        "scope": {
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tax_year",
+            "jurisdiction",
+            "family"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "scope",
+        "attachment",
+        "publishes",
+        "requirement",
+        "itemizations",
+        "completeness"
+      ],
+      "type": "object"
+    },
+    "conditional_parts_collect_members": {
+      "additionalProperties": false,
+      "properties": {
+        "member_fact_type": {
+          "$ref": "#/$defs/conditional_parts_pin"
+        },
+        "op": {
+          "const": "collect_members"
+        },
+        "source_family": {
+          "$ref": "#/$defs/conditional_parts_pin"
+        }
+      },
+      "required": [
+        "op",
+        "member_fact_type",
+        "source_family"
+      ],
+      "type": "object"
+    },
+    "conditional_parts_itemization_authority": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "single_family"
+            },
+            "source_family": {
+              "$ref": "#/$defs/conditional_parts_pin"
+            }
+          },
+          "required": [
+            "kind",
+            "source_family"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "composition": {
+              "$ref": "#/$defs/conditional_parts_pin"
+            },
+            "kind": {
+              "const": "composition"
+            }
+          },
+          "required": [
+            "kind",
+            "composition"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "conditional_parts_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "conditional_parts_required_answer": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "const": "presence"
+            },
+            "fact_type": {
+              "$ref": "#/$defs/conditional_parts_pin"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "fact_type",
+            "check"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "check": {
+              "const": "value"
+            },
+            "equals": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "fact_type": {
+              "$ref": "#/$defs/conditional_parts_pin"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "fact_type",
+            "check",
+            "equals"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "conditional_parts_row_set": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "$ref": "#/$defs/conditional_parts_collect_members"
+        },
+        "subtotal_symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "subtotal_symbol"
+      ],
+      "type": "object"
+    },
+    "derived_rows": {
+      "additionalProperties": false,
+      "properties": {
+        "attachment": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "form_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "authority",
+            "form_id",
+            "tax_year",
+            "jurisdiction"
+          ],
+          "type": "object"
+        },
+        "completeness": {
+          "additionalProperties": false,
+          "properties": {
+            "branch_requirements": {
+              "items": {
+                "$ref": "#/$defs/derived_rows_branch_requirement"
+              },
+              "type": "array"
+            },
+            "required_answers": {
+              "items": {
+                "$ref": "#/$defs/derived_rows_required_answer"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "required_answers"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+          "type": "string"
+        },
+        "itemizations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "adjustment_rows": {
+                "items": {
+                  "$ref": "#/$defs/derived_rows_adjustment_row"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "authority": {
+                "$ref": "#/$defs/derived_rows_itemization_authority"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "part_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "row_sets": {
+                "items": {
+                  "$ref": "#/$defs/derived_rows_row_set"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "tie_out": {
+                "additionalProperties": false,
+                "properties": {
+                  "adjustment_subtotals": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "line_symbol": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "operation": {
+                    "const": "subtract"
+                  },
+                  "positive_subtotals": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "line_symbol",
+                  "operation",
+                  "positive_subtotals",
+                  "adjustment_subtotals"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "part_id",
+              "label",
+              "authority",
+              "row_sets",
+              "adjustment_rows",
+              "tie_out"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "publishes": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "requirement": {
+          "additionalProperties": false,
+          "properties": {
+            "citation": {
+              "$ref": "#/$defs/derived_rows_pin"
+            },
+            "comparison": {
+              "const": "strictly_greater_than"
+            },
+            "subtotals": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "threshold_parameter": {
+              "$ref": "#/$defs/derived_rows_pin"
+            }
+          },
+          "required": [
+            "subtotals",
+            "threshold_parameter",
+            "comparison",
+            "citation"
+          ],
+          "type": "object"
+        },
+        "schema": {
+          "const": "attachment-rule.v1"
+        },
+        "scope": {
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "jurisdiction": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tax_year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tax_year",
+            "jurisdiction",
+            "family"
+          ],
+          "type": "object"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        },
+        "accounts_for": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "relationship": {
+                "enum": [
+                  "composes_line",
+                  "itemizes_members",
+                  "reads_subtotal"
+                ]
+              },
+              "family": {
+                "$ref": "#/$defs/derived_rows_pin"
+              }
+            },
+            "required": [
+              "relationship",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "title",
+        "scope",
+        "attachment",
+        "publishes",
+        "requirement",
+        "itemizations",
+        "completeness"
+      ],
+      "type": "object"
+    },
+    "derived_rows_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "derived_rows_collect_members": {
+      "additionalProperties": false,
+      "properties": {
+        "member_fact_type": {
+          "$ref": "#/$defs/derived_rows_pin"
+        },
+        "op": {
+          "const": "collect_members"
+        },
+        "source_family": {
+          "$ref": "#/$defs/derived_rows_pin"
+        }
+      },
+      "required": [
+        "op",
+        "member_fact_type",
+        "source_family"
+      ],
+      "type": "object"
+    },
+    "derived_rows_row_set": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/derived_rows_collect_members"
+            },
+            {
+              "$ref": "#/$defs/derived_rows_collect_subject_results"
+            }
+          ]
+        },
+        "subtotal_symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "subtotal_symbol"
+      ],
+      "type": "object"
+    },
+    "derived_rows_adjustment_row": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "nominee_distribution",
+            "accrued_interest",
+            "abp_adjustment"
+          ]
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rows": {
+          "$ref": "#/$defs/derived_rows_collect_members"
+        },
+        "sign": {
+          "const": "negative"
+        },
+        "subtotal_symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "rows",
+        "sign",
+        "subtotal_symbol"
+      ],
+      "type": "object"
+    },
+    "derived_rows_itemization_authority": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "single_family"
+            },
+            "source_family": {
+              "$ref": "#/$defs/derived_rows_pin"
+            }
+          },
+          "required": [
+            "kind",
+            "source_family"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "composition": {
+              "$ref": "#/$defs/derived_rows_pin"
+            },
+            "kind": {
+              "const": "composition"
+            }
+          },
+          "required": [
+            "kind",
+            "composition"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "derived_rows_required_answer": {
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "const": "presence"
+        },
+        "fact_type": {
+          "$ref": "#/$defs/derived_rows_pin"
+        },
+        "symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "fact_type",
+        "check"
+      ],
+      "type": "object"
+    },
+    "derived_rows_branch_requirement": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "adds_required"
+          ]
+        },
+        {
+          "required": [
+            "names_obligations"
+          ]
+        }
+      ],
+      "properties": {
+        "adds_required": {
+          "items": {
+            "$ref": "#/$defs/derived_rows_required_answer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "names_obligations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "label"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "when_answer": {
+          "additionalProperties": false,
+          "properties": {
+            "equals": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "symbol": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "equals"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "when_answer"
+      ],
+      "type": "object"
+    },
+    "derived_rows_collect_subject_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "collect_subject_results"
+        },
+        "source_family": {
+          "$ref": "#/$defs/derived_rows_pin"
+        },
+        "subject": {
+          "$ref": "#/$defs/derived_rows_pin"
+        },
+        "publisher": {
+          "$ref": "#/$defs/derived_rows_pin"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "omit_zero_rows": {
+          "const": true,
+          "description": "Leave a zero result off the page; it still counts toward the subtotal, coverage and pins."
+        }
+      },
+      "required": [
+        "op",
+        "source_family",
+        "subject",
+        "publisher",
+        "symbol"
+      ]
     }
   }
 }

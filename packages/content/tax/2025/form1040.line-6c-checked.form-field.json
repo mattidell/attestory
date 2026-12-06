@@ -42,6 +42,6 @@
   "id": "tax.us.2025.form1040.line-6c-checked",
   "label": "Lump-sum election",
   "line": "6c-checked",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v1"
 }

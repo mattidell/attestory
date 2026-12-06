@@ -74,7 +74,7 @@ def build_successor_bundle() -> dict[str, Any]:
                 "id": successor_id,
                 "identity_keys": copy.deepcopy(IDENTITY),
                 "nature": "determinable",
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "supersession": {"policy": "free"},
                 "title": title,
                 "value_schema": copy.deepcopy(YES_NO),
@@ -82,7 +82,7 @@ def build_successor_bundle() -> dict[str, Any]:
             }
         )
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": SUCCESSOR_BUNDLE_ID,
         "version": SUCCESSOR_BUNDLE_VERSION,
         "label": (
@@ -149,7 +149,7 @@ def _member_pin(citizen: dict[str, Any], role: str) -> dict[str, Any]:
 
 def build_package(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
     package = _load("package.core-calculations.v30.json")
-    package["schema"] = "artifact-package.v23"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v31"
     admitted = list(package["admitted_schemas"])
     if "migration-artifact.v1" not in admitted:

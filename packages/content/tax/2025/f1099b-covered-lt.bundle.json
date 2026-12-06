@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.covered-lt.vocabulary",
   "version": "v1",
   "label": "2025 Form 1099-B covered long-term gain-or-loss vocabulary (ADR-0057)",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.statement-anchor",
       "version": "v1",
       "title": "2025 Form 1099-B statement anchor (ADR-0052 Decision 1): identity (tax-year, subject, broker-ref, logical-statement-ref). Contributed, peer to evidence; file, upload, scan, document, and evidence ids are forbidden from the identity. Two statements or brokers are distinct anchors; the same broker furnishing a corrected copy of the same logical statement answers this same fact and supersedes its prior finding. The eligible-transaction member fact type (below) pins this anchor by sharing its broker and statement identity entities.",
@@ -47,7 +47,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-lt-txn",
       "version": "v1",
       "title": "Eligible covered, long-term, gain-or-loss Form 1099-B transaction for tax year 2025 (ADR-0057): no gain_only gate; signed gain is proceeds-basis.",
@@ -162,7 +162,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-lt.source-closure",
       "version": "v1",
       "title": "User-attested closure of the 2025 covered-lt eligible-transaction family (ADR-0057).",

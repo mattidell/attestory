@@ -3,6 +3,6 @@
   "quantities": [
     "tax-exempt-interest"
   ],
-  "schema": "quantity-vocabulary.v8",
+  "schema": "quantity-vocabulary.v1",
   "version": "v1"
 }

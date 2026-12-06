@@ -74,7 +74,7 @@
     "tax.us.2025.social-security.line6b"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v2",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

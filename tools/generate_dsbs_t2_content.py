@@ -58,25 +58,25 @@ _NEW_CITIZEN_FILES = (
 # Track 1 citizens already published (checksums already in the registry):
 # reused as package members by pin only, never re-rendered.
 _TRACK1_MEMBERS = (
-    {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.f1099div.vocabulary", "version": "v1"},
+    {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.f1099div.vocabulary", "version": "v1"},
     {"role": "source-family", "schema": "source-family.v1", "id": "tax.us.2025.f1099div.1a", "version": "v1"},
     {"role": "source-family", "schema": "source-family.v1", "id": "tax.us.2025.f1099div.1b", "version": "v1"},
-    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "id": "tax.us.2025.closure-mapping.f1099div-1a", "version": "v1"},
-    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "id": "tax.us.2025.closure-mapping.f1099div-1b", "version": "v1"},
-    {"role": "parameter", "schema": "quantity-vocabulary.v2", "id": "tax.us.2025.quantity.ordinary-dividends", "version": "v1"},
-    {"role": "parameter", "schema": "quantity-vocabulary.v2", "id": "tax.us.2025.quantity.qualified-dividends", "version": "v1"},
+    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "id": "tax.us.2025.closure-mapping.f1099div-1a", "version": "v1"},
+    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "id": "tax.us.2025.closure-mapping.f1099div-1b", "version": "v1"},
+    {"role": "parameter", "schema": "quantity-vocabulary.v1", "id": "tax.us.2025.quantity.ordinary-dividends", "version": "v1"},
+    {"role": "parameter", "schema": "quantity-vocabulary.v1", "id": "tax.us.2025.quantity.qualified-dividends", "version": "v1"},
     {"role": "dividend-universe", "schema": "dividend-universe.v1", "id": "tax.us.2025.dividend-universe", "version": "v1"},
 )
 
 _NEW_MEMBERS = (
-    {"role": "computation", "schema": "rule-artifact.v2", "id": "tax.us.2025.rule.f1099div-1a-subtotal", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v2", "id": "tax.us.2025.rule.f1099div-1b-subtotal", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v2", "id": "tax.us.2025.rule.form1040-line3a", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v2", "id": "tax.us.2025.rule.form1040-line3b", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.f1099div-1a-subtotal", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.f1099div-1b-subtotal", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.form1040-line3a", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.form1040-line3b", "version": "v1"},
     {"role": "citation", "schema": "citation.v1", "id": "tax.us.2025.citation.form1040.line-3a", "version": "v1"},
     {"role": "citation", "schema": "citation.v1", "id": "tax.us.2025.citation.form1040.line-3b", "version": "v1"},
-    {"role": "form-field", "schema": "form-field.v3", "id": "tax.us.2025.form1040.line-3a", "version": "v1"},
-    {"role": "form-field", "schema": "form-field.v3", "id": "tax.us.2025.form1040.line-3b", "version": "v1"},
+    {"role": "form-field", "schema": "form-field.v1", "id": "tax.us.2025.form1040.line-3a", "version": "v1"},
+    {"role": "form-field", "schema": "form-field.v1", "id": "tax.us.2025.form1040.line-3b", "version": "v1"},
 )
 
 
@@ -84,14 +84,14 @@ def render() -> dict[str, bytes]:
     rendered: dict[str, bytes] = {}
 
     package_v4 = _load("package.core-calculations.v3.json")
-    package_v4["schema"] = "artifact-package.v4"
+    package_v4["schema"] = "artifact-package.v1"
     package_v4["version"] = "v4"
     package_v4["members"] = [dict(member) for member in package_v4["members"]]
     for member in package_v4["members"]:
         if member["id"] == "tax.us.2025.rule.form1040-line9":
             member["version"] = "v2"
     package_v4["admitted_schemas"] = sorted(
-        set(package_v4["admitted_schemas"]) | {"quantity-vocabulary.v2", "dividend-universe.v1", "form-field.v3"}
+        set(package_v4["admitted_schemas"]) | {"quantity-vocabulary.v1", "dividend-universe.v1", "form-field.v1"}
     )
     package_v4["members"].extend(dict(m) for m in _TRACK1_MEMBERS)
     package_v4["members"].extend(dict(m) for m in _NEW_MEMBERS)

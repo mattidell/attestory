@@ -635,7 +635,7 @@ def _smuggle_box1_citing_scope(log: ActLog, registry: Any, *, statement_fact_id:
         "kind": "assertion", "actor": USER, "at": "2026-10-02T12:08:02Z",
         "committed_against": revision + 2,
         "payload": {"finding": {
-            "schema": "finding.v2", "id": finding_id, "fact_id": statement_fact_id,
+            "schema": "finding.v1", "id": finding_id, "fact_id": statement_fact_id,
             "value": value, "basis": "attested",
             "evidence_ids": [source_evidence_id, scope_evidence_id],
             "contribution_id": contribution_id,

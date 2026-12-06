@@ -97,7 +97,7 @@ def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -348,7 +348,7 @@ class CitizenContractCases(unittest.TestCase):
         # Immutable history: v15 package and residual v2 bundle still load.
         pkg15 = _load("package.core-calculations.v15.json")
         self.assertEqual(pkg15["version"], "v15")
-        self.assertEqual(pkg15["schema"], "artifact-package.v12")
+        self.assertEqual(pkg15["schema"], "artifact-package.v1")
         hist = _load("f1099div-box2a.bundle.json")
         self.assertEqual(hist["version"], "v1")
 
@@ -369,7 +369,7 @@ class PackageExclusivityCases(unittest.TestCase):
         hist = _load("f1099div-box2a.bundle.json")  # residual v2 with 12
         succ = _load("f1099div-box12.bundle.json")
         package = {
-            "schema": "artifact-package.v14",
+            "schema": "artifact-package.v1",
             "id": "demo.package.mixed-box12",
             "version": "v1",
             "scope": {
@@ -378,32 +378,32 @@ class PackageExclusivityCases(unittest.TestCase):
                 "family": "individual-income-tax",
             },
             "admitted_schemas": [
-                "bundle.v2",
-                "quantity-vocabulary.v3",
-                "quantity-vocabulary.v6",
+                "bundle.v1",
+                "quantity-vocabulary.v1",
+                "quantity-vocabulary.v1",
             ],
             "members": [
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": hist["id"],
                     "version": hist["version"],
                 },
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": succ["id"],
                     "version": succ["version"],
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v3",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.capital-gain-distributions",
                     "version": "v1",
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v6",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.exempt-interest-dividends",
                     "version": "v1",
                 },
@@ -437,7 +437,7 @@ class PackageExclusivityCases(unittest.TestCase):
     def test_line9_raw_box12_read_rejects(self) -> None:
         # B12-C5 package guard.
         bad_line9 = {
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.line9-raw-box12",
             "version": "v1",
             "scope": {
@@ -457,7 +457,7 @@ class PackageExclusivityCases(unittest.TestCase):
         bad_line9_id = cast(str, bad_line9["id"])
         family = _load("family.f1099div-12.json")
         package = {
-            "schema": "artifact-package.v14",
+            "schema": "artifact-package.v1",
             "id": "demo.package.raw-box12",
             "version": "v1",
             "scope": {
@@ -466,15 +466,15 @@ class PackageExclusivityCases(unittest.TestCase):
                 "family": "individual-income-tax",
             },
             "admitted_schemas": [
-                "rule-artifact.v2",
+                "rule-artifact.v1",
                 "source-family.v1",
-                "bundle.v2",
-                "quantity-vocabulary.v6",
+                "bundle.v1",
+                "quantity-vocabulary.v1",
             ],
             "members": [
                 {
                     "role": "computation",
-                    "schema": "rule-artifact.v2",
+                    "schema": "rule-artifact.v1",
                     "id": bad_line9["id"],
                     "version": "v1",
                 },
@@ -486,13 +486,13 @@ class PackageExclusivityCases(unittest.TestCase):
                 },
                 {
                     "role": "fact-type-bundle",
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": "tax.us.2025.f1099div.box12.vocabulary",
                     "version": "v1",
                 },
                 {
                     "role": "parameter",
-                    "schema": "quantity-vocabulary.v6",
+                    "schema": "quantity-vocabulary.v1",
                     "id": "tax.us.2025.quantity.exempt-interest-dividends",
                     "version": "v1",
                 },

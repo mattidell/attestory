@@ -342,7 +342,7 @@ class SuccessorShape(unittest.TestCase):
         changed = [(a, b) for a, b in zip(old["members"], new["members"]) if a != b]
         self.assertEqual(len(old["members"]), len(new["members"]))
         self.assertEqual([(b["id"], a["version"], b["version"], b["schema"]) for a, b in changed],
-                         [(P + "rule.form1040-line25b", "v3", "v4", "rule-artifact.v4")])
+                         [(P + "rule.form1040-line25b", "v3", "v4", "rule-artifact.v1")])
 
     def test_rule_keeps_v3_guards_and_adds_one_count_check_per_family(self) -> None:
         v3, v4 = _load(CONTENT / "rule.form1040-line25b.v3.json"), _load(CONTENT / "rule.form1040-line25b.v4.json")

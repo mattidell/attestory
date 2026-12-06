@@ -8,7 +8,7 @@
   "pins": [],
   "requires": [],
   "when": true,
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": []

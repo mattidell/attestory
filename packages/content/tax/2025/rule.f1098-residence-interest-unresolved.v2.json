@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v13",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.f1098-residence-interest-unresolved",
   "version": "v2",
   "scope": {

@@ -302,7 +302,7 @@ class MortgageBorrowingRecordingTests(unittest.TestCase):
             "schema": "act.v1", "act_id": "demo.mortgage.raw-comparison-without-evidence.act",
             "kind": "assertion", "actor": self.actor, "at": "2026-10-23T12:11:30Z",
             "committed_against": revision,
-            "payload": {"finding": {"schema": "finding.v2", "id": "demo.mortgage.raw-comparison-without-evidence",
+            "payload": {"finding": {"schema": "finding.v1", "id": "demo.mortgage.raw-comparison-without-evidence",
                                       "fact_id": fact_id_for(comparison_type, tuple((key, keys[key]) for key in
                                                                                    ("payer", "statement", "tax-year", "borrowing"))),
                                       "value": "different-payments", "basis": "attested", "evidence_ids": []}},
@@ -315,7 +315,7 @@ class MortgageBorrowingRecordingTests(unittest.TestCase):
         self.assertEqual(readings[0]["applicability"], "unresolved-applicability")
         args: dict[str, Any] = {
             "run_id": "demo.mortgage.raw-comparison-marshal", "state": state, "currency": currency,
-            "rules": [{"schema": "rule-artifact.v13", "requires": [comparison_type]}],
+            "rules": [{"schema": "rule-artifact.v1", "requires": [comparison_type]}],
             "parameters": {}, "canon": {},
             "adoption_pin": {"role": "adoption", "id": "demo.package", "version": "v1"},
             "governance_pins": [],

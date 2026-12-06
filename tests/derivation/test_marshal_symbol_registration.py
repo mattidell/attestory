@@ -26,7 +26,7 @@ from tests.support import act, registry_with_demo_kinds
 
 def _fact_type(identifier: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v1",
+        "schema": "fact-type.v1", "version": "v1",
         "id": identifier,
         "title": f"Synthetic {identifier}",
         "nature": "determinable",
@@ -45,7 +45,7 @@ class MarshalVersionRegistrationTest(unittest.TestCase):
     def _state_and_currency(self, symbol: str, value: Any) -> tuple[Any, Any]:
         acts = [
             act(0, "bundle-adoption", {"bundle": {
-                "schema": "bundle.v1",
+                "schema": "bundle.v1", "version": "v1",
                 "id": "demo.marshal-symbol-registration.bundle",
                 "label": "Demo marshal symbol registration vocabulary",
                 "fact_types": [_fact_type(symbol)],
@@ -64,7 +64,7 @@ class MarshalVersionRegistrationTest(unittest.TestCase):
         return state, currency
 
     def test_rule_artifact_v5_binds_a_ref_declared_outside_requires(self) -> None:
-        # Defect 1: marshal.py:101 was missing "rule-artifact.v5" from the
+        # Defect 1: marshal.py:101 was missing "rule-artifact.v1" from the
         # set that walks `when`/`value` for declared-absence refs. Without
         # the fix, this symbol never reaches ctx.inputs and a v5 rule using
         # this capability blocks at runtime with DEPENDENCY_ABSENT instead
@@ -72,7 +72,7 @@ class MarshalVersionRegistrationTest(unittest.TestCase):
         symbol = "demo.marshal-symbol-registration.outside-ref-v5"
         state, currency = self._state_and_currency(symbol, 42)
         rule = {
-            "schema": "rule-artifact.v5",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.v5-outside-ref",
             "version": "v1",
             "role": "computation",
@@ -102,13 +102,13 @@ class MarshalVersionRegistrationTest(unittest.TestCase):
 
     def test_attachment_rule_v8_binds_a_required_answer_symbol(self) -> None:
         # Defect 1b: marshal.py:87/89's attachment-rule set stopped at v6,
-        # missing "attachment-rule.v8" (Track 3's own new consumer schema).
+        # missing "attachment-rule.v1" (Track 3's own new consumer schema).
         # Without the fix, a v8 attachment's required-answer symbol never
         # reaches ctx.inputs through this legacy fallback path.
         symbol = "demo.marshal-symbol-registration.required-answer-v8"
         state, currency = self._state_and_currency(symbol, 7)
         rule = {
-            "schema": "attachment-rule.v8",
+            "schema": "attachment-rule.v1",
             "id": "demo.attachment.v8-required-answer",
             "version": "v1",
             "requirement": {"subtotals": []},

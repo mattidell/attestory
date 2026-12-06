@@ -87,7 +87,7 @@
     "subtotals": ["demo.interest.taxable-total"],
     "threshold_parameter": {"id": "demo.parameter.schedule-b-threshold", "version": "v1"}
   },
-  "schema": "attachment-rule.v6",
+  "schema": "attachment-rule.v1",
   "scope": {"family": "demo-income", "jurisdiction": "demo-federal", "tax_year": 2025},
   "title": "Synthetic attachment with one typed subtractive adjustment row",
   "version": "v1"

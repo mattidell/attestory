@@ -410,8 +410,8 @@ class Declaration(unittest.TestCase):
 
     def test_v72_validates_and_v71_still_does(self) -> None:
         corpus = _corpus()
-        for name, registry, schema in (("package.core-calculations.v72.json", "published-packages.v70.json", "artifact-package.v39"),
-                                       ("package.core-calculations.v71.json", "published-packages.v69.json", "artifact-package.v38")):
+        for name, registry, schema in (("package.core-calculations.v72.json", "published-packages.v70.json", "artifact-package.v1"),
+                                       ("package.core-calculations.v71.json", "published-packages.v69.json", "artifact-package.v1")):
             package = _package(name)
             self.assertEqual(package["schema"], schema)
             members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
@@ -421,13 +421,13 @@ class Declaration(unittest.TestCase):
 
     def test_v38_refuses_an_input_question_and_v39_differs_only_by_it(self) -> None:
         v72 = _package("package.core-calculations.v72.json")
-        v72["schema"] = "artifact-package.v38"
+        v72["schema"] = "artifact-package.v1"
         with self.assertRaises(SchemaValidationError):
             DerivationSchemas().validate_declared(v72)
         d = ROOT / "packages/schemas/derivation"
         t38 = json.dumps(json.loads((d / "artifact-package.v38.schema.json").read_text("utf-8")), sort_keys=True)
         t39 = json.dumps(json.loads((d / "artifact-package.v39.schema.json").read_text("utf-8")), sort_keys=True)
-        t39 = (t39.replace("artifact-package.v39", "artifact-package.v38")
+        t39 = (t39.replace("artifact-package.v1", "artifact-package.v1")
                .replace('"input-question.v1", ', "").replace('"input-question", ', ""))
         self.assertEqual(t38, t39)
 

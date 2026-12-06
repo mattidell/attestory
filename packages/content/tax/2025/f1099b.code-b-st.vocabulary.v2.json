@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.code-b-st.vocabulary",
   "version": "v2",
   "label": "Vocabulary for short-term Form 1099-B sales whose reported basis is wrong (code B)",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.code-b-st-txn",
       "version": "v1",
       "title": "One short-term Form 1099-B sale whose basis the broker reported to the IRS and which is wrong (Form 8949 box A, code B). basis is the basis the Form 1099-B shows (column (e)); corrected_basis is the correct basis you supply; wash_disallowed is any wash-sale loss disallowed (code W).",
@@ -74,7 +74,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.code-b-st.source-closure",
       "version": "v1",
       "title": "Closure of the short-term code B sale family.",

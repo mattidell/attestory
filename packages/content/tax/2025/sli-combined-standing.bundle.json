@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.sli-combined-standing",
   "version": "v1",
   "label": "Per Form 1098-E, the older no-non-qualified-loan-component answer and the combined class the line 21 worksheet reads. none is the only favorable combined value. The inert fact type is named by the worksheet's second path and nothing writes it.",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.older-answer",
       "version": "v1",
       "title": "Per Form 1098-E: the current older answer that box 1 has no non-qualified loan component, or absent when that answer was not recorded. This is a derived copy. It is not the person's statement.",
@@ -61,7 +61,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.statement-combined-standing",
       "version": "v1",
       "title": "Per Form 1098-E: the class read from this form's current answers. none is the only favorable value. Every other value names why the form is not supported.",
@@ -256,7 +256,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.inert-path-unwritten",
       "version": "v1",
       "title": "Named by the line 21 worksheet's inert path. Nothing writes it. The path exists because the worksheet is a two-path selection, and this fact type is the activity the second path waits on.",

@@ -87,7 +87,7 @@ class TestSubjectAndScope(unittest.TestCase):
         )
         self.assertEqual(finding["value"]["accrued_interest_paid_to_seller"], 42.5)
         self.assertEqual(finding["basis"], "attested")
-        self.assertEqual(finding["schema"], "finding.v2")
+        self.assertEqual(finding["schema"], "finding.v1")
 
     def test_no_question_asks_for_a_tax_classification(self) -> None:
         """Word-matching check for the classification words below, on

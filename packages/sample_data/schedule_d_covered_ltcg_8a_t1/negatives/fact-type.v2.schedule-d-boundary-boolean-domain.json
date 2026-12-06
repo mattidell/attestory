@@ -1,5 +1,5 @@
 {
-  "schema": "fact-type.v2",
+  "schema": "fact-type.v1",
   "id": "demo.schedule-d-boundary.no-short-term-transactions",
   "version": "v1",
   "title": "Negative: boolean domain instead of yes/no",

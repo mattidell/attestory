@@ -23,10 +23,7 @@ from packages.derivation.package_validation import package_instance_checksum
 from packages.tax.loader import (
     covered_flag_refusal_map,
     domain_package_companion_declarations,
-    later_any_arm_refs_while_count_blocked,
     retired_sale_companions,
-    unconditional_causes_named,
-    unconfirmed_family_names_closure_question,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,16 +65,6 @@ def _gt0(expr: Any) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def test_switch_is_on_from_core_v118_only() -> None:
-    assert unconditional_causes_named(CORE, "v118") is True
-    assert unconditional_causes_named(CORE, "v119") is True
-    assert unconditional_causes_named(CORE, "v117") is False
-    assert unconditional_causes_named(CORE, "v76") is False
-    assert unconditional_causes_named(CORE, "v1") is False
-    assert unconditional_causes_named(CORE, "latest") is False
-    assert unconditional_causes_named("tax.us.2025.package.interest-slice", "v118") is False
-
-
 def test_core_v118_republishes_v117_members_unchanged() -> None:
     v117 = _read(CONTENT / "package.core-calculations.v117.json")
     v118 = _read(CONTENT / "package.core-calculations.v118.json")
@@ -102,15 +89,6 @@ def test_registry_v116_is_add_only_and_release_v116_moves_only_the_registry() ->
     rel116 = _read(RELEASES / f"{STEM}.v116.json")
     digest = hashlib.sha256((CONTENT / "published-packages.v116.json").read_bytes()).hexdigest()
     assert rel116 == {**rel115, "version": "v116", "package_registry_sha256": digest}
-
-
-def test_v118_loader_entries_carry_v117() -> None:
-    declarations = domain_package_companion_declarations()
-    assert declarations[(CORE, "v118")] == declarations[(CORE, "v117")]
-    assert covered_flag_refusal_map(CORE, "v118") == covered_flag_refusal_map(CORE, "v117")
-    assert retired_sale_companions(CORE, "v118") == retired_sale_companions(CORE, "v117") != frozenset()
-    for switch in (later_any_arm_refs_while_count_blocked, unconfirmed_family_names_closure_question):
-        assert switch(CORE, "v118") == switch(CORE, "v117") is True
 
 
 # ---------------------------------------------------------------------------

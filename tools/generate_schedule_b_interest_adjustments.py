@@ -25,7 +25,7 @@ FIXTURES = ROOT / "packages" / "sample_data" / "schedule_b_interest_adjustments"
 CORE_PACKAGE_ID = "tax.us.2025.package.core-calculations"
 SUCCESSOR_PACKAGE_VERSION = 15
 SUCCESSOR_REGISTRY_VERSION = 10
-SUCCESSOR_PACKAGE_SCHEMA = "artifact-package.v12"
+SUCCESSOR_PACKAGE_SCHEMA = "artifact-package.v1"
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -115,13 +115,13 @@ def _ids(token: str) -> dict[str, str]:
 def _bundle(token: str, kind: str, label: str, boundary: str) -> dict[str, Any]:
     ids = _ids(token)
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": ids["bundle"],
         "version": "v1",
         "label": f"Synthetic 2025 Schedule B {label} adjustment vocabulary",
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": ids["amount"],
                 "version": "v1",
                 "title": f"A nonnegative contributed {label.lower()} amount for {boundary}; identity is exactly the tax year plus logical adjustment instance and never an evidence, file, upload, scan, or document identifier.",
@@ -136,7 +136,7 @@ def _bundle(token: str, kind: str, label: str, boundary: str) -> dict[str, Any]:
                 "quantity": {"id": "tax.us.2025.quantity.taxable-interest", "version": "v1"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": ids["closure"],
                 "version": "v1",
                 "title": f"Synthetic user-attested closure of the 2025 {label} adjustment class on its current membership horizon; it makes no claim about other interest, investments, transactions, or Schedule D.",
@@ -169,7 +169,7 @@ def _family(token: str, kind: str, label: str, boundary: str) -> dict[str, Any]:
 def _mapping(token: str) -> dict[str, Any]:
     ids = _ids(token)
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": ids["mapping"],
         "version": "v1",
         "family": {"id": ids["family"], "version": "v1"},
@@ -194,7 +194,7 @@ def _citation(token: str, label: str) -> dict[str, Any]:
 def _subtotal_rule(token: str, label: str) -> dict[str, Any]:
     ids = _ids(token)
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": ids["rule"],
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -296,7 +296,7 @@ def _line2b_field_v5() -> dict[str, Any]:
 def _schedule_b_v4() -> dict[str, Any]:
     result = _load(CONTENT / "rule.attachment.schedule-b.v3.json")
     result["version"] = "v4"
-    result["schema"] = "attachment-rule.v6"
+    result["schema"] = "attachment-rule.v1"
     result["title"] = (
         "Schedule B (Interest and Ordinary Dividends): Part I lists the exact "
         "seven-family positive interest sources, then the exact adjustment rows "
@@ -358,12 +358,12 @@ def render_content_files() -> dict[str, dict[str, Any]]:
     package = _load_core_predecessor()
     package["schema"] = SUCCESSOR_PACKAGE_SCHEMA
     package["version"] = f"v{SUCCESSOR_PACKAGE_VERSION}"
-    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) | {"attachment-rule.v6"})
+    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) | {"attachment-rule.v1"})
     package["composition_obligations"] = sorted(set(package["composition_obligations"]) | {POSITIVE_TOTAL, "tax.us.2025.interest.taxable-total"})
     replacements = {
-        "tax.us.2025.rule.form1040-line2b": {"role": "computation", "schema": "rule-artifact.v3", "version": "v4"},
-        "tax.us.2025.form1040.line-2b": {"role": "form-field", "schema": "form-field.v3", "version": "v5"},
-        "tax.us.2025.rule.attachment.schedule-b": {"role": "attachment-rule", "schema": "attachment-rule.v6", "version": "v4"},
+        "tax.us.2025.rule.form1040-line2b": {"role": "computation", "schema": "rule-artifact.v1", "version": "v4"},
+        "tax.us.2025.form1040.line-2b": {"role": "form-field", "schema": "form-field.v1", "version": "v5"},
+        "tax.us.2025.rule.attachment.schedule-b": {"role": "attachment-rule", "schema": "attachment-rule.v1", "version": "v4"},
         # Forward replacement: select only composition v4. Published v3 remains in
         # the registry; it must not remain a selected package member.
         "tax.us.2025.interest-composition": {
@@ -379,17 +379,17 @@ def render_content_files() -> dict[str, dict[str, Any]]:
     members.append({
         "id": "tax.us.2025.rule.interest-positive-total",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v1",
     })
     for token, _kind, _label, _boundary in CLASSES:
         ids = _ids(token)
         members.extend([
-            {"id": ids["bundle"], "role": "fact-type-bundle", "schema": "bundle.v2", "version": "v1"},
+            {"id": ids["bundle"], "role": "fact-type-bundle", "schema": "bundle.v1", "version": "v1"},
             {"id": ids["family"], "role": "source-family", "schema": "source-family.v1", "version": "v1"},
-            {"id": ids["mapping"], "role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "version": "v1"},
+            {"id": ids["mapping"], "role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "version": "v1"},
             {"id": ids["citation"], "role": "citation", "schema": "citation.v1", "version": "v1"},
-            {"id": ids["rule"], "role": "computation", "schema": "rule-artifact.v3", "version": "v1"},
+            {"id": ids["rule"], "role": "computation", "schema": "rule-artifact.v1", "version": "v1"},
         ])
     package["members"] = sorted(members, key=lambda member: (member["id"], member["version"]))
     package["entrypoints"] = [

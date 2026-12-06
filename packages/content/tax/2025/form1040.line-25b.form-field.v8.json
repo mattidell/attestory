@@ -41,6 +41,6 @@
   "id": "tax.us.2025.form1040.line-25b",
   "label": "Federal income tax withheld from Form(s) 1099",
   "line": "25b",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v8"
 }

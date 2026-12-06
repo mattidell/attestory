@@ -42,6 +42,6 @@
   "id": "tax.us.2025.form1040.tax-after-credits",
   "label": "Tax after nonrefundable credits",
   "line": "22",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

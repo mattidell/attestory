@@ -15,12 +15,12 @@ from packages.tax.loader import TAX_SCHEMA_DIR
 ROOT = Path("packages/sample_data/core_tax_conditions")
 EXAMPLES = ROOT / "examples"
 NEGATIVES = ROOT / "negatives"
-ACT_SCHEMA = {"act-bundle-adoption.v2.json": "act-bundle-adoption.v2"}
+ACT_SCHEMA = {"act-bundle-adoption.v2.json": "act-bundle-adoption.v1"}
 NEW_SCHEMAS = {
-    "quantity-vocabulary.v1", "role-canon.v1", "fact-type.v2", "bundle.v2",
-    "act-bundle-adoption.v2", "derived-finding.v2", "operation-semantics.v2",
-    "rule-artifact.v2", "source-closure-mapping.v2", "derivation-record.v2",
-    "npe-walk.v1", "artifact-package.v2", "form-field.v2",
+    "quantity-vocabulary.v1", "role-canon.v1", "fact-type.v1", "bundle.v1",
+    "act-bundle-adoption.v1", "derived-finding.v1", "operation-semantics.v1",
+    "rule-artifact.v1", "source-closure-mapping.v1", "derivation-record.v1",
+    "npe-walk.v1", "artifact-package.v1", "form-field.v1",
     "taxable-interest-composition.v1", "citation.v1",
 }
 

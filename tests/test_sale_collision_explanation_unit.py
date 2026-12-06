@@ -11,7 +11,6 @@ from packages.tax.loader import (
     IDENTITY_EXCLUSIVITY_COLLISION_CODE,
     IDENTITY_EXCLUSIVITY_COLLISION_SENTENCE,
     SALE_COLLISION_CATEGORY_LABELS,
-    explains_identity_exclusivity_collision,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,16 +33,6 @@ def _v106_exclusivity_families() -> list[dict[str, Any]]:
             if doc.get("identity_exclusivity"):
                 out.append(doc)
     return out
-
-
-def test_explains_identity_exclusivity_collision_version_gate() -> None:
-    assert explains_identity_exclusivity_collision(CORE, "v81") is False
-    assert explains_identity_exclusivity_collision(CORE, "v105") is False
-    assert explains_identity_exclusivity_collision(CORE, "v106") is True
-    assert explains_identity_exclusivity_collision(CORE, "v107") is True
-    assert explains_identity_exclusivity_collision("tax.us.2025.package.other", "v106") is False
-    assert explains_identity_exclusivity_collision(CORE, "v106-draft") is False
-    assert explains_identity_exclusivity_collision(CORE, "106") is False
 
 
 def test_all_v106_exclusivity_families_carry_plain_labels() -> None:
@@ -71,7 +60,7 @@ def test_all_v106_exclusivity_families_carry_plain_labels() -> None:
 def test_symmetric_mutual_exclusivity_deduplicates_to_one_bullet() -> None:
     members = [
         {
-            "schema": "source-family.v2",
+            "schema": "source-family.v1",
             "id": P + "f1099b.covered-w-st",
             "version": "v2",
             "identity_exclusivity": [{
@@ -81,7 +70,7 @@ def test_symmetric_mutual_exclusivity_deduplicates_to_one_bullet() -> None:
             }],
         },
         {
-            "schema": "source-family.v2",
+            "schema": "source-family.v1",
             "id": P + "f1099b.covered-st",
             "version": "v1",
             "identity_exclusivity": [{
@@ -140,7 +129,7 @@ def test_symmetric_mutual_exclusivity_deduplicates_to_one_bullet() -> None:
 def test_component_missing_and_family_absent_stay_fail_closed() -> None:
     members = [
         {
-            "schema": "source-family.v2",
+            "schema": "source-family.v1",
             "id": P + "f1099b.covered-w-st",
             "version": "v2",
             "identity_exclusivity": [{

@@ -1,5 +1,5 @@
 {
-  "schema": "source-family.v2",
+  "schema": "source-family.v1",
   "id": "declarativevalidation.demo-family",
   "version": "v1",
   "title": "Demo Family",

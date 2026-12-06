@@ -42,6 +42,6 @@
   "id": "tax.us.2025.schedule3.line-1",
   "label": "Foreign tax credit",
   "line": "Sch3-1",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

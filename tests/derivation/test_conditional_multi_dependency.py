@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, cast
 
 from packages.derivation.evaluator import BLOCK_INVALID, AccessLog, Environment, EvalBlocked, evaluate
-from packages.derivation.explanation import walk_npe_legacy as walk_npe
+from tests.helpers.npe_recursive import walk_npe_recursive as walk_npe
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
@@ -191,8 +191,8 @@ class ConditionalDependencyNpe(unittest.TestCase):
     def test_walk_preserves_the_durable_ordered_missing_list(self) -> None:
         rule = _rule()
         records = [
-            {"schema": "derivation-record.v2", "record_id": "demo.cmdn.started", "run_id": "demo.cmdn.run", "phase": "started", "workspace_revision": 1, "governance_pins": [], "adoption_pin": {"role": "adoption", "id": "demo.package", "version": "v1"}},
-            {"schema": "derivation-record.v2", "record_id": "demo.cmdn.completed", "run_id": "demo.cmdn.run", "phase": "completed", "workspace_revision": 1, "governance_pins": [], "adoption_pin": {"role": "adoption", "id": "demo.package", "version": "v1"}, "stop_reason": "saturated", "dispositions": [{"artifact_id": rule["id"], "disposition": "blocked", "pins": [], "code": "DEPENDENCY_ABSENT", "missing": ["demo.member.alpha", "demo.member.beta"]}]},
+            {"schema": "derivation-record.v1", "record_id": "demo.cmdn.started", "run_id": "demo.cmdn.run", "phase": "started", "workspace_revision": 1, "governance_pins": [], "adoption_pin": {"role": "adoption", "id": "demo.package", "version": "v1"}},
+            {"schema": "derivation-record.v1", "record_id": "demo.cmdn.completed", "run_id": "demo.cmdn.run", "phase": "completed", "workspace_revision": 1, "governance_pins": [], "adoption_pin": {"role": "adoption", "id": "demo.package", "version": "v1"}, "stop_reason": "saturated", "dispositions": [{"artifact_id": rule["id"], "disposition": "blocked", "pins": [], "code": "DEPENDENCY_ABSENT", "missing": ["demo.member.alpha", "demo.member.beta"]}]},
         ]
         walk = walk_npe(run_id="demo.cmdn.run", symbol="demo.conditional.output", rules=[rule], records=records)
         self.assertEqual(walk["root"]["unmet_references"], ["demo.member.alpha", "demo.member.beta"])
@@ -205,7 +205,7 @@ class ConditionalDependencyLiveCoordinator(unittest.TestCase):
     @staticmethod
     def _fact_type(identifier: str, value_schema: dict[str, Any]) -> dict[str, Any]:
         return {
-            "schema": "fact-type.v2", "id": identifier, "version": "v1",
+            "schema": "fact-type.v1", "id": identifier, "version": "v1",
             "title": f"Synthetic {identifier}", "nature": "determinable",
             "identity_keys": [{"name": "tax-year", "kind": "literal", "values": ["2025"]}],
             "value_schema": value_schema, "supersession": {"policy": "free"},
@@ -220,7 +220,7 @@ class ConditionalDependencyLiveCoordinator(unittest.TestCase):
         release_dir.mkdir()
         rule = _rule()
         bundle = {
-            "schema": "bundle.v2", "id": "demo.bundle.cmdn", "version": "v1", "label": "CMDN synthetic facts",
+            "schema": "bundle.v1", "id": "demo.bundle.cmdn", "version": "v1", "label": "CMDN synthetic facts",
             "fact_types": [
                 self._fact_type("demo.condition", {"type": "boolean"}),
                 self._fact_type("demo.result", {"type": "number"}),
@@ -230,10 +230,10 @@ class ConditionalDependencyLiveCoordinator(unittest.TestCase):
         }
         package = _load("examples/artifact-package.v3.json")
         package["members"] = [
-            {"role": "fact-type-bundle", "schema": "bundle.v2", "id": bundle["id"], "version": "v1"},
-            {"role": "computation", "schema": "rule-artifact.v3", "id": rule["id"], "version": "v1"},
+            {"role": "fact-type-bundle", "schema": "bundle.v1", "id": bundle["id"], "version": "v1"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": rule["id"], "version": "v1"},
         ]
-        package["admitted_schemas"] = ["bundle.v2", "rule-artifact.v3"]
+        package["admitted_schemas"] = ["bundle.v1", "rule-artifact.v1"]
         package["input_bindings"] = [
             {"symbol": symbol, "fact_type": {"id": symbol, "version": "v1"}, "mode": "required"}
             for symbol in ("demo.condition", "demo.result", "demo.member.alpha", "demo.member.beta")

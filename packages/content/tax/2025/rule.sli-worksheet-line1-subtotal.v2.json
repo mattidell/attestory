@@ -17,7 +17,7 @@
   "publishes": "tax.us.2025.sli-worksheet.line1-total-interest-paid-subtotal",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v6",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

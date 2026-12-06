@@ -11,9 +11,8 @@
   "publishes": "tax.us.2025.interest.b1-subtotal",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v2",
+  "schema": "rule-artifact.v1",
   "scope": {
-    "effective_from": "2025-01-01",
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",
     "tax_year": 2025

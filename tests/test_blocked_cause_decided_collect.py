@@ -18,8 +18,6 @@ from packages.tax.loader import (
     covered_flag_refusal_map,
     domain_package_companion_declarations,
     retired_sale_companions,
-    selection_causes_named,
-    settles_decided_causes,
 )
 from tests import evidence_loader
 from tools.recorded_replay import resolve_core
@@ -28,22 +26,6 @@ P0 = (
     Path(__file__).resolve().parents[1]
     / "docs/phases/engine-breadth/milestones/blocked-cause-decided-evidence/census.py"
 )
-
-
-def test_only_successor_cores_settle_decided_causes() -> None:
-    assert not settles_decided_causes(CORE[0], "v120")
-    assert settles_decided_causes(CORE[0], "v121")
-    assert settles_decided_causes(CORE[0], "v122")
-    assert not settles_decided_causes(CORE[0], "latest")
-    assert not settles_decided_causes("demo.package.other", "v121")
-
-
-def test_only_successor_cores_name_selection_causes() -> None:
-    assert not selection_causes_named(CORE[0], "v121")
-    assert selection_causes_named(CORE[0], "v122")
-    assert selection_causes_named(CORE[0], "v123")
-    assert not selection_causes_named(CORE[0], "latest")
-    assert not selection_causes_named("demo.package.other", "v122")
 
 
 @pytest.mark.parametrize(("previous", "current", "registry_version"), [
@@ -319,7 +301,7 @@ def test_selection_completion_does_not_offer_an_unreached_closure(selector_type:
     wait = "demo.selection.wait"
     signal = {"id": "demo.selection.signal", "version": "v1"}
     rule = {
-        "schema": "rule-artifact.v13",
+        "schema": "rule-artifact.v1",
         "id": "demo.selection.consumer",
         "version": "v1",
         "role": "computation",
@@ -344,7 +326,7 @@ def test_selection_completion_does_not_offer_an_unreached_closure(selector_type:
         },
     }
     producer = {
-        "schema": "rule-artifact.v2",
+        "schema": "rule-artifact.v1",
         "id": "demo.selection.producer",
         "version": "v1",
         "role": "computation",
@@ -402,7 +384,7 @@ def test_default_names_a_closure_only_when_every_path_reaches_it() -> None:
 
     def rule(path_when: Any, value: Any = 0) -> dict[str, Any]:
         return {
-            "schema": "rule-artifact.v13",
+            "schema": "rule-artifact.v1",
             "id": "demo.selection.consumer",
             "version": "v1",
             "role": "computation",

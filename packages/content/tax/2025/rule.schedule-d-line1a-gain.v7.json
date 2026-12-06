@@ -23,7 +23,7 @@
     "tax.us.2025.f1099b.covered-st-txn.admission-check"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v4",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

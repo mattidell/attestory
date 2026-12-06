@@ -192,7 +192,7 @@ def _box12_bundle_v2() -> dict[str, Any]:
         if ft["id"] != "tax.us.2025.f1099div.recorded-boxes"
     ]
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": BOX12_BUNDLE,
         "version": "v2",
         "label": (
@@ -206,7 +206,7 @@ def _box12_bundle_v2() -> dict[str, Any]:
 
 def _box7_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": BOX7_BUNDLE,
         "version": "v1",
         "label": (
@@ -216,7 +216,7 @@ def _box7_bundle() -> dict[str, Any]:
         ),
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX7_AMOUNT,
                 "version": "v1",
                 "title": (
@@ -240,7 +240,7 @@ def _box7_bundle() -> dict[str, Any]:
                 },
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX7_CLOSURE,
                 "version": "v1",
                 "title": (
@@ -266,7 +266,7 @@ def _box7_bundle() -> dict[str, Any]:
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX8_AUTH,
                 "version": "v1",
                 "title": (
@@ -287,7 +287,7 @@ def _box7_bundle() -> dict[str, Any]:
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": ELECTION_FACT,
                 "version": "v1",
                 "title": (
@@ -305,7 +305,7 @@ def _box7_bundle() -> dict[str, Any]:
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.f1099div.recorded-boxes",
                 "version": "v4",
                 "title": (
@@ -340,7 +340,7 @@ def _scope_bundle() -> dict[str, Any]:
     for token, title in SCOPE_COMPONENTS:
         fact_types.append(
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": _scope_id(token),
                 "version": "v1",
                 "title": (
@@ -359,7 +359,7 @@ def _scope_bundle() -> dict[str, Any]:
             }
         )
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": DIRECT_FTC_SCOPE,
         "version": "v1",
         "label": (
@@ -394,7 +394,7 @@ def _family() -> dict[str, Any]:
 
 def _mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.f1099div-7",
         "version": "v1",
         "family": {"id": BOX7_FAMILY, "version": "v1"},
@@ -408,7 +408,7 @@ def _mapping() -> dict[str, Any]:
 
 def _subtotal_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.f1099div-7-subtotal",
         "version": "v1",
         "scope": SCOPE,
@@ -558,7 +558,7 @@ def _schedule3_line1_rule() -> dict[str, Any]:
     when_args.extend(_yes_compare(sid) for sid in election_side)
     when_args.extend(_yes_compare(sid) for sid in regular_tax_scope)
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
         "version": "v1",
         "scope": SCOPE,
@@ -626,7 +626,7 @@ def _schedule3_line8_rule() -> dict[str, Any]:
     ]
     when_args: list[dict[str, Any]] = [_yes_compare(sid) for sid in absences]
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.schedule3-line8",
         "version": "v1",
         "scope": SCOPE,
@@ -659,7 +659,7 @@ def _schedule3_line8_rule() -> dict[str, Any]:
 
 def _line20_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.form1040-line20",
         "version": "v1",
         "scope": SCOPE,
@@ -690,7 +690,7 @@ def _tax_after_credit_rule() -> dict[str, Any]:
     when_args: list[dict[str, Any]] = [_yes_compare(sid) for sid in absences]
     # line_18 = line_16; line_21 = line_20; line_22 = max(line_18 - line_21, 0)
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.form1040-tax-after-credits",
         "version": "v1",
         "scope": SCOPE,
@@ -761,7 +761,7 @@ def _field(
     blocked_explain: str,
 ) -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": field_id,
         "version": "v1",
         "form": {
@@ -902,7 +902,7 @@ def _fields() -> dict[str, dict[str, Any]]:
 
 def _dividend_universe_v4() -> dict[str, Any]:
     return {
-        "schema": "dividend-universe.v4",
+        "schema": "dividend-universe.v1",
         "id": "tax.us.2025.dividend-universe",
         "version": "v4",
         "title": (
@@ -1007,7 +1007,7 @@ def _citations() -> dict[str, dict[str, Any]]:
 
 def _quantity() -> dict[str, Any]:
     return {
-        "schema": "quantity-vocabulary.v10",
+        "schema": "quantity-vocabulary.v1",
         "id": "tax.us.2025.quantity.foreign-tax-paid",
         "version": "v1",
         "quantities": ["foreign-tax-paid"],
@@ -1018,25 +1018,25 @@ def _package_v21(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
     # Successor of ratified main tip core v20 (after 8949 / box-8 / 1099-G).
     package = _load(CONTENT / "package.core-calculations.v20.json")
     package = copy.deepcopy(package)
-    package["schema"] = "artifact-package.v18"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v21"
     package["admitted_schemas"] = sorted(
         set(package["admitted_schemas"])
         | {
-            "dividend-universe.v4",
-            "quantity-vocabulary.v10",
+            "dividend-universe.v1",
+            "quantity-vocabulary.v1",
         }
     )
 
     replacements: dict[str, dict[str, Any]] = {
         "tax.us.2025.dividend-universe": {
             "role": "dividend-universe",
-            "schema": "dividend-universe.v4",
+            "schema": "dividend-universe.v1",
             "version": "v4",
         },
         BOX12_BUNDLE: {
             "role": "fact-type-bundle",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "version": "v2",
         },
     }
@@ -1050,72 +1050,72 @@ def _package_v21(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
             members.append(dict(member))
 
     additions = [
-        {"id": BOX7_BUNDLE, "role": "fact-type-bundle", "schema": "bundle.v2", "version": "v1"},
+        {"id": BOX7_BUNDLE, "role": "fact-type-bundle", "schema": "bundle.v1", "version": "v1"},
         {
             "id": DIRECT_FTC_SCOPE,
             "role": "fact-type-bundle",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "version": "v1",
         },
         {"id": BOX7_FAMILY, "role": "source-family", "schema": "source-family.v1", "version": "v1"},
         {
             "id": "tax.us.2025.closure-mapping.f1099div-7",
             "role": "source-closure-mapping",
-            "schema": "source-closure-mapping.v2",
+            "schema": "source-closure-mapping.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.rule.f1099div-7-subtotal",
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.rule.schedule3-line1-direct-ftc",
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.rule.schedule3-line8",
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.rule.form1040-line20",
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.rule.form1040-tax-after-credits",
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.schedule3.line-1",
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.schedule3.line-8",
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.form1040.line-20",
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
             "id": "tax.us.2025.form1040.tax-after-credits",
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v1",
         },
         {
@@ -1163,7 +1163,7 @@ def _package_v21(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
         {
             "id": "tax.us.2025.quantity.foreign-tax-paid",
             "role": "parameter",
-            "schema": "quantity-vocabulary.v10",
+            "schema": "quantity-vocabulary.v1",
             "version": "v1",
         },
     ]

@@ -24,7 +24,7 @@ FACT_ID = f"{STMT}|lender=demo-lender,statement=demo-s1,tax-year=2025"
 
 
 def _rule(rule_id: str, role: str, publishes: str) -> dict[str, Any]:
-    return {"schema": "rule-artifact.v12", "id": rule_id, "version": "v1",
+    return {"schema": "rule-artifact.v1", "id": rule_id, "version": "v1",
             "reader_role": role, "subject": {"id": STMT, "version": "v1"},
             "publishes": publishes}
 
@@ -341,7 +341,7 @@ class CalculationViewProjection(unittest.TestCase):
     def test_legacy_model_without_calculation_view_remains_valid(self) -> None:
         from packages.derivation.presentation_projection import validate_presentation_model
 
-        validate_presentation_model({"schema": "presentation-model.v1", "runId": "demo.run.old",
+        validate_presentation_model({"schema": "presentation-model.flat", "runId": "demo.run.old",
             "pinLabels": {}, "sections": [], "citationGroups": [], "attachments": [],
             "unsupportedSourceFindings": []})
 

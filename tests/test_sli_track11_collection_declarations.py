@@ -114,7 +114,7 @@ def _reseal_readiness_candidate(surface: Any, acts: list[dict[str, Any]], *,
     ):
         source_type = source_types[source_id]
         witnesses.append({
-            "schema": "fact-type.v2", "id": type_id, "version": "v1", "title": title,
+            "schema": "fact-type.v1", "id": type_id, "version": "v1", "title": title,
             "nature": "determinable", "identity_keys": copy.deepcopy(source_type["identity_keys"]),
             "value_schema": {"type": "number"}, "supersession": {"policy": "free"},
         })
@@ -179,7 +179,7 @@ def _reseal_readiness_candidate(surface: Any, acts: list[dict[str, Any]], *,
         registry["citizens"].append({"id": family["id"], "version": family["version"],
                                      "checksum": generator._citizen_checksum(family)})
     package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) |
-                                         {"rule-artifact.v12", "source-family.v1"})
+                                         {"rule-artifact.v1", "source-family.v1"})
     if not consumer_first:
         # Put both readiness producers before the consumer in the admitted
         # declaration sequence. Their meaning and dependencies stay identical.

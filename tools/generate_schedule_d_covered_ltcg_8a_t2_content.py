@@ -51,10 +51,10 @@ _TRACK1_CITIZEN_FILES = (
 )
 
 _TRACK1_MEMBERS = (
-    {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.f1099b.covered-ltcg.vocabulary", "version": "v1"},
-    {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.schedule-d-boundary.vocabulary", "version": "v1"},
+    {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.f1099b.covered-ltcg.vocabulary", "version": "v1"},
+    {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.schedule-d-boundary.vocabulary", "version": "v1"},
     {"role": "source-family", "schema": "source-family.v1", "id": "tax.us.2025.f1099b.covered-ltcg", "version": "v1"},
-    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "id": "tax.us.2025.closure-mapping.f1099b-covered-ltcg", "version": "v1"},
+    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "id": "tax.us.2025.closure-mapping.f1099b-covered-ltcg", "version": "v1"},
 )
 
 # Track 2's own new content citizens.
@@ -84,20 +84,20 @@ _NEW_CITIZEN_FILES = (
 )
 
 _NEW_MEMBERS = (
-    {"role": "parameter", "schema": "quantity-vocabulary.v4", "id": "tax.us.2025.quantity.covered-ltcg-proceeds", "version": "v1"},
-    {"role": "parameter", "schema": "quantity-vocabulary.v4", "id": "tax.us.2025.quantity.covered-ltcg-basis", "version": "v1"},
+    {"role": "parameter", "schema": "quantity-vocabulary.v1", "id": "tax.us.2025.quantity.covered-ltcg-proceeds", "version": "v1"},
+    {"role": "parameter", "schema": "quantity-vocabulary.v1", "id": "tax.us.2025.quantity.covered-ltcg-basis", "version": "v1"},
     {"role": "source-family", "schema": "source-family.v1", "id": "tax.us.2025.f1099b.covered-ltcg-proceeds", "version": "v1"},
     {"role": "source-family", "schema": "source-family.v1", "id": "tax.us.2025.f1099b.covered-ltcg-basis", "version": "v1"},
-    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "id": "tax.us.2025.closure-mapping.f1099b-covered-ltcg-proceeds", "version": "v1"},
-    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "id": "tax.us.2025.closure-mapping.f1099b-covered-ltcg-basis", "version": "v1"},
-    {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.f1099b.covered-ltcg-scalars.vocabulary", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v2", "id": "tax.us.2025.rule.f1099b-covered-ltcg-proceeds-subtotal", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v2", "id": "tax.us.2025.rule.f1099b-covered-ltcg-basis-subtotal", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v3", "id": "tax.us.2025.rule.schedule-d-line8a-gain", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v3", "id": "tax.us.2025.rule.schedule-d-line15", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v3", "id": "tax.us.2025.rule.schedule-d-line16", "version": "v1"},
-    {"role": "computation", "schema": "rule-artifact.v3", "id": "tax.us.2025.rule.selected-preferential-base", "version": "v1"},
-    {"role": "attachment-rule", "schema": "attachment-rule.v3", "id": "tax.us.2025.rule.attachment.schedule-d", "version": "v1"},
+    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "id": "tax.us.2025.closure-mapping.f1099b-covered-ltcg-proceeds", "version": "v1"},
+    {"role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "id": "tax.us.2025.closure-mapping.f1099b-covered-ltcg-basis", "version": "v1"},
+    {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.f1099b.covered-ltcg-scalars.vocabulary", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.f1099b-covered-ltcg-proceeds-subtotal", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.f1099b-covered-ltcg-basis-subtotal", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.schedule-d-line8a-gain", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.schedule-d-line15", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.schedule-d-line16", "version": "v1"},
+    {"role": "computation", "schema": "rule-artifact.v1", "id": "tax.us.2025.rule.selected-preferential-base", "version": "v1"},
+    {"role": "attachment-rule", "schema": "attachment-rule.v1", "id": "tax.us.2025.rule.attachment.schedule-d", "version": "v1"},
     {"role": "citation", "schema": "citation.v1", "id": "tax.us.2025.citation.attachment.schedule-d", "version": "v1"},
     {"role": "citation", "schema": "citation.v1", "id": "tax.us.2025.citation.schedule-d.line-8a", "version": "v1"},
     {"role": "citation", "schema": "citation.v1", "id": "tax.us.2025.citation.schedule-d.line-13", "version": "v1"},
@@ -129,7 +129,7 @@ def render() -> dict[str, bytes]:
     rendered: dict[str, bytes] = {}
 
     package_v11 = _load("package.core-calculations.v10.json")
-    package_v11["schema"] = "artifact-package.v7"
+    package_v11["schema"] = "artifact-package.v1"
     package_v11["version"] = "v11"
     package_v11["members"] = [dict(member) for member in package_v11["members"]]
     for member in package_v11["members"]:
@@ -137,7 +137,7 @@ def render() -> dict[str, bytes]:
         if bumped is not None:
             member["version"] = bumped
     package_v11["admitted_schemas"] = sorted(
-        set(package_v11["admitted_schemas"]) | {"attachment-rule.v3", "quantity-vocabulary.v4"}
+        set(package_v11["admitted_schemas"]) | {"attachment-rule.v1", "quantity-vocabulary.v1"}
     )
     package_v11["members"].extend(dict(m) for m in _TRACK1_MEMBERS)
     package_v11["members"].extend(dict(m) for m in _NEW_MEMBERS)

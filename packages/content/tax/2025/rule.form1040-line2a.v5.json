@@ -109,7 +109,7 @@
     "tax.us.2025.line2a-scope.no-unreported-tax-exempt"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v3",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

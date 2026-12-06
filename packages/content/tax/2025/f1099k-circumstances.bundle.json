@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099k-circumstances.vocabulary",
   "version": "v1",
   "label": "Form 1099-K circumstances vocabulary for personal item sale loss reporting",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.covers-only-single-item",
       "version": "v1",
       "title": "Q1: Covers only a single personal item sale",
@@ -48,7 +48,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.acquired-by-purchase",
       "version": "v1",
       "title": "Q3: Acquired by purchase",
@@ -91,7 +91,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.primary-purpose-at-acquisition",
       "version": "v1",
       "title": "Q4: Primary purpose at acquisition",
@@ -135,7 +135,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.exclusive-personal-use",
       "version": "v1",
       "title": "Q5: Used exclusively for personal purposes",
@@ -178,7 +178,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.digital-asset-involvement",
       "version": "v1",
       "title": "Q7: Digital asset or virtual currency involvement",
@@ -221,7 +221,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.agreed-item-price",
       "version": "v1",
       "title": "Q8: Agreed item price",
@@ -271,7 +271,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.shipping-arrangement",
       "version": "v1",
       "title": "Q8: Shipping arrangement",
@@ -315,7 +315,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.platform-fees",
       "version": "v1",
       "title": "Q9: Platform selling fees",
@@ -365,7 +365,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.seller-paid-shipping",
       "version": "v1",
       "title": "Q9: Seller-paid shipping amount",
@@ -415,7 +415,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.sales-tax-collected-by-platform",
       "version": "v1",
       "title": "Q10: Sales tax collected by platform",
@@ -465,7 +465,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.refund-amount",
       "version": "v1",
       "title": "Q10: Refund amount given back by seller",
@@ -515,7 +515,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.buyer-paid-shipping",
       "version": "v1",
       "title": "Q11: Buyer-paid shipping amount",
@@ -565,7 +565,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.purchase-cost",
       "version": "v1",
       "title": "Q12: Original purchase cost",
@@ -615,7 +615,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.cost-basis-known",
       "version": "v1",
       "title": "Q12: Cost basis known gate",
@@ -657,7 +657,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099k.lasting-improvements-or-adjustments",
       "version": "v1",
       "title": "Q13: Lasting improvements or adjustments",

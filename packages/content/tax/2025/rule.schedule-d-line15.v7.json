@@ -29,7 +29,7 @@
     "tax.us.2025.schedule-d.line-14"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v3",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

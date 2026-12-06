@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import Any
 
 from packages.kernel.facts import Fact
+from packages.tax import core
 
 BOX1A = "tax.us.2025.f1099k.box1a-gross-amount"
 LEGACY_BOX4 = "tax.us.2025.f1099k.box4-federal-withholding"
@@ -16,8 +17,8 @@ AMOUNT_NEEDED = "tax.us.2025.f1099k.box4-amount-needed"
 STATEMENT_UNMATCHED = "tax.us.2025.f1099k.box4-statement-unmatched"
 QUESTION_MARKERS = {BOX4: AMOUNT_NEEDED, BOX1A: STATEMENT_UNMATCHED}
 
-CORE = ("tax.us.2025.package.core-calculations", "v120")
-CORES = frozenset({CORE, (CORE[0], "v121"), (CORE[0], "v122"), (CORE[0], "v123"), (CORE[0], "v124"), (CORE[0], "v125")})
+CORE = core.CORE
+CORES = frozenset({CORE})
 
 
 def valid_amount(value: object) -> bool:

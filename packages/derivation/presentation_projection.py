@@ -44,15 +44,15 @@ from typing import Any, Callable, Sequence, cast
 
 from packages.derivation.derived_enumeration import derived_activity_present, fact_type_matches_symbol
 from packages.derivation.explanation_graph import GraphBuilder, validate_graph, validate_output_schema
-from packages.derivation.schema_capabilities import (
-    ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS,
-    ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS,
-    ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
-    ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS,
-    ATTACHMENT_PROJECTION_ROW_SETS_SCHEMAS,
-    ATTACHMENT_PROJECTION_SCHEMAS,
-    RULE_REQUIRE_PAIRED_SCHEMAS,
-    RULE_V13_SELECTION_SCHEMAS,
+from packages.derivation.shapes import (
+    has_adjustment_rows,
+    has_conditional_parts,
+    has_derived_rows,
+    has_exclusive_adjustment_selection,
+    is_attachment,
+    is_group_mapping,
+    is_rule,
+    takes_subject_selection,
 )
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import Fact, fact_id_for, facts_of
@@ -68,17 +68,15 @@ from packages.tax.loader import (
     STATEMENT_PAYER_INCOME,
 )
 
-PRESENTATION_MODEL_VERSION = "presentation-model.v3"
-V2_PRESENTATION_MODEL_VERSION = "presentation-model.v2"
-LEGACY_PRESENTATION_MODEL_VERSION = "presentation-model.v1"
+PRESENTATION_MODEL_VERSION = "presentation-model.v1"
+# The flat view of a saved presentation: the model without its explanation
+# graph, section roots, disposition nodes and question groups. Not a
+# published schema; ``project_presentation_v1`` produces it and the
+# validator checks a model's core fields through it.
+LEGACY_PRESENTATION_MODEL_VERSION = "presentation-model.flat"
 
-# form-field.v2 and .v3 share an identical renderer-facing shape (schema,
-# id, version, form, line, label, description, binds_symbol, citation,
-# dispositions); v3 only reconciles the blocked-code enum
-# (SOURCE_SET_UNCLOSED, the code the runner actually emits) and is not a
-# distinct presentation contract. Both are recognized field citizens.
-FIELD_SCHEMAS = frozenset({"form-field.v2", "form-field.v3"})
-ATTACHMENT_SCHEMAS = ATTACHMENT_PROJECTION_SCHEMAS
+FIELD_SCHEMAS = frozenset({"form-field.v1"})
+ATTACHMENT_SCHEMAS = frozenset({"attachment-rule.v1"})
 
 _NUMERIC_DISPOSITIONS = frozenset({"published_value", "computed_zero", "closure_backed_zero"})
 # A field may declare one fixed, non-numeric publication instruction.  This is
@@ -490,7 +488,6 @@ def _missing_mentions(
 _SCHEDULE_D_LINE9_SYMBOL = "tax.us.2025.schedule-d.line-9"
 _SCHEDULE_D_LINE9_RULE = "tax.us.2025.rule.schedule-d-line9"
 _CORE_CALCULATIONS_PACKAGE = "tax.us.2025.package.core-calculations"
-_SCHEDULE_D_MIXED_REASON_FROM = 91
 _NONCOVERED_LT_FAMILY = "tax.us.2025.f1099b.noncovered-lt"
 _NONCOVERED_LT_MEMBER_VALIDATION = _NONCOVERED_LT_FAMILY + ".member-validation"
 _NONCOVERED_LT_AMOUNT_CHECK = "tax.us.2025.f1099b.noncovered-lt-txn.amounts-check"
@@ -511,17 +508,11 @@ def _line9_mixed_blocker_explanation(
     """Return the field's existing explanation for the exact mixed line-9 trace.
 
     The stale noncovered long-term closure question is kept beside this text
-    only for core v91 onward, when Schedule D line 9 also reaches the blocked
-    current-transaction amount check. Other lines, earlier saved cores, and
-    other invalid dependencies keep the existing all-roots-must-be-explained
-    behavior. The returned fact key is the exact unresolved transaction leaf.
+    when Schedule D line 9 also reaches the blocked current-transaction amount
+    check. Other lines and other invalid dependencies keep the existing
+    all-roots-must-be-explained behavior. The returned fact key is the exact unresolved transaction leaf.
     """
     if adopted_package is None or adopted_package[0] != _CORE_CALCULATIONS_PACKAGE:
-        return None
-    version = adopted_package[1]
-    if not version.startswith("v") or not version[1:].isdigit():
-        return None
-    if int(version[1:]) < _SCHEDULE_D_MIXED_REASON_FROM:
         return None
     if (field.get("binds_symbol") != _SCHEDULE_D_LINE9_SYMBOL
             or row.get("disposition") != "blocked"
@@ -814,10 +805,9 @@ class _StatementQuestions:
         return fact_type in self._identity or (self._adopted_package in CORES and fact_type in QUESTION_MARKERS)
 
     def polishes_box7_loss_page(self) -> bool:
-        """Core v125 orders box 7 loss reasons by entry and labels the question."""
-        from packages.tax.loader import polishes_box7_loss_reasons
+        """Box 7 loss reasons are ordered by entry and the question is labelled."""
 
-        return self._adopted_package is not None and polishes_box7_loss_reasons(*self._adopted_package)
+        return self._adopted_package is not None
 
     def is_line25b_withholding(self, fact_type: str) -> bool:
         return fact_type in self._withholding_entities
@@ -1008,7 +998,7 @@ class _StatementQuestions:
                 or row.get("missing") != []):
             return {}
         rule = self._rules.get(str(row.get("artifact_id")))
-        if rule is None or rule.get("schema") not in RULE_V13_SELECTION_SCHEMAS:
+        if rule is None or not takes_subject_selection(rule):
             return {}
         wording = rule.get("wording")
         selection = rule.get("selection")
@@ -1345,8 +1335,7 @@ class _SaleQuestions:
         self.adopted_package = adopted_package
         self.enabled = (
             adopted_package is not None and adopted_package[0] == "tax.us.2025.package.core-calculations"
-            and re.fullmatch(r"v[1-9][0-9]*", adopted_package[1]) is not None
-            and int(adopted_package[1][1:]) >= 109 and current_ids is not None
+            and current_ids is not None
         )
         self.state = state
         self.current_ids = current_ids
@@ -1426,7 +1415,7 @@ class _SaleQuestions:
 
     def family(self, family: str, fact_type: str) -> Mapping[str, Any] | None:
         member = self.member(family)
-        if (member is None or member.get("schema") != "source-family.v2" or member.get("version") != "v1"
+        if (member is None or member.get("schema") != "source-family.v1" or member.get("version") != "v1"
                 or member.get("member_predicate") != {"fact_type": fact_type}):
             return None
         return member
@@ -1456,7 +1445,7 @@ class _SaleQuestions:
                 or row.get("missing") != [answer] or answer not in (f"{source}.basis", f"{source}.proceeds")):
             return None
         rule = self.member(artifact)
-        if (rule is None or rule.get("schema") not in RULE_REQUIRE_PAIRED_SCHEMAS
+        if (rule is None or not is_rule(rule)
                 or not isinstance(rule.get("version"), str)
                 or re.fullmatch(r"v[1-9][0-9]*", rule["version"]) is None):
             return None
@@ -1568,7 +1557,7 @@ class _SaleQuestions:
             pins = self.pins(result)
             if (fact_id in seen or fact_id not in source_ids or result.get("id") != fid
                     or self.publication_act_findings.get(fid) != result
-                    or result.get("schema") != "derived-finding.v2" or result.get("version") != "v2"
+                    or result.get("schema") != "derived-finding.v1" or result.get("version") != "v1"
                     or not isinstance(value, Mapping) or value.get("member_fact_id") != fact_id or pins is None
                     or [pin for pin in pins if pin["role"] == "package"]
                     != [{"role": "package", "id": family_id, "version": "v1"}]):
@@ -1587,7 +1576,7 @@ class _SaleQuestions:
                 return None
             # The witness id commits to the violation payload as well as the
             # member identity, source pin and family declaration.
-            if fid != _content_id("derived-finding.v2:", {
+            if fid != _content_id("derived-finding.v1:", {
                 "member_fact_id": fact_id,
                 "member_value_pin": {"id": source_id, "version": "v1"},
                 "declaration": {"id": family_id, "version": "v1"},
@@ -1774,7 +1763,7 @@ def _closure_question_reasons(
         schema = str(member.get("schema", ""))
         question = member.get("closure_question")
         family = member.get("family")
-        if (schema == "source-closure-mapping.v4"
+        if (schema == "source-closure-mapping.v1" and is_group_mapping(member)
                 and isinstance(question, str) and question.strip()):
             for family_row in member.get("families") or []:
                 listed = family_row.get("family") if isinstance(family_row, Mapping) else None
@@ -1815,7 +1804,7 @@ def _closure_question_reasons(
     derived_row_reads: dict[tuple[str, str], str] = {}
     for member in resolved_members:
         members_by_id.setdefault(str(member.get("id")), []).append(member)
-        if member.get("schema") in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+        if has_derived_rows(member):
             for item in member["itemizations"]:
                 for row_set in item["row_sets"]:
                     spec = row_set["rows"]
@@ -2593,7 +2582,7 @@ def _question_group_catalog(
             if version is None:
                 continue
             candidates = facts_by_type.get(target_id, [])
-            if schema == "source-closure-mapping.v4":
+            if is_group_mapping(member):
                 family_rows = member.get("families")
                 if not isinstance(family_rows, list):
                     continue
@@ -5658,7 +5647,7 @@ def _mortgage_borrowing_explanation(
     from packages.kernel.facts import facts_of
 
     if not any(member.get("id") == "tax.us.2025.mortgage-borrowing" and member.get("version") == "v1"
-               and member.get("schema") == "bundle.v2" for member in resolved_members):
+               and member.get("schema") == "bundle.v1" for member in resolved_members):
         return None
 
     fact_map = facts_of(state.fact_state)
@@ -7064,7 +7053,7 @@ def _validate_serialized_adjustment_correspondence(
             raise PresentationModelError(f"serialized adjustment row {index} is not an object")
         serialized_rows.append(row)
 
-    needs_activity = attachment.get("schema") in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+    needs_activity = has_exclusive_adjustment_selection(attachment)
     if needs_activity:
         from packages.kernel.currency import compute_currency
 
@@ -7178,7 +7167,7 @@ def _validate_serialized_adjustment_correspondence(
             raise PresentationModelError(
                 f"serialized adjustment row {row_index} satisfies multiple declarations"
             )
-        if attachment.get("schema") in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS and not _serialized_adjustment_contributors_match(
+        if has_exclusive_adjustment_selection(attachment) and not _serialized_adjustment_contributors_match(
             serialized_rows[row_index],
             specs[0],
             current_finding_ids=current_finding_ids,
@@ -7417,7 +7406,7 @@ def _resolve_attachment(
     parts: list[dict[str, Any]] = []
     for itemization in attachment["itemizations"]:
         subject_sources: dict[str, str] = {}
-        if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and not any(
+        if has_conditional_parts(attachment) and not any(
             entry.get("part_id") == itemization["part_id"]
             for entry in (attachment_finding.get("value") or {}).get("itemizations", [])
         ):
@@ -7439,7 +7428,7 @@ def _resolve_attachment(
                 (entry for entry in attachment_finding["value"].get("itemizations", []) if entry.get("part_id") == part_id),
                 None,
             )
-        if attachment.get("schema") in ATTACHMENT_PROJECTION_ROW_SETS_SCHEMAS:
+        if is_attachment(attachment):
             if value_itemization is None:
                 raise PresentationModelError(f"attachment finding omits itemization value for {part_id!r}")
             assert isinstance(value_itemization, dict)
@@ -7495,7 +7484,7 @@ def _resolve_attachment(
             )
             sites.append(_citation_site(f"{part_id}-src-{index}", leaf_id, leaf_version, itemization["label"]))
         tie_out_text = f"Reported subtotal: {value}"
-        if attachment.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and isinstance(value_itemization, dict) and "limited_to" in value_itemization:
+        if has_conditional_parts(attachment) and isinstance(value_itemization, dict) and "limited_to" in value_itemization:
             limited = value_itemization["limited_to"]
             def plain(text: Any) -> str:
                 return format(Decimal(str(text)).normalize(), "f")
@@ -7513,7 +7502,7 @@ def _resolve_attachment(
             sales = {subject: state.findings[source_id] for subject, source_id in subject_sources.items()}
             part_model["saleRows"] = _f8949_sale_rows(part_id, sales, sites, pin_labels)
         parts.append(part_model)
-        if attachment.get("schema") in ATTACHMENT_ADJUSTMENT_ROWS_PROJECTION_SCHEMAS:
+        if has_adjustment_rows(attachment):
             assert isinstance(value_itemization, dict)
             selected_adjustments = _validate_serialized_adjustment_correspondence(
                 attachment,
@@ -7532,7 +7521,7 @@ def _resolve_attachment(
                 existing_adjustment_part = next(
                     (
                         part for part in parts
-                        if attachment.get("schema") in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+                        if has_exclusive_adjustment_selection(attachment)
                         and part.get("heading") == adj_label
                         and part.get("adjustmentKind") == adj_kind
                     ),
@@ -7548,7 +7537,7 @@ def _resolve_attachment(
                     # leaves.  Direct/legacy rows still require a projected
                     # finding, as before.
                     if leaf_id not in state.findings and not (
-                        attachment.get("schema") in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+                        has_exclusive_adjustment_selection(attachment)
                         and leaf_id in publications_by_id
                         and str(leaf_id).startswith("finding:derived:")
                     ):
@@ -7573,7 +7562,7 @@ def _resolve_attachment(
                     "citationSites": adjustment_sites,
                     "tieOutText": f"Adjustment: -{adjustment_value['row_sum']}",
                 }
-                if attachment.get("schema") in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS:
+                if has_exclusive_adjustment_selection(attachment):
                     # Preserve the producer's declared kind beside the
                     # displayed adjustment so standalone payload validation
                     # can check the group relationship without tax-specific
@@ -7709,22 +7698,14 @@ def build_presentation_model(
         STATEMENT_QUESTION_ENTITY_KINDS,
         STATEMENT_QUESTION_NEEDS,
         covered_flag_refusal_map,
-        explains_identity_exclusivity_collision,
-        labels_empty_selection_blocks,
-        labels_statement_questions,
-        later_any_arm_refs_while_count_blocked,
-        shows_f8949_row_codes,
-        unconfirmed_family_names_closure_question,
         withholding_statement_question_entities,
     )
 
     names_closure_question = (
         adopted_package is not None
-        and unconfirmed_family_names_closure_question(adopted_package[0], adopted_package[1])
     )
     names_later_refs = (
         adopted_package is not None
-        and later_any_arm_refs_while_count_blocked(adopted_package[0], adopted_package[1])
     )
     names_covered_flag_refusal = (
         adopted_package is not None
@@ -7732,7 +7713,6 @@ def build_presentation_model(
     )
     explains_collision = (
         adopted_package is not None
-        and explains_identity_exclusivity_collision(adopted_package[0], adopted_package[1])
     )
     refusal_sentence = COVERED_FLAG_REFUSAL_SENTENCE if names_covered_flag_refusal else None
     refusal_token = COVERED_FLAG_REFUSAL_CODE if names_covered_flag_refusal else None
@@ -7741,7 +7721,7 @@ def build_presentation_model(
     constraint_meanings = _constraint_meanings(resolved_members) if names_covered_flag_refusal else None
     _reject_unsupported_presentation_schemas(resolved_members)
     fields = [m for m in resolved_members if m.get("schema") in FIELD_SCHEMAS]
-    attachments = [m for m in resolved_members if m.get("schema") in ATTACHMENT_SCHEMAS]
+    attachments = [m for m in resolved_members if is_attachment(m)]
     rules_by_id = _rules_by_id(resolved_members)
     citation_names = {
         (member["fact_type"]["id"], member["fact_type"]["version"]): member["name"]
@@ -7784,10 +7764,10 @@ def build_presentation_model(
             current_finding_ids=current_finding_ids,
             adopted_package=adopted_package,
         )
-        if adopted_package is not None and labels_statement_questions(adopted_package[0], adopted_package[1])
+        if adopted_package is not None
         else None
     )
-    labels_selection_blocks = adopted_package is not None and labels_empty_selection_blocks(*adopted_package)
+    labels_selection_blocks = adopted_package is not None
     sale_questions = _SaleQuestions(
         adopted_package, state, current_finding_ids, resolved_members, publications_by_id, publication_act_findings,
     )
@@ -7916,7 +7896,7 @@ def build_presentation_model(
         sale_reasons: dict[str, list[dict[str, Any]]] = {}
         answer_sentences: set[str] = set()
         if (resolved["disposition"] == "blocked" and producer is not None
-                and producer.get("schema") in RULE_V13_SELECTION_SCHEMAS and "selection" in producer):
+                and takes_subject_selection(producer) and "selection" in producer):
             reasons = _selection_blocked_reasons(
                 row, producer, resolved_members=resolved_members, rules_by_id=rules_by_id, state=state,
                 publications_by_id=publications_by_id, dispositions=dispositions,
@@ -8027,13 +8007,12 @@ def build_presentation_model(
         # explicitly; no prototype behavior is part of admission.
         if "provenance_out" in inspect.signature(_resolve_attachment).parameters:
             resolver_kwargs["provenance_out"] = provenance_groups
-        if attachment["schema"] in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+        if has_derived_rows(attachment):
             resolver_kwargs.update(
                 publication_acts=publication_acts, current_finding_ids=current_finding_ids, run_id=run_id,
             )
         if (
             attachment["id"] == _F8949_ATTACHMENT_ID and adopted_package is not None
-            and shows_f8949_row_codes(*adopted_package)
         ):
             resolver_kwargs["show_f8949_row_codes"] = True
         status, group = _resolve_attachment(attachment, **resolver_kwargs)
@@ -8100,7 +8079,7 @@ def build_presentation_model(
         model["line21Explanation"] = line21_explanation
     mortgage_borrowing_adopted = any(
         member.get("id") == "tax.us.2025.mortgage-borrowing" and member.get("version") == "v1"
-        and member.get("schema") == "bundle.v2" for member in resolved_members
+        and member.get("schema") == "bundle.v1" for member in resolved_members
     )
     mortgage_borrowing_activity = False
     if mortgage_borrowing_adopted:
@@ -8509,7 +8488,7 @@ def project_presentation_v1(model: Mapping[str, Any]) -> dict[str, Any]:
     """Return the named historical view without inventing graph data."""
     validate_presentation_model(model)
     result = dict(model)
-    if result["schema"] in {V2_PRESENTATION_MODEL_VERSION, PRESENTATION_MODEL_VERSION}:
+    if result["schema"] == PRESENTATION_MODEL_VERSION:
         result.pop("explanationGraph")
         result.pop("sectionRoots")
         result.pop("dispositionNodes")
@@ -8704,7 +8683,6 @@ def _f8949_pinned_parts(
 ) -> list[dict[str, Any]] | None:
     """Rebuild the complete ordered Form 8949 group from its pinned attachment."""
     from packages.derivation.runner import derived_finding_id
-    from packages.tax.loader import shows_f8949_row_codes
 
     published = any(
         entry["id"] == _F8949_ATTACHMENT_ID and entry["resolved"]["disposition"] == "published"
@@ -8719,7 +8697,6 @@ def _f8949_pinned_parts(
     # root has been removed. No optional presentation row is the version gate.
     if not any(
         edge["pin"]["role"] == "adoption"
-        and shows_f8949_row_codes(edge["pin"]["id"], edge["pin"]["version"])
         for node in nodes.values() for edge in node["edges"]
     ):
         return None
@@ -8736,8 +8713,7 @@ def _f8949_pinned_parts(
     )
     adoption, = (pin for pin in pins if pin["role"] == "adoption")
     if (
-        not shows_f8949_row_codes(adoption["id"], adoption["version"])
-        or root.get("authorization") != model.get("authorization")
+        root.get("authorization") != model.get("authorization")
         or derived_finding_id({"symbol": attachment["symbol"], "value": attachment["value"], "pins": pins})
         != attachment["id"]
     ):
@@ -8799,7 +8775,7 @@ def _validate_f8949_part(part: Mapping[str, Any], pinned: Mapping[str, Any], pat
 
 def validate_presentation_model(model: Mapping[str, Any]) -> None:
     """Strict structural validation: unknown keys and invalid combinations reject."""
-    if model.get("schema") in {V2_PRESENTATION_MODEL_VERSION, PRESENTATION_MODEL_VERSION}:
+    if model.get("schema") == PRESENTATION_MODEL_VERSION:
         schema_name = str(model["schema"])
         if "explanationGraph" not in model or "sectionRoots" not in model or "dispositionNodes" not in model:
             raise PresentationModelError("missing shared explanation")

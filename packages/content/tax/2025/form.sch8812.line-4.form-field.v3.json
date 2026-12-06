@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form.sch8812.line-4",
   "label": "Qualifying children under 17 with a valid SSN",
   "line": "8812-4",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

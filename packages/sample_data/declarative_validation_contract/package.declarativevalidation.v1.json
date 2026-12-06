@@ -1,5 +1,5 @@
 {
-  "schema": "artifact-package.v24",
+  "schema": "artifact-package.v1",
   "id": "package.declarativevalidation",
   "version": "v1",
   "scope": {
@@ -8,71 +8,71 @@
     "family": "declarativevalidation.demo-family"
   },
   "admitted_schemas": [
-    "rule-artifact.v5",
-    "source-family.v2",
-    "attachment-rule.v8",
-    "fact-type.v2"
+    "rule-artifact.v1",
+    "source-family.v1",
+    "attachment-rule.v1",
+    "fact-type.v1"
   ],
   "members": [
     {
       "role": "source-family",
       "id": "declarativevalidation.demo-family",
       "version": "v1",
-      "schema": "source-family.v2"
+      "schema": "source-family.v1"
     },
     {
       "role": "source-family",
       "id": "declarativevalidation.demo-family-b",
       "version": "v1",
-      "schema": "source-family.v2"
+      "schema": "source-family.v1"
     },
     {
       "role": "computation",
       "id": "declarativevalidation.demo-consumer",
       "version": "v1",
-      "schema": "rule-artifact.v5"
+      "schema": "rule-artifact.v1"
     },
     {
       "role": "attachment-rule",
       "id": "declarativevalidation.demo-attachment",
       "version": "v1",
-      "schema": "attachment-rule.v8"
+      "schema": "attachment-rule.v1"
     },
     {
       "role": "computation",
       "id": "declarativevalidation.demo-presentation",
       "version": "v1",
-      "schema": "rule-artifact.v5"
+      "schema": "rule-artifact.v1"
     },
     {
       "role": "computation",
       "id": "declarativevalidation.demo-unrelated",
       "version": "v1",
-      "schema": "rule-artifact.v5"
+      "schema": "rule-artifact.v1"
     },
     {
       "role": "fact-type",
       "id": "demo.fact",
       "version": "v1",
-      "schema": "fact-type.v2"
+      "schema": "fact-type.v1"
     },
     {
       "role": "source-family",
       "id": "declarativevalidation.demo-family-scalar",
       "version": "v1",
-      "schema": "source-family.v2"
+      "schema": "source-family.v1"
     },
     {
       "role": "computation",
       "id": "declarativevalidation.demo-scalar-consumer",
       "version": "v1",
-      "schema": "rule-artifact.v5"
+      "schema": "rule-artifact.v1"
     },
     {
       "role": "attachment-rule",
       "id": "declarativevalidation.demo-scalar-attachment",
       "version": "v1",
-      "schema": "attachment-rule.v8"
+      "schema": "attachment-rule.v1"
     }
   ],
   "input_bindings": [],

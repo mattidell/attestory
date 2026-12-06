@@ -15,16 +15,16 @@ CITATION: dict[str, Any] = {
     "authority": {"family": "irs-form", "form_id": "1040", "tax_year": 2025},
 }
 RULE: dict[str, Any] = {
-    "schema": "rule-artifact.v2", "id": "demo.rule", "version": "v1", "scope": SCOPE,
+    "schema": "rule-artifact.v1", "id": "demo.rule", "version": "v1", "scope": SCOPE,
     "role": "computation", "requires": [], "pins": [], "when": True, "value": 7,
     "publishes": "demo.output", "blocked": {"code": "DEPENDENCY_ABSENT", "missing": []},
     "citations": [{"id": "demo.citation", "version": "v1"}],
 }
 PACKAGE: dict[str, Any] = {
-    "schema": "artifact-package.v2", "id": "demo.package", "version": "v1", "scope": SCOPE,
-    "admitted_schemas": ["rule-artifact.v2", "citation.v1"],
+    "schema": "artifact-package.v1", "id": "demo.package", "version": "v1", "scope": SCOPE,
+    "admitted_schemas": ["rule-artifact.v1", "citation.v1"],
     "members": [
-        {"role": "computation", "schema": "rule-artifact.v2", "id": "demo.rule", "version": "v1"},
+        {"role": "computation", "schema": "rule-artifact.v1", "id": "demo.rule", "version": "v1"},
         {"role": "citation", "schema": "citation.v1", "id": "demo.citation", "version": "v1"},
     ],
     "input_bindings": [], "entrypoints": [{"id": "demo.rule", "version": "v1"}],

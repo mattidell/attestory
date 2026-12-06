@@ -146,7 +146,7 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
         """TransportContractError is raised if a fact type's identity keys do not match statement keys."""
         members = copy.deepcopy(self.corpus_members)
         for m in members:
-            if m.get("schema") in ("bundle.v1", "bundle.v2"):
+            if m.get("schema") in ("bundle.v1", "bundle.v1"):
                 for ft in m.get("fact_types", []):
                     if ft.get("id") == "tax.us.2025.f1099k.agreed-item-price":
                         ft["identity_keys"] = [{"name": "payer"}, {"name": "tax-year"}]  # missing statement

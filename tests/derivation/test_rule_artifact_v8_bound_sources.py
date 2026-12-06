@@ -40,7 +40,7 @@ class RuleArtifactV8Schema(unittest.TestCase):
     def test_bound_sources_minimal_shape_validates(self) -> None:
         rule = _example("rule-artifact.v8.bound-sources.json")
         rule["value"] = {"op": "bound_sources", "name": "demo.allocation.amount"}
-        self.registry.validate("rule-artifact.v8", rule)
+        self.registry.validate("rule-artifact.v1", rule)
 
     def test_bound_sources_with_source_set_is_rejected(self) -> None:
         rule = _example("rule-artifact.v8.bound-sources.json")
@@ -50,19 +50,19 @@ class RuleArtifactV8Schema(unittest.TestCase):
             "source_set": "demo.family",
         }
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v8", rule)
+            self.registry.validate("rule-artifact.v1", rule)
 
     def test_bound_sources_missing_name_is_rejected(self) -> None:
         rule = _example("rule-artifact.v8.bound-sources.json")
         rule["value"] = {"op": "bound_sources"}
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v8", rule)
+            self.registry.validate("rule-artifact.v1", rule)
 
     def test_v7_still_rejects_bound_sources(self) -> None:
         rule = _example("rule-artifact.v8.bound-sources.json")
-        rule["schema"] = "rule-artifact.v7"
+        rule["schema"] = "rule-artifact.v1"
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v7", rule)
+            self.registry.validate("rule-artifact.v1", rule)
 
     def test_v7_manifest_entry_unchanged_and_v8_published(self) -> None:
         manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))

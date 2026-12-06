@@ -3,6 +3,6 @@
   "quantities": [
     "unemployment-compensation"
   ],
-  "schema": "quantity-vocabulary.v9",
+  "schema": "quantity-vocabulary.v1",
   "version": "v1"
 }

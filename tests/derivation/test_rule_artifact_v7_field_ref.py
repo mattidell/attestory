@@ -41,7 +41,7 @@ def _example() -> dict[str, Any]:
 
 def _object_fact_type() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": ACQUISITION_TYPE,
         "version": "v1",
         "title": "Synthetic bond purchase acquisition",
@@ -61,7 +61,7 @@ def _object_fact_type() -> dict[str, Any]:
 
 def _scalar_fact_type() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": "demo.tax.scalar-interest",
         "version": "v1",
         "title": "Synthetic scalar interest amount",
@@ -74,7 +74,7 @@ def _scalar_fact_type() -> dict[str, Any]:
 
 def _no_properties_fact_type() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": "demo.tax.opaque-object",
         "version": "v1",
         "title": "Synthetic object fact type without properties",
@@ -127,14 +127,14 @@ class RuleArtifactV7Schema(unittest.TestCase):
 
     def test_v6_still_rejects_any_field_key(self) -> None:
         artifact = _example()
-        artifact["schema"] = "rule-artifact.v6"
+        artifact["schema"] = "rule-artifact.v1"
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v6", artifact)
+            self.registry.validate("rule-artifact.v1", artifact)
 
     def test_v7_accepts_correct_and_misspelled_field_at_schema_layer(self) -> None:
         for field in (FIELD, "accrued_interest_paid_to_seler"):
             with self.subTest(field=field):
-                self.registry.validate("rule-artifact.v7", _rule_with_field(field))
+                self.registry.validate("rule-artifact.v1", _rule_with_field(field))
 
     def test_v6_manifest_entry_unchanged_and_v7_published(self) -> None:
         manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))

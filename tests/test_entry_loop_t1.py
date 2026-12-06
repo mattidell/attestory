@@ -517,7 +517,7 @@ class CoreProfileSelection(unittest.TestCase):
             resolved = {
                 (str(member.get("id")), str(member.get("version"))): member
                 for member in graph.resolved_members
-                if member.get("schema") in {"form-field.v2", "form-field.v3"}
+                if member.get("schema") in {"form-field.v1", "form-field.v1"}
             }
             self.assertEqual(
                 {(field.id, field.version) for field in profile.fields},

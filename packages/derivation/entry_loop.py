@@ -151,7 +151,7 @@ def _field_profile(
     line: str,
     version: str,
     group: str,
-    schema: str = "form-field.v2",
+    schema: str = "form-field.v1",
 ) -> EntryFieldProfile:
     return EntryFieldProfile(
         id=f"tax.us.2025.form1040.line-{line}",
@@ -175,8 +175,8 @@ ENTRY_CORE_PROFILES: dict[tuple[str, str], EntryCoreProfile] = {
             _field_profile("15", "v1", _EXPECTED_IMPACT),
             _field_profile("16", "v1", _EXPECTED_IMPACT),
             _field_profile("2b", "v1", _UNTOUCHED_COMPARISON),
-            _field_profile("3a", "v1", _UNTOUCHED_COMPARISON, "form-field.v3"),
-            _field_profile("3b", "v1", _UNTOUCHED_COMPARISON, "form-field.v3"),
+            _field_profile("3a", "v1", _UNTOUCHED_COMPARISON, "form-field.v1"),
+            _field_profile("3b", "v1", _UNTOUCHED_COMPARISON, "form-field.v1"),
             _field_profile("12", "v1", _UNTOUCHED_COMPARISON),
         ),
     ),
@@ -188,21 +188,21 @@ ENTRY_CORE_PROFILES: dict[tuple[str, str], EntryCoreProfile] = {
         fields=(
             _field_profile("1a", "v1", _EXPECTED_IMPACT),
             _field_profile("9", "v1", _EXPECTED_IMPACT),
-            _field_profile("11a", "v1", _EXPECTED_IMPACT, "form-field.v3"),
-            _field_profile("11b", "v1", _EXPECTED_IMPACT, "form-field.v3"),
+            _field_profile("11a", "v1", _EXPECTED_IMPACT, "form-field.v1"),
+            _field_profile("11b", "v1", _EXPECTED_IMPACT, "form-field.v1"),
             _field_profile("15", "v1", _EXPECTED_IMPACT),
             _field_profile("16", "v1", _EXPECTED_IMPACT),
             _field_profile(
-                "2b", "v6", _UNTOUCHED_COMPARISON, "form-field.v3"
+                "2b", "v6", _UNTOUCHED_COMPARISON, "form-field.v1"
             ),
             _field_profile(
-                "3a", "v1", _UNTOUCHED_COMPARISON, "form-field.v3"
+                "3a", "v1", _UNTOUCHED_COMPARISON, "form-field.v1"
             ),
             _field_profile(
-                "3b", "v1", _UNTOUCHED_COMPARISON, "form-field.v3"
+                "3b", "v1", _UNTOUCHED_COMPARISON, "form-field.v1"
             ),
             _field_profile(
-                "12e", "v1", _UNTOUCHED_COMPARISON, "form-field.v3"
+                "12e", "v1", _UNTOUCHED_COMPARISON, "form-field.v1"
             ),
         ),
     ),
@@ -1106,7 +1106,7 @@ class SyntheticW2EntryRuntime:
             current = self._current_w2(contents.acts)
             contribution_id = contribution["id"]
             finding_body = {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": _derived_id(
                     "demo.entry-loop.finding.",
                     {"contribution": contribution_id, "value": amount},
@@ -1146,7 +1146,7 @@ class SyntheticW2EntryRuntime:
                     }
                 )
                 closure_finding = {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": _derived_id(
                         "demo.entry-loop.closure.",
                         {"contribution": contribution_id, "horizon": W2_SUCCESSOR},

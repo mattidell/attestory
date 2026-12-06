@@ -231,7 +231,7 @@ RIGHT_STRICT_COMPONENTS: tuple[dict[str, str], ...] = (
 )
 
 ASSOCIATION_SYMBOL = "tax.us.2025.identity-association.acquisition-to-box1"
-DERIVED_FINDING_SCHEMA = "derived-finding.v2"
+DERIVED_FINDING_SCHEMA = "derived-finding.v1"
 
 ASSOCIATION_AMBIGUOUS = "ASSOCIATION_AMBIGUOUS"
 # Refusal: exactly one same-payer/year candidate
@@ -477,7 +477,7 @@ def _pairing_finding(
         "id": _content_id("finding:derived:", body),
         "symbol": symbol,
         "value": value,
-        "version": "v2",
+        "version": "v1",
         "pins": pins,
     }
     registry.validate(DERIVED_FINDING_SCHEMA, finding)

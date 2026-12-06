@@ -42,6 +42,6 @@
   "id": "tax.us.2025.form1040.line-6d",
   "label": "MFS lived apart all year",
   "line": "6d",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

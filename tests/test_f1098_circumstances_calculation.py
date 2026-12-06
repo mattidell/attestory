@@ -565,7 +565,7 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
         new_package = _read_json(PACKAGE_PATH)
         self.assertEqual(old_package["version"], "v43")
         self.assertEqual(old_package["package_checksum"], package_instance_checksum(old_package))
-        self.assertEqual(new_package["schema"], "artifact-package.v36")
+        self.assertEqual(new_package["schema"], "artifact-package.v1")
         self.assertEqual(new_package["version"], "v44")
         self.assertEqual(new_package["package_checksum"], package_instance_checksum(new_package))
         members = {(m["id"], m["version"]) for m in new_package["members"]}

@@ -6,6 +6,6 @@
   ],
   "fact_id": "demo.fact-1",
   "id": "demo.finding-2",
-  "schema": "finding.v2",
+  "schema": "finding.v1",
   "value": 100
 }

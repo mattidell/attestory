@@ -22,7 +22,7 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.rule.ordinary-subtotal": {
             "id": "demo.rule.ordinary-subtotal",
             "version": "v1",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "requires": ["demo.scale.convention"],
             "publishes": "demo.ordinary.subtotal",
             "composition": {"id": "demo.composition.slots", "version": "v1"},
@@ -46,7 +46,7 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.scale.convention": {
             "id": "demo.scale.convention",
             "version": "v1",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "publishes": "demo.scale.convention",
             "requires": [],
             "when": True,
@@ -61,7 +61,7 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.bundle.ordinary": {
             "id": "demo.bundle.ordinary",
             "version": "v1",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "fact_types": [
                 {
                     "id": "demo.fact.ordinary",
@@ -76,7 +76,7 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.quantity.ordinary": {
             "id": "demo.quantity.ordinary",
             "version": "v1",
-            "schema": "quantity-vocabulary.v7",
+            "schema": "quantity-vocabulary.v1",
             "quantities": ["ordinary"],
         },
         "demo.parameter.threshold": {
@@ -88,7 +88,7 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.mapping.ordinary": {
             "id": "demo.mapping.ordinary",
             "version": "v1",
-            "schema": "source-closure-mapping.v2",
+            "schema": "source-closure-mapping.v1",
             "member_fact_type": {"id": "demo.fact.ordinary", "version": "v1"},
             "closure_fact_type": {"id": "demo.fact.ordinary-closure", "version": "v1"},
         },
@@ -111,14 +111,14 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.field.line": {
             "id": "demo.field.line",
             "version": "v1",
-            "schema": "form-field.v2",
+            "schema": "form-field.v1",
             "binds_symbol": "demo.ordinary.subtotal",
             "citation": {"id": "demo.citation.base", "version": "v1"},
         },
         "demo.attachment.schedule": {
             "id": "demo.attachment.schedule",
             "version": "v1",
-            "schema": "attachment-rule.v6",
+            "schema": "attachment-rule.v1",
             "itemizations": [
                 {
                     "authority": {
@@ -155,19 +155,19 @@ def _corpus() -> dict[str, dict[str, Any]]:
         "demo.family.v2": {
             "id": "demo.family.v2",
             "version": "v1",
-            "schema": "source-family.v2",
+            "schema": "source-family.v1",
             "member_predicate": {"fact_type": "demo.fact.v2"},
         },
         "demo.bundle.v2": {
             "id": "demo.bundle.v2",
             "version": "v1",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "fact_types": [{"id": "demo.fact.v2", "version": "v1"}],
         },
         "demo.rule.v2-collect": {
             "id": "demo.rule.v2-collect",
             "version": "v1",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "requires": [],
             "publishes": "demo.v2.subtotal",
             "when": True,
@@ -236,7 +236,7 @@ class RuleScopedClosure(unittest.TestCase):
         corpus_after["demo.rule.unrelated-subtotal"] = {
             "id": "demo.rule.unrelated-subtotal",
             "version": "v1",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "requires": [],
             "publishes": "demo.unrelated.subtotal",
             "when": True,
@@ -255,7 +255,7 @@ class RuleScopedClosure(unittest.TestCase):
         corpus_after["demo.bundle.unrelated"] = {
             "id": "demo.bundle.unrelated",
             "version": "v1",
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "fact_types": [{"id": "demo.fact.unrelated", "version": "v1"}],
         }
         digest_after = package_boundary_digest(ROOT, corpus_after)

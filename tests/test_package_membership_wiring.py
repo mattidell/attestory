@@ -290,10 +290,10 @@ class PackagePublication(unittest.TestCase):
 
     def test_v34_validates_as_exclusive_graph(self) -> None:
         pkg = _load(PACKAGE_FILE)
-        self.assertEqual(pkg["schema"], "artifact-package.v26")
+        self.assertEqual(pkg["schema"], "artifact-package.v1")
         self.assertEqual(pkg["version"], "v34")
         self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
-        self.assertIn("rule-artifact.v7", pkg["admitted_schemas"])
+        self.assertIn("rule-artifact.v1", pkg["admitted_schemas"])
         corpus = _content_corpus()
         members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in pkg["members"]}
         result = validate_package(
@@ -335,7 +335,7 @@ class PackagePublication(unittest.TestCase):
     def test_v33_still_validates_unchanged(self) -> None:
         v33 = _load("package.core-calculations.v33.json")
         self.assertEqual(v33["version"], "v33")
-        self.assertEqual(v33["schema"], "artifact-package.v25")
+        self.assertEqual(v33["schema"], "artifact-package.v1")
         corpus = _content_corpus()
         members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in v33["members"]}
         result = validate_package(

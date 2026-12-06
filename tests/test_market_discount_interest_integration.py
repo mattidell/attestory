@@ -121,7 +121,7 @@ def _md_acts(
             "family": {"id": "tax.us.2025.f1099int.b1", "version": "v1"},
             "scope": SCOPE_KEY,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.md.finding.1099int",
+                "schema": "finding.v1", "id": "demo.md.finding.1099int",
                 "fact_id": "tax.us.2025.f1099int.box1-interest|payer=demo.md.bank,statement=demo.md.1099int,tax-year=2025",
                 "value": box1_interest, "basis": "attested", "evidence_ids": [],
             }},
@@ -267,7 +267,7 @@ class ClosureAndScheduleBCases(unittest.TestCase):
         acts.append(_act(len(acts), "member-transition", {
             "family": {"id": "tax.us.2025.f1099int.b10", "version": "v1"}, "scope": SCOPE_KEY,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.md.finding.late",
+                "schema": "finding.v1", "id": "demo.md.finding.late",
                 "fact_id": "tax.us.2025.f1099int.box10-market-discount|payer=demo.md.payer,statement=demo.md.b10.stmt.late,tax-year=2025",
                 "value": 20, "basis": "attested", "evidence_ids": [],
             }},

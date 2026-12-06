@@ -754,7 +754,7 @@ class TestSsaWorksheetLive(unittest.TestCase):
 
     def test_v21_exact_entrypoints_hard_refuse_authenticated_mutations(self) -> None:
         package = _load("package.core-calculations.v28.json")
-        self.assertEqual(package["schema"], "artifact-package.v21")
+        self.assertEqual(package["schema"], "artifact-package.v1")
         for mutation in ("stale", "dangling"):
             with self.subTest(mutation=mutation), TemporaryDirectory() as directory:
                 surface, acts = _authenticated_v28_mutation_surface(
@@ -1152,7 +1152,7 @@ class TestSsaWorksheetLive(unittest.TestCase):
             {
                 "id": "tax.us.2025.form1040.line-6d-not-checked",
                 "role": "form-field",
-                "schema": "form-field.v3",
+                "schema": "form-field.v1",
                 "version": "v1",
             },
             pkg["members"],

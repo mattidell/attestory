@@ -22,7 +22,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -50,7 +50,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -63,6 +63,6 @@
   ],
   "id": "tax.us.2025.w2-box4.vocabulary",
   "label": "Form W-2 box 4 source vocabulary for tax year 2025",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

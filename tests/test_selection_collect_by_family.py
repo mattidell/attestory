@@ -12,7 +12,6 @@ import pytest
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import MemberIssue, _v13_selection_issues
 from packages.kernel.schema_registry import SchemaValidationError
-from packages.tax.loader import selection_collect_satisfied_by_family
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "packages/content/tax/2025"
@@ -65,17 +64,6 @@ def _foreign(*, requires: list[str]) -> dict[str, Any]:
     return body
 
 
-def test_switch_on_from_core_calculations_v86() -> None:
-    assert selection_collect_satisfied_by_family(CORE, "v86") is True
-    assert selection_collect_satisfied_by_family(CORE, "v87") is True
-    assert selection_collect_satisfied_by_family(CORE, "v85") is False
-    assert selection_collect_satisfied_by_family(CORE, "v84") is False
-    assert selection_collect_satisfied_by_family(CORE, "v1") is False
-    assert selection_collect_satisfied_by_family(P + "package.interest-slice", "v86") is False
-    assert selection_collect_satisfied_by_family(CORE, "86") is False
-    assert selection_collect_satisfied_by_family(CORE, "latest") is False
-
-
 def test_v86_own_family_collect_needs_no_requires() -> None:
     v2 = _load("rule.f1099b-b4-withholding-subtotal.v2.json")
     assert v2["selection"]["paths"][0]["requires"] == []
@@ -111,10 +99,10 @@ def test_v16_one_path_validates_and_v15_one_path_does_not() -> None:
     schemas = DerivationSchemas()
     v16 = _load("rule.f1099b-b4-withholding-subtotal.v2.json")
     assert len(v16["selection"]["paths"]) == 1
-    assert schemas.validate_declared(v16) == "rule-artifact.v16"
+    assert schemas.validate_declared(v16) == "rule-artifact.v1"
     v15 = copy.deepcopy(v16)
-    v15["schema"] = "rule-artifact.v15"
+    v15["schema"] = "rule-artifact.v1"
     with pytest.raises(SchemaValidationError) as raised:
         schemas.validate_declared(v15)
-    assert raised.value.schema_id == "rule-artifact.v15"
+    assert raised.value.schema_id == "rule-artifact.v1"
     assert any("minItems" in error or "too short" in error for error in raised.value.errors)

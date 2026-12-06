@@ -45,7 +45,7 @@ _CURRENCY_FIELDS = (
 
 def _bundle(fact_type: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "bundle.v1",
+        "schema": "bundle.v1", "version": "v1",
         "id": "demo.track2.bundle",
         "label": "Track 2",
         "fact_types": [fact_type],

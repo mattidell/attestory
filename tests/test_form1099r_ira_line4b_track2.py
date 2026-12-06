@@ -176,9 +176,9 @@ class Track2Content(unittest.TestCase):
     def test_package_and_registry_are_additive_successors(self) -> None:
         package = _load("package.core-calculations.v26.json")
         registry = _load("published-packages.v21.json")
-        self.assertEqual(package["schema"], "artifact-package.v20")
+        self.assertEqual(package["schema"], "artifact-package.v1")
         self.assertEqual(package["version"], "v26")
-        self.assertIn("quantity-vocabulary.v11", package["admitted_schemas"])
+        self.assertIn("quantity-vocabulary.v1", package["admitted_schemas"])
         self.assertIn({"id": "tax.us.2025.rule.form1040-line9", "version": "v6"}, package["entrypoints"])
         self.assertNotIn({"id": "tax.us.2025.rule.form1040-line9", "version": "v5"}, package["entrypoints"])
         self.assertIn(
@@ -190,7 +190,7 @@ class Track2Content(unittest.TestCase):
             package["entrypoints"],
         )
         self.assertIn(
-            {"id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal", "role": "computation", "schema": "rule-artifact.v3", "version": "v3"},
+            {"id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal", "role": "computation", "schema": "rule-artifact.v1", "version": "v3"},
             package["members"],
         )
         self.assertIn({"id": package["id"], "version": "v26", "checksum": package["package_checksum"]}, registry["packages"])
@@ -579,7 +579,7 @@ class HistoricalEntrypointCompatibilityCases(unittest.TestCase):
 
     def test_v26_exact_entrypoints_resolve_and_mutations_hard_refuse(self) -> None:
         graph = self._resolve_published(26)
-        self.assertEqual(graph.package["schema"], "artifact-package.v20")
+        self.assertEqual(graph.package["schema"], "artifact-package.v1")
         for mutation in ("stale", "dangling"):
             with self.subTest(mutation=mutation), TemporaryDirectory() as directory:
                 surface, acts = self._authenticated_mutation_surface(

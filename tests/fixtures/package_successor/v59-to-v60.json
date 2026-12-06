@@ -7,13 +7,13 @@
       "old": {
         "id": "tax.us.2025.rule.schedule1-line10",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.schedule1-line10",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       }
     },
@@ -22,13 +22,13 @@
       "old": {
         "id": "tax.us.2025.schedule1.line-10",
         "role": "form-field",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.schedule1.line-10",
         "role": "form-field",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2"
       }
     }

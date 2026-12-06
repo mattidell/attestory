@@ -26,7 +26,7 @@
     "tax.us.2025.ctc.sch8812.part-ii-b-needed"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v14",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

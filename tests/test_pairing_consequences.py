@@ -30,7 +30,7 @@ from packages.derivation.authorization import AuthorizationResolution, STATUS_SU
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.marshal import marshal_run_context
 from packages.derivation.projection import derivation_edges
-from packages.derivation.records import CURRENT_RECORD_SCHEMA, RecordStream
+from packages.derivation.records import RECORD_SCHEMA, RecordStream
 from packages.derivation.runner import RunContext, SourceFact, run, run_and_record
 from packages.kernel.currency import CurrencyView, compute_currency, displacement_closure
 from packages.kernel.facts import fact_id_for
@@ -194,9 +194,9 @@ class TestContentCitizens(unittest.TestCase):
         for rule_id in (CURRENT_YEAR_RULE_ID, BASIS_RULE_ID):
             with self.subTest(rule_id=rule_id):
                 rule = _content_rule(rule_id)
-                self.registry.validate("rule-artifact.v7", rule)
+                self.registry.validate("rule-artifact.v1", rule)
                 self.assertTrue(is_pairing_scoped_consequence_rule(rule))
-                self.assertEqual(rule["schema"], "rule-artifact.v7")
+                self.assertEqual(rule["schema"], "rule-artifact.v1")
                 self.assertEqual(rule["blocked"]["code"], SUPPORTABILITY_NOT_ESTABLISHED)
 
     def test_rules_are_distinct_artifacts(self) -> None:
@@ -208,7 +208,7 @@ class TestContentCitizens(unittest.TestCase):
 
     def test_fact_types_are_keyed_to_the_pairing_not_a_form_row(self) -> None:
         bundle = _load(CONTENT / "pairing-scoped-consequences.bundle.json")
-        self.registry.validate("bundle.v2", bundle)
+        self.registry.validate("bundle.v1", bundle)
         incumbent = _load(INCUMBENT_BUNDLE)
         incumbent_kinds = {
             key.get("entity_kind")
@@ -217,7 +217,7 @@ class TestContentCitizens(unittest.TestCase):
         }
         self.assertIn("tax.us.scheduleb-adjustment-instance", incumbent_kinds)
         for ft in bundle["fact_types"]:
-            self.registry.validate("fact-type.v2", ft)
+            self.registry.validate("fact-type.v1", ft)
             kinds = [key.get("entity_kind") for key in ft["identity_keys"] if key["kind"] == "entity"]
             self.assertEqual(kinds, ["tax.us.acquisition-report-pairing"])
             self.assertNotIn("tax.us.scheduleb-adjustment-instance", kinds)
@@ -270,7 +270,7 @@ class TestPayloadInstantiation(unittest.TestCase):
             "derived-finding.v2.basis-consequence.json",
         ):
             payload = _example(name)
-            self.registry.validate("derived-finding.v2", payload)
+            self.registry.validate("derived-finding.v1", payload)
             roles = {p["role"] for p in payload["pins"]}
             self.assertIn("computation", roles)
             self.assertIn("citation", roles)
@@ -279,14 +279,14 @@ class TestPayloadInstantiation(unittest.TestCase):
     def test_input_pin_without_origin_is_rejected(self) -> None:
         payload = _negative("derived-finding.v2.input-without-origin.json")
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("derived-finding.v2", payload)
+            self.registry.validate("derived-finding.v1", payload)
 
     def test_positive_pairing_and_supportability_findings_validate(self) -> None:
         for name in (
             "finding.v2.pairing-a1-s1.json",
             "finding.v2.supportability-a1-s1.json",
         ):
-            self.registry.validate("finding.v2", _example(name))
+            self.registry.validate("finding.v1", _example(name))
 
 
 class TestTwoRulesOnePairing(unittest.TestCase):
@@ -421,11 +421,11 @@ class TestCorrectionDisplacement(unittest.TestCase):
         ).publications[0]
 
         supportability_finding: dict[str, Any] = {
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "id": "demo.finding.supportability.a1-s1",
             "symbol": f"{SUPPORTABILITY_TYPE}|{pair['fact_id']}",
             "value": True,
-            "version": "v2",
+            "version": "v1",
             "pins": [
                 {
                     "role": "input",
@@ -538,7 +538,7 @@ class TestRunnerWiring(unittest.TestCase):
             )
             closing = stream.standings()[ctx.run_id].closing
         assert closing is not None
-        self.assertEqual(closing["schema"], CURRENT_RECORD_SCHEMA)
+        self.assertEqual(closing["schema"], RECORD_SCHEMA)
         self.assertEqual(result.blocked[0]["code"], SUPPORTABILITY_NOT_ESTABLISHED)
         ledger = {row["artifact_id"]: row for row in closing["dispositions"]}
         self.assertEqual(ledger[CURRENT_YEAR_RULE_ID]["code"], SUPPORTABILITY_NOT_ESTABLISHED)
@@ -613,7 +613,7 @@ class TestDeclaredExpressionControlsExecution(unittest.TestCase):
         # schema-valid as the incumbent "ref" value.  Validate here so a
         # future schema change that would reject this shape fails loudly
         # in this test rather than masking the defect this test targets.
-        schemas.registry.validate("rule-artifact.v7", rule)
+        schemas.registry.validate("rule-artifact.v1", rule)
 
 
 def _enc(value: Any) -> str:
@@ -834,7 +834,7 @@ class TestAggregateSupportability(unittest.TestCase):
             )
             closing = stream.standings()[ctx.run_id].closing
         assert closing is not None
-        self.assertEqual(closing["schema"], CURRENT_RECORD_SCHEMA)
+        self.assertEqual(closing["schema"], RECORD_SCHEMA)
         ledger = [
             row for row in closing["dispositions"]
             if row["artifact_id"] == AGGREGATE_SUPPORTABILITY_RULE_ID
@@ -932,7 +932,7 @@ class TestDependencyPinFidelity(unittest.TestCase):
         rule = dict(self.incumbent_rule)
         rule["version"] = version
         rule["value"] = value_expr
-        self.schemas.registry.validate("rule-artifact.v7", rule)
+        self.schemas.registry.validate("rule-artifact.v1", rule)
         return rule
 
     def test_parameter_dependency_is_published_and_pinned(self) -> None:
@@ -1080,11 +1080,11 @@ class TestDependencyPinFidelity(unittest.TestCase):
         r1 = _assoc_example("finding.v2.box1-s1.json")
         pair = _example("finding.v2.pairing-a1-s1.json")
         supportability_finding: dict[str, Any] = {
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "id": "demo.finding.supportability.a1-s1",
             "symbol": f"{SUPPORTABILITY_TYPE}|{pair['fact_id']}",
             "value": True,
-            "version": "v2",
+            "version": "v1",
             "pins": [
                 {"role": "input", "id": a1["id"], "version": "v1", "origin": "assertion"},
                 {"role": "input", "id": r1["id"], "version": "v1", "origin": "assertion"},

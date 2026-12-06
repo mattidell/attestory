@@ -1,5 +1,5 @@
 {
-  "schema": "fact-type.v2",
+  "schema": "fact-type.v1",
   "id": "demo.fact",
   "version": "v1",
   "title": "Demo Fact",

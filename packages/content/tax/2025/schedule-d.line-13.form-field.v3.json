@@ -40,6 +40,6 @@
   "id": "tax.us.2025.schedule-d.line-13",
   "label": "Line 13: capital gain distributions",
   "line": "sch-d-13",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

@@ -1,0 +1,24 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "id": "demo.rule.mechanism-amount",
+  "pins": [],
+  "publishes": "demo.mechanism.amount",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "key": "rate",
+    "op": "parameter",
+    "parameter_id": "demo.parameter.mechanism-rate"
+  },
+  "version": "v1",
+  "when": true
+}

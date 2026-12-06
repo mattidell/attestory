@@ -85,7 +85,7 @@ class V39NomineeCrossChecks(unittest.TestCase):
 class V35EntrypointPins(unittest.TestCase):
     def test_v35_rejects_a_stale_entrypoint_version(self) -> None:
         package = _package()
-        self.assertEqual(package["schema"], "artifact-package.v35")
+        self.assertEqual(package["schema"], "artifact-package.v1")
         package["entrypoints"] = [
             {**entry, "version": "v0"} if entry["id"] == "tax.us.2025.rule.sli-statement-loan-support" else entry
             for entry in package["entrypoints"]

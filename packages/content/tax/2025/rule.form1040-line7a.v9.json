@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v3",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.form1040-line7a",
   "version": "v9",
   "notes": "Form 1040 line 7a v5 (ADR-0062): when any(st>0, lt>0, W8>0, W13>0, line1b!=0, line8b!=0), Schedule D path (line16 >= 0 \u2192 line16; else \u2212line21). Else selected-preferential-base. v1-v4 remain historical. v6: line 2 and line 9 count as Schedule D activity, so a pure noncovered loss reaches line 7a. v7: line 3 and line 10 are Schedule D activity. v8: a nonzero line 1a or line 8a is Schedule D activity, so a direct sale with zero proceeds reaches line 7a. v9: any recorded sale (a sale count above zero) is Schedule D activity, so a sale whose column (h) is zero, or a direct sale with zero proceeds, reaches it.",

@@ -1,5 +1,5 @@
 {
-  "schema": "dividend-universe.v2",
+  "schema": "dividend-universe.v1",
   "id": "demo.dividend-universe",
   "version": "v2",
   "title": "Demo successor dividend universe with composable 2a",

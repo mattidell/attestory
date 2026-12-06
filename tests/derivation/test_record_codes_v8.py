@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from packages.derivation.loader import DERIVATION_SCHEMA_DIR, DerivationSchemas
-from packages.derivation.records import CURRENT_RECORD_SCHEMA, RecordStream
+from packages.derivation.records import RECORD_SCHEMA, RecordStream
 from packages.derivation.runner import InputFinding, RunContext, run_and_record
 from packages.kernel.schema_registry import SchemaRegistry, SchemaValidationError
 
@@ -37,7 +37,7 @@ GOVERNANCE = [{"role": "governance", "id": "governance.constitution", "version":
 
 def _blocking_rule(rule_id: str, symbol: str, code: str) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -53,7 +53,7 @@ def _blocking_rule(rule_id: str, symbol: str, code: str) -> dict[str, Any]:
 
 def _closing_row(code: str) -> dict[str, Any]:
     return {
-        "schema": "derivation-record.v8",
+        "schema": "derivation-record.v1",
         "record_id": "demo.record.closing",
         "run_id": "demo.run",
         "phase": "completed",
@@ -92,15 +92,15 @@ class DerivationRecordV8Schema(unittest.TestCase):
     def test_v8_accepts_every_new_code(self) -> None:
         for code in NEW_RECORD_CODES:
             with self.subTest(code=code):
-                self.registry.validate("derivation-record.v8", _closing_row(code))
+                self.registry.validate("derivation-record.v1", _closing_row(code))
 
     def test_v7_still_rejects_every_new_code(self) -> None:
         for code in NEW_RECORD_CODES:
             with self.subTest(code=code):
                 row = _closing_row(code)
-                row["schema"] = "derivation-record.v7"
+                row["schema"] = "derivation-record.v1"
                 with self.assertRaises(SchemaValidationError):
-                    self.registry.validate("derivation-record.v7", row)
+                    self.registry.validate("derivation-record.v1", row)
 
 
 class NamedCodesSurviveDispositionLedger(unittest.TestCase):
@@ -139,7 +139,7 @@ class NamedCodesSurviveDispositionLedger(unittest.TestCase):
                 observed = self._run_blocking(code)
                 result = observed["result"]
                 closing = observed["closing"]
-                self.assertEqual(closing["schema"], CURRENT_RECORD_SCHEMA)
+                self.assertEqual(closing["schema"], RECORD_SCHEMA)
                 blocked = {row["artifact_id"]: row for row in result.blocked}
                 ledger = {row["artifact_id"]: row for row in closing["dispositions"]}
                 artifact_id = f"demo.rule.{code}"

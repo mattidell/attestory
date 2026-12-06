@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form.eic-worksheet-a.line-3",
   "label": "Worksheet A line 3",
   "line": "eic-a-3",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.sli-support-chain",
   "version": "v1",
   "label": "Derived results of the 2025 student-loan support chain: per financing, per inclusion and per Form 1098-E statement",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.financing-schooling-link",
       "version": "v1",
       "title": "Derived, per financing link: the schooling the financing names is current. Not published when that schooling is not current, so an inclusion's support blocks rather than reading a stale schooling",
@@ -43,7 +43,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.inclusion-support-reason",
       "version": "v1",
       "title": "Derived, per statement inclusion: why that inclusion's borrowing does not support the plain case, or none; a missing answer is named as missing, never as a no",
@@ -93,7 +93,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.statement-loan-support",
       "version": "v1",
       "title": "Derived, per Form 1098-E statement: plain-case-supported when one recorded loan, one schooling and both ordinary answers yes support this statement on its stated basis; otherwise not-supported. Not a qualified-education-loan determination and not a non-qualified finding",
@@ -129,7 +129,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.statement-support-reason",
       "version": "v1",
       "title": "Derived, per Form 1098-E statement: why the statement is not-supported, or none when it is plain-case-supported; one reason by declared precedence, distinguishing the person's doubts and withdrawals, missing answers, a second loan or schooling, and the system's applicability marker",

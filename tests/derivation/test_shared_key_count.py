@@ -91,7 +91,7 @@ BASIS = {
 def _fact_type(fact_id: str, key_names: tuple[str, ...], values: list[str] | None = None) -> dict[str, Any]:
     value_schema: dict[str, Any] = {"type": "string", "minLength": 1} if values is None else {"type": "string", "enum": values}
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": fact_id,
@@ -104,7 +104,7 @@ def _fact_type(fact_id: str, key_names: tuple[str, ...], values: list[str] | Non
 
 def _rule(rule_id: str, *, subject: str | None, publishes: str, value: Any, joined: str | None = None,
           direction: str | None = None, requires: list[str] | None = None, when: Any = True,
-          schema: str = "rule-artifact.v13") -> dict[str, Any]:
+          schema: str = "rule-artifact.v1") -> dict[str, Any]:
     rule: dict[str, Any] = {
         "schema": schema,
         "id": rule_id,
@@ -190,7 +190,7 @@ def chain_parts(*, basis: dict[str, Any] | None = None) -> list[tuple[dict[str, 
     ]
 
 
-def package_for(parts: list[tuple[dict[str, Any], str]], *, schema: str = "artifact-package.v35",
+def package_for(parts: list[tuple[dict[str, Any], str]], *, schema: str = "artifact-package.v1",
                 package_id: str = "demo.package.shared-key-count") -> dict[str, Any]:
     package: dict[str, Any] = {
         "schema": schema,
@@ -631,10 +631,10 @@ class SharedKeyCountValidation(unittest.TestCase):
 
     def test_v12_rule_and_v34_package_reject_the_operator(self) -> None:
         parts = chain_parts()
-        self._count_rule(parts)["schema"] = "rule-artifact.v12"
+        self._count_rule(parts)["schema"] = "rule-artifact.v1"
         _package, validation = validate(parts)
         self.assertIn("MEMBER_SCHEMA_INVALID", codes(validation))
-        _package, validation = validate(chain_parts(), schema="artifact-package.v34")
+        _package, validation = validate(chain_parts(), schema="artifact-package.v1")
         self.assertIn("PACKAGE_SCHEMA_INVALID", codes(validation))
 
     def test_a_v13_selection_validates_now_that_parts_3_and_4_run(self) -> None:
@@ -673,7 +673,7 @@ class V12Unchanged(unittest.TestCase):
     def test_v12_link_count_runs_in_both_package_versions(self) -> None:
         rule = _rule("demo.rule.skc.v12-link-count", subject=BOX1, joined=INCL, direction="joined_contains_subject",
                      publishes="demo.tax.skc.v12-link-count", value={"op": "link_count", "links": INCL},
-                     schema="rule-artifact.v12")
+                     schema="rule-artifact.v1")
         parts = [
             (_fact_type(BOX1, BOX_KEYS), "fact-type"),
             (_fact_type(INCL, INCL_KEYS, ["sli.statement-inclusion.affirmed"]), "fact-type"),
@@ -682,7 +682,7 @@ class V12Unchanged(unittest.TestCase):
         state, current = world([box("demo-stmt"), inclusion("demo-stmt", "demo-loan")])
         symbol = keyed("demo.tax.skc.v12-link-count", BOX1, box_keys("demo-stmt"))
         values = []
-        for schema in ("artifact-package.v34", "artifact-package.v35"):
+        for schema in ("artifact-package.v1", "artifact-package.v1"):
             package, validation = validate(parts, schema=schema)
             self.assertTrue(validation.ok, validation.issues)
             material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
