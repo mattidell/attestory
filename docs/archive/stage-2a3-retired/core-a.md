@@ -30,6 +30,8 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | tests/derivation/test_rule_artifact_v8_bound_sources.py::RuleArtifactV8Schema::test_v7_manifest_entry_unchanged_and_v8_published | Pins removed manifest entries. | Nothing needed (history). |
 | tests/derivation/test_rule_artifact_v17.py::test_v16_schema_bytes_and_expression_behavior_are_stable | Pins the removed v16 schema. | `test_block_without_declared_names_is_unchanged`. |
 | tests/derivation/test_rule_artifact_v17.py::test_v16_rejects_the_v17_property | A refusal only the removed rule schema had. | `test_v17_accepts_only_nonempty_unique_declared_names`. |
+| tests/test_blocked_cause_named_collect.py::test_core_v118_republishes_v117_members_unchanged | Compares removed cores v117 and v118. | Nothing needed (history). |
+| tests/test_blocked_cause_named_collect.py::test_registry_v116_is_add_only_and_release_v116_moves_only_the_registry | Registry and release history. | Nothing needed (history). |
 
 ## Retargeted and renamed
 
@@ -49,3 +51,4 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | --- | --- | --- | --- |
 | test_adr0077_schema_versions.py basis on the predecessor schema | predecessor schema rejects `basis` | assertion dropped | The current rule schema admits `basis`. The four-group constraints stay. |
 | test_adr0077_schema_versions.py selection with one path | rejected | assertion dropped | The current rule schema allows a selection of one path (`minItems` 1). Closed `mode` and `conflict` stay. |
+| closure_backed_zero_1099int expected report | finding id `finding:derived:d42720a0eafd9096f5c8979c` | `finding:derived:93204ee4cc7889da0e74f4e8` | The subtotal rule's current bytes change the derived finding id. The published value stays 0. |
