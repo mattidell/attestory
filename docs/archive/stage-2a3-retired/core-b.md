@@ -14,6 +14,8 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | tests/test_selection_collect_by_family.py::test_v16_one_path_validates_and_v15_one_path_does_not | The one-path rejection belonged to rule-artifact.v15. The published schema is rule-artifact.v1 and accepts one path. | `test_one_path_rule_validates_on_the_current_schema`. |
 | tests/test_plain_line_texts_v96_validator.py::test_published_v95_is_still_accepted | Validates the removed v95 package against registry v93. | `test_current_package_with_line_2b_field_v7_is_accepted`. |
 | tests/test_plain_line_texts_v96_validator.py::test_v95_with_line_2b_field_v7_is_rejected | The validator no longer special-cases v95; it requires the current successor set on every core package. | `test_current_package_with_line_2b_field_v6_is_rejected`. |
+| tests/test_form1040_line10_11_track5.py::AgiCases::test_agi_equals_total_income_when_no_f1098e_activity (the v1 cross-check half) | Compared the removed line 11 v1 passthrough with v2. The v1 file is gone. | The same test still checks the current line 11: AGI equals total income when line 26 is 0. |
+| tests/test_schedule1_line26_track4.py (whole file, 11 tests) | The harness feeds the removed worksheet: direct scope answers, attachment rule v2, and the unversioned SLI and unemployment rules. The current worksheet derives effective scope answers and reads combined standing. | `tests/test_sli_track1_combined_standing.py`, `tests/test_sli_worksheet_line21_track3.py`, `tests/test_f1098e_student_loan_interest_agi_track6.py`; the reference outputs. |
 
 ## Retargeted
 
@@ -23,6 +25,7 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | test_published_v96_with_line_2b_field_v7_is_accepted | `test_current_package_with_line_2b_field_v7_is_accepted` |
 | test_v96_with_line_2b_field_v6_is_rejected | `test_current_package_with_line_2b_field_v6_is_rejected` |
 | test_v3_counts_the_linked_imperative_and_not_the_unlinked_question_mark, test_v3_without_links_asks_nothing, test_clean_is_applied_to_each_question | Pass `presentation-model.v3`, the version string the probe still treats as linked. The published schema id is `presentation-model.v1`, which this probe still treats as unlinked (`test_pre_v3_falls_back_to_the_question_mark`). |
+| tests/test_form1040_line10_11_track5.py | Loads the current line 10, line 11 and line 15 rules through `content_path`. The nine cases still publish 1000, 0, 49000, 72345, 34400 and the zero clamp. |
 
 ## Expected values changed
 
