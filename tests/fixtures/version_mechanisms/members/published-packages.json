@@ -1,0 +1,31 @@
+{
+  "citizens": [
+    {
+      "checksum": "36e942c315ad8b5138a39fd6d283d80701bcaf1df248d8035af3e0febf624ef0",
+      "id": "demo.parameter.mechanism-rate",
+      "version": "v1"
+    },
+    {
+      "checksum": "f4658fe09c45bd0ae39737d65806b88ee2a26b024082e403a2d5f9c76ef4ccb5",
+      "id": "demo.parameter.mechanism-rate",
+      "version": "v2"
+    },
+    {
+      "checksum": "81d46281bbb76a029c13bc69945c6678dc5b8bb0dc732cee1200e0dff99be7c4",
+      "id": "demo.rule.mechanism-amount",
+      "version": "v1"
+    }
+  ],
+  "packages": [
+    {
+      "checksum": "348196c0faaab940f29ef975f342a38dc695449dee91c1ecf271fcd7d4b057a5",
+      "id": "demo.package.mechanisms",
+      "version": "v1"
+    },
+    {
+      "checksum": "6a8e25180d43b5103be617319fc2dd69c2487dac9c35208576b5bc636b13c640",
+      "id": "demo.package.mechanisms",
+      "version": "v2"
+    }
+  ]
+}
