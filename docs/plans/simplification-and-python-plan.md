@@ -1,0 +1,297 @@
+# Simplification & Python Modernization Plan
+
+**Audience:** Owner and incoming execution agents.  
+**Status:** Owner-approved direction; Stage 1 in execution. Stages 4–7 are provisional plans, design-reviewed when reached.  
+**Base ref:** `origin/main` (`5c0ec450a`).  
+**Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
+
+---
+
+## 1. Why This Plan Is Lean
+
+Historically, multi-stage work in this repository used a four-layer planning structure (`phase overview` → `roadmap` → `milestone plan` with `foreman-context-v1` JSON → committed `docs/reviews/` charters + `build_orientation_block.py` capsules + publication curation + retrospectives).
+
+That structure was designed for earlier agents and now adds ~3,930 lines (~200+ KB) of process overhead and ~20k–35k boot tokens per agent turn. Instead, **this single document is the plan and handoff surface**:
+
+- Each **Stage** below is an independently shippable unit (typically 1–2 focused PRs merged to `main`).
+- Each Stage carries its own **Goal, Explicit Decisions, Concrete Deliverables, Verification Criteria, and Stop/Decision Gates**.
+- The lightweight per-stage execution loop keeps only the high-value guardrails:
+  1. Check branch freshness against `origin/main` and cut a clean branch.
+  2. Implement the Stage against the deliverables and invariants below.
+  3. Run fast lane (`pytest -m "not live"`) while iterating; run full verification (`pytest`, `mypy`, `envelope_scan`) before marking ready.
+  4. Run **one independent fresh-eyes review** (reviewer ≠ author) before merging.
+  5. Update the Stage status checkbox and measured metrics right in this document on merge.
+
+---
+
+## 2. Explicit Product & Architecture Decisions (Handoff Contract)
+
+These owner decisions govern every stage below so incoming agents do not have to infer intent or re-litigate settled tradeoffs:
+
+1. **Stay in Python + JSON Schema + JSON Content for Transparency & Ubiquity.**  
+   A user (or the user's own LLM) must be able to read the exact Python source, JSON Schema contracts, and JSON tax rules and execute them directly on standard CPython. Any compiled acceleration (`jsonschema-rs` or optional `mypyc` `.so` extensions) must preserve plain CPython execution as the single readable source of truth.
+2. **Standalone & Deterministic — Zero Built-In LLM Dependency.**  
+   The application must function completely without calling an LLM. All code, schemas, rules, derivation records, and assumption trees remain transparent and structured so a user's *own* external LLM can inspect and help navigate them if the user chooses.
+3. **Insight vs. Guidance Boundary (Six Concrete Interaction Distinctions).**  
+   - **Owned by the system (Insight):** explaining rules/interactions, mapping user-stated life circumstances onto statutory conditions, doing deterministic math, surfacing implicit responsibilities, and isolating grey areas with dollar stakes (so a user can decide or carry a faithful summary—preserving source refs and distinguishing user statements, system suggestions, and derived results—to a CPA/attorney).
+   - **Refused by the system (Guidance / Professional Authority):** adjudicating contested real-world facts, selecting/weighing facts to recommend a personal classification or filing option, implying IRS acceptance probability or defensibility through badges/citations, or claiming legal/preparer standing. Calling a personalized recommendation a "proposal" or requiring user confirmation does not change its character, and a product-purpose statement is not a legal safe harbor (external release requires counsel review of actual interactions per jurisdiction).
+   - **Concrete distinctions to preserve in UX and explanations:** (1) *reading a document* (transcription ≠ tax treatment); (2) *explaining a calculation* (subtotal/selected inputs ≠ complete reportable income); (3) *working through a classification* (explaining the standard & unresolved parts ≠ recommending a classification); (4) *comparing alternatives* (conditional modeled consequences with visible scope ≠ preselecting or recommending an option); (5) *asking for assurance* (account of support & unresolved issues ≠ predicting IRS acceptance); (6) *carrying a question to a professional* (faithful handoff brief under existing data-boundary/grant rules).
+4. **3-Tier Fact & Standing-Assumption Model (Replacing "No Operative Defaults").**  
+   Granular `input-question` citizens remain valuable, but must not force interrogation on every entry:
+   - **Tier 1 (Required):** inputs with no sensible default (form dollar amounts, filing status, dependents) → block honestly until supplied.
+   - **Tier 2 (Standing Assumptions):** conditions that ordinarily hold when a form is entered (e.g., student loan qualifies → enrolled at least half-time, accredited institution). Operative by default, **explicitly pinned in the derivation record and explanation tree** via the 4-group `basis` model (`said`, `derived`, `assumed`, `left_with_the_person`), organized under higher-level pinning questions so users stay at the high level unless they drill down, acknowledge responsibility, or override.
+   - **Tier 3 (Open Judgment):** legally grey or discretionary choices → surface factors and stakes; refuse to pick a side.
+5. **Pre-1.0 Immutability Reset (Zero Live Users & No Local Workspaces to Preserve).**  
+   Owner confirmed there are **no live users and no existing local workspaces** under `local-data/` that must remain replayable against pre-squash schemas/packages. We will **test versioning/immutability/migration *mechanisms* via tiny synthetic `v1 → v2` fixtures**, squash pre-release schemas and 2025 tax content to a clean `v1` baseline (Stage 2A), and re-enable strict additive immutability at 1.0 launch.
+6. **Living Specs & Grounded Invariants Replace Append-Only ADRs, Legalese & Capsule Tooling.**  
+   Archive the 92 ADRs and v0.1 legal-code governance docs as non-binding history; replace them with concise, editable plain-English invariants, a short glossary, ~6 living subsystem specs, and editable tax domain notes. Owner confirmed retiring `tools/foreman_context.py`, `tools/build_orientation_block.py`, and the statutory article/parentage/register checks in `tools/governance_lint.py`. Git history is the supersession log.
+7. **Data Safety Boundary Remains Absolute.**  
+   Real personal data never enters the repo, tests, fixtures, logs, or chat (`envelope_scan` stays mandatory).
+8. **Record Fidelity ≠ Substantive Correctness, and No "Legally Weightless" Overclaim.**  
+   Keep three concepts explicitly apart in invariants, glossary, and explanations: **standing** (what the workspace treats as operative and why), **reproducibility** (same declared inputs + rules yield the same outputs), and **substantive correctness** (whether an answer accurately describes real life and appropriately applies tax law). The workspace can hold a mistaken user finding—what the system guarantees is a *faithful record* of what was reported, remembered, asserted, assumed, derived, or left unresolved, never presenting assertion as verification, adoption as external endorsement, or reproducibility as proof of correctness. Likewise, drop the old v0.1 claim that working records before filing are "legally weightless" (preparation records can have evidentiary/examination significance, and product privacy is not legal privilege); instead, simply distinguish preparation, authorization, transmission, and acknowledgment events without inferring one from another.
+
+---
+
+## 2a. Owner Rulings on Execution (2026-12-05)
+
+- Agents may read and edit any document in the repository, including `docs/governance/`, `docs/adr/`, published schemas, content and `packages/kernel/`. Stage 1 rewrites the agent requirements to match.
+- Keep only what is needed. Cheap mechanical checks stay; other guardrails go. Nothing has to be kept as-is; everything is subject to rewrite.
+- ADR decisions are not carried over wholesale. Each accepted decision gets a short critique and a disposition (keep in a spec, rewrite, or retire) in a mapping table; only decisions that survive critique enter the specs.
+- Stages may be split into as many PRs as makes sense. Reviews are unlimited: review and repair until a review is clean.
+- Execution pauses before Stage 2B to settle the operative-defaults design with the owner. Product changes are intended there.
+- Stages 4–7 are provisional; their design is reviewed when each is reached.
+- The foreman orchestrates with sub-agents and merges each PR on a green `verify`.
+
+## 2b. Execution Split
+
+| PR | Content |
+| :--- | :--- |
+| **1a** | Lean `AGENTS.md` and `docs/workflow.md`; archive `PROJECT_PLANNING.md`, `docs/roles/`, `docs/process/`; retire `tools/foreman_context.py`, `tools/foreman_context_followup.py`, `tools/build_orientation_block.py`, the session-start hook (`tools/worktree_state_hook.py`, which depends on the capsule tool; agents run `git status` instead), and the statutory checks in `tools/governance_lint.py` (keep the cheap mechanical ones); retire their tests. |
+| **1b** | `docs/design-invariants.md` and `docs/glossary.md` distilled from `docs/governance/`, which is archived. |
+| **1c** | `docs/adr/` critique table (each accepted decision: keep / rewrite / retire, with a one-line reason), the ~6 living specs from the kept decisions, `docs/domain/` notes; archive `docs/adr/`. |
+| **2A-1** | Reference outputs: migrate every recorded list and demo case to the current core and commit its report rows, publications and saved page as synthetic reference files, with a test comparing a run to them (ignoring package pins and generated ids). This is the oracle for "zero tax-behavior change". Tag `pre-1.0-squash` on `main` before 2A-2 merges. |
+| **2A-2** | Schema and content squash to `v1`; collapse version-keyed engine code; synthetic `v1 → v2` mechanism fixtures. Must match the 2A-1 reference outputs. |
+| **2A-3** | Retarget tests onto the canonical package; retire tests that only guarded dead versions, each naming the current test that still covers its behavior; record the new CI and local baseline. |
+
+---
+
+## 3. Measured Baseline (Pre-Plan Snapshot)
+
+Measured on the repository prior to Stage 1 so every stage can report concrete deltas:
+
+| Dimension | Baseline Measurement | Primary Source |
+| :--- | :--- | :--- |
+| CI full suite (4 shards) | ~13,060 worker-s (~12,809 CPU-s / 3.55 CPU-hrs); slowest shard ~15.5 min | `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/track3-ci.md` |
+| Local full suite (10 cores) | ~582–716s wall (~5,746 CPU-s); exceeds 5-min prompt-cache TTL | `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/p0-measurement.md`, `docs/runner-economy.md` |
+| CI share pinned to old pre-release packages | **74.8%** (9,764s / 13,060s across 86 modules; 176 test files pin 112 versions `v2..v113`) | `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json` |
+| Published schemas | **175 files** across 58 families (`artifact-package`: 46, `rule-artifact`: 17, `attachment-rule`: 12) | `packages/schemas/` |
+| Content JSON files | **2,202 files** (`package.core-calculations`: 115 versions `v2..v116`; `published-packages`: 113) | `packages/content/` |
+| Active ADRs | **92 files / 14,392 lines** (79 active/binding) | `docs/adr/INDEX.md` |
+| Agent process & role docs | **~3,930 lines (~200+ KB)** (`AGENTS.md` 21.5 KB, `PROJECT_PLANNING.md` 87 KB, `INDEX.md` 33 KB) | `AGENTS.md`, `PROJECT_PLANNING.md` |
+| Hot untyped `dict[str, Any]` usage | **626 occurrences** in `packages/kernel/` + `packages/derivation/`; **0** `slots=True` dataclasses | `packages/kernel/`, `packages/derivation/` |
+| Largest monoliths | `presentation_projection.py` (8,709 lines), `package_validation.py` (4,418), `runner.py` (3,403), `findings.py` (2,008) | `packages/derivation/`, `packages/kernel/` |
+| Cold schema/package load | `SchemaRegistry` cold compile 1.7–3.7s/worker; cold `resolve_production_package` 20–29s profiled | `tests/conftest.py`, `docs/phases/engineering-health/milestones/test-and-ci-efficiency-evidence/p0-suite-ranking.md` |
+
+---
+
+## 4. Stage Sequence & Dependencies
+
+```mermaid
+flowchart TD
+    S1["Stage 1: Governance, Living Specs & Lean Agent Workflow"] --> S2A["Stage 2A: Pre-1.0 Schema/Content Squash & Test Retargeting"]
+    S2A --> S2B["Stage 2B: First-Class Standing Assumptions (basis)"]
+    S2B --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
+    S3 --> S4["Stage 4: Baseline Probe & Native Schema Validation (jsonschema-rs)"]
+    S4 --> S5["Stage 5: Explicit Test Seams (Retire mock.patch on Hot Internals)"]
+    S5 --> S6["Stage 6: Deep Type Refactoring & Monolith Split (kernel + derivation)"]
+    S6 --> G{"Decision Gate: Is CI & local speed now fast enough?"}
+    G -->|"Yes — stop here"| Done["Keep 100% Pure CPython + jsonschema-rs"]
+    G -->|"Need more CPU headroom"| S7["Stage 7: Selective mypyc (5-7 Hot Files) & CI Resize"]
+```
+
+| Stage | Status | Primary Lever | Expected Effort | Main Payoff |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | `[ ]` Pending | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
+| **2A** | `[ ]` Pending | Pure Pre-1.0 Squash (175→~58 schemas, 115→1 core) & test retargeting (zero tax-behavior change) | 1–1.5 weeks | Cleanest CI before/after delta; slashes grep noise & engine version-branching; tests guard live package |
+| **2B** | `[ ]` Paused for design | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions |
+| **3** | `[ ]` Pending | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before scaling |
+| **4** | `[ ]` Pending | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
+| **5** | `[ ]` Pending | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
+| **6** | `[ ]` Pending | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
+| **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
+
+---
+
+## 5. Detailed Stage Specifications
+
+### Stage 1 — Governance, Living Specs & Lean Agent Workflow
+
+**Goal:** Cut agent boot-context burn, remove statutory legalese and append-only ADR drag, retire capsule tooling, and give humans and agents one clear, plain-English map of how the system works today.
+
+**Deliverables:**
+1. **De-formalize Governance (`docs/governance/` → 2 plain-English docs):**
+   - Archive `docs/governance/` to `docs/archive/governance/` with a non-binding history banner.
+   - Create `docs/design-invariants.md`: ~12–15 grounded product & engineering invariants keeping the sharp core convictions (*"The record remains faithful, even when understanding is incomplete"*, *"Obtuse is permitted; hidden is not"*, *"Facts belong to acts, not documents"*, data quarantine, delete-and-rerun reproducibility), explicitly split into **Active Invariants** vs. **Future Boundaries** (grants, context assembly, filing). Incorporate the updated product principles from Section 2: **Visible, Pinned Standing Assumptions**, the **6-interaction Insight vs. Guidance boundary** (without claiming legal safe harbor), **Standing ≠ Reproducibility ≠ Substantive Correctness** (summaries must preserve material qualifications and never present assertion as verification or reproducibility as correctness), and **Filing event separation** (distinguish preparation/authorization/transmission/acknowledgment without claiming working records are legally weightless). Drop Article numbers, Roman numerals, parentage rules, and governance-version pinning in process records.
+   - Create `docs/glossary.md`: concise 1–2 page plain-English glossary of the ~15 load-bearing terms (`workspace`, `act`, `fact type` / `fact` / `finding`, `citizen`, `horizon`, `pin`, `revision`, `adoption`, `currency`, `basis`, `standing assumption`).
+   - Retire the statutory article-count, parentage, and italic-register checks in `tools/governance_lint.py` (and remove `governance_lint` from `.github/workflows/ci.yml` if no mechanical checks remain useful).
+2. **Consolidate the 92 ADRs into ~6 Living Specs + Editable Domain Notes:**
+   - Archive `docs/adr/` to `docs/archive/adr/` as non-binding historical record.
+   - Create `docs/specs/` with concise (1–3 page), editable specs describing current behavior (each including a brief `## Tradeoffs & Rationale` section where helpful):
+     - `data-boundary-and-trust.md`
+     - `act-log-and-currency.md`
+     - `schemas-and-packages.md`
+     - `rule-language-and-execution.md`
+     - `presentation-and-explanations.md`
+     - `workspace-authorization.md`
+   - Create `docs/domain/` for lightweight, editable tax-form notes (matching `OWNER_MODEL.md`'s *Domain Model Model*) where tax-form specifics from old ADRs need documentation outside the JSON content itself.
+3. **Slim Down Agent Instructions & Retire Capsule Tooling:**
+   - Trim `AGENTS.md` from 389 lines (21.5 KB) to **~80–100 lines (~4 KB)**: data safety, test lanes, git/worktree staleness hygiene, independent-review rule, and a 10-line pointer table to `OWNER_MODEL.md`, `docs/design-invariants.md`, `docs/glossary.md`, `docs/specs/`, and `docs/workflow.md`.
+   - Collapse `PROJECT_PLANNING.md` (1,431 lines), `docs/roles/*.md` (6 files), and `docs/process/*.md` (2 files) into one concise `docs/workflow.md` (~120–150 lines) covering: *Plan → Build → Independent Review → Merge*, branch/worktree discipline, and token-conscious subagent usage (stay warm in one worker for edit→test→fix loops; spawn fresh only for independent review or true parallelism; use faster/cheaper models for mechanical grep/inventory work). Archive superseded process docs under `docs/archive/process/`.
+   - Retire `tools/build_orientation_block.py` and `tools/foreman_context.py` (and any tests exclusively testing their capsule schemas).
+
+**Verification / Exit Criteria:**
+- Always-loaded agent boot set (`AGENTS.md` + `OWNER_MODEL.md` + spec index) is under ~15 KB total (down from ~73+ KB).
+- CI passes (`mypy`, `envelope_scan`, `pytest`) with no broken doc-path or retired-tool tests.
+- Independent reviewer verifies no active product or data-safety invariant was accidentally dropped during distillation.
+
+---
+
+### Stage 2A — Pure Pre-1.0 Schema/Content Squash & Test Retargeting *(Zero Tax-Behavior Change)*
+
+**Goal:** Eliminate dead pre-release version baggage (175 schemas → ~58; 115 core packages → 1), retarget real tax tests onto the single canonical 2025 package, and strip dead multi-version engine branching—with **zero intentional changes to tax calculation behavior** so the before/after CI measurement is completely clean.
+
+**Deliverables:**
+1. **Schema Squash (175 → ~58 canonical `v1` schemas):**
+   - Collapse each schema family under `packages/schemas/` (`artifact-package`, `rule-artifact`, `attachment-rule`, `quantity-vocabulary`, `derivation-record`, `derived-finding`, `source-closure-mapping`, `dividend-universe`, `npe-walk`, `act-member-transition`, `bundle`, `fact-type`, `form-field`) to its single current canonical shape at `v1`.
+   - Regenerate `published.json` manifests cleanly from the squashed `v1` set.
+   - Keep **small, self-contained synthetic `demo.v1` / `demo.v2` test fixtures** (under `tests/fixtures/`) that thoroughly test every versioning, immutability-rejection, pinning, handover, and migration-refusal *mechanism* in <2 seconds.
+2. **Tax Content Squash (115 core versions → 1 canonical 2025 package):**
+   - Retain one canonical current `package.core-calculations.v1.json` (built from the latest pre-squash core content) and one canonical `published-packages.v1.json`, plus only the content citizens referenced by that package.
+   - Remove retired pre-release intermediate snapshots and obsolete pre-release legacy stacks (e.g., superseded twin/triple scalar sale stacks and pre-pairing accrued-interest legacy paths that only existed for pre-release migrations).
+   - Prune obsolete one-off generator scripts in `tools/generate_*.py` that only existed to emit dead intermediate versions.
+3. **Engine Cleanup (Delete Dead Multi-Version Branching):**
+   - Simplify `packages/derivation/schema_capabilities.py`, `packages/derivation/package_validation.py`, `packages/derivation/marshal.py`, `packages/derivation/runner.py`, and `packages/derivation/presentation_projection.py` to target the single canonical `v1` schema set instead of branching across 17 rule versions and 46 package versions.
+4. **Test Suite Retargeting & Pruning:**
+   - Retarget all real tax vertical tests (mortgage, student loan, 1099-K, 1098, Schedule D/Form 8949, EIC, CTC, SSA, etc.) onto the **single current 2025 package**, so every tax test guards the actual shipping product.
+   - Retire tests whose *sole* purpose was guarding dead pre-release snapshots or one-off historical migrations (`v21`, `v40`, `v45`, `v54` pre-release quirks), while ensuring every versioning/migration *mechanism* remains covered by the fast synthetic `v1 → v2` suite.
+   - Refresh `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json` (or move duration weights to a clean `tools/` path) and record the exact new local and CI CPU baseline.
+
+**Verification / Exit Criteria:**
+- All tax verticals pass against the single canonical 2025 package with unchanged tax results.
+- Synthetic `v1 → v2` tests pass for schema immutability, pinning reproducibility, supersession, handover, and migration refusal.
+- Measured schema count, content file count, LOC, and CI worker-seconds recorded against Section 3 baseline.
+
+---
+
+### Stage 2B — First-Class Hierarchical Standing Assumptions (`basis`)
+
+**Goal:** Promote the 4-group `basis` structure (`said`, `derived`, `assumed`, `left_with_the_person`) into a clean, first-class rule/derivation/presentation primitive so granular `input-question` citizens stay organized behind higher-level standing assumptions rather than forcing blocking interrogation.
+
+**Deliverables:**
+1. **Engine & Schema Support:**
+   - First-class support for Tier 2 standing assumptions in canonical `rule-artifact.v1`, derivation records, and presentation projection: an operative standing assumption is explicitly pinned in the derivation record (never invisible) and distinguishes *unreviewed assumption*, *user-acknowledged responsibility*, and *user-asserted override*.
+   - Support hierarchical pinning (e.g., high-level *"this student loan qualifies"* carries default standing assumptions for downstream `input-question` facts like enrollment/accreditation, any of which can be inspected, acknowledged, or overridden individually).
+2. **Canonical 2025 Content Adoption:**
+   - Convert appropriate pre-existing mandatory-blocking eligibility/absence checks on the canonical 2025 package (starting with student loan interest and Schedule 1 absences, plus other clear Tier 2 conditions) into visible, pinned standing assumptions.
+3. **Tests:**
+   - Verify default calculation proceeds with pinned assumption visibility, drilling down shows exact downstream responsibilities, acknowledging records an accountable act, and overriding flips/blocks the calculation identically to direct assertion.
+
+**Verification / Exit Criteria:**
+- Zero invisible defaults: every operative standing assumption appears in the derivation record and presentation explanation tree.
+- Full CI green; independent review confirms clean separation of Tier 1 (required), Tier 2 (standing assumption), and Tier 3 (open judgment).
+
+---
+
+### Stage 3 — Owner End-to-End Walkthrough & Question-Burden Calibration
+
+**Goal:** Validate the real user experience as Customer Zero before further engineering investment.
+
+**Deliverables (Owner-Led, ~1–2 hours):**
+- Step through **2–3 realistic synthetic end-to-end scenarios**:
+  - (a) W-2 + 1099-INT + 1098-E student loan interest
+  - (b) 1099-B / Form 8949 sales + Form 1098 mortgage interest
+  - (c) An override/exception case where a standing assumption does *not* hold
+- Capture concrete observations:
+  - How many forced blocking questions appeared before seeing a useful return number?
+  - Was it immediately clear what standing assumptions were active and how to inspect/override them?
+  - Did explanations stay cleanly on the **Insight** side of the Insight vs. Guidance boundary, and did any status label, badge, summary, or confirmation prompt accidentally imply verification, completeness, or IRS assurance beyond what the underlying grounds establish?
+- Make any targeted Tier 1 vs. Tier 2 calibration adjustments before proceeding to pure performance engineering.
+
+---
+
+### Stage 4 — Performance Baseline Probe & Native Schema Validation (`jsonschema-rs`)
+
+**Goal:** Measure post-squash bottlenecks accurately, establish a PyPy reference point, and eliminate Python `jsonschema` cold-start overhead.
+
+**Deliverables:**
+1. **2-Hour Ceiling Probe (throwaway, non-committed):**
+   - Profile the top 5 slowest post-Stage-2 tests under: (a) CPython, (b) CPython + `jsonschema-rs`, and (c) PyPy 3.11. Record wall time and CPU time.
+2. **Swap `jsonschema` → `jsonschema-rs`:**
+   - Replace `jsonschema.Draft202012Validator` behind a clean adapter in `packages/kernel/schema_registry.py` and the remaining 5 import sites (`facts.py`, `findings.py`, `entry_loop.py`, `obligation_acquisition_mapping.py`, `nominee_allocation_recording.py`).
+   - Add differential parity tests covering error formatting, `$ref`/`#/$defs` resolution, `tuple` vs `list` rejection, and `NaN`/`Infinity` rejection.
+   - Re-measure cold load and canonical package validation. If cold validation is <1s, retire `_VALIDATION_VERDICTS` (eliminating `json.dumps` cache-key generation on every call) and the warm-up/restore fixtures in `tests/conftest.py`.
+
+**Verification / Exit Criteria:**
+- Cold `SchemaRegistry` load + canonical package validation drops from >15s to <1s.
+- All schema-registry and data-safety tests pass; full CI green.
+
+---
+
+### Stage 5 — Explicit Test Seams (Retire `mock.patch` on Hot Internals)
+
+**Goal:** Decouple tests from private helper names/import paths and remove the #1 blocker to compiling hot modules with `mypyc`.
+
+**Deliverables:**
+1. Inventory all `mock.patch` / `patch.object` / `monkeypatch` calls in `tests/` targeting `packages/kernel/` and `packages/derivation/` (including `ActLog._write_pending_line`, `ActLog.append_batch`, `os.replace`, `validate_package`, `currency._historical_lattice_for_currency`, `marshal_live_run_context`, `_closure_question_reasons`).
+2. Replace patches with small, explicit optional seams (e.g., an optional atomic-commit/write hook on `ActLog` for crash-interruption tests, optional validator/observer protocols at boundary entry points) while keeping default production call sites unchanged.
+
+**Verification / Exit Criteria:**
+- Zero `mock.patch` / `patch.object` calls targeting internal symbols of `packages/kernel/` or the hot core of `packages/derivation/`.
+- Full CI green.
+
+---
+
+### Stage 6 — Deep Type Refactoring & Monolith Split (`kernel/` & `derivation/`)
+
+**Goal:** Replace untyped `dict[str, Any]` bags and unslotted dataclasses with clean "parse once at the boundary" typed models, split giant monoliths to cut agent token burn, and prepare the hot core for optional `mypyc` compilation.
+
+**Deliverables:**
+1. **Stage 6A — Kernel Typing (`packages/kernel/`):**
+   - Convert hot value types (`Fact`, `KernelState`, `FindingState`, `EvidenceLifecycle`, `DisplacementReason`, `CurrencyView`, etc.) to `@dataclass(frozen=True, slots=True)` (or `NamedTuple` for small immutable records).
+   - Replace reflection-based `dataclasses.replace(state, ...)` in fold loops (`packages/kernel/facts.py`, `packages/kernel/findings.py`) with direct copy/transition methods.
+   - Parse validated JSON dicts (`fact_type`, `entity`, `finding`, `evidence`) *once* at admission into typed slotted records (retaining raw payloads only where serialization/audit requires them); update `_project_fact_lattice` and `packages/kernel/currency.py` to read typed fields instead of string-keyed dicts.
+   - Replace `weakref.ref(KernelState)` in `_HistoricalLatticeMemo` (`packages/kernel/facts.py`) with a non-weakref design (explicit bounded cache or fold-scoped holder) so `KernelState` is `mypyc`-compatible.
+2. **Stage 6B — Derivation Typing & Monolith Split (`packages/derivation/`):**
+   - Immediately after `DerivationSchemas` validates a citizen against its published schema, parse it *once* into a closed union of slotted dataclasses (`ParsedRuleArtifact`, `ParsedAttachmentRule`, `RefExpr`, `CollectExpr`, `CompareExpr`, etc.).
+   - Pre-compute `referenced_symbols`, `source_sets`, and `required_symbols` on parse, retiring repeated recursive `_iter_ref_names` / `_iter_source_sets` dict walks in `marshal.py` and `package_validation.py`.
+   - Replace `marshal.py`'s `@dataclass(frozen=True, init=False)` + `object.__setattr__` pattern with a standard factory constructor.
+   - Split giant monolithic files (`presentation_projection.py`, `package_validation.py`, `runner.py`, `findings.py`) into cohesive ~300–600 line modules grouped by responsibility, drastically reducing context-window load when agents navigate or edit them.
+
+**Decision Gate (Mandatory Before Stage 7):**
+Re-measure local full `pytest` wall time, CI total CPU, and slowest CI shard wall time.
+- **If local full `pytest` is already under ~60–90s** (safely under the 5-min prompt-cache TTL) and **CI runs cleanly on 1–2 runners in <3–5 min**: **stop here** and keep 100% pure interpreted CPython + `jsonschema-rs` with zero C-extension build step.
+- **If Python CPU is still a bottleneck:** proceed to Stage 7.
+
+---
+
+### Stage 7 — Optional Selective `mypyc` Accelerator (Part B) & CI Resize
+
+**Goal:** Compile *only* the tight, typed hot core (5–7 modules) as an optional CPython accelerator while keeping `.py` source as the sole authority and resizing CI runners.
+
+**Deliverables:**
+1. **Allowlisted Compilation:** Add a minimal `pyproject.toml` / `tools/build_mypyc.py` compiling only the hot core (`packages/kernel/{facts,findings,currency}.py` and the typed derivation inner loop: parsed AST, `evaluator.py`, `marshal.py`, core validation helpers). Keep `packages/tax/`, presentation layers, and tools as pure interpreted Python.
+2. **Stale-Binary Guard (Mandatory):** Add a startup check in `tests/conftest.py` (and a clean helper command) that **fails loudly** if any compiled `.so` file is older than its `.py` source—preventing humans or agents from ever testing stale binaries. Keep `.so` and `build/` `.gitignore`d and excluded from `envelope_scan`.
+3. **CI Build-Once + Pure-Python Parity Gate:**
+   - Compile the 5–7 modules once in CI `precheck` (cached by hash of those files) and pass the compiled artifact to the test runner(s).
+   - Keep the `quick` job running **without** `.so` files (pure CPython) to continuously prove compiled and uncompiled execution stay identical.
+   - Re-size `.github/workflows/ci.yml` from 4 shards down to 1–2 runners (and drop custom sharding complexity if 1 runner finishes in <3 minutes).
+4. **Tail Check:** Re-profile once more to see if non-Python overhead (especially the ~394s headless-Chrome waits in `test_sli_correction_resumption.py` or remaining repeated live-coordinator loops) is now the dominant wall-time contributor, and scope any small follow-up only if warranted.
+
+---
+
+## 6. Handoff Rules for Incoming Agents
+
+- **Do not expand scope across stages.** Finish, measure, independently review, and merge one stage before starting the next.
+- **No synthetic shortcuts on real invariants.** Keep data safety (`envelope_scan`), strict schema rejection on published schemas, and delete-and-rerun reproducibility intact at every commit.
+- **Measure before and after.** Every performance-affecting stage (Stages 2A, 4, 6, 7) records local wall/CPU time and CI worker-seconds directly in the PR description and updates this plan's status table.
+- **Prefer small, readable modules.** Avoid growing any single Python file past ~600–800 lines when refactoring.

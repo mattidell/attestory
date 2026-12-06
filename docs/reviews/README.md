@@ -1,8 +1,8 @@
 # Working Review Artifacts
 
-This is the working-review location defined by `PROJECT_PLANNING.md`, "Branch,
-PR, and Merge Protocol." Consult that section for what may live here and what
-survives milestone closeout.
+Review notes for open work may be committed here so the next reader can find
+them in Git. The review rule is in `AGENTS.md` ("Independent review") and
+`docs/workflow.md`.
 
 Historical review artifacts through 2026-08-01 are under
 `docs/archive/2026-08-02-milestone-artifacts/reviews/`.
