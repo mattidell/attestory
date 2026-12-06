@@ -111,7 +111,7 @@ def _make_base_acts(
     for token in SCHED1_LINE_TOKENS:
         add("assertion", {"finding": _attested(f"demo.sched1-scope.{token}", f"tax.us.2025.schedule1-adjustments-scope.{token}|tax-year=2025", "yes")})
 
-    add("bundle-adoption", {"bundle": load_f1099k_bundle(version="v2")})
+    add("bundle-adoption", {"bundle": load_f1099k_bundle()})
     add("bundle-adoption", {"bundle": load_f1099k_circumstances_bundle()})
 
     if include_v2_empty_authority:

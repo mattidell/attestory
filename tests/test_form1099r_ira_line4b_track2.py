@@ -21,6 +21,7 @@ from packages.derivation.production_resolver import (
 )
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
+from tests import core_v1
 from tests.test_form1099g_box1_schedule1_line7 import (
     _act,
     _attested,
@@ -49,7 +50,7 @@ IRA_LINE4B = "tax.us.2025.ira.distributions.line4b"
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _ira_acts(

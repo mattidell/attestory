@@ -35,6 +35,7 @@ from packages.tax.sli_relationship_recording import current_claim_applicability,
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track17_relationship_applicability as track17
 from tests.support import act, demo_entity
+from tests import core_v1
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
@@ -92,8 +93,7 @@ QUESTIONS = {"loan": "loan-paid-only-school-costs", "enroll": "enrolled-at-least
 
 
 def _load(name: str) -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads((CONTENT / name).read_text("utf-8"))
-    return loaded
+    return core_v1.load_content(name)
 
 
 # ---------------------------------------------------------------------------

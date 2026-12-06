@@ -65,7 +65,10 @@ CONTENT = REPO / "packages" / "content" / "tax" / "2025"
 
 
 def _load_content(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    # Stage 2A: a removed content version resolves to the current file.
+    from tests.core_v1 import load_content
+
+    return load_content(name)
 
 
 def _elective(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
@@ -145,7 +148,7 @@ def _base_acts(
             },
         )
 
-    add("bundle-adoption", {"bundle": load_f1099k_bundle(version="v2")})
+    add("bundle-adoption", {"bundle": load_f1099k_bundle()})
     add("bundle-adoption", {"bundle": load_f1099k_circumstances_bundle()})
     add(
         "horizon-genesis",

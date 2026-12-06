@@ -35,6 +35,7 @@ from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested, _disposition, _published_numeric
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts
+from tests import core_v1
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
@@ -80,7 +81,7 @@ SECTIONS = ("line-10", "line-11a", "line-11b", "line-sch1-21")
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _surface() -> PublicationSurface:

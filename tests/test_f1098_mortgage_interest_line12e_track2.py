@@ -40,6 +40,7 @@ from packages.tax.loader import TAX_CONTENT_DIR
 from tests.test_form1099g_box1_schedule1_line7 import _attested, _corpus, _disposition, _published_numeric
 from tests.test_form1099r_ira_line4b_track2 import _ira_acts
 from tests.test_ssa1099_benefits_line6_track2 import _report_item, _ssa_acts
+from tests import core_v1
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
@@ -85,7 +86,7 @@ SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED = "tax.us.2025.schedule1a.no-additi
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _member_fact_id(fact_type: str, payer: str, statement: str) -> str:

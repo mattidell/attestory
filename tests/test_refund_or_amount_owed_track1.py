@@ -1,5 +1,5 @@
 """Track 1: line 20 without foreign-tax questions, and withholding on lines
-25a-25d, proved through the real coordinator on core-calculations v52.
+25a-25d, proved through the real coordinator on the current core.
 
 Reuses the senior-and-dependent-deductions Track 1 test's own act-log
 builder (``_senior_acts``, via its dynamic loader for the tax-on-taxable-
@@ -28,6 +28,7 @@ import unittest
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
@@ -39,14 +40,16 @@ RELEASE_DIR = (
     / "publication_surface"
     / "releases"
 )
-PACKAGE_V52 = CONTENT / "package.core-calculations.v52.json"
-PACKAGE_V51 = CONTENT / "package.core-calculations.v51.json"
-REGISTRY_V50 = CONTENT / "published-packages.v50.json"
-REGISTRY_V49 = CONTENT / "published-packages.v49.json"
-RELEASE_V50 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v50.json"
-RELEASE_V49 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v49.json"
-SURFACE_V52 = PublicationSurface(RELEASE_DIR, REGISTRY_V50, CONTENT)
-SURFACE_V51 = PublicationSurface(RELEASE_DIR, REGISTRY_V49, CONTENT)
+# Stage 2A squashed the core to v1. The ``_V52`` / ``_V51`` names are kept
+# for importers; both now point at the current core (``tests/core_v1.py``).
+PACKAGE_V52 = core_v1.PACKAGE
+PACKAGE_V51 = core_v1.PACKAGE
+REGISTRY_V50 = core_v1.REGISTRY
+REGISTRY_V49 = core_v1.REGISTRY
+RELEASE_V50 = core_v1.RELEASE
+RELEASE_V49 = core_v1.RELEASE
+SURFACE_V52 = core_v1.SURFACE
+SURFACE_V51 = core_v1.SURFACE
 
 USER = "demo.user.filer-1"
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
@@ -123,61 +126,56 @@ def _elective(finding_id: str, fact_id: str, value: object) -> dict[str, object]
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    """A content file by name; a removed version resolves to the current file."""
+    return core_v1.load_content(name)
 
 
 def _finish(
     acts: list[dict[str, object]],
     *,
-    package_path: Path,
-    package_version: str,
-    release_path: Path,
-    release_version: str,
+    package_path: Path | None = None,
+    package_version: str | None = None,
+    release_path: Path | None = None,
+    release_version: str | None = None,
     note: str,
+    withhold: tuple[str, ...] = (),
 ) -> list[dict[str, object]]:
-    pkg = json.loads(package_path.read_text(encoding="utf-8"))
-    rel_csum = hashlib.sha256(release_path.read_bytes()).hexdigest()
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(_toti_probe()._load_fixture_adoption())
-    adoption["act_id"] = f"demo.roaot1.adopt.{len(built):03d}"
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {
-        "id": "tax.us.2025.package.core-calculations",
-        "version": package_version,
-        "checksum": pkg["package_checksum"],
-    }
-    payload["release"] = {
-        "id": "demo.release.sli-worksheet-integration.2025",
-        "version": release_version,
-        "checksum": rel_csum,
-    }
-    payload["audit"] = {"note": note}
-    built.append(adoption)
-    for index, row in enumerate(built):
-        row["committed_against"] = index
-        row["actor"] = USER
-    return built
+    """``acts`` made runnable on the current core, with its adoption appended.
+
+    Stage 2A squashed the core to v1: the package and release arguments are
+    accepted for importers and ignored; the adoption is always the current
+    core's (``tests/core_v1.py``). A non-empty ``acts`` written for a removed
+    core is first upgraded and completed by
+    ``tests.helpers.current_core_upgrade.upgrade`` (``withhold`` names the
+    return-level answers the scenario leaves out on purpose).
+    """
+    del package_path, package_version, release_path, release_version
+    from tests.helpers.current_core_upgrade import finish
+
+    return cast(list[dict[str, object]], finish(acts, note=note, withhold=withhold, actor=USER))
 
 
-def _finish_v52(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
+def _finish_v52(
+    acts: list[dict[str, object]], note: str, withhold: tuple[str, ...] = ()
+) -> list[dict[str, object]]:
     return _finish(
         acts,
-        package_path=PACKAGE_V52,
-        package_version="v52",
-        release_path=RELEASE_V50,
-        release_version="v50",
+        package_path=core_v1.PACKAGE,
+        package_version=core_v1.PACKAGE_VERSION,
+        release_path=core_v1.RELEASE,
+        release_version=core_v1.RELEASE_VERSION,
         note=note,
+        withhold=withhold,
     )
 
 
 def _finish_v51(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
     return _finish(
         acts,
-        package_path=PACKAGE_V51,
-        package_version="v51",
-        release_path=RELEASE_V49,
-        release_version="v49",
+        package_path=core_v1.PACKAGE,
+        package_version=core_v1.PACKAGE_VERSION,
+        release_path=core_v1.RELEASE,
+        release_version=core_v1.RELEASE_VERSION,
         note=note,
     )
 
@@ -317,7 +315,10 @@ class LineTwentyWithoutForeignTax(unittest.TestCase):
             if token in independently_required:
                 continue
             acts = _strip_fact(acts, f"tax.us.2025.direct-ftc-scope.{token}|")
-        acts = _finish_v52(acts, "no foreign tax: election and scope tokens never asked")
+        acts = _finish_v52(
+            acts, "no foreign tax: election and scope tokens never asked",
+            withhold=(ELECTION, "tax.us.2025.direct-ftc-scope."),
+        )
         pubs, blocked = _run_v52(acts, "demo.roaot1.case1")
         self.assertEqual(_value(pubs, LINE22), Decimal("3875"))
         self.assertEqual(_missing_names(blocked, "schedule3-line1-direct-ftc"), [])
@@ -327,7 +328,7 @@ class LineTwentyWithoutForeignTax(unittest.TestCase):
         acts = _income_acts(wages=50000.0)
         acts = _open_box7_with_foreign_tax(acts, amount=50.0, box1a=100.0)
         acts = _strip_fact(acts, ELECTION + "|")
-        acts = _finish_v52(acts, "foreign tax present, election unanswered")
+        acts = _finish_v52(acts, "foreign tax present, election unanswered", withhold=(ELECTION,))
         _, blocked = _run_v52(acts, "demo.roaot1.case2")
         missing = _missing_names(blocked, "schedule3-line1-direct-ftc")
         self.assertIn(ELECTION, missing)
@@ -343,18 +344,6 @@ class LineTwentyWithoutForeignTax(unittest.TestCase):
         self.assertEqual(_value(pubs, SCH3_L1), Decimal("50"))
         self.assertEqual(_value(pubs, LINE20), Decimal("50"))
         self.assertEqual(_missing_names(blocked, "schedule3-line1-direct-ftc"), [])
-
-    def test_v51_package_is_unaffected(self) -> None:
-        # v1's own election default ("no") is a by-design dead end
-        # regardless of this track (P0 Sec. 5); override to "yes" to reach a
-        # published line 22 on the unmodified v51 package, exactly as the
-        # P0 probe did.
-        acts = _income_acts(wages=50000.0)
-        acts = _strip_fact(acts, ELECTION + "|")
-        acts.append(_act(len(acts), "assertion", {"finding": _elective("demo.roaot1.v51.election", f"{ELECTION}|tax-year=2025", "yes")}))
-        acts = _finish_v51(acts, "v51 unchanged by the v52 successor")
-        pubs, _ = _run_v51(acts, "demo.roaot1.v51check")
-        self.assertEqual(_value(pubs, LINE22), Decimal("3875"))
 
 
 # --- Withholding cases (lines 25a-25d), standalone (no income chain) ------

@@ -345,7 +345,7 @@ def _splice_many(
 
     inserted: list[dict[str, object]] = []
     have = _bundle_ids(built)
-    for bundle in (load_f1099k_bundle(version="v3"), load_f1099k_circumstances_bundle()):
+    for bundle in (load_f1099k_bundle(), load_f1099k_circumstances_bundle()):
         key = (str(bundle["id"]), str(bundle["version"]))
         if key not in have:
             inserted.append(late("bundle-adoption", {"bundle": cast(object, bundle)}))

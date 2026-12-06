@@ -48,6 +48,7 @@ from tests.support import demo_evidence
 from tests.test_f1098e_student_loan_interest_agi_track6 import _f1098e_acts
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_ssa1099_benefits_line6_track2 import SCOPE_KEY
+from tests import core_v1
 from tools.generate_package_membership_wiring import (
     _NEW_MEMBER_FILES,
     build_package,
@@ -77,7 +78,7 @@ SEAM_RULE_IDS = (
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _content_corpus() -> dict[tuple[str, str], dict[str, Any]]:
