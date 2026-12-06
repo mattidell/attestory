@@ -51,7 +51,9 @@ calculation-authorization kinds (`workspace-authorization.md`).
   retracted, or displaced. A retracted source-family member may be restored
   only along its recorded removal lineage.
 - **Migration adoption** retires named predecessor facts and findings and
-  instantiates successors from an adopted `migration-artifact.v1`.
+  instantiates successors from an adopted `migration-artifact.v1`. A migration
+  never silently discards a live nonzero claim: a predecessor whose current or
+  last value is nonzero blocks it until resolved by an explicit act.
 
 ## Supersession policy
 
@@ -83,7 +85,8 @@ the next run.
 
 ## Derived publications and run records
 
-- A run publishes each derived value as a `derived-finding.v1` inside a
+- A run publishes each derived value as a `derived-finding.vN` (v1 and v2 are
+  both in use today) inside a
   `derived-publication` act. It is never an `assertion`; it is attributed to
   the user through the adoption pin. Its pins carry roles and are built from
   what evaluation actually read. Ids are content hashes over canonical

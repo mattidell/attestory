@@ -69,15 +69,15 @@ restated as unconditional current behavior or retired.
 | 0050 | Capital gain distributions, line 7a | Exception-1 components, box-2a family, line 7a/9/16 partition. | rewrite → DOM | Tax specifics; content authoritative. |
 | 0051 | Entry surface contract | Entry surfaces: contribution-only entry, fail-closed admission, redacted failure, no false isolation claim. | keep → DB | Honest scope; short. |
 | 0052 | Covered LTCG, Schedule D line 8a | Anchor-keyed transaction family; nine-part completeness; selected-preferential-base pin contract. | rewrite → DOM | Tax specifics; "exactly one producer per symbol" is already RL (0006 D7). |
-| 0053 | Covered LTCG attachment and producer substrate | `family_nonempty` attachment trigger; single rule with internal `choose`. | retire | Version-bound discharge of 0052's conditions; the generic parts are in 0036 and 0006. |
-| 0054 | Covered LTCG twin scalars | Two scalar sibling fact types for proceeds and basis. | retire | A workaround superseded by 0092 (capture once); Stage 2A removes the legacy stacks. |
+| 0053 | Covered LTCG attachment and producer substrate | `family_nonempty` attachment trigger; single rule with internal `choose`. | rewrite → RL | The categorical `family_nonempty` requirement trigger is live and generic (attachments bullet in RL); the single-producer `choose` part is already 0006 D7. |
+| 0054 | Covered LTCG twin scalars | Two scalar sibling fact types for proceeds and basis. | retire | A workaround superseded by 0092 (capture once). Retired at Stage 2A; code enforces it on legacy stacks until removed. |
 | 0055 | Attachment completeness by value | `check: "value"` completeness shape. | keep → RL | Closes a real false-complete gap; small. |
 | 0056 | Attachment disposition visibility | Blocked/inapplicable attachments render; renderer-owned closed code allowlist. | keep → PE | Without it, blocked attachments vanish — a hidden state. |
 | 0057 | Covered gain-or-loss families | Short- and long-term gain-or-loss families; non-double-count via exclusive adoption. | rewrite → DOM | Tax specifics. |
 | 0058 | Signed Schedule D and line 21 | Signed Schedule D; §1211 cap; preferential base floor. | rewrite → DOM | Tax specifics. |
 | 0059 | Prior-return capital-loss authority | Five 2024 line facts; two-path completeness on declared absence. | rewrite → DOM | Tax specifics; the "source tax year" identity key pattern is noted in RL. |
 | 0060 | Capital loss carryover worksheet | Worksheet as rule content on path B. | rewrite → DOM | Tax specifics. |
-| 0061 | Covered wash-sale authority | Wash-sale transaction fact type, twin/triple scalars, two-path completeness. | retire | Mechanism superseded by 0066 and scalars by 0092; the remaining tax content lives in the package. |
+| 0061 | Covered wash-sale authority | Wash-sale transaction fact type, twin/triple scalars, two-path completeness. | retire | Mechanism superseded by 0066 and scalars by 0092; the remaining tax content lives in the package. Retired at Stage 2A; code enforces it until removed. |
 | 0062 | Form 8949 attachment arithmetic | 8949 as attachment; column (h) as rule; validation meanings. | rewrite → DOM | Tax specifics; its runner guard was replaced by 0066. |
 | 0063 | Migration artifact as supersession root | An adopted migration retires named predecessors and instantiates successors; a fourth displacement root. | keep → AL | Needed at 1.0 for real schema change; tested by synthetic v1→v2 fixtures after Stage 2A. |
 | 0064 | Arithmetic and categorical ops | `multiply`, `divide`, `collect_categorical_all_equal`. | keep → RL | Ordinary vocabulary growth. |
@@ -88,7 +88,7 @@ restated as unconditional current behavior or retired.
 | 0069 | Standing workspace authorization | Out-of-kernel fold; taxpayer/year mismatch; re-authorization boundary is rule-scoped closure digest; absence resolves to explicit non-current. | keep → WA | Real behavior shown on the page. Ten decisions compress to one page. |
 | 0070 | Accrued-amount supportability | Per-pairing and aggregate supportability; over-claim retracts and blocks. | rewrite → DOM | Tax specifics. |
 | 0071 | Rule-owned current-year and basis consequences | Pairing-scoped rules evaluated through the real evaluator so the declared expression controls. | keep → RL | Generic principle: a published rule's expression, not Python, controls the value. |
-| 0072 | Legacy pairing coexistence | Legacy accrued-interest surface retired; collision trigger; migration refuses nonzero legacy claims. | retire | A one-off pre-release migration contract; no saved returns need it (plan §2 decision 5). |
+| 0072 | Legacy pairing coexistence | Legacy accrued-interest surface retired; collision trigger; migration refuses nonzero legacy claims. | retire | A one-off pre-release migration contract; no saved returns need it (plan §2 decision 5). Retired at Stage 2A; code enforces it until removed. The general rule (a migration never silently discards a live nonzero claim) is kept in AL. |
 | 0073 | Assertion standing and retraction | `finding-retracted` ends a finding's standing; one `compute_currency` path for every reader. | keep → AL | Closed a real fail-open gap; the single read path is essential. |
 | 0074 | Bound sources and nominee ledger | `bound_sources` operator for one coordinator-selected group; nominee disposition ledger. | rewrite → RL | Keep the operator's fail-closed contract; the single-rule special-casing is a smell to revisit in Stage 6. |
 | 0075 | `link_coverage` operation | Reduction total over joined links per subject; block unless every link resolves. | keep → RL | Generic and fail-closed. |
@@ -108,7 +108,7 @@ restated as unconditional current behavior or retired.
 | 0089 | Statement question labels | One reason per unanswered statement with `statementLabel`. | keep → PE | Explanation only. |
 | 0090 | Same-label member ordinal | `memberOrdinal` disambiguates same-named members by entry order. | keep → PE | Small and visible. |
 | 0091 | Answer explanations | `answer-explanation.v1`: a plain sentence per (fact type, answer). | keep → PE | Content-owned explanation text. |
-| 0092 | Sale columns derived from the sale | Capture amounts once; 8949 columns derived per sale; twin/triple scalars retire. | rewrite → INV, DOM | "Capture once" is a design rule worth keeping (glossary/RL); the migration classes are one-off and retire. |
+| 0092 | Sale columns derived from the sale | Capture amounts once; 8949 columns derived per sale; twin/triple scalars retire. | rewrite → INV, DOM | "Capture once" is kept as part of INV-2; the per-sale derivation is in the capital-gains domain note; the migration classes are one-off and retire. |
 | 0093 | Citation names | `citation-name.v1`: a plain name per fact-type pin. | keep → PE | Content-owned label. |
 
 ## Already inert before this stage
@@ -125,7 +125,7 @@ restated as unconditional current behavior or retired.
 
 ## Counts
 
-80 accepted ADRs: **51 keep**, **22 rewrite**, **7 retire** (0001, 0045,
-0048, 0053, 0054, 0061, 0072). 13 were already inert. Of the 22 rewrites, 14
+80 accepted ADRs: **51 keep**, **23 rewrite**, **6 retire** (0001, 0045,
+0048, 0054, 0061, 0072). 13 were already inert. Of the 23 rewrites, 14
 move tax specifics into domain notes; the JSON package remains their primary
 home.

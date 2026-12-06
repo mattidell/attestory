@@ -55,6 +55,11 @@ small synthetic `v1 → v2` fixtures. Strict immutability resumes at 1.0.
   sit.
 - A published `(id, version)` is immutable; offered bytes that differ from the
   published checksum are rejected as a rewrite.
+- A rule whose inputs include two or more of the same quantity must have its
+  published symbol listed in the package's `composition_obligations`, which
+  then requires a matching composition member
+  (`FORCE_DECLARE_COMPOSITION_MISSING` in `package_validation.py`). Re-check
+  whether this earns its cost at Stage 2A.
 - A package declares the fact types it reads (`input_bindings`). Companion
   presence pairs and value domains used at admission resolve from the package
   the log adopted, falling back to the global maps when the package declares

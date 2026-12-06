@@ -31,7 +31,9 @@ A fact's identity comes from its fact type's identity keys (this taxpayer, this
 year, this payer, this statement reference), never from a file. A document is
 evidence for answers; it does not own them. Uploading, replacing, or removing a
 document changes what supports an answer, not the answer's existence. Every
-change to the workspace is an act with an actor, recorded in order.
+change to the workspace is an act with an actor, recorded in order. An amount
+is captured once, on the thing it describes (a sale, a statement); any second
+representation is derived from it in the run, never stored beside it.
 
 ### 3. History only accumulates; currency is computed
 
@@ -58,7 +60,9 @@ families, mappings, attachments, form fields, questions, explanations — not in
 Python. Content may be complicated; it may not be secret. The engine executes
 what content declares and contributes no tax meaning of its own, so a second
 conforming runner yields the same findings. A user, or the user's own LLM, can
-read the exact rules that ran.
+read the exact rules that ran. Known exception: Python in `packages/tax/`
+still decides some admission (statement-class boundaries, coordinators); see
+`docs/specs/rule-language-and-execution.md`. Stage 6 shrinks it.
 
 ### 6. The schema, not the reader, says what a thing is
 
@@ -75,6 +79,8 @@ A derived finding records the exact findings, rules, parameters, and package
 adoption that produced it. Derivation reads only current findings and adopted
 content — never an unasserted value, a run request, or a process record. When a
 pinned input is displaced, the result is displaced with it, never rewritten.
+Every run, including a failed or interrupted one, leaves a record, and a run
+may start only against an adopted package.
 
 ### 8. Every value carries its explanation
 
@@ -89,10 +95,13 @@ calculated it."
 Some answers have no sensible default and must be supplied before a line can
 compute (amounts, filing status, dependents); those block honestly. Some
 conditions ordinarily hold when a form is entered (a student loan was for an
-eligible student at an eligible school); a rule may proceed on them only by
-declaring them — today in the rule's `basis` groups (`said`, `derived`,
+eligible student at an eligible school); a rule that proceeds on them should
+declare them — today in the rule's `basis` groups (`said`, `derived`,
 `assumed`, `left_with_person`) — so the page can show what was assumed and what
-is left with the person. Genuinely discretionary or grey choices are never
+is left with the person. Enforcement is partial until Stage 2B: package
+validation requires a declared `basis` only on rules that can publish
+`plain-case-supported`, and declared optional defaults are pinned with their
+origin. Genuinely discretionary or grey choices are never
 picked by computation: the system surfaces the factors and the stakes, and an
 act by the person closes the path. No default operates invisibly.
 
@@ -113,8 +122,8 @@ statutory conditions, does deterministic math, surfaces responsibilities the
 person may not know they carry, and isolates grey areas with their dollar
 stakes. It does not adjudicate contested facts, weigh facts to recommend a
 classification or option, imply IRS acceptance or defensibility, or claim
-preparer or legal standing. Calling a recommendation a "proposal" does not
-change what it is. Six interactions need care in wording and UX:
+preparer or legal standing. Calling a recommendation a "proposal" or requiring
+user confirmation does not change its character. Six interactions need care in wording and UX:
 
 1. *Reading a document* — a transcription is not a tax treatment.
 2. *Explaining a calculation* — a subtotal or selected inputs is not complete

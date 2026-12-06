@@ -49,9 +49,14 @@ Enforced mechanically:
   hook bytes differ.
 - The live bootstrap topology check above, and closed boundary schemas
   (`packages/schemas/boundary/classification.v1`) that classify an artifact as
-  `MAY_CROSS` or `NEVER_CROSSES` with no third outcome.
+  `MAY_CROSS` or `NEVER_CROSSES` with no third outcome, a
+  `fixture-provenance-manifest.v1` that accompanies a fixture to record its
+  synthetic construction, and `reserved-illustration-domain.v1`, a fixed
+  non-resolvable set of example values that documentation may use.
 - Diagnostics from the live and viewing paths (`live_viewing.py`) use closed
-  reason codes and never include the capability location.
+  reason codes and never include the capability location. Bootstrap errors in
+  `live_workspace.py` (`_assert_topology`) may name the location; they are
+  local-only and must never be pasted into a commit, review, or chat.
 
 Discipline, not mechanism:
 

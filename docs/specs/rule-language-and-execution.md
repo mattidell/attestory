@@ -103,8 +103,10 @@ and no form identifiers; applicability and bridges are rules.
 - **Pairing-scoped rules** run once per recorded pairing through the real
   evaluator, so the published rule's expression, not Python, controls the
   value.
-- **Attachments** (`attachment-rule.vN`) are interpreted directly: not
-  required → `inapplicable`; required and incomplete → `blocked`, naming what
+- **Attachments** (`attachment-rule.vN`) are interpreted directly. The
+  requirement trigger is either a threshold (any listed subtotal over a
+  declared amount) or categorical `family_nonempty` (the named family has a
+  current member). Not required → `inapplicable`; required and incomplete → `blocked`, naming what
   is missing (completeness may check presence or value); required and complete
   → `published`, pinned to every subtotal and row it consumed. A tie-out
   mismatch fails only that attachment.
