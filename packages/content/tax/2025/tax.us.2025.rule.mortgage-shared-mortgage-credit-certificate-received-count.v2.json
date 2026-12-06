@@ -15,7 +15,7 @@
   "publishes": "tax.us.2025.mortgage.shared-mortgage-credit-certificate-received-count",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v13",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

@@ -10,7 +10,7 @@
   "publishes": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-current-yes",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

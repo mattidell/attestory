@@ -22,7 +22,14 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from packages.derivation.records import KEPT_BLOCK_CODES
+# Codes the record keeps that an earlier record schema collapsed to
+# DEPENDENCY_INVALID.
+KEPT_BLOCK_CODES = frozenset({
+    "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+    "FAMILY_VALIDATION_BLOCKED",
+    "LOOKUP_MISS",
+    "EXCLUSIVE_PRESENCE_CONFLICT",
+})
 from packages.derivation.runner import RECORD_CODES
 from packages.tax.loader import COVERED_FLAG_REFUSAL_CODE
 

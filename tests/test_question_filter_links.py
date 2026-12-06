@@ -40,18 +40,18 @@ def _resolved(refs: list[dict[str, Any]] | None) -> dict[str, Any]:
 
 def test_v3_counts_the_linked_imperative_and_not_the_unlinked_question_mark(links: ModuleType) -> None:
     resolved = _resolved([{"groupId": "question-demo", "reasonIndices": [1], "scopes": [{}]}])
-    assert links.asked(resolved, "presentation-model.v3") == [IMPERATIVE]
+    assert links.asked(resolved, "presentation-model.v1") == [IMPERATIVE]
 
 
 def test_v3_without_links_asks_nothing(links: ModuleType) -> None:
-    assert links.asked(_resolved(None), "presentation-model.v3") == []
+    assert links.asked(_resolved(None), "presentation-model.v1") == []
 
 
 def test_pre_v3_falls_back_to_the_question_mark(links: ModuleType) -> None:
-    for schema in ("presentation-model.v2", "presentation-model.v1", None):
+    for schema in ("presentation-model.v1", "presentation-model.flat", None):
         assert links.asked(_resolved(None), schema) == [UNLINKED_ASK], schema
 
 
 def test_clean_is_applied_to_each_question(links: ModuleType) -> None:
     resolved = _resolved([{"groupId": "question-demo", "reasonIndices": [1, 2], "scopes": [{}]}])
-    assert links.asked(resolved, "presentation-model.v3", str.upper) == [IMPERATIVE.upper(), UNLINKED_ASK.upper()]
+    assert links.asked(resolved, "presentation-model.v1", str.upper) == [IMPERATIVE.upper(), UNLINKED_ASK.upper()]

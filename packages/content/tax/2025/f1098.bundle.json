@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1098.vocabulary",
   "version": "v1",
   "label": "Form 1098 vocabulary",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box1-mortgage-interest",
       "version": "v1",
       "title": "Form 1098 box1-mortgage-interest",
@@ -37,7 +37,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box2-outstanding-principal",
       "version": "v1",
       "title": "Form 1098 box2-outstanding-principal",
@@ -69,7 +69,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box3-origination-date",
       "version": "v1",
       "title": "Form 1098 box3-origination-date",
@@ -102,7 +102,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box4-overpaid-refund",
       "version": "v1",
       "title": "Form 1098 box4-overpaid-refund",
@@ -134,7 +134,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box5-mortgage-insurance",
       "version": "v1",
       "title": "Form 1098 box5-mortgage-insurance",
@@ -166,7 +166,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box6-points",
       "version": "v1",
       "title": "Form 1098 box6-points",
@@ -198,7 +198,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box9-number-of-properties",
       "version": "v1",
       "title": "Form 1098 box9-number-of-properties",
@@ -230,7 +230,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.box11-other",
       "version": "v1",
       "title": "Form 1098 box11-other",
@@ -262,7 +262,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.liable-and-paid",
       "version": "v1",
       "title": "Taxpayer assertion: liable-and-paid",
@@ -297,7 +297,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.qualified-main-home",
       "version": "v1",
       "title": "Taxpayer assertion: qualified-main-home",
@@ -332,7 +332,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.acquisition-debt-use",
       "version": "v1",
       "title": "Taxpayer assertion: acquisition-debt-use",
@@ -367,7 +367,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.no-balance-increase",
       "version": "v1",
       "title": "Taxpayer assertion: no-balance-increase",
@@ -402,7 +402,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.no-refinance",
       "version": "v1",
       "title": "Taxpayer assertion: no-refinance",
@@ -437,7 +437,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.single-mortgage-single-home",
       "version": "v1",
       "title": "Taxpayer assertion: single-mortgage-single-home",
@@ -472,7 +472,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.not-shared-except-spouse",
       "version": "v1",
       "title": "Taxpayer assertion: not-shared-except-spouse",
@@ -507,7 +507,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.no-mortgage-interest-credit",
       "version": "v1",
       "title": "Taxpayer assertion: no-mortgage-interest-credit",
@@ -542,7 +542,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1098.source-closure",
       "version": "v1",
       "title": "Closure of Form 1098",

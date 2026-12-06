@@ -13,7 +13,7 @@
     "rounding.convention"
   ],
   "role": "field-mapping",
-  "schema": "rule-artifact.v2",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

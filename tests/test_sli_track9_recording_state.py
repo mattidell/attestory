@@ -38,7 +38,7 @@ FINDING_ID = "demo.finding.sli.account-a"
 
 def _fact_type() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": ACCOUNT_TYPE,
         "version": "v1",
         "title": "Synthetic SLI relationship account (prototype only)",
@@ -85,7 +85,7 @@ def _map_test_answer(answer: dict[str, Any]) -> dict[str, Any]:
 
 def _finding(finding_id: str, contribution_id: str, value: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": _fact_id(),
         "value": value,
@@ -100,7 +100,7 @@ def _append_account_answer(generator: Any, acts: list[dict[str, Any]]) -> list[d
     package_adoption = acts.pop()
     acts.extend([
         act(len(acts), "bundle-adoption", {"bundle": {
-            "schema": "bundle.v2", "id": "demo.sli.track9.account-vocabulary", "version": "v1",
+            "schema": "bundle.v1", "id": "demo.sli.track9.account-vocabulary", "version": "v1",
             "label": "Synthetic Track 9 relationship account declaration", "fact_types": [_fact_type()],
         }}),
         act(len(acts) + 1, "entity-introduced", {"entity": demo_entity(
@@ -133,7 +133,7 @@ class UnresolvedAccountRecovery(unittest.TestCase):
             registry = install_domain_scoped_supersession(workspace_registry())
             acts = [
                 act(0, "bundle-adoption", {"bundle": {
-                    "schema": "bundle.v2",
+                    "schema": "bundle.v1",
                     "id": "demo.sli.relationship-prototype",
                     "version": "v1",
                     "label": "Synthetic test-only relationship account declarations",
@@ -215,7 +215,7 @@ class UnresolvedAccountRecovery(unittest.TestCase):
         original_members = generator._package_members
         original_seal = generator._seal_disposable_reader_package
         account_bundle = {
-            "schema": "bundle.v2",
+            "schema": "bundle.v1",
             "id": "demo.sli.track9.account-vocabulary",
             "version": "v1",
             "label": "Synthetic Track 9 relationship account declaration",
@@ -331,7 +331,7 @@ class UnresolvedAccountRecovery(unittest.TestCase):
                 original_members = generator._package_members
                 original_seal = generator._seal_disposable_reader_package
                 account_bundle = {
-                    "schema": "bundle.v2", "id": "demo.sli.track9.account-vocabulary", "version": "v1",
+                    "schema": "bundle.v1", "id": "demo.sli.track9.account-vocabulary", "version": "v1",
                     "label": "Synthetic Track 9 relationship account declaration", "fact_types": [_fact_type()],
                 }
                 account_rule = generator._reader_rule(
@@ -340,7 +340,7 @@ class UnresolvedAccountRecovery(unittest.TestCase):
                     value={"op": "ref", "name": ACCOUNT_TYPE, "field": "borrowing_identity"},
                 )
                 field = {
-                    "schema": "form-field.v2", "id": "demo.sli.track9.account-state-field", "version": "v1",
+                    "schema": "form-field.v1", "id": "demo.sli.track9.account-state-field", "version": "v1",
                     "form": {"authority": "demo", "form_id": "relationship-prototype", "tax_year": 2025, "jurisdiction": "demo"},
                     "line": "account-state", "label": "Synthetic account state",
                     "description": "Test-only neutral field binding probe.",

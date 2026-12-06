@@ -83,41 +83,41 @@ PAYLOAD_ENTITIES = (
 _PAIR = "lender=demo-lender,statement=demo-stmt,tax-year=2025,borrowing=demo-loan"
 _FINANCED = "borrowing=demo-loan,period=demo-2022,institution=demo-college,programme=demo-programme"
 PAYLOAD_INSTANCES: list[dict[str, Any]] = [
-    {"schema": "finding.v2", "id": "demo.finding.track3.loan-paid-only-school-costs",
+    {"schema": "finding.v1", "id": "demo.finding.track3.loan-paid-only-school-costs",
      "fact_id": "tax.us.2025.sli.loan-paid-only-school-costs|borrowing=demo-loan",
      "value": "yes", "basis": "attested", "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.enrolled-at-least-half-time",
+    {"schema": "finding.v1", "id": "demo.finding.track3.enrolled-at-least-half-time",
      "fact_id": "tax.us.2025.sli.enrolled-at-least-half-time|borrowing=demo-loan",
      "value": "cannot-tell", "basis": "attested", "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.statement-inclusion-unresolved",
+    {"schema": "finding.v1", "id": "demo.finding.track3.statement-inclusion-unresolved",
      "fact_id": f"tax.us.2025.sli.statement-inclusion-unresolved|{_PAIR}",
      "value": "sli.statement-inclusion.unresolved", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.statement-inclusion-denied",
+    {"schema": "finding.v1", "id": "demo.finding.track3.statement-inclusion-denied",
      "fact_id": f"tax.us.2025.sli.statement-inclusion-denied|{_PAIR}",
      "value": "sli.statement-inclusion.denied", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.statement-inclusion-withdrawn",
+    {"schema": "finding.v1", "id": "demo.finding.track3.statement-inclusion-withdrawn",
      "fact_id": f"tax.us.2025.sli.statement-inclusion-withdrawn|{_PAIR}",
      "value": "sli.statement-inclusion.withdrawn", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.financing-unresolved",
+    {"schema": "finding.v1", "id": "demo.finding.track3.financing-unresolved",
      "fact_id": f"tax.us.2025.sli.financing-unresolved|{_FINANCED}",
      "value": "sli.financing.unresolved", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.financing-denied",
+    {"schema": "finding.v1", "id": "demo.finding.track3.financing-denied",
      "fact_id": f"tax.us.2025.sli.financing-denied|{_FINANCED}",
      "value": "sli.financing.denied", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.financing-withdrawn",
+    {"schema": "finding.v1", "id": "demo.finding.track3.financing-withdrawn",
      "fact_id": f"tax.us.2025.sli.financing-withdrawn|{_FINANCED}",
      "value": "sli.financing.withdrawn", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.statement-inclusion-applicability-unestablished",
+    {"schema": "finding.v1", "id": "demo.finding.track3.statement-inclusion-applicability-unestablished",
      "fact_id": f"tax.us.2025.sli.statement-inclusion-applicability-unestablished|{_PAIR}",
      "value": "sli.statement-inclusion.applicability-unestablished", "basis": "attested",
      "evidence_ids": ["demo.evidence.track3.payload"]},
-    {"schema": "finding.v2", "id": "demo.finding.track3.statement-inclusion-scope-unresolved",
+    {"schema": "finding.v1", "id": "demo.finding.track3.statement-inclusion-scope-unresolved",
      "fact_id": "tax.us.2025.sli.statement-inclusion-scope-unresolved|"
                 "lender=demo-lender,statement=demo-stmt,tax-year=2025",
      "value": "sli.statement-inclusion.scope-unresolved", "basis": "attested",
@@ -142,7 +142,7 @@ class RelationshipBundleV2(unittest.TestCase):
             with self.subTest(fact_type_id):
                 row = by_id[fact_type_id]
                 self.assertEqual((row["schema"], row["version"], row["nature"]),
-                                 ("fact-type.v2", "v1", "determinable"))
+                                 ("fact-type.v1", "v1", "determinable"))
                 self.assertEqual(row["identity_keys"], keys)
                 self.assertEqual(row["value_schema"], values)
                 self.assertEqual(row["supersession"], {"policy": "free"})
@@ -169,7 +169,7 @@ class RelationshipBundleV2(unittest.TestCase):
             "kind": "demo.sli.ordinary-answer", "label": "Synthetic Track 3 payload instance",
             "content": {"synthetic": True}}}))
         for finding in PAYLOAD_INSTANCES:
-            registry.validate("finding.v2", finding)
+            registry.validate("finding.v1", finding)
             fact_type_id = finding["fact_id"].split("|", 1)[0]
             names = [key["name"] for key in NEW_FACTS[fact_type_id][0]]
             bindings = dict(pair.split("=", 1) for pair in finding["fact_id"].split("|", 1)[1].split(","))

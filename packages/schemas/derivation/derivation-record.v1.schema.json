@@ -1,100 +1,462 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "derivation/derivation-record.v1",
-  "title": "Derivation record",
-  "description": "A run account, its own citizen kind outside the act log (ADR-0008 decision 1). A run is bounded by a pair: an immutable record with phase 'started', then a separate immutable record with phase 'completed', 'interrupted', or 'failed'. Recovery after a crash appends a closing record; it never mutates the start record (decision 2). The closing record is structured data — no narrative (decision 3). Its dispositions distinguish evaluated-and-inapplicable rules from rules never reached (decision 4): an inapplicable disposition carries the guard_result and the pins the guard read, so 'why is this line empty?' is answered by walking the record, never by re-evaluating.",
-  "type": "object",
-  "properties": {
-    "schema": { "const": "derivation-record.v1" },
-    "record_id": { "type": "string", "minLength": 1 },
-    "run_id": { "type": "string", "minLength": 1 },
-    "phase": { "enum": ["started", "completed", "interrupted", "failed"] },
-    "workspace_revision": { "type": "integer", "minimum": 0 },
-    "governance_pins": { "type": "array", "items": { "$ref": "#/$defs/pin" } },
-    "adoption_pin": { "$ref": "#/$defs/pin" },
-    "stop_reason": { "enum": ["saturated", "interrupted", "validation-failed", "execution-failed"] },
-    "published": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "symbol": { "type": "string", "minLength": 1 },
-          "finding_id": { "type": "string", "minLength": 1 },
-          "act_id": { "type": "string", "minLength": 1 }
-        },
-        "required": ["symbol", "finding_id", "act_id"],
-        "additionalProperties": false
-      }
-    },
-    "blocked": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "artifact_id": { "type": "string", "minLength": 1 },
-          "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]+$" },
-          "missing": { "type": "array", "items": { "type": "string", "minLength": 1 } }
-        },
-        "required": ["artifact_id", "code", "missing"],
-        "additionalProperties": false
-      }
-    },
-    "dispositions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "artifact_id": { "type": "string", "minLength": 1 },
-          "disposition": { "enum": ["published", "inapplicable", "blocked"] },
-          "guard_result": { "type": "boolean" },
-          "pins": { "type": "array", "items": { "$ref": "#/$defs/pin" } }
-        },
-        "required": ["artifact_id", "disposition", "pins"],
-        "additionalProperties": false
-      }
-    }
-  },
-  "required": ["schema", "record_id", "run_id", "phase", "workspace_revision", "governance_pins", "adoption_pin"],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": { "properties": { "phase": { "const": "started" } } },
-      "then": {
-        "not": { "anyOf": [
-          { "required": ["stop_reason"] },
-          { "required": ["published"] },
-          { "required": ["blocked"] },
-          { "required": ["dispositions"] }
-        ] }
-      },
-      "else": { "required": ["stop_reason", "published", "blocked", "dispositions"] }
-    }
-  ],
+  "title": "Derivation record that keeps the blocked code",
   "$defs": {
-    "pin": {
-      "type": "object",
+    "disposition": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "published"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "code"
+                  ]
+                },
+                {
+                  "required": [
+                    "guard_result"
+                  ]
+                },
+                {
+                  "required": [
+                    "superseded_by"
+                  ]
+                },
+                {
+                  "required": [
+                    "no_groups_selected"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "finding_id",
+              "act_id",
+              "symbol"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "blocked"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "guard_result"
+                  ]
+                },
+                {
+                  "required": [
+                    "superseded_by"
+                  ]
+                },
+                {
+                  "required": [
+                    "no_groups_selected"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "code",
+              "missing"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "inapplicable"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "superseded_by"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "no_groups_selected"
+                      ]
+                    }
+                  ]
+                },
+                "required": [
+                  "guard_result"
+                ]
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "guard_result"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "no_groups_selected"
+                      ]
+                    }
+                  ]
+                },
+                "required": [
+                  "superseded_by"
+                ]
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "guard_result"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "superseded_by"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "finding_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "act_id"
+                      ]
+                    }
+                  ]
+                },
+                "properties": {
+                  "artifact_id": {
+                    "const": "tax.us.2025.rule.interest.nominee-reduction"
+                  },
+                  "no_groups_selected": {
+                    "const": true
+                  },
+                  "symbol": {
+                    "const": "tax.us.2025.interest.nominee-reduction"
+                  }
+                },
+                "required": [
+                  "artifact_id",
+                  "no_groups_selected",
+                  "symbol"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "NOMINEE_ALLOCATIONS_EXCEED_REPORT"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missing": {
+                "maxItems": 0,
+                "type": "array"
+              },
+              "symbol": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol",
+              "missing"
+            ]
+          }
+        }
+      ],
       "properties": {
+        "act_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "artifact_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "DEPENDENCY_ABSENT",
+            "DEPENDENCY_INVALID",
+            "CATEGORICAL_DOMAIN_MISMATCH",
+            "SOURCE_SET_UNCLOSED",
+            "VALUE_INVALID",
+            "ITEMIZATION_TIE_OUT_VIOLATION",
+            "COMPLETENESS_VALUE_VIOLATION",
+            "MULTIPLE_F1098_OUT_OF_SCOPE",
+            "F1098_SCOPE_CONTRADICTION",
+            "SLI_MFS_INELIGIBLE",
+            "SLI_UNIVERSAL_COMPONENT_VIOLATION",
+            "SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE",
+            "ASSOCIATION_AMBIGUOUS",
+            "ACCRUED_EXCEEDS_ASSOCIATED_REPORT",
+            "SUPPORTABILITY_NOT_ESTABLISHED",
+            "AGGREGATE_ACCRUED_EXCEEDS_REPORT",
+            "ASSOCIATION_UNCONFIRMED",
+            "ASSOCIATION_MIGRATION_ADOPTION_REQUIRED",
+            "NOMINEE_ALLOCATIONS_EXCEED_REPORT",
+            "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
+            "FAMILY_VALIDATION_BLOCKED",
+            "LOOKUP_MISS",
+            "EXCLUSIVE_PRESENCE_CONFLICT"
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "published",
+            "blocked",
+            "inapplicable"
+          ]
+        },
+        "finding_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "guard_result": {
+          "const": false
+        },
+        "missing": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "no_groups_selected": {
+          "type": "boolean"
+        },
+        "pins": {
+          "items": {
+            "$ref": "#/$defs/pin"
+          },
+          "type": "array"
+        },
+        "superseded_by": {
+          "$ref": "#/$defs/pin"
+        },
+        "symbol": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "disposition",
+        "pins"
+      ],
+      "type": "object"
+    },
+    "pin": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "not": {
+              "required": [
+                "origin"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "role": {
+                "const": "input"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "required": [
+              "origin"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "assertion",
+            "declared_default",
+            "derived"
+          ]
+        },
         "role": {
           "enum": [
-            "parameter",
-            "computation",
-            "applicability",
-            "field-mapping",
-            "cross-form-bridge",
-            "input",
-            "choice",
             "adoption",
             "governance",
-            "engine",
+            "parameter",
+            "input",
+            "choice",
+            "default",
+            "composition",
+            "citation",
             "package",
             "operation-semantics"
           ]
         },
-        "id": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "pattern": "^v[0-9]+$" }
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
       },
-      "required": ["role", "id", "version"],
-      "additionalProperties": false
+      "required": [
+        "role",
+        "id",
+        "version"
+      ],
+      "type": "object"
     }
-  }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "required": [
+          "stop_reason",
+          "dispositions"
+        ]
+      },
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "started"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "stop_reason"
+              ]
+            },
+            {
+              "required": [
+                "dispositions"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "properties": {
+    "adoption_pin": {
+      "$ref": "#/$defs/pin"
+    },
+    "dispositions": {
+      "items": {
+        "$ref": "#/$defs/disposition"
+      },
+      "type": "array"
+    },
+    "governance_pins": {
+      "items": {
+        "$ref": "#/$defs/pin"
+      },
+      "type": "array"
+    },
+    "phase": {
+      "enum": [
+        "started",
+        "completed",
+        "interrupted",
+        "failed"
+      ]
+    },
+    "record_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "derivation-record.v1"
+    },
+    "stop_reason": {
+      "enum": [
+        "saturated",
+        "interrupted",
+        "validation-failed",
+        "execution-failed"
+      ]
+    },
+    "workspace_revision": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "record_id",
+    "run_id",
+    "phase",
+    "workspace_revision",
+    "governance_pins",
+    "adoption_pin"
+  ],
+  "type": "object"
 }

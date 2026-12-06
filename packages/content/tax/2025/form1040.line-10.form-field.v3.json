@@ -42,6 +42,6 @@
   "id": "tax.us.2025.form1040.line-10",
   "label": "Adjustments to income from Schedule 1",
   "line": "10",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

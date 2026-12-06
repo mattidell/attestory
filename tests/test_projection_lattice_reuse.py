@@ -124,13 +124,13 @@ class ProjectionLatticeReuse(unittest.TestCase):
 
     def test_closed_empty_member_add_reclose_uses_successor_horizon(self) -> None:
         bundle = {
-            "schema": "bundle.v1", "id": "demo.family.bundle", "label": "Demo family",
+            "schema": "bundle.v1", "version": "v1", "id": "demo.family.bundle", "label": "Demo family",
             "fact_types": [
-                {"schema": "fact-type.v1", "id": "demo.family.member", "title": "Member",
+                {"schema": "fact-type.v1", "version": "v1", "id": "demo.family.member", "title": "Member",
                  "nature": "determinable", "identity_keys": [
                      {"name": "member", "kind": "entity", "entity_kind": "demo.member"}],
                  "value_schema": {"type": "number"}, "supersession": {"policy": "free"}},
-                {"schema": "fact-type.v1", "id": "demo.family.closure", "title": "Closure",
+                {"schema": "fact-type.v1", "version": "v1", "id": "demo.family.closure", "title": "Closure",
                  "nature": "determinable", "identity_keys": [
                      {"name": "family-horizon", "kind": "entity", "entity_kind": "kernel.family-horizon"}],
                  "value_schema": {"type": "boolean"}, "supersession": {"policy": "free"}},
@@ -161,9 +161,9 @@ class ProjectionLatticeReuse(unittest.TestCase):
 
     def test_family_handover_invalidates_after_prior_current_lookup(self) -> None:
         bundle = {
-            "schema": "bundle.v1", "id": "demo.handover.bundle", "label": "Demo handover",
+            "schema": "bundle.v1", "version": "v1", "id": "demo.handover.bundle", "label": "Demo handover",
             "fact_types": [{
-                "schema": "fact-type.v1", "id": "demo.handover.closure", "title": "Closure",
+                "schema": "fact-type.v1", "version": "v1", "id": "demo.handover.closure", "title": "Closure",
                 "nature": "determinable", "identity_keys": [{
                     "name": "family-horizon", "kind": "entity",
                     "entity_kind": "kernel.family-horizon",

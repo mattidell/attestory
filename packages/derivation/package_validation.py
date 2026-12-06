@@ -27,31 +27,16 @@ from typing import Any, Iterable, Mapping, TypeVar
 
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.derivation.loader import DerivationSchemas, PACKAGE_SCHEMA
-from packages.derivation.schema_capabilities import (
-    ALL_EXECUTABLE_RULE_AND_ATTACHMENT_SCHEMAS,
-    ALL_VALIDATION_GRAPH_SCHEMAS,
-    ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS,
-    ATTACHMENT_BFS_SCHEMAS,
-    ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
-    ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS,
-    ATTACHMENT_EXECUTABLE_SCHEMAS,
-    ATTACHMENT_ROW_SET_SCHEMAS,
-    PACKAGE_EXACT_ENTRYPOINT_SCHEMAS,
-    PACKAGE_READER_ROLE_SCHEMAS,
-    PACKAGE_UNIVERSE_GUARD_SCHEMAS,
-    RULE_ARTIFACT_SCHEMAS,
-    RULE_DECLARED_REFS_OUTSIDE_REQUIRES,
-    RULE_FIELD_REF_SCHEMAS,
-    RULE_FIELD_REF_TOP_LEVEL_SCHEMAS,
-    RULE_LINE2B_V9_SCHEMAS,
-    RULE_LINK_COUNT_SCHEMAS,
-    RULE_LINK_COVERAGE_SCHEMAS,
-    RULE_READER_ROLE_SCHEMAS,
-    RULE_REQUIRE_PAIRED_SCHEMAS,
-    RULE_SHARED_KEY_COUNT_SCHEMAS,
-    RULE_SUBJECT_OPTIONAL_SCHEMAS,
-    RULE_SUBJECT_SCHEMAS,
-    RULE_V13_SELECTION_SCHEMAS,
+from packages.derivation.shapes import (
+    has_adjustment_rows,
+    has_conditional_parts,
+    has_declared_shape,
+    has_derived_rows,
+    in_validation_graph,
+    is_attachment,
+    is_group_mapping,
+    is_rule,
+    takes_subject_selection,
 )
 from packages.tax.schedule1_adjustments_succession import (
     MIGRATION_ID,
@@ -85,9 +70,7 @@ def _families_reached(
 ) -> set[tuple[str, str]]:
     """(family_id, relationship) pairs this citizen structurally touches."""
     reached: set[tuple[str, str]] = set()
-    schema = citizen.get("schema")
-
-    if schema in RULE_ARTIFACT_SCHEMAS:
+    if is_rule(citizen):
         for symbol in citizen.get("requires", []):
             if symbol in families_by_subtotal:
                 reached.add((families_by_subtotal[symbol], "reads_subtotal"))
@@ -95,7 +78,7 @@ def _families_reached(
             for family_id in _iter_source_sets(expression):
                 reached.add((family_id, "itemizes_members"))
 
-    elif schema in ATTACHMENT_EXECUTABLE_SCHEMAS:
+    elif is_attachment(citizen):
         requirement = citizen.get("requirement", {})
         for symbol in requirement.get("subtotals", []):
             if symbol in families_by_subtotal:
@@ -220,7 +203,7 @@ def _validation_reach(
 ) -> set[tuple[str, str, str]]:
     reached = (
         _families_reached(member, families_by_subtotal)
-        if member.get("schema") in ALL_VALIDATION_GRAPH_SCHEMAS else set()
+        if in_validation_graph(member) else set()
     )
     reached.update(
         (family, "itemizes_members") for family in derived_row_families.get(member["id"], set())
@@ -238,7 +221,6 @@ def _predicate_depth(node: Any) -> int:
 
 
 _RULE_ROLES = frozenset({"computation", "applicability", "field-mapping", "cross-form-bridge"})
-_RULE_ARTIFACT_SCHEMAS = RULE_ARTIFACT_SCHEMAS
 _SCOPE_KEYS = ("tax_year", "jurisdiction", "family")
 
 # ADR-0061 Decision 5 non-confusion invariant (Finding 4 repair): Schedule D's
@@ -326,28 +308,12 @@ _PAIRING_SCOPED_LINE2B_SUBTOTALS = (
 # E14.2 (extended by ADR-0032): record-kind and contribution citizens are never
 # permissible rule/package dependencies. Runs consume facts, not process accounts
 # or contribution events.
-_NON_INPUT_SCHEMAS = frozenset({
-    "contribution.v1",
-    "contribution-record.v1",
-    "derivation-record.v1",
-    "derivation-record.v2",
-    "derivation-record.v3",
-    "derivation-record.v4",
-    "derivation-record.v5",
-    "derivation-record.v6",
-    "derivation-record.v7",
-    "derivation-record.v8",
-    "derivation-record.v9",
-    "derivation-record.v10",
-    "derivation-record.v11",
-})
+_NON_INPUT_SCHEMAS = frozenset({"contribution.v1", "contribution-record.v1", "derivation-record.v1"})
 
 # The closure-mapping schemas a package may carry. v3 adds the declared
 # closure question; every admission point reads this one set (never a literal).
 CLOSURE_MAPPING_SCHEMAS = frozenset({
-    "source-closure-mapping.v2",
-    "source-closure-mapping.v3",
-    "source-closure-mapping.v4",
+    "source-closure-mapping.v1",
 })
 
 # The declared question for one missing filer-supplied fact (artifact-package.v39).
@@ -370,43 +336,26 @@ CITATION_NAME_SCHEMAS = frozenset({"citation-name.v1"})
 # source-closure-mapping.v1) are intentionally excluded so they fail loud.
 _SUPPORTED_SEMANTIC_SCHEMAS = frozenset({
     "bundle.v1",
-    "bundle.v2",
     "checked-conclusion-binding.v1",
     "citation.v1",
     "dividend-universe.v1",
-    "dividend-universe.v2",
-    "dividend-universe.v3",
-    "dividend-universe.v4",
-    "fact-type.v2",
+    "fact-type.v1",
     "form-field.v1",
-    "form-field.v2",
-    "form-field.v3",
     "migration-artifact.v1",
     *sorted(INPUT_QUESTION_SCHEMAS),
     *sorted(FAMILY_BLOCK_EXPLANATION_SCHEMAS),
     *sorted(ANSWER_EXPLANATION_SCHEMAS),
     *sorted(CITATION_NAME_SCHEMAS),
     "operation-semantics.v1",
-    "operation-semantics.v2",
     "parameter-declaration.v1",
     "quantity-vocabulary.v1",
-    "quantity-vocabulary.v2",
-    "quantity-vocabulary.v3",
-    "quantity-vocabulary.v4",
-    "quantity-vocabulary.v5",
-    "quantity-vocabulary.v6",
-    "quantity-vocabulary.v7",
-    "quantity-vocabulary.v8",
-    "quantity-vocabulary.v9",
-    "quantity-vocabulary.v10",
-    "quantity-vocabulary.v11",
-    "quantity-vocabulary.v12",
     "role-canon.v1",
     *sorted(CLOSURE_MAPPING_SCHEMAS),
     "source-family.v1",
-    "source-family.v2",
     "taxable-interest-composition.v1",
-}) | ALL_EXECUTABLE_RULE_AND_ATTACHMENT_SCHEMAS | _NON_INPUT_SCHEMAS
+    "rule-artifact.v1",
+    "attachment-rule.v1",
+}) | _NON_INPUT_SCHEMAS
 
 
 @dataclass(frozen=True)
@@ -657,7 +606,7 @@ def _link_coverage_issues(
     fact_ids = {fact_id for fact_id, _version in fact_surface}
 
     for pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_LINK_COVERAGE_SCHEMAS:
+        if not is_rule(citizen):
             continue
         value_nodes = list(_iter_link_coverage_nodes(citizen.get("value")))
         when_nodes = list(_iter_link_coverage_nodes(citizen.get("when")))
@@ -687,7 +636,7 @@ def _link_coverage_issues(
                 ))
             publishers = [
                 other_pin for other_pin, other in resolved
-                if other.get("schema") in _RULE_ARTIFACT_SCHEMAS
+                if is_rule(other)
                 and other.get("publishes") == reductions
                 and not (other_pin["id"] == pin["id"] and other_pin["version"] == pin["version"])
             ]
@@ -712,16 +661,6 @@ def _link_coverage_issues(
     return issues
 
 
-def _core_calculations_version_number(package: Mapping[str, Any]) -> int | None:
-    """The numeric version of a core-calculations package, else ``None``."""
-    version = package.get("version")
-    if package.get("id") != "tax.us.2025.package.core-calculations" or not isinstance(version, str):
-        return None
-    if not version.startswith("v") or not version[1:].isdigit():
-        return None
-    return int(version[1:])
-
-
 def _exact_pin_key(pin: Any) -> tuple[str, str] | None:
     """``(id, version)`` for a well-formed exact pin, else ``None``."""
     if (
@@ -743,9 +682,9 @@ def _citation_name_fact_members(
     targets: dict[tuple[str, str], set[_MemberKey]] = {}
     for member_key, citizen in members:
         schema = citizen.get("schema")
-        if schema in {"bundle.v1", "bundle.v2"}:
+        if schema == "bundle.v1":
             facts = citizen.get("fact_types", ())
-        elif schema == "fact-type.v2":
+        elif schema == "fact-type.v1":
             facts = (citizen,)
         else:
             continue
@@ -777,7 +716,7 @@ def _subject_relationship_issues(
     fact_ids = {fact_id for fact_id, _version in fact_types_by_key}
 
     for pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_SUBJECT_SCHEMAS:
+        if not is_rule(citizen):
             continue
 
         subject = citizen.get("subject")
@@ -788,7 +727,7 @@ def _subject_relationship_issues(
         # refuses ``joined`` without ``subject``. v11 and v12 require it.
         # v14 (ADR 0078) carries the same optional-subject shape unchanged.
         return_level = (
-            citizen.get("schema") in RULE_SUBJECT_OPTIONAL_SCHEMAS and subject is None
+            is_rule(citizen) and subject is None
         )
         if subject_type is None and not return_level:
             issues.append(MemberIssue(
@@ -837,7 +776,7 @@ def _subject_relationship_issues(
                     "fact type and direction joined_contains_subject",
                 ))
 
-        if citizen.get("schema") in RULE_LINK_COUNT_SCHEMAS:
+        if is_rule(citizen):
             count_nodes = list(_iter_link_count_nodes(citizen.get("value")))
             when_count_nodes = list(_iter_link_count_nodes(citizen.get("when")))
             if when_count_nodes or (count_nodes and len(count_nodes) != 1):
@@ -899,7 +838,7 @@ def _shared_key_count_issues(
     """
     issues: list[MemberIssue] = []
     for pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_SHARED_KEY_COUNT_SCHEMAS:
+        if not is_rule(citizen):
             continue
         value_nodes = list(_iter_shared_key_count_nodes(citizen.get("value")))
         elsewhere = [
@@ -972,7 +911,7 @@ def _require_paired_issues(
     """
     issues: list[MemberIssue] = []
     for pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_REQUIRE_PAIRED_SCHEMAS:
+        if not is_rule(citizen):
             continue
         nodes = [
             node
@@ -1045,7 +984,7 @@ def _basis_issues(resolved: list[tuple[dict[str, Any], dict[str, Any]]]) -> list
     """
     issues: list[MemberIssue] = []
     for pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_ARTIFACT_SCHEMAS:
+        if not is_rule(citizen):
             continue
         claims_plain_case = any(
             literal == _PLAIN_CASE_SUPPORTED
@@ -1070,7 +1009,7 @@ def _basis_issues(resolved: list[tuple[dict[str, Any], dict[str, Any]]]) -> list
 
 def v13_selection_declarations(citizen: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """The paths and the default of a v13 (or v14) ``selection``, in declared order."""
-    if citizen.get("schema") not in RULE_V13_SELECTION_SCHEMAS:
+    if not takes_subject_selection(citizen):
         return []
     selection = citizen.get("selection")
     if not isinstance(selection, Mapping):
@@ -1147,9 +1086,9 @@ def _derived_attachment_authority_matches(
     if (
         _exact_pin_key(member) != _exact_pin_key(rows["publisher"])
         or member.get("subject") != subject
-        or member.get("schema") not in RULE_SUBJECT_SCHEMAS
+        or not is_rule(member)
         or member.get("role") != "computation"
-        or total.get("schema") not in RULE_V13_SELECTION_SCHEMAS
+        or not takes_subject_selection(total)
     ):
         return False
     declarations = v13_selection_declarations(total)
@@ -1273,20 +1212,20 @@ def _v13_selection_issues(
     issues: list[MemberIssue] = []
     publishers: dict[str, list[Mapping[str, Any]]] = {}
     for _pin, candidate in resolved:
-        if candidate.get("schema") in RULE_ARTIFACT_SCHEMAS and isinstance(candidate.get("publishes"), str):
+        if is_rule(candidate) and isinstance(candidate.get("publishes"), str):
             publishers.setdefault(candidate["publishes"], []).append(candidate)
     fact_surface = {
         (str(c.get("id")), str(c.get("version")))
-        for _p, c in resolved if c.get("schema") == "fact-type.v2"
+        for _p, c in resolved if c.get("schema") == "fact-type.v1"
     }
     fact_surface.update(
         (str(f.get("id")), str(f.get("version")))
-        for _p, c in resolved if c.get("schema") in ("bundle.v1", "bundle.v2")
+        for _p, c in resolved if c.get("schema") == "bundle.v1"
         for f in c.get("fact_types", []) if isinstance(f, Mapping)
     )
     families = {
         (str(c.get("id")), str(c.get("version"))): c
-        for _p, c in resolved if c.get("schema") in ("source-family.v1", "source-family.v2")
+        for _p, c in resolved if c.get("schema") == "source-family.v1"
     }
     family_members = {
         family_id: str(family.get("member_predicate", {}).get("fact_type"))
@@ -1294,13 +1233,8 @@ def _v13_selection_issues(
         if isinstance(family.get("member_predicate"), Mapping)
     }
 
-    from packages.tax.loader import selection_collect_satisfied_by_family
-    collect_by_family = selection_collect_satisfied_by_family(
-        str(package.get("id") or ""), str(package.get("version") or ""),
-    )
-
     for pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_V13_SELECTION_SCHEMAS or "selection" not in citizen:
+        if not takes_subject_selection(citizen) or "selection" not in citizen:
             continue
 
         def issue(code: str, detail: str) -> None:
@@ -1362,7 +1296,7 @@ def _v13_selection_issues(
             declared = set(subject_result_read_symbols(declaration))
             expected: list[str] = []
             satisfied: frozenset[tuple[str, str]] = frozenset()
-            if collect_by_family and declaration is not default:
+            if declaration is not default:
                 satisfied = _activity_satisfied_collects(declaration.get("activity"))
             value = declaration.get("value")
             reads = declaration.get("reads_subject_results")
@@ -1410,16 +1344,14 @@ def _reader_role_issues(
     resolved: list[tuple[dict[str, Any], dict[str, Any]]],
 ) -> list[MemberIssue]:
     """Validate the closed roles and their declared rule dependencies in v34."""
-    if package.get("schema") not in PACKAGE_READER_ROLE_SCHEMAS:
-        return []
     issues: list[MemberIssue] = []
     role_rules = [
         (pin, rule) for pin, rule in resolved
-        if rule.get("schema") in RULE_READER_ROLE_SCHEMAS
+        if is_rule(rule)
         and isinstance(rule.get("reader_role"), str)
     ]
     for pin, rule in resolved:
-        if rule.get("schema") in RULE_READER_ROLE_SCHEMAS and "lineNote" in rule and rule.get("reader_role") != "bare-statement-conclusion":
+        if is_rule(rule) and "lineNote" in rule and rule.get("reader_role") != "bare-statement-conclusion":
             issues.append(MemberIssue(
                 pin["id"], pin["version"], "READER_ROLE_TEXT_INVALID",
                 "lineNote is only valid on a bare-statement-conclusion rule",
@@ -1832,7 +1764,7 @@ def compile_validation_graph(
     for family_id in sorted(constrained_families):
         symbol = f"{family_id}.member-validation"
         producer = {
-            "schema": "rule-artifact.v5",
+            "schema": "rule-artifact.v1",
             "id": f"{family_id}.member-validation.synthesized",
             "version": families_by_id[family_id].get("version", "v1"),
             "scope": families_by_id[family_id].get("scope", {
@@ -1884,7 +1816,7 @@ def check_validation_graph(
     row_families = derived_row_families or {}
     for member in compiled_members:
         schema_val = member.get("schema")
-        authored_accounting = schema_val in ALL_VALIDATION_GRAPH_SCHEMAS
+        authored_accounting = in_validation_graph(member)
         if not authored_accounting and member["id"] not in row_families:
             continue
 
@@ -2045,7 +1977,7 @@ def validate_package(
     for param_id, param_version in parameter_keys:
         parameter_versions_by_id.setdefault(param_id, set()).add(param_version)
     for pin, citizen in resolved:
-        if citizen.get("schema") not in _RULE_ARTIFACT_SCHEMAS:
+        if not is_rule(citizen):
             continue
         for expression in _rule_expression_nodes(citizen):
             for param_id in _iter_parameter_and_table_refs(expression):
@@ -2072,7 +2004,7 @@ def validate_package(
     fact_defaults: dict[tuple[str, str], dict[str, Any]] = {}
 
     for pin, citizen in resolved:
-        if citizen["schema"] in {"bundle.v1", "bundle.v2"}:
+        if citizen["schema"] == "bundle.v1":
             for ft in citizen.get("fact_types", []):
                 fact_surface.add((ft["id"], ft.get("version", "v1")))
                 fact_types_by_key[(ft["id"], ft.get("version", "v1"))] = ft
@@ -2080,7 +2012,7 @@ def validate_package(
                     fact_quantities[ft["id"]] = ft["quantity"]
                 if "optional_default" in ft:
                     fact_defaults[(ft["id"], ft.get("version", "v1"))] = ft["optional_default"]["parameter"]
-        elif citizen["schema"] == "fact-type.v2":
+        elif citizen["schema"] == "fact-type.v1":
             fact_surface.add((citizen["id"], citizen["version"]))
             fact_types_by_key[(citizen["id"], citizen["version"])] = citizen
             if "quantity" in citizen:
@@ -2144,7 +2076,7 @@ def validate_package(
         any(citizen.get("id") == MIGRATION_ID for _pin, citizen in resolved)
         or SUCCESSOR_BUNDLE_ID in member_ids_for_succession
         or any(
-            citizen.get("schema") in RULE_ARTIFACT_SCHEMAS
+            is_rule(citizen)
             and citizen.get("id") == "tax.us.2025.rule.ss-benefits-worksheet"
             and _version_at_least(citizen.get("version"), 3)
             for _pin, citizen in resolved
@@ -2181,7 +2113,7 @@ def validate_package(
                 f"(records and contributions are not rule inputs)",
             ))
 
-        if citizen["schema"] in _RULE_ARTIFACT_SCHEMAS:
+        if is_rule(citizen):
             if pin_role != citizen["role"]:
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"package role {pin_role!r} != rule role {citizen['role']!r}"))
@@ -2223,17 +2155,11 @@ def validate_package(
                         f"line 1a/8a producer reads wash-sale (covered-w-*) symbol(s): "
                         f"{', '.join(confused_symbols)}",
                     ))
-        elif citizen["schema"] in {
-            "parameter-declaration.v1",
-            "quantity-vocabulary.v1",
-            "quantity-vocabulary.v2",
-            "quantity-vocabulary.v3",
-            "role-canon.v1",
-        }:
+        elif citizen["schema"] in {"parameter-declaration.v1", "quantity-vocabulary.v1", "role-canon.v1"}:
             if pin_role != "parameter":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"parameter declared as role {pin_role!r}"))
-        elif citizen["schema"] in {"form-field.v1", "form-field.v2", "form-field.v3"}:
+        elif citizen["schema"] == "form-field.v1":
             if pin_role != "form-field":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"form-field declared as role {pin_role!r}"))
@@ -2269,19 +2195,19 @@ def validate_package(
             if pin_role != "citation":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"citation declared as role {pin_role!r}"))
-        elif citizen["schema"] == "fact-type.v2":
+        elif citizen["schema"] == "fact-type.v1":
             if pin_role != "fact-type":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"fact-type declared as role {pin_role!r}"))
-        elif citizen["schema"] in {"bundle.v1", "bundle.v2"}:
+        elif citizen["schema"] == "bundle.v1":
             if pin_role != "fact-type-bundle":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"bundle declared as role {pin_role!r}"))
-        elif citizen["schema"] in {"operation-semantics.v1", "operation-semantics.v2"}:
+        elif citizen["schema"] == "operation-semantics.v1":
             if pin_role != "operation-semantics":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"operation-semantics declared as role {pin_role!r}"))
-        elif citizen["schema"] in {"dividend-universe.v1", "dividend-universe.v2", "dividend-universe.v3", "dividend-universe.v4"}:
+        elif citizen["schema"] == "dividend-universe.v1":
             if pin_role != "dividend-universe":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"dividend-universe declared as role {pin_role!r}"))
@@ -2289,7 +2215,7 @@ def validate_package(
             if pin_role != "checked-conclusion-binding":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"checked-conclusion-binding declared as role {pin_role!r}"))
-        elif citizen["schema"] in ATTACHMENT_EXECUTABLE_SCHEMAS:
+        elif is_attachment(citizen):
             if pin_role != "attachment-rule":
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"attachment-rule declared as role {pin_role!r}"))
@@ -2304,7 +2230,7 @@ def validate_package(
                 issues.append(MemberIssue(pin["id"], pin["version"], "SCOPE_MISMATCH",
                                           f"member scope {member_scope} != package scope {package_scope}"))
 
-        if citizen["schema"] in _RULE_ARTIFACT_SCHEMAS:
+        if is_rule(citizen):
             produced.setdefault(citizen["publishes"], []).append(pin["id"])
             for ref in {
                 name for expression in _rule_expression_nodes(citizen)
@@ -2333,7 +2259,7 @@ def validate_package(
         # Mapping exact joins validation
         if citizen["schema"] in CLOSURE_MAPPING_SCHEMAS:
             fact_pins: list[tuple[str, Any]] = []
-            if citizen["schema"] == "source-closure-mapping.v4":
+            if is_group_mapping(citizen):
                 fact_pins.append(("closure_fact_type", citizen.get("closure_fact_type")))
                 for row in citizen.get("families") or []:
                     if isinstance(row, dict):
@@ -2366,7 +2292,7 @@ def validate_package(
                                           f"answer-explanation fact_type {(ft_pin['id'], ft_pin['version'])} not in package fact surface"))
 
         # Form-field binds symbol & citation validation
-        if citizen["schema"] in {"form-field.v1", "form-field.v2", "form-field.v3"}:
+        if citizen["schema"] == "form-field.v1":
             cit_pin = citizen.get("citation")
             if cit_pin and _corpus_key(cit_pin["id"], cit_pin["version"]) not in citation_keys:
                 issues.append(MemberIssue(pin["id"], pin["version"], "CITATION_ABSENT",
@@ -2380,7 +2306,7 @@ def validate_package(
         (pin["id"], pin["version"]): citizen for pin, citizen in resolved
     }
     fam_members = {
-        c["id"]: c for _, c in resolved if c["schema"] in {"source-family.v1", "source-family.v2"}
+        c["id"]: c for _, c in resolved if c["schema"] == "source-family.v1"
     }
     iq_fact_types = {
         (c["fact_type"]["id"], c["fact_type"]["version"])
@@ -2451,7 +2377,7 @@ def validate_package(
         for _, sale_attachment in resolved:
             if (
                 sale_attachment["id"] != "tax.us.2025.rule.attachment.f8949"
-                or sale_attachment["schema"] not in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS
+                or not has_derived_rows(sale_attachment)
             ):
                 continue
             for sale_part in sale_attachment["itemizations"]:
@@ -2499,7 +2425,7 @@ def validate_package(
         ))
 
     for _pin, citizen in resolved:
-        if citizen.get("schema") not in RULE_LINE2B_V9_SCHEMAS:
+        if not has_declared_shape(citizen):
             continue
         selection = citizen.get("selection")
         aggregation = citizen.get("aggregation")
@@ -2583,7 +2509,7 @@ def validate_package(
             contract_source_families = {
                 (pin["id"], pin["version"]): family
                 for pin, family in resolved
-                if family.get("schema") in {"source-family.v1", "source-family.v2"}
+                if family.get("schema") == "source-family.v1"
             }
             expected_requires = {
                 "legacy": _DECLARED_LINE2B_BASE_REQUIRES | {
@@ -2893,7 +2819,7 @@ def validate_package(
 
     # 4. Form-field binds symbol closure
     for pin, citizen in resolved:
-        if citizen["schema"] in {"form-field.v1", "form-field.v2", "form-field.v3"}:
+        if citizen["schema"] == "form-field.v1":
             symbol = citizen["binds_symbol"]
             if symbol not in produced and symbol not in input_symbols:
                 issues.append(MemberIssue(pin["id"], pin["version"], "FORM_FIELD_BINDING_MISSING",
@@ -2909,8 +2835,6 @@ def validate_package(
     for pin, citizen in resolved:
         if citizen["schema"] in {
             "quantity-vocabulary.v1",
-            "quantity-vocabulary.v2",
-            "quantity-vocabulary.v3",
         }:
             quantity_vocabularies[citizen["id"]] = citizen["quantities"]
 
@@ -2938,17 +2862,17 @@ def validate_package(
         ft_id = source_families.get(symbol, symbol)
         ft_citizen = None
         for pin, citizen in resolved:
-            if citizen["schema"] in {"bundle.v1", "bundle.v2"}:
+            if citizen["schema"] == "bundle.v1":
                 for ft in citizen.get("fact_types", []):
                     if ft["id"] == ft_id:
                         ft_citizen = ft
                         break
-            elif citizen["schema"] == "fact-type.v2" and citizen["id"] == ft_id:
+            elif citizen["schema"] == "fact-type.v1" and citizen["id"] == ft_id:
                 ft_citizen = citizen
                 break
 
         if ft_citizen is not None:
-            if ft_citizen.get("schema") == "fact-type.v2" and ft_citizen.get("source_amount") is True:
+            if ft_citizen.get("schema") == "fact-type.v1" and ft_citizen.get("source_amount") is True:
                 if "quantity" not in ft_citizen:
                     issues.append(MemberIssue(ft_id, "", "QUANTITY_TAG_MISSING",
                                               f"source amount fact type {ft_id} is missing quantity tag"))
@@ -2958,7 +2882,7 @@ def validate_package(
 
     # 6. Force-declare same-quantity source aggregation (ADR-0028 decision 8)
     for pin, citizen in resolved:
-        if citizen["schema"] in _RULE_ARTIFACT_SCHEMAS:
+        if is_rule(citizen):
             inputs = citizen.get("requires", [])
             input_qs = []
             for inp in inputs:
@@ -2994,7 +2918,7 @@ def validate_package(
         if comp_member is None and S == "tax.us.2025.interest.taxable-total":
             for pin, citizen in resolved:
                 if (
-                    citizen["schema"] in _RULE_ARTIFACT_SCHEMAS
+                    is_rule(citizen)
                     and citizen.get("publishes") == S
                     and pin["id"] == "tax.us.2025.rule.form1040-line2b"
                 ):
@@ -3018,7 +2942,7 @@ def validate_package(
             comp_pin, comp_citizen = comp_member
             prod_rule = None
             for pin, citizen in resolved:
-                if citizen["schema"] in _RULE_ARTIFACT_SCHEMAS and citizen["publishes"] == S:
+                if is_rule(citizen) and citizen["publishes"] == S:
                     prod_rule = (pin, citizen)
                     break
             if prod_rule is None:
@@ -3050,7 +2974,7 @@ def validate_package(
                 declared_selection_route = (
                     rule_pin["id"] == "tax.us.2025.rule.form1040-line2b"
                     and rule_pin["version"] == "v8"
-                    and rule_citizen.get("schema") in RULE_LINE2B_V9_SCHEMAS
+                    and has_declared_shape(rule_citizen)
                 )
                 pairing_scoped_line2b = (
                     rule_pin["id"] == "tax.us.2025.rule.form1040-line2b"
@@ -3148,64 +3072,19 @@ def validate_package(
                             f"composition producer {composition_label} {composition_actual} do not form the exact declared slot surface {composition_expected}",
                         ))
 
-    # Interest-composition successor-graph coherence: each package version below
-    # must select one exact successor graph across composition, line-2b,
-    # form-field, and Schedule B content. Historical packages are deliberately
-    # outside this additive gate. Composition/line-2b/Schedule-B mixing is
-    # already caught by the slot-bijection checks above; the form-field content
-    # successor carries no such structural join, so it needs this explicit
-    # per-version coherence check.
-    _successor_graphs: dict[str, tuple[str, dict[str, tuple[str, str]]]] = {
-        "v9": ("K1_SUCCESSOR_GRAPH_MIXED", {
-            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v2"),
-            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v3", "v2"),
-            "tax.us.2025.form1040.line-2b": ("form-field.v3", "v3"),
-            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v2", "v2"),
-        }),
-        "v10": ("MD_SUCCESSOR_GRAPH_MIXED", {
-            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v3"),
-            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v3", "v3"),
-            "tax.us.2025.form1040.line-2b": ("form-field.v3", "v4"),
-            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v2", "v3"),
-        }),
-        "v37": ("NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED", {
-            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v4"),
-            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v3", "v7"),
-            "tax.us.2025.form1040.line-2b": ("form-field.v3", "v5"),
-            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v11", "v6"),
-        }),
-        "v38": ("NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED", {
-            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v4"),
-            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v9", "v8"),
-            "tax.us.2025.form1040.line-2b": ("form-field.v3", "v5"),
-            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v11", "v7"),
-        }),
-        "v68": ("NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED", {
-            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v4"),
-            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v9", "v8"),
-            "tax.us.2025.form1040.line-2b": ("form-field.v3", "v6"),
-            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v11", "v7"),
-        }),
-        "v96": ("NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED", {
-            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v4"),
-            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v9", "v8"),
-            "tax.us.2025.form1040.line-2b": ("form-field.v3", "v7"),
-            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v11", "v7"),
-        }),
-    }
-    # v38's nominee return graph holds for every later core-calculations
-    # version until a later entry in the table replaces it, so a new package
-    # version is checked without another edit here.
-    _core_version = _core_calculations_version_number(package)
-    _graph_key = str(package.get("version"))
-    if _graph_key not in _successor_graphs and _core_version is not None and _core_version > 38:
-        _graph_key = max(
-            (key for key in _successor_graphs if int(key[1:]) <= _core_version),
-            key=lambda key: int(key[1:]),
-        )
-    if package.get("id") == "tax.us.2025.package.core-calculations" and _graph_key in _successor_graphs:
+    # Interest-composition graph coherence: the core must carry exactly this
+    # composition, line 2b rule, line 2b form field and Schedule B together.
+    # The form-field content carries no structural join to the others, so it
+    # needs this explicit check.
+    if package.get("id") == "tax.us.2025.package.core-calculations":
         pkg_version = str(package.get("version"))
-        code, expected_successors = _successor_graphs[_graph_key]
+        code = "NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED"
+        expected_successors: dict[str, tuple[str, str]] = {
+            "tax.us.2025.interest-composition": ("taxable-interest-composition.v1", "v4"),
+            "tax.us.2025.rule.form1040-line2b": ("rule-artifact.v1", "v8"),
+            "tax.us.2025.form1040.line-2b": ("form-field.v1", "v7"),
+            "tax.us.2025.rule.attachment.schedule-b": ("attachment-rule.v1", "v7"),
+        }
         members_by_id = {pin["id"]: pin for pin in package["members"]}
         for member_id, (schema, version) in expected_successors.items():
             pin = members_by_id.get(member_id)
@@ -3214,114 +3093,94 @@ def validate_package(
                     member_id, str(pin.get("version", "") if pin else ""), code,
                     f"{pkg_version} requires {member_id}@{version} under {schema}, got {pin!r}",
                 ))
-        if _core_version is not None and _core_version >= 37:
-            # The v11 attachment exposes the nominee route as an exclusive
-            # selection path, while line 2b exposes the same route as a
-            # subtractand.  Keep this cross-citizen join load-bearing: a
-            # package mutation that changes both the v11 tie-out declaration
-            # and its path must still fail if it no longer names the shared
-            # dispatcher-B subtotal.  v37 onward, the versions are the ones
-            # this package's successor graph requires.
-            attachment_version = expected_successors["tax.us.2025.rule.attachment.schedule-b"][1]
-            line2b_version = expected_successors["tax.us.2025.rule.form1040-line2b"][1]
-            attachment = next(
-                (
-                    citizen for pin, citizen in resolved
-                    if pin["id"] == "tax.us.2025.rule.attachment.schedule-b"
-                    and pin["version"] == attachment_version
-                ),
-                None,
-            )
-            line2b = next(
-                (
-                    citizen for pin, citizen in resolved
-                    if pin["id"] == "tax.us.2025.rule.form1040-line2b"
-                    and pin["version"] == line2b_version
-                ),
-                None,
-            )
-            schedule_symbols: set[str] = set()
-            if isinstance(attachment, dict):
-                for part in attachment.get("itemizations", []):
-                    for adjustment in part.get("adjustment_rows", []):
-                        selection = adjustment.get("selection")
-                        selection_paths = selection.get("paths", []) if isinstance(selection, dict) else [adjustment]
-                        for selection_path in selection_paths:
-                            if isinstance(selection_path, dict) and isinstance(selection_path.get("subtotal_symbol"), str):
-                                schedule_symbols.add(selection_path["subtotal_symbol"])
-            if line2b_version == "v7":
-                line2b_symbols = set(_iter_ref_names(line2b.get("value"))) if isinstance(line2b, dict) else set()
-            else:
-                line2b_symbols = {
-                    ref
-                    for expression in _rule_expression_nodes(line2b or {})
-                    for ref in _iter_ref_names(expression)
-                }
-            shared_nominee_symbol = "tax.us.2025.interest.derived-nominee-subtotal"
-            if shared_nominee_symbol in line2b_symbols and shared_nominee_symbol not in schedule_symbols:
-                issues.append(MemberIssue(
-                    "tax.us.2025.rule.attachment.schedule-b",
-                    attachment_version,
-                    "NOMINEE_RETURN_SYMBOL_MISMATCH",
-                    f"{pkg_version} line 2b names the dispatcher-B nominee subtotal but Schedule B does not",
-                ))
+        # The v11 attachment exposes the nominee route as an exclusive
+        # selection path, while line 2b exposes the same route as a
+        # subtractand.  Keep this cross-citizen join load-bearing: a
+        # package mutation that changes both the v11 tie-out declaration
+        # and its path must still fail if it no longer names the shared
+        # dispatcher-B subtotal.  v37 onward, the versions are the ones
+        # this package's successor graph requires.
+        attachment_version = expected_successors["tax.us.2025.rule.attachment.schedule-b"][1]
+        line2b_version = expected_successors["tax.us.2025.rule.form1040-line2b"][1]
+        attachment = next(
+            (
+                citizen for pin, citizen in resolved
+                if pin["id"] == "tax.us.2025.rule.attachment.schedule-b"
+                and pin["version"] == attachment_version
+            ),
+            None,
+        )
+        line2b = next(
+            (
+                citizen for pin, citizen in resolved
+                if pin["id"] == "tax.us.2025.rule.form1040-line2b"
+                and pin["version"] == line2b_version
+            ),
+            None,
+        )
+        schedule_symbols: set[str] = set()
+        if isinstance(attachment, dict):
+            for part in attachment.get("itemizations", []):
+                for adjustment in part.get("adjustment_rows", []):
+                    selection = adjustment.get("selection")
+                    selection_paths = selection.get("paths", []) if isinstance(selection, dict) else [adjustment]
+                    for selection_path in selection_paths:
+                        if isinstance(selection_path, dict) and isinstance(selection_path.get("subtotal_symbol"), str):
+                            schedule_symbols.add(selection_path["subtotal_symbol"])
+        line2b_symbols = {
+            ref
+            for expression in _rule_expression_nodes(line2b or {})
+            for ref in _iter_ref_names(expression)
+        }
+        shared_nominee_symbol = "tax.us.2025.interest.derived-nominee-subtotal"
+        if shared_nominee_symbol in line2b_symbols and shared_nominee_symbol not in schedule_symbols:
+            issues.append(MemberIssue(
+                "tax.us.2025.rule.attachment.schedule-b",
+                attachment_version,
+                "NOMINEE_RETURN_SYMBOL_MISMATCH",
+                f"{pkg_version} line 2b names the dispatcher-B nominee subtotal but Schedule B does not",
+            ))
 
     # 8. Inbound Reachability validation (ADR-0027 decision 4)
     if "entrypoints" in package:
-        # Exact entrypoint pins are a package-schema generation contract starting
-        # at artifact-package.v20. Older published package schemas retain their
-        # historical semantics (version-inexact entrypoint roots remain valid).
-        # artifact-package.v22 (Track 1's additive successor) is v21's own
-        # entrypoint-pin contract unchanged (repair round 3 finding 3: v22 was
-        # missing from this set, so a stale or dangling entrypoint in a
-        # v22-schema package passed validation silently). v23 (migration-
-        # artifact.v1), v24 (declarative-validation-substrate-f8949's
-        # source-family.v2), v25 (rule-artifact.v6), v26 (rule-artifact.v7),
-        # and v29 (attachment-rule.v11) are likewise v21's own entrypoint-pin
-        # contract unchanged.
-        if package.get("schema") in PACKAGE_EXACT_ENTRYPOINT_SCHEMAS:
-            members_by_key = {
-                (pin["id"], pin["version"]): pin for pin in package["members"]
-            }
-            members_by_id = {pin["id"]: pin for pin in package["members"]}
-            for entry in package.get("entrypoints", []):
-                entry_id = entry.get("id")
-                entry_version = entry.get("version")
-                if not isinstance(entry_id, str) or not isinstance(entry_version, str):
-                    issues.append(MemberIssue(
-                        str(entry_id or package_id),
-                        str(entry_version or ""),
-                        "ENTRYPOINT_MALFORMED",
-                        f"entrypoint must declare string id and version, got {entry!r}",
-                    ))
-                    continue
-                if (entry_id, entry_version) in members_by_key:
-                    continue
-                if entry_id not in members_by_id:
-                    issues.append(MemberIssue(
-                        entry_id,
-                        entry_version,
-                        "ENTRYPOINT_DANGLING",
-                        f"entrypoint {entry_id}@{entry_version} names no package member",
-                    ))
-                else:
-                    actual = members_by_id[entry_id]["version"]
-                    issues.append(MemberIssue(
-                        entry_id,
-                        entry_version,
-                        "ENTRYPOINT_VERSION_MISMATCH",
-                        f"entrypoint {entry_id}@{entry_version} does not match member version {actual}",
-                    ))
+        # Entrypoints are exact {id, version} member pins.
+        members_by_key = {
+            (pin["id"], pin["version"]): pin for pin in package["members"]
+        }
+        members_by_id = {pin["id"]: pin for pin in package["members"]}
+        for entry in package.get("entrypoints", []):
+            entry_id = entry.get("id")
+            entry_version = entry.get("version")
+            if not isinstance(entry_id, str) or not isinstance(entry_version, str):
+                issues.append(MemberIssue(
+                    str(entry_id or package_id),
+                    str(entry_version or ""),
+                    "ENTRYPOINT_MALFORMED",
+                    f"entrypoint must declare string id and version, got {entry!r}",
+                ))
+                continue
+            if (entry_id, entry_version) in members_by_key:
+                continue
+            if entry_id not in members_by_id:
+                issues.append(MemberIssue(
+                    entry_id,
+                    entry_version,
+                    "ENTRYPOINT_DANGLING",
+                    f"entrypoint {entry_id}@{entry_version} names no package member",
+                ))
+            else:
+                actual = members_by_id[entry_id]["version"]
+                issues.append(MemberIssue(
+                    entry_id,
+                    entry_version,
+                    "ENTRYPOINT_VERSION_MISMATCH",
+                    f"entrypoint {entry_id}@{entry_version} does not match member version {actual}",
+                ))
 
         adj: dict[str, set[str]] = {m_id: set() for m_id in member_ids}
         exact_surface = bool(citation_names)
         adj_by_pin: dict[tuple[str, str], set[str]] = {}
         citation_edges: dict[tuple[str, str], set[tuple[str, str]]] = {}
-        # The historical v1 package remains an intentionally recorded RG-1
-        # refusal.  These are the v2 closure edges that its successor adopts;
-        # applying them retroactively would alter the historical contained
-        # issue surface without changing any v1 bytes.
-        closed_v2_surface = str(package.get("version")) != "v1"
         citation_fact_members = (
             _citation_name_fact_members(
                 ((pin["id"], pin["version"]), citizen) for pin, citizen in resolved
@@ -3329,7 +3188,7 @@ def validate_package(
         )
         bundles_for_fact: dict[str, set[str]] = {}
         for bundle_pin, bundle in resolved:
-            if bundle["schema"] not in {"bundle.v1", "bundle.v2"}:
+            if bundle["schema"] != "bundle.v1":
                 continue
             for fact in bundle.get("fact_types", []):
                 bundles_for_fact.setdefault(fact["id"], set()).add(bundle_pin["id"])
@@ -3352,12 +3211,12 @@ def validate_package(
         for _p2, c2 in resolved:
             if c2["schema"] in FAMILY_BLOCK_EXPLANATION_SCHEMAS and isinstance(c2.get("family_id"), str):
                 fbe_ids_by_family.setdefault(c2["family_id"], []).append(c2["id"])
-            if c2["schema"] in {"bundle.v1", "bundle.v2"}:
+            if c2["schema"] == "bundle.v1":
                 bundle_fact_type_ids.setdefault(c2["id"], set()).update(
                     ft["id"] for ft in c2.get("fact_types", [])
                 )
             if c2["schema"] in CLOSURE_MAPPING_SCHEMAS:
-                if c2["schema"] == "source-closure-mapping.v4":
+                if is_group_mapping(c2):
                     for listed_id in dict.fromkeys(
                         (row.get("member_fact_type") or {}).get("id")
                         for row in c2.get("families") or []
@@ -3376,9 +3235,9 @@ def validate_package(
             # The immutable role canon is authority for every package pin.  It
             # is therefore an inbound dependency of every other member, not a
             # decorative co-located document.
-            if closed_v2_surface and citizen["schema"] != "role-canon.v1":
+            if citizen["schema"] != "role-canon.v1":
                 member_edges.update(role_canons)
-            if citizen["schema"] in _RULE_ARTIFACT_SCHEMAS:
+            if is_rule(citizen):
                 declared_refs = set(citizen.get("requires", []))
                 # Only v3/v4 can declare refs outside `requires`: conditional
                 # dependency members are nested `ref` expressions in `when`.
@@ -3392,7 +3251,7 @@ def validate_package(
                 # declared-refs-outside-requires capability. v11 is v10's
                 # grammar plus subject/joined/direction, none of which are
                 # `ref` expressions; it carries the same capability.
-                if citizen["schema"] in RULE_DECLARED_REFS_OUTSIDE_REQUIRES:
+                if is_rule(citizen):
                     declared_refs.update(
                         ref for expression in _rule_expression_nodes(citizen)
                         for ref in _iter_ref_names(expression)
@@ -3400,8 +3259,7 @@ def validate_package(
                 for req in declared_refs:
                     for p_id in produced.get(req, []):
                         member_edges.add(p_id)
-                    if closed_v2_surface:
-                        member_edges.update(bundles_for_fact.get(binding_fact_types.get(req, ""), set()))
+                    member_edges.update(bundles_for_fact.get(binding_fact_types.get(req, ""), set()))
                 bound_names = {
                     name for expression in _rule_expression_nodes(citizen)
                     for name in _iter_bound_source_names(expression)
@@ -3417,14 +3275,13 @@ def validate_package(
                         ))
                     else:
                         member_edges.update(declaring)
-                if closed_v2_surface:
-                    for source_set in {
-                        value for expression in _rule_expression_nodes(citizen)
-                        for value in _iter_collect_source_sets(expression)
-                    }:
-                        for p2, c2 in resolved:
-                            if c2["schema"] == "source-family.v1" and c2["id"] == source_set:
-                                member_edges.add(p2["id"])
+                for source_set in {
+                    value for expression in _rule_expression_nodes(citizen)
+                    for value in _iter_collect_source_sets(expression)
+                }:
+                    for p2, c2 in resolved:
+                        if c2["schema"] == "source-family.v1" and c2["id"] == source_set:
+                            member_edges.add(p2["id"])
                 for pid in {
                     name for expression in _rule_expression_nodes(citizen)
                     for name in _iter_parameter_and_table_refs(expression)
@@ -3441,7 +3298,7 @@ def validate_package(
                 # The edge is what makes that rule a predecessor. The link
                 # fact type and the empty parameter are reached the same way.
                 # v11 admits the same link_coverage node; same edges.
-                if citizen["schema"] in RULE_LINK_COVERAGE_SCHEMAS:
+                if is_rule(citizen):
                     for node in _iter_link_coverage_nodes(citizen.get("value")):
                         links_name = node.get("links")
                         reductions_name = node.get("reductions")
@@ -3451,38 +3308,38 @@ def validate_package(
                                     member_edges.add(producer_id)
                         if isinstance(links_name, str):
                             for fact_pin, fact in resolved:
-                                if fact.get("schema") == "fact-type.v2" and fact.get("id") == links_name:
+                                if fact.get("schema") == "fact-type.v1" and fact.get("id") == links_name:
                                     member_edges.add(fact_pin["id"])
                             member_edges.update(bundles_for_fact.get(links_name, set()))
                         empty = node.get("empty")
                         parameter = empty.get("parameter") if isinstance(empty, dict) else None
                         if isinstance(parameter, dict) and parameter.get("id") in member_ids:
                             member_edges.add(parameter["id"])
-                if citizen["schema"] in RULE_LINK_COUNT_SCHEMAS:
+                if is_rule(citizen):
                     for node in _iter_link_count_nodes(citizen.get("value")):
                         links_name = node.get("links")
                         if isinstance(links_name, str):
                             for fact_pin, fact in resolved:
-                                if fact.get("schema") == "fact-type.v2" and fact.get("id") == links_name:
+                                if fact.get("schema") == "fact-type.v1" and fact.get("id") == links_name:
                                     member_edges.add(fact_pin["id"])
                             member_edges.update(bundles_for_fact.get(links_name, set()))
                 # ADR 0077 Part 1 (and ADR 0078's v14, unchanged here): the
                 # counted fact type is reached the same way a link_count's
                 # links fact type is.
-                if citizen["schema"] in RULE_SHARED_KEY_COUNT_SCHEMAS:
+                if is_rule(citizen):
                     for node in _iter_shared_key_count_nodes(citizen.get("value")):
                         counted_name = node.get("fact_type")
                         if isinstance(counted_name, str):
                             for fact_pin, fact in resolved:
-                                if fact.get("schema") == "fact-type.v2" and fact.get("id") == counted_name:
+                                if fact.get("schema") == "fact-type.v1" and fact.get("id") == counted_name:
                                     member_edges.add(fact_pin["id"])
                             member_edges.update(bundles_for_fact.get(counted_name, set()))
-                if citizen["schema"] in RULE_REQUIRE_PAIRED_SCHEMAS:
+                if is_rule(citizen):
                     for expression in _rule_expression_nodes(citizen):
                         for node in _iter_require_paired_nodes(expression):
                             for fact_name in _require_paired_names(node):
                                 for fact_pin, fact in resolved:
-                                    if fact.get("schema") == "fact-type.v2" and fact.get("id") == fact_name:
+                                    if fact.get("schema") == "fact-type.v1" and fact.get("id") == fact_name:
                                         member_edges.add(fact_pin["id"])
                                 member_edges.update(bundles_for_fact.get(fact_name, set()))
                 # v9 declarations carry exact dependency pins outside the
@@ -3490,7 +3347,7 @@ def validate_package(
                 # lockstep with the authorization-closure graph: the selected
                 # source family/fact surface and the aggregate's exact
                 # producer must all be reachable from the line-2b entrypoint.
-                if citizen["schema"] in RULE_LINE2B_V9_SCHEMAS:
+                if has_declared_shape(citizen):
                     selection = citizen.get("selection")
                     if isinstance(selection, dict):
                         for path in selection.get("paths", []):
@@ -3564,7 +3421,7 @@ def validate_package(
                             member_edges.add(fact_id)
                         else:
                             member_edges.update(bundles_for_fact.get(fact_id, set()))
-            elif citizen["schema"] in {"form-field.v1", "form-field.v2", "form-field.v3"}:
+            elif citizen["schema"] == "form-field.v1":
                 symbol = citizen["binds_symbol"]
                 for p_id in produced.get(symbol, []):
                     member_edges.add(p_id)
@@ -3573,7 +3430,7 @@ def validate_package(
                     member_edges.add(cit["id"])
             elif citizen["schema"] in CLOSURE_MAPPING_SCHEMAS:
                 closure_pins: list[Any] = []
-                if citizen["schema"] == "source-closure-mapping.v4":
+                if is_group_mapping(citizen):
                     closure_pins.append(citizen.get("closure_fact_type"))
                     for family_row in citizen.get("families") or []:
                         if isinstance(family_row, dict):
@@ -3584,7 +3441,7 @@ def validate_package(
                 for ft_pin in closure_pins:
                     if ft_pin and ft_pin["id"] in member_ids:
                         member_edges.add(ft_pin["id"])
-                    elif ft_pin and closed_v2_surface:
+                    elif ft_pin:
                         member_edges.update(bundles_for_fact.get(ft_pin["id"], set()))
             elif citizen["schema"] in CITATION_NAME_SCHEMAS:
                 citation_fact_key = _exact_pin_key(citizen.get("fact_type"))
@@ -3594,7 +3451,7 @@ def validate_package(
                 ft_pin = citizen.get("fact_type")
                 if ft_pin and ft_pin["id"] in member_ids:
                     member_edges.add(ft_pin["id"])
-                elif ft_pin and closed_v2_surface:
+                elif ft_pin:
                     member_edges.update(bundles_for_fact.get(ft_pin["id"], set()))
             elif citizen["schema"] in FAMILY_BLOCK_EXPLANATION_SCHEMAS:
                 if citizen["family_id"] in member_ids:
@@ -3602,7 +3459,7 @@ def validate_package(
                 ft_pin = citizen.get("fact_type")
                 if ft_pin and ft_pin["id"] in member_ids:
                     member_edges.add(ft_pin["id"])
-                elif ft_pin and closed_v2_surface:
+                elif ft_pin:
                     member_edges.update(bundles_for_fact.get(ft_pin["id"], set()))
             elif citizen["schema"] == "taxable-interest-composition.v1":
                 for c in citizen.get("constituents", []):
@@ -3618,12 +3475,12 @@ def validate_package(
                 for closure_id in closure_ids_by_fact_type.get(ft_id, ()):
                     member_edges.add(closure_id)
                 member_edges.update(fbe_ids_by_family.get(citizen["id"], ()))
-            elif citizen["schema"] == "source-family.v2":
+            elif citizen["schema"] == "source-family.v1":
                 ft_id = citizen["member_predicate"]["fact_type"]
                 for closure_id in closure_v4_ids_by_fact_type.get(ft_id, ()):
                     member_edges.add(closure_id)
                 member_edges.update(fbe_ids_by_family.get(citizen["id"], ()))
-            elif citizen["schema"] in ATTACHMENT_BFS_SCHEMAS:
+            elif is_attachment(citizen):
                 for part in citizen.get("itemizations", []):
                     authority = part.get("authority", {})
                     if authority.get("kind") == "composition":
@@ -3661,7 +3518,7 @@ def validate_package(
                                 dependency_pin = rows.get(pin_key, {})
                                 if dependency_pin.get("id") in member_ids:
                                     member_edges.add(dependency_pin["id"])
-                    if citizen["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS:
+                    if has_conditional_parts(citizen):
                         # v12: a conditional part's tie-out line and a limited
                         # part's limit symbol are read at run time, so their
                         # producers are inbound edges of the attachment.
@@ -3700,13 +3557,13 @@ def validate_package(
                         dependency_pin = trigger.get(pin_key, {})
                         if dependency_pin.get("id") in member_ids:
                             member_edges.add(dependency_pin["id"])
-            elif citizen["schema"] in {"bundle.v1", "bundle.v2"}:
+            elif citizen["schema"] == "bundle.v1":
                 for ft in citizen.get("fact_types", []):
                     if "quantity" in ft:
                         q_id = ft["quantity"]["id"]
                         if q_id in member_ids:
                             member_edges.add(q_id)
-                    optional_default = ft.get("optional_default") if closed_v2_surface else None
+                    optional_default = ft.get("optional_default")
                     if isinstance(optional_default, dict):
                         parameter = optional_default.get("parameter")
                         if isinstance(parameter, dict) and parameter.get("id") in member_ids:
@@ -3724,7 +3581,7 @@ def validate_package(
             }
             roots_by_pin.update(
                 (pin["id"], pin["version"]) for pin, citizen in resolved
-                if citizen["schema"] in {"form-field.v1", "form-field.v2", "form-field.v3"}
+                if citizen["schema"] == "form-field.v1"
             )
             pending = list(roots_by_pin)
             visited_pins = set(pending)
@@ -3748,7 +3605,7 @@ def validate_package(
             for entry in package.get("entrypoints", []):
                 roots.add(entry["id"])
             for pin, citizen in resolved:
-                if citizen["schema"] in {"form-field.v1", "form-field.v2", "form-field.v3"}:
+                if citizen["schema"] == "form-field.v1":
                     roots.add(pin["id"])
 
             queue = list(roots & member_ids)
@@ -3766,15 +3623,8 @@ def validate_package(
                     issues.append(MemberIssue(m_id, m_pin["version"], "MEMBER_UNREACHABLE",
                                              f"member {m_id} is unreachable from package entrypoints or form fields"))
 
-    # 9. Runtime universe guard (ADR-0035 production condition, adversary A2).
-    # The paper unrepresentability becomes a mechanical check: every collect
-    # must target the declared member fact type of a source family the package
-    # carries, and no rule may consume recorded-non-composable content named
-    # by a dividend-universe citizen. The collect-target half binds the
-    # package-language generations that postdate ADR-0035 (artifact-package.v3
-    # onward); the already-published v1/v2 instances are recorded history, the
-    # same posture as the v1 closure-edge exemption above.
-    universe_guard_active = package.get("schema") in PACKAGE_UNIVERSE_GUARD_SCHEMAS
+    # 9. Universe guard (ADR-0035): no rule may consume recorded-non-composable
+    # content named by a dividend-universe citizen.
     source_family_members = {
         citizen["id"]: citizen["member_predicate"]["fact_type"]
         for _, citizen in resolved
@@ -3796,8 +3646,6 @@ def validate_package(
     for _, citizen in resolved:
         if citizen["schema"] == "dividend-universe.v1":
             recorded_non_composable.add(citizen["recorded_boxes_fact_type"]["id"])
-        elif citizen["schema"] in {"dividend-universe.v2", "dividend-universe.v3", "dividend-universe.v4"}:
-            recorded_non_composable.add(citizen["recorded_boxes_fact_type"]["id"])
             for box in citizen.get("composable_boxes", []):
                 family = box.get("family") or {}
                 family_id = family.get("id")
@@ -3817,7 +3665,7 @@ def validate_package(
             if citizen.get("id") == "tax.us.2025.f1099div.7":
                 composable_box7_members.add(citizen["member_predicate"]["fact_type"])
                 successor_box7_member = True
-        if citizen["schema"] == "fact-type.v2":
+        if citizen["schema"] == "fact-type.v1":
             if (
                 citizen.get("id") == "tax.us.2025.f1099div.recorded-boxes"
                 and citizen.get("version") == "v1"
@@ -3826,13 +3674,13 @@ def validate_package(
             if citizen.get("id") == "tax.us.2025.f1099div.box2a-capital-gain-distribution":
                 successor_box2a_member = True
                 composable_box2a_members.add(citizen["id"])
-        if citizen["schema"] in _RULE_ARTIFACT_SCHEMAS:
+        if is_rule(citizen):
             if (
                 citizen.get("id") == "tax.us.2025.rule.form1040-line2a"
                 and citizen.get("version") == "v1"
             ):
                 historical_line2a_v1 = True
-        if citizen["schema"] == "bundle.v2":
+        if citizen["schema"] == "bundle.v1":
             for fact_type in citizen.get("fact_types", []):
                 if (
                     fact_type.get("id") == "tax.us.2025.f1099div.recorded-boxes"
@@ -3889,7 +3737,7 @@ def validate_package(
             "box-8 family members; exclusive graphs only",
         ))
     for pin, citizen in resolved:
-        if citizen["schema"] not in _RULE_ARTIFACT_SCHEMAS:
+        if not is_rule(citizen):
             continue
         collect_names: set[str] = set()
         for expression in _rule_expression_nodes(citizen):
@@ -3897,16 +3745,6 @@ def validate_package(
                 name = collect.get("name")
                 if isinstance(name, str):
                     collect_names.add(name)
-                collect_set = collect.get("source_set")
-                if not universe_guard_active:
-                    continue
-                declared_member = source_family_members.get(str(collect_set))
-                if declared_member is None:
-                    issues.append(MemberIssue(pin["id"], pin["version"], "COLLECT_TARGET_NOT_FAMILY",
-                                              f"collect names source_set {collect_set!r}, which no package source-family declares"))
-                elif name != declared_member:
-                    issues.append(MemberIssue(pin["id"], pin["version"], "COLLECT_TARGET_NOT_FAMILY",
-                                              f"collect targets {name!r}, not the declared member fact type {declared_member!r} of family {collect_set!r}"))
         consumed = collect_names | set(citizen.get("requires", []))
         consumed.update(
             ref for expression in _rule_expression_nodes(citizen)
@@ -3961,7 +3799,7 @@ def validate_package(
     # a boolean or otherwise falsy-encodable Part III answer fact type on an
     # attachment is rejected at admission.
     for pin, citizen in resolved:
-        if citizen["schema"] not in ATTACHMENT_EXECUTABLE_SCHEMAS:
+        if not is_attachment(citizen):
             continue
         answers = list(citizen["completeness"]["required_answers"])
         for branch in citizen["completeness"].get("branch_requirements", []):
@@ -4051,7 +3889,7 @@ def validate_package(
     # alone cannot prove that a row set belongs to its declared family or that
     families_by_key = {
         (citizen["id"], citizen["version"]): citizen
-        for _, citizen in resolved if citizen["schema"] in {"source-family.v1", "source-family.v2"}
+        for _, citizen in resolved if citizen["schema"] == "source-family.v1"
     }
     compositions_by_key = {
         (citizen["id"], citizen["version"]): citizen
@@ -4071,9 +3909,9 @@ def validate_package(
     derived_row_families: dict[str, set[str]] = {}
     derived_subtotal_families: dict[str, str] = {}
     for pin, citizen in resolved:
-        if citizen["schema"] not in ATTACHMENT_ROW_SET_SCHEMAS:
+        if not is_attachment(citizen):
             continue
-        if citizen["schema"] in ATTACHMENT_DERIVED_POSITIVE_ROW_SCHEMAS:
+        if has_derived_rows(citizen):
             part_ids = [part["part_id"] for part in citizen["itemizations"]]
             if len(set(part_ids)) != len(part_ids):
                 issues.append(MemberIssue(
@@ -4130,7 +3968,7 @@ def validate_package(
                 if actual_slots != authority_slots:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_SINGLE_FAMILY_BIJECTION_MISMATCH",
                                               f"part {part['part_id']!r} row sets {actual_slots} do not exactly equal authority {authority_slots}"))
-                limited_to = part["tie_out"].get("limited_to") if citizen["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS else None
+                limited_to = part["tie_out"].get("limited_to") if has_conditional_parts(citizen) else None
                 if limited_to is not None:
                     # v12: a limited part's line is the lesser of the rows' subtotal and the limit,
                     # so it is not the family subtotal; the limit must be a published symbol
@@ -4144,12 +3982,12 @@ def validate_package(
                 elif family is not None and part["tie_out"]["line_symbol"] != family["authorizes_subtotal"]:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
                                               f"part {part['part_id']!r} line symbol does not equal its family subtotal"))
-                if citizen["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and part.get("applies_when") == "line_nonzero" \
+                if has_conditional_parts(citizen) and part.get("applies_when") == "line_nonzero" \
                         and part["tie_out"]["line_symbol"] not in row_publishers:
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
                                               f"part {part['part_id']!r} applies on its line, which no package rule publishes"))
             else:
-                if citizen["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and (
+                if has_conditional_parts(citizen) and (
                     part.get("applies_when") == "family_nonempty" or part["tie_out"].get("limited_to") is not None
                 ):
                     issues.append(MemberIssue(pin["id"], pin["version"], "ATTACHMENT_LINE_AUTHORITY_MISMATCH",
@@ -4168,7 +4006,7 @@ def validate_package(
                                               f"part {part['part_id']!r} names absent composition {comp_pin}"))
                 elif part["tie_out"]["line_symbol"] != comp["publishes"]:
                     subtractive_positive_basis = (
-                        citizen["schema"] in ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS
+                        has_adjustment_rows(citizen)
                         and part["tie_out"].get("operation") == "subtract"
                         and bool(part.get("adjustment_rows"))
                         and comp.get("publishes") == "tax.us.2025.interest.positive-total"
@@ -4182,7 +4020,7 @@ def validate_package(
     # closed, typed subtractive surface.  The schema fixes the vocabulary;
     # admission fixes the joins and the signed whole-part surface.
     for pin, citizen in resolved:
-        if citizen["schema"] not in ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS:
+        if not has_adjustment_rows(citizen):
             continue
         for part in citizen["itemizations"]:
             actual_positive = [row_set["subtotal_symbol"] for row_set in part["row_sets"]]
@@ -4325,7 +4163,7 @@ def validate_package(
                                               f"part {part['part_id']!r} names absent composition {comp_pin}"))
                 elif tie_out["line_symbol"] != comp["publishes"]:
                     subtractive_positive_basis = (
-                        citizen["schema"] in ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS
+                        has_adjustment_rows(citizen)
                         and tie_out.get("operation") == "subtract"
                         and bool(part.get("adjustment_rows"))
                         and comp.get("publishes") == "tax.us.2025.interest.positive-total"
@@ -4367,7 +4205,7 @@ def validate_package(
         # 1/6b); the conditional_dependency_set/category_literal domain-match
         # check applies identically. v11 is v10's grammar plus
         # subject/joined/direction; the same when/value shape applies.
-        if citizen["schema"] not in RULE_DECLARED_REFS_OUTSIDE_REQUIRES:
+        if not is_rule(citizen):
             continue
         member_names = {
             name for expression in _rule_expression_nodes(citizen)
@@ -4426,14 +4264,7 @@ def validate_package(
     # value_schema.properties. Misspelled fields and field-on-scalar are
     # rejected here, never as a silent None/zero at evaluation.
     for pin, citizen in resolved:
-        if citizen["schema"] not in RULE_FIELD_REF_SCHEMAS:
-            continue
-        if citizen["schema"] in RULE_FIELD_REF_TOP_LEVEL_SCHEMAS:
-            issues.extend(check_field_ref_bindings(
-                citizen, {}, binding_fact_types_local,
-                fact_types_by_key=fact_types_by_key,
-                binding_versions=binding_versions,
-            ))
+        if not is_rule(citizen):
             continue
         for expression in _rule_expression_nodes(citizen):
             field_rule = dict(citizen)
@@ -4458,7 +4289,7 @@ def validate_package(
     families_by_id: dict[str, dict[str, Any]] = {}
     families_by_subtotal: dict[str, str] = {}
     for _pin, citizen in resolved:
-        if citizen["schema"] in {"source-family.v1", "source-family.v2"}:
+        if citizen["schema"] == "source-family.v1":
             families_by_id[citizen["id"]] = citizen
             families_by_subtotal[citizen["authorizes_subtotal"]] = citizen["id"]
     for symbol, family_id in derived_subtotal_families.items():

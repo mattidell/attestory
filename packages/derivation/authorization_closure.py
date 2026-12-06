@@ -6,17 +6,13 @@ adopted package. Reachability reuses, read-only, the expression-tree
 walkers ``package_validation.py`` already uses for its entrypoint-rooted
 BFS, and roots that walk at the composed rule(s) instead.
 
-Adjacency covers every schema kind that BFS actually emits edges for
-(rule-artifact.v1–v11, form-field.v1–v3, source-closure-mapping.v2/v3, input-question.v1,
-taxable-interest-composition.v1, source-family.v1, attachment-rule.v6/v8,
-bundle.v1/v2, and role-canon.v1 as an inbound dependency of every other
-member). ``source-family.v2`` uses the same member-predicate / collect
-edges as v1 so a package that has migrated families still closes.
-A ``rule-artifact.v10`` or ``rule-artifact.v11`` ``link_coverage`` node adds
-the same edges package validation adds: the reduction publisher, the link
-fact type, bundles that contain that fact type, and ``empty.parameter``.
-``rule-artifact.v11``'s own ``subject``/``joined``/``direction`` pins add no
-edge here (ADR 0076 admission-only successor; Track 5a).
+Adjacency covers every member kind that BFS emits edges for: rules,
+form fields, closure mappings, input questions and answer explanations,
+compositions, source families, attachments, bundles, family-block
+explanations, citation names, and role-canon as an inbound dependency of
+every other member. A ``link_coverage`` node adds the same edges package
+validation adds: the reduction publisher, the link fact type, bundles that
+contain that fact type, and ``empty.parameter``.
 
 This module does not edit ``package_validation.py``.
 """
@@ -50,15 +46,11 @@ from packages.derivation.package_validation import (
     v13_selection_declarations,
 )
 
-from packages.derivation.schema_capabilities import (
-    ATTACHMENT_BFS_SCHEMAS,
-    RULE_ARTIFACT_SCHEMAS,
-    RULE_DECLARED_REFS_OUTSIDE_REQUIRES,
-    RULE_LINE2B_V9_SCHEMAS,
-    RULE_LINK_COUNT_SCHEMAS,
-    RULE_LINK_COVERAGE_SCHEMAS,
-    RULE_REQUIRE_PAIRED_SCHEMAS,
-    RULE_SHARED_KEY_COUNT_SCHEMAS,
+from packages.derivation.shapes import (
+    has_declared_shape,
+    is_attachment,
+    is_group_mapping,
+    is_rule,
 )
 
 Citizen = dict[str, Any]
@@ -73,20 +65,9 @@ def _pinned_corpus(corpus: Corpus) -> dict[MemberPin, Citizen]:
         for key, citizen in corpus.items()
     }
 
-_RULE_ARTIFACT_SCHEMAS = RULE_ARTIFACT_SCHEMAS
-_RULE_DECLARED_REFS_OUTSIDE_REQUIRES = RULE_DECLARED_REFS_OUTSIDE_REQUIRES
-_FORM_FIELD_SCHEMAS = frozenset({"form-field.v1", "form-field.v2", "form-field.v3"})
-_BUNDLE_SCHEMAS = frozenset({"bundle.v1", "bundle.v2"})
-_SOURCE_FAMILY_SCHEMAS = frozenset({"source-family.v1", "source-family.v2"})
-_ATTACHMENT_RULE_BFS_SCHEMAS = ATTACHMENT_BFS_SCHEMAS
-
-
-def _closed_v2_surface(package: Mapping[str, Any] | None) -> bool:
-    # Historical artifact-package.v1 keeps its recorded RG-1 refusal; every
-    # later package, and a corpus with no package wrapper, uses v2 edges.
-    if package is None:
-        return True
-    return str(package.get("version")) != "v1"
+_FORM_FIELD_SCHEMAS = frozenset({"form-field.v1"})
+_BUNDLE_SCHEMAS = frozenset({"bundle.v1"})
+_SOURCE_FAMILY_SCHEMAS = frozenset({"source-family.v1"})
 
 
 def _binding_fact_types(package: Mapping[str, Any] | None) -> dict[str, str]:
@@ -132,7 +113,6 @@ def build_pinned_dependency_edges(
         pins_by_id.setdefault(pin[0], set()).add(pin)
     ids = pins_by_id.keys()
     edges: dict[MemberPin, set[MemberPin]] = {}
-    closed = _closed_v2_surface(package)
     binding_fact_types = _binding_fact_types(package)
     citation_fact_members = (
         _citation_name_fact_members(corpus.items())
@@ -146,7 +126,7 @@ def build_pinned_dependency_edges(
     role_canons: set[MemberPin] = set()
     for pin, citizen in corpus.items():
         schema = citizen.get("schema", "")
-        if schema in _RULE_ARTIFACT_SCHEMAS and "publishes" in citizen:
+        if is_rule(citizen) and "publishes" in citizen:
             produced.setdefault(citizen["publishes"], []).append(pin)
         if schema in _BUNDLE_SCHEMAS:
             for fact in citizen.get("fact_types", []):
@@ -162,41 +142,38 @@ def build_pinned_dependency_edges(
         dependencies: set[str] = set()
         pinned_dependencies = edges[pin] = set()
         schema = citizen.get("schema", "")
-        if closed and schema != "role-canon.v1":
+        if schema != "role-canon.v1":
             pinned_dependencies.update(role_canons)
 
-        if schema in _RULE_ARTIFACT_SCHEMAS:
+        if is_rule(citizen):
             when = citizen.get("when", True)
             value = citizen.get("value", {})
             expressions = _rule_expression_nodes(citizen)
             declared_refs = set(citizen.get("requires", []))
-            if schema in _RULE_DECLARED_REFS_OUTSIDE_REQUIRES:
-                declared_refs.update(
-                    ref for expression in expressions
-                    for ref in _iter_ref_names(expression)
-                )
-                if schema in RULE_LINE2B_V9_SCHEMAS:
-                    selection = citizen.get("selection")
-                    if isinstance(selection, dict):
-                        for path in selection.get("paths", []):
-                            if isinstance(path, dict):
-                                declared_refs.update(path.get("requires", []))
-                        default = selection.get("default")
-                        if isinstance(default, dict):
-                            declared_refs.update(default.get("requires", []))
+            declared_refs.update(
+                ref for expression in expressions
+                for ref in _iter_ref_names(expression)
+            )
+            if has_declared_shape(citizen):
+                selection = citizen.get("selection")
+                if isinstance(selection, dict):
+                    for path in selection.get("paths", []):
+                        if isinstance(path, dict):
+                            declared_refs.update(path.get("requires", []))
+                    default = selection.get("default")
+                    if isinstance(default, dict):
+                        declared_refs.update(default.get("requires", []))
             for req in declared_refs:
                 for producer_pin in produced.get(req, []):
                     pinned_dependencies.add(producer_pin)
-                if closed:
-                    pinned_dependencies.update(
-                        bundles_for_fact.get(binding_fact_types.get(req, ""), set())
-                    )
-            if closed:
-                for source_set in {
-                    name for expression in expressions
-                    for name in _iter_collect_source_sets(expression)
-                }:
-                    pinned_dependencies.update(families_by_id.get(source_set, ()))
+                pinned_dependencies.update(
+                    bundles_for_fact.get(binding_fact_types.get(req, ""), set())
+                )
+            for source_set in {
+                name for expression in expressions
+                for name in _iter_collect_source_sets(expression)
+            }:
+                pinned_dependencies.update(families_by_id.get(source_set, ()))
             for name in {
                 value for expression in expressions
                 for value in _iter_bound_source_names(expression)
@@ -218,50 +195,46 @@ def build_pinned_dependency_edges(
                     pinned_dependencies.update(
                         target for target in pins_by_id[cite_id] if cite_ver is None or target[1] == cite_ver
                     )
-            if schema in RULE_LINK_COVERAGE_SCHEMAS:
-                for node in _iter_link_coverage_nodes(value):
-                    links_name = node.get("links")
-                    reductions_name = node.get("reductions")
-                    if isinstance(reductions_name, str):
-                        for producer_pin in produced.get(reductions_name, []):
-                            if producer_pin != pin:
-                                pinned_dependencies.add(producer_pin)
-                    if isinstance(links_name, str):
+            for node in _iter_link_coverage_nodes(value):
+                links_name = node.get("links")
+                reductions_name = node.get("reductions")
+                if isinstance(reductions_name, str):
+                    for producer_pin in produced.get(reductions_name, []):
+                        if producer_pin != pin:
+                            pinned_dependencies.add(producer_pin)
+                if isinstance(links_name, str):
+                    for other_pin, other in corpus.items():
+                        if (
+                            other.get("schema") == "fact-type.v1"
+                            and other.get("id") == links_name
+                        ):
+                            pinned_dependencies.add(other_pin)
+                    pinned_dependencies.update(bundles_for_fact.get(links_name, set()))
+                empty = node.get("empty")
+                parameter = empty.get("parameter") if isinstance(empty, dict) else None
+                if isinstance(parameter, dict) and parameter.get("id") in ids:
+                    dependencies.add(parameter["id"])
+            for node in _iter_link_count_nodes(value):
+                links_name = node.get("links")
+                if isinstance(links_name, str):
+                    for other_pin, other in corpus.items():
+                        if other.get("schema") == "fact-type.v1" and other.get("id") == links_name:
+                            pinned_dependencies.add(other_pin)
+                    pinned_dependencies.update(bundles_for_fact.get(links_name, set()))
+            for node in _iter_shared_key_count_nodes(value):
+                counted_name = node.get("fact_type")
+                if isinstance(counted_name, str):
+                    for other_pin, other in corpus.items():
+                        if other.get("schema") == "fact-type.v1" and other.get("id") == counted_name:
+                            pinned_dependencies.add(other_pin)
+                    pinned_dependencies.update(bundles_for_fact.get(counted_name, set()))
+            for expression in expressions:
+                for node in _iter_require_paired_nodes(expression):
+                    for fact_name in _require_paired_names(node):
                         for other_pin, other in corpus.items():
-                            if (
-                                other.get("schema") == "fact-type.v2"
-                                and other.get("id") == links_name
-                            ):
+                            if other.get("schema") == "fact-type.v1" and other.get("id") == fact_name:
                                 pinned_dependencies.add(other_pin)
-                        pinned_dependencies.update(bundles_for_fact.get(links_name, set()))
-                    empty = node.get("empty")
-                    parameter = empty.get("parameter") if isinstance(empty, dict) else None
-                    if isinstance(parameter, dict) and parameter.get("id") in ids:
-                        dependencies.add(parameter["id"])
-            if schema in RULE_LINK_COUNT_SCHEMAS:
-                for node in _iter_link_count_nodes(value):
-                    links_name = node.get("links")
-                    if isinstance(links_name, str):
-                        for other_pin, other in corpus.items():
-                            if other.get("schema") == "fact-type.v2" and other.get("id") == links_name:
-                                pinned_dependencies.add(other_pin)
-                        pinned_dependencies.update(bundles_for_fact.get(links_name, set()))
-            if schema in RULE_SHARED_KEY_COUNT_SCHEMAS:
-                for node in _iter_shared_key_count_nodes(value):
-                    counted_name = node.get("fact_type")
-                    if isinstance(counted_name, str):
-                        for other_pin, other in corpus.items():
-                            if other.get("schema") == "fact-type.v2" and other.get("id") == counted_name:
-                                pinned_dependencies.add(other_pin)
-                        pinned_dependencies.update(bundles_for_fact.get(counted_name, set()))
-            if schema in RULE_REQUIRE_PAIRED_SCHEMAS:
-                for expression in expressions:
-                    for node in _iter_require_paired_nodes(expression):
-                        for fact_name in _require_paired_names(node):
-                            for other_pin, other in corpus.items():
-                                if other.get("schema") == "fact-type.v2" and other.get("id") == fact_name:
-                                    pinned_dependencies.add(other_pin)
-                            pinned_dependencies.update(bundles_for_fact.get(fact_name, set()))
+                        pinned_dependencies.update(bundles_for_fact.get(fact_name, set()))
             # ADR 0077 Parts 3 and 4: the same edges package validation
             # adds for a v13 selection.
             for declaration in v13_selection_declarations(citizen):
@@ -278,10 +251,10 @@ def build_pinned_dependency_edges(
                     if not isinstance(activity_fact, str):
                         continue
                     for other_pin, other in corpus.items():
-                        if other.get("schema") == "fact-type.v2" and other.get("id") == activity_fact:
+                        if other.get("schema") == "fact-type.v1" and other.get("id") == activity_fact:
                             pinned_dependencies.add(other_pin)
                     pinned_dependencies.update(bundles_for_fact.get(activity_fact, set()))
-            if schema in RULE_LINE2B_V9_SCHEMAS:
+            if has_declared_shape(citizen):
                 selection = citizen.get("selection")
                 if isinstance(selection, dict):
                     for path in selection.get("paths", []):
@@ -323,7 +296,7 @@ def build_pinned_dependency_edges(
 
         elif schema in CLOSURE_MAPPING_SCHEMAS:
             fact_pins = []
-            if schema == "source-closure-mapping.v4":
+            if is_group_mapping(citizen):
                 fact_pins.append(citizen.get("closure_fact_type"))
                 for row in citizen.get("families") or []:
                     if isinstance(row, dict):
@@ -337,7 +310,7 @@ def build_pinned_dependency_edges(
                 fact_id = fact_pin.get("id")
                 if fact_id in ids:
                     dependencies.add(fact_id)
-                elif closed and isinstance(fact_id, str):
+                elif isinstance(fact_id, str):
                     pinned_dependencies.update(bundles_for_fact.get(fact_id, set()))
 
         elif schema in CITATION_NAME_SCHEMAS:
@@ -351,7 +324,7 @@ def build_pinned_dependency_edges(
                 fact_id = fact_pin.get("id")
                 if fact_id in ids:
                     dependencies.add(fact_id)
-                elif closed and isinstance(fact_id, str):
+                elif isinstance(fact_id, str):
                     pinned_dependencies.update(bundles_for_fact.get(fact_id, set()))
 
         elif schema in FAMILY_BLOCK_EXPLANATION_SCHEMAS:
@@ -363,7 +336,7 @@ def build_pinned_dependency_edges(
                 fact_id = fact_pin.get("id")
                 if fact_id in ids:
                     dependencies.add(fact_id)
-                elif closed and isinstance(fact_id, str):
+                elif isinstance(fact_id, str):
                     pinned_dependencies.update(bundles_for_fact.get(fact_id, set()))
 
         elif schema == "taxable-interest-composition.v1":
@@ -384,7 +357,7 @@ def build_pinned_dependency_edges(
                 for other_pin, other in corpus.items():
                     if other.get("schema") not in CLOSURE_MAPPING_SCHEMAS:
                         continue
-                    if other.get("schema") == "source-closure-mapping.v4":
+                    if is_group_mapping(other):
                         listed = [
                             (row.get("member_fact_type") or {}).get("id")
                             for row in other.get("families") or []
@@ -397,7 +370,7 @@ def build_pinned_dependency_edges(
                     if isinstance(member_pin, dict) and member_pin.get("id") == fact_type:
                         pinned_dependencies.add(other_pin)
 
-        elif schema in _ATTACHMENT_RULE_BFS_SCHEMAS:
+        elif is_attachment(citizen):
             for part in citizen.get("itemizations", []):
                 if not isinstance(part, dict):
                     continue
@@ -477,7 +450,7 @@ def build_pinned_dependency_edges(
                 quantity = fact.get("quantity")
                 if isinstance(quantity, dict) and quantity.get("id") in ids:
                     dependencies.add(quantity["id"])
-                optional_default = fact.get("optional_default") if closed else None
+                optional_default = fact.get("optional_default")
                 if isinstance(optional_default, dict):
                     parameter = optional_default.get("parameter")
                     if isinstance(parameter, dict) and parameter.get("id") in ids:

@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.noncovered-lt.vocabulary",
   "version": "v2",
   "label": "Vocabulary for long-term sales whose basis was not reported to the IRS",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-lt-txn",
       "version": "v1",
       "title": "One long-term sale whose basis was not reported to the IRS. The filer supplies the basis.",
@@ -76,7 +76,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-lt.source-closure",
       "version": "v1",
       "title": "Closure of the long-term basis-not-reported sale family.",

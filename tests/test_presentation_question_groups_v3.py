@@ -50,7 +50,7 @@ OLD_V2 = ROOT / "packages/sample_data/derivation/explanation_sharing/presentatio
 
 def _demo_fact_type(fact_type_id: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_type_id,
         "version": "v1",
         "nature": "determinable",
@@ -99,7 +99,7 @@ def test_projection_links_only_the_exact_missing_statement_target() -> None:
     second_statement = "demo.statement.second"
     statement_kind = "demo.statement"
     fact_type = {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_type_id,
         "version": "v1",
         "nature": "determinable",
@@ -144,7 +144,7 @@ def test_projection_links_only_the_exact_missing_statement_target() -> None:
     field = copy.deepcopy(L2_FIELD)
     field.update(id="demo.field.statement-question", binds_symbol="demo.symbol.statement-question")
     rule = {
-        "schema": "rule-artifact.v2",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.statement-question",
         "publishes": "demo.symbol.statement-question",
     }
@@ -237,7 +237,7 @@ def test_projection_suppresses_family_link_when_horizon_target_is_ambiguous() ->
     first_scope = (("subject", "demo.primary"), ("tax-year", "2025"))
     second_scope = (("subject", "demo.secondary"), ("tax-year", "2025"))
     fact_type = {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": closure_type_id,
         "version": "v1",
         "nature": "determinable",
@@ -267,12 +267,12 @@ def test_projection_suppresses_family_link_when_horizon_target_is_ambiguous() ->
     field = copy.deepcopy(L2_FIELD)
     field.update(id="demo.field.multi-scope-family", binds_symbol="demo.symbol.multi-scope-family")
     rule = {
-        "schema": "rule-artifact.v2",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.multi-scope-family",
         "publishes": "demo.symbol.multi-scope-family",
     }
     mapping = {
-        "schema": "source-closure-mapping.v4",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.closure-mapping.multi-scope-family",
         "version": "v1",
         "closure_fact_type": {"id": closure_type_id, "version": "v1"},
@@ -411,13 +411,13 @@ def test_saved_v99_page_groups_the_shared_answer_and_keeps_other_reasons(
     v99_saved_page: dict[str, Any], tmp_path: Path,
 ) -> None:
     model = v99_saved_page["model"]
-    assert model["schema"] == "presentation-model.v3"
+    assert model["schema"] == "presentation-model.v1"
     groups = model["questionGroups"]
     assert len(groups) == 1
     group = groups[0]
     assert group["question"] == QUESTION
     assert {producer["schema"] for producer in group["producers"]} == {
-        "input-question.v1", "source-closure-mapping.v4",
+        "input-question.v1", "source-closure-mapping.v1",
     }
     assert group["answerTarget"]["factId"] == (
         "tax.us.2025.f1099b.noncovered-sold.source-closure|tax-year=2025"
@@ -704,7 +704,7 @@ def test_saved_reader_keeps_same_worded_distinct_targets_and_old_v2_pages(
     assert len(set(second_browser_data["links"])) == 2
 
     legacy = cast(dict[str, Any], json.loads(OLD_V2.read_text(encoding="utf-8")))
-    assert legacy["schema"] == "presentation-model.v2"
+    assert legacy["schema"] == "presentation-model.v1"
     validate_presentation_model(legacy)
     legacy_page = _render_variant(legacy, tmp_path, "old-v2")
     legacy_browser_data = _visible_dom(
@@ -717,10 +717,10 @@ def test_saved_reader_keeps_same_worded_distinct_targets_and_old_v2_pages(
         base=tmp_path,
         name="old-v2",
     )
-    assert legacy_browser_data == {"modelSchema": "presentation-model.v2", "cardCount": 0}
+    assert legacy_browser_data == {"modelSchema": "presentation-model.v1", "cardCount": 0}
 
     projected = project_presentation_v1(v99_saved_page["model"])
-    assert projected["schema"] == "presentation-model.v1"
+    assert projected["schema"] == "presentation-model.flat"
     assert "questionGroups" not in projected
     assert all("questionRefs" not in section["resolved"] for section in projected["sections"])
     projected_line9 = next(section for section in projected["sections"] if section["field"]["id"] == LINE9_FIELD)

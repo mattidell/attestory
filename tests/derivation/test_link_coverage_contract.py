@@ -38,7 +38,7 @@ INVALID = "LINK_COVERAGE_INVALID"
 
 def _coverage() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v10",
+        "schema": "rule-artifact.v1",
         "id": COVERAGE_ID,
         "version": "v2",
         "scope": dict(SCOPE),
@@ -74,7 +74,7 @@ def _reduction(
     reductions: str = REDUCTIONS,
 ) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v10",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": dict(SCOPE),
@@ -100,7 +100,7 @@ def _parameter() -> dict[str, Any]:
 
 def _fact_type(fact_id: str, title: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": title,
@@ -141,7 +141,7 @@ def _package(
     *,
     bindings: list[dict[str, Any]] | None = None,
     entrypoints: list[dict[str, str]] | None = None,
-    schema: str = "artifact-package.v31",
+    schema: str = "artifact-package.v1",
 ) -> dict[str, Any]:
     body: dict[str, Any] = {
         "schema": schema,
@@ -200,7 +200,7 @@ class LinkCoverageSchemaAndPackage(unittest.TestCase):
         self.assertNotIn(NAME_REUSED, _codes(result))
 
     def test_v30_package_rejects_the_same_rule(self) -> None:
-        result, _package_body = _validate(_base_parts(), schema="artifact-package.v30")
+        result, _package_body = _validate(_base_parts(), schema="artifact-package.v1")
         self.assertFalse(result.ok)
         self.assertIn("PACKAGE_SCHEMA_INVALID", _codes(result))
 
@@ -314,7 +314,7 @@ class LinkCoverageNameConfinement(unittest.TestCase):
             ):
                 with self.subTest(name=name, value=value):
                     rule = _sibling_value(value)
-                    rule["schema"] = "rule-artifact.v2"
+                    rule["schema"] = "rule-artifact.v1"
                     result = self._with_rule(rule)
                     self.assertNotIn(NAME_REUSED, _codes(result))
                     self.assertTrue(result.ok, result.issues)
@@ -326,7 +326,7 @@ class LinkCoverageNameConfinement(unittest.TestCase):
                 "requires",
                 name,
                 {
-                    "schema": "rule-artifact.v10",
+                    "schema": "rule-artifact.v1",
                     "id": "demo.rule.sibling-use",
                     "version": "v1",
                     "scope": dict(SCOPE),
@@ -507,7 +507,7 @@ class LinkCoverageNameConfinement(unittest.TestCase):
 
 def _sibling_value(value: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v10",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.sibling-use",
         "version": "v1",
         "scope": dict(SCOPE),
@@ -609,7 +609,7 @@ def _attachment_cases(name: str) -> list[tuple[str, dict[str, Any]]]:
     }]
     trigger = _attachment_shell(
         attachment_id="demo.rule.attachment.trigger",
-        schema="attachment-rule.v11",
+        schema="attachment-rule.v1",
         requirement={
             "kind": "any_trigger",
             "triggers": [{

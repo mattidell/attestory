@@ -103,7 +103,7 @@ def _v3_authoritative_acts(*, with_w2_member: bool = True) -> list[dict[str, obj
             "family": {"id": "tax.us.2025.w2", "version": "v2"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.live.finding.w2", "fact_id": "tax.us.2025.w2.box1-wages|employer=demo.live.employer,w2-slip=demo.live.w2,tax-year=2025", "value": 100, "basis": "documentary", "evidence_ids": [evidence_id], "contribution_id": contribution_id,
+                "schema": "finding.v1", "id": "demo.live.finding.w2", "fact_id": "tax.us.2025.w2.box1-wages|employer=demo.live.employer,w2-slip=demo.live.w2,tax-year=2025", "value": 100, "basis": "documentary", "evidence_ids": [evidence_id], "contribution_id": contribution_id,
             }},
             "successor": {"id": "demo.live.w2.h1", "predecessor": "demo.live.w2.h0"},
         })
@@ -268,7 +268,7 @@ class LiveCoordinator(unittest.TestCase):
             fields = {
                 member["id"]: member["binds_symbol"]
                 for member in graph.resolved_members
-                if member.get("schema") == "form-field.v2"
+                if member.get("schema") == "form-field.v1"
             }
             for field_id in (
                 "tax.us.2025.form1040.line-1a",

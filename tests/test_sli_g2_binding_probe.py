@@ -146,7 +146,7 @@ def _dispatch(subject_type: str, rule: dict[str, Any], sources: list[SourceFact]
 
 def _status_rule(*, when: Any = True) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": STATUS_RULE_ID,
         "version": "v1",
         "role": "applicability",
@@ -160,7 +160,7 @@ def _status_rule(*, when: Any = True) -> dict[str, Any]:
 
 def _reduction_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.link-reduction",
         "version": "v1",
         "role": "computation",

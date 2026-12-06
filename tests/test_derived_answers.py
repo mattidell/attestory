@@ -233,7 +233,7 @@ def test_v74_adds_the_two_rules_and_leaves_every_earlier_checksum() -> None:
 def test_v74_replaces_only_the_two_members_and_shares_the_companion_declaration() -> None:
     old, new = _load("package.core-calculations.v73.json"), _load("package.core-calculations.v74.json")
     assert old["input_bindings"] == new["input_bindings"]
-    assert old["schema"] == new["schema"] == "artifact-package.v39"
+    assert old["schema"] == new["schema"] == "artifact-package.v1"
 
     def pins(pkg: dict[str, Any]) -> set[tuple[str, str]]:
         return {(member["id"], member["version"]) for member in pkg["members"]}
@@ -242,9 +242,9 @@ def test_v74_replaces_only_the_two_members_and_shares_the_companion_declaration(
     assert removed == {(P + "rule.form1040-line12e", "v3"), (P + "rule.schedule3-line1-direct-ftc", "v3")}
     assert added == {(P + "rule.form1040-line12e", "v4"), (P + "rule.schedule3-line1-direct-ftc", "v4")}
     member = next(row for row in new["members"] if row["id"].endswith("schedule3-line1-direct-ftc"))
-    assert member["schema"] == "rule-artifact.v3"
+    assert member["schema"] == "rule-artifact.v1"
     line = next(row for row in new["members"] if row["id"].endswith("form1040-line12e"))
-    assert line["schema"] == "rule-artifact.v4" and line["version"] == "v4"
+    assert line["schema"] == "rule-artifact.v1" and line["version"] == "v4"
     held = ("form1040-line2a", "v5"), ("odc-dependent-present", "v2"), ("ctc-sch8812-line-6", "v3"), (
         "odc-child-marked-conflict", "v2"), ("odc-relative-marked-conflict", "v2")
     assert not any(row["id"].endswith(name) and row["version"] == version for name, version in held for row in new["members"])

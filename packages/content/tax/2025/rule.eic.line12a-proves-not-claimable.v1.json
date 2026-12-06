@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v16",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.eic.line12a-proves-not-claimable",
   "version": "v1",
   "scope": {

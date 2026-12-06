@@ -143,7 +143,7 @@ def _dsbs_t3_acts(
             "family": {"id": "tax.us.2025.w2", "version": "v2"},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": "demo.dsbs.t3.finding.wages",
+                "schema": "finding.v1", "id": "demo.dsbs.t3.finding.wages",
                 "fact_id": "tax.us.2025.w2.box1-wages|employer=demo.dsbs.t3.employer,w2-slip=demo.dsbs.t3.w2,tax-year=2025",
                 "value": wages, "basis": "attested", "evidence_ids": [],
             }},
@@ -156,7 +156,7 @@ def _dsbs_t3_acts(
             "family": {"id": family_id, "version": family_version},
             "scope": scope,
             "member": {"action": "assert", "finding": {
-                "schema": "finding.v2", "id": finding_id,
+                "schema": "finding.v1", "id": finding_id,
                 "fact_id": f"{fact_type}|payer=demo.dsbs.t3.payer,statement=demo.dsbs.t3.stmt,tax-year=2025",
                 "value": value, "basis": "attested", "evidence_ids": [],
             }},

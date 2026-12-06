@@ -7,7 +7,7 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "requires": [],
   "pins": [],
   "when": true,

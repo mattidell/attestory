@@ -111,7 +111,7 @@ class IdentityAndSourceAdmission(unittest.TestCase):
                     "family": {"id": "tax.us.2025.form1065-k1.box5", "version": "v1"},
                     "scope": {"tax-year": "2025", "subject": "demo.primary"},
                     "member": {"action": "assert", "finding": {
-                        "schema": "finding.v2", "id": "demo.k1.finding.invalid",
+                        "schema": "finding.v1", "id": "demo.k1.finding.invalid",
                         "fact_id": fact_id, "value": -1, "basis": "documentary",
                         "evidence_ids": [evidence_id], "contribution_id": contribution_id,
                     }},
@@ -176,10 +176,10 @@ class SuccessorPackageContracts(unittest.TestCase):
     def test_k1_n12_mixed_successor_graph_rejects_both_older_fields(self) -> None:
         """K1-N12: v9 rejects line2b/attachment/field historical mixing."""
         replacements = (
-            ("tax.us.2025.rule.form1040-line2b", "rule-artifact.v2", "v1"),
+            ("tax.us.2025.rule.form1040-line2b", "rule-artifact.v1", "v1"),
             ("tax.us.2025.rule.attachment.schedule-b", "attachment-rule.v1", "v1"),
-            ("tax.us.2025.form1040.line-2b", "form-field.v2", "v1"),
-            ("tax.us.2025.form1040.line-2b", "form-field.v3", "v2"),
+            ("tax.us.2025.form1040.line-2b", "form-field.v1", "v1"),
+            ("tax.us.2025.form1040.line-2b", "form-field.v1", "v2"),
         )
         for member_id, schema, version in replacements:
             with self.subTest(member_id=member_id, version=version):

@@ -221,15 +221,15 @@ def _optional_default(
     }
     finding_id = _content_id("finding:derived:", body)
     finding = {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": finding_id,
         "symbol": symbol,
         "value": body["value"],
-        "version": "v2",
+        "version": "v1",
         "pins": pins,
         "resolved_input": body["resolved_input"],
     }
-    return param_val, (finding_id, "v2", "input", "declared_default"), finding
+    return param_val, (finding_id, "v1", "input", "declared_default"), finding
 
 
 def _declared_link_operator_names(
@@ -560,25 +560,21 @@ def _assemble_pins(
                 pins.append({"role": "composition", "id": finding_id, "version": version})
         for finding_id in access.link_coverage_findings:
             pin: dict[str, Any] = {"role": "input", "id": finding_id, "version": run.source_finding_version(finding_id)}
-            if run.use_v2:
-                pin["origin"] = "assertion"
+            pin["origin"] = "assertion"
             pins.append(pin)
         for finding_id in access.link_count_findings:
             pin = {"role": "input", "id": finding_id, "version": run.source_finding_version(finding_id)}
-            if run.use_v2:
-                pin["origin"] = "assertion"
+            pin["origin"] = "assertion"
             pins.append(pin)
         # ADR 0077 Part 1: each counted row that agreed on the key, or each
         # bad counted row the count blocked on. A zero count adds none.
         for finding_id in access.shared_key_count_findings:
             pin = {"role": "input", "id": finding_id, "version": run.source_finding_version(finding_id)}
-            if run.use_v2:
-                pin["origin"] = "assertion"
+            pin["origin"] = "assertion"
             pins.append(pin)
         for finding_id in access.require_paired_findings:
             pin = {"role": "input", "id": finding_id, "version": run.source_finding_version(finding_id)}
-            if run.use_v2:
-                pin["origin"] = "assertion"
+            pin["origin"] = "assertion"
             pins.append(pin)
         return _sorted_pins(pins)
     finally:
@@ -613,11 +609,11 @@ def _publication(
     rendered = _value_str(value)
     body = {"symbol": symbol, "value": rendered, "pins": pins}
     finding = {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": derived_finding_id(body),
         "symbol": symbol,
         "value": rendered,
-        "version": "v2",
+        "version": "v1",
         "pins": pins,
     }
     run.schemas.validate_declared(finding)

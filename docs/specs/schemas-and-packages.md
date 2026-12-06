@@ -31,6 +31,14 @@ content to a clean `v1` once, tagging `pre-1.0-squash` first; versioning,
 immutability, pinning, handover, and migration refusal are then tested on
 small synthetic `v1 → v2` fixtures. Strict immutability resumes at 1.0.
 
+After the squash (Stage 2A-2) every family has one schema, `<family>.v1`.
+Where the live content had layouts that do not share one shape, the v1
+schema admits each of them (attachment rules: four layouts; closure
+mappings: single family or grouped). The engine reads which layout a citizen
+has from what it declares (`packages/derivation/shapes.py`), never from a
+version number. Content citizens keep their `(id, version)`; only the core
+package, its registry and its release were renumbered to `v1`.
+
 ## Content and packages
 
 - Tax content is JSON under `packages/content/tax/2025/`: rules, parameters,

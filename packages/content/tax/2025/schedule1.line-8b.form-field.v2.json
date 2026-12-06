@@ -42,6 +42,6 @@
   "id": "tax.us.2025.schedule1.line-8b",
   "label": "Gambling",
   "line": "sch1-8b",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

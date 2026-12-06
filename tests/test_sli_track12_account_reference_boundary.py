@@ -67,7 +67,7 @@ def _append_account(acts: list[dict[str, Any]], registry: Any, value: dict[str, 
         "content": {"mode": "manual-entry", "synthetic": True},
     }})
     finding = {
-        "schema": "finding.v2", "id": ACCOUNT_FINDING,
+        "schema": "finding.v1", "id": ACCOUNT_FINDING,
         "fact_id": fact_id_for(ACCOUNT, (("account", ACCOUNT_ID), ("tax-year", "2025"))),
         "value": value, "basis": "attested", "evidence_ids": [ACCOUNT_EVIDENCE],
         "contribution_id": ACCOUNT_CONTRIBUTION,
@@ -95,7 +95,7 @@ def _correct_account(acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
         "content": {"mode": "manual-entry", "synthetic": True},
     }})
     finding = {
-        "schema": "finding.v2", "id": finding_id,
+        "schema": "finding.v1", "id": finding_id,
         "fact_id": fact_id_for(ACCOUNT, (("account", ACCOUNT_ID), ("tax-year", "2025"))),
         "value": _account_value(
             borrowing="demo.track8.borrowing.b",
@@ -144,7 +144,7 @@ def _assemble_reference_only_case(*, include_relationship_claims: bool = False,
     original_track8_factory = track10._track8
     account_type = _account_type(track9)
     account_ref_type = {
-        "schema": "fact-type.v2", "id": ACCOUNT_REF_RESULT, "version": "v1",
+        "schema": "fact-type.v1", "id": ACCOUNT_REF_RESULT, "version": "v1",
         "title": "Synthetic supplied borrowing reference read", "nature": "determinable",
         "identity_keys": copy.deepcopy(account_type["identity_keys"]),
         "value_schema": {"type": "string"}, "supersession": {"policy": "free"},

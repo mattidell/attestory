@@ -1,35 +1,193 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "derivation/source-closure-mapping.v1",
-  "title": "Adopted source-closure mapping",
-  "description": "The independently versioned, adopted citizen through which source closure enters calculation (ADR-0014 decisions 1-2). It pins one source-family declaration version, names the member and closure fact types, names the closure identity key that carries the family horizon (ADR-0017 decision 2), and declares the single affirmative admission condition. The condition vocabulary is closed: exactly one matching current closure finding whose value is literal boolean true admits the family; there is no truthy, presence-only, or caller-supplied variant (ADR-0014 decisions 3-4). The admitted symbol must equal the declaration's authorized subtotal; a broader symbol is a composition defect rejected at load (ADR-0016 decisions 3-4).",
-  "type": "object",
-  "properties": {
-    "schema": { "const": "source-closure-mapping.v1" },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$" },
-    "version": { "type": "string", "pattern": "^v[0-9]+$" },
-    "family": {
+  "title": "Source-closure mapping",
+  "description": "The declared question a filer answers to confirm a family complete: one family keyed by its horizon (current literal true admits), or a group of families (no admits a listed family with no current members; yes admits until a later member). Canonical pre-1.0 baseline (Stage 2A squash); earlier versions are in git history at tag pre-1.0-squash.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/single_family"
+    },
+    {
+      "$ref": "#/$defs/grouped_families"
+    }
+  ],
+  "$defs": {
+    "single_family": {
       "type": "object",
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$" },
-        "version": { "type": "string", "pattern": "^v[0-9]+$" }
+        "schema": {
+          "const": "source-closure-mapping.v1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        },
+        "family": {
+          "$ref": "#/$defs/single_family_pin"
+        },
+        "member_fact_type": {
+          "$ref": "#/$defs/single_family_pin"
+        },
+        "closure_fact_type": {
+          "$ref": "#/$defs/single_family_pin"
+        },
+        "closure_question": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "closure_horizon_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "admits_symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "admission": {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "const": "current-literal-true"
+            }
+          },
+          "required": [
+            "condition"
+          ],
+          "additionalProperties": false
+        }
       },
-      "required": ["id", "version"],
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "family",
+        "member_fact_type",
+        "closure_fact_type",
+        "closure_horizon_key",
+        "closure_question",
+        "admits_symbol",
+        "admission"
+      ],
       "additionalProperties": false
     },
-    "member_fact_type": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$" },
-    "closure_fact_type": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$" },
-    "closure_horizon_key": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "admits_symbol": { "type": "string", "minLength": 1 },
-    "admission": {
+    "single_family_pin": {
       "type": "object",
       "properties": {
-        "condition": { "enum": ["current-literal-true"] }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        }
       },
-      "required": ["condition"],
+      "required": [
+        "id",
+        "version"
+      ],
       "additionalProperties": false
+    },
+    "grouped_families": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "closure_fact_type",
+        "closure_question",
+        "admission",
+        "families"
+      ],
+      "properties": {
+        "schema": {
+          "const": "source-closure-mapping.v1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        },
+        "closure_fact_type": {
+          "$ref": "#/$defs/grouped_families_pin"
+        },
+        "closure_question": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "admission": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "no",
+            "yes"
+          ],
+          "properties": {
+            "no": {
+              "const": "closed-empty"
+            },
+            "yes": {
+              "const": "until-later-member"
+            }
+          }
+        },
+        "families": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/grouped_families_listed_family"
+          }
+        }
+      }
+    },
+    "grouped_families_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        }
+      }
+    },
+    "grouped_families_listed_family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "member_fact_type",
+        "admits_symbol"
+      ],
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/grouped_families_pin"
+        },
+        "member_fact_type": {
+          "$ref": "#/$defs/grouped_families_pin"
+        },
+        "admits_symbol": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
-  },
-  "required": ["schema", "id", "version", "family", "member_fact_type", "closure_fact_type", "closure_horizon_key", "admits_symbol", "admission"],
-  "additionalProperties": false
+  }
 }

@@ -12,7 +12,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -38,7 +38,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -64,7 +64,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -90,7 +90,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -116,7 +116,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -142,7 +142,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -168,7 +168,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -194,7 +194,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -220,7 +220,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -246,7 +246,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -272,7 +272,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -298,7 +298,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -324,7 +324,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -341,6 +341,6 @@
   ],
   "id": "tax.us.2025.schedule1-adjustments-scope.vocabulary",
   "label": "Schedule 1 Part II adjustment-absence vocabulary for tax year 2025. Thirteen Schedule-1-native {yes, no} declarations; not a successor version of ss-benefits-scope.vocabulary.",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

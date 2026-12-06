@@ -308,7 +308,7 @@ def _slice_citizens() -> list[tuple[dict[str, Any], str]]:
 
 def _slice_package(citizens: list[tuple[dict[str, Any], str]]) -> dict[str, Any]:
     package: dict[str, Any] = {
-        "schema": "artifact-package.v35",
+        "schema": "artifact-package.v1",
         "id": "demo.package.track4-inclusion-chain",
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -803,7 +803,7 @@ class Publication(unittest.TestCase):
         v38 = json.loads(V38_PACKAGE.read_text("utf-8"))
         v39 = json.loads(V39_PACKAGE.read_text("utf-8"))
         self.assertEqual(v39["package_checksum"], package_instance_checksum(v39))
-        self.assertEqual((v39["schema"], v39["version"]), ("artifact-package.v35", "v39"))
+        self.assertEqual((v39["schema"], v39["version"]), ("artifact-package.v1", "v39"))
         self.assertLessEqual({(m["id"], m["version"]) for m in v38["members"]},
                              {(m["id"], m["version"]) for m in v39["members"]})
         added = {(m["id"], m["version"]) for m in v39["members"]} - {(m["id"], m["version"]) for m in v38["members"]}

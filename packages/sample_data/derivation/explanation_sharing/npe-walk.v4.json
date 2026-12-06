@@ -25,6 +25,6 @@
   },
   "root": "demo.out",
   "run_id": "demo.run",
-  "schema": "npe-walk.v4",
+  "schema": "npe-walk.v1",
   "workspace_revision": 1
 }

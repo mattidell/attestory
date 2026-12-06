@@ -10,7 +10,7 @@ from typing import Any
 import tempfile
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.records import CURRENT_RECORD_SCHEMA, RecordStream
+from packages.derivation.records import RECORD_SCHEMA, RecordStream
 from dataclasses import replace
 
 from packages.derivation.runner import RunContext, SourceFact, run, run_and_record
@@ -332,7 +332,7 @@ class NomineeConsequencesDispatch(unittest.TestCase):
             )
             closing = stream.standings()[ctx.run_id].closing
         assert closing is not None
-        self.assertEqual(closing["schema"], CURRENT_RECORD_SCHEMA)
+        self.assertEqual(closing["schema"], RECORD_SCHEMA)
         rows = [row for row in closing["dispositions"] if row["artifact_id"] == RULE_ID]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["code"], NOMINEE_ALLOCATIONS_EXCEED_REPORT)

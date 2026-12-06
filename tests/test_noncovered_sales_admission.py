@@ -52,7 +52,7 @@ def _declaration(family_id: str, member: str) -> dict[str, Any]:
 
 def _group() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v4",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.ns.t1.mapping.noncovered",
         "version": "v1",
         "closure_fact_type": {"id": SHARED, "version": "v1"},
@@ -186,7 +186,7 @@ def test_other_values_admit_nothing() -> None:
 
 def test_v3_still_requires_boolean_true_on_its_horizon() -> None:
     mapping: dict[str, Any] = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.ns.t1.mapping.covered-lt",
         "version": "v1",
         "family": {"id": "demo.ns.t1.covered-lt", "version": "v1"},
@@ -235,7 +235,7 @@ def test_member_counts_follow_the_listed_fact_type() -> None:
 
 def test_covered_flag_no_drops_admission_and_names_the_token() -> None:
     mapping: dict[str, Any] = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "id": "demo.ns.t1.mapping.covered-lt",
         "version": "v1",
         "family": {"id": "tax.us.2025.f1099b.covered-lt", "version": "v1"},
@@ -314,7 +314,7 @@ def test_the_refusal_sentence_is_shown_and_a_constraint_meaning_fills_an_empty_r
         "missing": ["demo.ns.t1.noncovered-lt.member-validation"],
     }
     members = [{
-        "schema": "source-family.v2",
+        "schema": "source-family.v1",
         "member_constraints": [
             {"block_code": "CODE_W_ON_GAIN", "meaning": WASH},
             {"block_code": "ADJUSTMENT_EXCEEDS_LOSS", "meaning": "The disallowance is larger than the loss."},
@@ -386,7 +386,7 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
         amount_check: [amount_check_row],
     }
     mapping = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "closure_question": question,
         "family": {"id": family, "version": "v1"},
     }
@@ -515,7 +515,7 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
     rule_id = "tax.us.2025.rule.schedule-d-line9"
     transaction_leaf = transaction_type + "|broker=demo-broker,statement=demo-statement,transaction=demo-late,tax-year=2025"
     field = {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": line9,
         "version": "v1",
         "form": {"authority": "IRS", "form_id": "1040-SCH-D", "tax_year": 2025, "jurisdiction": "US-federal"},
@@ -527,7 +527,7 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
         "dispositions": {"blocked": {"render": "", "explain": explanation, "codes": ["DEPENDENCY_ABSENT"]}},
     }
     rule = {
-        "schema": "rule-artifact.v15",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v3",
         "publishes": line9,
@@ -565,7 +565,7 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
         "missing": [transaction_leaf],
     }
     mapping = {
-        "schema": "source-closure-mapping.v3",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.demo-noncovered-lt",
         "version": "v1",
         "closure_question": question,

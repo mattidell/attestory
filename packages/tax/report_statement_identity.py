@@ -214,7 +214,7 @@ def build_1099int_report_contribution(
         tax_year=tax_year,
     )
     finding = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": resolved_fact_id,
         "value": amount,

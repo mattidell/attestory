@@ -1,8 +1,8 @@
 {
   "admitted_schemas": [
-    "attachment-rule.v6",
+    "attachment-rule.v1",
     "citation.v1",
-    "fact-type.v2",
+    "fact-type.v1",
     "parameter-declaration.v1",
     "source-family.v1",
     "taxable-interest-composition.v1"
@@ -20,7 +20,7 @@
     {
       "id": "demo.rule.attachment.schedule-b.v6",
       "role": "attachment-rule",
-      "schema": "attachment-rule.v6",
+      "schema": "attachment-rule.v1",
       "version": "v1"
     },
     {
@@ -56,31 +56,31 @@
     {
       "id": "demo.interest.positive",
       "role": "fact-type",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "version": "v1"
     },
     {
       "id": "demo.interest.nominee",
       "role": "fact-type",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "version": "v1"
     },
     {
       "id": "demo.interest.accrued",
       "role": "fact-type",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "version": "v1"
     },
     {
       "id": "demo.interest.abp",
       "role": "fact-type",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "version": "v1"
     },
     {
       "id": "demo.scheduleb.answer",
       "role": "fact-type",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "version": "v1"
     },
     {
@@ -97,7 +97,7 @@
     }
   ],
   "package_checksum": "9a2dd90e01f5e550545e892f0f70865e257331deb05bc6aeb8e0e0feb231bc2f",
-  "schema": "artifact-package.v11",
+  "schema": "artifact-package.v1",
   "scope": {
     "family": "demo-income",
     "jurisdiction": "demo-federal",

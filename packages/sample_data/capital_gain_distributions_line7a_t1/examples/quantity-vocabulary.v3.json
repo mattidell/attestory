@@ -1,5 +1,5 @@
 {
-  "schema": "quantity-vocabulary.v3",
+  "schema": "quantity-vocabulary.v1",
   "id": "demo.quantity.capital-gain-distributions",
   "version": "v1",
   "quantities": [

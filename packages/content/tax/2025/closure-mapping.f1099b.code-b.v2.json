@@ -1,5 +1,5 @@
 {
-  "schema": "source-closure-mapping.v4",
+  "schema": "source-closure-mapping.v1",
   "id": "tax.us.2025.closure-mapping.f1099b.code-b",
   "version": "v2",
   "closure_fact_type": {

@@ -39,7 +39,6 @@ from packages.derivation.loader import DerivationSchemas, load_canon, workspace_
 from packages.derivation.marshal import marshal_run_context
 from packages.derivation.package_validation import package_instance_checksum, validate_package
 from packages.derivation.projection import derived_findings_from_acts, workspace_currency
-from packages.derivation.schema_capabilities import PACKAGE_UNIVERSE_GUARD_SCHEMAS
 from packages.derivation.runner import (
     InputFinding,
     RunContext,
@@ -163,7 +162,7 @@ def _report_fact_id() -> str:
 
 def _report_finding(finding_id: str = "demo.finding.box1.laterbasis") -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": _report_fact_id(),
         "value": REPORT_AMOUNT,
@@ -209,7 +208,7 @@ def _disposition_rule(basis_symbol: str, *, rule_id: str = "test.later.rule.disp
     rule; an unresolved (blocked) rule means it did not.
     """
     return {
-        "schema": "rule-artifact.v7",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": {"tax_year": 2029, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -267,7 +266,7 @@ def _test_local_rule(
     rule_id: str, *, requires: list[str], value: Any, publishes: str
 ) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v7",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": {"tax_year": 2029, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -1521,7 +1520,7 @@ def _c8b_rule(
     experiment claims.
     """
     return {
-        "schema": "rule-artifact.v7",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": {
@@ -1802,7 +1801,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
         closure mapping, or semantic authority.
         """
         package = json.loads((CONTENT_2025 / PRODUCTION_PACKAGE_FILE).read_text("utf-8"))
-        self.assertEqual(package["schema"], "artifact-package.v26")
+        self.assertEqual(package["schema"], "artifact-package.v1")
         corpus = _content_corpus_2025()
         members = {
             (m["id"], m["version"]): corpus[(m["id"], m["version"])]
@@ -1817,7 +1816,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
             {
                 "id": candidate["id"],
                 "role": "computation",
-                "schema": "rule-artifact.v7",
+                "schema": "rule-artifact.v1",
                 "version": candidate["version"],
             }
         )
@@ -1842,84 +1841,13 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
         self.assertGreater(len(families), 5)
         self.assertNotIn(C8B_SOURCE_SET, {family["id"] for family in families})
 
-    def test_the_collect_target_guard_allowlist_stops_at_v17(self) -> None:
-        """The gap, read off the capability table. Recorded, not fixed."""
-        source = (
-            ROOT / "packages" / "derivation" / "package_validation.py"
-        ).read_text(encoding="utf-8")
-        head, sep, _ = source.partition(
-            'universe_guard_active = package.get("schema") in PACKAGE_UNIVERSE_GUARD_SCHEMAS'
-        )
-        self.assertTrue(sep)
-        allowed = set(PACKAGE_UNIVERSE_GUARD_SCHEMAS)
-        self.assertTrue(allowed)
-        highest = max(int(name.rsplit(".v", 1)[1]) for name in allowed)
-        self.assertEqual(highest, 17)
-        self.assertNotIn("artifact-package.v26", allowed)
-        # The adjacent comment claims a strictly wider binding than the code.
-        self.assertIn("artifact-package.v3", head[-800:])
-        self.assertIn("onward", head[-800:])
-
-    def test_rule_artifact_v7_exists_only_in_the_unguarded_generation(self) -> None:
-        """So the guard has never bound a ``rule-artifact.v7`` collect."""
-        admitting = []
-        for path in sorted(
-            (ROOT / "packages" / "schemas" / "derivation").glob("artifact-package.v*.schema.json")
-        ):
-            if "rule-artifact.v7" in path.read_text(encoding="utf-8"):
-                admitting.append(path.name)
-        self.assertEqual(
-            admitting,
-            [
-                "artifact-package.v26.schema.json",
-                "artifact-package.v28.schema.json",
-                "artifact-package.v31.schema.json",
-                # v32 (ADR 0076) is v31 plus rule-artifact.v11. It is also
-                # outside the guard's v17 allowlist, so the finding holds.
-                "artifact-package.v32.schema.json",
-                # v33 is immutable refused-history; v34 adds the experimental
-                # v12 reader substrate while retaining the prior member set.
-                "artifact-package.v33.schema.json",
-                "artifact-package.v34.schema.json",
-                "artifact-package.v35.schema.json",
-                # v36 (ADR 0078) is v35 plus rule-artifact.v14 (a fixed-date
-                # comparison operator, not adopted into any package); it
-                # retains the full prior member set, so the finding holds.
-                "artifact-package.v36.schema.json",
-                # v37 is v36 plus source-closure-mapping.v3 only (closure-questions).
-                "artifact-package.v37.schema.json",
-                # v38 is v37 plus attachment-rule.v12 only (attachment-limited-part).
-                "artifact-package.v38.schema.json",
-                "artifact-package.v39.schema.json",
-                # v40 is v39 plus rule-artifact.v15 only (require_paired). It
-                # stays outside the guard's v17 allowlist, so the finding holds.
-                "artifact-package.v40.schema.json",
-                # v41 is v40 plus source-closure-mapping.v4 only. It retains
-                # the prior member set and stays outside the v17 allowlist.
-                "artifact-package.v41.schema.json",
-                # v42 is v41 plus rule-artifact.v16 only (selection-keyed-collect).
-                "artifact-package.v42.schema.json",
-                # v43 is v42 plus rule-artifact.v17 only (declared block names).
-                "artifact-package.v43.schema.json",
-                # v44 (ADR 0088) is v43 plus family-block-explanation.v1 only.
-                "artifact-package.v44.schema.json",
-                # v45 (ADR 0091) is v44 plus answer-explanation.v1 only.
-                "artifact-package.v45.schema.json",
-                "artifact-package.v46.schema.json",
-                # v47 is v46 plus attachment-rule.v14 only (omit_zero_rows).
-                "artifact-package.v47.schema.json",
-                # v48 (ADR 0093) adds citation-name.v1 to v47.
-                "artifact-package.v48.schema.json",
-            ],
-        )
-
     def test_negative_probe_the_guard_does_fire_at_a_guarded_generation(self) -> None:
         """The guard is real: the SAME invented ``source_set``, in a minimal
         package at ``artifact-package.v4``, is rejected
         ``COLLECT_TARGET_NOT_FAMILY``. So the acceptance above is a gating
         gap, not a check that never worked."""
         fact_type = {
-            "schema": "fact-type.v2",
+            "schema": "fact-type.v1",
             "id": "demo.fact.alpha-item",
             "version": "v1",
             "title": "Demo alpha item",
@@ -1929,7 +1857,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
             "supersession": {"policy": "free"},
         }
         rule = {
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.alpha-subtotal",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -1951,9 +1879,9 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
             "blocked": {"code": "OPEN_DEPENDENCY", "missing": []},
         }
         members: list[dict[str, Any]] = [fact_type, rule]
-        roles = {"fact-type.v2": "fact-type", "rule-artifact.v2": "computation"}
+        roles = {"fact-type.v1": "fact-type", "rule-artifact.v1": "computation"}
         package: dict[str, Any] = {
-            "schema": "artifact-package.v4",
+            "schema": "artifact-package.v1",
             "id": "demo.package.track0-guard-probe",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -1980,7 +1908,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
         # And at the documented v1/v2 history exemption it does not fire --
         # the allowlist behaves exactly as its comment describes at its
         # lower edge, and silently not at all at its upper edge.
-        unguarded_history = dict(package, schema="artifact-package.v2")
+        unguarded_history = dict(package, schema="artifact-package.v1")
         history = validate_package(unguarded_history, corpus, self.schemas)
         self.assertNotIn("COLLECT_TARGET_NOT_FAMILY", {i.code for i in history.issues})
 
@@ -2018,7 +1946,7 @@ class C5PackageValidationScopeCheckIsMemberScoped(unittest.TestCase):
 
     def _rule(self, *, scope: dict[str, Any] | None) -> dict[str, Any]:
         rule: dict[str, Any] = {
-            "schema": "rule-artifact.v7",
+            "schema": "rule-artifact.v1",
             "id": "demo.track0.rule.c5",
             "version": "v1",
             "role": "computation",
@@ -2070,7 +1998,7 @@ class C6AcceptancePredictsNothingAboutResolution(unittest.TestCase):
 
     def _rule(self) -> dict[str, Any]:
         return {
-            "schema": "rule-artifact.v7",
+            "schema": "rule-artifact.v1",
             "id": "demo.track0.rule.c6",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -2317,7 +2245,7 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
             except (ValueError, UnicodeDecodeError):
                 continue
             for node in _walk_nodes(data):
-                if node.get("schema") == "fact-type.v2" and isinstance(node.get("id"), str):
+                if node.get("schema") == "fact-type.v1" and isinstance(node.get("id"), str):
                     fact_id = node["id"]
                     if "f1099b" in fact_id and "basis" in fact_id:
                         fact_types.add(fact_id)

@@ -34,7 +34,7 @@ def _ref(group_id: str, indices: list[int]) -> dict[str, Any]:
 def _model(
     reasons: list[dict[str, Any]],
     *,
-    schema: str = "presentation-model.v3",
+    schema: str = "presentation-model.v1",
     groups: list[dict[str, Any]] | None = None,
     refs: list[dict[str, Any]] | None = None,
     include_refs: bool = True,
@@ -219,7 +219,7 @@ def test_member_ordinal_names_which_same_label_member() -> None:
 def test_older_schema_keeps_the_sentence_when_refs_are_present() -> None:
     model = _model(
         [{"sentence": SENTENCE, "memberLabel": "Demo member"}],
-        schema="presentation-model.v2",
+        schema="presentation-model.v1",
         groups=[_group(GROUP_ID)],
         refs=[_ref(GROUP_ID, [0])],
     )

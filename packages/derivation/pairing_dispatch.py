@@ -218,11 +218,11 @@ def evaluate_pairing_scoped_rule(
         symbol = symbol_for(binding)
         body = {"symbol": symbol, "value": outcome.value, "pins": pins}
         finding = {
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "id": _content_id("finding:derived:", body),
             "symbol": symbol,
             "value": outcome.value,
-            "version": "v2",
+            "version": "v1",
             "pins": pins,
         }
         schemas.validate_declared(finding)

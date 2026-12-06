@@ -275,7 +275,7 @@ def _append_nominee_group(
         "assertion",
         {
             "finding": {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": allocation_finding,
                 "fact_id": (
                     "tax.us.nominee-allocation.amount|"
@@ -404,7 +404,7 @@ class CoherentReturnPackage(unittest.TestCase):
         registry = json.loads((CONTENT / REGISTRY_FILE).read_text("utf-8"))
         release_path = FIXTURES / "publication_surface" / "releases" / RELEASE_FILE
         release = json.loads(release_path.read_text("utf-8"))
-        self.assertEqual(package["schema"], "artifact-package.v30")
+        self.assertEqual(package["schema"], "artifact-package.v1")
         self.assertEqual(package["version"], "v38")
         self.assertEqual(package_instance_checksum(package), package["package_checksum"])
         self.assertEqual(

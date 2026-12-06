@@ -48,7 +48,7 @@ _VERSION_BUMPS = {
 }
 
 _MEMBER_SCHEMA_BUMPS = {
-    "tax.us.2025.rule.attachment.schedule-d": "attachment-rule.v4",
+    "tax.us.2025.rule.attachment.schedule-d": "attachment-rule.v1",
 }
 
 
@@ -56,7 +56,7 @@ def render() -> dict[str, bytes]:
     rendered: dict[str, bytes] = {}
 
     package_v12 = _load("package.core-calculations.v11.json")
-    package_v12["schema"] = "artifact-package.v8"
+    package_v12["schema"] = "artifact-package.v1"
     package_v12["version"] = "v12"
     package_v12["members"] = [dict(member) for member in package_v12["members"]]
     for member in package_v12["members"]:
@@ -67,7 +67,7 @@ def render() -> dict[str, bytes]:
         if schema_bump is not None:
             member["schema"] = schema_bump
     package_v12["admitted_schemas"] = sorted(
-        (set(package_v12["admitted_schemas"]) | {"attachment-rule.v4"}) - {"attachment-rule.v3"}
+        (set(package_v12["admitted_schemas"]) | {"attachment-rule.v1"}) - {"attachment-rule.v1"}
     )
     package_v12["entrypoints"] = [
         {"id": "tax.us.2025.rule.attachment.schedule-d", "version": "v2"}

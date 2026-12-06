@@ -98,7 +98,7 @@ class SuccessorInputTests(unittest.TestCase):
         changes = {"package_version": "v2", "release_version": "v2"}
         edits = [
             [{"op": "remove", "old": dict(pin, version="v99")}],
-            [{"op": "replace", "old": pin, "new": dict(pin, version="v2", schema="rule-artifact.v2")}],
+            [{"op": "replace", "old": pin, "new": dict(pin, version="v2", schema="rule-artifact.v1")}],
             [{"op": "replace", "old": pin, "new": dict(pin)}],
             [{"op": "remove", "old": pin}, {"op": "remove", "old": pin}],
         ]
@@ -212,7 +212,7 @@ class SuccessorTests(unittest.TestCase):
             build_successor(package, registry, release_bad, self.corpus, changes)
         corpus = copy.deepcopy(self.corpus)
         key = (PREFIX + "rule.schedule3-line1-direct-ftc", "v3")
-        corpus[key]["schema"] = "rule-artifact.v2"
+        corpus[key]["schema"] = "rule-artifact.v1"
         with self.assertRaisesRegex(SuccessorError, "unverified body"):
             build_successor(package, registry, release, corpus, changes)
 
@@ -223,7 +223,7 @@ class SuccessorTests(unittest.TestCase):
         base = {"package_version": "v99", "release_version": "v99"}
         for edit in (
             {"op": "remove", "old": dict(pin, version="v99")},
-            {"op": "replace", "old": pin, "new": dict(new, schema="rule-artifact.v13")},
+            {"op": "replace", "old": pin, "new": dict(new, schema="rule-artifact.v1")},
             {"op": "replace", "old": pin, "new": dict(pin)},
         ):
             with self.subTest(edit=edit), self.assertRaises(SuccessorError):
@@ -324,7 +324,7 @@ class SuccessorTests(unittest.TestCase):
         base: dict[str, Any] = {"package_version": "v99", "release_version": "v99"}
         cases = [dict(base, members=[{"op": "remove", "old": dict(pin, version="v99")}]),
                  dict(base, members=[{"op": "remove", "old": pin}, {"op": "remove", "old": pin}]),
-                 dict(base, schema="artifact-package.v999"),
+                 dict(base, schema="artifact-package.v1"),
                  dict(base, entrypoints=[{"op": "add", "value": {"id": "demo.absent", "version": "v1"}}])]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

@@ -7,7 +7,7 @@
       "new": {
         "id": "tax.us.2025.f1099g.box4.vocabulary",
         "role": "fact-type-bundle",
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "version": "v1"
       }
     },
@@ -25,7 +25,7 @@
       "new": {
         "id": "tax.us.2025.closure-mapping.f1099g-b4",
         "role": "source-closure-mapping",
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "version": "v1"
       }
     },
@@ -34,7 +34,7 @@
       "new": {
         "id": "tax.us.2025.rule.f1099g-b4-subtotal",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       }
     },
@@ -43,7 +43,7 @@
       "new": {
         "id": "tax.us.2025.ssa1099.box6.vocabulary",
         "role": "fact-type-bundle",
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "version": "v1"
       }
     },
@@ -61,7 +61,7 @@
       "new": {
         "id": "tax.us.2025.closure-mapping.ssa1099-b6",
         "role": "source-closure-mapping",
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "version": "v1"
       }
     },
@@ -70,7 +70,7 @@
       "new": {
         "id": "tax.us.2025.rule.ssa1099-b6-subtotal",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       }
     },
@@ -79,13 +79,13 @@
       "old": {
         "id": "tax.us.2025.form1040.line-25b",
         "role": "form-field",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.form1040.line-25b",
         "role": "form-field",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2"
       },
       "at_end": false
@@ -111,13 +111,13 @@
       "old": {
         "id": "tax.us.2025.closure-mapping.ssa1099-benefits",
         "role": "source-closure-mapping",
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.closure-mapping.ssa1099-benefits",
         "role": "source-closure-mapping",
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "version": "v2"
       },
       "at_end": true
@@ -127,13 +127,13 @@
       "old": {
         "id": "tax.us.2025.rule.form1040-line25b",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.form1040-line25b",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       },
       "at_end": true
@@ -143,13 +143,13 @@
       "old": {
         "id": "tax.us.2025.rule.schedule1-line7",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.schedule1-line7",
         "role": "computation",
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       },
       "at_end": true

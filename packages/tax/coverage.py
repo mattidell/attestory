@@ -74,7 +74,7 @@ def coverage_report(
     return report
 
 
-_BUNDLE_SCHEMAS = frozenset({"bundle.v1", "bundle.v2"})
+_BUNDLE_SCHEMAS = frozenset({"bundle.v1"})
 
 # Expression-tree op shapes whose own ``name`` field genuinely names a fact
 # type being read (verified against packages/schemas/derivation/rule-artifact

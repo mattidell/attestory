@@ -1,5 +1,5 @@
 {
-  "schema": "fact-type.v2",
+  "schema": "fact-type.v1",
   "id": "demo.f1099b.covered-ltcg-txn",
   "version": "v1",
   "title": "Negative: identity omits the logical transaction key, collapsing distinct sales from one statement anchor onto one fact",

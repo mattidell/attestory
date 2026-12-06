@@ -356,12 +356,12 @@ class ReauthorizationBoundaryThroughTheLivePath(unittest.TestCase):
     def _corpus(self) -> dict[str, dict[str, Any]]:
         return {
             "demo.rule.ordinary-subtotal": {
-                "id": "demo.rule.ordinary-subtotal", "version": "v1", "schema": "rule-artifact.v3",
+                "id": "demo.rule.ordinary-subtotal", "version": "v1", "schema": "rule-artifact.v1",
                 "requires": ["demo.scale.convention"], "publishes": "demo.ordinary.subtotal", "when": True,
                 "value": {"op": "ref", "name": "demo.scale.convention"},
             },
             "demo.scale.convention": {
-                "id": "demo.scale.convention", "version": "v1", "schema": "rule-artifact.v3",
+                "id": "demo.scale.convention", "version": "v1", "schema": "rule-artifact.v1",
                 "publishes": "demo.scale.convention", "requires": [], "when": True,
                 "value": {"op": "literal", "value": "half-up"},
             },
@@ -388,7 +388,7 @@ class ReauthorizationBoundaryThroughTheLivePath(unittest.TestCase):
         # it to this run's resolved rule set must not change the digest.
         corpus_after = dict(corpus)
         corpus_after["demo.rule.unrelated-subtotal"] = {
-            "id": "demo.rule.unrelated-subtotal", "version": "v1", "schema": "rule-artifact.v3",
+            "id": "demo.rule.unrelated-subtotal", "version": "v1", "schema": "rule-artifact.v1",
             "requires": [], "publishes": "demo.unrelated.subtotal", "when": True,
             "value": {"op": "literal", "value": "0"},
         }
@@ -445,12 +445,12 @@ class NewEntrypointGrowthAgainstDeclaredCalculationScope(unittest.TestCase):
     def _corpus(self) -> dict[str, dict[str, Any]]:
         return {
             "demo.rule.ordinary-subtotal": {
-                "id": "demo.rule.ordinary-subtotal", "version": "v1", "schema": "rule-artifact.v3",
+                "id": "demo.rule.ordinary-subtotal", "version": "v1", "schema": "rule-artifact.v1",
                 "requires": ["demo.scale.convention"], "publishes": "demo.ordinary.subtotal", "when": True,
                 "value": {"op": "ref", "name": "demo.scale.convention"},
             },
             "demo.scale.convention": {
-                "id": "demo.scale.convention", "version": "v1", "schema": "rule-artifact.v3",
+                "id": "demo.scale.convention", "version": "v1", "schema": "rule-artifact.v1",
                 "publishes": "demo.scale.convention", "requires": [], "when": True,
                 "value": {"op": "literal", "value": "half-up"},
             },
@@ -461,7 +461,7 @@ class NewEntrypointGrowthAgainstDeclaredCalculationScope(unittest.TestCase):
 
     def _new_topic_entrypoint(self) -> dict[str, Any]:
         return {
-            "id": "demo.rule.new-topic-subtotal", "version": "v1", "schema": "rule-artifact.v3",
+            "id": "demo.rule.new-topic-subtotal", "version": "v1", "schema": "rule-artifact.v1",
             "requires": [], "publishes": "demo.new-topic.subtotal", "when": True,
             "value": {"op": "literal", "value": "0"},
         }
@@ -578,7 +578,7 @@ class NewEntrypointGrowthAgainstDeclaredCalculationScope(unittest.TestCase):
         # universe is now stale, not admitted.
         corpus_with_extra = dict(corpus)
         corpus_with_extra["demo.rule.declared-only"] = {
-            "id": "demo.rule.declared-only", "version": "v1", "schema": "rule-artifact.v3",
+            "id": "demo.rule.declared-only", "version": "v1", "schema": "rule-artifact.v1",
             "requires": [], "publishes": "demo.declared-only.value", "when": True,
             "value": {"op": "literal", "value": "0"},
         }

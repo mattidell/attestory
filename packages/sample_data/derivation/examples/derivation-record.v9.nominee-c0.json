@@ -1,5 +1,5 @@
 {
-  "schema": "derivation-record.v9",
+  "schema": "derivation-record.v1",
   "record_id": "demo.record.nominee-c0",
   "run_id": "demo.run.nominee-c0",
   "phase": "completed",

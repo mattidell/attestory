@@ -40,7 +40,7 @@ EMPTY_PARAMETER = "demo.param.no-scope-claim"
 
 def _rule(*, value: Any | None = None) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v12",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.statement-link-count",
         "version": "v1",
         "scope": dict(SCOPE),
@@ -91,7 +91,7 @@ def _fixture(*, rule: dict[str, Any] | None = None) -> tuple[list[tuple[dict[str
 
 def _live(parts: list[tuple[dict[str, Any], str]], findings: dict[str, dict[str, Any]], lattice: dict[str, dict[str, Any]]) -> RunContext:
     package = {
-        "schema": "artifact-package.v34",
+        "schema": "artifact-package.v1",
         "id": "demo.package.link-count",
         "version": "v1",
         "scope": dict(SCOPE),
@@ -154,7 +154,7 @@ class ExperimentalLinkCount(unittest.TestCase):
         parts, findings, lattice = _fixture()
         for index, value in enumerate((0, 1, -1)):
             marker = {
-                "schema": "rule-artifact.v6",
+                "schema": "rule-artifact.v1",
                 "id": f"demo.rule.marker-{index}",
                 "version": "v1",
                 "scope": dict(SCOPE),
@@ -235,7 +235,7 @@ class ExperimentalLinkCount(unittest.TestCase):
         parts[0][0].pop("joined")
         parts[0][0].pop("direction")
         package = {
-        "schema": "artifact-package.v34",
+        "schema": "artifact-package.v1",
             "id": "demo.package.bad-count",
             "version": "v1",
             "scope": dict(SCOPE),
@@ -314,7 +314,7 @@ class ExperimentalLinkCount(unittest.TestCase):
             ({"schema": "parameter-declaration.v1", "id": EMPTY_PARAMETER, "version": "v1", "scope": dict(SCOPE), "values": "0"}, "parameter"),
         ])
         pkg: dict[str, Any] = {
-            "schema": "artifact-package.v34", "id": "demo.package.six-roles", "version": "v1",
+            "schema": "artifact-package.v1", "id": "demo.package.six-roles", "version": "v1",
             "scope": dict(SCOPE), "admitted_schemas": sorted({c["schema"] for c, _ in parts}),
             "members": [{"role": role, "schema": c["schema"], "id": c["id"], "version": c["version"]} for c, role in parts],
             "input_bindings": [], "entrypoints": [{"id": c["id"], "version": c["version"]} for c, _ in parts],
@@ -367,7 +367,7 @@ class ExperimentalLinkCount(unittest.TestCase):
         )
 
         v33_package = copy.deepcopy(pkg)
-        v33_package["schema"] = "artifact-package.v33"
+        v33_package["schema"] = "artifact-package.v1"
         v33_package["package_checksum"] = package_instance_checksum({k: v for k, v in v33_package.items() if k != "package_checksum"})
         v33_result = validate_package(v33_package, corpus, DerivationSchemas())
         self.assertIn("PACKAGE_SCHEMA_INVALID", [issue.code for issue in v33_result.issues])

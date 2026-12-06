@@ -70,13 +70,13 @@ BOX1 = 1200.0
 # student/academic-period proposition (P0 § 2.1), so it deliberately makes no
 # such claim. The candidate's own vocabulary is defined further below.
 BUNDLE: dict[str, Any] = {
-    "schema": "bundle.v2",
+    "schema": "bundle.v1",
     "id": BUNDLE_ID,
     "version": "v1",
     "label": "Disposable P1 vocabulary: credential-program enrollment",
     "fact_types": [
         {
-            "schema": "fact-type.v2",
+            "schema": "fact-type.v1",
             "id": MECH_INPUT_ID,
             "version": "v1",
             "title": "Mechanism-only categorical input (no tax meaning)",
@@ -98,7 +98,7 @@ BUNDLE: dict[str, Any] = {
 # derived numeric publication, which a second rule can consume, on a disposable
 # resolved graph.
 RULE: dict[str, Any] = {
-    "schema": "rule-artifact.v2",
+    "schema": "rule-artifact.v1",
     "id": MECH_RULE_ID,
     "version": "v1",
     "scope": {
@@ -139,7 +139,7 @@ RULE: dict[str, Any] = {
 # A downstream consumer, so the mechanism chain reaches a *dependent* result
 # rather than stopping at the first publication. Reads the upstream symbol.
 DOWNSTREAM_RULE: dict[str, Any] = {
-    "schema": "rule-artifact.v2",
+    "schema": "rule-artifact.v1",
     "id": MECH_DOWNSTREAM_RULE_ID,
     "version": "v1",
     "scope": {
@@ -249,13 +249,13 @@ NEGCTL_SYMBOL = "demo.p1.negctl.supported-interest"
 NEGCTL_FINDING_ID = "demo.p1.negctl.finding.conclusion"
 
 NEGCTL_BUNDLE: dict[str, Any] = {
-    "schema": "bundle.v2",
+    "schema": "bundle.v1",
     "id": NEGCTL_BUNDLE_ID,
     "version": "v1",
     "label": "Negative control vocabulary: a user-authored legal conclusion",
     "fact_types": [
         {
-            "schema": "fact-type.v2",
+            "schema": "fact-type.v1",
             "id": NEGCTL_CONCLUSION_ID,
             "version": "v1",
             "title": "THE WRONG INPUT: the filer asserts eligible-student status",
@@ -270,7 +270,7 @@ NEGCTL_BUNDLE: dict[str, Any] = {
 }
 
 NEGCTL_RULE: dict[str, Any] = {
-    "schema": "rule-artifact.v6",
+    "schema": "rule-artifact.v1",
     "id": NEGCTL_RULE_ID,
     "version": "v1",
     "scope": {
@@ -325,7 +325,7 @@ def _period_keyed(fact_type: str) -> list[dict[str, Any]]:
 
 def _cat(fact_id: str, title: str, values: list[str]) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": title,
@@ -337,7 +337,7 @@ def _cat(fact_id: str, title: str, values: list[str]) -> dict[str, Any]:
 
 
 CAND_BUNDLE: dict[str, Any] = {
-    "schema": "bundle.v2",
+    "schema": "bundle.v1",
     "id": CAND_BUNDLE_ID,
     "version": "v1",
     "label": "Disposable Candidate B vocabulary",
@@ -369,7 +369,7 @@ def _is(fact_id: str, value: str) -> dict[str, Any]:
 
 
 CAND_RULE: dict[str, Any] = {
-    "schema": "rule-artifact.v6",
+    "schema": "rule-artifact.v1",
     "id": CAND_RULE_ID,
     "version": "v1",
     "scope": {
@@ -459,7 +459,7 @@ CAND_RULE: dict[str, Any] = {
 }
 
 CAND_DOWN_RULE: dict[str, Any] = {
-    "schema": "rule-artifact.v6",
+    "schema": "rule-artifact.v1",
     "id": CAND_DOWN_RULE_ID,
     "version": "v1",
     "scope": {
@@ -528,7 +528,7 @@ class DisposableSurface:
             {
                 "id": BUNDLE_ID,
                 "role": "fact-type-bundle",
-                "schema": "bundle.v2",
+                "schema": "bundle.v1",
                 "version": "v1",
             }
         )
@@ -536,7 +536,7 @@ class DisposableSurface:
             {
                 "id": MECH_RULE_ID,
                 "role": "computation",
-                "schema": "rule-artifact.v2",
+                "schema": "rule-artifact.v1",
                 "version": "v1",
             }
         )
@@ -546,7 +546,7 @@ class DisposableSurface:
             {
                 "id": MECH_DOWNSTREAM_RULE_ID,
                 "role": "computation",
-                "schema": "rule-artifact.v2",
+                "schema": "rule-artifact.v1",
                 "version": "v1",
             }
         )
@@ -554,13 +554,13 @@ class DisposableSurface:
         package["entrypoints"].append({"id": MECH_RULE_ID, "version": "v1"})
         package["entrypoints"].append({"id": MECH_DOWNSTREAM_RULE_ID, "version": "v1"})
         for member_id, role, schema in (
-            [(CAND_BUNDLE_ID, "fact-type-bundle", "bundle.v2")]
+            [(CAND_BUNDLE_ID, "fact-type-bundle", "bundle.v1")]
             + [(cid, "citation", "citation.v1") for cid in CITATION_IDS]
             + [
-                (CAND_RULE_ID, "computation", "rule-artifact.v6"),
-                (CAND_DOWN_RULE_ID, "computation", "rule-artifact.v6"),
-                (NEGCTL_BUNDLE_ID, "fact-type-bundle", "bundle.v2"),
-                (NEGCTL_RULE_ID, "computation", "rule-artifact.v6"),
+                (CAND_RULE_ID, "computation", "rule-artifact.v1"),
+                (CAND_DOWN_RULE_ID, "computation", "rule-artifact.v1"),
+                (NEGCTL_BUNDLE_ID, "fact-type-bundle", "bundle.v1"),
+                (NEGCTL_RULE_ID, "computation", "rule-artifact.v1"),
             ]
         ):
             package["members"].append(
@@ -621,7 +621,7 @@ class DisposableSurface:
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,

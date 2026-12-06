@@ -55,7 +55,7 @@ def demo_note_act(index: int, text: str | None = None) -> dict[str, Any]:
 
 def demo_fact_type_payment() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v1",
+        "schema": "fact-type.v1", "version": "v1",
         "id": "demo.counterparty-payment",
         "title": "Payment received from a counterparty",
         "nature": "determinable",
@@ -70,7 +70,7 @@ def demo_fact_type_payment() -> dict[str, Any]:
 
 def demo_fact_type_rate_choice() -> dict[str, Any]:
     return {
-        "schema": "fact-type.v1",
+        "schema": "fact-type.v1", "version": "v1",
         "id": "demo.rate-choice",
         "title": "Rate treatment for the period",
         "nature": "elective",
@@ -84,7 +84,7 @@ def demo_fact_type_rate_choice() -> dict[str, Any]:
 
 def demo_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v1",
+        "schema": "bundle.v1", "version": "v1",
         "id": "demo.vocabulary",
         "label": "Demo vocabulary",
         "fact_types": [demo_fact_type_payment(), demo_fact_type_rate_choice()],

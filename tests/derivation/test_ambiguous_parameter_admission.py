@@ -23,7 +23,7 @@ from tests.derivation.test_bounded_nominee_selection_contract import (
 class AmbiguousParameterAdmission(unittest.TestCase):
     def test_expression_walk_reaches_selection_paths_and_defaults(self) -> None:
         selection_rule = {
-            "schema": "rule-artifact.v9",
+            "schema": "rule-artifact.v1",
             "when": True,
             "value": {"op": "parameter", "parameter_id": "demo.param.root"},
             "selection": {

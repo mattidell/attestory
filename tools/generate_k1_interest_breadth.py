@@ -54,7 +54,7 @@ def render_schema_files() -> dict[Path, bytes]:
         "single-family or composition authority, one or more same-family row "
         "sets with authorized subtotals, and one whole-part line tie-out."
     )
-    attachment_v2["properties"]["schema"] = {"const": "attachment-rule.v2"}
+    attachment_v2["properties"]["schema"] = {"const": "attachment-rule.v1"}
     attachment_v2["properties"]["itemizations"] = {
         "type": "array",
         "items": {
@@ -120,19 +120,19 @@ def render_schema_files() -> dict[Path, bytes]:
         "artifact-package.v5 with attachment-rule.v2 admitted under the existing "
         "attachment-rule member role; every v5 schema and role remains admitted."
     )
-    package_v6["properties"]["schema"] = {"const": "artifact-package.v6"}
+    package_v6["properties"]["schema"] = {"const": "artifact-package.v1"}
     admitted = package_v6["properties"]["admitted_schemas"]["items"]["enum"]
-    admitted.append("attachment-rule.v2")
+    admitted.append("attachment-rule.v1")
     member_schemas = package_v6["$defs"]["member"]["properties"]["schema"]["enum"]
-    member_schemas.append("attachment-rule.v2")
+    member_schemas.append("attachment-rule.v1")
     package_v6["allOf"].extend([
         {
-            "if": {"properties": {"members": {"contains": {"properties": {"schema": {"const": "attachment-rule.v2"}}, "required": ["schema"]}}}, "required": ["members"]},
-            "then": {"properties": {"admitted_schemas": {"contains": {"const": "attachment-rule.v2"}}}},
+            "if": {"properties": {"members": {"contains": {"properties": {"schema": {"const": "attachment-rule.v1"}}, "required": ["schema"]}}}, "required": ["members"]},
+            "then": {"properties": {"admitted_schemas": {"contains": {"const": "attachment-rule.v1"}}}},
         },
         {
-            "if": {"properties": {"members": {"contains": {"properties": {"schema": {"const": "attachment-rule.v2"}}, "required": ["schema"]}}}, "required": ["members"]},
-            "then": {"properties": {"members": {"items": {"if": {"properties": {"schema": {"const": "attachment-rule.v2"}}, "required": ["schema"]}, "then": {"properties": {"role": {"const": "attachment-rule"}}}}}}},
+            "if": {"properties": {"members": {"contains": {"properties": {"schema": {"const": "attachment-rule.v1"}}, "required": ["schema"]}}}, "required": ["members"]},
+            "then": {"properties": {"members": {"items": {"if": {"properties": {"schema": {"const": "attachment-rule.v1"}}, "required": ["schema"]}, "then": {"properties": {"role": {"const": "attachment-rule"}}}}}}},
         },
     ])
 
@@ -144,13 +144,13 @@ def render_schema_files() -> dict[Path, bytes]:
 
 def _k1_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "tax.us.2025.form1065-k1.vocabulary",
         "version": "v1",
         "label": "Schedule K-1 (Form 1065) box-5 taxable-interest vocabulary for tax year 2025",
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.form1065-k1.box5-interest",
                 "version": "v1",
                 "title": "Taxable interest in box 5 of one logical 2025 Schedule K-1 (Form 1065); statement identity is peer to evidence and carries no file, upload, scan, document, or evidence key.",
@@ -166,7 +166,7 @@ def _k1_bundle() -> dict[str, Any]:
                 "quantity": {"id": "tax.us.2025.quantity.taxable-interest", "version": "v1"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.form1065-k1.box5.source-closure",
                 "version": "v1",
                 "title": "User-attested closure of the 2025 Form-1065 Schedule K-1 box-5 taxable-interest family on its current membership horizon.",
@@ -197,7 +197,7 @@ def _k1_family() -> dict[str, Any]:
 
 def _k1_mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.form1065-k1-box5",
         "version": "v1",
         "family": {"id": "tax.us.2025.form1065-k1.box5", "version": "v1"},
@@ -220,7 +220,7 @@ def _k1_citation() -> dict[str, Any]:
 
 def _k1_subtotal_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.form1065-k1-box5-subtotal",
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -253,7 +253,7 @@ def _composition_v2() -> dict[str, Any]:
 
 def _line2b_v2() -> dict[str, Any]:
     result = _load(CONTENT / "rule.form1040-line2b.json")
-    result["schema"] = "rule-artifact.v3"
+    result["schema"] = "rule-artifact.v1"
     result["version"] = "v2"
     result["scope"].pop("effective_from", None)
     subtotal = "tax.us.2025.interest.form1065-k1-box5-subtotal"
@@ -279,7 +279,7 @@ def _line2b_field_v3() -> dict[str, Any]:
 
 def _schedule_b_v2() -> dict[str, Any]:
     result = _load(CONTENT / "rule.attachment.schedule-b.json")
-    result["schema"] = "attachment-rule.v2"
+    result["schema"] = "attachment-rule.v1"
     result["version"] = "v2"
     result["title"] = "Schedule B (Interest and Ordinary Dividends): required when taxable interest or ordinary dividends exceed $1,500. Part I itemizes the exact five-family taxable-interest composition; Part II retains single-family ordinary-dividend authority; Part III and the named FinCEN-114 obligation are unchanged."
     families = [
@@ -329,25 +329,25 @@ def render_content_files() -> dict[Path, bytes]:
     }
 
     package = _load(CONTENT / "package.core-calculations.v8.json")
-    package["schema"] = "artifact-package.v6"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v9"
-    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) | {"attachment-rule.v2"})
+    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) | {"attachment-rule.v1"})
     replacements = {
         "tax.us.2025.interest-composition": {"role": "composition", "schema": "taxable-interest-composition.v1", "version": "v2"},
-        "tax.us.2025.rule.form1040-line2b": {"role": "computation", "schema": "rule-artifact.v3", "version": "v2"},
-        "tax.us.2025.form1040.line-2b": {"role": "form-field", "schema": "form-field.v3", "version": "v3"},
-        "tax.us.2025.rule.attachment.schedule-b": {"role": "attachment-rule", "schema": "attachment-rule.v2", "version": "v2"},
+        "tax.us.2025.rule.form1040-line2b": {"role": "computation", "schema": "rule-artifact.v1", "version": "v2"},
+        "tax.us.2025.form1040.line-2b": {"role": "form-field", "schema": "form-field.v1", "version": "v3"},
+        "tax.us.2025.rule.attachment.schedule-b": {"role": "attachment-rule", "schema": "attachment-rule.v1", "version": "v2"},
     }
     members: list[dict[str, Any]] = []
     for member in package["members"]:
         replacement = replacements.get(member["id"])
         members.append({"id": member["id"], **replacement} if replacement else dict(member))
     members.extend([
-        {"id": "tax.us.2025.form1065-k1.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v2", "version": "v1"},
+        {"id": "tax.us.2025.form1065-k1.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v1", "version": "v1"},
         {"id": "tax.us.2025.form1065-k1.box5", "role": "source-family", "schema": "source-family.v1", "version": "v1"},
-        {"id": "tax.us.2025.closure-mapping.form1065-k1-box5", "role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "version": "v1"},
+        {"id": "tax.us.2025.closure-mapping.form1065-k1-box5", "role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "version": "v1"},
         {"id": "tax.us.2025.citation.form1065-k1.box5", "role": "citation", "schema": "citation.v1", "version": "v1"},
-        {"id": "tax.us.2025.rule.form1065-k1-box5-subtotal", "role": "computation", "schema": "rule-artifact.v3", "version": "v1"},
+        {"id": "tax.us.2025.rule.form1065-k1-box5-subtotal", "role": "computation", "schema": "rule-artifact.v1", "version": "v1"},
     ])
     package["members"] = sorted(members, key=lambda member: (member["id"], member["version"]))
     package["entrypoints"] = [
@@ -406,9 +406,9 @@ def render_fixture_files(content: dict[Path, bytes]) -> dict[Path, bytes]:
     wrong_collect = copy.deepcopy(attachment_example)
     wrong_collect["itemizations"][0]["row_sets"][0]["rows"]["op"] = "collect"
     package_not_admitted = copy.deepcopy(package_example)
-    package_not_admitted["admitted_schemas"].remove("attachment-rule.v2")
+    package_not_admitted["admitted_schemas"].remove("attachment-rule.v1")
     package_wrong_role = copy.deepcopy(package_example)
-    next(member for member in package_wrong_role["members"] if member["schema"] == "attachment-rule.v2")["role"] = "computation"
+    next(member for member in package_wrong_role["members"] if member["schema"] == "attachment-rule.v1")["role"] = "computation"
     return {
         FIXTURES / "publication_surface" / "releases" / "demo.release.2025.v4.json": release_bytes,
         FIXTURES / "adoptions" / "adopt-core-v9-current.json": _document(adoption),

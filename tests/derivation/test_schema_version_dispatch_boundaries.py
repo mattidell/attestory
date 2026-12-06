@@ -28,11 +28,11 @@ CORE_PACKAGE = CONTENT / "package.core-calculations.v31.json"
 
 UNSUPPORTED_SCHEMA = "unsupported-semantic.v1"
 PROBE_PACKAGE_SCHEMA = "artifact-package.probe-admit-unsupported.v1"
-FIELD_V99 = "form-field.v99"
-ATTACHMENT_V99 = "attachment-rule.v99"
+FIELD_V99 = "form-field.v1"
+ATTACHMENT_V99 = "attachment-rule.v1"
 
 FIELD = {
-    "schema": "form-field.v3",
+    "schema": "form-field.v1",
     "id": "demo.field.line-x",
     "version": "v1",
     "form": {"authority": "IRS", "form_id": "1040", "tax_year": 2025, "jurisdiction": "US-federal"},
@@ -50,17 +50,17 @@ FIELD = {
     },
 }
 
-RULE = {"id": "demo.rule.line-x", "schema": "rule-artifact.v2", "publishes": "demo.symbol.line-x"}
+RULE = {"id": "demo.rule.line-x", "schema": "rule-artifact.v1", "publishes": "demo.symbol.line-x"}
 
 UNRELATED = {
-    "schema": "bundle.v2",
+    "schema": "bundle.v1",
     "id": "demo.bundle.unrelated",
     "version": "v1",
     "fact_types": [],
 }
 
 ATTACHMENT_V6 = {
-    "schema": "attachment-rule.v6",
+    "schema": "attachment-rule.v1",
     "id": "demo.rule.attachment.v6",
     "version": "v1",
     "title": "Demo attachment",
@@ -87,11 +87,11 @@ def _corpus(citizens: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, A
 
 def _finding(finding_id: str, symbol: str, value: str, pins: list[dict[str, Any]]) -> dict[str, Any]:
     return {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": finding_id,
         "symbol": symbol,
         "value": value,
-        "version": "v2",
+        "version": "v1",
         "pins": pins,
     }
 
@@ -288,7 +288,7 @@ class RegistryKnownUnhandledVersions(unittest.TestCase):
     def test_fact_type_v1_is_registry_known_and_semantically_unsupported(self) -> None:
         schemas = DerivationSchemas()
         citizen: dict[str, Any] = {
-            "schema": "fact-type.v1",
+            "schema": "fact-type.v1", "version": "v1",
             "id": "demo.fact.unhandled-v1",
             "title": "Demo unhandled fact type v1",
             "nature": "determinable",
@@ -475,10 +475,10 @@ class PresentationUnsupportedSuccessors(unittest.TestCase):
             [{"role": "input", "id": "demo.raw.a", "version": "v1"}],
         )
         attachment_finding = {
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "id": "demo.derived.attachment",
             "symbol": "demo.symbol.attachment",
-            "version": "v2",
+            "version": "v1",
             "value": {
                 "itemizations": [
                     {

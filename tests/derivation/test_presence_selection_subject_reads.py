@@ -162,7 +162,7 @@ class TrackOneA4Cases(Agreeing):
             outcome = fx.line21(result)
             self.assertEqual(outcome["value"], "2500")
             finding = outcome["finding"]
-            self.assertEqual(finding["schema"], "derived-finding.v3")
+            self.assertEqual(finding["schema"], "derived-finding.v1")
             self.assertEqual(finding["version"], "v3")
             self.assertEqual(
                 derived_pins(finding["pins"]),
@@ -212,7 +212,7 @@ class TrackOneA4Cases(Agreeing):
         for result in (forward, reference):
             outcome = fx.line21(result)
             self.assertEqual(outcome["value"], "0")
-            self.assertEqual(outcome["finding"]["schema"], "derived-finding.v2")
+            self.assertEqual(outcome["finding"]["schema"], "derived-finding.v1")
             self.assertEqual(derived_pins(outcome["finding"]["pins"]), [])
             self.assertIn("demo.finding.f1098e-closure", {pin["id"] for pin in outcome["finding"]["pins"]})
 
@@ -431,7 +431,7 @@ class SelectionNeverFallsThrough(Agreeing):
 
     def test_a_selection_on_another_schema_is_never_evaluated_as_a_value_rule(self) -> None:
         def edit(sheet: dict[str, Any]) -> None:
-            sheet["schema"] = "rule-artifact.v12"
+            sheet["schema"] = "rule-artifact.v1"
         self._blocked(edit, "declarative-top-level-contract-invalid")
 
 

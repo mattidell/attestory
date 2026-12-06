@@ -10,18 +10,10 @@ from packages.tax.loader import (
     covered_flag_refusal_map,
     domain_package_companion_declarations,
     retired_sale_companions,
-    shows_f8949_row_codes,
 )
 from tools.recorded_replay import resolve_core
 
 CORE = "tax.us.2025.package.core-calculations"
-
-
-def test_form_8949_sale_rows_start_with_core_v119() -> None:
-    assert shows_f8949_row_codes(CORE, "v119")
-    assert not shows_f8949_row_codes(CORE, "v118")
-    assert not shows_f8949_row_codes(CORE, "latest")
-    assert not shows_f8949_row_codes("demo.package", "v119")
 
 
 def test_published_core_registry_release_successors() -> None:

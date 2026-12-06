@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form.sch8812.line-14",
   "label": "Child tax credit and credit for other dependents",
   "line": "8812-14",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v4"
 }

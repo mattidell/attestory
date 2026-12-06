@@ -1,5 +1,5 @@
 {
-  "schema": "source-family.v2",
+  "schema": "source-family.v1",
   "id": "tax.us.2025.f8949.no1099b-st",
   "version": "v1",
   "title": "short-term sales of securities with no Form 1099-B, tax year 2025",

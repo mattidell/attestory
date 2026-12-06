@@ -109,12 +109,12 @@ INTEGRATION_KEYS: list[dict[str, Any]] = [
     {"name": "owner", "kind": "entity", "entity_kind": "integration.person"},
 ]
 INTEGRATION_BUNDLE: dict[str, Any] = {
-    "schema": "bundle.v1",
+    "schema": "bundle.v1", "version": "v1",
     "id": "integration.nominee.vocabulary",
     "label": "Integration nominee-shaped forcing vocabulary",
     "fact_types": [
         {
-            "schema": "fact-type.v1",
+            "schema": "fact-type.v1", "version": "v1",
             "id": INTEGRATION_ATTR,
             "title": "Synthetic nominee-shaped attribution (forcing consumer only)",
             "nature": "determinable",

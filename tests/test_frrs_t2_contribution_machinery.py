@@ -45,12 +45,12 @@ from tests.support import act, demo_entity, demo_evidence, registry_with_demo_ki
 
 def _demo_bundle_w2() -> dict[str, Any]:
     return {
-        "schema": "bundle.v1",
+        "schema": "bundle.v1", "version": "v1",
         "id": "demo.vocabulary.w2",
         "label": "Demo W-2 vocabulary (synthetic)",
         "fact_types": [
             {
-                "schema": "fact-type.v1",
+                "schema": "fact-type.v1", "version": "v1",
                 "id": "demo.w2.box1",
                 "title": "W-2 box 1 wages (synthetic)",
                 "nature": "determinable",
@@ -66,7 +66,7 @@ def _demo_bundle_w2() -> dict[str, Any]:
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v1",
+                "schema": "fact-type.v1", "version": "v1",
                 "id": "demo.interest.box1",
                 "title": "1099-INT box 1 interest (synthetic)",
                 "nature": "determinable",
@@ -98,7 +98,7 @@ def _finding_v2(
     contribution_id: str,
 ) -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -193,13 +193,13 @@ class TestContributionApplicator(ContributionMachineryFixture):
             record_id="demo.crec.w2-a",
         )
         finding = result.state.findings[finding_id]
-        self.assertEqual(finding["schema"], "finding.v2")
+        self.assertEqual(finding["schema"], "finding.v1")
         self.assertEqual(finding["contribution_id"], contribution_id)
         self.assertIn(evidence_id, finding["evidence_ids"])
         self.assertNotIn("pins", finding)
         # Contribution pin is provenance-only: absent from pins.finding_ids.
         self.assertEqual(
-            self.registry.get("finding.v2")["properties"]["contribution_id"]["type"],
+            self.registry.get("finding.v1")["properties"]["contribution_id"]["type"],
             "string",
         )
         self.assertIn(contribution_id, result.state.contributions)
@@ -276,7 +276,7 @@ class TestContributionApplicator(ContributionMachineryFixture):
         log.append(assertion_act, expected_revision=6)
         contents = log.read()
         self.assertEqual(contents.revision, 7)
-        self.assertEqual(contents.acts[-1]["payload"]["finding"]["schema"], "finding.v2")
+        self.assertEqual(contents.acts[-1]["payload"]["finding"]["schema"], "finding.v1")
 
 
 class TestContributionRecord(ContributionMachineryFixture):
@@ -543,7 +543,7 @@ class TestE142ContributionDependency(ContributionMachineryFixture):
     def test_package_validation_rejects_rule_pin_to_contribution(self) -> None:
         """Executed golden: a rule pin naming a contribution is rejected."""
         rule: dict[str, Any] = {
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.with-contribution-dep",
             "version": "v1",
             "scope": {
@@ -567,7 +567,7 @@ class TestE142ContributionDependency(ContributionMachineryFixture):
             "blocked": {"code": "DEPENDENCY_ABSENT", "missing": ["demo.w2.box1"]},
         }
         package = {
-            "schema": "artifact-package.v2",
+            "schema": "artifact-package.v1",
             "id": "demo.package.e142-pin",
             "version": "v1",
             "scope": {
@@ -575,11 +575,11 @@ class TestE142ContributionDependency(ContributionMachineryFixture):
                 "jurisdiction": "US-federal",
                 "family": "demo",
             },
-            "admitted_schemas": ["rule-artifact.v2"],
+            "admitted_schemas": ["rule-artifact.v1"],
             "members": [
                 {
                     "role": "computation",
-                    "schema": "rule-artifact.v2",
+                    "schema": "rule-artifact.v1",
                     "id": "demo.rule.with-contribution-dep",
                     "version": "v1",
                 }
@@ -898,9 +898,9 @@ class TestSchemaWiring(ContributionMachineryFixture):
             "act-contribution.v1",
             "contribution.v1",
             "contribution-record.v1",
-            "finding.v2",
-            "act-assertion.v2",
-            "act-member-transition.v2",
+            "finding.v1",
+            "act-assertion.v1",
+            "act-member-transition.v1",
             "run-request.v1",
         }
         ids = set(self.workspace_registry.schema_ids())

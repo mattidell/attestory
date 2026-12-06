@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
   "version": "v1",
   "scope": {

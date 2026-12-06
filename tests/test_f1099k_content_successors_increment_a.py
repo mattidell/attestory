@@ -53,12 +53,12 @@ class F1099KContentSuccessorsIncrementATests(unittest.TestCase):
         """All 7 new content successor citizens validate cleanly against their schemas."""
         cases = [
             ("family.f1099k.v2.json", "source-family.v1", "v2"),
-            ("closure-mapping.f1099k.v2.json", "source-closure-mapping.v2", "v2"),
-            ("rule.f1099k-box1a-subtotal.json", "rule-artifact.v14", "v1"),
-            ("rule.f1099k-statement-loss-reason.v4.json", "rule-artifact.v14", "v4"),
-            ("rule.schedule1-top-entry.v3.json", "rule-artifact.v14", "v3"),
-            ("rule.attachment.schedule-1.v4.json", "attachment-rule.v4", "v4"),
-            ("rule.f1099k-unresolved.v3.json", "rule-artifact.v14", "v3"),
+            ("closure-mapping.f1099k.v2.json", "source-closure-mapping.v1", "v2"),
+            ("rule.f1099k-box1a-subtotal.json", "rule-artifact.v1", "v1"),
+            ("rule.f1099k-statement-loss-reason.v4.json", "rule-artifact.v1", "v4"),
+            ("rule.schedule1-top-entry.v3.json", "rule-artifact.v1", "v3"),
+            ("rule.attachment.schedule-1.v4.json", "attachment-rule.v1", "v4"),
+            ("rule.f1099k-unresolved.v3.json", "rule-artifact.v1", "v3"),
         ]
         for filename, expected_schema, expected_version in cases:
             file_path = self.content_dir / filename

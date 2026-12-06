@@ -22,11 +22,12 @@ from typing import Any, cast
 
 from packages.derivation.loader import DERIVATION_SCHEMA_DIR
 from packages.derivation.package_validation import CLOSURE_MAPPING_SCHEMAS
+from packages.derivation.shapes import is_group_mapping
 from packages.derivation.source_authority import (
     validate_listed_family,
     validate_mapping_against_family,
 )
-from packages.tax import f1099k_box4
+from packages.tax import core, f1099k_box4
 from packages.kernel.schema_registry import (
     KERNEL_SCHEMA_DIR,
     SchemaRegistry,
@@ -42,18 +43,17 @@ W2G_UNREAD_WITNESS = "tax.us.2025.w2g.read-by-core-v65-witness"
 GAMBLING_LOSS_UNREAD_WITNESS = "tax.us.2025.gambling.read-by-core-v67-witness"
 FORM_FIELD_SCHEMA = "form-field.v1"
 SOURCE_FAMILY_SCHEMA = "source-family.v1"
-SOURCE_FAMILY_SCHEMAS = {"source-family.v1", "source-family.v2"}
+SOURCE_FAMILY_SCHEMAS = {"source-family.v1"}
 CLOSURE_MAPPING_SCHEMA = "source-closure-mapping.v1"
-W2_BUNDLE_FILE = "w2.bundle.json"
+W2_BUNDLE_FILE = "w2.bundle.v3.json"
 F1099INT_BUNDLE_FILE = "f1099int.bundle.json"
 NOMINEE_ALLOCATION_BUNDLE_FILE = "nominee-allocation.bundle.json"
 MORTGAGE_BORROWING_BUNDLE_FILE = "mortgage-borrowing.bundle.json"
 SLI_RELATIONSHIP_SOURCE_BUNDLE_FILE = "sli-relationship-source.bundle.v2.json"
-F1098_CIRCUMSTANCES_BUNDLE_FILE = "f1098-circumstances.bundle.json"
-F1098_CIRCUMSTANCES_BUNDLE_V2_FILE = "f1098-circumstances.bundle.v2.json"
-F1099K_BUNDLE_FILE = "f1099k.bundle.json"
-F1099K_BUNDLE_V2_FILE = "f1099k.bundle.v2.json"
-F1099K_BUNDLE_V3_FILE = "f1099k.bundle.v3.json"
+F1098_CIRCUMSTANCES_BUNDLE_FILE = "f1098-circumstances.bundle.v2.json"
+F1098_CIRCUMSTANCES_BUNDLE_VERSION = "v2"
+F1099K_BUNDLE_FILE = "f1099k.bundle.v3.json"
+F1099K_BUNDLE_VERSION = "v3"
 F1099K_CIRCUMSTANCES_BUNDLE_FILE = "f1099k-circumstances.bundle.json"
 
 
@@ -63,109 +63,6 @@ def _version_rank(version: str) -> int:
 
 
 _CORE_CALCULATIONS = "tax.us.2025.package.core-calculations"
-# Core v75 is the first package on which an unconfirmed constrained family
-# names its existing closure question. Earlier cores keep the recorded block.
-_CLOSURE_QUESTION_COVERAGE_FROM = 75
-
-
-def unconfirmed_family_names_closure_question(package_id: str, version: str) -> bool:
-    """Whether this adopted package names an unconfirmed family's closure question.
-
-    On from core-calculations v75. The runner and the presentation projection
-    both read this switch. A package that is not core-calculations, or an
-    earlier core, keeps the recorded member-validation block and the
-    selection-only reason. No schema carries the switch: it is the adopted
-    package id and version, the same key a companion declaration uses.
-    """
-    if package_id != _CORE_CALCULATIONS:
-        return False
-    if not version.startswith("v") or not version[1:].isdigit():
-        return False
-    return _version_rank(version) >= _CLOSURE_QUESTION_COVERAGE_FROM
-
-
-# Core v76 is the first package on which a blocked count inside any also
-# names the refs of the later arms, when a compared set already has a member.
-_LATER_ANY_ARM_REFS_FROM = 76
-
-
-def later_any_arm_refs_while_count_blocked(package_id: str, version: str) -> bool:
-    """Whether a blocked count inside ``any`` also names the later arms' refs.
-
-    On from core-calculations v76. The runner and the presentation projection
-    both read this switch. A package that is not core-calculations, or an
-    earlier core, keeps the blocked row and the walk that core recorded.
-    Values do not change. No schema carries the switch: it is the adopted
-    package id and version, the same key a companion declaration uses.
-    """
-    if package_id != _CORE_CALCULATIONS:
-        return False
-    if not version.startswith("v") or not version[1:].isdigit():
-        return False
-    return _version_rank(version) >= _LATER_ANY_ARM_REFS_FROM
-
-
-def shows_f8949_row_codes(package_id: str, version: str) -> bool:
-    """Whether the adopted core projects Form 8949 column (f) by sale."""
-    return (
-        package_id == _CORE_CALCULATIONS
-        and version.startswith("v")
-        and version[1:].isdigit()
-        and _version_rank(version) >= 119
-    )
-
-
-# Core v118 is the first package on which a row blocked on its ``requires``
-# also names every cause its ``when`` and ``value`` reach whatever the
-# unanswered inputs are.
-_UNCONDITIONAL_CAUSES_FROM = 118
-
-
-def unconditional_causes_named(package_id: str, version: str) -> bool:
-    """Whether a requires-blocked row also names its unconditional causes.
-
-    On from core-calculations v118. Causes behind an unknown guard, branch,
-    condition or earlier ``all`` / ``any`` arm are not named. A package that
-    is not core-calculations, or an earlier core, keeps the blocked row that
-    core recorded. Values, codes and ``missing[0]`` do not change. No schema
-    carries the switch: it is the adopted package id and version.
-    """
-    if package_id != _CORE_CALCULATIONS:
-        return False
-    if not version.startswith("v") or not version[1:].isdigit():
-        return False
-    return _version_rank(version) >= _UNCONDITIONAL_CAUSES_FROM
-
-
-def settles_decided_causes(package_id: str, version: str) -> bool:
-    """Whether the adopted core collects past a determined blocked result."""
-    return unconditional_causes_named(package_id, version) and _version_rank(version) >= 121
-
-
-def selection_causes_named(package_id: str, version: str) -> bool:
-    """Whether the adopted core names causes past selection requires."""
-    return settles_decided_causes(package_id, version) and _version_rank(version) >= 122
-
-
-# Core v86 is the first package on which a selection path's collect of its
-# activity family is not a symbol dependency. Earlier cores keep the stand-in.
-_SELECTION_COLLECT_BY_FAMILY_FROM = 86
-
-
-def selection_collect_satisfied_by_family(package_id: str, version: str) -> bool:
-    """Whether a selection path's collect of its activity family is not a symbol.
-
-    On from core-calculations v86. Package validation stops expecting that
-    collect name in the path's requires. An earlier core, or a package that is
-    not core-calculations, keeps the recorded stand-in symbol wait. No schema
-    carries the switch: it is the adopted package id and version, the same key
-    a companion declaration uses.
-    """
-    if package_id != _CORE_CALCULATIONS:
-        return False
-    if not version.startswith("v") or not version[1:].isdigit():
-        return False
-    return _version_rank(version) >= _SELECTION_COLLECT_BY_FAMILY_FROM
 
 
 # A covered sale recorded with basis_reported_to_irs "no" is not that
@@ -184,7 +81,6 @@ COVERED_FLAG_REFUSAL_OBJECTS: dict[str, str] = {
     "tax.us.2025.f1099b.covered-w-lt-txn": "tax.us.2025.f1099b.covered-w-lt",
 }
 
-_IDENTITY_EXCLUSIVITY_EXPLANATION_FROM = 106
 IDENTITY_EXCLUSIVITY_COLLISION_CODE = "IDENTITY_EXCLUSIVITY_COLLISION"
 IDENTITY_EXCLUSIVITY_COLLISION_SENTENCE = (
     "The same sale was entered in more than one sale category; keep this sale in "
@@ -202,20 +98,6 @@ SALE_COLLISION_CATEGORY_LABELS: dict[str, str] = {
 }
 
 
-def explains_identity_exclusivity_collision(package_id: str, version: str) -> bool:
-    """Whether presentation projection explains cross-family identity collisions.
-
-    On from core-calculations v106. Earlier cores keep pre-v106 empty
-    reasons so historical golden fixtures remain unchanged.
-    """
-    if package_id != _CORE_CALCULATIONS:
-        return False
-    if not version.startswith("v") or not version[1:].isdigit():
-        return False
-    return _version_rank(version) >= _IDENTITY_EXCLUSIVITY_EXPLANATION_FROM
-
-
-_STATEMENT_QUESTION_LABELS_FROM = 106
 # ADR 0089 Decision 5: the per-statement questions that name their statement
 # are those individuated on one Form 1099-B statement.
 STATEMENT_QUESTION_ENTITY_KINDS: frozenset[str] = frozenset({"tax.us.f1099b-statement"})
@@ -255,11 +137,8 @@ _WITHHOLDING_STATEMENT_QUESTION_ENTITIES: dict[str, dict[str, str]] = {
 
 
 def withholding_statement_question_entities(package_id: str, version: str) -> Mapping[str, Mapping[str, str]]:
-    """Return the line 25b answer identity shapes admitted from core v109."""
-    if labels_statement_questions(package_id, version) and _version_rank(version) >= 109:
-        return _WITHHOLDING_STATEMENT_QUESTION_ENTITIES
-    return {}
-
+    """The line 25b answer identity shapes."""
+    return _WITHHOLDING_STATEMENT_QUESTION_ENTITIES
 
 STATEMENT_BROKER_SALES = frozenset(f"tax.us.2025.f1099b.{kind}-txn" for kind in _F1099B_SALE_KINDS)
 STATEMENT_BROKER_PAIRINGS: Mapping[str, Mapping[str, frozenset[str]]] = {
@@ -293,37 +172,6 @@ STATEMENT_PAYER_INCOME: Mapping[str, frozenset[str]] = {
 }
 
 
-def labels_statement_questions(package_id: str, version: str) -> bool:
-    """Whether a per-statement Form 1099-B question names its statement (ADR 0089).
-
-    Core-calculations v105 already has all eight per-sale
-    ``box4-amount-needed`` rules. ADR 0089 deliberately enables statement
-    labels from v106, leaving earlier cores with the unlabelled sentence.
-    """
-    if package_id != _CORE_CALCULATIONS:
-        return False
-    if not version.startswith("v") or not version[1:].isdigit():
-        return False
-    return _version_rank(version) >= _STATEMENT_QUESTION_LABELS_FROM
-
-
-def labels_empty_selection_blocks(package_id: str, version: str) -> bool:
-    """Whether an empty selection block can name its statements (ADR 0089)."""
-    return labels_statement_questions(package_id, version) and _version_rank(version) >= 123
-
-
-def polishes_box7_loss_reasons(package_id: str, version: str) -> bool:
-    """Whether this core draws one box 7 loss sentence per line and labels the question.
-
-    From core-calculations v125. The walk still records one loss reason per
-    statement. The projection orders those reasons by workspace entry, stamps
-    the key from ``box7_loss_reason_group`` on each, and an unanswered box 7
-    question on
-    the same walk carries its statement's label. Earlier cores stay as recorded.
-    """
-    return labels_empty_selection_blocks(package_id, version) and _version_rank(version) >= 125
-
-
 def box7_loss_check_ids() -> tuple[str, ...]:
     """The box 7 loss checks the box 7 pairing declares, in that declaration's order.
 
@@ -341,7 +189,7 @@ def box7_loss_reason_group(package_id: str, version: str, rule_id: str) -> str |
     and any rule that is not one of those checks, leave the reason without a key.
     """
     checks = box7_loss_check_ids()
-    if rule_id not in checks or not polishes_box7_loss_reasons(package_id, version):
+    if rule_id not in checks:
         return None
     return "|".join(checks)
 
@@ -408,11 +256,8 @@ def covered_scalar_presence_pairs() -> dict[str, str]:
     return pairs
 
 
-# Cores that record each sale amount once, on the sale (ADR 0092). Core v111,
-# its repair v112, and cores v113 through v125 keep the same sale inputs.
-SALE_ONLY_CORES = frozenset(
-    (_CORE_CALCULATIONS, version) for version in ("v110", "v111", "v112", "v113", "v114", "v115", "v116", "v117", "v118", "v119", "v120", "v121", "v122", "v123", "v124", "v125")
-)
+# The core records each sale amount once, on the sale (ADR 0092).
+SALE_ONLY_CORES = frozenset({core.CORE})
 
 
 def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
@@ -430,110 +275,10 @@ def retired_sale_companions(package_id: str, version: str) -> frozenset[str]:
 def named_covered_flag_refusal_maps() -> dict[tuple[str, str], dict[str, str]]:
     """Packages whose companion declaration names the covered-flag refusal.
 
-    Core v79 is the first package that names it, and cores v80, v81, v82, v83,
-    v84, v85, v86, v87, v88, v89, v90, v91, v92, v93 and v94 name the same map. Core v78 and earlier are
-    absent, so their runs never consult the map. The map is a sibling of the
-    companion declaration: the kernel declaration only carries presence pairs
-    and value domains.
+    The map is a sibling of the companion declaration: the kernel declaration
+    only carries presence pairs and value domains.
     """
-    return {
-        ("tax.us.2025.package.core-calculations", "v79"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v80 adds no covered sale object, so it names v79's map.
-        ("tax.us.2025.package.core-calculations", "v80"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v81 adds the code B sale objects. Their basis was reported to the
-        # IRS by definition, so they are not in the map; it names v80's map.
-        ("tax.us.2025.package.core-calculations", "v81"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v82 (the sale family audit) adds no sale object, so it names v81's map.
-        ("tax.us.2025.package.core-calculations", "v82"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v83 reads a Form 1099-B box 4 amount. That amount is its own
-        # statement-keyed fact, not a covered sale object, so the map is v82's.
-        ("tax.us.2025.package.core-calculations", "v83"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v84 refuses a checked Form 1099-B box 7 only through per-sale
-        # verdicts. Those rules add no covered sale object, so the map is v83's.
-        ("tax.us.2025.package.core-calculations", "v84"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v85 asks a return-level yes/no and amount for Form 1099-B box 4
-        # on a statement with no sale. Those facts are return-keyed, not covered
-        # sale objects, so the map is v84's.
-        ("tax.us.2025.package.core-calculations", "v85"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v86 retires the box 4 amount-symbol stand-in. It adds no covered
-        # sale object, so the map is v85's.
-        ("tax.us.2025.package.core-calculations", "v86"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v87 changes only question words and fact titles. It adds no
-        # covered sale object, so the map is v86's.
-        ("tax.us.2025.package.core-calculations", "v87"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v88 asks age, blindness, and the separate-return spouse
-        # condition. It adds no covered sale object, so the map is v87's.
-        ("tax.us.2025.package.core-calculations", "v88"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v89 adds explanation routing only. It adds no covered sale
-        # object, so the map is v88's.
-        ("tax.us.2025.package.core-calculations", "v89"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v90 shows line 12d's four boxes. It adds no covered sale
-        # object, so the map is v89's.
-        ("tax.us.2025.package.core-calculations", "v90"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v91 names the eight questions. It adds no covered sale object,
-        # so the map is v90's.
-        ("tax.us.2025.package.core-calculations", "v91"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v92 draws line 6c and cites the Schedule 1 top entry. It adds
-        # no covered sale object, so the map is v91's.
-        ("tax.us.2025.package.core-calculations", "v92"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v93 names the SSA worksheet questions. It adds no covered
-        # sale object, so the map is v92's.
-        ("tax.us.2025.package.core-calculations", "v93"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v94 changes only box 4 requirements and wording; v93's map is unchanged.
-        ("tax.us.2025.package.core-calculations", "v94"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v95 changes declaring names only and carries v94's map.
-        ("tax.us.2025.package.core-calculations", "v95"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v96 changes filer-visible texts only and carries v95's map.
-        ("tax.us.2025.package.core-calculations", "v96"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v97 changes five input-question texts only and carries v96's map.
-        ("tax.us.2025.package.core-calculations", "v97"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v98 adds the head of household and qualifying surviving spouse answers and carries v97's map.
-        ("tax.us.2025.package.core-calculations", "v98"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v99 adds the earned income credit marital-status answer and the separated-spouse question and carries v98's map.
-        ("tax.us.2025.package.core-calculations", "v99"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v100 adds four earned income credit input questions only and carries v99's map.
-        ("tax.us.2025.package.core-calculations", "v100"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v101 adds twenty-six roster member input questions only and carries v100's map.
-        ("tax.us.2025.package.core-calculations", "v101"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v102 routes a qualifying child who has no valid SSN and carries v101's map.
-        ("tax.us.2025.package.core-calculations", "v102"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v103 asks Step 3 question 3 of a head of household with a qualifying child and carries v102's map.
-        ("tax.us.2025.package.core-calculations", "v103"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v104 blocks the preferential ceilings when a claimed head of household or qualifying surviving spouse does not meet that status's tests, and carries v103's map.
-        ("tax.us.2025.package.core-calculations", "v104"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v105 drops the unread inert path from the two married-taxpayer selection rules and carries v104's map.
-        ("tax.us.2025.package.core-calculations", "v105"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v106 adds family-block-explanation.v1 and 6 *.adjustment input questions (ADR 0088) and carries v105's map.
-        ("tax.us.2025.package.core-calculations", "v106"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v107 rewords the 30 sale explanations and 8 sale adjustment questions only and carries v106's map.
-        ("tax.us.2025.package.core-calculations", "v107"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v108 rewords the 4 code B wash-sale explanations only and carries v107's map.
-        ("tax.us.2025.package.core-calculations", "v108"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v109 adds four answer-explanation.v1 citizens (ADR 0091) and carries v108's map.
-        ("tax.us.2025.package.core-calculations", "v109"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v110"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v111 derives two answers the record proves and restores the Form 1098 contradiction, and carries v110's map.
-        ("tax.us.2025.package.core-calculations", "v111"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v112"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v113 reuses a recorded line 12a No for the credit and adds no covered sale object.
-        ("tax.us.2025.package.core-calculations", "v113"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v114"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v115 lets broader recorded answers settle narrower ones and adds no covered sale object.
-        ("tax.us.2025.package.core-calculations", "v115"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v116"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v117 rewords blocked line sentences only and carries v116's map.
-        ("tax.us.2025.package.core-calculations", "v117"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v118 republishes v117's members and carries v117's map.
-        ("tax.us.2025.package.core-calculations", "v118"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v119"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v120"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v121"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v122"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v123"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        ("tax.us.2025.package.core-calculations", "v124"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-        # Core v125 changes only box 7 loss wording and how that reason is drawn. It adds no covered sale object.
-        ("tax.us.2025.package.core-calculations", "v125"): dict(COVERED_FLAG_REFUSAL_OBJECTS),
-    }
+    return {core.CORE: dict(COVERED_FLAG_REFUSAL_OBJECTS)}
 
 
 def covered_flag_refusal_map(package_id: str, version: str) -> dict[str, str] | None:
@@ -670,43 +415,19 @@ def domain_companion_value_domains() -> dict[str, frozenset[object]]:
 def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, Any]]:
     """Per-package companion declarations, keyed by adopted (package id, version).
 
-    ADR-0082. A package listed here replaces the global presence pairs and value
-    domains above for the entries it names, and only under that package; a
-    package not listed here (every package published before this mechanism)
-    is admitted and read under the global maps exactly as before. An entry is
-    ``{"presence_pairs": {subordinate: companion | [companions] | None},
-    "value_domains": {companion_type: frozenset | None}}``; ``None`` removes
-    the global entry. A published package is immutable, so its (id, version)
-    is a stable key; a successor package adds its own entry in the same
-    change that publishes it.
+    ADR-0082. A package listed here replaces the global presence pairs and
+    value domains above for the entries it names, and only under that
+    package; a package not listed here is admitted and read under the global
+    maps. An entry is ``{"presence_pairs": {subordinate: companion |
+    [companions] | None}, "value_domains": {companion_type: frozenset |
+    None}}``; ``None`` removes the global entry.
 
-    Core calculations v59 (Form 1099 withholding): earlier packages read
-    neither Form 1099-G box 4 nor Form SSA-1099 box 6, so each is an
-    absent-or-zero authority witness there and a nonzero amount is refused.
-    v59 reads both amounts (its own families, summed on Form 1040 line 25b),
-    so it removes the 1099-G box-1 pair to the box-4 authority companion,
-    drops the box-6 companion from the SSA-1099 box-5 list, and removes both
-    companions' absent-or-zero domains. Every other pair and domain stays as
-    the global maps declare it. A log recorded under v59 with withholding and
-    run under an earlier package is refused with the companion named (ADR-0082
-    decision 4), never computed without the withholding.
-
-    Core calculations v60 publishes the Schedule 1 line 10 successor and reads
-    the same withholding amounts, so it shares v59's declaration. Core v61
-    publishes the line 25b successor that waits for every withholding family's
-    closure and reads the same amounts, so it shares it too.
-    Core v62 publishes the guarded successors of the box 2a, line 4b, line 6a
-    and Schedule D line 1a and 8a rules and reads the same amounts, so it shares
-    it as well.
-    Core v63 publishes the guarded successors of the attachment and line 2b
-    subtotal rules, which wait for their source sets to be closed, and reads
-    the same amounts, so it shares it too.
-    Core v64 publishes form-field text successors only (no rule or value
-    changes), so it shares it as well.
-    Core v65 reads Form W-2G box 1 and box 4 (its own families, summed on
-    Schedule 1 line 8b and Form 1040 line 25c), so it shares the withholding
-    declaration and additionally removes the two W-2G presence pairs that make
-    every earlier package refuse a recorded W-2G amount (ADR-0082 decision 4).
+    The core reads Form 1099-G box 4 and Form SSA-1099 box 6 withholding
+    (summed on Form 1040 line 25b), Form W-2G box 1 and box 4, gambling loss
+    entries, and Form 1099-K box 4, so it removes the presence pairs and
+    absent-or-zero domains that make a package which does not read them
+    refuse those amounts. A W-2G box 4 amount still requires the same
+    statement's box 1 winnings.
     """
     withholding: dict[str, dict[str, Any]] = {
         "presence_pairs": {
@@ -740,502 +461,12 @@ def domain_package_companion_declarations() -> dict[tuple[str, str], dict[str, A
         "value_domains": dict(w2g["value_domains"]),
     }
     return {
-        ("tax.us.2025.package.core-calculations", "v59"): withholding,
-        ("tax.us.2025.package.core-calculations", "v60"): withholding,
-        ("tax.us.2025.package.core-calculations", "v61"): withholding,
-        ("tax.us.2025.package.core-calculations", "v62"): withholding,
-        ("tax.us.2025.package.core-calculations", "v63"): withholding,
-        ("tax.us.2025.package.core-calculations", "v64"): withholding,
-        ("tax.us.2025.package.core-calculations", "v65"): w2g,
-        # Core v66 changes where lines round (itemization-cents) and asks no new
-        # question, so it shares v65's declaration.
-        ("tax.us.2025.package.core-calculations", "v66"): w2g,
-        # Core v67 reads gambling loss entries (its own family, limited to winnings
-        # on Schedule A line 16): v66's declaration, and the loss pair removed.
-        ("tax.us.2025.package.core-calculations", "v67"): gambling,
-        # Core v68 changes where interest rounds (interest-cents) and asks no new
-        # question, so it shares v67's declaration.
-        ("tax.us.2025.package.core-calculations", "v68"): gambling,
-        # Core v69 only declares the question each closure asks and asks no new
-        # question itself, so it shares v68's declaration.
-        ("tax.us.2025.package.core-calculations", "v69"): gambling,
-        # Core v70 only makes the Schedule A attachment itemize line 16 (a conditional,
-        # limited part) and asks no new question, so it shares v69's declaration.
-        ("tax.us.2025.package.core-calculations", "v70"): gambling,
-        # Core v71 only makes line 25b wait for each statement's withholding answer (a count check,
-        # as line 25a has for Form W-2) and asks no new companion, so it shares v70's declaration.
-        ("tax.us.2025.package.core-calculations", "v71"): gambling,
-        # Core v72 only declares the question a filer answers to supply eight missing amounts and asks
-        # no new question itself, so it shares v71's declaration.
-        ("tax.us.2025.package.core-calculations", "v72"): gambling,
-        # Core v73 only declares the question for each scope answer and filing status and asks no new
-        # companion, so it shares v72's declaration.
-        ("tax.us.2025.package.core-calculations", "v73"): gambling,
-        # Core v74 reads a recorded Form 1098 in place of the mortgage scope answer, and skips the
-        # Form 1116 answer when box 7 is over the cap. It asks no new companion, so it shares v73's
-        # declaration.
-        ("tax.us.2025.package.core-calculations", "v74"): gambling,
-        # Core v75 names an unconfirmed family's existing closure question. It asks no new
-        # companion, so it shares v74's declaration. Without this entry, v75 would fall back
-        # to the global maps and refuse amounts v74 admits.
-        ("tax.us.2025.package.core-calculations", "v75"): gambling,
-        # Core v76 names a closure that was already knowable, and a later withholding
-        # ref while a count is blocked. It asks no new companion, so it shares v75's
-        # declaration. Without this entry, v76 would fall back to the global maps and
-        # refuse amounts v75 admits.
-        ("tax.us.2025.package.core-calculations", "v76"): gambling,
-        # Core v77 pairs each statement with its own withholding row. It asks no new
-        # companion, so it shares v76's declaration. Without this entry, v77 would
-        # fall back to the global maps and refuse amounts v76 admits.
-        ("tax.us.2025.package.core-calculations", "v77"): gambling,
-        # Core v78 only replaces explain text on form fields. It asks no new
-        # companion, so it shares v77's declaration. Without this entry, v78 would
-        # fall back to the global maps and refuse amounts v77 admits.
-        ("tax.us.2025.package.core-calculations", "v78"): gambling,
-        # Core v79 reads a noncovered sale from a filer-supplied basis. Each
-        # proceeds, basis, and adjustment figure requires its sale object
-        # (ADR-0082). The covered-flag refusal is named beside this declaration,
-        # not inside it. Without this entry, v79 would fall back to the global
-        # maps and refuse amounts v78 admits.
-        ("tax.us.2025.package.core-calculations", "v79"): {
-            "presence_pairs": {**gambling["presence_pairs"], **noncovered_scalar_presence_pairs()},
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v80 reads a sale with no Form 1099-B (Form 8949 boxes C and F)
-        # from filer-supplied proceeds and basis. Each of its proceeds, basis,
-        # and adjustment figures requires its sale object, as v79's noncovered
-        # figures do. Without this entry, v80 would fall back to the global maps
-        # and refuse amounts v79 admits.
-        ("tax.us.2025.package.core-calculations", "v80"): {
+        core.CORE: {
             "presence_pairs": {
                 **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
+                f1099k_box4.BOX4: None,
             },
             "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v81 reads a Form 1099-B sale whose reported basis is wrong (Form
-        # 8949 boxes A and D, code B). Each of its proceeds, basis-shown, and
-        # column (g) figures requires its sale object, as v80's figures do.
-        # Without this entry, v81 would fall back to the global maps and refuse
-        # amounts v80 admits.
-        ("tax.us.2025.package.core-calculations", "v81"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v82 (the sale family audit) adds no sale amount and no sale
-        # object. It carries v81's declaration, code B pairs included, and adds
-        # the covered and code W pairs, so a line 1a, 8a, 1b or 8b amount row
-        # with no sale of its own is refused as the other kinds' rows are.
-        # Without this entry, v82 would fall back to the global maps and
-        # refuse amounts v81 admits.
-        ("tax.us.2025.package.core-calculations", "v82"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v83 reads Form 1099-B box 4 as one nonnegative amount per
-        # statement. That amount's identity is the statement and the tax year,
-        # not a scalar sibling of a sale object, so it takes no presence pair.
-        # require_paired asks it once per sale statement. Line 25b adds every
-        # current amount, including one recorded after its statement's sales
-        # are gone. v83 carries every scalar presence pair and value domain
-        # v82 carries. Without this entry, v83 would fall back to the global
-        # maps and refuse amounts v82 admits.
-        ("tax.us.2025.package.core-calculations", "v83"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v84 refuses a checked box 7 where a sale on that statement is at
-        # a loss. The verdict and check rules add no sale amount and no sale
-        # object, so v84 carries every scalar presence pair and value domain
-        # v83 carries. Without this entry, v84 would fall back to the global
-        # maps and refuse amounts v83 admits.
-        ("tax.us.2025.package.core-calculations", "v84"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v85 asks a return-level yes/no and amount for Form 1099-B box 4
-        # on a statement with no sale. Those facts add no sale object or amount
-        # pair, so v85 carries every scalar presence pair and value domain v84
-        # carries. Without this entry, v85 would fall back to the global maps
-        # and refuse amounts v84 admits.
-        ("tax.us.2025.package.core-calculations", "v85"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v86 retires the box 4 amount-symbol stand-in and the subtotal's
-        # inert path. Those edits add no sale object or amount pair, so v86
-        # carries every scalar presence pair and value domain v85 carries.
-        # Without this entry, v86 would fall back to the global maps and
-        # refuse amounts v85 admits.
-        ("tax.us.2025.package.core-calculations", "v86"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v87 changes only question words and fact titles. It adds no
-        # sale object or amount pair, so v87 carries every scalar presence
-        # pair and value domain v86 carries. Without this entry, v87 would
-        # fall back to the global maps and refuse amounts v86 admits.
-        ("tax.us.2025.package.core-calculations", "v87"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v88 asks age, blindness, and the separate-return spouse
-        # condition. It adds no sale object or amount pair, so v88 carries
-        # every scalar presence pair and value domain v87 carries. Without
-        # this entry, v88 would fall back to the global maps and refuse
-        # amounts v87 admits.
-        ("tax.us.2025.package.core-calculations", "v88"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v89 adds explanation routing and two question citizens. It adds
-        # no sale object or amount pair, so it carries v88's declaration.
-        # Without this entry, v89 would fall back to the global maps and refuse
-        # amounts v88 admits.
-        ("tax.us.2025.package.core-calculations", "v89"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v90 shows line 12d's four boxes. It adds no sale object or
-        # amount pair, so it carries v89's declaration. Without this entry,
-        # v90 would fall back to the global maps and refuse amounts v89 admits.
-        ("tax.us.2025.package.core-calculations", "v90"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v91 names the eight questions. It adds no sale object or amount
-        # pair, so it carries v90's declaration. Without this entry, v91 would
-        # fall back to the global maps and refuse amounts v90 admits.
-        ("tax.us.2025.package.core-calculations", "v91"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v92 draws line 6c and cites the Schedule 1 top entry. It adds
-        # no sale object or amount pair, so it carries v91's declaration.
-        # Without this entry, v92 would fall back to the global maps and refuse
-        # amounts v91 admits.
-        ("tax.us.2025.package.core-calculations", "v92"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v93 adds question citizens only and carries v92's declaration.
-        ("tax.us.2025.package.core-calculations", "v93"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v94 carries v93's companion declaration without additions.
-        ("tax.us.2025.package.core-calculations", "v94"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v95 names failing Exception 1 criteria and carries v94 unchanged.
-        ("tax.us.2025.package.core-calculations", "v95"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v96 changes filer-visible texts only and carries v95's declaration.
-        ("tax.us.2025.package.core-calculations", "v96"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v97 changes five input-question texts only and carries v96's declaration.
-        ("tax.us.2025.package.core-calculations", "v97"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v98 adds two return-level answers and one rule successor and carries v97's declaration.
-        ("tax.us.2025.package.core-calculations", "v98"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v99 adds one return-level answer, a new rule and two rule successors and carries v98's declaration.
-        ("tax.us.2025.package.core-calculations", "v99"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v100 adds four earned income credit input questions only and carries v99's declaration.
-        ("tax.us.2025.package.core-calculations", "v100"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v101 adds twenty-six roster member input questions only and carries v100's declaration.
-        ("tax.us.2025.package.core-calculations", "v101"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v102 routes a qualifying child who has no valid SSN and carries v101's declaration.
-        ("tax.us.2025.package.core-calculations", "v102"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v103 asks Step 3 question 3 of a head of household with a qualifying child and carries v102's declaration.
-        ("tax.us.2025.package.core-calculations", "v103"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v104 blocks the preferential ceilings when a claimed head of household or qualifying surviving spouse does not meet that status's tests, and carries v103's declaration.
-        ("tax.us.2025.package.core-calculations", "v104"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v105 drops the unread inert path from the two married-taxpayer selection rules and carries v104's declaration.
-        ("tax.us.2025.package.core-calculations", "v105"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v106 adds family-block-explanation.v1 and 6 *.adjustment input questions (ADR 0088) and carries v105's declaration.
-        ("tax.us.2025.package.core-calculations", "v106"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v107 rewords the 30 sale explanations and 8 sale adjustment questions only and carries v106's declaration.
-        ("tax.us.2025.package.core-calculations", "v107"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v108 rewords the 4 code B wash-sale explanations only and carries v107's declaration.
-        ("tax.us.2025.package.core-calculations", "v108"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v109 adds four answer-explanation.v1 citizens (ADR 0091) and carries v108's declaration.
-        ("tax.us.2025.package.core-calculations", "v109"): {
-            "presence_pairs": {
-                **gambling["presence_pairs"],
-                **noncovered_scalar_presence_pairs(),
-                **no1099b_scalar_presence_pairs(),
-                **code_b_scalar_presence_pairs(),
-                **covered_scalar_presence_pairs(),
-            },
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Sale columns now publish from their sale; only the independent
-        # gambling declaration carries over.
-        ("tax.us.2025.package.core-calculations", "v110"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v111 derives two answers the record proves and restores the
-        # Form 1098 contradiction, and carries v110's declaration.
-        ("tax.us.2025.package.core-calculations", "v111"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        ("tax.us.2025.package.core-calculations", "v112"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v113 reuses a recorded line 12a No for the credit and carries v112's declaration.
-        ("tax.us.2025.package.core-calculations", "v113"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v114 derives residual box 4 presence and carries v113's declaration.
-        ("tax.us.2025.package.core-calculations", "v114"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v115 lets broader recorded answers settle narrower ones and carries v114's declaration.
-        ("tax.us.2025.package.core-calculations", "v115"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        ("tax.us.2025.package.core-calculations", "v116"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v117 rewords blocked line sentences only and carries v116's declaration.
-        ("tax.us.2025.package.core-calculations", "v117"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        # Core v118 republishes v117's members unchanged; a blocked row names
-        # every unconditional cause. It carries v117's declaration.
-        ("tax.us.2025.package.core-calculations", "v118"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        ("tax.us.2025.package.core-calculations", "v119"): {
-            "presence_pairs": dict(gambling["presence_pairs"]),
-            "value_domains": dict(gambling["value_domains"]),
-        },
-        **{
-            core: {
-                "presence_pairs": {
-                    **gambling["presence_pairs"],
-                    f1099k_box4.BOX4: None,
-                },
-                "value_domains": dict(gambling["value_domains"]),
-            }
-            for core in sorted(f1099k_box4.CORES)
         },
     }
 
@@ -1521,39 +752,23 @@ def load_mortgage_borrowing_bundle(registry: SchemaRegistry | None = None) -> di
 
 
 def load_f1098_circumstances_bundle(
-    registry: SchemaRegistry | None = None, *, version: str = "v1",
+    registry: SchemaRegistry | None = None, *, version: str = F1098_CIRCUMSTANCES_BUNDLE_VERSION,
 ) -> dict[str, Any]:
-    """Load one explicitly selected mortgage vocabulary; the legacy default stays v1."""
+    """Load the mortgage circumstance vocabulary the core reads."""
     reg = registry if registry is not None else tax_registry()
-    if version == "v1":
-        filename = F1098_CIRCUMSTANCES_BUNDLE_FILE
-    elif version == "v2":
-        filename = F1098_CIRCUMSTANCES_BUNDLE_V2_FILE
-    else:
+    if version != F1098_CIRCUMSTANCES_BUNDLE_VERSION:
         raise ValueError(f"unsupported mortgage circumstances bundle version {version!r}")
-    bundle = _load_bundle(filename, reg)
-    if bundle.get("version") != version:
-        raise SchemaValidationError("bundle.v2", [f"{filename} is not {version}"])
-    return bundle
+    return _load_bundle(F1098_CIRCUMSTANCES_BUNDLE_FILE, reg)
 
 
 def load_f1099k_bundle(
-    registry: SchemaRegistry | None = None, *, version: str = "v1",
+    registry: SchemaRegistry | None = None, *, version: str = F1099K_BUNDLE_VERSION,
 ) -> dict[str, Any]:
-    """Load one explicitly selected Form 1099-K vocabulary bundle; the legacy default stays v1."""
+    """Load the Form 1099-K vocabulary bundle the core reads."""
     reg = registry if registry is not None else tax_registry()
-    if version == "v1":
-        filename = F1099K_BUNDLE_FILE
-    elif version == "v2":
-        filename = F1099K_BUNDLE_V2_FILE
-    elif version == "v3":
-        filename = F1099K_BUNDLE_V3_FILE
-    else:
+    if version != F1099K_BUNDLE_VERSION:
         raise ValueError(f"unsupported Form 1099-K bundle version {version!r}")
-    bundle = _load_bundle(filename, reg)
-    if bundle.get("version") != version:
-        raise SchemaValidationError("bundle.v2", [f"{filename} is not {version}"])
-    return bundle
+    return _load_bundle(F1099K_BUNDLE_FILE, reg)
 
 
 def load_f1099k_circumstances_bundle(
@@ -1626,20 +841,20 @@ def _validate_group_mapping(
     rows = citizen.get("families")
     if not isinstance(rows, list) or not rows:
         raise SchemaValidationError(
-            "source-closure-mapping.v4",
+            "source-closure-mapping.v1",
             [f"{filename} lists no families"],
         )
     for row in rows:
         pin = row.get("family") if isinstance(row, dict) else None
         if not isinstance(pin, dict) or "id" not in pin or "version" not in pin:
             raise SchemaValidationError(
-                "source-closure-mapping.v4",
+                "source-closure-mapping.v1",
                 [f"{filename} lists a family with no pin"],
             )
         family = _pinned_family(families, str(pin["id"]), str(pin["version"]), reg)
         if family is None:
             raise SchemaValidationError(
-                "source-closure-mapping.v4",
+                "source-closure-mapping.v1",
                 [f"{filename} pins family {pin['id']}, which no committed declaration provides"],
             )
         validate_listed_family(str(citizen["id"]), row, family)
@@ -1662,12 +877,12 @@ def load_closure_mappings(
     for path in sorted(TAX_CONTENT_DIR.glob("closure-mapping.*.json")):
         citizen: dict[str, Any] = json.loads(path.read_text("utf-8"))
         declared = reg.validate_declared(citizen)
-        if declared not in {"source-closure-mapping.v1"} | CLOSURE_MAPPING_SCHEMAS:
+        if declared not in CLOSURE_MAPPING_SCHEMAS:
             raise SchemaValidationError(
-                "source-closure-mapping.v2",
-                [f"{path.name} declares {declared}, not source-closure-mapping.v1, v2, v3, or v4"],
+                "source-closure-mapping.v1",
+                [f"{path.name} declares {declared}, not source-closure-mapping.v1"],
             )
-        if declared == "source-closure-mapping.v4":
+        if is_group_mapping(citizen):
             _validate_group_mapping(path.name, citizen, families, reg)
             existing = by_id.get(citizen["id"])
             if existing is None:
@@ -1675,7 +890,7 @@ def load_closure_mappings(
                 continue
             if existing["version"] == citizen["version"]:
                 raise SchemaValidationError(
-                    "source-closure-mapping.v4",
+                    "source-closure-mapping.v1",
                     [f"duplicate mapping id/version: {citizen['id']}@{citizen['version']}"],
                 )
             if _version_rank(citizen["version"]) > _version_rank(existing["version"]):
@@ -1695,7 +910,7 @@ def load_closure_mappings(
                     break
         if family is None:
             raise SchemaValidationError(
-                "source-closure-mapping.v2",
+                "source-closure-mapping.v1",
                 [f"{path.name} pins family {citizen['family']['id']}, "
                  "which no committed declaration provides"],
             )
@@ -1706,7 +921,7 @@ def load_closure_mappings(
             continue
         if existing["version"] == citizen["version"]:
             raise SchemaValidationError(
-                "source-closure-mapping.v2",
+                "source-closure-mapping.v1",
                 [f"duplicate mapping id/version: {citizen['id']}@{citizen['version']}"],
             )
         if _version_rank(citizen["version"]) > _version_rank(existing["version"]):
@@ -1728,9 +943,9 @@ def load_form_fields(registry: SchemaRegistry | None = None) -> dict[str, dict[s
     for path in sorted(TAX_CONTENT_DIR.glob("*.form-field*.json")):
         citizen: dict[str, Any] = json.loads(path.read_text("utf-8"))
         declared = reg.validate_declared(citizen)
-        if declared not in {"form-field.v1", "form-field.v2", "form-field.v3"}:
+        if declared != "form-field.v1":
             raise SchemaValidationError(
-                "form-field.v3",
+                "form-field.v1",
                 [f"{path.name} declares {declared}, not a published form-field schema"],
             )
         existing = by_id.get(citizen["id"])
@@ -1739,7 +954,7 @@ def load_form_fields(registry: SchemaRegistry | None = None) -> dict[str, dict[s
             continue
         if existing["version"] == citizen["version"]:
             raise SchemaValidationError(
-                "form-field.v3", [f"duplicate form-field id: {citizen['id']}"]
+                "form-field.v1", [f"duplicate form-field id: {citizen['id']}"]
             )
         if _version_rank(citizen["version"]) > _version_rank(existing["version"]):
             by_id[citizen["id"]] = citizen

@@ -18,10 +18,7 @@ import pytest
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
-from packages.tax.loader import (
-    domain_package_companion_declarations,
-    unconfirmed_family_names_closure_question,
-)
+from packages.tax.loader import domain_package_companion_declarations
 from tests import evidence_loader
 from tests.test_form_1099_k_income import _handover
 from tests.test_form_1099_withholding import _close
@@ -227,48 +224,6 @@ def _blocked_reasons(model: dict[str, Any]) -> dict[str, Any]:
         assert line not in found, line
         found[line] = resolved.get("reasons")
     return found
-
-
-def test_successor_records_only_the_v75_package() -> None:
-    """v75 keeps v74's members and companion declaration. The switch is separate."""
-    old = _load(CONTENT / "package.core-calculations.v74.json")
-    new = _load(CONTENT / "package.core-calculations.v75.json")
-    assert {key: value for key, value in old.items() if key not in {"version", "package_checksum"}} == {
-        key: value for key, value in new.items() if key not in {"version", "package_checksum"}
-    }
-    assert new["version"] == "v75"
-    assert new["schema"] == "artifact-package.v39"
-
-    reg_old = _load(CONTENT / "published-packages.v72.json")
-    reg_new = _load(CONTENT / "published-packages.v73.json")
-    assert reg_old["citizens"] == reg_new["citizens"]
-
-    def pins(doc: dict[str, Any]) -> dict[tuple[str, str], str]:
-        return {(row["id"], row["version"]): row["checksum"] for row in doc["packages"]}
-
-    old_pins, new_pins = pins(reg_old), pins(reg_new)
-    assert set(new_pins) - set(old_pins) == {(CORE, "v75")}
-    assert set(old_pins) - set(new_pins) == set()
-    assert new_pins[(CORE, "v75")] == new["package_checksum"]
-    order = [(row["id"], row["version"]) for row in reg_new["packages"]]
-    assert order.index((CORE, "v75")) == order.index((CORE, "v74")) + 1
-    assert order.index((CORE, "v8")) == order.index((CORE, "v75")) + 1
-
-    release_path = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v73.json"
-    release = _load(release_path)
-    registry_path = CONTENT / "published-packages.v73.json"
-    assert release["id"] == "demo.release.sli-worksheet-integration.2025"
-    assert release["version"] == "v73"
-    assert release["schema"] == "release-registry.v1"
-    assert release["package_registry_sha256"] == hashlib.sha256(registry_path.read_bytes()).hexdigest()
-
-    declarations = domain_package_companion_declarations()
-    assert declarations[(CORE, "v75")] == declarations[(CORE, "v74")]
-    assert unconfirmed_family_names_closure_question(CORE, "v75") is True
-    assert unconfirmed_family_names_closure_question(CORE, "v76") is True
-    assert unconfirmed_family_names_closure_question(CORE, "v74") is False
-    assert unconfirmed_family_names_closure_question(CORE, "v1") is False
-    assert unconfirmed_family_names_closure_question("tax.us.2025.package.interest-slice", "v75") is False
 
 
 @pytest.mark.parametrize(("short", "variant"), _WASH)

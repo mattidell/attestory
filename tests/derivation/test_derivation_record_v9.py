@@ -37,7 +37,7 @@ def _example(name: str) -> dict[str, Any]:
     return loaded
 
 
-def _closing(row: dict[str, Any], *, schema: str = "derivation-record.v9") -> dict[str, Any]:
+def _closing(row: dict[str, Any], *, schema: str = "derivation-record.v1") -> dict[str, Any]:
     return {
         "schema": schema,
         "record_id": "demo.record.closing",
@@ -200,10 +200,10 @@ class DerivationRecordV9Schema(unittest.TestCase):
 
     def test_v8_still_rejects_new_code_and_no_groups_form(self) -> None:
         over = _example("derivation-record.v9.nominee-over-allocation.json")
-        over["schema"] = "derivation-record.v8"
+        over["schema"] = "derivation-record.v1"
         self.assert_rejected(over)
         c0 = _example("derivation-record.v9.nominee-c0.json")
-        c0["schema"] = "derivation-record.v8"
+        c0["schema"] = "derivation-record.v1"
         self.assert_rejected(c0)
 
 

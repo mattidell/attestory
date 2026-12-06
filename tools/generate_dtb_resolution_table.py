@@ -529,7 +529,7 @@ def run_table_on_coordinator(rows: list[dict[str, Any]]) -> list[str]:
             combined_fact_types.append(ft)
 
     test_bundle = {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "tax.us.2025.test-dtb.bundle",
         "version": "v1",
         "label": "DTB test bundle",
@@ -582,19 +582,19 @@ def run_table_on_coordinator(rows: list[dict[str, Any]]) -> list[str]:
         member_dir.mkdir(parents=True)
 
         package_members = [
-            {"role": "fact-type-bundle", "schema": "bundle.v2", "id": test_bundle["id"], "version": "v1"},
+            {"role": "fact-type-bundle", "schema": "bundle.v1", "id": test_bundle["id"], "version": "v1"},
             {"role": "citation", "schema": "citation.v1", "id": citation["id"], "version": "v1"},
             {"role": "citation", "schema": "citation.v1", "id": citation_eic["id"], "version": "v1"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": dtb_rule["id"], "version": "v1"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": dtb_rule["id"], "version": "v1"},
         ]
         for mr in met_rules:
-            package_members.append({"role": "computation", "schema": "rule-artifact.v14", "id": mr["id"], "version": mr["version"]})
+            package_members.append({"role": "computation", "schema": "rule-artifact.v1", "id": mr["id"], "version": mr["version"]})
         package_members.extend([
-            {"role": "computation", "schema": "rule-artifact.v14", "id": odc_other_tests_rule["id"], "version": "v2"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": odc_identity_rule["id"], "version": "v1"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": eic_count_rule["id"], "version": "v2"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": ctc_count_rule["id"], "version": "v2"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": odc_counts_rule["id"], "version": "v2"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": odc_other_tests_rule["id"], "version": "v2"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": odc_identity_rule["id"], "version": "v1"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": eic_count_rule["id"], "version": "v2"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": ctc_count_rule["id"], "version": "v2"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": odc_counts_rule["id"], "version": "v2"},
         ])
 
         input_bindings = [
@@ -603,11 +603,11 @@ def run_table_on_coordinator(rows: list[dict[str, Any]]) -> list[str]:
         ]
 
         pkg = {
-            "schema": "artifact-package.v36",
+            "schema": "artifact-package.v1",
             "id": "tax.us.2025.package.test-dtb",
             "version": "v2",
             "scope": dict(PACKAGE_SCOPE),
-            "admitted_schemas": ["bundle.v2", "citation.v1", "rule-artifact.v14"],
+            "admitted_schemas": ["bundle.v1", "citation.v1", "rule-artifact.v1"],
             "composition_obligations": [],
             "conflict_semantics": [],
             "members": package_members,
@@ -723,7 +723,7 @@ def run_table_on_coordinator(rows: list[dict[str, Any]]) -> list[str]:
             for sym, val in child1_answers.items():
                 suffix = sym.rsplit(".", 1)[-1]
                 acts.append(act(len(acts), "assertion", {"finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": f"finding.base.{suffix}.1",
                     "fact_id": fact_id_for(sym, (("child", "demo-child-1"), ("tax-year", YEAR))),
                     "value": val,
@@ -733,7 +733,7 @@ def run_table_on_coordinator(rows: list[dict[str, Any]]) -> list[str]:
             for sym, val in child2_answers.items():
                 suffix = sym.rsplit(".", 1)[-1]
                 acts.append(act(len(acts), "assertion", {"finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": f"finding.base.{suffix}.2",
                     "fact_id": fact_id_for(sym, (("child", "demo-child-2"), ("tax-year", YEAR))),
                     "value": val,
@@ -748,7 +748,7 @@ def run_table_on_coordinator(rows: list[dict[str, Any]]) -> list[str]:
                     suffix = ft.rsplit(".", 1)[-1]
                     for cid in ("demo-child-1", "demo-child-2"):
                         acts.append(act(len(acts), "assertion", {"finding": {
-                            "schema": "finding.v2",
+                            "schema": "finding.v1",
                             "id": f"finding.dtb.{suffix}.{cid}",
                             "fact_id": fact_id_for(ft, (("child", cid), ("tax-year", YEAR))),
                             "value": val,

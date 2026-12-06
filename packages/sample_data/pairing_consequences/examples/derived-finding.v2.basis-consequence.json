@@ -1,9 +1,9 @@
 {
-  "schema": "derived-finding.v2",
+  "schema": "derived-finding.v1",
   "id": "demo.finding.basis-consequence.a1-s1",
   "symbol": "tax.us.2025.basis.item-level-consequence.pairing-scoped|tax.us.2025.identity-association.acquisition-to-box1|left=DEMO-BOND-001,right=s1",
   "value": "42.0",
-  "version": "v2",
+  "version": "v1",
   "pins": [
     {
       "role": "adoption",

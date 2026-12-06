@@ -65,7 +65,7 @@ def render() -> dict[str, bytes]:
     # The old mapping rule predates v2 rule artifacts.  Its successor has the
     # same tax expression plus the mandatory v2 metadata pin array.
     wages_rule = _load("rule.wages-line1a.json")
-    wages_rule["schema"] = "rule-artifact.v2"
+    wages_rule["schema"] = "rule-artifact.v1"
     wages_rule["version"] = "v2"
     wages_rule["pins"] = []
     wages_rule["value"].pop("stage", None)
@@ -87,7 +87,7 @@ def render() -> dict[str, bytes]:
     }
     rendered["family.w2.v2.json"] = _bytes(family)
     mapping = {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.w2",
         "version": "v2",
         "family": {"id": family["id"], "version": family["version"]},
@@ -122,14 +122,14 @@ def render() -> dict[str, bytes]:
     package["admitted_schemas"].append("role-canon.v1")
     for member in package["members"]:
         if member["id"] == wages_rule["id"]:
-            member.update({"role": "field-mapping", "schema": "rule-artifact.v2", "version": "v2"})
+            member.update({"role": "field-mapping", "schema": "rule-artifact.v1", "version": "v2"})
         elif member["id"] == w2_bundle["id"]:
             member["version"] = "v2"
     package["members"].extend([
-        {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.f1099int.vocabulary", "version": "v1"},
+        {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.f1099int.vocabulary", "version": "v1"},
         {"role": "parameter", "schema": "quantity-vocabulary.v1", "id": wages_quantity["id"], "version": wages_quantity["version"]},
         {"role": "source-family", "schema": "source-family.v1", "id": family["id"], "version": family["version"]},
-        {"role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "id": mapping["id"], "version": mapping["version"]},
+        {"role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "id": mapping["id"], "version": mapping["version"]},
         {"role": "parameter", "schema": "role-canon.v1", "id": role_canon["id"], "version": role_canon["version"]},
     ])
     package["entrypoints"].append({"id": role_canon["id"], "version": role_canon["version"]})
@@ -142,7 +142,7 @@ def render() -> dict[str, bytes]:
     core_vocabulary = _load("core_calculations.bundle.json")
     core_vocabulary["version"] = "v2"
     core_vocabulary["fact_types"].append({
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": "rounding.convention",
         "version": "v1",
         "title": "Rounding convention asserted for the 2025 US federal income-tax computation.",

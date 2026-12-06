@@ -180,7 +180,7 @@ class ParameterAdapterVersions(unittest.TestCase):
         fact_id = "demo.fact.fixture-parameter"
         echo_id = "demo.fact.fixture-parameter-echo"
         rule = {
-            "schema": "rule-artifact.v6",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.fixture-parameter-echo",
             "version": "v1",
             "role": "computation",
@@ -192,7 +192,7 @@ class ParameterAdapterVersions(unittest.TestCase):
             "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
         }
         fact_type = {
-            "schema": "fact-type.v2",
+            "schema": "fact-type.v1",
             "id": fact_id,
             "version": "v1",
             "value_schema": {"type": "string"},
@@ -244,7 +244,7 @@ class ParameterAdapterVersions(unittest.TestCase):
     def test_fixture_runner_does_not_select_ambiguous_unversioned_parameter(self) -> None:
         echo_id = "demo.fact.fixture-parameter-unversioned"
         rule = {
-            "schema": "rule-artifact.v6",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.fixture-parameter-unversioned",
             "version": "v1",
             "role": "computation",

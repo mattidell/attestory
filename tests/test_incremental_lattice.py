@@ -601,7 +601,7 @@ def test_collision_order_backtracking_and_duplicate_declared_id_boundary() -> No
             assert all(view[key] == row for key, row in full.items())
             saved.append((view,_ordered(full)))
         assert all(_ordered(view) == expected for view, expected in saved)
-    for schema in ("fact-type.v1","fact-type.v2","fact-type.v3"):
+    for schema in ("fact-type.v1","fact-type.v1","fact-type.v1"):
         import re
         assert re.fullmatch(registry.get(schema)["properties"]["id"]["pattern"], "demo.bad|id") is None
     # Defensive malformed nested mutation, not an admitted-state contract.

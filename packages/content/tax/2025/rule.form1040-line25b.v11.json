@@ -105,7 +105,7 @@
     "tax.us.2025.f1099b.box4-amounts-ready"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v17",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

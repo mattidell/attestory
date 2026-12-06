@@ -1,5 +1,5 @@
 {
-  "schema": "artifact-package.v28",
+  "schema": "artifact-package.v1",
   "id": "demo.package.bound-sources",
   "version": "v1",
   "scope": {
@@ -8,12 +8,12 @@
     "family": "individual-income-tax"
   },
   "admitted_schemas": [
-    "rule-artifact.v8"
+    "rule-artifact.v1"
   ],
   "members": [
     {
       "role": "computation",
-      "schema": "rule-artifact.v8",
+      "schema": "rule-artifact.v1",
       "id": "demo.rule.bound-sources",
       "version": "v1"
     }

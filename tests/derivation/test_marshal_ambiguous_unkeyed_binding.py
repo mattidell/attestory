@@ -72,7 +72,7 @@ def _currency(finding_ids: list[str]) -> CurrencyView:
 
 def _rule(*, requires: list[str]) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v4",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule",
         "version": "v1",
         "requires": requires,

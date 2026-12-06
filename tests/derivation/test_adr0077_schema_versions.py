@@ -30,7 +30,7 @@ BASIS = {
 }
 
 
-def _rule(schema: str = "rule-artifact.v13", **overrides: Any) -> dict[str, Any]:
+def _rule(schema: str = "rule-artifact.v1", **overrides: Any) -> dict[str, Any]:
     rule: dict[str, Any] = {
         "schema": schema,
         "id": "demo.rule.adr0077.count",
@@ -94,9 +94,9 @@ class RuleArtifactV13(unittest.TestCase):
         self.schemas = DerivationSchemas()
 
     def test_shared_key_count_is_valid_on_v13_and_rejected_on_v12(self) -> None:
-        self.assertEqual(self.schemas.validate_declared(_rule()), "rule-artifact.v13")
+        self.assertEqual(self.schemas.validate_declared(_rule()), "rule-artifact.v1")
         with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(_rule("rule-artifact.v12"))
+            self.schemas.validate_declared(_rule("rule-artifact.v1"))
 
     def test_shared_key_count_node_carries_nothing_else(self) -> None:
         for extra in ({"links": "demo.tax.adr0077.financing"}, {"empty": 0}):
@@ -130,11 +130,11 @@ class RuleArtifactV13(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             self.schemas.validate_declared(_rule(basis=extra))
         with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(_rule("rule-artifact.v12", value=1, basis=copy.deepcopy(BASIS)))
+            self.schemas.validate_declared(_rule("rule-artifact.v1", value=1, basis=copy.deepcopy(BASIS)))
 
     def test_selection_is_an_alternative_to_value(self) -> None:
         selection_rule = _selection_rule()
-        self.assertEqual(self.schemas.validate_declared(selection_rule), "rule-artifact.v13")
+        self.assertEqual(self.schemas.validate_declared(selection_rule), "rule-artifact.v1")
         both = copy.deepcopy(selection_rule)
         both["value"] = 1
         with self.assertRaises(SchemaValidationError):
@@ -246,17 +246,17 @@ class ArtifactPackageV35(unittest.TestCase):
 
     def test_v35_admits_v13_and_v12(self) -> None:
         schemas = DerivationSchemas()
-        for member in ("rule-artifact.v13", "rule-artifact.v12", "rule-artifact.v6"):
+        for member in ("rule-artifact.v1", "rule-artifact.v1", "rule-artifact.v1"):
             with self.subTest(member=member):
-                schemas.validate_declared(self._package("artifact-package.v35", member))
+                schemas.validate_declared(self._package("artifact-package.v1", member))
 
     def test_v34_does_not_admit_v13(self) -> None:
         with self.assertRaises(SchemaValidationError):
-            DerivationSchemas().validate_declared(self._package("artifact-package.v34", "rule-artifact.v13"))
+            DerivationSchemas().validate_declared(self._package("artifact-package.v1", "rule-artifact.v1"))
 
     def test_v13_member_must_be_admitted(self) -> None:
-        package = self._package("artifact-package.v35", "rule-artifact.v13")
-        package["admitted_schemas"] = ["rule-artifact.v12"]
+        package = self._package("artifact-package.v1", "rule-artifact.v1")
+        package["admitted_schemas"] = ["rule-artifact.v1"]
         with self.assertRaises(SchemaValidationError):
             DerivationSchemas().validate_declared(package)
 
@@ -270,7 +270,7 @@ class ArtifactPackageV35(unittest.TestCase):
             for key in path:
                 old = old[key]
                 new = new[key]
-            self.assertEqual(new, [*old, "rule-artifact.v13"])
+            self.assertEqual(new, [*old, "rule-artifact.v1"])
         self.assertEqual(v35["allOf"][:-1], v34["allOf"])
 
 
@@ -290,12 +290,12 @@ class DerivedEntryPinSuccessors(unittest.TestCase):
 
     def test_derived_finding_v3_admits_derived_origin_and_v2_does_not(self) -> None:
         schemas = DerivationSchemas()
-        schemas.validate_declared(self._finding("derived-finding.v3", "v3", "derived"))
-        schemas.validate_declared(self._finding("derived-finding.v3", "v3", "assertion"))
+        schemas.validate_declared(self._finding("derived-finding.v1", "v3", "derived"))
+        schemas.validate_declared(self._finding("derived-finding.v1", "v3", "assertion"))
         with self.assertRaises(SchemaValidationError):
-            schemas.validate_declared(self._finding("derived-finding.v2", "v2", "derived"))
+            schemas.validate_declared(self._finding("derived-finding.v1", "v2", "derived"))
         with self.assertRaises(SchemaValidationError):
-            schemas.validate_declared(self._finding("derived-finding.v3", "v3", "inferred"))
+            schemas.validate_declared(self._finding("derived-finding.v1", "v3", "inferred"))
 
     def test_derived_finding_v3_copies_v2_otherwise(self) -> None:
         v2 = json.loads((SCHEMA_DIR / "derived-finding.v2.schema.json").read_text("utf-8"))
@@ -304,7 +304,7 @@ class DerivedEntryPinSuccessors(unittest.TestCase):
         for key in ("$id", "title", "description"):
             v2.pop(key)
             v3.pop(key)
-        v2["properties"]["schema"]["const"] = "derived-finding.v3"
+        v2["properties"]["schema"]["const"] = "derived-finding.v1"
         v2["properties"]["version"]["const"] = "v3"
         self.assertEqual(v3, v2)
 
@@ -330,11 +330,11 @@ class DerivedEntryPinSuccessors(unittest.TestCase):
 
     def test_derivation_record_v10_admits_derived_origin_and_v9_does_not(self) -> None:
         schemas = DerivationSchemas()
-        schemas.validate_declared(self._record("derivation-record.v9", "assertion"))
-        schemas.validate_declared(self._record("derivation-record.v10", "assertion"))
-        schemas.validate_declared(self._record("derivation-record.v10", "derived"))
+        schemas.validate_declared(self._record("derivation-record.v1", "assertion"))
+        schemas.validate_declared(self._record("derivation-record.v1", "assertion"))
+        schemas.validate_declared(self._record("derivation-record.v1", "derived"))
         with self.assertRaises(SchemaValidationError):
-            schemas.validate_declared(self._record("derivation-record.v9", "derived"))
+            schemas.validate_declared(self._record("derivation-record.v1", "derived"))
 
     def test_derivation_record_v10_copies_v9_otherwise(self) -> None:
         v9 = json.loads((SCHEMA_DIR / "derivation-record.v9.schema.json").read_text("utf-8"))
@@ -343,7 +343,7 @@ class DerivedEntryPinSuccessors(unittest.TestCase):
         for key in ("$id", "title", "description"):
             v9.pop(key)
             v10.pop(key)
-        v9["properties"]["schema"]["const"] = "derivation-record.v10"
+        v9["properties"]["schema"]["const"] = "derivation-record.v1"
         self.assertEqual(v10, v9)
 
 

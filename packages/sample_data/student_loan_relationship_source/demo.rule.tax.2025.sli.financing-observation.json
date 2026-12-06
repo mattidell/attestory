@@ -18,7 +18,7 @@
     "tax.us.2025.sli.financing-relationship"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v12",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

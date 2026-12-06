@@ -515,7 +515,7 @@ def _stage_answer(
     }
     contribution_act = _act(len(staged), "contribution", {"contribution": contribution}, actor, at, suffix)
     finding = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": answer,
@@ -901,7 +901,7 @@ def record_f1099k_statement_durably(
         finding_b1a_id = f"f1099k.b1a.finding.{suffix}"
         fact_b1a_id = fact_id_for(STATEMENT_BOX1A, tuple(sorted(statement_keys.items())))
         finding_b1a = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": finding_b1a_id,
             "fact_id": fact_b1a_id,
             "value": float(box1a),
@@ -925,7 +925,7 @@ def record_f1099k_statement_durably(
         finding_b4_id = f"f1099k.b4.finding.{suffix}"
         fact_b4_id = fact_id_for(box4_type, tuple(sorted(statement_keys.items())))
         finding_b4 = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": finding_b4_id,
             "fact_id": fact_b4_id,
             "value": float(box4),
@@ -947,7 +947,7 @@ def record_f1099k_statement_durably(
             closure_finding_id = f"f1099k.closure.finding.{suffix}"
             closure_fact_id = f"{CLOSURE_TYPE}|family-horizon={succ_h},tax-year={tax_year}"
             finding_closure = {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": closure_finding_id,
                 "fact_id": closure_fact_id,
                 "value": True,
@@ -1034,7 +1034,7 @@ def record_f1099k_statement_durably(
         finding_b1a_id = f"f1099k.b1a.finding.{suffix}"
         fact_b1a_id = fact_id_for(STATEMENT_BOX1A, tuple(sorted(statement_keys.items())))
         finding_b1a = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": finding_b1a_id,
             "fact_id": fact_b1a_id,
             "value": float(box1a),
@@ -1048,7 +1048,7 @@ def record_f1099k_statement_durably(
         finding_b4_id = f"f1099k.b4.finding.{suffix}"
         fact_b4_id = fact_id_for(box4_type, tuple(sorted(statement_keys.items())))
         finding_b4 = {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": finding_b4_id,
             "fact_id": fact_b4_id,
             "value": float(box4),
@@ -1074,7 +1074,7 @@ def record_f1099k_statement_durably(
             if existing_closure is None:
                 closure_finding_id = f"f1099k.closure.finding.{suffix}"
                 finding_closure = {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": closure_finding_id,
                     "fact_id": closure_fact_id,
                     "value": True,
@@ -1271,7 +1271,7 @@ def record_f1099k_no_statements_durably(
     closure_finding_id = f"f1099k.closure.finding.{suffix}"
     closure_fact_id = f"{CLOSURE_TYPE}|family-horizon={target_h},tax-year={tax_year}"
     finding = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": closure_finding_id,
         "fact_id": closure_fact_id,
         "value": True,
@@ -1798,7 +1798,7 @@ def close_f1099k_family_durably(
 
     closure_finding_id = f"f1099k.closure.finding.{suffix}"
     finding = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": closure_finding_id,
         "fact_id": closure_fact_id,
         "value": True,
@@ -1994,7 +1994,7 @@ def _stage_box4_attestation(
                     "content": {"mode": "manual-entry", "source": "f1099k-box4"}}
     contribution_act = _act(len(staged), "contribution", {"contribution": contribution},
                             actor, at, f"{suffix}.box4.contribution")
-    finding = {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id, "value": value,
+    finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": value,
                "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     if amount_scope is None:
         answer_act = _act(len(staged) + 1, "assertion", {"finding": finding}, actor, at, f"{suffix}.box4.closure")

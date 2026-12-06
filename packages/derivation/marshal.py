@@ -15,14 +15,14 @@ import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
 
-from packages.derivation.schema_capabilities import (
-    ATTACHMENT_EXECUTABLE_SCHEMAS,
-    RULE_DECLARED_REFS_OUTSIDE_REQUIRES,
+from packages.derivation.shapes import (
+    is_attachment,
+    is_group_mapping,
+    is_rule,
 )
 from packages.derivation.source_authority import (
     ClosureFindingRecord,
     SourceAuthorityError,
-    is_group_mapping,
     mapping_family_rows,
     pin_id,
 )
@@ -94,7 +94,7 @@ def _rule_required_symbols(rule: dict[str, Any]) -> list[str]:
     declaration assertion could never reach a run at all (the same gap Track
     2 closed for attachment-rule.v1's completeness answers).
     """
-    if rule.get("schema") in ATTACHMENT_EXECUTABLE_SCHEMAS:
+    if is_attachment(rule):
         # ADR-0053 Decision 1: a categorical `family_nonempty` requirement has
         # no `subtotals` list - its own presence is the pinned source family,
         # not a symbol, so it contributes no requirement-side symbol here.
@@ -119,7 +119,7 @@ def _rule_required_symbols(rule: dict[str, Any]) -> list[str]:
     # v11 is v10's grammar plus subject/joined/direction (ADR 0076 Parts 1
     # and 2's admission-only successor); those fields are exact pins and an
     # enum, not `ref` expressions, so the same walk applies unchanged.
-    if rule.get("schema") in RULE_DECLARED_REFS_OUTSIDE_REQUIRES:
+    if is_rule(rule):
         symbols.extend(_iter_ref_names(rule.get("when")))
         symbols.extend(_iter_ref_names(rule.get("value")))
         selection = rule.get("selection")

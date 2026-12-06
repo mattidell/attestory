@@ -22,7 +22,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -115,6 +115,6 @@
   ],
   "id": "tax.us.obligation-acquisition.vocabulary",
   "label": "2025 obligation-acquisition circumstance vocabulary for the document and ordinary-fact translation vertical: payer/obligation entity-kind identity, an optional reported-statement reference, and a confirmed_report_fact_id naming the specific report fact a confirmation was made against, mandatory whenever confirmed_report_match is true at either tier.",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

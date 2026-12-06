@@ -22,7 +22,7 @@ FAMILY = {"id": "demo.restoration.family", "version": "v1"}
 SCOPE = {"subject": "demo.subject"}
 FACT_ID = "demo.restoration.amount|slip=demo.slip,year=2025"
 MEMBER_FACT_TYPE = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "demo.restoration.amount",
     "title": "Demo source amount",
     "nature": "determinable",
@@ -34,7 +34,7 @@ MEMBER_FACT_TYPE = {
     "supersession": {"policy": "free"},
 }
 CLOSURE_FACT_TYPE = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "demo.restoration.closure",
     "title": "Demo source-family closure",
     "nature": "determinable",
@@ -55,7 +55,7 @@ def _base_acts(
     member_fact_type: dict[str, Any] = MEMBER_FACT_TYPE,
     additional_fact_types: tuple[dict[str, Any], ...] = (),
 ) -> list[dict[str, Any]]:
-    bundle_schema = "bundle.v3" if member_fact_type.get("schema") == "fact-type.v3" else "bundle.v1"
+    bundle_schema = "bundle.v1" if member_fact_type.get("schema") == "fact-type.v1" else "bundle.v1"
     return [
         _act(
             0,
@@ -579,7 +579,7 @@ def test_reused_finding_id_and_invalid_fresh_assertion_are_atomic(tmp_path: Any)
 def test_locked_policy_still_blocks_reentry_after_removal(tmp_path: Any) -> None:
     registry = workspace_registry()
     registry.family_member_predicates.add("demo.restoration.amount")
-    locked_type = {**MEMBER_FACT_TYPE, "schema": "fact-type.v3", "supersession": {"policy": "locked"}}
+    locked_type = {**MEMBER_FACT_TYPE, "schema": "fact-type.v1", "supersession": {"policy": "locked"}}
     state = project(tuple(_base_acts(locked_type)), registry)
     state = apply_act(state, _transition(
         4, {"action": "assert", "finding": _finding("demo.old", 100.0)}, "demo.h1", "demo.h0",
@@ -603,7 +603,7 @@ def test_closed_on_attestation_policy_still_blocks_reentry(tmp_path: Any) -> Non
     registry = workspace_registry()
     registry.family_member_predicates.add("demo.restoration.amount")
     gate_type = {
-        "schema": "fact-type.v1",
+        "schema": "fact-type.v1", "version": "v1",
         "id": "demo.restoration.member-closure",
         "title": "Demo member closure gate",
         "nature": "determinable",
@@ -616,7 +616,7 @@ def test_closed_on_attestation_policy_still_blocks_reentry(tmp_path: Any) -> Non
     }
     gated_type = {
         **MEMBER_FACT_TYPE,
-        "schema": "fact-type.v3",
+        "schema": "fact-type.v1",
         "supersession": {
             "policy": "closed-on-attestation",
             "gate": {"fact_type": "demo.restoration.member-closure"},

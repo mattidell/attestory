@@ -23,7 +23,7 @@ from packages.kernel.schema_registry import SchemaRegistry
 # --- Family A: a single-shot "locked" fact, no horizon involved. -----------
 
 LOCKED_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v3",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "ca.single-shot-declaration",
     "title": "A one-time declaration for a filer that must never be corrected",
     "nature": "elective",
@@ -41,7 +41,7 @@ FAMILY = {"id": "ca.family.election", "version": "v1"}
 SCOPE = {"subject": "s1"}
 
 CLOSURE_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "ca.family.closure",
     "title": "Demo family closure gating the election below",
     "nature": "determinable",
@@ -54,7 +54,7 @@ CLOSURE_FACT_TYPE: dict[str, Any] = {
 }
 
 MEMBER_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v1",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "ca.family.member",
     "title": "Demo family member amount, used only to drive horizon succession",
     "nature": "determinable",
@@ -67,7 +67,7 @@ MEMBER_FACT_TYPE: dict[str, Any] = {
 }
 
 GATED_FACT_TYPE: dict[str, Any] = {
-    "schema": "fact-type.v3",
+    "schema": "fact-type.v1", "version": "v1",
     "id": "ca.family.election-rate",
     "title": "Family-level rate election, free to revise until the family closes",
     "nature": "elective",
@@ -145,7 +145,7 @@ class LockedPolicy(CorrectionAuthorityFixture):
                 "bundle-adoption",
                 {
                     "bundle": {
-                        "schema": "bundle.v3",
+                        "schema": "bundle.v1", "version": "v1",
                         "id": "ca.locked.vocabulary",
                         "label": "Correction-authority locked-policy demo vocabulary",
                         "fact_types": [LOCKED_FACT_TYPE],
@@ -205,7 +205,7 @@ class ClosedOnAttestationPolicy(CorrectionAuthorityFixture):
                 "bundle-adoption",
                 {
                     "bundle": {
-                        "schema": "bundle.v3",
+                        "schema": "bundle.v1", "version": "v1",
                         "id": "ca.gated.vocabulary",
                         "label": "Correction-authority closed-on-attestation demo vocabulary",
                         "fact_types": [CLOSURE_FACT_TYPE, GATED_FACT_TYPE, MEMBER_FACT_TYPE],
@@ -416,7 +416,7 @@ class FreePolicyUnchanged(CorrectionAuthorityFixture):
 
     def test_free_fact_still_permits_unlimited_correction(self) -> None:
         free_fact_type: dict[str, Any] = {
-            "schema": "fact-type.v1",
+            "schema": "fact-type.v1", "version": "v1",
             "id": "ca.free-declaration",
             "title": "An ordinary free-policy fact, unaffected by ADR-0041",
             "nature": "determinable",
@@ -433,7 +433,7 @@ class FreePolicyUnchanged(CorrectionAuthorityFixture):
                 "bundle-adoption",
                 {
                     "bundle": {
-                        "schema": "bundle.v1",
+                        "schema": "bundle.v1", "version": "v1",
                         "id": "ca.free.vocabulary",
                         "label": "Correction-authority free-policy demo vocabulary",
                         "fact_types": [free_fact_type],

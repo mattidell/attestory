@@ -45,7 +45,7 @@ def _line7b_citation_contract_package(
     citation identity — not a test-local identity comparison.
     """
     rule = {
-        "schema": "rule-artifact.v2",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.line-7b-citation-contract",
         "version": "v1",
         "scope": {**_DEMO_SCOPE, "effective_from": "2025-01-01"},
@@ -61,15 +61,15 @@ def _line7b_citation_contract_package(
         ],
     }
     package: dict[str, Any] = {
-        "schema": "artifact-package.v4",
+        "schema": "artifact-package.v1",
         "id": "demo.package.line-7b-citation-contract",
         "version": "v1",
         "scope": _DEMO_SCOPE,
-        "admitted_schemas": ["form-field.v3", "citation.v1", "rule-artifact.v2"],
+        "admitted_schemas": ["form-field.v1", "citation.v1", "rule-artifact.v1"],
         "members": [
             {
                 "role": "form-field",
-                "schema": "form-field.v3",
+                "schema": "form-field.v1",
                 "id": form_field["id"],
                 "version": form_field["version"],
             },
@@ -81,7 +81,7 @@ def _line7b_citation_contract_package(
             },
             {
                 "role": "computation",
-                "schema": "rule-artifact.v2",
+                "schema": "rule-artifact.v1",
                 "id": rule["id"],
                 "version": rule["version"],
             },
@@ -174,9 +174,9 @@ class TrackOneRegistry(unittest.TestCase):
 class NewSchemasPublished(TrackOneRegistry):
     def test_new_schema_ids_are_published(self) -> None:
         ids = set(self.registry.schema_ids())
-        self.assertIn("dividend-universe.v2", ids)
+        self.assertIn("dividend-universe.v1", ids)
         self.assertIn("checked-conclusion-binding.v1", ids)
-        self.assertIn("quantity-vocabulary.v3", ids)
+        self.assertIn("quantity-vocabulary.v1", ids)
 
     def test_manifest_adds_only_new_filenames(self) -> None:
         der = load(DERIVATION_SCHEMA_DIR / "published.json")
@@ -405,8 +405,8 @@ class Line7FormAndCitation(TrackOneRegistry):
         fields = load_form_fields(self.registry)
         line_7a = fields["tax.us.2025.form1040.line-7a"]
         line_7b = fields["tax.us.2025.form1040.line-7b"]
-        self.assertEqual(line_7a["schema"], "form-field.v3")
-        self.assertEqual(line_7b["schema"], "form-field.v3")
+        self.assertEqual(line_7a["schema"], "form-field.v1")
+        self.assertEqual(line_7b["schema"], "form-field.v1")
         self.assertEqual(line_7a["line"], "7a")
         self.assertEqual(line_7b["line"], "7b")
         self.assertEqual(line_7a["binds_symbol"], "tax.us.2025.capital-gains.line7a-total")

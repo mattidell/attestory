@@ -255,7 +255,7 @@ def _contribute_legacy_nominee_adjustment(ws: _Workspace) -> None:
         f"{LEGACY_FACT_TYPE_ID}|tax-year={YEAR},adjustment-instance={LEGACY_INSTANCE_ID}"
     )
     finding = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": "demo.legacy.nominee.amount",
         "fact_id": legacy_fact_id,
         "value": LEGACY_AMOUNT,
@@ -301,7 +301,7 @@ def _contribute_legacy_nominee_adjustment(ws: _Workspace) -> None:
         "assertion",
         {
             "finding": {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": "demo.legacy.nominee.closure",
                 "fact_id": closure_fact_id,
                 "value": True,
@@ -315,7 +315,7 @@ def _contribute_legacy_nominee_adjustment(ws: _Workspace) -> None:
         "assertion",
         {
             "finding": {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": "demo.legacy.rounding",
                 "fact_id": f"rounding.convention|tax-year={YEAR}",
                 "value": "half_up",

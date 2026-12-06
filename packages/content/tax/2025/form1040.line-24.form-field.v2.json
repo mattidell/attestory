@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form1040.line-24",
   "label": "Total tax",
   "line": "24",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

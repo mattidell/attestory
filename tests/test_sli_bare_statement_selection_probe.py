@@ -94,7 +94,7 @@ def _rule(
     role: str = "computation",
 ) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v10",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": dict(SCOPE),
@@ -243,7 +243,7 @@ def _drive(
     if package["input_bindings"] != []:
         raise AssertionError(package["input_bindings"])
     rules = [citizen for citizen, _role in parts if str(citizen.get("schema", "")).startswith("rule-artifact.")]
-    fact_types = [citizen for citizen, _role in parts if citizen.get("schema") == "fact-type.v2"]
+    fact_types = [citizen for citizen, _role in parts if citizen.get("schema") == "fact-type.v1"]
     ctx = marshal_run_context(
         run_id="demo.run.bare-statement-selection",
         state=_State({}),  # type: ignore[arg-type]

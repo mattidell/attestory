@@ -79,7 +79,7 @@ def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, ob
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, object]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -371,8 +371,8 @@ class PackageDualExclusion(unittest.TestCase):
         self.assertTrue((CONTENT / "quantity.covered-lt-proceeds.json").is_file())
         self.assertTrue((CONTENT / "package.core-calculations.v14.json").is_file())
         pkg = json.loads((CONTENT / "package.core-calculations.v14.json").read_text())
-        self.assertEqual(pkg["schema"], "artifact-package.v9")
-        self.assertIn("quantity-vocabulary.v5", pkg["admitted_schemas"])
+        self.assertEqual(pkg["schema"], "artifact-package.v1")
+        self.assertIn("quantity-vocabulary.v1", pkg["admitted_schemas"])
 
 
 class ShortTermLossBelowCap(unittest.TestCase):

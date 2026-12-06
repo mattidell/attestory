@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v14",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.form1040-lines27-31-total",
   "version": "v2",
   "scope": {

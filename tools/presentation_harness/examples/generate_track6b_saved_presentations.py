@@ -90,7 +90,7 @@ def _fact_type(
     value_schema: dict[str, Any],
 ) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2", "id": fact_id, "version": "v1", "title": title,
+        "schema": "fact-type.v1", "id": fact_id, "version": "v1", "title": title,
         "nature": "determinable", "identity_keys": identity_keys,
         "value_schema": value_schema, "supersession": {"policy": "free"},
     }
@@ -98,7 +98,7 @@ def _fact_type(
 
 def _attested(finding_id: str, fact_id: str, value: Any) -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
@@ -122,7 +122,7 @@ def _reader_rule(
     line_note: str | None = None,
 ) -> dict[str, Any]:
     rule: dict[str, Any] = {
-        "schema": "rule-artifact.v12", "id": rule_id, "version": "v1", "scope": RULE_SCOPE,
+        "schema": "rule-artifact.v1", "id": rule_id, "version": "v1", "scope": RULE_SCOPE,
         "subject": {"id": subject, "version": "v1"}, "role": "computation",
         "requires": list(requires or []), "pins": [], "when": when, "value": value,
         "publishes": publishes, "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
@@ -175,7 +175,7 @@ def _package_members() -> tuple[list[tuple[dict[str, Any], str]], list[dict[str,
         _fact_type(RESPONSIBILITY_TYPE, "Synthetic responsibility applicability token", statement_keys, {"enum": ["applies"]}),
     ]
     bundle = {
-        "schema": "bundle.v2", "id": CLAIM_BUNDLE, "version": CLAIM_BUNDLE_VERSION,
+        "schema": "bundle.v1", "id": CLAIM_BUNDLE, "version": CLAIM_BUNDLE_VERSION,
         "label": "Synthetic Track 6b statement-reader input vocabulary", "fact_types": bundle_types,
     }
     def parameter(parameter_id: str) -> tuple[dict[str, Any], str]:
@@ -257,7 +257,7 @@ def _seal_disposable_reader_package(surface: DisposableSurface) -> Any:
     member_root = surface.members
     package_path = member_root / PACKAGE_FILE
     package = json.loads(package_path.read_text("utf-8"))
-    package["schema"] = "artifact-package.v34"
+    package["schema"] = "artifact-package.v1"
     existing_ids = {(member["id"], member["version"]) for member in package["members"]}
     for citizen, role in additions:
         key = (citizen["id"], citizen["version"])

@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.schedule-a-boundary.vocabulary",
   "version": "v1",
   "label": "Schedule A boundary vocabulary",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-medical",
       "version": "v1",
       "title": "Schedule A Boundary: no-medical",
@@ -27,7 +27,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-salt",
       "version": "v1",
       "title": "Schedule A Boundary: no-salt",
@@ -49,7 +49,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-other-interest",
       "version": "v1",
       "title": "Schedule A Boundary: no-other-interest",
@@ -71,7 +71,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-investment-interest",
       "version": "v1",
       "title": "Schedule A Boundary: no-investment-interest",
@@ -93,7 +93,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-charitable",
       "version": "v1",
       "title": "Schedule A Boundary: no-charitable",
@@ -115,7 +115,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-casualty-theft",
       "version": "v1",
       "title": "Schedule A Boundary: no-casualty-theft",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-gambling-other",
       "version": "v1",
       "title": "Schedule A Boundary: no-gambling-other",
@@ -159,7 +159,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-medical-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-medical-declared",
@@ -184,7 +184,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-salt-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-salt-declared",
@@ -209,7 +209,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-other-interest-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-other-interest-declared",
@@ -234,7 +234,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-investment-interest-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-investment-interest-declared",
@@ -259,7 +259,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-charitable-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-charitable-declared",
@@ -284,7 +284,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-casualty-theft-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-casualty-theft-declared",
@@ -309,7 +309,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.schedule-a-boundary.no-gambling-other-declared",
       "version": "v1",
       "title": "Taxpayer assertion: no-gambling-other-declared",

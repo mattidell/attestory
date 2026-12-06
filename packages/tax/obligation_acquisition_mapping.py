@@ -669,7 +669,7 @@ def map_ordinary_acquisition_answers(
         circumstance_value["confirmed_report_fact_id"] = confirmed_report_fact_id
 
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": resolved_fact_id,
         "value": circumstance_value,

@@ -885,8 +885,8 @@ class TestF1098Line12eTrack2(unittest.TestCase):
     def test_v22_exact_entrypoints_hard_refuse_stale_and_dangling_mutations(self) -> None:
         """Repair round 3 finding 3: the exact-entrypoint check
         (ENTRYPOINT_VERSION_MISMATCH/ENTRYPOINT_DANGLING) was gated to
-        ``package.get("schema") in {"artifact-package.v20",
-        "artifact-package.v21"}`` - artifact-package.v22 (this milestone's
+        ``package.get("schema") in {"artifact-package.v1",
+        "artifact-package.v1"}`` - artifact-package.v22 (this milestone's
         own additive successor, admitted by package.core-calculations.v29)
         was missing from that set, so a stale or dangling entrypoint in a
         v29-schema package passed validation silently. Mirrors
@@ -896,7 +896,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         plumbing needed) since the defect and its repair are entirely
         inside that one function."""
         v29 = _load("package.core-calculations.v29.json")
-        self.assertEqual(v29["schema"], "artifact-package.v22")
+        self.assertEqual(v29["schema"], "artifact-package.v1")
         corpus = _corpus()
         schemas = DerivationSchemas()
         checksums = load_published_citizen_checksums(CONTENT / "published-packages.v24.json")

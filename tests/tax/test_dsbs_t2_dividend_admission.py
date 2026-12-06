@@ -51,7 +51,7 @@ def _fact_id(fact_type: str) -> str:
 
 def _finding(finding_id: str, fact_type: str, value: Any, **extra: Any) -> dict[str, Any]:
     finding: dict[str, Any] = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": _fact_id(fact_type),
         "value": value,

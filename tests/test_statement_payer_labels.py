@@ -66,7 +66,7 @@ class WalkCase:
         self.declarations[answer] = self.declaration(answer, self.answer_keys)
         self.declarations[ANCHOR] = self.declaration(ANCHOR, self.entities)
         self.members: list[dict[str, Any]] = [
-            {"schema": "bundle.v1", "fact_types": list(self.declarations.values())},
+            {"schema": "bundle.v1", "version": "v1", "fact_types": list(self.declarations.values())},
             {"schema": "input-question.v1", "fact_type": {"id": answer, "version": "v1"}, "question": SENTENCE},
         ]
         entities = {statement: EntityLifecycle({"kind": self.entities["statement"], "label": label}, "current")

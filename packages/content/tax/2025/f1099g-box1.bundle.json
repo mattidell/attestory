@@ -26,7 +26,7 @@
         "id": "tax.us.2025.quantity.unemployment-compensation",
         "version": "v1"
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "source_amount": true,
       "supersession": {
         "policy": "free"
@@ -55,7 +55,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -87,7 +87,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -107,6 +107,6 @@
   ],
   "id": "tax.us.2025.f1099g.box1.vocabulary",
   "label": "Form 1099-G box-1 unemployment compensation and box-4 federal withholding absence/zero companion for tax year 2025",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v1"
 }

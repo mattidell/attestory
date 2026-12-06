@@ -7,7 +7,8 @@ scenarios, including cycle detection, memoization, and run-scoped selection.
 import unittest
 from typing import Any
 
-from packages.derivation.explanation import walk_npe_legacy as walk_npe, CyclicDependencyError
+from packages.derivation.explanation import CyclicDependencyError
+from tests.helpers.npe_recursive import walk_npe_recursive as walk_npe
 from packages.derivation.loader import DerivationSchemas
 
 
@@ -59,7 +60,7 @@ class TestNpeWalk(unittest.TestCase):
             derived=derived,
         )
 
-        self.assertEqual(walk["schema"], "npe-walk.v3")
+        self.assertEqual(walk["schema"], "npe-walk.recursive")
         self.assertEqual(walk["run_id"], "run.1")
         self.assertEqual(walk["workspace_revision"], 10)
         

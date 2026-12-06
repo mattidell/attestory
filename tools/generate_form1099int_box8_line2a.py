@@ -98,7 +98,7 @@ def _yes_compare(fact_id: str) -> dict[str, Any]:
 
 def _box8_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": BOX8_BUNDLE,
         "version": "v1",
         "label": (
@@ -107,7 +107,7 @@ def _box8_bundle() -> dict[str, Any]:
         ),
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX8_AMOUNT,
                 "version": "v1",
                 "title": (
@@ -129,7 +129,7 @@ def _box8_bundle() -> dict[str, Any]:
                 "quantity": {"id": BOX8_QUANTITY, "version": "v1"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX8_CLOSURE,
                 "version": "v1",
                 "title": (
@@ -155,7 +155,7 @@ def _box8_bundle() -> dict[str, Any]:
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": BOX9_AUTH,
                 "version": "v1",
                 "title": (
@@ -201,7 +201,7 @@ def _family() -> dict[str, Any]:
 
 def _mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": BOX8_MAPPING,
         "version": "v1",
         "family": {"id": BOX8_FAMILY, "version": "v1"},
@@ -215,7 +215,7 @@ def _mapping() -> dict[str, Any]:
 
 def _subtotal_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": BOX8_SUBTOTAL_RULE,
         "version": "v1",
         "scope": SCOPE,
@@ -287,7 +287,7 @@ def _line2a_rule_v2() -> dict[str, Any]:
     )
     always_requires = [BOX12_SUBTOTAL, NO_F1099INT, *residual_ids]
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": LINE2A_RULE,
         "version": "v2",
         "scope": SCOPE,
@@ -340,7 +340,7 @@ def _line2a_rule_v2() -> dict[str, Any]:
 
 def _line2a_field_v2() -> dict[str, Any]:
     return {
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "id": LINE2A_FIELD,
         "version": "v2",
         "form": {
@@ -435,7 +435,7 @@ def _citation() -> dict[str, Any]:
 
 def _quantity() -> dict[str, Any]:
     return {
-        "schema": "quantity-vocabulary.v8",
+        "schema": "quantity-vocabulary.v1",
         "id": BOX8_QUANTITY,
         "version": "v1",
         "quantities": ["tax-exempt-interest"],
@@ -445,21 +445,21 @@ def _quantity() -> dict[str, Any]:
 def _package_v19(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
     package = _load(CONTENT / "package.core-calculations.v18.json")
     package = copy.deepcopy(package)
-    package["schema"] = "artifact-package.v16"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v19"
     package["admitted_schemas"] = sorted(
-        set(package["admitted_schemas"]) | {"quantity-vocabulary.v7", "quantity-vocabulary.v8"}
+        set(package["admitted_schemas"]) | {"quantity-vocabulary.v1", "quantity-vocabulary.v1"}
     )
 
     replacements: dict[str, dict[str, Any]] = {
         LINE2A_RULE: {
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v2",
         },
         LINE2A_FIELD: {
             "role": "form-field",
-            "schema": "form-field.v3",
+            "schema": "form-field.v1",
             "version": "v2",
         },
     }
@@ -472,18 +472,18 @@ def _package_v19(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
             members.append(dict(member))
 
     additions = [
-        {"id": BOX8_BUNDLE, "role": "fact-type-bundle", "schema": "bundle.v2", "version": "v1"},
+        {"id": BOX8_BUNDLE, "role": "fact-type-bundle", "schema": "bundle.v1", "version": "v1"},
         {"id": BOX8_FAMILY, "role": "source-family", "schema": "source-family.v1", "version": "v1"},
         {
             "id": BOX8_MAPPING,
             "role": "source-closure-mapping",
-            "schema": "source-closure-mapping.v2",
+            "schema": "source-closure-mapping.v1",
             "version": "v1",
         },
         {
             "id": BOX8_SUBTOTAL_RULE,
             "role": "computation",
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "version": "v1",
         },
         {
@@ -495,7 +495,7 @@ def _package_v19(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
         {
             "id": BOX8_QUANTITY,
             "role": "parameter",
-            "schema": "quantity-vocabulary.v8",
+            "schema": "quantity-vocabulary.v1",
             "version": "v1",
         },
     ]

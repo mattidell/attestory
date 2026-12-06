@@ -41,6 +41,6 @@
   "id": "tax.us.2025.form1040.line-25c",
   "label": "Federal income tax withheld from other forms",
   "line": "25c",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v3"
 }

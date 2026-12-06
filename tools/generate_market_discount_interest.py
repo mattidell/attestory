@@ -47,13 +47,13 @@ def _package_checksum(package: dict[str, Any]) -> str:
 
 def _b10_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "tax.us.2025.f1099int-b10.vocabulary",
         "version": "v1",
         "label": "Form 1099-INT box-10 market-discount vocabulary for tax year 2025",
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.f1099int.box10-market-discount",
                 "version": "v1",
                 "title": "Market discount reported in box 10 of one logical Form 1099-INT statement instance furnished by a payer for 2025 under the recipient's section 1278(b) current-inclusion election; statement identity is peer to evidence and carries no file, upload, scan, document, or evidence key (ADR-0015). This claim covers Form 1099-INT box 10 only, never Form 1099-OID box 5, other 1099-INT boxes, or disposition-time market discount.",
@@ -69,7 +69,7 @@ def _b10_bundle() -> dict[str, Any]:
                 "quantity": {"id": "tax.us.2025.quantity.taxable-interest", "version": "v1"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.f1099int.b10.source-closure",
                 "version": "v1",
                 "title": "User-attested closure of the 2025 Form 1099-INT box-10 market-discount family on its current membership horizon.",
@@ -87,13 +87,13 @@ def _b10_bundle() -> dict[str, Any]:
 
 def _oid_b5_bundle() -> dict[str, Any]:
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "tax.us.2025.f1099oid-b5.vocabulary",
         "version": "v1",
         "label": "Form 1099-OID box-5 market-discount vocabulary for tax year 2025",
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.f1099oid.box5-market-discount",
                 "version": "v1",
                 "title": "Market discount reported in box 5 of one logical Form 1099-OID statement instance furnished by a payer for 2025 for a covered security acquired with OID, under the recipient's section 1278(b) current-inclusion election; statement identity is peer to evidence and carries no file, upload, scan, document, or evidence key (ADR-0015). This claim covers Form 1099-OID box 5 only, never Form 1099-INT box 10, Form 1099-OID box 1, or disposition-time market discount.",
@@ -109,7 +109,7 @@ def _oid_b5_bundle() -> dict[str, Any]:
                 "quantity": {"id": "tax.us.2025.quantity.taxable-interest", "version": "v1"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": "tax.us.2025.f1099oid.b5.source-closure",
                 "version": "v1",
                 "title": "User-attested closure of the 2025 Form 1099-OID box-5 market-discount family on its current membership horizon.",
@@ -153,7 +153,7 @@ def _oid_b5_family() -> dict[str, Any]:
 
 def _b10_mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.f1099int-b10",
         "version": "v1",
         "family": {"id": "tax.us.2025.f1099int.b10", "version": "v1"},
@@ -167,7 +167,7 @@ def _b10_mapping() -> dict[str, Any]:
 
 def _oid_b5_mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": "tax.us.2025.closure-mapping.f1099oid-b5",
         "version": "v1",
         "family": {"id": "tax.us.2025.f1099oid.b5", "version": "v1"},
@@ -199,7 +199,7 @@ def _oid_b5_citation() -> dict[str, Any]:
 
 def _b10_subtotal_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.f1099int-b10-subtotal",
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -221,7 +221,7 @@ def _b10_subtotal_rule() -> dict[str, Any]:
 
 def _oid_b5_subtotal_rule() -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v3",
+        "schema": "rule-artifact.v1",
         "id": "tax.us.2025.rule.f1099oid-b5-subtotal",
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
@@ -358,25 +358,25 @@ def render_content_files() -> dict[str, dict[str, Any]]:
     package["version"] = "v10"
     replacements = {
         "tax.us.2025.interest-composition": {"role": "composition", "schema": "taxable-interest-composition.v1", "version": "v3"},
-        "tax.us.2025.rule.form1040-line2b": {"role": "computation", "schema": "rule-artifact.v3", "version": "v3"},
-        "tax.us.2025.form1040.line-2b": {"role": "form-field", "schema": "form-field.v3", "version": "v4"},
-        "tax.us.2025.rule.attachment.schedule-b": {"role": "attachment-rule", "schema": "attachment-rule.v2", "version": "v3"},
+        "tax.us.2025.rule.form1040-line2b": {"role": "computation", "schema": "rule-artifact.v1", "version": "v3"},
+        "tax.us.2025.form1040.line-2b": {"role": "form-field", "schema": "form-field.v1", "version": "v4"},
+        "tax.us.2025.rule.attachment.schedule-b": {"role": "attachment-rule", "schema": "attachment-rule.v1", "version": "v3"},
     }
     members: list[dict[str, Any]] = []
     for member in package["members"]:
         replacement = replacements.get(member["id"])
         members.append({"id": member["id"], **replacement} if replacement else dict(member))
     members.extend([
-        {"id": "tax.us.2025.f1099int-b10.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v2", "version": "v1"},
-        {"id": "tax.us.2025.f1099oid-b5.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v2", "version": "v1"},
+        {"id": "tax.us.2025.f1099int-b10.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v1", "version": "v1"},
+        {"id": "tax.us.2025.f1099oid-b5.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v1", "version": "v1"},
         {"id": "tax.us.2025.f1099int.b10", "role": "source-family", "schema": "source-family.v1", "version": "v1"},
         {"id": "tax.us.2025.f1099oid.b5", "role": "source-family", "schema": "source-family.v1", "version": "v1"},
-        {"id": "tax.us.2025.closure-mapping.f1099int-b10", "role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "version": "v1"},
-        {"id": "tax.us.2025.closure-mapping.f1099oid-b5", "role": "source-closure-mapping", "schema": "source-closure-mapping.v2", "version": "v1"},
+        {"id": "tax.us.2025.closure-mapping.f1099int-b10", "role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "version": "v1"},
+        {"id": "tax.us.2025.closure-mapping.f1099oid-b5", "role": "source-closure-mapping", "schema": "source-closure-mapping.v1", "version": "v1"},
         {"id": "tax.us.2025.citation.f1099int.box10", "role": "citation", "schema": "citation.v1", "version": "v1"},
         {"id": "tax.us.2025.citation.f1099oid.box5", "role": "citation", "schema": "citation.v1", "version": "v1"},
-        {"id": "tax.us.2025.rule.f1099int-b10-subtotal", "role": "computation", "schema": "rule-artifact.v3", "version": "v1"},
-        {"id": "tax.us.2025.rule.f1099oid-b5-subtotal", "role": "computation", "schema": "rule-artifact.v3", "version": "v1"},
+        {"id": "tax.us.2025.rule.f1099int-b10-subtotal", "role": "computation", "schema": "rule-artifact.v1", "version": "v1"},
+        {"id": "tax.us.2025.rule.f1099oid-b5-subtotal", "role": "computation", "schema": "rule-artifact.v1", "version": "v1"},
     ])
     package["members"] = sorted(members, key=lambda member: (member["id"], member["version"]))
     package["entrypoints"] = [

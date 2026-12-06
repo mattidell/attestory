@@ -153,7 +153,7 @@ def fact_type(fact_id: str, key_names: tuple[str, ...], values: list[str] | None
     else:
         schema = {"type": "string", "enum": values}
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": fact_id,
@@ -168,7 +168,7 @@ def rule(rule_id: str, *, publishes: str, value: Any, subject: str | None = None
          joined: str | None = None, direction: str | None = None,
          requires: list[str] | None = None, when: Any = True) -> dict[str, Any]:
     citizen: dict[str, Any] = {
-        "schema": "rule-artifact.v13",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": dict(SCOPE),
@@ -330,7 +330,7 @@ def worksheet() -> dict[str, Any]:
         },
     }
     return {
-        "schema": "rule-artifact.v13",
+        "schema": "rule-artifact.v1",
         "id": WORKSHEET,
         "version": "v1",
         "scope": dict(SCOPE),
@@ -437,7 +437,7 @@ def parts(*, statement_rule: dict[str, Any] | None = None,
 def package_for(citizens: list[tuple[dict[str, Any], str]], *,
                 entrypoints: list[str] | None = None) -> dict[str, Any]:
     package: dict[str, Any] = {
-        "schema": "artifact-package.v35",
+        "schema": "artifact-package.v1",
         "id": "demo.package.adr0077-worksheet",
         "version": "v1",
         "scope": dict(SCOPE),

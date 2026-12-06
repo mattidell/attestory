@@ -655,7 +655,7 @@ class ValidationUsesThePinnedFactTypeVersion(unittest.TestCase):
             value={"op": "ref", "name": self.FACT, "field": "amount"},
             requires=[self.FACT],
         )
-        rule["schema"] = "rule-artifact.v7"
+        rule["schema"] = "rule-artifact.v1"
         return rule
 
     def _binding(self, version: str) -> dict[str, Any]:

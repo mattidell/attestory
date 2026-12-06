@@ -145,7 +145,7 @@ def _report(
     finding_id: str = "demo.finding.box1.t2",
 ) -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": (
             f"{REPORT_FACT_TYPE}|payer=demo.payer.bank-a,"
@@ -159,7 +159,7 @@ def _report(
 
 def _box8(*, finding_id: str = "demo.finding.box8.t9") -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": (
             "tax.us.2025.f1099int.box8-tax-exempt-interest|"
@@ -174,7 +174,7 @@ def _box8(*, finding_id: str = "demo.finding.box8.t9") -> dict[str, Any]:
 
 def _rounding() -> dict[str, Any]:
     return {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": "demo.finding.rounding",
         "fact_id": "rounding.convention|tax-year=2025",
         "value": "half_up",

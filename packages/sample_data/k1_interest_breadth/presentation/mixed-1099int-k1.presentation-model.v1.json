@@ -92,7 +92,7 @@
     "tax.us.2025.citation.form1040.line-9": "Total income"
   },
   "runId": "demo.k1.golden.mixed",
-  "schema": "presentation-model.v1",
+  "schema": "presentation-model.flat",
   "sections": [
     {
       "citationSites": [
@@ -193,7 +193,7 @@
         "id": "tax.us.2025.form1040.line-11",
         "label": "Adjusted gross income",
         "line": "11",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-11",
@@ -219,10 +219,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.agi",
             "value": "91600",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -281,7 +281,7 @@
         "id": "tax.us.2025.form1040.line-12",
         "label": "Standard deduction or itemized deductions",
         "line": "12",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-12",
@@ -313,10 +313,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.deductions.total",
             "value": "15000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -429,7 +429,7 @@
         "id": "tax.us.2025.form1040.line-15",
         "label": "Taxable income",
         "line": "15",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-15",
@@ -461,10 +461,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.taxable-income",
             "value": "76600",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -577,7 +577,7 @@
         "id": "tax.us.2025.form1040.line-16",
         "label": "Tax",
         "line": "16",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-16",
@@ -653,10 +653,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax.total-tax",
             "value": "11905",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -721,7 +721,7 @@
         "id": "tax.us.2025.form1040.line-1a",
         "label": "Total amount from Form(s) W-2, box 1 (see instructions)",
         "line": "1a",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-1a",
@@ -758,10 +758,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.wages.total-w2-box1",
             "value": "90000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -834,7 +834,7 @@
         "id": "tax.us.2025.form1040.line-2b",
         "label": "Taxable interest",
         "line": "2b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v3"
       },
       "id": "line-2b",
@@ -969,10 +969,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.interest.taxable-total",
             "value": "1600",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -1033,7 +1033,7 @@
         "id": "tax.us.2025.form1040.line-3a",
         "label": "Qualified dividends",
         "line": "3a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-3a",
@@ -1075,10 +1075,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.qualified-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -1145,7 +1145,7 @@
         "id": "tax.us.2025.form1040.line-3b",
         "label": "Ordinary dividends",
         "line": "3b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-3b",
@@ -1187,10 +1187,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.ordinary-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -1275,7 +1275,7 @@
         "id": "tax.us.2025.form1040.line-7a",
         "label": "Capital gain or (loss)",
         "line": "7a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-7a",
@@ -1352,10 +1352,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.capital-gains.line7a-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -1409,7 +1409,7 @@
         "id": "tax.us.2025.form1040.line-7b",
         "label": "Schedule D not required",
         "line": "7b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2"
       },
       "id": "line-7b",
@@ -1440,10 +1440,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.form1040.line7b-schedule-d-not-required",
             "value": "checked",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },
@@ -1549,7 +1549,7 @@
         "id": "tax.us.2025.form1040.line-9",
         "label": "Total income",
         "line": "9",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-9",
@@ -1598,10 +1598,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.total-income",
             "value": "91600",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.k1.golden.mixed"
         },

@@ -17,7 +17,7 @@ from typing import Any
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.records import KEPT_BLOCK_RECORD_SCHEMA, RECORD_STREAM_FILENAME
+from packages.derivation.records import RECORD_SCHEMA, RECORD_STREAM_FILENAME
 from tests import evidence_loader
 from tests import test_w2g_gambling as w2g
 from tests.helpers import current_core_returns as ccr
@@ -155,8 +155,8 @@ def test_line_12e_records_and_shows_the_itemized_gambling_code() -> None:
     observed = _run(core, "itemized-total-with-gambling-losses", cases["itemized-total-with-gambling-losses"])
     rows = _blocked(observed["report"], ITEMIZED)
     assert rows, observed["report"]["dispositions"]
-    assert _closing(observed["records"])["schema"] == KEPT_BLOCK_RECORD_SCHEMA
-    assert all(row["schema"] == "derivation-record.v9" for row in observed["records"] if row["phase"] == "started")
+    assert _closing(observed["records"])["schema"] == RECORD_SCHEMA
+    assert all(row["schema"] == "derivation-record.v1" for row in observed["records"] if row["phase"] == "started")
     section = next(s for s in observed["model"]["sections"] if s["field"]["id"] == LINE_12E)
     assert ITEMIZED in section["resolved"]["activeCodes"]
     report = _render(_one_section(observed["model"], section))
@@ -175,7 +175,7 @@ def test_the_itemized_and_gambling_controls_do_not_record_that_code() -> None:
     for name in ("base-return", "gambling-losses-no-itemized-assertion", "itemized-assertion-no-losses"):
         observed = _run(core, name, cases[name])
         assert _blocked(observed["report"], ITEMIZED) == [], name
-        assert _closing(observed["records"])["schema"] != KEPT_BLOCK_RECORD_SCHEMA, name
+        assert _closing(observed["records"])["schema"] != RECORD_SCHEMA, name
 
 
 def test_wash_on_gain_records_family_validation_and_keeps_the_constraint_names() -> None:
@@ -186,7 +186,7 @@ def test_wash_on_gain_records_family_validation_and_keeps_the_constraint_names()
     missing = {name for row in rows for name in row.get("missing", [])}
     assert "CODE_W_ON_GAIN" in missing
     assert "ADJUSTMENT_EXCEEDS_LOSS" in missing
-    assert _closing(observed["records"])["schema"] == KEPT_BLOCK_RECORD_SCHEMA
+    assert _closing(observed["records"])["schema"] == RECORD_SCHEMA
     # No form field binds the synthesized family-validation rule, so the
     # page keeps the constraint sentences on the lines that wait on that
     # sale. The new code stays on the record.

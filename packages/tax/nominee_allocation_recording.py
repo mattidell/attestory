@@ -421,7 +421,7 @@ def build_nominee_allocation_contribution(
         recipient_id=answers["recipient_id"],
     )
     finding = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": resolved_fact_id,
         # basis: "attested" -- what the actor stated about this

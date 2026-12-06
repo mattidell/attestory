@@ -29,9 +29,9 @@ from packages.derivation.presentation_projection import PresentationModelError, 
 from packages.derivation.production_executor import execute_and_record_marshaled, execute_marshaled
 from packages.derivation.production_resolver import PublicationSurface, Refusal, resolve_production_package
 from packages.derivation.records import RecordStream
-from packages.derivation.schema_capabilities import (
-    ALL_EXECUTABLE_RULE_AND_ATTACHMENT_SCHEMAS,
-    RULE_SUBJECT_SCHEMAS,
+from packages.derivation.shapes import (
+    is_rule,
+    is_rule_or_attachment,
 )
 from packages.derivation.subject_dispatch import (
     _iter_cds_member_names,
@@ -285,12 +285,12 @@ def _resolved_run_material(
     # belongs in the same `rules` material the runner saturates over.
     rules = [
         member for member in members
-        if member.get("schema") in ALL_EXECUTABLE_RULE_AND_ATTACHMENT_SCHEMAS
+        if is_rule_or_attachment(member)
     ]
     parameters, parameter_index = _parameters_by_exact_version(members)
-    families = [member for member in members if member.get("schema") in {"source-family.v1", "source-family.v2"}]
+    families = [member for member in members if member.get("schema") == "source-family.v1"]
     mappings = [member for member in members if member.get("schema") in CLOSURE_MAPPING_SCHEMAS]
-    fact_types = [fact for member in members if member.get("schema") in {"bundle.v1", "bundle.v2"} for fact in member.get("fact_types", [])]
+    fact_types = [fact for member in members if member.get("schema") == "bundle.v1" for fact in member.get("fact_types", [])]
     # Track 5c (ADR-0076 Part 1/2 live path): package validation accepts a
     # standalone ``fact-type.v2`` member (not only a bundle-contained one --
     # a v11 rule's ``subject``/``joined`` pin resolves against exactly that
@@ -302,7 +302,7 @@ def _resolved_run_material(
     # very declaration a rule pins.
     _fact_type_keys = {(ft.get("id"), ft.get("version")) for ft in fact_types}
     for member in members:
-        if member.get("schema") != "fact-type.v2":
+        if member.get("schema") != "fact-type.v1":
             continue
         key = (member.get("id"), member.get("version"))
         if key in _fact_type_keys:
@@ -385,7 +385,7 @@ def _resolved_run_material(
     # declared pins, structurally, the same way link_coverage's ``links``
     # is found above.
     for rule in rules:
-        if rule.get("schema") not in RULE_SUBJECT_SCHEMAS:
+        if not is_rule(rule):
             continue
         for pin_field in ("subject", "joined"):
             pin = rule.get(pin_field)

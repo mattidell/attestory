@@ -494,7 +494,7 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(registry_row["checksum"], citizen_checksum(citizen))
             self.assertEqual(package_row["schema"], citizen["schema"])
             self.assertEqual(package_row["role"],
-                             "fact-type-bundle" if citizen["schema"] == "bundle.v2" else "computation")
+                             "fact-type-bundle" if citizen["schema"] == "bundle.v1" else "computation")
 
     def test_personal_v1_tokens_do_not_satisfy_v2_and_v44_remains_available(self) -> None:
         # A v1-only ordinary account is deliberately run against the v45 package.

@@ -44,7 +44,7 @@ class _Schemas:
 
 def _rule() -> dict[str, Any]:
     return {
-        "schema": "attachment-rule.v11",
+        "schema": "attachment-rule.v1",
         "id": "demo.rule.attachment.schedule-b",
         "version": "v1",
         "title": "Demo Schedule B",
@@ -104,7 +104,6 @@ def _fake_run(*, legacy: bool = False, derived: bool = False, accrued: bool = Fa
         parameters={"demo.parameter.threshold": {"values": threshold}},
     )
     run.schemas = _Schemas()
-    run.use_v2 = True
     run.symbols = {"demo.interest.positive": positive, "demo.interest.taxable": positive, "demo.answer": "yes"}
     run.symbol_pin = {name: (f"finding:{name}", "v1", "input", "assertion") for name in run.symbols}
     run.sources = {"demo.interest.amount": [positive]}
@@ -117,13 +116,13 @@ def _fake_run(*, legacy: bool = False, derived: bool = False, accrued: bool = Fa
         run.symbol_pin["demo.legacy.nominee"] = ("demo.legacy.subtotal", "v1", "input", "assertion")
     run.publications = []
     if derived:
-        finding = {"schema": "derived-finding.v2", "id": "finding:derived:nominee", "symbol": "demo.interest.nominee-reduction|report=demo", "value": "100", "version": "v2", "pins": []}
+        finding = {"schema": "derived-finding.v1", "id": "finding:derived:nominee", "symbol": "demo.interest.nominee-reduction|report=demo", "value": "100", "version": "v1", "pins": []}
         run.publications = [Publication(act={"run_id": run.ctx.run_id, "finding": finding}, finding=finding)]
         run.symbols["demo.derived.nominee"] = "100"
         run.symbols["demo.interest.taxable"] = "0"
         run.symbol_pin["demo.derived.nominee"] = (finding["id"], "v2", "input", "assertion")
     if accrued:
-        finding = {"schema": "derived-finding.v2", "id": "finding:derived:accrued", "symbol": "demo.interest.current-year-adjustment.pairing-scoped|report=demo", "value": "100", "version": "v2", "pins": []}
+        finding = {"schema": "derived-finding.v1", "id": "finding:derived:accrued", "symbol": "demo.interest.current-year-adjustment.pairing-scoped|report=demo", "value": "100", "version": "v1", "pins": []}
         run.publications.append(Publication(act={"run_id": run.ctx.run_id, "finding": finding}, finding=finding))
     run.source_finding_versions = {fid: "v1" for ids in run.source_fids.values() for fid in ids}
     run.dispositions = []
@@ -175,7 +174,7 @@ def _presentation_attachment(
         }],
     }
     derived_finding = {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": "finding:derived:nominee",
         "fact_id": "demo.derived.nominee|report=demo",
         "symbol": (
@@ -183,11 +182,11 @@ def _presentation_attachment(
             if derived_active else "demo.unrelated|report=demo"
         ),
         "value": "10",
-        "version": "v2",
+        "version": "v1",
         "pins": [{"role": "input", "id": "demo.raw.nominee", "version": "v1"}],
     }
     attachment_finding = {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": "demo.attachment.finding",
         "symbol": "demo.schedule-b",
         "value": {"itemizations": [{
@@ -196,15 +195,15 @@ def _presentation_attachment(
             "adjustment_rows": serialized_adjustments,
             "part_sum": part_sum,
         }]},
-        "version": "v2",
+        "version": "v1",
         "pins": [],
     }
     tie_finding = {
-        "schema": "derived-finding.v2",
+        "schema": "derived-finding.v1",
         "id": "demo.tie.finding",
         "symbol": "demo.interest.taxable",
         "value": part_sum,
-        "version": "v2",
+        "version": "v1",
         "pins": [],
     }
     publications: dict[str, dict[str, Any]] = {
@@ -251,7 +250,7 @@ class AttachmentRuleV11Schema(unittest.TestCase):
         schema = json.loads(V11_SCHEMA.read_text())
         instance = json.loads(V11_EXAMPLE.read_text())
         jsonschema.Draft202012Validator(schema).validate({k: v for k, v in instance.items() if not k.startswith("_")})
-        self.assertEqual(instance["schema"], "attachment-rule.v11")
+        self.assertEqual(instance["schema"], "attachment-rule.v1")
         self.assertEqual(instance["itemizations"][0]["adjustment_rows"][0]["selection"]["paths"][1]["rows"]["fact_type"]["id"], "tax.us.2025.interest.nominee-reduction")
 
     def test_runner_selection_paths_are_runtime_distinct(self) -> None:
@@ -341,9 +340,9 @@ class AdmissionAndPresentation(unittest.TestCase):
         )
 
     def test_inherited_v6_v8_and_v10_rows_must_match_declared_adjustments(self) -> None:
-        declared = [self._direct_declared("attachment-rule.v6")]
+        declared = [self._direct_declared("attachment-rule.v1")]
         matching = _serialized_row(source="demo.family.nominee", subtotal="demo.nominee.subtotal")
-        for schema in ("attachment-rule.v6", "attachment-rule.v8"):
+        for schema in ("attachment-rule.v1", "attachment-rule.v1"):
             with self.subTest(schema=schema, mutation="matching"):
                 self._project(schema, declared, [matching])
             with self.subTest(schema=schema, mutation="missing"):
@@ -353,17 +352,17 @@ class AdmissionAndPresentation(unittest.TestCase):
                 with self.assertRaises(PresentationModelError):
                     self._project(schema, [], [matching])
 
-        v10_declared = [self._direct_declared("attachment-rule.v10")]
-        with self.subTest(schema="attachment-rule.v10", mutation="matching"):
-            self._project("attachment-rule.v10", v10_declared, [matching])
-        with self.subTest(schema="attachment-rule.v10", mutation="missing"):
+        v10_declared = [self._direct_declared("attachment-rule.v1")]
+        with self.subTest(schema="attachment-rule.v1", mutation="matching"):
+            self._project("attachment-rule.v1", v10_declared, [matching])
+        with self.subTest(schema="attachment-rule.v1", mutation="missing"):
             with self.assertRaises(PresentationModelError):
-                self._project("attachment-rule.v10", v10_declared, [])
+                self._project("attachment-rule.v1", v10_declared, [])
 
-        ambiguous = self._direct_declared("attachment-rule.v8")
+        ambiguous = self._direct_declared("attachment-rule.v1")
         ambiguous["rows"] = {**ambiguous["rows"], "member_fact_type": {"id": "demo.other.member", "version": "v1"}}
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v8", [declared[0], ambiguous], [matching])
+            self._project("attachment-rule.v1", [declared[0], ambiguous], [matching])
 
     def test_v11_presentation_rows_follow_one_exclusive_selection_path(self) -> None:
         declared = [{
@@ -398,46 +397,46 @@ class AdmissionAndPresentation(unittest.TestCase):
         derived_zero["row_sum"] = "0"
         derived_zero["signed_sum"] = "0"
         legacy["rows"] = [{"finding_id": "demo.raw.nominee", "value": "0"}]
-        self._project("attachment-rule.v11", declared, [legacy], legacy_active=True)
-        self._project("attachment-rule.v11", declared, [derived], derived_active=True)
-        self._project("attachment-rule.v11", declared, [derived_zero], derived_active=True)
-        self._project("attachment-rule.v11", declared, [])
+        self._project("attachment-rule.v1", declared, [legacy], legacy_active=True)
+        self._project("attachment-rule.v1", declared, [derived], derived_active=True)
+        self._project("attachment-rule.v1", declared, [derived_zero], derived_active=True)
+        self._project("attachment-rule.v1", declared, [])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [], part_sum="10", legacy_active=True)
+            self._project("attachment-rule.v1", declared, [], part_sum="10", legacy_active=True)
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [legacy, derived])
+            self._project("attachment-rule.v1", declared, [legacy, derived])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [legacy, legacy], legacy_active=True)
+            self._project("attachment-rule.v1", declared, [legacy, legacy], legacy_active=True)
         omitted_zero_derived = dict(derived_zero, rows=[])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [omitted_zero_derived], derived_active=True)
+            self._project("attachment-rule.v1", declared, [omitted_zero_derived], derived_active=True)
         duplicate_zero_derived = dict(derived_zero, rows=[*derived_zero["rows"], {"finding_id": "finding:derived:nominee", "value": "0"}])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [duplicate_zero_derived], derived_active=True)
+            self._project("attachment-rule.v1", declared, [duplicate_zero_derived], derived_active=True)
         extra_zero_derived = dict(derived_zero, rows=[*derived_zero["rows"], {"finding_id": "finding:derived:extra", "value": "0"}])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [extra_zero_derived], derived_active=True)
+            self._project("attachment-rule.v1", declared, [extra_zero_derived], derived_active=True)
         omitted_zero_legacy = dict(legacy, rows=[])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [omitted_zero_legacy], legacy_active=True)
+            self._project("attachment-rule.v1", declared, [omitted_zero_legacy], legacy_active=True)
         duplicate_zero_legacy = dict(legacy, rows=[*legacy["rows"], {"finding_id": "demo.raw.nominee", "value": "0"}])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [duplicate_zero_legacy], legacy_active=True)
+            self._project("attachment-rule.v1", declared, [duplicate_zero_legacy], legacy_active=True)
         extra_zero_legacy = dict(legacy, rows=[*legacy["rows"], {"finding_id": "demo.raw.extra", "value": "0"}])
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [extra_zero_legacy], legacy_active=True)
+            self._project("attachment-rule.v1", declared, [extra_zero_legacy], legacy_active=True)
         blocked_derived = {
             "disposition": "blocked",
             "symbol": "demo.interest.nominee-reduction|report=blocked",
         }
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [], extra_dispositions=[blocked_derived])
+            self._project("attachment-rule.v1", declared, [], extra_dispositions=[blocked_derived])
         extra = _serialized_row(source="demo.family.unlisted", subtotal="demo.unlisted.subtotal")
         with self.assertRaises(PresentationModelError):
-            self._project("attachment-rule.v11", declared, [extra])
+            self._project("attachment-rule.v1", declared, [extra])
 
     def test_direct_v11_rows_require_exact_current_contributors(self) -> None:
-        legacy_declared = self._direct_declared("attachment-rule.v11")
+        legacy_declared = self._direct_declared("attachment-rule.v1")
         legacy_declared["rows"] = {
             "op": "collect_members",
             "member_fact_type": {"id": "demo.legacy.nominee", "version": "v1"},
@@ -446,7 +445,7 @@ class AdmissionAndPresentation(unittest.TestCase):
         legacy_declared["subtotal_symbol"] = "demo.legacy.subtotal"
         legacy = _serialized_row(source="demo.family.legacy-nominee", subtotal="demo.legacy.subtotal")
         legacy["rows"] = [{"finding_id": "demo.raw.nominee", "value": "0"}]
-        self._project("attachment-rule.v11", [legacy_declared], [legacy], legacy_active=True)
+        self._project("attachment-rule.v1", [legacy_declared], [legacy], legacy_active=True)
         for mutation, rows in (
             ("omitted", []),
             ("duplicate", [*legacy["rows"], {"finding_id": "demo.raw.nominee", "value": "0"}]),
@@ -455,13 +454,13 @@ class AdmissionAndPresentation(unittest.TestCase):
             with self.subTest(kind="collect_members", mutation=mutation):
                 with self.assertRaises(PresentationModelError):
                     self._project(
-                        "attachment-rule.v11",
+                        "attachment-rule.v1",
                         [legacy_declared],
                         [dict(legacy, rows=rows)],
                         legacy_active=True,
                     )
 
-        derived_declared = self._direct_declared("attachment-rule.v11")
+        derived_declared = self._direct_declared("attachment-rule.v1")
         derived_declared["rows"] = {
             "op": "enumerate_published",
             "fact_type": {"id": "demo.interest.nominee-reduction", "version": "v1"},
@@ -469,7 +468,7 @@ class AdmissionAndPresentation(unittest.TestCase):
         derived_declared["subtotal_symbol"] = "demo.derived.subtotal"
         derived = _serialized_row(source="", subtotal="demo.derived.subtotal", derived=True)
         derived["rows"] = [{"finding_id": "finding:derived:nominee", "value": "0"}]
-        self._project("attachment-rule.v11", [derived_declared], [derived], derived_active=True)
+        self._project("attachment-rule.v1", [derived_declared], [derived], derived_active=True)
         for mutation, rows in (
             ("omitted", []),
             ("duplicate", [*derived["rows"], {"finding_id": "finding:derived:nominee", "value": "0"}]),
@@ -478,7 +477,7 @@ class AdmissionAndPresentation(unittest.TestCase):
             with self.subTest(kind="enumerate_published", mutation=mutation):
                 with self.assertRaises(PresentationModelError):
                     self._project(
-                        "attachment-rule.v11",
+                        "attachment-rule.v1",
                         [derived_declared],
                         [dict(derived, rows=rows)],
                         derived_active=True,
@@ -503,7 +502,7 @@ class AdmissionAndPresentation(unittest.TestCase):
         }
         with self.assertRaises(PresentationModelError):
             self._project(
-                "attachment-rule.v11",
+                "attachment-rule.v1",
                 [derived_declared, selected],
                 [derived],
                 derived_active=True,
@@ -598,14 +597,14 @@ class AdmissionAndPresentation(unittest.TestCase):
         for index, (finding_id, label, kind, citation_id) in enumerate(derived):
             source_id = raw_ids[min(index, len(raw_ids) - 1)]
             finding = {
-                "schema": "derived-finding.v2", "id": finding_id,
+                "schema": "derived-finding.v1", "id": finding_id,
                 "fact_id": f"demo.fact.derived.{index}",
                 "symbol": (
                     "demo.interest.nominee-reduction"
                     if kind == "nominee_distribution"
                     else "demo.interest.current-year-adjustment.pairing-scoped"
                 ) + f"|report={index}",
-                "value": "100", "version": "v2",
+                "value": "100", "version": "v1",
                 "pins": [
                     {"role": "input", "id": source_id, "version": "v1"},
                     {"role": "computation", "id": f"demo.rule.{kind}", "version": "v1"},
@@ -636,17 +635,17 @@ class AdmissionAndPresentation(unittest.TestCase):
             },
         ]
         attachment_finding = {
-            "schema": "derived-finding.v2", "id": attachment_id,
+            "schema": "derived-finding.v1", "id": attachment_id,
             "fact_id": "demo.fact.attachment", "symbol": rule["publishes"], "value": {"itemizations": [{
                 "part_id": "part-i",
                 "row_sets": [{"rows": [{"finding_id": raw_ids[0], "value": "100"}]}],
                 "adjustment_rows": adjustment_rows,
             }]},
-            "version": "v2", "pins": [],
+            "version": "v1", "pins": [],
         }
         tie_finding = {
-            "schema": "derived-finding.v2", "id": "demo.tie",
-            "fact_id": "demo.fact.tie", "symbol": "demo.interest.taxable", "value": "100", "version": "v2", "pins": [],
+            "schema": "derived-finding.v1", "id": "demo.tie",
+            "fact_id": "demo.fact.tie", "symbol": "demo.interest.taxable", "value": "100", "version": "v1", "pins": [],
         }
         publications.extend([
             Publication(act={"run_id": "demo.run.v11", "finding": attachment_finding}, finding=attachment_finding),
@@ -666,7 +665,7 @@ class AdmissionAndPresentation(unittest.TestCase):
             state=FindingState(
                 findings={
                     finding_id: {**finding, "pins": {}}
-                    if finding.get("schema") == "derived-finding.v2" else finding
+                    if finding.get("schema") == "derived-finding.v1" else finding
                     for finding_id, finding in findings.items()
                 },
                 evidence={},
@@ -708,7 +707,7 @@ class AdmissionAndPresentation(unittest.TestCase):
     def test_v11_edges_include_nested_paths_and_any_trigger_dependencies(self) -> None:
         rule = _rule()
         corpus = {rule["id"]: rule}
-        for citizen_id, schema in (("demo.family.legacy-nominee", "source-family.v1"), ("demo.interest.nominee-reduction", "fact-type.v2"), ("demo.parameter.threshold", "parameter-declaration.v1"), ("demo.citation.schedule-b", "citation.v1"), ("demo.citation.nominee", "citation.v1")):
+        for citizen_id, schema in (("demo.family.legacy-nominee", "source-family.v1"), ("demo.interest.nominee-reduction", "fact-type.v1"), ("demo.parameter.threshold", "parameter-declaration.v1"), ("demo.citation.schedule-b", "citation.v1"), ("demo.citation.nominee", "citation.v1")):
             corpus[citizen_id] = {"id": citizen_id, "version": "v1", "schema": schema}
         edges = build_dependency_edges(corpus)
         self.assertEqual(edges[rule["id"]], {"demo.family.legacy-nominee", "demo.interest.nominee-reduction", "demo.parameter.threshold", "demo.citation.schedule-b", "demo.citation.nominee"})
@@ -722,7 +721,7 @@ class AdmissionAndPresentation(unittest.TestCase):
         rule = _rule()
         rule["requirement"]["triggers"][0]["subtotals"] = ["demo.threshold.total"]
         producer = {
-            "schema": "rule-artifact.v3",
+            "schema": "rule-artifact.v1",
             "id": "demo.producer.threshold",
             "version": "v1",
             "role": "computation",

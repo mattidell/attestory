@@ -223,7 +223,7 @@ class ReconciledVocabularies(TrackOneRegistry):
 
     def test_form_field_v3_carries_the_emitted_code_and_line_2b_v6_rides_it(self) -> None:
         line_2b = load_form_fields()["tax.us.2025.form1040.line-2b"]
-        self.assertEqual(line_2b["schema"], "form-field.v3")
+        self.assertEqual(line_2b["schema"], "form-field.v1")
         # Core v96 (plain line texts) loads the v7 successor; only drawn texts differ.
         self.assertEqual(line_2b["version"], "v7")
         codes = line_2b["dispositions"]["blocked"]["codes"]
@@ -232,15 +232,15 @@ class ReconciledVocabularies(TrackOneRegistry):
 
         # Compatibility assertion for pre-Schedule-B v4 form field
         v4_field = load(EXAMPLES.parent.parent.parent / "content/tax/2025/form1040.line-2b.form-field.v4.json")
-        self.assertEqual(v4_field["schema"], "form-field.v3")
+        self.assertEqual(v4_field["schema"], "form-field.v1")
         self.assertEqual(v4_field["version"], "v4")
 
     def test_the_runner_emission_is_the_reconciled_code(self) -> None:
         from packages.derivation.evaluator import BLOCK_CLOSURE
 
         self.assertEqual(BLOCK_CLOSURE, "SOURCE_SET_UNCLOSED")
-        record_enum = self.registry.get("derivation-record.v3")["$defs"]["disposition"]["properties"]["code"]["enum"]
-        walk_enum = self.registry.get("npe-walk.v2")["$defs"]["node"]["properties"]["code"]["enum"]
+        record_enum = self.registry.get("derivation-record.v1")["$defs"]["disposition"]["properties"]["code"]["enum"]
+        walk_enum = self.registry.get("npe-walk.v1")["$defs"]["node"]["properties"]["code"]["enum"]
         for enum in (record_enum, walk_enum):
             self.assertIn(BLOCK_CLOSURE, enum)
             self.assertIn("ITEMIZATION_TIE_OUT_VIOLATION", enum)
@@ -249,7 +249,7 @@ class ReconciledVocabularies(TrackOneRegistry):
 
 def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": f"Demo fact type {fact_id}",
@@ -276,7 +276,7 @@ def _demo_family() -> dict[str, Any]:
 def _demo_collect_rule(*, name: str = "demo.fact.alpha-item", source_set: str = "demo.family.alpha",
                        value: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v2",
+        "schema": "rule-artifact.v1",
         "id": "demo.rule.alpha-subtotal",
         "version": "v1",
         "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -325,14 +325,14 @@ class AdmissionGuards(unittest.TestCase):
 
     def _package(self, members: list[dict[str, Any]]) -> dict[str, Any]:
         roles = {
-            "fact-type.v2": "fact-type",
+            "fact-type.v1": "fact-type",
             "source-family.v1": "source-family",
-            "rule-artifact.v2": "computation",
+            "rule-artifact.v1": "computation",
             "dividend-universe.v1": "dividend-universe",
             "attachment-rule.v1": "attachment-rule",
         }
         return {
-            "schema": "artifact-package.v4",
+            "schema": "artifact-package.v1",
             "id": "demo.package.dsbs-guards",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
@@ -368,7 +368,7 @@ class AdmissionGuards(unittest.TestCase):
     def test_collect_of_a_non_member_fact_type_is_rejected(self) -> None:
         members = self._members()
         members = [
-            _demo_collect_rule(name="demo.fact.answer-first") if m["schema"] == "rule-artifact.v2" else m
+            _demo_collect_rule(name="demo.fact.answer-first") if m["schema"] == "rule-artifact.v1" else m
             for m in members
         ]
         result = self._validate(members)
@@ -384,7 +384,7 @@ class AdmissionGuards(unittest.TestCase):
                 {"op": "ref", "name": recorded_id},
             ],
         })
-        members = [ref_rule if m["schema"] == "rule-artifact.v2" else m for m in members]
+        members = [ref_rule if m["schema"] == "rule-artifact.v1" else m for m in members]
         result = self._validate(members)
         self.assertIn("RECORDED_NON_COMPOSABLE_INPUT", self._codes(result))
 
@@ -412,9 +412,9 @@ class AdmissionGuards(unittest.TestCase):
         # committed v1/v2 instances keep their recorded issue surfaces.
         from packages.derivation.package_validation import validate_package
 
-        members = [m for m in self._members() if m["schema"] in {"fact-type.v2", "rule-artifact.v2"}]
+        members = [m for m in self._members() if m["schema"] in {"fact-type.v1", "rule-artifact.v1"}]
         package = self._package(members)
-        package["schema"] = "artifact-package.v2"
+        package["schema"] = "artifact-package.v1"
         corpus = {(m["id"], m["version"]): m for m in members}
         result = validate_package(package, corpus, self.schemas)
         self.assertNotIn("COLLECT_TARGET_NOT_FAMILY", self._codes(result))

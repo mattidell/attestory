@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v3",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.schedule-d-line7",
   "version": "v5",
   "notes": "Schedule D Part I line 7 = line 1a (h) + line 1b (h) + line 6 (ADR-0062 Decision 4). v1/v2 remain historical. v4 adds line 2. v5 adds line 3.",

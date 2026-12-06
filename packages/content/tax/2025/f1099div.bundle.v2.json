@@ -26,7 +26,7 @@
         "id": "tax.us.2025.quantity.ordinary-dividends",
         "version": "v1"
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "source_amount": true,
       "supersession": {
         "policy": "free"
@@ -63,7 +63,7 @@
         "id": "tax.us.2025.quantity.qualified-dividends",
         "version": "v1"
       },
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "source_amount": true,
       "supersession": {
         "policy": "free"
@@ -91,7 +91,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -118,7 +118,7 @@
         }
       ],
       "nature": "determinable",
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "supersession": {
         "policy": "free"
       },
@@ -131,6 +131,6 @@
   ],
   "id": "tax.us.2025.f1099div.vocabulary",
   "label": "Form 1099-DIV composable boxes 1a/1b vocabulary for tax year 2025 without residual recorded-boxes (ADR-0050 exclusive successor graph)",
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "version": "v2"
 }

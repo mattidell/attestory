@@ -42,6 +42,6 @@
   "id": "tax.us.2025.schedule1.line-10",
   "label": "Additional income",
   "line": "sch1-10",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v5"
 }

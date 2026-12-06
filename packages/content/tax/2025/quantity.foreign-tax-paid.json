@@ -3,6 +3,6 @@
   "quantities": [
     "foreign-tax-paid"
   ],
-  "schema": "quantity-vocabulary.v10",
+  "schema": "quantity-vocabulary.v1",
   "version": "v1"
 }

@@ -197,7 +197,7 @@
     "tax.us.2025.citation.schedule8812.worksheet-a": "Credit Limit Worksheet A line 5"
   },
   "runId": "demo.odc.presentation.mfj-child-and-eighteen-year-old",
-  "schema": "presentation-model.v1",
+  "schema": "presentation-model.flat",
   "sections": [
     {
       "citationSites": [
@@ -256,7 +256,7 @@
         "id": "tax.us.2025.form.eic-worksheet-a.line-1",
         "label": "Worksheet A line 1",
         "line": "eic-a-1",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-eic-a-1",
@@ -287,10 +287,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.eic.worksheet-a.line-1",
             "value": "70000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -433,7 +433,7 @@
         "id": "tax.us.2025.form.eic-worksheet-a.line-2",
         "label": "Worksheet A line 2",
         "line": "eic-a-2",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-eic-a-2",
@@ -485,10 +485,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.eic.worksheet-a.line-2",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -721,7 +721,7 @@
         "id": "tax.us.2025.form.eic-worksheet-a.line-3",
         "label": "Worksheet A line 3",
         "line": "eic-a-3",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-eic-a-3",
@@ -752,10 +752,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.eic.worksheet-a.line-3",
             "value": "70000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -1066,7 +1066,7 @@
         "id": "tax.us.2025.form.eic-worksheet-a.line-5",
         "label": "Worksheet A line 5",
         "line": "eic-a-5",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-eic-a-5",
@@ -1124,10 +1124,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.eic.worksheet-a.line-5",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -1438,7 +1438,7 @@
         "id": "tax.us.2025.form.eic-worksheet-a.line-6",
         "label": "Worksheet A line 6",
         "line": "eic-a-6",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-eic-a-6",
@@ -1502,10 +1502,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.eic.worksheet-a.line-6",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -1553,7 +1553,7 @@
         "id": "tax.us.2025.form.f1098.residence-interest-unresolved",
         "label": "Open condition on the home mortgage interest statement",
         "line": "f1098-unresolved",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-f1098-unresolved",
@@ -1602,7 +1602,7 @@
         "id": "tax.us.2025.form.f1099k.unresolved.form-field",
         "label": "Unresolved Form 1099-K condition",
         "line": "f1099k-unresolved",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-f1099k-unresolved",
@@ -2070,7 +2070,7 @@
         "id": "tax.us.2025.form.sch8812.line-14",
         "label": "Child tax credit",
         "line": "8812-14",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-14",
@@ -2119,10 +2119,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.line-14",
             "value": "2700",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -2589,7 +2589,7 @@
         "id": "tax.us.2025.form.sch8812.line-17",
         "label": "Smaller of unused credit and the refundable cap",
         "line": "8812-17",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-17",
@@ -2626,10 +2626,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.line-17",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -2700,7 +2700,7 @@
         "id": "tax.us.2025.form.sch8812.line-20",
         "label": "15 percent of earned income over $2,500",
         "line": "8812-20",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-20",
@@ -2747,10 +2747,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.line-20",
             "value": "10125",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -2911,7 +2911,7 @@
         "id": "tax.us.2025.form.sch8812.line-4",
         "label": "Qualifying children under 17 with a valid SSN",
         "line": "8812-4",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-4",
@@ -2942,10 +2942,10 @@
                 "version": "v3"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.line-4",
             "value": "1",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -3094,7 +3094,7 @@
         "id": "tax.us.2025.form.sch8812.line-6",
         "label": "Other dependents",
         "line": "8812-6",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-6",
@@ -3161,10 +3161,10 @@
                 "version": "v3"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.line-6",
             "value": "1",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -3313,7 +3313,7 @@
         "id": "tax.us.2025.form.sch8812.line-7",
         "label": "Credit for other dependents amount",
         "line": "8812-7",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-7",
@@ -3349,10 +3349,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.line-7",
             "value": "500",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -3651,7 +3651,7 @@
         "id": "tax.us.2025.form.sch8812.worksheet-a.line-5",
         "label": "Credit Limit Worksheet A line 5",
         "line": "8812-wa-5",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8812-wa-5",
@@ -3688,10 +3688,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.sch8812.worksheet-a.line-5",
             "value": "4146",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -3818,7 +3818,7 @@
         "id": "tax.us.2025.form1040.line-10",
         "label": "Adjustments to income from Schedule 1",
         "line": "10",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-10",
@@ -3854,10 +3854,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.line10-adjustments",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -4092,7 +4092,7 @@
         "id": "tax.us.2025.form1040.line-11a",
         "label": "Adjusted gross income",
         "line": "11a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-11a",
@@ -4139,10 +4139,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.agi",
             "value": "70000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -4377,7 +4377,7 @@
         "id": "tax.us.2025.form1040.line-11b",
         "label": "Amount from line 11a (adjusted gross income)",
         "line": "11b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-11b",
@@ -4424,10 +4424,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.agi",
             "value": "70000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -4500,7 +4500,7 @@
         "id": "tax.us.2025.form1040.line-12e",
         "label": "Standard deduction or itemized deductions",
         "line": "12e",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-12e",
@@ -4559,10 +4559,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.deductions.line-12e",
             "value": "31500",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -4621,7 +4621,7 @@
         "id": "tax.us.2025.form1040.line-13a",
         "label": "Qualified business income deduction",
         "line": "13a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-13a",
@@ -4652,10 +4652,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.deductions.qbi",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -4714,7 +4714,7 @@
         "id": "tax.us.2025.form1040.line-13b",
         "label": "Schedule 1-A deductions",
         "line": "13b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-13b",
@@ -4751,10 +4751,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.deductions.schedule-1a",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -4839,7 +4839,7 @@
         "id": "tax.us.2025.form1040.line-14",
         "label": "Add lines 12e, 13a, and 13b",
         "line": "1040-14",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-1040-14",
@@ -4882,10 +4882,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.deductions.line-14",
             "value": "31500",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -5148,7 +5148,7 @@
         "id": "tax.us.2025.form1040.line-15",
         "label": "Taxable income",
         "line": "15",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-15",
@@ -5185,10 +5185,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.taxable-income",
             "value": "38500",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -5451,7 +5451,7 @@
         "id": "tax.us.2025.form1040.line-16",
         "label": "Tax",
         "line": "16",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-16",
@@ -5523,10 +5523,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax.total-tax",
             "value": "4146",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -5993,7 +5993,7 @@
         "id": "tax.us.2025.form1040.line-19",
         "label": "Child tax credit and credit for other dependents",
         "line": "19",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-19",
@@ -6024,10 +6024,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.form1040-line19",
             "value": "2700",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -6092,7 +6092,7 @@
         "id": "tax.us.2025.form1040.line-1a",
         "label": "Total amount from Form(s) W-2, box 1 (see instructions)",
         "line": "1a",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-1a",
@@ -6129,10 +6129,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.wages.total-w2-box1",
             "value": "70000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -6427,7 +6427,7 @@
         "id": "tax.us.2025.form1040.line-20",
         "label": "Other nonrefundable credits from Schedule 3",
         "line": "20",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-20",
@@ -6458,10 +6458,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.credits.form1040-line20",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -6934,7 +6934,7 @@
         "id": "tax.us.2025.form1040.line-24",
         "label": "Total tax",
         "line": "24",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-24",
@@ -6982,10 +6982,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax.line24-total-tax",
             "value": "1446",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -7057,7 +7057,7 @@
         "id": "tax.us.2025.form1040.line-25a",
         "label": "Federal income tax withheld from Form(s) W-2",
         "line": "25a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-25a",
@@ -7137,10 +7137,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line25a",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -7200,7 +7200,7 @@
         "id": "tax.us.2025.form1040.line-25b",
         "label": "Federal income tax withheld from Form(s) 1099",
         "line": "25b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-25b",
@@ -7254,10 +7254,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line25b",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -7317,7 +7317,7 @@
         "id": "tax.us.2025.form1040.line-25c",
         "label": "Federal income tax withheld from other forms",
         "line": "25c",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-25c",
@@ -7353,10 +7353,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line25c",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -7428,7 +7428,7 @@
         "id": "tax.us.2025.form1040.line-25d",
         "label": "Total federal income tax withheld",
         "line": "25d",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-25d",
@@ -7482,10 +7482,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line25d",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -7550,7 +7550,7 @@
         "id": "tax.us.2025.form1040.line-26",
         "label": "2025 estimated tax payments",
         "line": "26",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-26",
@@ -7592,10 +7592,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line26",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -7876,7 +7876,7 @@
         "id": "tax.us.2025.form1040.line-27a",
         "label": "Earned income credit",
         "line": "27a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-27a",
@@ -7907,10 +7907,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line27a",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -8377,7 +8377,7 @@
         "id": "tax.us.2025.form1040.line-28",
         "label": "Additional child tax credit",
         "line": "28",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-28",
@@ -8420,10 +8420,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ctc.form1040-line28",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -8532,7 +8532,7 @@
         "id": "tax.us.2025.form1040.line-2a",
         "label": "Tax-exempt interest",
         "line": "2a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2"
       },
       "id": "line-2a",
@@ -8642,10 +8642,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax-exempt-interest.line2a-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -8706,7 +8706,7 @@
         "id": "tax.us.2025.form1040.line-2b",
         "label": "Taxable interest",
         "line": "2b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v5"
       },
       "id": "line-2b",
@@ -8785,10 +8785,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.interest.taxable-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -9309,7 +9309,7 @@
         "id": "tax.us.2025.form1040.line-32",
         "label": "Total other payments and refundable credits",
         "line": "32",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-32",
@@ -9351,10 +9351,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line32",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -9887,7 +9887,7 @@
         "id": "tax.us.2025.form1040.line-33",
         "label": "Total payments",
         "line": "33",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-33",
@@ -9941,10 +9941,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line33",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -10483,7 +10483,7 @@
         "id": "tax.us.2025.form1040.line-34",
         "label": "Overpayment",
         "line": "34",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-34",
@@ -10531,10 +10531,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line34-overpaid",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -11073,7 +11073,7 @@
         "id": "tax.us.2025.form1040.line-35a",
         "label": "Refund",
         "line": "35a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-35a",
@@ -11121,10 +11121,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line35a-refunded",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -11663,7 +11663,7 @@
         "id": "tax.us.2025.form1040.line-37",
         "label": "Amount you owe",
         "line": "37",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-37",
@@ -11711,10 +11711,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.payments.line37-amount-owed",
             "value": "1446",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -11773,7 +11773,7 @@
         "id": "tax.us.2025.form1040.line-38",
         "label": "Estimated tax penalty",
         "line": "38",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-38",
@@ -11804,10 +11804,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax.line38-penalty",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -11868,7 +11868,7 @@
         "id": "tax.us.2025.form1040.line-3a",
         "label": "Qualified dividends",
         "line": "3a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-3a",
@@ -11910,10 +11910,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.qualified-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -11974,7 +11974,7 @@
         "id": "tax.us.2025.form1040.line-3b",
         "label": "Ordinary dividends",
         "line": "3b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-3b",
@@ -12016,10 +12016,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.ordinary-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12080,7 +12080,7 @@
         "id": "tax.us.2025.form1040.line-4b",
         "label": "Taxable IRA distributions",
         "line": "4b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-4b",
@@ -12157,10 +12157,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.ira.distributions.line4b",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12221,7 +12221,7 @@
         "id": "tax.us.2025.form1040.line-6a",
         "label": "Social Security benefits",
         "line": "6a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-6a",
@@ -12252,10 +12252,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.social-security.line6a",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12316,7 +12316,7 @@
         "id": "tax.us.2025.form1040.line-6b",
         "label": "Taxable Social Security benefits",
         "line": "6b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-6b",
@@ -12368,10 +12368,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.social-security.line6b",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12425,7 +12425,7 @@
         "id": "tax.us.2025.form1040.line-6c",
         "label": "Lump-sum election",
         "line": "6c",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-6c",
@@ -12456,10 +12456,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.social-security.line6c-indicator",
             "value": "not_elected",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12512,7 +12512,7 @@
         "id": "tax.us.2025.form1040.line-6d",
         "label": "MFS lived apart all year",
         "line": "6d",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-6d",
@@ -12567,7 +12567,7 @@
         "id": "tax.us.2025.form1040.line-6d-not-checked",
         "label": "MFS lived with spouse (line 6d not checked)",
         "line": "6d-not-checked",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-6d-not-checked",
@@ -12659,7 +12659,7 @@
         "id": "tax.us.2025.form1040.line-7a",
         "label": "Capital gain or (loss)",
         "line": "7a",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-7a",
@@ -12726,10 +12726,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.capital-gains.line7a-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12783,7 +12783,7 @@
         "id": "tax.us.2025.form1040.line-7b",
         "label": "Schedule D not required",
         "line": "7b",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v2"
       },
       "id": "line-7b",
@@ -12814,10 +12814,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.form1040.line7b-schedule-d-not-required",
             "value": "checked",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -12937,7 +12937,7 @@
         "id": "tax.us.2025.form1040.line-8",
         "label": "Additional income from Schedule 1",
         "line": "8",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8",
@@ -12973,10 +12973,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.additional-income",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -13137,7 +13137,7 @@
         "id": "tax.us.2025.form1040.line-9",
         "label": "Total income",
         "line": "9",
-        "schema": "form-field.v2",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-9",
@@ -13204,10 +13204,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.income.total-income",
             "value": "70000",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -13676,7 +13676,7 @@
         "id": "tax.us.2025.form1040.tax-after-credits",
         "label": "Tax after nonrefundable credits",
         "line": "22",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-22",
@@ -13736,10 +13736,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.tax.after-nonrefundable-credits",
             "value": "1446",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -13797,7 +13797,7 @@
         "id": "tax.us.2025.schedule-d.line-13",
         "label": "Line 13: capital gain distributions",
         "line": "sch-d-13",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch-d-13",
@@ -13844,10 +13844,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.dividends.2a-subtotal",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -13906,7 +13906,7 @@
         "id": "tax.us.2025.schedule-d.line-14",
         "label": "Line 14 long-term capital loss carryover",
         "line": "14",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-14",
@@ -13937,10 +13937,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-14",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14005,7 +14005,7 @@
         "id": "tax.us.2025.schedule-d.line-15",
         "label": "Line 15: net long-term capital gain",
         "line": "sch-d-15",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch-d-15",
@@ -14054,10 +14054,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-15",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14122,7 +14122,7 @@
         "id": "tax.us.2025.schedule-d.line-16",
         "label": "Line 16: total gain",
         "line": "sch-d-16",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch-d-16",
@@ -14159,10 +14159,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-16",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14214,7 +14214,7 @@
         "id": "tax.us.2025.schedule-d.line-1a",
         "label": "Line 1a column (h)",
         "line": "1a-h",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-1a-h",
@@ -14267,10 +14267,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-1a-gain",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14322,7 +14322,7 @@
         "id": "tax.us.2025.schedule-d.line-1b",
         "label": "Line 1b column (h)",
         "line": "1b-h",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-1b-h",
@@ -14429,10 +14429,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-1b",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14497,7 +14497,7 @@
         "id": "tax.us.2025.schedule-d.line-21",
         "label": "Line 21 limited loss",
         "line": "21",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-21",
@@ -14528,10 +14528,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-21",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14590,7 +14590,7 @@
         "id": "tax.us.2025.schedule-d.line-6",
         "label": "Line 6 short-term capital loss carryover",
         "line": "6",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-6",
@@ -14621,10 +14621,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-6",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14683,7 +14683,7 @@
         "id": "tax.us.2025.schedule-d.line-7",
         "label": "Line 7 net short-term",
         "line": "7",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-7",
@@ -14726,10 +14726,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-7",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14781,7 +14781,7 @@
         "id": "tax.us.2025.schedule-d.line-8a",
         "label": "Line 8a, column (h): gain",
         "line": "8a-h",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8a-h",
@@ -14834,10 +14834,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-8a-gain",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -14889,7 +14889,7 @@
         "id": "tax.us.2025.schedule-d.line-8b",
         "label": "Line 8b column (h)",
         "line": "8b-h",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-8b-h",
@@ -14996,10 +14996,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule-d.line-8b",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -15120,7 +15120,7 @@
         "id": "tax.us.2025.schedule1.line-10",
         "label": "Additional income",
         "line": "sch1-10",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch1-10",
@@ -15232,10 +15232,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule1.line10-additional-income",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -15289,7 +15289,7 @@
         "id": "tax.us.2025.schedule1.line-21",
         "label": "Student loan interest deduction",
         "line": "sch1-21",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch1-21",
@@ -15335,10 +15335,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule1.line21-sli-deduction",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -15399,7 +15399,7 @@
         "id": "tax.us.2025.schedule1.line-7",
         "label": "Unemployment compensation",
         "line": "sch1-7",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch1-7",
@@ -15451,10 +15451,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule1.line7-unemployment",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -15503,7 +15503,7 @@
         "id": "tax.us.2025.schedule1.top-entry.form-field",
         "label": "Form 1099-K personal item sale loss gross payment amount (Schedule 1 top entry)",
         "line": "sch1-top",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-sch1-top",
@@ -15539,10 +15539,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule1.top-entry",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -15807,7 +15807,7 @@
         "id": "tax.us.2025.schedule3.line-1",
         "label": "Foreign tax credit",
         "line": "Sch3-1",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-Sch3-1",
@@ -15886,10 +15886,10 @@
                 "version": "v1"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule3.line1-direct-ftc",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },
@@ -16184,7 +16184,7 @@
         "id": "tax.us.2025.schedule3.line-8",
         "label": "Total other nonrefundable credits",
         "line": "Sch3-8",
-        "schema": "form-field.v3",
+        "schema": "form-field.v1",
         "version": "v1"
       },
       "id": "line-Sch3-8",
@@ -16245,10 +16245,10 @@
                 "version": "v2"
               }
             ],
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "symbol": "tax.us.2025.schedule3.line8-total",
             "value": "0",
-            "version": "v2"
+            "version": "v1"
           },
           "run_id": "demo.odc.presentation.mfj-child-and-eighteen-year-old"
         },

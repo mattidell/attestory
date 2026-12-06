@@ -81,7 +81,7 @@ def _load(path: Path) -> Any:
 
 
 def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, Any]:
-    return {"schema": "finding.v2", "id": finding_id, "fact_id": fact_id, "value": value,
+    return {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": value,
             "basis": "attested", "evidence_ids": []}
 
 
@@ -931,7 +931,7 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                     raise AssertionError(f"candidate pin probe expected one exact Box 1 finding: {source_ids}")
                 target_ids.extend(source_ids)
             candidate = {
-                "schema": "finding.v2", "id": "demo.test-only.candidate-pair-attestation",
+                "schema": "finding.v1", "id": "demo.test-only.candidate-pair-attestation",
                 "fact_id": fact_id_for("tax.us.2025.f1098.this-is-the-original-loan", tuple(sorted({
                     "payer": "demo.test-only.candidate-payer",
                     "statement": "demo.test-only.candidate-statement", "tax-year": "2025",
@@ -1278,19 +1278,19 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         members = {(row["id"], row["version"], row["schema"], row["role"]) for row in package["members"]}
         base_members = {(row["id"], row["version"], row["schema"], row["role"]) for row in base["members"]}
         expected_retired = {
-            ("tax.us.2025.rule.form1040-line12e", "v1", "rule-artifact.v4", "computation"),
-            ("tax.us.2025.rule.attachment.schedule-a", "v1", "attachment-rule.v4", "attachment-rule"),
-            ("tax.us.2025.rule.f1098-line8a", "v2", "rule-artifact.v14", "computation"),
-            ("tax.us.2025.rule.f1098-residence-interest-reason", "v2", "rule-artifact.v14", "computation"),
+            ("tax.us.2025.rule.form1040-line12e", "v1", "rule-artifact.v1", "computation"),
+            ("tax.us.2025.rule.attachment.schedule-a", "v1", "attachment-rule.v1", "attachment-rule"),
+            ("tax.us.2025.rule.f1098-line8a", "v2", "rule-artifact.v1", "computation"),
+            ("tax.us.2025.rule.f1098-residence-interest-reason", "v2", "rule-artifact.v1", "computation"),
         }
         self.assertTrue(expected_retired <= base_members)
         self.assertTrue((base_members - expected_retired) <= members)
         self.assertEqual(len(package["members"]), len(base["members"]) + 44)
         self.assertEqual(len(members - (base_members - expected_retired)), 48)
-        self.assertIn(("tax.us.2025.rule.f1098-line8a", "v5", "rule-artifact.v14", "computation"), members)
-        self.assertIn(("tax.us.2025.rule.f1098-residence-interest-reason", "v5", "rule-artifact.v14", "computation"), members)
-        self.assertIn(("tax.us.2025.rule.form1040-line12e", "v2", "rule-artifact.v4", "computation"), members)
-        self.assertIn(("tax.us.2025.rule.attachment.schedule-a", "v2", "attachment-rule.v4", "attachment-rule"), members)
+        self.assertIn(("tax.us.2025.rule.f1098-line8a", "v5", "rule-artifact.v1", "computation"), members)
+        self.assertIn(("tax.us.2025.rule.f1098-residence-interest-reason", "v5", "rule-artifact.v1", "computation"), members)
+        self.assertIn(("tax.us.2025.rule.form1040-line12e", "v2", "rule-artifact.v1", "computation"), members)
+        self.assertIn(("tax.us.2025.rule.attachment.schedule-a", "v2", "attachment-rule.v1", "attachment-rule"), members)
         reason = corpus[("tax.us.2025.rule.f1098-residence-interest-reason", "v5")]
         witness = corpus[("tax.us.2025.rule.effective-proceeds-support-count", "v1")]
         connected_outputs = {

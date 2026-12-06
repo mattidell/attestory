@@ -32,7 +32,7 @@ def _append_source(log: ActLog, registry: Any, fact_type: str, keys: tuple[tuple
     before = log.read()
     evidence_id = f"demo.evidence.track14.{label}"
     contribution_id = f"demo.contribution.track14.{label}"
-    finding = {"schema": "finding.v2", "id": f"demo.finding.track14.{label}",
+    finding = {"schema": "finding.v1", "id": f"demo.finding.track14.{label}",
                "fact_id": fact_id_for(fact_type, keys), "value": value, "basis": "attested",
                "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     staged = list(before.acts)

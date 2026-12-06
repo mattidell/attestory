@@ -1,9 +1,9 @@
 {
-  "schema": "derived-finding.v2",
+  "schema": "derived-finding.v1",
   "id": "demo.finding.current-year-adjustment.bad-origin",
   "symbol": "tax.us.2025.interest.current-year-adjustment|demo.pair.bad",
   "value": "42.0",
-  "version": "v2",
+  "version": "v1",
   "pins": [
     {
       "role": "computation",

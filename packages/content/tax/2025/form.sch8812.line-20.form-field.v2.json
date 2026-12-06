@@ -40,6 +40,6 @@
   "id": "tax.us.2025.form.sch8812.line-20",
   "label": "15 percent of earned income over $2,500",
   "line": "8812-20",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

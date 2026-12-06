@@ -84,7 +84,7 @@ def _fact_type(fact_id: str, key_names: list[str]) -> dict[str, Any]:
     complements.
     """
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": fact_id,
@@ -463,7 +463,7 @@ def _ordinary_rule_v6(*, rule_id: str, publishes: str, value: Any, requires: lis
     """An undeclared (v1-v10-shaped) predecessor: no ``subject``, evaluated
     once by the ordinary scheduler, unsuffixed."""
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "role": "computation",
@@ -496,7 +496,7 @@ class RuntimeHonoursThePinnedFactTypeVersionDispatchLevel(unittest.TestCase):
 
     def _rule(self) -> dict[str, Any]:
         return {
-            "schema": "rule-artifact.v11",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.v2case",
             "version": "v1",
             "subject": {"id": self.STATEMENT_ID, "version": "v2"},

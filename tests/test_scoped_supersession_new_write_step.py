@@ -222,7 +222,7 @@ class NewWriteStepBoundary(unittest.TestCase):
         raw, log, registry, refs = track6._affirmed_inclusion()
         with raw:
             state = project(log.read().acts, registry)
-            finding = {"schema": "finding.v2", "id": "demo.finding.part5.member", "fact_id": refs["statement"],
+            finding = {"schema": "finding.v1", "id": "demo.finding.part5.member", "fact_id": refs["statement"],
                        "value": 1800.0, "basis": "attested", "evidence_ids": []}
             for action in ("assert", "reclassify"):
                 item = {"schema": "act.v1", "act_id": f"demo.part5.member.{action}", "kind": "member-transition",

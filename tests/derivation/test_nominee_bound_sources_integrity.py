@@ -45,8 +45,8 @@ def _tiny_package(members: list[dict[str, Any]], entrypoints: list[dict[str, Any
     package["entrypoints"] = entrypoints
     package["admitted_schemas"] = sorted(
         {
-            "rule-artifact.v8",
-            "bundle.v2",
+            "rule-artifact.v1",
+            "bundle.v1",
             "citation.v1",
         }
     )

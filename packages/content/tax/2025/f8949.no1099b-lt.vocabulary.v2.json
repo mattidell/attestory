@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f8949.no1099b-lt.vocabulary",
   "version": "v2",
   "label": "Vocabulary for long-term sales of securities with no Form 1099-B",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f8949.no1099b-lt-txn",
       "version": "v1",
       "title": "One long-term sale of securities you received no Form 1099-B or substitute statement for. You supply the net proceeds and the basis.",
@@ -59,7 +59,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f8949.no1099b-lt.source-closure",
       "version": "v1",
       "title": "Closure of the long-term no-Form-1099-B sale family.",

@@ -29,54 +29,9 @@ from packages.derivation.loader import DERIVATION_RECORD_SCHEMA, DerivationSchem
 
 RECORD_STREAM_FILENAME = "derivation_records.jsonl"
 
-# The current versioned-ledger record schema. v3 carries the reconciled
-# block-code vocabulary (SOURCE_SET_UNCLOSED, the code the runner actually
-# emits; ADR-0036 production condition 3) and the named tie-out invariant.
-# v4 adds COMPLETENESS_VALUE_VIOLATION (ADR-0055 Decision 2). v5 adds
-# MULTIPLE_F1098_OUT_OF_SCOPE. v6 adds F1098_SCOPE_CONTRADICTION. v7 adds
-# SLI_MFS_INELIGIBLE, SLI_UNIVERSAL_COMPONENT_VIOLATION, and
-# SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE (Form 1098-E Student Loan Interest
-# Deduction milestone, Track 6). v8 adds ASSOCIATION_AMBIGUOUS,
-# ACCRUED_EXCEEDS_ASSOCIATED_REPORT, AGGREGATE_ACCRUED_EXCEEDS_REPORT, and
-# SUPPORTABILITY_NOT_ESTABLISHED (Document and Ordinary-Fact Translation
-# Vertical's identity-association and per-pairing/aggregate accrued-interest
-# supportability seams), ASSOCIATION_UNCONFIRMED (a missing or stale
-# exact-report confirmation at either association tier), and
-# ASSOCIATION_MIGRATION_ADOPTION_REQUIRED (a new pairing's
-# collision against a live, pre-migration legacy Schedule B accrued-interest
-# finding at the same dollar amount). v9 adds NOMINEE_ALLOCATIONS_EXCEED_REPORT
-# and the no_groups_selected inapplicable form (ADR-0074).
-CURRENT_RECORD_SCHEMA = "derivation-record.v9"
-# ADR 0077 Part 3: v10 adds origin ``derived`` to disposition pins. A closing
-# record uses it only when a disposition carries such a pin; every other
-# record, including every start record, stays on CURRENT_RECORD_SCHEMA.
-DERIVED_PIN_RECORD_SCHEMA = "derivation-record.v10"
-# Codes the v9/v10 enum collapsed to DEPENDENCY_INVALID. A closing record
-# uses v11 only when a blocked row carries one of them. Start records stay
-# on CURRENT_RECORD_SCHEMA.
-KEPT_BLOCK_CODES = frozenset(
-    {
-        "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
-        "FAMILY_VALIDATION_BLOCKED",
-        "LOOKUP_MISS",
-        "EXCLUSIVE_PRESENCE_CONFLICT",
-    }
-)
-KEPT_BLOCK_RECORD_SCHEMA = "derivation-record.v11"
-_VERSIONED_RECORD_SCHEMAS = frozenset(
-    {
-        "derivation-record.v2",
-        "derivation-record.v3",
-        "derivation-record.v4",
-        "derivation-record.v5",
-        "derivation-record.v6",
-        "derivation-record.v7",
-        "derivation-record.v8",
-        "derivation-record.v9",
-        "derivation-record.v10",
-        "derivation-record.v11",
-    }
-)
+# The one record schema. Every block code the runner or evaluator can put on
+# a blocked disposition is in its code list.
+RECORD_SCHEMA = DERIVATION_RECORD_SCHEMA
 
 _CLOSING_PHASES = frozenset({"completed", "interrupted", "failed"})
 
@@ -201,10 +156,9 @@ def started_record(
     workspace_revision: int,
     governance_pins: list[dict[str, Any]],
     adoption_pin: dict[str, Any],
-    use_v2: bool = False,
 ) -> dict[str, Any]:
     return {
-        "schema": CURRENT_RECORD_SCHEMA if use_v2 else "derivation-record.v1",
+        "schema": RECORD_SCHEMA,
         "record_id": record_id,
         "run_id": run_id,
         "phase": "started",
@@ -212,24 +166,6 @@ def started_record(
         "governance_pins": governance_pins,
         "adoption_pin": adoption_pin,
     }
-
-
-def _carries_derived_pin(dispositions: list[dict[str, Any]]) -> bool:
-    return any(
-        isinstance(pin, dict) and pin.get("origin") == "derived"
-        for row in dispositions
-        if isinstance(row, dict)
-        for pin in row.get("pins", []) or []
-    )
-
-
-def _carries_kept_block_code(dispositions: list[dict[str, Any]]) -> bool:
-    return any(
-        isinstance(row, dict)
-        and row.get("disposition") == "blocked"
-        and row.get("code") in KEPT_BLOCK_CODES
-        for row in dispositions
-    )
 
 
 def closing_record(
@@ -244,20 +180,13 @@ def closing_record(
     published: list[dict[str, Any]],
     blocked: list[dict[str, Any]],
     dispositions: list[dict[str, Any]],
-    use_v2: bool = False,
 ) -> dict[str, Any]:
+    """The closing record. ``published`` and ``blocked`` are read from the
+    dispositions; the arguments are kept for the callers' symmetry."""
     if phase not in _CLOSING_PHASES:
         raise RecordStreamError(f"not a closing phase: {phase}")
-    if not use_v2:
-        schema = "derivation-record.v1"
-    elif _carries_kept_block_code(dispositions):
-        schema = KEPT_BLOCK_RECORD_SCHEMA
-    elif _carries_derived_pin(dispositions):
-        schema = DERIVED_PIN_RECORD_SCHEMA
-    else:
-        schema = CURRENT_RECORD_SCHEMA
-    record = {
-        "schema": schema,
+    return {
+        "schema": RECORD_SCHEMA,
         "record_id": record_id,
         "run_id": run_id,
         "phase": phase,
@@ -267,10 +196,6 @@ def closing_record(
         "stop_reason": stop_reason,
         "dispositions": dispositions,
     }
-    if not use_v2:
-        record["published"] = published
-        record["blocked"] = blocked
-    return record
 
 
 def start_run(
@@ -282,7 +207,6 @@ def start_run(
     governance_pins: list[dict[str, Any]],
     adoption_pin: dict[str, Any],
     adopted_packages: set[str],
-    use_v2: bool = False,
 ) -> dict[str, Any]:
     """Gate on adoption, then write the started record.
 
@@ -297,7 +221,6 @@ def start_run(
         workspace_revision=workspace_revision,
         governance_pins=governance_pins,
         adoption_pin=adoption_pin,
-        use_v2=use_v2,
     )
     stream.append(record)
     return record
@@ -320,7 +243,6 @@ def recover_interrupted(
     if standing is None:
         raise RecordStreamError(f"no open run to recover: {run_id}")
     start = standing.start
-    use_v2 = start.get("schema") in _VERSIONED_RECORD_SCHEMAS
     record = closing_record(
         record_id=record_id,
         run_id=run_id,
@@ -332,7 +254,6 @@ def recover_interrupted(
         published=[],
         blocked=[],
         dispositions=[],
-        use_v2=use_v2,
     )
     stream.append(record)
     return record

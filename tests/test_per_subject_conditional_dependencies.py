@@ -61,13 +61,13 @@ def _build_synthetic_surface(
     root: Path,
 ) -> tuple[PublicationSurface, dict[str, Any], dict[str, Any], dict[str, Any]]:
     bundle = {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": "demo.dtb.bundle",
         "version": "v1",
         "label": "DTB synthetic facts",
         "fact_types": [
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": FT_CHILD,
                 "version": "v1",
                 "title": "Synthetic child",
@@ -80,7 +80,7 @@ def _build_synthetic_surface(
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": FT_COND,
                 "version": "v1",
                 "title": "Synthetic condition",
@@ -93,7 +93,7 @@ def _build_synthetic_surface(
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": FT_MEMBER,
                 "version": "v1",
                 "title": "Synthetic conditional member",
@@ -106,7 +106,7 @@ def _build_synthetic_surface(
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": FT_MUTATION_MEMBER,
                 "version": "v1",
                 "title": "Synthetic required member for mutation test",
@@ -119,7 +119,7 @@ def _build_synthetic_surface(
                 "supersession": {"policy": "free"},
             },
             {
-                "schema": "fact-type.v2",
+                "schema": "fact-type.v1",
                 "id": FT_RUNWIDE,
                 "version": "v1",
                 "title": "Synthetic run-wide setting",
@@ -134,7 +134,7 @@ def _build_synthetic_surface(
     }
 
     rule = {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": RULE_MAIN_ID,
         "version": "v1",
         "scope": dict(PACKAGE_SCOPE),
@@ -190,7 +190,7 @@ def _build_synthetic_surface(
     }
 
     mutation_rule = {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": RULE_MUTATION_ID,
         "version": "v1",
         "scope": dict(PACKAGE_SCOPE),
@@ -218,7 +218,7 @@ def _build_synthetic_surface(
     }
 
     runwide_rule = {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": RULE_RUNWIDE_ID,
         "version": "v1",
         "scope": dict(PACKAGE_SCOPE),
@@ -246,18 +246,18 @@ def _build_synthetic_surface(
     }
 
     package = {
-        "schema": "artifact-package.v36",
+        "schema": "artifact-package.v1",
         "id": "demo.package.dtb",
         "version": "v2",
         "scope": dict(PACKAGE_SCOPE),
-        "admitted_schemas": ["bundle.v2", "rule-artifact.v14"],
+        "admitted_schemas": ["bundle.v1", "rule-artifact.v1"],
         "composition_obligations": [],
         "conflict_semantics": [],
         "members": [
-            {"role": "fact-type-bundle", "schema": "bundle.v2", "id": bundle["id"], "version": "v1"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": rule["id"], "version": "v1"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": mutation_rule["id"], "version": "v1"},
-            {"role": "computation", "schema": "rule-artifact.v14", "id": runwide_rule["id"], "version": "v1"},
+            {"role": "fact-type-bundle", "schema": "bundle.v1", "id": bundle["id"], "version": "v1"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": rule["id"], "version": "v1"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": mutation_rule["id"], "version": "v1"},
+            {"role": "computation", "schema": "rule-artifact.v1", "id": runwide_rule["id"], "version": "v1"},
         ],
         "entrypoints": [
             {"id": rule["id"], "version": "v1"},
@@ -350,7 +350,7 @@ def _run_coordinate(
             "entity": {"schema": "entity.v1", "id": child, "kind": FT_CHILD, "label": f"Child {child}"}
         }))
         acts.append(act(len(acts), "assertion", {"finding": {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": f"demo.finding.child.{child}",
             "fact_id": fact_id_for(FT_CHILD, (("child", child), ("tax-year", YEAR))),
             "value": child,
@@ -360,7 +360,7 @@ def _run_coordinate(
         for symbol, value in children_answers[child].items():
             suffix = symbol.rsplit(".", 1)[-1]
             acts.append(act(len(acts), "assertion", {"finding": {
-                "schema": "finding.v2",
+                "schema": "finding.v1",
                 "id": f"demo.finding.{suffix}.{child}",
                 "fact_id": fact_id_for(symbol, (("child", child), ("tax-year", YEAR))),
                 "value": value,
@@ -650,7 +650,7 @@ class TestPerSubjectConditionalDependencies(unittest.TestCase):
                 "at": "2026-10-27T00:01:00Z",
                 "payload": {
                     "finding": {
-                        "schema": "finding.v2",
+                        "schema": "finding.v1",
                         "id": "demo.finding.conditional-member.demo-child-1",
                         "fact_id": fact_id_for(FT_MEMBER, (("child", "demo-child-1"), ("tax-year", YEAR))),
                         "value": "yes",
@@ -686,7 +686,7 @@ class TestPerSubjectConditionalDependencies(unittest.TestCase):
                 "at": "2026-10-27T00:02:00Z",
                 "payload": {
                     "finding": {
-                        "schema": "finding.v2",
+                        "schema": "finding.v1",
                         "id": "demo.finding.condition.demo-child-1.successor",
                         "fact_id": fact_id_for(FT_COND, (("child", "demo-child-1"), ("tax-year", YEAR))),
                         "value": "no",
@@ -769,7 +769,7 @@ class TestPerSubjectConditionalDependencies(unittest.TestCase):
                 "at": "2026-10-27T00:00:50Z",
                 "payload": {
                     "finding": {
-                        "schema": "finding.v2",
+                        "schema": "finding.v1",
                         "id": "demo.finding.runwide",
                         "fact_id": f"{FT_RUNWIDE}|tax-year={YEAR}",
                         "value": "yes",

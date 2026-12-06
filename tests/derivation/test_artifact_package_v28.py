@@ -38,15 +38,15 @@ class ArtifactPackageV28Schema(unittest.TestCase):
 
     def test_v26_still_rejects_a_v8_member(self) -> None:
         package = _example("artifact-package.v28.json")
-        package["schema"] = "artifact-package.v26"
+        package["schema"] = "artifact-package.v1"
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("artifact-package.v26", package)
+            self.registry.validate("artifact-package.v1", package)
 
     def test_v8_member_requires_admitted_schemas_entry(self) -> None:
         package = _example("artifact-package.v28.json")
-        package["admitted_schemas"] = ["rule-artifact.v7"]
+        package["admitted_schemas"] = ["rule-artifact.v1"]
         with self.assertRaises(SchemaValidationError):
-            self.registry.validate("artifact-package.v28", package)
+            self.registry.validate("artifact-package.v1", package)
 
     def test_v26_manifest_entry_unchanged_and_v28_published(self) -> None:
         manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))

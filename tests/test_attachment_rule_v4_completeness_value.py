@@ -77,7 +77,7 @@ class AttachmentRuleV4Shape(unittest.TestCase):
     def test_v3_attachment_still_validates_immutable(self) -> None:
         v1 = _load("attachment.schedule-d.json")
         self.schemas.validate_declared(v1)
-        self.assertEqual(v1["schema"], "attachment-rule.v3")
+        self.assertEqual(v1["schema"], "attachment-rule.v1")
 
 
 class PackageValidationEqualsInDomain(unittest.TestCase):

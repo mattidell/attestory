@@ -1,5 +1,5 @@
 {
-  "schema": "derivation-record.v9",
+  "schema": "derivation-record.v1",
   "record_id": "demo.record.nominee-over-allocation",
   "run_id": "demo.run.nominee-c4",
   "phase": "completed",

@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.box4-amount-requirement.vocabulary",
   "version": "v1",
   "label": "Scratch box 4 amount requirement by sale",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-st-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -46,7 +46,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-st-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -84,7 +84,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-lt-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -125,7 +125,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-lt-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -163,7 +163,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-st-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -204,7 +204,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-st-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -242,7 +242,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-lt-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -283,7 +283,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-lt-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -321,7 +321,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-st-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -362,7 +362,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-st-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -400,7 +400,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-lt-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -441,7 +441,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.noncovered-lt-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -479,7 +479,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.code-b-st-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -520,7 +520,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.code-b-st-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -558,7 +558,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.code-b-lt-txn.box4-amount-needed",
       "version": "v1",
       "title": "Whether this sale's statement still needs a box 4 amount (1 or 0)",
@@ -599,7 +599,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.code-b-lt-txn.box4-amount-count",
       "version": "v1",
       "title": "Number of box 4 amounts on this sale's statement",
@@ -637,7 +637,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.box4-amounts-ready",
       "version": "v1",
       "title": "Number of recorded sales whose statement still needs a box 4 amount",

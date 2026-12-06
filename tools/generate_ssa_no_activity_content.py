@@ -157,7 +157,7 @@ def _conjunct_symbol(node: dict[str, Any]) -> str | None:
 def build_single_producer() -> dict[str, Any]:
     """rule.ss-benefits-worksheet v2 - the sole producer of line 6b."""
     rule = _load(WORKSHEET_FILE)
-    assert rule["schema"] == "rule-artifact.v3"
+    assert rule["schema"] == "rule-artifact.v1"
     assert rule["version"] == "v1"
     assert rule["publishes"] == LINE6B
 
@@ -219,7 +219,7 @@ def build_single_producer() -> dict[str, Any]:
     ] + conditional_numeric
     assert len(conditional_members) == 22 + len(conditional_numeric)
 
-    rule["schema"] = "rule-artifact.v4"
+    rule["schema"] = "rule-artifact.v1"
     rule["version"] = "v2"
     rule["requires"] = unconditional_requires
     rule["blocked"] = {
@@ -343,7 +343,7 @@ _NEW_MEMBER_FILES = (SUCCESSOR_FILE,)
 
 def build_package(citizens: dict[str, dict[str, Any]]) -> dict[str, Any]:
     package = _load(BASE_PACKAGE_FILE)
-    package["schema"] = "artifact-package.v22"
+    package["schema"] = "artifact-package.v1"
     package["version"] = "v30"
 
     # Swap in only the worksheet successor. The ss-benefits-scope vocabulary

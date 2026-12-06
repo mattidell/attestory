@@ -226,7 +226,7 @@ class SaveFoldEquivalence(TestCase):
 
     def _comment_type(self) -> dict[str, Any]:
         return {
-            "schema": "fact-type.v1",
+            "schema": "fact-type.v1", "version": "v1",
             "id": "demo.payment-comment",
             "title": "Comment on a demo payment",
             "nature": "determinable",

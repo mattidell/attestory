@@ -22,17 +22,11 @@ import json
 from dataclasses import dataclass
 from typing import Any, Collection, Mapping, Sequence
 
+from packages.derivation.shapes import is_group_mapping
+
 
 class SourceAuthorityError(Exception):
     """A mapping/declaration pair violates the ratified authority contract."""
-
-
-GROUP_MAPPING_SCHEMA = "source-closure-mapping.v4"
-
-
-def is_group_mapping(mapping: Mapping[str, Any]) -> bool:
-    """A v4 mapping admits several families from one yes/no fact."""
-    return mapping.get("schema") == GROUP_MAPPING_SCHEMA
 
 
 def mapping_family_rows(mapping: Mapping[str, Any]) -> list[dict[str, Any]]:

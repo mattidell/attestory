@@ -50,7 +50,7 @@
     "3",
     "5"
   ],
-  "schema": "dividend-universe.v4",
+  "schema": "dividend-universe.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

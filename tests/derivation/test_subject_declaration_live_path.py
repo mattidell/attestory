@@ -123,7 +123,7 @@ def _package_fact_type(fact_id: str, key_names: list[str], *, version: str = "v1
     ``test_relationship_presence._fact_type`` use.
     """
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": version,
         "title": fact_id,
@@ -150,7 +150,7 @@ def _v11_rule(
     version: str = "v1",
 ) -> dict[str, Any]:
     rule: dict[str, Any] = {
-        "schema": "rule-artifact.v11",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": version,
         "scope": dict(SCOPE),
@@ -175,7 +175,7 @@ def _ordinary_rule(
 ) -> dict[str, Any]:
     """A v1-v10-shaped predecessor: no ``subject``, evaluated once, unsuffixed."""
     return {
-        "schema": "rule-artifact.v6",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": version,
         "scope": dict(SCOPE),
@@ -194,7 +194,7 @@ def _package(
     *,
     bindings: list[dict[str, Any]] | None = None,
     entrypoints: list[dict[str, str]] | None = None,
-    schema: str = "artifact-package.v32",
+    schema: str = "artifact-package.v1",
     package_id: str = "demo.package.live-path",
     version: str = "v1",
 ) -> dict[str, Any]:

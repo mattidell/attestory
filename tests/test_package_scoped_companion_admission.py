@@ -64,7 +64,7 @@ def _pin(item_id: str) -> dict[str, str]:
 
 def _fact_type(fact_id: str, schema: dict[str, Any]) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": f"Synthetic {fact_id}",
@@ -80,7 +80,7 @@ def _fact_type(fact_id: str, schema: dict[str, Any]) -> dict[str, Any]:
 
 def _closure_type(fact_id: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": f"Synthetic closure {fact_id}",
@@ -97,7 +97,7 @@ def _closure_type(fact_id: str) -> dict[str, Any]:
 def _bundle() -> dict[str, Any]:
     nonneg = {"type": "number", "minimum": 0}
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": P + "vocabulary",
         "version": "v1",
         "label": "Synthetic companion vocabulary",
@@ -126,7 +126,7 @@ def _family(family_id: str, member: str, subtotal: str) -> dict[str, Any]:
 
 def _mapping(mapping_id: str, family_id: str, member: str, closure: str, subtotal: str) -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": mapping_id,
         "version": "v1",
         "admission": {"condition": "current-literal-true"},
@@ -140,7 +140,7 @@ def _mapping(mapping_id: str, family_id: str, member: str, closure: str, subtota
 
 def _rule(rule_id: str, family_id: str, member: str, publishes: str) -> dict[str, Any]:
     return {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": dict(RULE_SCOPE),
@@ -267,7 +267,7 @@ class _Log:
 
     def finding(self, finding_id: str, fact_type: str, value: Any, statement: str = "demo-stmt-1") -> dict[str, Any]:
         return {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": finding_id,
             "fact_id": fact_id_for(fact_type, (("statement", statement), ("tax-year", YEAR))),
             "value": value,
@@ -294,7 +294,7 @@ class _Log:
             "assertion",
             {
                 "finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": finding_id,
                     "fact_id": f"{closure_type}|family-horizon={horizon},tax-year={YEAR}",
                     "value": True,

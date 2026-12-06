@@ -76,7 +76,6 @@ def execute_and_record_marshaled(
         governance_pins=ctx.governance_pins,
         adoption_pin=ctx.adoption_pin,
         adopted_packages=adopted_packages,
-        use_v2=True,
     )
     result = execute_marshaled(context, schemas)
     published = [
@@ -94,6 +93,5 @@ def execute_and_record_marshaled(
         published=published,
         blocked=result.blocked,
         dispositions=result.dispositions,
-        use_v2=True,
     ))
     return result

@@ -147,7 +147,7 @@ def _pin(item_id: str, version: str = "v1") -> dict[str, str]:
 
 def _synth_fact_type(fact_id: str) -> dict[str, Any]:
     return {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": fact_id,
         "version": "v1",
         "title": f"Synthetic per-child answer {fact_id}",
@@ -163,7 +163,7 @@ def _synth_fact_type(fact_id: str) -> dict[str, Any]:
 
 def _synth_bundle() -> dict[str, Any]:
     closure = {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": CLOSURE,
         "version": "v1",
         "title": "Closure of synthetic child roster",
@@ -176,7 +176,7 @@ def _synth_bundle() -> dict[str, Any]:
         "supersession": {"policy": "free"},
     }
     inert = {
-        "schema": "fact-type.v2",
+        "schema": "fact-type.v1",
         "id": INERT,
         "version": "v1",
         "title": "Inert marker",
@@ -186,7 +186,7 @@ def _synth_bundle() -> dict[str, Any]:
         "supersession": {"policy": "free"},
     }
     return {
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "id": BUNDLE,
         "version": "v1",
         "label": "Synthetic per-child vocabulary",
@@ -209,7 +209,7 @@ def _synth_family() -> dict[str, Any]:
 
 def _synth_closure_mapping() -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": CLOSURE_MAPPING,
         "version": "v1",
         "admission": {"condition": "current-literal-true"},
@@ -223,7 +223,7 @@ def _synth_closure_mapping() -> dict[str, Any]:
 
 def _synth_rule(rule_id: str, **fields: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
         "scope": dict(SYNTH_RULE_SCOPE),
@@ -403,7 +403,7 @@ def _build_synth_eic_acts(pkg: dict[str, Any], release: dict[str, Any]) -> list[
             "member": {
                 "action": "assert",
                 "finding": {
-                    "schema": "finding.v2",
+                    "schema": "finding.v1",
                     "id": f"demo.probe.rel.{child}",
                     "fact_id": fact_id_for(REL, (("child", child), ("tax-year", SYNTH_YEAR))),
                     "value": "yes",
@@ -418,7 +418,7 @@ def _build_synth_eic_acts(pkg: dict[str, Any], release: dict[str, Any]) -> list[
     # ONLY demo-child-1 asserts residency!
     add("assertion", {
         "finding": {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.probe.residency.demo-child-1",
             "fact_id": fact_id_for(RES, (("child", "demo-child-1"), ("tax-year", SYNTH_YEAR))),
             "value": "yes",
@@ -428,7 +428,7 @@ def _build_synth_eic_acts(pkg: dict[str, Any], release: dict[str, Any]) -> list[
     })
     add("assertion", {
         "finding": {
-            "schema": "finding.v2",
+            "schema": "finding.v1",
             "id": "demo.probe.closure",
             "fact_id": f"{CLOSURE}|family-horizon={horizon},tax-year={SYNTH_YEAR}",
             "value": True,

@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v13",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.sli-statement-combined-standing",
   "version": "v1",
   "scope": {

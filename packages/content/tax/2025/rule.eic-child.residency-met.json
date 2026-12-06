@@ -15,7 +15,7 @@
   "publishes": "tax.us.2025.eic.child.residency-met",
   "requires": [],
   "role": "computation",
-  "schema": "rule-artifact.v14",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

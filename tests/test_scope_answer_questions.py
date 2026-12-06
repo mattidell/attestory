@@ -317,7 +317,7 @@ class Declaration(unittest.TestCase):
         for name, registry in (("package.core-calculations.v73.json", "published-packages.v71.json"),
                                ("package.core-calculations.v72.json", "published-packages.v70.json")):
             package = _pkg(name)
-            self.assertEqual(package["schema"], "artifact-package.v39")
+            self.assertEqual(package["schema"], "artifact-package.v1")
             members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
             result = validate_package(package, members, DerivationSchemas(),
                                       load_published_citizen_checksums(CONTENT / registry))

@@ -10,9 +10,10 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingState, apply_act, companion_registry_in_force, package_in_force, project
 from packages.kernel.horizons import current_horizon_id
+from packages.tax import core
 from packages.tax.loader import SALE_ONLY_CORES, _pinned_family
 
-CORE = ("tax.us.2025.package.core-calculations", "v110")  # the first sale-only core
+CORE = core.CORE
 PREFIX = "tax.us.2025."
 SALE_FAMILIES = {
     f"{PREFIX}{kind}-{term}-txn": {
@@ -89,7 +90,7 @@ def _sale_finding(
     if fact_id.partition("|")[0] not in SALE_FAMILIES:
         raise ValueError("enter amounts on the sale object")
     return {
-        "schema": "finding.v2", "id": f"{submission_id}.sale", "fact_id": fact_id,
+        "schema": "finding.v1", "id": f"{submission_id}.sale", "fact_id": fact_id,
         "value": dict(value), "basis": "attested", "evidence_ids": list(evidence_ids),
     }
 

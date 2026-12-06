@@ -14,7 +14,7 @@ def test_core_v120_publication_and_inherited_admission() -> None:
     assert (after.registry, after.release_version) == ("v118", "v118")
     old = json.loads(before.package_path.read_bytes())
     new = json.loads(after.package_path.read_bytes())
-    assert new["schema"] == old["schema"] == "artifact-package.v47"
+    assert new["schema"] == old["schema"] == "artifact-package.v1"
     assert new["package_checksum"] == package_instance_checksum(new)
     old_registry = json.loads((before.content / "published-packages.v117.json").read_bytes())
     registry_bytes = (after.content / "published-packages.v118.json").read_bytes()

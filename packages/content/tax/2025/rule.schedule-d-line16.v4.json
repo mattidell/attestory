@@ -53,7 +53,7 @@
     "tax.us.2025.f1099b.code-b-lt-txn.box7-loss-check"
   ],
   "role": "computation",
-  "schema": "rule-artifact.v15",
+  "schema": "rule-artifact.v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",

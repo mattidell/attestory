@@ -95,7 +95,7 @@ def _run_at_boundary(
         )
         captured["members"] = resolved_members
         return {
-            "schema": "presentation-model.v1",
+            "schema": "presentation-model.flat",
             "runId": run_id,
             "pinLabels": {},
             "sections": [],

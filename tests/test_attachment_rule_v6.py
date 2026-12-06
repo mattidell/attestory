@@ -64,7 +64,7 @@ def _package_corpus(attachment: dict[str, Any]) -> dict[tuple[str, str], dict[st
                 "member_predicate": {"fact_type": fact_type},
                 "authorizes_subtotal": subtotal,
             }
-        elif schema == "fact-type.v2":
+        elif schema == "fact-type.v1":
             value_schema: dict[str, Any] = (
                 {"enum": ["yes", "no"]}
                 if member_id == "demo.scheduleb.answer"

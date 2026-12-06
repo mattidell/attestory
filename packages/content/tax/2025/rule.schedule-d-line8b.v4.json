@@ -1,5 +1,5 @@
 {
-  "schema": "rule-artifact.v5",
+  "schema": "rule-artifact.v1",
   "id": "tax.us.2025.rule.schedule-d-line8b",
   "version": "v4",
   "role": "computation",

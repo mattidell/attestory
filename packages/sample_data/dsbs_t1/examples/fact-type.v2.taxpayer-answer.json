@@ -1,5 +1,5 @@
 {
-  "schema": "fact-type.v2",
+  "schema": "fact-type.v1",
   "id": "demo.fact.answer-first",
   "version": "v1",
   "title": "Demo Part III taxpayer answer on the taxpayer-assertion pattern (ADR-0036 decision 4): value domain is the categorical {yes, no}, never boolean - a no is a present, truthy, non-maskable finding, so no evaluation order can mask an answer and every answer finding is pinned unconditionally whatever its value.",

@@ -61,10 +61,10 @@ class NomineePackageV36(unittest.TestCase):
 
     def test_v36_is_artifact_package_v28_with_v8_admission(self) -> None:
         pkg = _load("package.core-calculations.v36.json")
-        self.assertEqual(pkg["schema"], "artifact-package.v28")
+        self.assertEqual(pkg["schema"], "artifact-package.v1")
         self.assertEqual(pkg["version"], "v36")
         self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
-        self.assertIn("rule-artifact.v8", pkg["admitted_schemas"])
+        self.assertIn("rule-artifact.v1", pkg["admitted_schemas"])
 
     def test_two_entrypoint_pins_and_required_members(self) -> None:
         pkg = _load("package.core-calculations.v36.json")
@@ -84,12 +84,12 @@ class NomineePackageV36(unittest.TestCase):
         for member in pkg["members"]:
             citizen = corpus[(member["id"], member["version"])]
             schema = citizen.get("schema")
-            if schema in {"source-family.v1", "source-family.v2"}:
+            if schema in {"source-family.v1", "source-family.v1"}:
                 self.assertNotEqual(
                     citizen.get("member_predicate", {}).get("fact_type"),
                     ALLOCATION_TYPE,
                 )
-            if schema in {"source-closure-mapping.v1", "source-closure-mapping.v2"}:
+            if schema in {"source-closure-mapping.v1", "source-closure-mapping.v1"}:
                 self.assertNotEqual(
                     citizen.get("member_fact_type", {}).get("id"),
                     ALLOCATION_TYPE,

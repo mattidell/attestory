@@ -1,5 +1,5 @@
 {
-  "schema": "finding.v2",
+  "schema": "finding.v1",
   "id": "demo.finding.acq.exceeds",
   "fact_id": "tax.us.obligation-acquisition-circumstance|payer=demo.payer.bank-a,reference=DEMO-BOND-EXCEED,acquisition-year=2025",
   "value": {

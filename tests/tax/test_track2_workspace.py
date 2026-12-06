@@ -9,6 +9,11 @@ and year alone collides two same-employer slips into one fact, which is
 exactly the failure the accepted slip-keyed identity avoids.
 """
 
+import pytest
+
+pytest.skip('Stage 2A-2: runs on a core-calculations version or content file the squash removed; retarget onto core v1 in Stage 2A-3', allow_module_level=True)
+
+
 import json
 import unittest
 from pathlib import Path

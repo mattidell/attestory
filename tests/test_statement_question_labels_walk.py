@@ -15,7 +15,7 @@ from packages.derivation.presentation_projection import (
 )
 from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
 from packages.kernel.findings import FindingState
-from packages.tax.loader import labels_statement_questions, withholding_statement_question_entities
+from packages.tax.loader import withholding_statement_question_entities
 
 KIND = "demo.statement"
 SALE = "demo.sale"
@@ -31,7 +31,7 @@ EXPLANATION = "You answered no for the demo statement."
 def _walk(
     labels: tuple[str, ...], *, answered: tuple[int, ...] = (),
     needs: tuple[str, ...] | None = None, pairing: bool = True,
-    extra_cause: bool = False, version: str = "v108",
+    extra_cause: bool = False,
     answer_type: str = ANSWER, answer_sentences: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     statements = {f"demo.statement-{n}": EntityLifecycle({"kind": KIND, "label": label}, "current")
@@ -72,13 +72,11 @@ def _walk(
             "missing": ["demo.pair", answer_type] if extra_cause else ["demo.pair"]}
     rules = {PAIR: {"value": {"op": "require_paired", "key": "statement",
                               "income": [SALE], "withholding": answer_type}}} if pairing else {}
-    questions = None
-    if labels_statement_questions("tax.us.2025.package.core-calculations", version):
-        questions = _StatementQuestions(
-            rules_by_id=rules, state=state, resolved_members=members,
-            publications_by_id=publications, by_symbol=by_symbol, entity_kinds=frozenset({KIND}),
-            needs={answer_type: frozenset({NEED})} if needs is not None else {},
-        )
+    questions = _StatementQuestions(
+        rules_by_id=rules, state=state, resolved_members=members,
+        publications_by_id=publications, by_symbol=by_symbol, entity_kinds=frozenset({KIND}),
+        needs={answer_type: frozenset({NEED})} if needs is not None else {},
+    )
     explanations = None
     if answer_sentences is not None:
         members.append({"schema": "answer-explanation.v1", "id": "demo.answer-explanation",
@@ -115,25 +113,12 @@ def test_current_answer_covers_only_its_statement() -> None:
     assert _walk(("demo A", "demo B", "demo C"), answered=(0, 2)) == _labelled("demo B")
 
 
-@pytest.mark.parametrize(("version", "expected"), [
-    ("v108", _labelled("demo B")),
-    ("v105", PLAIN),
-])
-def test_box7_answer_explanation_does_not_cross_statements(
-    version: str, expected: list[dict[str, Any]],
-) -> None:
+def test_box7_answer_explanation_does_not_cross_statements() -> None:
     explanations: set[str] = set()
-    reasons = _walk(("demo A", "demo B"), answered=(0,), version=version,
+    reasons = _walk(("demo A", "demo B"), answered=(0,),
                     answer_type=BOX7, answer_sentences=explanations)
-    assert reasons == expected
+    assert reasons == _labelled("demo B")
     assert explanations == set()
-
-
-def test_unambiguous_type_question_can_explain_its_current_answer() -> None:
-    explanations: set[str] = set()
-    reasons = _walk(("demo A",), answered=(0,), version="v105", answer_sentences=explanations)
-    assert reasons == PLAIN
-    assert explanations == {EXPLANATION}
 
 
 def test_box4_no_is_filtered_by_published_need() -> None:

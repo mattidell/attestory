@@ -274,7 +274,7 @@ def mortgage_payment_comparison_applicability_from_projection(
         evidence_content = evidence_content_raw if isinstance(evidence_content_raw, Mapping) else {}
         valid = bool(
             pair_valid and support is not None and
-            finding.get("schema") == "finding.v2" and finding.get("basis") == "attested" and
+            finding.get("schema") == "finding.v1" and finding.get("basis") == "attested" and
             finding.get("value") in _PAYMENT_COMPARISON_OUTCOMES and
             evidence_row is not None and evidence_row.status == "current" and
             evidence.get("id") == evidence_id and evidence_content.get("value") == finding.get("value") and
@@ -540,7 +540,7 @@ def _save_claim(
         contribution_content["box1_finding_id"] = statement_source_finding_id
     contribution = {"schema": "contribution.v1", "id": contribution_id, "evidence_id": evidence_id,
                     "content": contribution_content}
-    finding = {"schema": "finding.v2", "id": finding_id,
+    finding = {"schema": "finding.v1", "id": finding_id,
                "fact_id": _scoped_fact_id(state, fact_type, keys), "value": stored_value,
                "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     if predecessor is not None:

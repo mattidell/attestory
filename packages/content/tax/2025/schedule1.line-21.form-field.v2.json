@@ -42,6 +42,6 @@
   "id": "tax.us.2025.schedule1.line-21",
   "label": "Student loan interest deduction",
   "line": "sch1-21",
-  "schema": "form-field.v3",
+  "schema": "form-field.v1",
   "version": "v2"
 }

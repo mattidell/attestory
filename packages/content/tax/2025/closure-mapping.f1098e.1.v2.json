@@ -18,6 +18,6 @@
     "id": "tax.us.2025.f1098e.box1-student-loan-interest",
     "version": "v1"
   },
-  "schema": "source-closure-mapping.v3",
+  "schema": "source-closure-mapping.v1",
   "version": "v2"
 }

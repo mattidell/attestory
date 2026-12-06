@@ -24,7 +24,7 @@ def _corpus() -> dict[str, Any]:
     return {
         "examples/act-assertion.v2.json": {
             "finding": {
-                "schema": "finding.v2", "id": "demo.finding-2", "fact_id": "demo.fact-1",
+                "schema": "finding.v1", "id": "demo.finding-2", "fact_id": "demo.fact-1",
                 "value": 100, "basis": "documentary", "evidence_ids": ["demo.evidence-1"],
             },
         },
@@ -71,7 +71,7 @@ def _corpus() -> dict[str, Any]:
             "evidence_id": "demo.evidence-1", "content": {"example": "synthetic"},
         },
         "examples/finding.v2.json": {
-            "schema": "finding.v2", "id": "demo.finding-2", "fact_id": "demo.fact-1",
+            "schema": "finding.v1", "id": "demo.finding-2", "fact_id": "demo.fact-1",
             "value": 100, "basis": "documentary", "evidence_ids": ["demo.evidence-1"],
             "contribution_id": "demo.contribution-1",
         },
@@ -86,7 +86,7 @@ def _corpus() -> dict[str, Any]:
             },
         },
         "negatives/act-contribution.v1.bad-schema.json": {
-            "contribution": {"schema": "contribution.v2"},
+            "contribution": {"schema": "contribution.v1"},
         },
         "negatives/act-member-transition.v2.bad-scope.json": {
             "family": {"id": "demo.family", "version": "v1"}, "scope": {},
@@ -106,7 +106,7 @@ def _corpus() -> dict[str, Any]:
             "schema": "contribution.v1", "id": "demo.contribution-1", "content": {},
         },
         "negatives/finding.v2.bad-basis.json": {
-            "schema": "finding.v2", "id": "demo.finding-2", "fact_id": "demo.fact-1",
+            "schema": "finding.v1", "id": "demo.finding-2", "fact_id": "demo.fact-1",
             "value": 100, "basis": "invalid-basis", "evidence_ids": ["demo.evidence-1"],
         },
         "negatives/fixture-provenance-manifest.v1.missing-attestation.json": {

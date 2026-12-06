@@ -20,9 +20,8 @@ from packages.kernel.schema_registry import SchemaRegistry
 
 EVIDENCE_SCHEMA = "evidence.v1"
 FINDING_SCHEMA = "finding.v1"
-FINDING_SCHEMA_V2 = "finding.v2"
 CONTRIBUTION_SCHEMA = "contribution.v1"
-ADMITTED_FINDING_SCHEMAS = frozenset({FINDING_SCHEMA, FINDING_SCHEMA_V2})
+ADMITTED_FINDING_SCHEMAS = frozenset({FINDING_SCHEMA})
 
 
 class FindingModelError(Exception):

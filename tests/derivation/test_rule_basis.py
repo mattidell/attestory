@@ -117,7 +117,7 @@ class BasisValidation(unittest.TestCase):
         parts = chain_parts()
         statement = self._statement(parts)
         statement.pop("basis")
-        statement["schema"] = "rule-artifact.v12"
+        statement["schema"] = "rule-artifact.v1"
         _package, validation = validate(parts)
         self.assertIn("RULE_BASIS_REQUIRED", codes(validation))
 

@@ -1,11 +1,11 @@
 {
-  "schema": "bundle.v2",
+  "schema": "bundle.v1",
   "id": "tax.us.2025.f1099b.covered-w-lt.vocabulary",
   "version": "v1",
   "label": "2025 Form 1099-B covered long-term wash-sale (code W) vocabulary (ADR-0061)",
   "fact_types": [
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-lt-txn",
       "version": "v1",
       "title": "Eligible covered, long-term, wash-sale-adjusted Form 1099-B transaction for tax year 2025 (ADR-0061). Requires box_1g_wash_sale_adjustment=yes for family membership discipline; optional disallowed amount field.",
@@ -124,7 +124,7 @@
       }
     },
     {
-      "schema": "fact-type.v2",
+      "schema": "fact-type.v1",
       "id": "tax.us.2025.f1099b.covered-w-lt.source-closure",
       "version": "v1",
       "title": "User-attested closure of the 2025 covered-w-lt family (ADR-0061).",

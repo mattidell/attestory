@@ -48,7 +48,7 @@ def _surface() -> PublicationSurface:
 # --- Small, hand-built fixtures for unit-level projector tests ---------------
 
 FIELD = {
-    "schema": "form-field.v3",
+    "schema": "form-field.v1",
     "id": "demo.field.line-x",
     "version": "v1",
     "form": {"authority": "IRS", "form_id": "1040", "tax_year": 2025, "jurisdiction": "US-federal"},
@@ -66,11 +66,11 @@ FIELD = {
     },
 }
 
-RULE = {"id": "demo.rule.line-x", "schema": "rule-artifact.v2", "publishes": "demo.symbol.line-x"}
+RULE = {"id": "demo.rule.line-x", "schema": "rule-artifact.v1", "publishes": "demo.symbol.line-x"}
 
 
 def _finding(finding_id: str, symbol: str, value: str, pins: list[dict[str, Any]]) -> dict[str, Any]:
-    return {"schema": "derived-finding.v2", "id": finding_id, "symbol": symbol, "value": value, "version": "v2", "pins": pins}
+    return {"schema": "derived-finding.v1", "id": finding_id, "symbol": symbol, "value": value, "version": "v1", "pins": pins}
 
 
 def _state(findings: dict[str, dict[str, Any]], evidence: dict[str, EvidenceLifecycle] | None = None) -> FindingState:
@@ -191,7 +191,7 @@ class ProjectorFailClosed(unittest.TestCase):
             {"demo.evidence.a": EvidenceLifecycle(evidence={"schema": "evidence.v1", "id": "demo.evidence.a", "kind": "demo.statement.x", "label": "Label one", "content": {}}, status="current")},
         )
         field2 = dict(FIELD, id="demo.field.line-y", line="y", binds_symbol="demo.symbol.line-y")
-        rule2 = {"id": "demo.rule.line-y", "schema": "rule-artifact.v2", "publishes": "demo.symbol.line-y"}
+        rule2 = {"id": "demo.rule.line-y", "schema": "rule-artifact.v1", "publishes": "demo.symbol.line-y"}
         finding_x = _finding("demo.derived.x", "demo.symbol.line-x", "1", [{"role": "input", "id": "demo.raw.a", "version": "v1"}])
         finding_y = _finding("demo.derived.y", "demo.symbol.line-y", "1", [{"role": "input", "id": "demo.raw.a", "version": "v1"}])
         row_x = {"artifact_id": "demo.rule.line-x", "disposition": "published", "finding_id": "demo.derived.x", "symbol": "demo.symbol.line-x", "pins": finding_x["pins"]}
@@ -261,7 +261,7 @@ class ProjectorFailClosed(unittest.TestCase):
         }
         state = _state({"demo.raw.a": raw})
         field_two = dict(FIELD, id="demo.field.line-y", line="y", binds_symbol="demo.symbol.line-y", label="Other line")
-        rule_two = {"id": "demo.rule.line-y", "schema": "rule-artifact.v2", "publishes": "demo.symbol.line-y"}
+        rule_two = {"id": "demo.rule.line-y", "schema": "rule-artifact.v1", "publishes": "demo.symbol.line-y"}
         finding_x = _finding("demo.derived.x", "demo.symbol.line-x", "7", [{"role": "input", "id": "demo.raw.a", "version": "v1"}])
         finding_y = _finding("demo.derived.y", "demo.symbol.line-y", "7", [{"role": "input", "id": "demo.raw.a", "version": "v1"}])
         model = build_presentation_model(
@@ -292,7 +292,7 @@ class ProjectorFailClosed(unittest.TestCase):
 class ValidatorStrictness(unittest.TestCase):
     def _valid_model(self) -> dict[str, Any]:
         return {
-            "schema": "presentation-model.v1", "runId": "r", "pinLabels": {},
+            "schema": "presentation-model.flat", "runId": "r", "pinLabels": {},
             "sections": [{
                 "id": "line-x", "field": FIELD,
                 "resolved": {"disposition": "guard_inapplicable", "act": None},
@@ -311,7 +311,7 @@ class ValidatorStrictness(unittest.TestCase):
 
     def test_wrong_schema_version_rejects(self) -> None:
         model = self._valid_model()
-        model["schema"] = "presentation-model.v2"
+        model["schema"] = "presentation-model.v1"
         with self.assertRaises(PresentationModelError):
             validate_presentation_model(model)
 

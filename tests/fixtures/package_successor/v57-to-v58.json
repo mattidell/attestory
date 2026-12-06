@@ -7,13 +7,13 @@
       "old": {
         "id": "tax.us.2025.rule.eic-child.counts",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.eic-child.counts",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       },
       "registry_before": [
@@ -26,13 +26,13 @@
       "old": {
         "id": "tax.us.2025.rule.ctc-child.counts",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.ctc-child.counts",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       },
       "registry_before": [
@@ -45,13 +45,13 @@
       "old": {
         "id": "tax.us.2025.rule.odc-child.other-tests-met",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.odc-child.other-tests-met",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       },
       "registry_before": [
@@ -64,13 +64,13 @@
       "old": {
         "id": "tax.us.2025.rule.odc-child.counts",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "new": {
         "id": "tax.us.2025.rule.odc-child.counts",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v2"
       }
     },
@@ -79,7 +79,7 @@
       "old": {
         "id": "tax.us.2025.rule.eic-child.other-claimant-clear",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       }
     },
@@ -88,7 +88,7 @@
       "old": {
         "id": "tax.us.2025.rule.ctc-child.other-claimant-clear",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       }
     },
@@ -97,7 +97,7 @@
       "new": {
         "id": "tax.us.2025.dtb-questions",
         "role": "fact-type-bundle",
-        "schema": "bundle.v2",
+        "schema": "bundle.v1",
         "version": "v1"
       },
       "before": [
@@ -114,7 +114,7 @@
       "new": {
         "id": "tax.us.2025.rule.dtb-child.tie-breaker-clear",
         "role": "computation",
-        "schema": "rule-artifact.v14",
+        "schema": "rule-artifact.v1",
         "version": "v1"
       },
       "before": [

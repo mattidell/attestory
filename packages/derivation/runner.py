@@ -36,7 +36,6 @@ from packages.derivation.evaluator import (
     PairedSourceRow,
     SubjectResults,
     collect_decided_causes,
-    collect_unconditional_causes,
     categorical_domain_key,
     evaluate,
     parameter_exact,
@@ -53,17 +52,15 @@ from packages.derivation.records import (
     closing_record,
     start_run,
 )
-from packages.derivation.schema_capabilities import (
-    ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS,
-    ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS,
-    ATTACHMENT_EAGER_ADJUSTMENT_REQUIRES_SCHEMAS,
-    ATTACHMENT_EXECUTABLE_SCHEMAS,
-    ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS,
-    ATTACHMENT_LEGACY_SINGLE_ROW_SET_SCHEMAS,
-    ATTACHMENT_ROW_SET_SCHEMAS,
-    RULE_LINE2B_V9_SCHEMAS,
-    RULE_V2_RECORD_SCHEMAS,
-    RULE_V13_SELECTION_SCHEMAS,
+from packages.derivation.shapes import (
+    eager_adjustment_requires,
+    has_adjustment_rows,
+    has_conditional_parts,
+    has_declared_shape,
+    has_exclusive_adjustment_selection,
+    is_attachment,
+    is_rule,
+    takes_subject_selection,
 )
 from packages.derivation.source_authority import (
     ClosureFindingRecord,
@@ -204,12 +201,10 @@ _LEDGER_EXCLUDED_PIN_ROLES = frozenset(
     {"computation", "applicability", "field-mapping", "cross-form-bridge"}
 )
 
-# ADR-0036: the schema tag identifying an attachment citizen. Attachment
-# rules carry no `when`/`value` expression tree - they are interpreted
-# directly from their declarative requirement/itemizations/completeness
-# structure by `_Run.attempt_attachment`, not by `evaluate()`.
-ATTACHMENT_SCHEMAS = ATTACHMENT_EXECUTABLE_SCHEMAS
-_V6_SHAPE_ATTACHMENT_SCHEMAS = ATTACHMENT_ADJUSTMENT_ROWS_EXECUTABLE_SCHEMAS
+# ADR-0036: attachment rules (``shapes.is_attachment``) carry no
+# `when`/`value` expression tree - they are interpreted directly from their
+# declarative requirement/itemizations/completeness structure by
+# `_Run.attempt_attachment`, not by `evaluate()`.
 ITEMIZATION_TIE_OUT_VIOLATION = "ITEMIZATION_TIE_OUT_VIOLATION"
 EXCLUSIVE_PRESENCE_CONFLICT = "EXCLUSIVE_PRESENCE_CONFLICT"
 # ADR-0055 Decision 2: a required answer present as a current finding but
@@ -258,9 +253,8 @@ SELECTION_PATH_PIN_CONTRACT_INVALID = "selection-path-pin-contract-invalid"
 
 
 def is_v13_selection_rule(rule: dict[str, Any]) -> bool:
-    """A ``rule-artifact.v13`` (or ``v14``, ADR 0078) rule declaring ``selection``
-    (ADR 0077 Part 4). v14 carries the same ``selection`` shape unchanged."""
-    return rule.get("schema") in RULE_V13_SELECTION_SCHEMAS and "selection" in rule
+    """A rule declaring a subject-reading ``selection`` (ADR 0077 Part 4)."""
+    return takes_subject_selection(rule) and "selection" in rule
 
 
 def _never_ordinary(rule: dict[str, Any]) -> bool:
@@ -271,7 +265,7 @@ def _never_ordinary(rule: dict[str, Any]) -> bool:
     lacking a top-level ``value``, would otherwise fall through to
     ``rule["value"]``.
     """
-    if rule.get("schema") in ATTACHMENT_SCHEMAS:
+    if is_attachment(rule):
         return False
     return "selection" in rule or "aggregation" in rule or "value" not in rule
 
@@ -296,8 +290,7 @@ def _is_closure_check_witness(rule: dict[str, Any]) -> bool:
 
 
 def _box4_closure_causes(
-    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment, *,
-    settle_decided: bool,
+    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment,
 ) -> list[str] | None:
     from packages.tax.f1099k_box4 import FAMILY, READINESS
 
@@ -317,8 +310,7 @@ def _box4_closure_causes(
     original = [arg for arg in when["args"] if arg not in new_guards]
     if len(original) != len(when["args"]) - len(new_guards):
         return None
-    collect = collect_decided_causes if settle_decided else collect_unconditional_causes
-    other_withholding = collect({**when, "args": original}, env)
+    other_withholding = collect_decided_causes({**when, "args": original}, env)
     subtotal = "tax.us.2025.f1099k.b4-withholding-subtotal"
     causes = [*block.missing, *(name for name in missing if name != subtotal), *other_withholding.names]
     return list(dict.fromkeys(causes))
@@ -442,10 +434,6 @@ def _activity_members(activity: Any) -> tuple[str | None, list[str]]:
     return str(kind), ids
 
 
-def _uses_attachment_machinery(rules: list[dict[str, Any]]) -> bool:
-    return any(rule.get("schema") in ATTACHMENT_SCHEMAS for rule in rules)
-
-
 def _canonical(payload: Any) -> str:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
@@ -550,10 +538,6 @@ class _Run:
             and family in recorded_admissions
         }
 
-        self.use_v2 = any(
-            rule.get("schema") in RULE_V2_RECORD_SCHEMAS
-            for rule in ctx.rules
-        ) or _uses_attachment_machinery(ctx.rules)
         self.symbol_fact_types: dict[str, str] = {}
         self.symbol_fact_versions: dict[str, str] = {}
         self.symbol_result_fact_types: dict[str, tuple[str, str]] = {}
@@ -609,7 +593,7 @@ class _Run:
             self.symbol_fact_types[i.symbol] = fact_type_id
             if fact_type_version is not None:
                 self.symbol_fact_versions[i.symbol] = fact_type_version
-            provenance = "assertion" if self.use_v2 else None
+            provenance = "assertion"
             self.symbol_pin[i.symbol] = (i.finding_id, "v1", i.role, provenance)
 
         self.publications: list[Publication] = []
@@ -619,58 +603,57 @@ class _Run:
         # pairing findings keep them here from the start.
         self.live_sources = list(ctx.sources)
 
-        if self.use_v2:
-            for binding in ctx.input_bindings:
-                symbol = binding["symbol"]
-                if symbol in self.symbols:
-                    continue
-                if binding["mode"] == "optional_default":
-                    fact_type_id = binding["fact_type"]["id"]
-                    fact_type_version = binding["fact_type"].get("version", "v1")
-                    self.symbol_fact_types[symbol] = fact_type_id
-                    self.symbol_fact_versions[symbol] = fact_type_version
-                    ft_def: dict[str, Any] | None = fact_types_by_key.get((fact_type_id, fact_type_version))
-                    if ft_def is not None and "optional_default" in ft_def:
-                        opt_def = ft_def["optional_default"]
-                        param_id = opt_def["parameter"]["id"]
-                        param_version = opt_def["parameter"]["version"]
-                        param = parameter_exact(
-                            ctx.parameters, param_id, param_version, ctx.parameter_index,
-                        )
-                        param_val = None if param is None else param.get("values")
-                        if param_val is not None:
-                            pins = [self.ctx.adoption_pin] + self.ctx.governance_pins
-                            pins.append({
-                                "role": "parameter",
-                                "id": param_id,
-                                "version": param_version
-                            })
-                            pins = _sorted_pins(pins)
+        for binding in ctx.input_bindings:
+            symbol = binding["symbol"]
+            if symbol in self.symbols:
+                continue
+            if binding["mode"] == "optional_default":
+                fact_type_id = binding["fact_type"]["id"]
+                fact_type_version = binding["fact_type"].get("version", "v1")
+                self.symbol_fact_types[symbol] = fact_type_id
+                self.symbol_fact_versions[symbol] = fact_type_version
+                ft_def: dict[str, Any] | None = fact_types_by_key.get((fact_type_id, fact_type_version))
+                if ft_def is not None and "optional_default" in ft_def:
+                    opt_def = ft_def["optional_default"]
+                    param_id = opt_def["parameter"]["id"]
+                    param_version = opt_def["parameter"]["version"]
+                    param = parameter_exact(
+                        ctx.parameters, param_id, param_version, ctx.parameter_index,
+                    )
+                    param_val = None if param is None else param.get("values")
+                    if param_val is not None:
+                        pins = [self.ctx.adoption_pin] + self.ctx.governance_pins
+                        pins.append({
+                            "role": "parameter",
+                            "id": param_id,
+                            "version": param_version
+                        })
+                        pins = _sorted_pins(pins)
 
-                            body = {
-                                "symbol": symbol,
-                                "value": _value_str(param_val),
-                                "pins": pins,
-                                "resolved_input": {
-                                    "fact_id": fact_type_id,
-                                    "origin": "declared_default"
-                                }
+                        body = {
+                            "symbol": symbol,
+                            "value": _value_str(param_val),
+                            "pins": pins,
+                            "resolved_input": {
+                                "fact_id": fact_type_id,
+                                "origin": "declared_default"
                             }
-                            finding_id = _content_id("finding:derived:", body)
-                            finding = {
-                                "schema": "derived-finding.v2",
-                                "id": finding_id,
-                                "symbol": symbol,
-                                "value": body["value"],
-                                "version": "v2",
-                                "pins": pins,
-                                "resolved_input": body["resolved_input"]
-                            }
-                            self.schemas.validate_declared(finding)
-                            act = {"run_id": self.ctx.run_id, "finding": finding}
-                            self.publications.append(Publication(act=act, finding=finding))
-                            self.symbols[symbol] = param_val
-                            self.symbol_pin[symbol] = (finding_id, "v2", "input", "declared_default")
+                        }
+                        finding_id = _content_id("finding:derived:", body)
+                        finding = {
+                            "schema": "derived-finding.v1",
+                            "id": finding_id,
+                            "symbol": symbol,
+                            "value": body["value"],
+                            "version": "v1",
+                            "pins": pins,
+                            "resolved_input": body["resolved_input"]
+                        }
+                        self.schemas.validate_declared(finding)
+                        act = {"run_id": self.ctx.run_id, "finding": finding}
+                        self.publications.append(Publication(act=act, finding=finding))
+                        self.symbols[symbol] = param_val
+                        self.symbol_pin[symbol] = (finding_id, "v1", "input", "declared_default")
 
         self.sources: dict[str, list[str]] = {}
         self.source_fids: dict[str, list[str]] = {}
@@ -725,7 +708,7 @@ class _Run:
             parameter_index=self.ctx.parameter_index,
             fact_type_versions=self.fact_type_versions,
             symbol_result_fact_types=self.symbol_result_fact_types,
-            record_later_any_refs=self._later_any_arm_refs_while_count_blocked(),
+            record_later_any_refs=True,
             paired_sources=self.paired_sources(),
             declared_input_types=self.declared_input_types,
         )
@@ -765,7 +748,7 @@ class _Run:
                 continue
             fid, ver, role, provenance = source
             pin = {"role": role, "id": fid, "version": ver}
-            if self.use_v2 and role == "input":
+            if role == "input":
                 pin["origin"] = provenance if provenance is not None else "assertion"
             pins.append(pin)
         for name in access.collects:
@@ -773,8 +756,7 @@ class _Run:
             fact_ids = self.source_fact_ids.get(name, [])
             for index, fid in enumerate(fids):
                 pin = {"role": "input", "id": fid, "version": self.source_finding_version(fid)}
-                if self.use_v2:
-                    pin["origin"] = "assertion"
+                pin["origin"] = "assertion"
                 pins.append(pin)
                 # Same-statement companion authorities (box-13 / box-9) are
                 # not composition inputs but must form ADR-0010 displacement
@@ -813,8 +795,7 @@ class _Run:
                             "id": companion_fids[c_index],
                             "version": self.source_finding_version(companion_fids[c_index]),
                         }
-                        if self.use_v2:
-                            c_pin["origin"] = "assertion"
+                        c_pin["origin"] = "assertion"
                         pins.append(c_pin)
                         matched = True
                         break
@@ -830,8 +811,7 @@ class _Run:
                 "id": finding_id,
                 "version": self.source_finding_version(finding_id),
             }
-            if self.use_v2:
-                pin["origin"] = "assertion"
+            pin["origin"] = "assertion"
             pins.append(pin)
         # ADR 0077 Part 3: a per-subject publication read through a declared
         # selection read. It is a derived result, not an asserted input.
@@ -858,8 +838,7 @@ class _Run:
                          "version": admission.declaration_version})
             pin = {"role": "input", "id": admission.closure_finding_id,
                    "version": "v1"}
-            if self.use_v2:
-                pin["origin"] = "assertion"
+            pin["origin"] = "assertion"
             pins.append(pin)
         for op in access.operations:
             pins.append({"role": "operation-semantics", "id": op, "version": self.ctx.canon[op]["version"]})
@@ -886,8 +865,6 @@ class _Run:
     def ledger_pins_for(self, rule: dict[str, Any], access: AccessLog) -> list[dict[str, Any]]:
         """Return v2 disposition evidence in the record schema's pin vocabulary."""
         pins = self.pins_for(rule, access)
-        if not self.use_v2:
-            return pins
         return [pin for pin in pins if pin["role"] not in _LEDGER_EXCLUDED_PIN_ROLES]
 
     def _requires(self, rule: dict[str, Any]) -> list[str]:
@@ -895,7 +872,7 @@ class _Run:
         no such field - its eligibility gate is exactly the requirement
         conditional's subtotal symbols (ADR-0036 decision 2), which are also
         every itemization's tie-out line symbol in this milestone's content."""
-        if rule.get("schema") in ATTACHMENT_SCHEMAS:
+        if is_attachment(rule):
             requirement = rule["requirement"]
             # Threshold requirement: eligibility gates on its subtotal
             # symbols. Categorical family_nonempty requirement (ADR-0053
@@ -903,7 +880,7 @@ class _Run:
             # reads closure/membership state directly and blocks honestly
             # if the pinned family is unclosed.
             symbols = list(requirement.get("subtotals", []))
-            if rule.get("schema") in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS:
+            if has_conditional_parts(rule):
                 # v12: a part that does not apply contributes nothing; a part whose
                 # condition is not yet readable waits only for the condition.
                 for part in rule["itemizations"]:
@@ -912,11 +889,11 @@ class _Run:
                         symbols.extend(self._v12_part_symbols(part))
                     elif status == "unreadable" and part.get("applies_when") == "line_nonzero":
                         symbols.append(part["tie_out"]["line_symbol"])
-            elif rule.get("schema") in ATTACHMENT_ROW_SET_SCHEMAS:
+            elif is_attachment(rule):
                 for part in rule["itemizations"]:
                     symbols.append(part["tie_out"]["line_symbol"])
                     symbols.extend(row_set["subtotal_symbol"] for row_set in part["row_sets"])
-                    if rule.get("schema") in ATTACHMENT_EAGER_ADJUSTMENT_REQUIRES_SCHEMAS:
+                    if eager_adjustment_requires(rule):
                         symbols.extend(
                             row["subtotal_symbol"] for row in part["adjustment_rows"]
                         )
@@ -1124,7 +1101,7 @@ class _Run:
                 "disposition": "inapplicable",
                 "pins": [],
             }
-            if self.use_v2 and winner:
+            if winner:
                 row["superseded_by"] = {
                     "role": "package",
                     "id": winner["id"],
@@ -1159,11 +1136,11 @@ class _Run:
         pins = self.pins_for(rule, access)
         body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
         finding = {
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "id": _content_id("finding:derived:", body),
             "symbol": symbol,
             "value": body["value"],
-            "version": "v2",
+            "version": "v1",
             "pins": pins,
         }
         act = {"run_id": self.ctx.run_id, "finding": finding}
@@ -1181,7 +1158,7 @@ class _Run:
         self.symbols[symbol] = value
         if access.result_fact_type is not None:
             self.symbol_result_fact_types[symbol] = access.result_fact_type
-        self.symbol_pin[symbol] = (finding["id"], "v2", "input", "assertion")
+        self.symbol_pin[symbol] = (finding["id"], "v1", "input", "assertion")
         self.resolved.add(rule["id"])
         return "published"
 
@@ -1256,7 +1233,7 @@ class _Run:
                         if isinstance(finding.get("id"), str):
                             pins.append({
                                 "role": "input", "id": finding["id"],
-                                "version": str(finding.get("version", "v2")), "origin": "assertion",
+                                "version": str(finding.get("version", "v1")), "origin": "assertion",
                             })
         return pins
 
@@ -1338,7 +1315,7 @@ class _Run:
                 continue
             published.setdefault(keyed[len(symbol) + 1:], []).append((
                 str(publication.finding["id"]),
-                str(publication.finding.get("version", "v2")),
+                str(publication.finding.get("version", "v1")),
                 _value_str(publication.finding.get("value")),
             ))
         blocked_count: dict[str, int] = {}
@@ -1457,21 +1434,14 @@ class _Run:
 
         missing = [req for req in self._selection_requires(rule, plan, declaration) if req not in self.symbols]
         if missing:
-            from packages.tax.loader import selection_causes_named
-
-            pin = self.ctx.adoption_pin
-            causes = (
-                self._selection_closure_causes(rule, declaration)
-                if selection_causes_named(pin.get("id", ""), pin.get("version", ""))
-                else ()
-            )
+            causes = self._selection_closure_causes(rule, declaration)
             return self._selection_block(rule, code=BLOCK_ABSENT, missing=missing, explanation_causes=causes)
 
         symbol = rule["publishes"]
         if symbol in self.symbols:
             winner = self.symbol_publisher.get(symbol)
             row: dict[str, Any] = {"artifact_id": rule["id"], "disposition": "inapplicable", "pins": []}
-            if self.use_v2 and winner:
+            if winner:
                 row["superseded_by"] = {"role": "package", "id": winner["id"], "version": winner["version"]}
             self.dispositions.append(row)
             self.resolved.add(rule["id"])
@@ -1497,7 +1467,7 @@ class _Run:
 
         pins = self.pins_for(rule, access)
         carries_derived = any(pin.get("origin") == "derived" for pin in pins)
-        schema_ver = "v3" if carries_derived else "v2"
+        schema_ver = "v1"
         body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
@@ -1569,7 +1539,7 @@ class _Run:
         if is_nominee_reduction_rule(rule):
             return dispatch_nominee_consequences_on_run(self, rule)
 
-        if rule.get("schema") in RULE_LINE2B_V9_SCHEMAS and (
+        if has_declared_shape(rule) and (
             "selection" in rule or "aggregation" in rule
         ):
             if is_line2b_declared_selection_rule(rule):
@@ -1672,27 +1642,26 @@ class _Run:
         # when the count blocked and a compared set already has a member.
         missing = [req for req in rule["requires"] if req not in self.symbols]
         if missing:
-            if self._later_any_arm_refs_while_count_blocked():
-                if _is_closure_check_witness(rule):
-                    preflight = AccessLog()
-                    try:
-                        evaluate(rule["when"], self.env(), preflight)
-                    except EvalBlocked as exc:
-                        self._record_blocked(rule, preflight, exc.category, list(exc.missing))
+            if _is_closure_check_witness(rule):
+                preflight = AccessLog()
+                try:
+                    evaluate(rule["when"], self.env(), preflight)
+                except EvalBlocked as exc:
+                    self._record_blocked(rule, preflight, exc.category, list(exc.missing))
+                    return "blocked"
+            elif _expr_has_op(rule.get("when"), "any"):
+                preflight = AccessLog()
+                try:
+                    evaluate(rule["when"], self.env(), preflight)
+                except EvalBlocked as exc:
+                    if causes := _box4_closure_causes(
+                        rule, exc, missing, self.env(),
+                    ):
+                        self._record_blocked(rule, preflight, exc.category, causes)
                         return "blocked"
-                elif _expr_has_op(rule.get("when"), "any"):
-                    preflight = AccessLog()
-                    try:
-                        evaluate(rule["when"], self.env(), preflight)
-                    except EvalBlocked as exc:
-                        if causes := _box4_closure_causes(
-                            rule, exc, missing, self.env(), settle_decided=self._settles_decided_causes(),
-                        ):
-                            self._record_blocked(rule, preflight, exc.category, causes)
-                            return "blocked"
-                        for name in _later_arm_names(exc):
-                            if name not in missing:
-                                missing.append(name)
+                    for name in _later_arm_names(exc):
+                        if name not in missing:
+                            missing.append(name)
             self._record_blocked(rule, access, "DEPENDENCY_ABSENT", missing)
             return "blocked"
 
@@ -1705,9 +1674,8 @@ class _Run:
                 "disposition": "inapplicable",
                 "pins": []
             }
-            if self.use_v2:
-                if winner:
-                    disposition_row["superseded_by"] = {"role": "package", "id": winner["id"], "version": winner["version"]}
+            if winner:
+                disposition_row["superseded_by"] = {"role": "package", "id": winner["id"], "version": winner["version"]}
             self.dispositions.append(disposition_row)
             self.resolved.add(rule_id)
             return "inapplicable"
@@ -1739,13 +1707,12 @@ class _Run:
         pins = self.pins_for(rule, access)
 
         provenance = "assertion"
-        if self.use_v2:
-            for pin in pins:
-                if pin.get("role") == "input" and pin.get("origin") == "declared_default":
-                    provenance = "declared_default"
-                    break
+        for pin in pins:
+            if pin.get("role") == "input" and pin.get("origin") == "declared_default":
+                provenance = "declared_default"
+                break
 
-        schema_ver = "v2" if self.use_v2 else "v1"
+        schema_ver = "v1"
         body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
@@ -1756,11 +1723,7 @@ class _Run:
             "pins": pins,
         }
         act = {"run_id": self.ctx.run_id, "finding": finding}
-        if self.use_v2:
-            self.schemas.validate_declared(finding)
-        else:
-            self.schemas.validate(PUBLICATION_ACT_SCHEMA, act)
-            self.schemas.validate_declared(finding)
+        self.schemas.validate_declared(finding)
         self.publications.append(Publication(act=act, finding=finding))
 
         self.symbol_publisher[symbol] = rule
@@ -1770,17 +1733,16 @@ class _Run:
             "disposition": "published",
             "pins": self.ledger_pins_for(rule, access)
         }
-        if self.use_v2:
-            disposition_row["finding_id"] = finding["id"]
-            disposition_row["act_id"] = _content_id("act:publication:", act)
-            disposition_row["symbol"] = symbol
+        disposition_row["finding_id"] = finding["id"]
+        disposition_row["act_id"] = _content_id("act:publication:", act)
+        disposition_row["symbol"] = symbol
         self.dispositions.append(disposition_row)
 
         self.symbols[symbol] = value
         if access.result_fact_type is not None:
             self.symbol_result_fact_types[symbol] = access.result_fact_type
         # Downstream refs to this symbol pin THIS derived finding, as an input.
-        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", provenance if self.use_v2 else None)
+        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", provenance)
         self.resolved.add(rule_id)
         return "published"
 
@@ -1805,7 +1767,7 @@ class _Run:
     def _symbol_pin_entry(self, symbol: str) -> dict[str, Any]:
         fid, ver, role, provenance = self.symbol_pin[symbol]
         pin: dict[str, Any] = {"role": role, "id": fid, "version": ver}
-        if self.use_v2 and role == "input":
+        if role == "input":
             pin["origin"] = provenance if provenance is not None else "assertion"
         return pin
 
@@ -1866,8 +1828,7 @@ class _Run:
             {"role": "package", "id": admission.declaration_id, "version": admission.declaration_version},
         ]
         closure_pin = {"role": "input", "id": admission.closure_finding_id, "version": "v1"}
-        if self.use_v2:
-            closure_pin["origin"] = "assertion"
+        closure_pin["origin"] = "assertion"
         base_pins.append(closure_pin)
         base_pins.append({"role": "citation", "id": citation["id"], "version": citation["version"]})
         base_pins.append(self.ctx.adoption_pin)
@@ -1880,46 +1841,6 @@ class _Run:
         }]
         return required, base_pins, triggers, None
 
-    def _names_unconfirmed_family_question(self) -> bool:
-        """The one core-version switch the projection also reads."""
-        from packages.tax.loader import unconfirmed_family_names_closure_question
-
-        pin = self.ctx.adoption_pin
-        package_id = pin.get("id")
-        version = pin.get("version")
-        if not isinstance(package_id, str) or not isinstance(version, str):
-            return False
-        return unconfirmed_family_names_closure_question(package_id, version)
-
-    def _later_any_arm_refs_while_count_blocked(self) -> bool:
-        """The core v76 switch. Off, a blocked row names only what it named before."""
-        from packages.tax.loader import later_any_arm_refs_while_count_blocked
-
-        pin = self.ctx.adoption_pin
-        package_id = pin.get("id")
-        version = pin.get("version")
-        if not isinstance(package_id, str) or not isinstance(version, str):
-            return False
-        return later_any_arm_refs_while_count_blocked(package_id, version)
-
-    def _unconditional_causes_named(self) -> bool:
-        """The core v118 switch. Off, a requires-blocked row names what it named before."""
-        from packages.tax.loader import unconditional_causes_named
-
-        pin = self.ctx.adoption_pin
-        package_id = pin.get("id")
-        version = pin.get("version")
-        if not isinstance(package_id, str) or not isinstance(version, str):
-            return False
-        return unconditional_causes_named(package_id, version)
-
-    def _settles_decided_causes(self) -> bool:
-        from packages.tax.loader import settles_decided_causes
-
-        pin = self.ctx.adoption_pin
-        package_id, version = pin.get("id"), pin.get("version")
-        return isinstance(package_id, str) and isinstance(version, str) and settles_decided_causes(package_id, version)
-
     def _unconditional_causes(self, rule: dict[str, Any]) -> list[str]:
         """Causes a requires-blocked rule reaches in ``when``, then ``value``.
 
@@ -1927,12 +1848,10 @@ class _Run:
         settle to true. Its own ``AccessLog``: the row's pins do not change.
         """
         env = self.env()
-        settle_decided = self._settles_decided_causes()
-        collect = collect_decided_causes if settle_decided else collect_unconditional_causes
-        guard = collect(rule["when"], env)
+        guard = collect_decided_causes(rule["when"], env)
         names = list(guard.names)
-        if guard.value or (not settle_decided and guard.state == "pending"):
-            value = collect(rule["value"], env)
+        if guard.value:
+            value = collect_decided_causes(rule["value"], env)
             for name in value.names:
                 if name not in names:
                     names.append(name)
@@ -1943,12 +1862,10 @@ class _Run:
         family_id = rule_id[:-len(".member-validation.synthesized")]
 
         if family_id not in self.admissions:
-            # An unadmitted constrained family has not been confirmed. From
-            # core v75 the block is the same one ``require_closed`` records,
-            # so the line can name that family's existing closure question.
-            # Admitted families, and every earlier core, stay on this path.
-            code = BLOCK_CLOSURE if self._names_unconfirmed_family_question() else BLOCK_ABSENT
-            self._record_blocked(rule, access, code, [family_id])
+            # An unadmitted constrained family has not been confirmed. The
+            # block is the same one ``require_closed`` records, so the line
+            # can name that family's existing closure question.
+            self._record_blocked(rule, access, BLOCK_CLOSURE, [family_id])
             return "blocked"
 
         admission = self.admissions[family_id]
@@ -2027,8 +1944,7 @@ class _Run:
                         codes.extend(sorted({v.block_code for v in violations}))
 
             member_pin = {"role": "input", "id": fid, "version": self.source_finding_version(fid)}
-            if self.use_v2:
-                member_pin["origin"] = "assertion"
+            member_pin["origin"] = "assertion"
             member_pins = _sorted_pins(
                 [member_pin, declaration_pin, self.ctx.adoption_pin] + list(self.ctx.governance_pins)
             )
@@ -2039,7 +1955,7 @@ class _Run:
                 "declaration": {"id": declaration["id"], "version": declaration["version"]},
                 "violations": violations_value,
             }
-            schema_ver = "v2" if self.use_v2 else "v1"
+            schema_ver = "v1"
             member_finding = {
                 "schema": f"derived-finding.{schema_ver}",
                 "id": _content_id(f"derived-finding.{schema_ver}:", member_body),
@@ -2119,9 +2035,8 @@ class _Run:
 
         cf_pin = {"role": "input", "id": admission.closure_finding_id, "version": "v1"}
         hz_pin = {"role": "input", "id": admission.horizon_id, "version": "v1"}
-        if self.use_v2:
-            cf_pin["origin"] = "assertion"
-            hz_pin["origin"] = "assertion"
+        cf_pin["origin"] = "assertion"
+        hz_pin["origin"] = "assertion"
         pins.append(cf_pin)
         pins.append(hz_pin)
 
@@ -2135,7 +2050,7 @@ class _Run:
         sorted_pins = _sorted_pins(pins)
         symbol = rule["publishes"]
 
-        schema_ver = "v2" if self.use_v2 else "v1"
+        schema_ver = "v1"
         finding = {
             "schema": f"derived-finding.{schema_ver}",
             "id": _content_id("finding:derived:", {
@@ -2157,17 +2072,16 @@ class _Run:
         # `.member-validation` gate) if the published symbol actually enters
         # the run's symbol table - the same publish contract `attempt` uses.
         self.symbols[symbol] = "true"
-        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", "assertion" if self.use_v2 else None)
+        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", "assertion")
 
         disposition_row = {
             "artifact_id": rule_id,
             "disposition": "published",
             "pins": sorted_pins
         }
-        if self.use_v2:
-            disposition_row["finding_id"] = finding["id"]
-            disposition_row["act_id"] = _content_id("act:publication:", act)
-            disposition_row["symbol"] = symbol
+        disposition_row["finding_id"] = finding["id"]
+        disposition_row["act_id"] = _content_id("act:publication:", act)
+        disposition_row["symbol"] = symbol
         self.dispositions.append(disposition_row)
         self.resolved.add(rule_id)
 
@@ -2228,7 +2142,7 @@ class _Run:
             rows = [{"finding_id": fid, "value": val} for val, fid in zip(values, fids)]
             pins = [
                 {"role": "input", "id": fid, "version": self.source_finding_version(fid),
-                 **({"origin": "assertion"} if self.use_v2 else {})}
+                 **{"origin": "assertion"}}
                 for fid in fids
             ]
             return rows, pins
@@ -2242,7 +2156,7 @@ class _Run:
                 rows.append({"finding_id": fid, "value": str(finding.get("value"))})
                 pins.append(
                     {"role": "input", "id": fid, "version": finding.get("version") or "v1",
-                     **({"origin": "assertion"} if self.use_v2 else {})}
+                     **{"origin": "assertion"}}
                 )
             return rows, pins
         raise RuntimeError(f"unsupported attachment row op {op!r}")
@@ -2416,7 +2330,7 @@ class _Run:
         parts_to_run: list[dict[str, Any]] = rule["itemizations"]
         omitted_parts: list[dict[str, str]] = []
         tie_out_violations: list[str] = []
-        if rule["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS:
+        if has_conditional_parts(rule):
             parts_to_run = []
             for part in rule["itemizations"]:
                 status, detail = self._v12_part_status(part)
@@ -2432,17 +2346,17 @@ class _Run:
                     tie_out_violations.append(f"{part['part_id']}:omitted_but_line_present")
 
         itemization_pins: list[dict[str, Any]] = []
-        if rule["schema"] in ATTACHMENT_ROW_SET_SCHEMAS:
+        if is_attachment(rule):
             itemization_symbols = sorted({
                 symbol
                 for part in parts_to_run
                 for symbol in (
                     part["tie_out"]["line_symbol"],
                     *(row_set["subtotal_symbol"] for row_set in part["row_sets"]),
-                    *([part["tie_out"]["limited_to"]["symbol"]] if rule["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and isinstance(part["tie_out"].get("limited_to"), dict) else []),
+                    *([part["tie_out"]["limited_to"]["symbol"]] if has_conditional_parts(rule) and isinstance(part["tie_out"].get("limited_to"), dict) else []),
                 )
             })
-            if rule["schema"] in _V6_SHAPE_ATTACHMENT_SCHEMAS:
+            if has_adjustment_rows(rule):
                 adjustment_symbols: list[str] = []
                 for part in rule["itemizations"]:
                     has_selection = False
@@ -2454,7 +2368,7 @@ class _Run:
                             if status == "refuse":
                                 missing = [f"{part['part_id']}:{adjustment['kind']}"]
                                 if (
-                                    rule["schema"] in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+                                    has_exclusive_adjustment_selection(rule)
                                     and adjustment.get("kind") == "nominee_distribution"
                                 ):
                                     # The legacy/new nominee collision has a
@@ -2467,7 +2381,7 @@ class _Run:
                                 block_code = (
                                     "DEPENDENCY_INVALID"
                                     if (
-                                        rule["schema"] in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+                                        has_exclusive_adjustment_selection(rule)
                                         and rule_id == "tax.us.2025.rule.attachment.schedule-b"
                                         and adjustment.get("kind") == "nominee_distribution"
                                     )
@@ -2570,10 +2484,7 @@ class _Run:
         itemizations_value: list[dict[str, Any]] = []
         row_pins: list[dict[str, Any]] = []
         for part in parts_to_run:
-            if rule["schema"] in ATTACHMENT_LEGACY_SINGLE_ROW_SET_SCHEMAS:
-                row_sets = [{"rows": part["rows"], "subtotal_symbol": part["tie_out"]["line_symbol"]}]
-            else:
-                row_sets = part["row_sets"]
+            row_sets = part["row_sets"]
             row_sets_value: list[dict[str, Any]] = []
             part_sum = Decimal(0)
             for row_set in row_sets:
@@ -2593,7 +2504,7 @@ class _Run:
                     fids = self.source_fids.get(fact_name, [])
                     pins = [
                         {"role": "input", "id": fid, "version": self.source_finding_version(fid),
-                         **({"origin": "assertion"} if self.use_v2 else {})}
+                         **{"origin": "assertion"}}
                         for fid in fids
                     ]
                 rows = [{"finding_id": fid, "value": val} for val, fid in zip(values, fids)]
@@ -2613,7 +2524,7 @@ class _Run:
                 part_sum += row_sum
                 row_pins.extend(pins)
             adjustment_rows_value: list[dict[str, Any]] = []
-            if rule["schema"] in _V6_SHAPE_ATTACHMENT_SCHEMAS:
+            if has_adjustment_rows(rule):
                 positive_subtotals = [
                     row_set["subtotal_symbol"] for row_set in part["row_sets"]
                 ]
@@ -2636,7 +2547,7 @@ class _Run:
                     if status == "refuse":
                         missing = [f"{part['part_id']}:{adjustment['kind']}"]
                         if (
-                            rule["schema"] in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+                            has_exclusive_adjustment_selection(rule)
                             and rule_id == "tax.us.2025.rule.attachment.schedule-b"
                             and adjustment.get("kind") == "nominee_distribution"
                         ):
@@ -2645,7 +2556,7 @@ class _Run:
                         block_code = (
                             "DEPENDENCY_INVALID"
                             if (
-                                rule["schema"] in ATTACHMENT_EXCLUSIVE_SELECTION_SCHEMAS
+                                has_exclusive_adjustment_selection(rule)
                                 and rule_id == "tax.us.2025.rule.attachment.schedule-b"
                                 and adjustment.get("kind") == "nominee_distribution"
                             )
@@ -2693,36 +2604,27 @@ class _Run:
                     row_pins.extend(extra_pins)
             tie_symbol = part["tie_out"]["line_symbol"]
             line_value = Decimal(str(self.symbols[tie_symbol]))
-            if rule["schema"] in ATTACHMENT_LEGACY_SINGLE_ROW_SET_SCHEMAS:
-                legacy = row_sets_value[0]
-                itemizations_value.append({
-                    "part_id": part["part_id"],
-                    "rows": legacy["rows"],
-                    "row_sum": legacy["row_sum"],
-                    "tie_out": {"line_symbol": tie_symbol, "line_value": _value_str(line_value)},
-                })
-            else:
-                itemizations_value.append({
-                    "part_id": part["part_id"],
-                    "row_sets": row_sets_value,
-                    **({"adjustment_rows": adjustment_rows_value} if rule["schema"] in _V6_SHAPE_ATTACHMENT_SCHEMAS else {}),
-                    "part_sum": _value_str(part_sum),
-                    "tie_out": {"line_symbol": tie_symbol, "line_value": _value_str(line_value)},
-                    **(
-                        {
-                            "limited_to": {
-                                "symbol": part["tie_out"]["limited_to"]["symbol"],
-                                "label": part["tie_out"]["limited_to"]["label"],
-                                "value": _value_str(Decimal(str(self.symbols[part["tie_out"]["limited_to"]["symbol"]]))),
-                            },
-                            "not_counted": _value_str(part_sum - line_value),
-                        }
-                        if rule["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and isinstance(part["tie_out"].get("limited_to"), dict)
-                        else {}
-                    ),
-                })
+            itemizations_value.append({
+                "part_id": part["part_id"],
+                "row_sets": row_sets_value,
+                **({"adjustment_rows": adjustment_rows_value} if has_adjustment_rows(rule) else {}),
+                "part_sum": _value_str(part_sum),
+                "tie_out": {"line_symbol": tie_symbol, "line_value": _value_str(line_value)},
+                **(
+                    {
+                        "limited_to": {
+                            "symbol": part["tie_out"]["limited_to"]["symbol"],
+                            "label": part["tie_out"]["limited_to"]["label"],
+                            "value": _value_str(Decimal(str(self.symbols[part["tie_out"]["limited_to"]["symbol"]]))),
+                        },
+                        "not_counted": _value_str(part_sum - line_value),
+                    }
+                    if has_conditional_parts(rule) and isinstance(part["tie_out"].get("limited_to"), dict)
+                    else {}
+                ),
+            })
             expected_line = part_sum
-            if rule["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS and isinstance(part["tie_out"].get("limited_to"), dict):
+            if has_conditional_parts(rule) and isinstance(part["tie_out"].get("limited_to"), dict):
                 expected_line = min(part_sum, Decimal(str(self.symbols[part["tie_out"]["limited_to"]["symbol"]])))
             if expected_line != line_value:
                 tie_out_violations.append(f"{part['part_id']}:{tie_symbol}")
@@ -2730,7 +2632,7 @@ class _Run:
         if tie_out_violations:
             self._attachment_block(
                 rule_id, ITEMIZATION_TIE_OUT_VIOLATION, sorted(set(tie_out_violations)),
-                base_pins + itemization_pins + answer_pins + (row_pins if rule["schema"] in ATTACHMENT_ROW_SET_SCHEMAS else []),
+                base_pins + itemization_pins + answer_pins + (row_pins if is_attachment(rule) else []),
             )
             return "blocked"
 
@@ -2740,11 +2642,11 @@ class _Run:
             "itemizations": itemizations_value,
             "answers": answers_value,
             "named_obligations": named_obligations,
-            **({"omitted_parts": omitted_parts} if rule["schema"] in ATTACHMENT_CONDITIONAL_LIMITED_PART_SCHEMAS else {}),
+            **({"omitted_parts": omitted_parts} if has_conditional_parts(rule) else {}),
         }
         symbol = rule["publishes"]
         pins = _sorted_pins(base_pins + itemization_pins + answer_pins + row_pins)
-        schema_ver = "v3" if any(pin.get("origin") == "derived" for pin in row_pins) else "v2"
+        schema_ver = "v1"
         body = {"symbol": symbol, "value": value, "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
@@ -2780,15 +2682,14 @@ class _Run:
             "disposition": "blocked",
             "pins": self.ledger_pins_for(rule, access)
         }
-        if self.use_v2:
-            # derivation-record.v8 enumerates a closed blocked-code set.
-            # Internal family-validation codes stay on `self.blocked`; the
-            # recorded disposition uses the existing invalid-dependency
-            # category and carries the named missing codes unchanged.
-            disposition_row["code"] = (
-                code if code in RECORD_CODES else "DEPENDENCY_INVALID"
-            )
-            disposition_row["missing"] = missing
+        # derivation-record.v8 enumerates a closed blocked-code set.
+        # Internal family-validation codes stay on `self.blocked`; the
+        # recorded disposition uses the existing invalid-dependency
+        # category and carries the named missing codes unchanged.
+        disposition_row["code"] = (
+            code if code in RECORD_CODES else "DEPENDENCY_INVALID"
+        )
+        disposition_row["missing"] = missing
         self.dispositions.append(disposition_row)
         self.resolved.add(rule_id)
 
@@ -2828,9 +2729,8 @@ class _Run:
             "disposition": "blocked",
             "pins": _sorted_pins(ledger_pins),
         }
-        if self.use_v2:
-            disposition_row["code"] = code if code in RECORD_CODES else "DEPENDENCY_INVALID"
-            disposition_row["missing"] = list(missing)
+        disposition_row["code"] = code if code in RECORD_CODES else "DEPENDENCY_INVALID"
+        disposition_row["missing"] = list(missing)
         if symbol is not None:
             disposition_row["symbol"] = symbol
         self.dispositions.append(disposition_row)
@@ -2905,11 +2805,10 @@ class _Run:
                 "disposition": "blocked",
                 "pins": ledger_pins,
             }
-            if self.use_v2:
-                disposition_row["code"] = (
-                    row.code if row.code in RECORD_CODES else "DEPENDENCY_INVALID"
-                )
-                disposition_row["missing"] = list(row.missing)
+            disposition_row["code"] = (
+                row.code if row.code in RECORD_CODES else "DEPENDENCY_INVALID"
+            )
+            disposition_row["missing"] = list(row.missing)
             self.dispositions.append(disposition_row)
         self.resolved.add(rule_id)
         return result
@@ -2981,8 +2880,7 @@ class _Run:
                 "guard_result": False,
                 "pins": ledger_pins,
             }
-            if self.use_v2:
-                inapplicable_row["symbol"] = inapplicable_outcome.symbol
+            inapplicable_row["symbol"] = inapplicable_outcome.symbol
             self.dispositions.append(inapplicable_row)
         for blocked_outcome in result.blocked:
             self.blocked.append({
@@ -3000,12 +2898,11 @@ class _Run:
                 "disposition": "blocked",
                 "pins": ledger_pins,
             }
-            if self.use_v2:
-                blocked_row["code"] = (
-                    blocked_outcome.code if blocked_outcome.code in RECORD_CODES else "DEPENDENCY_INVALID"
-                )
-                blocked_row["missing"] = list(blocked_outcome.missing)
-                blocked_row["symbol"] = blocked_outcome.symbol
+            blocked_row["code"] = (
+                blocked_outcome.code if blocked_outcome.code in RECORD_CODES else "DEPENDENCY_INVALID"
+            )
+            blocked_row["missing"] = list(blocked_outcome.missing)
+            blocked_row["symbol"] = blocked_outcome.symbol
             self.dispositions.append(blocked_row)
         self.resolved.add(rule_id)
         return result
@@ -3105,9 +3002,9 @@ class _Run:
         self.symbols[finding["symbol"]] = finding["value"]
         self.symbol_pin[finding["symbol"]] = (
             finding["id"],
-            finding.get("version", "v2"),
+            finding.get("version", "v1"),
             "input",
-            "assertion" if self.use_v2 else None,
+            "assertion",
         )
         ledger_pins = [
             pin for pin in finding["pins"]
@@ -3118,10 +3015,9 @@ class _Run:
             "disposition": "published",
             "pins": ledger_pins,
         }
-        if self.use_v2:
-            disposition_row["finding_id"] = finding["id"]
-            disposition_row["act_id"] = _content_id("act:publication:", act)
-            disposition_row["symbol"] = finding["symbol"]
+        disposition_row["finding_id"] = finding["id"]
+        disposition_row["act_id"] = _content_id("act:publication:", act)
+        disposition_row["symbol"] = finding["symbol"]
         self.dispositions.append(disposition_row)
 
     def absorb_association_result(self, result: Any) -> None:
@@ -3161,11 +3057,10 @@ class _Run:
                 "symbol": f"{ASSOCIATION_SYMBOL}|{refusal.left_fact_id}",
                 "pins": [self.ctx.adoption_pin, *self.ctx.governance_pins],
             }
-            if self.use_v2:
-                disposition_row["code"] = (
-                    refusal.code if refusal.code in RECORD_CODES else ASSOCIATION_AMBIGUOUS
-                )
-                disposition_row["missing"] = list(refusal.candidate_right_fact_ids)
+            disposition_row["code"] = (
+                refusal.code if refusal.code in RECORD_CODES else ASSOCIATION_AMBIGUOUS
+            )
+            disposition_row["missing"] = list(refusal.candidate_right_fact_ids)
             self.dispositions.append(disposition_row)
 
     def publish_symbol_finding(
@@ -3182,11 +3077,11 @@ class _Run:
         sorted_pins = _sorted_pins(pins)
         body = {"symbol": symbol, "value": value, "pins": sorted_pins}
         finding = {
-            "schema": "derived-finding.v2",
+            "schema": "derived-finding.v1",
             "id": _content_id("finding:derived:", body),
             "symbol": symbol,
             "value": value,
-            "version": "v2",
+            "version": "v1",
             "pins": sorted_pins,
         }
         self.schemas.validate_declared(finding)
@@ -3223,7 +3118,7 @@ class _Run:
                 )
                 continue
 
-            if rule.get("schema") in ATTACHMENT_SCHEMAS:
+            if is_attachment(rule):
                 # The compiled `.member-validation` prerequisite must gate
                 # attachment scheduling here too - `attempt_attachment`
                 # itself never reads `requires`, only its own requirement/
@@ -3245,7 +3140,7 @@ class _Run:
                 self.attempt_attachment(rule)
                 continue
 
-            if rule.get("schema") in RULE_LINE2B_V9_SCHEMAS and (
+            if has_declared_shape(rule) and (
                 "selection" in rule or "aggregation" in rule
             ):
                 # Selection and aggregation declarations own their fallback
@@ -3319,12 +3214,11 @@ class _Run:
                 if guard_blocked is not None:
                     causes = _box4_closure_causes(
                         rule, guard_blocked, missing, self.env(),
-                        settle_decided=self._settles_decided_causes(),
                     )
                     if causes:
                         self._record_blocked(rule, guard_access, guard_blocked.category, causes)
                         continue
-                if guard_blocked is not None and self._later_any_arm_refs_while_count_blocked():
+                if guard_blocked is not None:
                     if _is_closure_check_witness(rule):
                         self._record_blocked(
                             rule, guard_access, guard_blocked.category, list(guard_blocked.missing)
@@ -3333,21 +3227,19 @@ class _Run:
                     for name in _later_arm_names(guard_blocked):
                         if name not in missing:
                             missing.append(name)
-                if self._unconditional_causes_named():
-                    # Core v118: after the recorded list, every cause the
-                    # rule reaches whatever the unanswered inputs are.
-                    for name in self._unconditional_causes(rule):
-                        if name not in missing:
-                            missing.append(name)
+                # After the recorded list, every cause the rule reaches
+                # whatever the unanswered inputs are.
+                for name in self._unconditional_causes(rule):
+                    if name not in missing:
+                        missing.append(name)
                 self.blocked.append({"artifact_id": rule["id"], "code": BLOCK_ABSENT, "missing": missing})
                 disposition_row = {
                     "artifact_id": rule["id"],
                     "disposition": "blocked",
                     "pins": []
                 }
-                if self.use_v2:
-                    disposition_row["code"] = "DEPENDENCY_ABSENT"
-                    disposition_row["missing"] = missing
+                disposition_row["code"] = "DEPENDENCY_ABSENT"
+                disposition_row["missing"] = missing
                 self.dispositions.append(disposition_row)
                 self.resolved.add(rule["id"])
                 continue
@@ -3361,9 +3253,8 @@ class _Run:
                     "disposition": "inapplicable",
                     "pins": []
                 }
-                if self.use_v2:
-                    if winner:
-                        disposition_row["superseded_by"] = {"role": "package", "id": winner["id"], "version": winner["version"]}
+                if winner:
+                    disposition_row["superseded_by"] = {"role": "package", "id": winner["id"], "version": winner["version"]}
                 self.dispositions.append(disposition_row)
                 self.resolved.add(rule["id"])
                 continue
@@ -3394,12 +3285,11 @@ class _Run:
 
             pins = self.pins_for(rule, access)
             provenance = "assertion"
-            if self.use_v2:
-                for pin in pins:
-                    if pin.get("role") == "input" and pin.get("origin") == "declared_default":
-                        provenance = "declared_default"
-                        break
-            schema_ver = "v2" if self.use_v2 else "v1"
+            for pin in pins:
+                if pin.get("role") == "input" and pin.get("origin") == "declared_default":
+                    provenance = "declared_default"
+                    break
+            schema_ver = "v1"
             body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
             finding = {
                 "schema": f"derived-finding.{schema_ver}",
@@ -3410,11 +3300,7 @@ class _Run:
                 "pins": pins,
             }
             act = {"run_id": self.ctx.run_id, "finding": finding}
-            if self.use_v2:
-                self.schemas.validate_declared(finding)
-            else:
-                self.schemas.validate(PUBLICATION_ACT_SCHEMA, act)
-                self.schemas.validate_declared(finding)
+            self.schemas.validate_declared(finding)
             self.publications.append(Publication(act=act, finding=finding))
 
             self.symbol_publisher[symbol] = rule
@@ -3424,17 +3310,16 @@ class _Run:
                 "disposition": "published",
                 "pins": self.ledger_pins_for(rule, access)
             }
-            if self.use_v2:
-                disposition_row["finding_id"] = finding["id"]
-                disposition_row["act_id"] = _content_id("act:publication:", act)
-                disposition_row["symbol"] = symbol
+            disposition_row["finding_id"] = finding["id"]
+            disposition_row["act_id"] = _content_id("act:publication:", act)
+            disposition_row["symbol"] = symbol
             self.dispositions.append(disposition_row)
 
             self.symbols[symbol] = value
             if access.result_fact_type is not None:
                 self.symbol_result_fact_types[symbol] = access.result_fact_type
             # Downstream refs to this symbol pin THIS derived finding, as an input.
-            self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", provenance if self.use_v2 else None)
+            self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", provenance)
             self.resolved.add(rule["id"])
 
     def result(self) -> RunResult:
@@ -3481,7 +3366,7 @@ def _execute(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
         for rule in ctx.rules:
             if rule["id"] in state.resolved or not state.is_eligible(rule):
                 continue
-            if rule.get("schema") in ATTACHMENT_SCHEMAS:
+            if is_attachment(rule):
                 state.attempt_attachment(rule)
             else:
                 state.attempt(rule)
@@ -3541,10 +3426,6 @@ def run_and_record(
     a detectable open run, ADR-0008); the completion record carries the run's
     published/blocked surface and per-rule dispositions.
     """
-    use_v2 = any(
-        rule.get("schema") in RULE_V2_RECORD_SCHEMAS
-        for rule in ctx.rules
-    ) or _uses_attachment_machinery(ctx.rules)
     start_run(
         stream,
         record_id=start_record_id,
@@ -3553,7 +3434,6 @@ def run_and_record(
         governance_pins=ctx.governance_pins,
         adoption_pin=ctx.adoption_pin,
         adopted_packages=adopted_packages,
-        use_v2=use_v2,
     )
     result = run(ctx, schemas)
     published = [
@@ -3573,7 +3453,6 @@ def run_and_record(
             published=published,
             blocked=result.blocked,
             dispositions=result.dispositions,
-            use_v2=use_v2,
         )
     )
     return result

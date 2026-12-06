@@ -1,48 +1,33 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "derivation/artifact-package.v1",
-  "title": "Artifact package",
-  "description": "A closed manifest (ADR-0006 decision 6): exact member versions, scope as content, and — enforced by the package validator, not this schema alone — closure in both directions and unique output ownership (decision 7). Members are pins drawn from the one role vocabulary shared with rule-artifact role and publication/record pins (decision 9). Two members may publish the same symbol only if conflict_semantics is declared as content.",
-  "type": "object",
-  "properties": {
-    "schema": { "const": "artifact-package.v1" },
-    "id": { "type": "string", "minLength": 1 },
-    "version": { "type": "string", "pattern": "^v[0-9]+$" },
-    "scope": {
-      "type": "object",
-      "properties": {
-        "tax_year": { "type": "integer" },
-        "jurisdiction": { "type": "string", "minLength": 1 },
-        "family": { "type": "string", "minLength": 1 },
-        "effective_from": { "type": "string", "format": "date" }
-      },
-      "required": ["tax_year", "jurisdiction", "family"],
-      "additionalProperties": false
-    },
-    "members": {
-      "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "#/$defs/pin" }
-    },
-    "conflict_semantics": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "symbol": { "type": "string", "minLength": 1 },
-          "resolution": { "type": "string", "minLength": 1 }
-        },
-        "required": ["symbol", "resolution"],
-        "additionalProperties": false
-      }
-    }
-  },
-  "required": ["schema", "id", "version", "scope", "members"],
-  "additionalProperties": false,
+  "title": "Closed package admitting citation-name.v1",
   "$defs": {
-    "pin": {
-      "type": "object",
+    "exact_pin": {
+      "additionalProperties": false,
       "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "member": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
         "role": {
           "enum": [
             "parameter",
@@ -50,20 +35,603 @@
             "applicability",
             "field-mapping",
             "cross-form-bridge",
-            "input",
-            "choice",
-            "adoption",
-            "governance",
-            "engine",
-            "package",
-            "operation-semantics"
+            "form-field",
+            "source-family",
+            "source-closure-mapping",
+            "input-question",
+            "composition",
+            "fact-type",
+            "fact-type-bundle",
+            "citation",
+            "operation-semantics",
+            "dividend-universe",
+            "attachment-rule",
+            "checked-conclusion-binding",
+            "migration-artifact",
+            "family-block-explanation",
+            "answer-explanation",
+            "citation-name"
           ]
         },
-        "id": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "pattern": "^v[0-9]+$" }
+        "schema": {
+          "enum": [
+            "attachment-rule.v1",
+            "bundle.v1",
+            "checked-conclusion-binding.v1",
+            "citation.v1",
+            "dividend-universe.v1",
+            "fact-type.v1",
+            "form-field.v1",
+            "input-question.v1",
+            "migration-artifact.v1",
+            "operation-semantics.v1",
+            "parameter-declaration.v1",
+            "quantity-vocabulary.v1",
+            "role-canon.v1",
+            "rule-artifact.v1",
+            "source-closure-mapping.v1",
+            "source-family.v1",
+            "taxable-interest-composition.v1",
+            "family-block-explanation.v1",
+            "answer-explanation.v1",
+            "citation-name.v1"
+          ]
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
       },
-      "required": ["role", "id", "version"],
-      "additionalProperties": false
+      "required": [
+        "role",
+        "schema",
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "member_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^v[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "jurisdiction": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tax_year": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "family",
+        "jurisdiction",
+        "tax_year"
+      ],
+      "type": "object"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "rule-artifact.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "rule-artifact.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "attachment-rule.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "attachment-rule.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "attachment-rule.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "role": {
+                  "const": "attachment-rule"
+                },
+                "schema": {
+                  "const": "attachment-rule.v1"
+                }
+              },
+              "required": [
+                "role",
+                "schema"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "migration-artifact.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "migration-artifact.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "source-family.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "source-family.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "source-family.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "role": {
+                  "const": "source-family"
+                },
+                "schema": {
+                  "const": "source-family.v1"
+                }
+              },
+              "required": [
+                "role",
+                "schema"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "attachment-rule.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "attachment-rule.v1"
+            }
+          },
+          "members": {
+            "contains": {
+              "properties": {
+                "role": {
+                  "const": "attachment-rule"
+                },
+                "schema": {
+                  "const": "attachment-rule.v1"
+                }
+              },
+              "required": [
+                "role",
+                "schema"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "source-closure-mapping.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "source-closure-mapping.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "family-block-explanation.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "family-block-explanation.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "answer-explanation.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "answer-explanation.v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "members": {
+            "contains": {
+              "properties": {
+                "schema": {
+                  "const": "citation-name.v1"
+                }
+              },
+              "required": [
+                "schema"
+              ]
+            }
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admitted_schemas": {
+            "contains": {
+              "const": "citation-name.v1"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "admitted_schemas": {
+      "items": {
+        "enum": [
+          "attachment-rule.v1",
+          "bundle.v1",
+          "checked-conclusion-binding.v1",
+          "citation.v1",
+          "dividend-universe.v1",
+          "fact-type.v1",
+          "form-field.v1",
+          "input-question.v1",
+          "migration-artifact.v1",
+          "operation-semantics.v1",
+          "parameter-declaration.v1",
+          "quantity-vocabulary.v1",
+          "role-canon.v1",
+          "rule-artifact.v1",
+          "source-closure-mapping.v1",
+          "source-family.v1",
+          "taxable-interest-composition.v1",
+          "family-block-explanation.v1",
+          "answer-explanation.v1",
+          "citation-name.v1"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "composition_obligations": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "conflict_semantics": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "selected_producer": {
+            "$ref": "#/$defs/member_ref"
+          },
+          "symbol": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "selected_producer"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "entrypoints": {
+      "items": {
+        "$ref": "#/$defs/member_ref"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "input_bindings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fact_type": {
+            "$ref": "#/$defs/exact_pin"
+          },
+          "mode": {
+            "enum": [
+              "required",
+              "optional_default"
+            ]
+          },
+          "symbol": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "fact_type",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/member"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "package_checksum": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "artifact-package.v1"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "version": {
+      "pattern": "^v[0-9]+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "scope",
+    "admitted_schemas",
+    "members",
+    "input_bindings",
+    "entrypoints",
+    "composition_obligations",
+    "package_checksum"
+  ],
+  "type": "object"
 }

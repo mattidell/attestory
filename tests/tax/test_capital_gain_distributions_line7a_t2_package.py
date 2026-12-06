@@ -34,14 +34,14 @@ class MixedBox2aGraph(unittest.TestCase):
         hist = _load("f1099div.bundle.json")
         succ = _load("f1099div-box2a.bundle.json")
         package = {
-            "schema": "artifact-package.v5",
+            "schema": "artifact-package.v1",
             "id": "demo.package.mixed-box2a",
             "version": "v1",
             "scope": SCOPE,
-            "admitted_schemas": ["bundle.v2"],
+            "admitted_schemas": ["bundle.v1"],
             "members": [
-                {"role": "fact-type-bundle", "schema": "bundle.v2", "id": hist["id"], "version": hist["version"]},
-                {"role": "fact-type-bundle", "schema": "bundle.v2", "id": succ["id"], "version": succ["version"]},
+                {"role": "fact-type-bundle", "schema": "bundle.v1", "id": hist["id"], "version": hist["version"]},
+                {"role": "fact-type-bundle", "schema": "bundle.v1", "id": succ["id"], "version": succ["version"]},
             ],
             "input_bindings": [],
             "entrypoints": [
@@ -75,7 +75,7 @@ class MixedBox2aGraph(unittest.TestCase):
 class RawBox2aDownstreamRead(unittest.TestCase):
     def test_line9_collecting_raw_box2a_is_rejected(self) -> None:
         bad_line9: dict[str, Any] = {
-            "schema": "rule-artifact.v2",
+            "schema": "rule-artifact.v1",
             "id": "demo.rule.line9-raw-box2a",
             "version": "v1",
             "scope": {**SCOPE, "effective_from": "2025-01-01"},
@@ -94,15 +94,15 @@ class RawBox2aDownstreamRead(unittest.TestCase):
         family = _load("family.f1099div-2a.json")
         box2a = _load("f1099div-box2a.bundle.json")
         package = {
-            "schema": "artifact-package.v5",
+            "schema": "artifact-package.v1",
             "id": "demo.package.raw-box2a-line9",
             "version": "v1",
             "scope": SCOPE,
-            "admitted_schemas": ["bundle.v2", "rule-artifact.v2", "source-family.v1"],
+            "admitted_schemas": ["bundle.v1", "rule-artifact.v1", "source-family.v1"],
             "members": [
-                {"role": "fact-type-bundle", "schema": "bundle.v2", "id": box2a["id"], "version": box2a["version"]},
+                {"role": "fact-type-bundle", "schema": "bundle.v1", "id": box2a["id"], "version": box2a["version"]},
                 {"role": "source-family", "schema": "source-family.v1", "id": family["id"], "version": family["version"]},
-                {"role": "computation", "schema": "rule-artifact.v2", "id": bad_line9["id"], "version": "v1"},
+                {"role": "computation", "schema": "rule-artifact.v1", "id": bad_line9["id"], "version": "v1"},
             ],
             "input_bindings": [],
             "entrypoints": [{"id": bad_line9["id"], "version": "v1"}],

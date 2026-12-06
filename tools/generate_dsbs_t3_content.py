@@ -50,7 +50,7 @@ _NEW_CITIZEN_FILES = (
 )
 
 _NEW_MEMBERS = (
-    {"role": "fact-type-bundle", "schema": "bundle.v2", "id": "tax.us.2025.qdcg.vocabulary", "version": "v1"},
+    {"role": "fact-type-bundle", "schema": "bundle.v1", "id": "tax.us.2025.qdcg.vocabulary", "version": "v1"},
     {"role": "parameter", "schema": "parameter-declaration.v1", "id": "demo.parameter.qdcg-preferential-brackets.2025", "version": "v1"},
 )
 
@@ -59,15 +59,15 @@ def render() -> dict[str, bytes]:
     rendered: dict[str, bytes] = {}
 
     package_v6 = _load("package.core-calculations.v5.json")
-    package_v6["schema"] = "artifact-package.v4"
+    package_v6["schema"] = "artifact-package.v1"
     package_v6["version"] = "v6"
     package_v6["members"] = [dict(member) for member in package_v6["members"]]
     for member in package_v6["members"]:
         if member["id"] == "tax.us.2025.rule.form1040-line16":
-            member["schema"] = "rule-artifact.v3"
+            member["schema"] = "rule-artifact.v1"
             member["version"] = "v2"
     package_v6["admitted_schemas"] = sorted(
-        set(package_v6["admitted_schemas"]) | {"rule-artifact.v3"}
+        set(package_v6["admitted_schemas"]) | {"rule-artifact.v1"}
     )
     package_v6["members"].extend(dict(m) for m in _NEW_MEMBERS)
     # The package-graph reachability walker (package_validation.py §8) has no

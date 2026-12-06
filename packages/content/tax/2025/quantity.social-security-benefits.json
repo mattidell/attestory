@@ -3,6 +3,6 @@
   "quantities": [
     "social-security-benefits"
   ],
-  "schema": "quantity-vocabulary.v12",
+  "schema": "quantity-vocabulary.v1",
   "version": "v1"
 }

@@ -33,7 +33,7 @@ def _load(name: str) -> dict[str, Any]:
 
 def _mapping(family: dict[str, Any], horizon_key: str) -> dict[str, Any]:
     return {
-        "schema": "source-closure-mapping.v2",
+        "schema": "source-closure-mapping.v1",
         "id": f"{family['id']}.mapping",
         "version": "v1",
         "family": {"id": family["id"], "version": family["version"]},
@@ -401,7 +401,7 @@ class AttachmentVersionDispatchTest(unittest.TestCase):
             "itemizations": [],
             "completeness": {"required_answers": []},
         }
-        if schema == "attachment-rule.v8":
+        if schema == "attachment-rule.v1":
             citizen["accounts_for"] = []
         return citizen
 
@@ -419,19 +419,19 @@ class AttachmentVersionDispatchTest(unittest.TestCase):
         return run(ctx, self.schemas)
 
     def test_v6_and_v8_render_the_same_inherited_model(self) -> None:
-        v6_result = self._run_one("attachment-rule.v6")
-        v8_result = self._run_one("attachment-rule.v8")
+        v6_result = self._run_one("attachment-rule.v1")
+        v8_result = self._run_one("attachment-rule.v1")
         v6_value = v6_result.publications[0].finding["value"]
         v8_value = v8_result.publications[0].finding["value"]
         self.assertEqual(v6_value, v8_value)
 
     def test_v7_is_unknown_and_fails_loud(self) -> None:
         with self.assertRaises(KeyError):
-            self._run_one("attachment-rule.v7")
+            self._run_one("attachment-rule.v1")
 
     def test_v99_is_unknown_and_fails_loud(self) -> None:
         with self.assertRaises(KeyError):
-            self._run_one("attachment-rule.v99")
+            self._run_one("attachment-rule.v1")
 
 
 if __name__ == "__main__":

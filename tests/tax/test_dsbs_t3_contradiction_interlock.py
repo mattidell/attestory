@@ -46,7 +46,7 @@ def _act(index: int, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 def _finding(finding_id: str, fact_id: str, value: Any, **extra: Any) -> dict[str, Any]:
     finding: dict[str, Any] = {
-        "schema": "finding.v2",
+        "schema": "finding.v1",
         "id": finding_id,
         "fact_id": fact_id,
         "value": value,
