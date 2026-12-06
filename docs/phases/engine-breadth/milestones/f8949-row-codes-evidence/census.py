@@ -251,7 +251,9 @@ def synthetic_run(version: str, *, distinguish_box_b: bool = False) -> tuple[Jso
         acts = h.sale(acts, kind, term, tag=f"rowcodes.{tag}", proceeds=proceeds, basis=2000,
                       wash=wash, corrected=corrected)
     acts = h.answer(acts, **h.honest({row[1] for row in DEMO_ROWS}, loss=True))
-    acts = migrate_recorded_acts(acts)
+    # Since Stage 2A the harness finish runs the list on the one current core
+    # and leaves out the retired scalar companions; the sale objects carry the
+    # amounts (ADR 0092). No separate sale-only migration applies.
     run_id = "demo.rowcodes.mixed"
     with h.loader_entries(core), TemporaryDirectory() as tmp:
         surface = core.surface()
