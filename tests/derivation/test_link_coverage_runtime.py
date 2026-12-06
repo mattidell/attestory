@@ -421,7 +421,7 @@ class LinkCoverageDispatch(unittest.TestCase):
         self.assertIn("demo.finding.link.only", inputs)
         self.assertNotIn(PARAM_ID, {pin["id"] for pin in result.blocked[0].pins})
 
-    def test_attempt_outside_dispatch_fail_closes_scope_unbound(self) -> None:
+    def test_attempt_with_no_subject_rows_is_inapplicable(self) -> None:
         self.prepared.symbols[BOX1] = 1500
         self.prepared.symbol_pin[BOX1] = ("demo.finding.box1.runtime", "v1", "input", "assertion")
         self.prepared.sources.setdefault(LINKS, []).append("100")

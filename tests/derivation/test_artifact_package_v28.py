@@ -1,6 +1,8 @@
-"""ADR-0074: artifact-package.v28 admits rule-artifact.v8.
+"""ADR-0074 package admission on the current schema.
 
-v26 bytes stay untouched. v27 is reserved by another milestone.
+The ``artifact-package.v28.json`` example (schema ``artifact-package.v1``)
+validates, and a package whose member schema is absent from
+``admitted_schemas`` is rejected.
 """
 
 from __future__ import annotations

@@ -188,7 +188,8 @@ def _rule(**overrides: Any) -> dict[str, Any]:
 
 
 class DateCompareSchemaAdmission(unittest.TestCase):
-    """``rule-artifact.v14`` admits the node; its predecessors still reject it."""
+    """The current rule schema admits ``date_compare`` and ``shared_key_count``
+    and still rejects a malformed ``date_compare`` node."""
 
     def setUp(self) -> None:
         self.schemas = DerivationSchemas()
@@ -197,9 +198,8 @@ class DateCompareSchemaAdmission(unittest.TestCase):
         self.schemas.validate_declared(_rule())
 
     def test_shared_key_count_still_validates(self) -> None:
-        # Regression guard for "v14 is v13 plus one operator, nothing removed":
-        # an existing v13 shape (shared_key_count, ADR 0077 Part 1) still
-        # validates on v13 exactly as before this change.
+        # Adding date_compare removed nothing: the shared_key_count shape
+        # (ADR 0077 Part 1) still validates on the current rule schema.
         rule = {
             "schema": "rule-artifact.v1",
             "id": "demo.rule.adr0077.count",

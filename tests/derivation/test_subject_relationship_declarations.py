@@ -150,7 +150,7 @@ def _codes(result: Any) -> list[str]:
 
 
 class RuleArtifactV11Schema(unittest.TestCase):
-    """Schema-level shape: subject required; joined/direction paired; direction closed."""
+    """Schema-level shape: subject is optional; joined and direction are paired; direction is closed."""
 
     def _base(self) -> dict[str, Any]:
         return _v11_rule(
@@ -160,6 +160,11 @@ class RuleArtifactV11Schema(unittest.TestCase):
 
     def test_worked_shape_validates(self) -> None:
         DerivationSchemas().validate_declared(self._base())
+
+    def test_subject_is_optional(self) -> None:
+        rule = self._base()
+        rule.pop("subject")
+        DerivationSchemas().validate_declared(rule)
 
     def test_joined_without_direction_is_rejected(self) -> None:
         rule = self._base()

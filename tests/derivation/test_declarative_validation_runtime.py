@@ -169,7 +169,7 @@ class DeclarativeValidationRuntimeTest(unittest.TestCase):
 
     # -- closure / horizon: unclosed vs closed-empty --------------------
 
-    def test_unclosed_family_blocks_absent(self) -> None:
+    def test_unclosed_family_blocks_source_set_unclosed(self) -> None:
         ctx = self._ctx(sources=[], family_admitted=False)
         result = run(ctx, self.schemas)
         self.assertEqual(len(result.blocked), 1)
@@ -373,9 +373,8 @@ class DeclarativeValidationRuntimeTest(unittest.TestCase):
 
 
 class AttachmentVersionDispatchTest(unittest.TestCase):
-    """v8 must render the same inherited model as v6; v7/v99 stay unknown
-    and fail loud rather than silently mis-dispatching through the generic
-    rule path."""
+    """An ``attachment-rule.v1`` citizen dispatches to the attachment model
+    and publishes its requirement value."""
 
     schemas: ClassVar[DerivationSchemas]
 
@@ -418,12 +417,16 @@ class AttachmentVersionDispatchTest(unittest.TestCase):
         )
         return run(ctx, self.schemas)
 
-    def test_v6_and_v8_render_the_same_inherited_model(self) -> None:
-        v6_result = self._run_one("attachment-rule.v1")
-        v8_result = self._run_one("attachment-rule.v1")
-        v6_value = v6_result.publications[0].finding["value"]
-        v8_value = v8_result.publications[0].finding["value"]
-        self.assertEqual(v6_value, v8_value)
+    def test_attachment_rule_v1_publishes_its_requirement(self) -> None:
+        result = self._run_one("attachment-rule.v1")
+        self.assertEqual(len(result.publications), 1)
+        finding = result.publications[0].finding
+        self.assertEqual(finding["symbol"], "demo.version-attachment")
+        self.assertTrue(finding["value"]["required"])
+        self.assertEqual(
+            finding["value"]["triggers"],
+            [{"subtotal": "demo.subtotal", "value": "100", "over": True}],
+        )
 
 if __name__ == "__main__":
     unittest.main()

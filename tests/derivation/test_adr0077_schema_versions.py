@@ -1,11 +1,11 @@
-"""ADR 0077 "Schemas": the four successor versions and only what they add.
+"""ADR 0077 schema shapes on the current v1 schemas.
 
-``rule-artifact.v13`` copies v12 and adds ``shared_key_count``, an optional
-``basis``, and ``selection`` (with ``reads_subject_results`` and
-``member_fact_types``) as an alternative to ``value``. ``artifact-package.v35``
-copies v34 and admits v13. ``derived-finding.v3`` and
-``derivation-record.v10`` copy their predecessors and add ``derived`` to the
-pin ``origin`` enum. Every predecessor keeps rejecting what it rejected.
+``rule-artifact.v1`` admits ``shared_key_count`` (and nothing else on that
+node), an optional four-group ``basis``, and ``selection`` (with
+``reads_subject_results`` and ``member_fact_types``) as an alternative to
+``value``; ``joined`` still needs ``subject``. ``artifact-package.v1`` admits a
+``rule-artifact.v1`` member only when its schema is admitted. The derived-finding
+and derivation-record schemas admit ``derived`` as a pin ``origin``.
 """
 
 from __future__ import annotations
@@ -213,11 +213,8 @@ class ArtifactPackageV35(unittest.TestCase):
             "package_checksum": "0" * 64,
         }
 
-    def test_v35_admits_v13_and_v12(self) -> None:
-        schemas = DerivationSchemas()
-        for member in ("rule-artifact.v1", "rule-artifact.v1", "rule-artifact.v1"):
-            with self.subTest(member=member):
-                schemas.validate_declared(self._package("artifact-package.v1", member))
+    def test_package_admits_rule_artifact_v1(self) -> None:
+        DerivationSchemas().validate_declared(self._package("artifact-package.v1", "rule-artifact.v1"))
 
     def test_member_schema_must_be_admitted(self) -> None:
         package = self._package("artifact-package.v1", "rule-artifact.v1")
