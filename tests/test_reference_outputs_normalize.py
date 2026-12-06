@@ -7,6 +7,7 @@ tests/test_reference_outputs.py. These tests run no derivation.
 from __future__ import annotations
 
 import copy
+from functools import cache
 import json
 import lzma
 import re
@@ -206,17 +207,23 @@ def test_materialize_pins_the_current_tree() -> None:
         {"act_id": "demo.genesis", "kind": "horizon-genesis", "payload": {
             "family": {"id": "tax.us.2025.w2"}, "scope": {"tax-year": "2025", "subject": "demo.primary"},
             "horizon_id": "demo.h0"}},
+        {"act_id": "demo.assert", "kind": "assertion", "payload": {"finding": {
+            "schema": "finding.v1", "id": "demo.finding", "fact_id": "rounding.convention|tax-year=2025",
+            "value": "half_up", "basis": "attested", "evidence_ids": []}}},
     ]}
     acts = ro.materialize(person)
-    assert [act["kind"] for act in acts] == ["bundle-adoption", "horizon-genesis", "package-adoption"]
-    assert [act["committed_against"] for act in acts] == [0, 1, 2]
+    assert [act["kind"] for act in acts] == ["bundle-adoption", "horizon-genesis", "assertion", "package-adoption"]
+    assert [act["committed_against"] for act in acts] == [0, 1, 2, 3]
+    newest = max((ro.KERNEL_SCHEMAS).glob("finding.v*.schema.json"), key=lambda p: int(p.name.split(".v")[1].split(".")[0]))
+    assert acts[2]["payload"]["finding"]["schema"] == newest.name.removesuffix(".schema.json")
     package = ro.current_package()
     assert acts[1]["payload"]["family"] == {
         "id": "tax.us.2025.w2",
         "version": next(m["version"] for m in package["members"] if m["id"] == "tax.us.2025.w2"),
     }
-    assert acts[2]["payload"]["package"]["version"] == package["version"]
+    assert acts[3]["payload"]["package"]["version"] == package["version"]
     assert person["acts"][0]["payload"]["family"] == {"id": "tax.us.2025.w2"}
+    assert person["acts"][1]["payload"]["finding"]["schema"] == "finding.v1"
     with pytest.raises(ValueError, match="not a member"):
         ro.materialize({"bundles": ["demo.no-such-bundle"], "acts": []})
 
@@ -235,22 +242,30 @@ def _ids(node: Any, key: str = "") -> list[str]:
     return [node] if isinstance(node, str) and key in ID_KEYS else []
 
 
+@cache
+def _fixture_text(path: Path) -> str:
+    return lzma.decompress(path.read_bytes()).decode("utf-8")
+
+
+DEPENDS_ON = re.compile(r'"depends_on":\[([^\]]*)\]')
+
+
 def test_committed_fixtures_hold_no_local_paths_and_only_synthetic_ids() -> None:
     # envelope_scan cannot read inside the .xz files, so check them here.
+    # The records are scanned as text: parsing 100 MB of JSON would cost
+    # most of the fast-lane budget.
     for path in (ro.INPUTS, ro.RECORDS):
-        text = lzma.decompress(path.read_bytes()).decode("utf-8")
+        text = _fixture_text(path)
         assert not ro.LOCAL_PATH.search(text), path.name
-        assert not re.search(r"@[A-Za-z0-9-]+\.[A-Za-z]{2,}", text), path.name
-    inputs = ro.load_inputs()
-    bad = sorted({i for person in inputs.values() for i in _ids(person["acts"]) if not ALLOWED_ID.match(i)})
+        assert "@" not in text, path.name
+    inputs = json.loads(_fixture_text(ro.INPUTS))
+    bad = sorted({i for i in _ids(inputs["pool"]) if not ALLOWED_ID.match(i)})
     assert not bad, bad[:10]
     refs = {
         ref.split(":", 1)[1].removeprefix("finding~")
-        for record in ro.load_records().values()
-        for section in ("rows", "publications")
-        for entry in (record.get(section) or {}).values()
-        for item in (entry if isinstance(entry, list) else [entry])
-        for ref in item.get("depends_on", [])
+        for listed in set(DEPENDS_ON.findall(_fixture_text(ro.RECORDS)))
+        for ref in json.loads(f"[{listed}]")
     }
+    assert refs
     bad = sorted(ref for ref in refs if not ALLOWED_ID.match(ref))
     assert not bad, bad[:10]

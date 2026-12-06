@@ -58,6 +58,7 @@ EXCLUDED = FIXTURES / "excluded.json"
 ALLOWED = FIXTURES / "allowed_differences.json"
 
 CONTENT = REPO / "packages/content/tax/2025"
+KERNEL_SCHEMAS = REPO / "packages/schemas/kernel"
 RELEASES = REPO / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
 RECORD_FORMAT = "reference-record.1"
 INPUT_FORMAT = "reference-inputs.2"
@@ -90,7 +91,7 @@ Acts = list[Json]
 
 def _newest(paths: Iterable[Path]) -> Path:
     def number(path: Path) -> int:
-        match = re.search(r"\.v(\d+)\.json$", path.name)
+        match = re.search(r"\.v(\d+)(?:\.schema)?\.json$", path.name)
         return int(match.group(1)) if match else -1
 
     return max(paths, key=number)
@@ -139,6 +140,12 @@ def bundle_body(bundle_id: str) -> Json:
     return _bundle_bodies()[bundle_id, version]
 
 
+@cache
+def newest_finding_schema() -> str:
+    """The newest kernel finding schema in the tree (``finding.vN``)."""
+    return _newest(KERNEL_SCHEMAS.glob("finding.v*.schema.json")).name.removesuffix(".schema.json")
+
+
 def materialize(person: Mapping[str, Any]) -> Acts:
     """A runnable act list from version-free person acts and the current tree.
 
@@ -148,6 +155,7 @@ def materialize(person: Mapping[str, Any]) -> Acts:
     package and release.
     """
     families = _member_versions("source-family")
+    finding_schema = newest_finding_schema()
     acts: Acts = []
 
     def append(act_id: str, kind: str, payload: Json) -> None:
@@ -166,6 +174,9 @@ def materialize(person: Mapping[str, Any]) -> Acts:
             if family_id not in families:
                 raise ValueError(f"family {family_id} is not a member of the current package")
             payload["family"] = {"id": family_id, "version": families[family_id]}
+        finding = payload.get("finding") or (payload.get("member") or {}).get("finding")
+        if isinstance(finding, dict):
+            finding["schema"] = finding_schema
         append(act["act_id"], act["kind"], payload)
     package = current_package()
     release = current_release()

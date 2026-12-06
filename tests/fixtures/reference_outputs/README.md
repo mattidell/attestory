@@ -43,8 +43,9 @@ current record (`person_acts`):
 `materialize` turns an input into a runnable list on whatever tree is
 checked out: it adopts the current package's version of each named bundle,
 fills each family pin with the current package's family version, numbers the
-envelopes, and appends the adoption of the newest core-calculations package
-and release. Proof: every one of the 929 lists, run this way on v125, gives
+envelopes, sets every finding to the newest kernel finding schema
+(`finding.vN` under `packages/schemas/kernel/`), and appends the adoption of
+the newest core-calculations package and release. Proof: every one of the 929 lists, run this way on v125, gives
 the same record as the full migrated history did.
 
 ## Corpus
@@ -65,7 +66,9 @@ Total 929 in the oracle, 12 excluded (`excluded.json`). Not included:
 block-code-kept, f1099k-box4-withholding and f8949-row-codes, whose census
 scripts build their cases inline.
 
-Nonzero published values reached (lists): Form 1098 / Schedule A line 8a 9;
+Nonzero published values reached (lists; counted on the report row's
+published value for the named symbol, or the page line's value):
+Schedule A line 8a from Form 1098 (`tax.us.2025.schedule-a.line8a`) 5;
 Form W-2G Schedule 1 line 8b 6 and line 25c 6; student loan Schedule 1 line
 21 7; EIC line 27a 19; Schedule 8812 line 14 9 and Form 1040 line 19 9;
 Form 1099-K box 4 line 25b 4; line 24 39; line 34 21; line 37 5.
@@ -120,9 +123,21 @@ record:
   sale-row display, explanation graph, disposition nodes, provenance blocks;
 * the rendered HTML page;
 * which rule text or citation produced a value (composition pins, above);
-* how a history reached its current state: corrections, retractions,
-  withdrawals and handovers are collapsed in the inputs, so the oracle does
-  not exercise them (the kernel's own tests do).
+* how a history reached its current state. The inputs hold only current
+  findings, so corrections (a later finding for the same fact), retractions,
+  members withdrawn from a current family, family handovers and migration
+  acts are no longer exercised by the oracle. Their behavior is covered
+  elsewhere; Stage 2A-3 must keep these tests (or name their replacement):
+  `tests/test_currency.py`, `tests/test_correction_authority.py`,
+  `tests/test_correction_current_core.py`, `tests/test_member_restoration.py`,
+  `tests/test_family_handover_fold.py`, `tests/test_family_handover_actlog.py`,
+  `tests/test_family_handover_recording.py`,
+  `tests/test_migration_retraction_repair.py`,
+  `tests/test_scoped_supersession_new_write_step.py`,
+  `tests/test_save_fold_equivalence.py` and, through the live coordinator,
+  `tests/test_f1099k_statement_removal_increment_c.py`,
+  `tests/test_f1099k_box4_orphan_live.py` and
+  `tests/test_nominee_consequences_live.py`.
 
 Other limits: only surfaces the corpus reaches are covered (see the counts
 above; Form 1099-K box 4 and line 37 are thin), two dependencies on derived
