@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; ready for Stage 1 execution.  
+**Status:** Owner-approved direction; Stage 1 in execution. Stages 4–7 are provisional plans, design-reviewed when reached.  
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -52,6 +52,29 @@ These owner decisions govern every stage below so incoming agents do not have to
 
 ---
 
+## 2a. Owner Rulings on Execution (2026-12-05)
+
+- Agents may read and edit any document in the repository, including `docs/governance/`, `docs/adr/`, published schemas, content and `packages/kernel/`. Stage 1 rewrites the agent requirements to match.
+- Keep only what is needed. Cheap mechanical checks stay; other guardrails go. Nothing has to be kept as-is; everything is subject to rewrite.
+- ADR decisions are not carried over wholesale. Each accepted decision gets a short critique and a disposition (keep in a spec, rewrite, or retire) in a mapping table; only decisions that survive critique enter the specs.
+- Stages may be split into as many PRs as makes sense. Reviews are unlimited: review and repair until a review is clean.
+- Execution pauses before Stage 2B to settle the operative-defaults design with the owner. Product changes are intended there.
+- Stages 4–7 are provisional; their design is reviewed when each is reached.
+- The foreman orchestrates with sub-agents and merges each PR on a green `verify`.
+
+## 2b. Execution Split
+
+| PR | Content |
+| :--- | :--- |
+| **1a** | Lean `AGENTS.md` and `docs/workflow.md`; archive `PROJECT_PLANNING.md`, `docs/roles/`, `docs/process/`; retire `tools/foreman_context.py`, `tools/foreman_context_followup.py`, `tools/build_orientation_block.py`, the session-start hook (`tools/worktree_state_hook.py`, which depends on the capsule tool; agents run `git status` instead), and the statutory checks in `tools/governance_lint.py` (keep the cheap mechanical ones); retire their tests. |
+| **1b** | `docs/design-invariants.md` and `docs/glossary.md` distilled from `docs/governance/`, which is archived. |
+| **1c** | `docs/adr/` critique table (each accepted decision: keep / rewrite / retire, with a one-line reason), the ~6 living specs from the kept decisions, `docs/domain/` notes; archive `docs/adr/`. |
+| **2A-1** | Reference outputs: migrate every recorded list and demo case to the current core and commit its report rows, publications and saved page as synthetic reference files, with a test comparing a run to them (ignoring package pins and generated ids). This is the oracle for "zero tax-behavior change". Tag `pre-1.0-squash` on `main` before 2A-2 merges. |
+| **2A-2** | Schema and content squash to `v1`; collapse version-keyed engine code; synthetic `v1 → v2` mechanism fixtures. Must match the 2A-1 reference outputs. |
+| **2A-3** | Retarget tests onto the canonical package; retire tests that only guarded dead versions, each naming the current test that still covers its behavior; record the new CI and local baseline. |
+
+---
+
 ## 3. Measured Baseline (Pre-Plan Snapshot)
 
 Measured on the repository prior to Stage 1 so every stage can report concrete deltas:
@@ -90,7 +113,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `[ ]` Pending | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
 | **2A** | `[ ]` Pending | Pure Pre-1.0 Squash (175→~58 schemas, 115→1 core) & test retargeting (zero tax-behavior change) | 1–1.5 weeks | Cleanest CI before/after delta; slashes grep noise & engine version-branching; tests guard live package |
-| **2B** | `[ ]` Pending | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions |
+| **2B** | `[ ]` Paused for design | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions |
 | **3** | `[ ]` Pending | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before scaling |
 | **4** | `[ ]` Pending | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
 | **5** | `[ ]` Pending | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
