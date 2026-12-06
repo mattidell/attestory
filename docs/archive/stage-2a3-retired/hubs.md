@@ -121,3 +121,10 @@ Expectations changed:
 | test_r2_known_gap_two_box_1_amounts_of_100_40_block_the_attachment → test_r2_two_box_1_amounts_of_100_40_keep_their_cents_and_tie_out | subtotal 201, attachment blocked ITEMIZATION_TIE_OUT_VIOLATION | subtotal 200.8, line 8b 201, attachment not blocked | The known gap is closed on the current core (subtotals keep cents). |
 | 1099-K path, unresolved statement | box 4 = 150 | a circumstance answer omitted; box 4 recorded in the box 4 family | Box 4 no longer makes a statement unresolved. |
 | Hand values (cases 1 to 4) | — | unchanged | — |
+
+Retired after review:
+
+| Test | Why | Now covered by |
+| --- | --- | --- |
+| WithholdingLines::test_1099k_box4_recorded_and_summed_nowhere_is_a_parked_stop_condition | Claimed Form 1099-K box 4 is summed nowhere; on v1 line 25b requires the 1099-K box 4 subtotal. It checked a fact name the current rule never used, so it passed vacuously. | tests/test_f1099k_box4_withholding_live.py; reference output demo/coverage/f1099k-box4-50 |
+| WithholdingLines::test_line25c_is_always_zero | Claimed line 25c has no route; on v1 it sums W-2G box 4. It passed only because the upgrade helper closed the W-2G family empty. | tests/test_w2g_gambling.py cases 1-2; reference outputs demo/coverage/w2g-6000 and wages-50000 |

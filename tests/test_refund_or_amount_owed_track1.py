@@ -395,10 +395,6 @@ _BOX4_FAMILIES = {
     "f1099int-b4": ("f1099int-box4.bundle.json", "tax.us.2025.f1099int.b4", "v1", "tax.us.2025.f1099int.b4.source-closure"),
     "f1099div-b4": ("f1099div-box4.bundle.json", "tax.us.2025.f1099div.b4", "v1", "tax.us.2025.f1099div.b4.source-closure"),
     "f1099r-b4": ("f1099r-ira.bundle.v3.json", "tax.us.2025.f1099r.box4", "v1", "tax.us.2025.f1099r.box4.source-closure"),
-    # Form 1099-K box 4 is a Track 1 stop-condition finding, not built (see
-    # rule.form1040-line25b.json's own notes): it stays recorded and summed
-    # nowhere, same as P0 found it. Line 25b therefore sums three document
-    # subtotals, not four.
 }
 
 
@@ -473,23 +469,6 @@ class WithholdingLines(unittest.TestCase):
         self.assertEqual(_value(pubs, LINE25D), Decimal("4650"))
         self.assertEqual(_missing_names(blocked, "form1040-line25d"), [])
 
-    def test_1099k_box4_recorded_and_summed_nowhere_is_a_parked_stop_condition(self) -> None:
-        """Documents the Track 1 stop condition (rule.form1040-line25b.json's
-        own notes): Form 1099-K box 4 is already recorded
-        (tax.us.2025.f1099k.box4-federal-withholding) but has no family of
-        its own on line 25b. A new source family naming that already-
-        published fact type as its member_predicate would retroactively
-        require member-transition for every existing plain-assertion use
-        of it (packages/kernel/findings.py SC-R1,
-        registry.family_member_predicates is loaded from the whole content
-        corpus, unscoped by package version), breaking existing tests on
-        main; reusing the box-1a family's own closure to publish a second
-        subtotal is independently forbidden by ADR-0016. Parked for the
-        owner -- not built this track."""
-        self.assertNotIn(
-            "tax.us.2025.f1099k.box4-withholding-subtotal",
-            _load("rule.form1040-line25b.json")["requires"],
-        )
 
     def test_1099div_box4_feeds_line25b(self) -> None:
         acts = _withholding_base()
@@ -536,12 +515,6 @@ class WithholdingLines(unittest.TestCase):
         self.assertEqual(_value(pubs, LINE25B), Decimal("60"))
         self.assertEqual(_missing_names(blocked, "form1040-line25b"), [])
 
-    def test_line25c_is_always_zero(self) -> None:
-        acts = _withholding_base()
-        acts = _finish_v52(acts, "line 25c has no route and is always zero")
-        pubs, blocked = _run_v52(acts, "demo.roaot1.25c")
-        self.assertEqual(_value(pubs, LINE25C), Decimal("0"))
-        self.assertEqual(_missing_names(blocked, "form1040-line25c"), [])
 
     def test_one_w2_box1_no_box2_blocks_naming_the_fact(self) -> None:
         """Repair round 1: line 25a v2 requires the current box-2 count to
