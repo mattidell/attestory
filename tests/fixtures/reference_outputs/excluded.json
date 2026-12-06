@@ -1,0 +1,64 @@
+{
+  "excluded": {
+    "demo/blocked-cause-named/sale-w-st/scope-withheld": {
+      "error": "FindingModelError",
+      "message": "finding references unknown fact: tax.us.2025.f1099b.covered-w-st.source-closure|family-horizon=demo.sfa.demo.bcn.wloss.f1099b.covered-w-st.h1,tax-year=2025",
+      "stage": "preparation"
+    },
+    "recorded/v81/case/a_corrected_basis_missing": {
+      "error": "FindingModelError",
+      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property",
+      "stage": "migration"
+    },
+    "recorded/v81/v80/carried_probe_e_basis_object_missing": {
+      "error": "FindingModelError",
+      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property",
+      "stage": "migration"
+    },
+    "recorded/v82/p0_d1_codeb_negative_proceeds/honest": {
+      "error": "FindingModelError",
+      "message": "finding demo.sfa.d1codeb.f1099b.code-b-st.member1 value does not conform to tax.us.2025.f1099b.code-b-st-txn: -500 is less than the minimum of 0",
+      "stage": "migration"
+    },
+    "recorded/v82/p0_d1_covered_negative_proceeds/honest": {
+      "error": "FindingModelError",
+      "message": "finding demo.sfa.d1covered.f1099b.covered-st.member1 value does not conform to tax.us.2025.f1099b.covered-st-txn: -500 is less than the minimum of 0",
+      "stage": "migration"
+    },
+    "recorded/v82/p0_d1_no1099b_negative_proceeds/honest": {
+      "error": "FindingModelError",
+      "message": "finding demo.sfa.d1no1099b.f8949.no1099b-st.member1 value does not conform to tax.us.2025.f8949.no1099b-st-txn: -500 is less than the minimum of 0",
+      "stage": "migration"
+    },
+    "recorded/v82/p0_d1_noncovered_negative_proceeds/honest": {
+      "error": "FindingModelError",
+      "message": "finding demo.sfa.d1noncovered.f1099b.noncovered-st.member1 value does not conform to tax.us.2025.f1099b.noncovered-st-txn: -500 is less than the minimum of 0",
+      "stage": "migration"
+    },
+    "recorded/v82/p0_d1_w_negative_proceeds/honest": {
+      "error": "FindingModelError",
+      "message": "finding demo.sfa.d1w.f1099b.covered-w-st.member1 value does not conform to tax.us.2025.f1099b.covered-w-st-txn: -500 is less than the minimum of 0",
+      "stage": "migration"
+    },
+    "recorded/v83/returns/case/a_corrected_basis_missing/recorded": {
+      "error": "FindingModelError",
+      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property",
+      "stage": "migration"
+    },
+    "recorded/v83/returns/v80/carried_duplicate_horizon/recorded": {
+      "error": "HorizonModelError",
+      "message": "horizon id already recorded: demo.ns.p0b.shared.h0",
+      "stage": "migration"
+    },
+    "recorded/v83/returns/v80/carried_probe_e_basis_object_missing/recorded": {
+      "error": "FindingModelError",
+      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property",
+      "stage": "migration"
+    },
+    "recorded/v83/returns/v80/v80_c_basis_object_missing/recorded": {
+      "error": "FindingModelError",
+      "message": "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: 'basis' is a required property",
+      "stage": "migration"
+    }
+  }
+}

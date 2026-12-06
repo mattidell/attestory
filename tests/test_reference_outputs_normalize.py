@@ -1,0 +1,187 @@
+"""Fast checks of the reference-output normalizer, diff and allowlist.
+
+The oracle itself (running the committed inputs) is in
+tests/test_reference_outputs.py. These tests run no derivation.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tools import reference_outputs as ro
+
+PKG = "tax.us.2025.package.core-calculations"
+F1 = "finding:derived:" + "a" * 24
+F2 = "finding:derived:" + "b" * 24
+ACT = "act:publication:" + "c" * 24
+
+
+def saved(package_version: str = "v125", f1: str = F1, f2: str = F2, run_id: str = "demo.run.1") -> dict[str, Any]:
+    adoption = {"id": PKG, "role": "adoption", "version": package_version}
+    return {
+        "outcome": "success",
+        "findings": {
+            f1: {"schema": "derived-finding.v2", "id": f1, "symbol": "demo.sym.a", "value": "10", "version": "v2",
+                 "pins": [adoption, {"id": "demo.finding.wages", "origin": "assertion", "role": "input", "version": "v1"},
+                          {"id": "demo.parameter.rate", "role": "parameter", "version": "v3"},
+                          {"id": "demo.rule.a", "role": "computation", "version": "v7"}]},
+            f2: {"schema": "derived-finding.v2", "id": f2, "symbol": "demo.sym.default", "value": "0", "version": "v2",
+                 "pins": [adoption], "resolved_input": {"fact_id": "demo.sym.default", "origin": "declared_default"}},
+        },
+        "report": {
+            "run_id": run_id, "stop_reason": "saturated", "current": False,
+            "authorization_status": "AUTHORIZATION_ABSENT", "authorization_grant_id": None,
+            "dispositions": [
+                {"artifact_id": "demo.rule.a", "disposition": "published", "symbol": "demo.sym.a",
+                 "finding_id": f1, "act_id": ACT, "pins": [adoption]},
+                {"artifact_id": "demo.rule.b", "disposition": "blocked", "code": "DEPENDENCY_ABSENT",
+                 "missing": ["demo.z", "demo.y"],
+                 "pins": [adoption, {"id": f1, "origin": "derived", "role": "input", "version": "v2"},
+                          {"id": "demo.citation.b", "role": "citation", "version": "v1"}]},
+            ],
+        },
+        "model": {
+            "runId": run_id,
+            "sections": [
+                {"id": "line-1", "field": {"id": "demo.form.line-1", "label": "Line 1", "version": "v4"},
+                 "resolved": {"disposition": "published_value", "value": 10, "act": {"run_id": run_id}}},
+                {"id": "line-2", "field": {"id": "demo.form.line-2", "label": "Line 2", "version": "v4"},
+                 "resolved": {"disposition": "blocked", "value": None, "activeCodes": ["Z_CODE", "A_CODE"],
+                              "reasons": [{"sentence": "Any wording at all."}]}},
+            ],
+            "attachments": [{"id": "demo.rule.attachment.x", "title": "X",
+                             "resolved": {"act": None, "activeCodes": [], "disposition": "guard_inapplicable"}}],
+        },
+    }
+
+
+def test_record_keeps_invariants() -> None:
+    record = ro.normalize(saved())
+    assert record["run"] == {"stop_reason": "saturated", "authorization_status": "AUTHORIZATION_ABSENT",
+                             "current": False}
+    assert record["rows"]["demo.rule.a"] == {
+        "disposition": "published", "symbol": "demo.sym.a", "value": "10",
+        "depends_on": ["assertion:demo.finding.wages", "parameter:demo.parameter.rate"],
+    }
+    assert record["rows"]["demo.rule.b"] == {
+        "disposition": "blocked", "code": "DEPENDENCY_ABSENT", "missing": ["demo.y", "demo.z"],
+        "depends_on": ["derived:finding~demo.sym.a"],
+    }
+    assert record["publications"] == {
+        "demo.sym.default": {"value": "0", "depends_on": [], "origin": "declared_default"},
+    }
+    assert record["lines"] == {
+        "demo.form.line-1": {"disposition": "published_value", "value": 10},
+        "demo.form.line-2": {"disposition": "blocked", "value": None, "codes": ["A_CODE", "Z_CODE"]},
+    }
+    assert record["attachments"] == {"demo.rule.attachment.x": {"disposition": "guard_inapplicable"}}
+
+
+def test_versions_generated_ids_run_ids_and_wording_are_normalized_away() -> None:
+    base = ro.normalize(saved())
+    other = saved(package_version="v1", f1="finding:derived:" + "d" * 24, f2="finding:derived:" + "e" * 24,
+                  run_id="demo.run.2")
+    for pin in other["findings"]["finding:derived:" + "d" * 24]["pins"]:
+        pin["version"] = "v1"
+    other["model"]["sections"][1]["resolved"]["reasons"] = [{"sentence": "Rewritten."}]
+    other["model"]["sections"][0]["field"]["label"] = "Renamed"
+    other["report"]["dispositions"].reverse()
+    other["model"]["sections"].reverse()
+    assert ro.normalize(other) == base
+
+
+def test_behavior_changes_are_seen() -> None:
+    base = ro.normalize(saved())
+    changed = saved()
+    changed["findings"][F1]["value"] = "11"
+    changed["report"]["dispositions"][1]["code"] = "DEPENDENCY_INVALID"
+    changed["findings"][F1]["pins"].append({"id": "demo.finding.extra", "origin": "assertion", "role": "input"})
+    changed["model"]["sections"][0]["resolved"]["disposition"] = "computed_zero"
+    paths = {d["path"]: d["change"] for d in ro.diff_records(base, ro.normalize(changed))}
+    assert paths == {
+        "rows/demo.rule.a/value": "changed",
+        "rows/demo.rule.a/depends_on": "changed",
+        "rows/demo.rule.b/code": "changed",
+        "lines/demo.form.line-1/disposition": "changed",
+    }
+
+
+def test_removed_row_and_failure_outcome() -> None:
+    base = ro.normalize(saved())
+    fewer = saved()
+    del fewer["report"]["dispositions"][1]
+    removed = ro.diff_records(base, ro.normalize(fewer))
+    assert {d["path"] for d in removed} == {"rows/demo.rule.b/disposition", "rows/demo.rule.b/code",
+                                             "rows/demo.rule.b/missing", "rows/demo.rule.b/depends_on"}
+    assert all(d["change"] == "removed" for d in removed)
+    failed = ro.normalize({"outcome": "error", "error": "ValueError", "message": "at /Users/x/y v12"})  # envelope-scan: allow
+    assert failed == {"format": ro.RECORD_FORMAT, "outcome": "error", "error": "ValueError"}
+    refused = ro.normalize({"outcome": "refused", "error": "refusal", "message": "package v125 at /tmp/a"})
+    assert refused["reason"] == "package v# at <path>"
+
+
+def test_row_naming_an_unpublished_finding_is_an_error() -> None:
+    broken = saved()
+    del broken["findings"][F1]
+    with pytest.raises(ValueError, match="not published"):
+        ro.normalize(broken)
+
+
+def test_allowlist_matches_and_reports_unused(tmp_path: Path) -> None:
+    path = tmp_path / "allowed.json"
+    path.write_text(json.dumps({"allowed": [
+        {"list": "recorded/v83/*", "path": "rows/demo.rule.a/*", "reason": "rule a retired on purpose"},
+        {"list": "demo/*", "path": "lines/*", "reason": "never used"},
+    ]}))
+    allowed = ro.load_allowed(path)
+    diff = {"path": "rows/demo.rule.a/value", "change": "changed", "expected": "1", "actual": "2"}
+    other = {"path": "rows/demo.rule.b/code", "change": "changed", "expected": "A", "actual": "B"}
+    unexpected, unused = ro.classify({"recorded/v83/x": [diff, other], "recorded/v84/y": [diff]}, allowed)
+    assert unexpected == {"recorded/v83/x": [other], "recorded/v84/y": [diff]}
+    assert unused == [allowed[1]]
+    report = ro.format_report(unexpected, unused)
+    assert "rows/demo.rule.b/code" in report and "never used" in report
+
+
+def test_allowlist_entry_needs_a_reason(tmp_path: Path) -> None:
+    path = tmp_path / "allowed.json"
+    path.write_text(json.dumps({"allowed": [{"list": "*", "path": "*", "reason": " "}]}))
+    with pytest.raises(ValueError, match="reason"):
+        ro.load_allowed(path)
+
+
+def test_committed_allowlist_is_well_formed() -> None:
+    ro.load_allowed()
+
+
+def test_xz_dump_is_reproducible(tmp_path: Path) -> None:
+    value = {"b": [1, 2], "a": {"c": "d"}}
+    first, second = tmp_path / "1.json.xz", tmp_path / "2.json.xz"
+    ro._dump_xz(first, value)
+    ro._dump_xz(second, copy.deepcopy(value))
+    assert first.read_bytes() == second.read_bytes()
+    assert ro._load_xz(first) == value
+
+
+def test_structured_values_lose_generated_ids_and_versions() -> None:
+    def with_itemization(f1: str, version: str) -> dict[str, Any]:
+        run = saved(f1=f1)
+        run["findings"][f1]["value"] = {
+            "rows": [{"finding_id": f1, "value": "5"}],
+            "source_family": {"id": "demo.family", "version": version},
+            "note": f"see {f1}",
+        }
+        return run
+
+    record = ro.normalize(with_itemization(F1, "v3"))
+    assert record["rows"]["demo.rule.a"]["value"] == {
+        "rows": [{"finding_id": "finding~demo.sym.a", "value": "5"}],
+        "source_family": {"id": "demo.family"},
+        "note": "see finding~demo.sym.a",
+    }
+    assert ro.normalize(with_itemization("finding:derived:" + "f" * 24, "v1")) == record
