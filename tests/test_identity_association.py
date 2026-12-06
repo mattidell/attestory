@@ -163,9 +163,9 @@ class TestProductionSchemaIds(unittest.TestCase):
     def test_acquisition_type_is_seam6_circumstance(self) -> None:
         self.assertEqual(ACQUISITION_FACT_TYPE, OBLIGATION_ACQUISITION_FACT_TYPE_ID)
 
-    def test_derived_finding_v2_is_the_published_finding_schema(self) -> None:
+    def test_derived_finding_is_the_published_finding_schema(self) -> None:
         manifest = _load(PUBLISHED_DERIVATION)
-        self.assertIn("derived-finding.v2.schema.json", manifest)
+        self.assertIn("derived-finding.v1.schema.json", manifest)
 
     def test_fixture_fact_ids_compose_from_production_types(self) -> None:
         a1 = _example("finding.v2.acquisition-a1.json")

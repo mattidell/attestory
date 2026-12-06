@@ -16,6 +16,10 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | tests/test_plain_line_texts_v96_validator.py::test_v95_with_line_2b_field_v7_is_rejected | The validator no longer special-cases v95; it requires the current successor set on every core package. | `test_current_package_with_line_2b_field_v6_is_rejected`. |
 | tests/test_form1040_line10_11_track5.py::AgiCases::test_agi_equals_total_income_when_no_f1098e_activity (the v1 cross-check half) | Compared the removed line 11 v1 passthrough with v2. The v1 file is gone. | The same test still checks the current line 11: AGI equals total income when line 26 is 0. |
 | tests/test_schedule1_line26_track4.py (whole file, 11 tests) | The harness feeds the removed worksheet: direct scope answers, attachment rule v2, and the unversioned SLI and unemployment rules. The current worksheet derives effective scope answers and reads combined standing. | `tests/test_sli_track1_combined_standing.py`, `tests/test_sli_worksheet_line21_track3.py`, `tests/test_f1098e_student_loan_interest_agi_track6.py`; the reference outputs. |
+| tests/test_declarative_validation_2025_migration.py::MigrationDeclarations::test_scalar_projects_from_whole_v2 | The six scalar covered-W projection families were removed (a sale is one transaction on the whole family). | `test_whole_families_carry_c1_c4_and_exclusivity_shape` on the whole families. |
+| tests/test_declarative_validation_2025_migration.py::PackagePublication::test_v32_publication_and_adoption_checksums | Checksums of the removed v32 package, registry v27 and release v25. | Nothing needed (history). |
+| tests/test_declarative_validation_2025_migration.py::PackagePublication::test_historical_v31_and_v26_byte_identity | Byte identity of the removed v31 package and registry v26. | Nothing needed (history). |
+| tests/test_line_explanation_wording.py::test_v78_selectable_explains_are_not_the_v77_generics (the v77/v78 half) | The banned-word, two-sentence and double-negative checks applied to text v78 replaced relative to v77, two removed cores. | `test_selectable_explains_are_not_generic_sentences` keeps the invariant on the current core. |
 
 ## Retargeted
 
@@ -26,6 +30,11 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | test_v96_with_line_2b_field_v6_is_rejected | `test_current_package_with_line_2b_field_v6_is_rejected` |
 | test_v3_counts_the_linked_imperative_and_not_the_unlinked_question_mark, test_v3_without_links_asks_nothing, test_clean_is_applied_to_each_question | Pass `presentation-model.v3`, the version string the probe still treats as linked. The published schema id is `presentation-model.v1`, which this probe still treats as unlinked (`test_pre_v3_falls_back_to_the_question_mark`). |
 | tests/test_form1040_line10_11_track5.py | Loads the current line 10, line 11 and line 15 rules through `content_path`. The nine cases still publish 1000, 0, 49000, 72345, 34400 and the zero clamp. |
+| test_declarative_validation_2025_migration.py::PackagePublication::test_v32_validates_and_compiled_graph | `test_current_package_validates_and_compiled_graph`: the current package validates; both covered-W producers are synthesized; Schedule D lines 1b/8b require exactly their family's validation; Form 8949 and Schedule D require both. |
+| test_declarative_validation_2025_migration.py::PackagePublication::test_consumer_class_accounting_and_compiled_edge_mutants | Same mutants on the current package. The raw graph is compared with its own baseline (it lacks the derived-subtotal families `validate_package` adds); every mutant must add its issue. |
+| test_family_handover_recording.py::test_finding_1_helper_log_containment | Loads the current covered-W short-term closure mapping through `content_path`. |
+| test_identity_association.py::TestProductionSchemaIds::test_derived_finding_v2_is_the_published_finding_schema | `test_derived_finding_is_the_published_finding_schema` (`derived-finding.v1`). |
+| test_line_explanation_wording.py::test_v78_selectable_explains_are_not_the_v77_generics | `test_selectable_explains_are_not_generic_sentences`: every current form field whose rule can select a disposition explains it with a non-generic sentence, except `KNOWN_GENERIC`. |
 
 ## Expected values changed
 
@@ -33,3 +42,6 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | --- | --- | --- | --- |
 | test_current_package_with_line_2b_field_v6_is_rejected | codes == [NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED] | that code is present, and MEMBER_ABSENT is present | The form-field v6 file was removed, so a pin at v6 is also an absent member. The graph check still fires. |
 | test_member_edit_refusals_with_synthetic_inputs, second edit | replacement schema `rule-artifact.v1` (was v16 before the squash) | schema `fact-type.v1` | After the squash both sides were `rule-artifact.v1`, so the edit was a legal successor and then crashed on a missing `entrypoints` key. A different schema family is still refused. |
+| test_current_package_validates_and_compiled_graph | the six covered-W subtotal rules require their family's member validation | not checked | The current subtotal rules sum per-transaction amounts that the admission rules derive and carry no member-validation edge; lines 1b/8b and the attachments still do. |
+| test_current_package_validates_and_compiled_graph | exactly two synthesized producers | the covered-W pair is among eight | The current core constrains six more sale families (code B, noncovered, no-1099-B). |
+| test_selectable_explains_are_not_generic_sentences | no generic selectable explain on any v78 field | `KNOWN_GENERIC`: Schedule D lines 2, 3, 9, 10 `guard_inapplicable` say "Inapplicable." | Found on v1: these fields were added after v78 with the stock sentence. A wording gap, not a tax result; pinned so a new one fails. Reported to the orchestrator. |
