@@ -23,13 +23,18 @@ from packages.derivation.presentation_projection import (
 )
 from packages.derivation.runner import Publication
 from packages.kernel.findings import EvidenceLifecycle, FindingState
-from tools import generate_presentation_l2_golden as golden
+from tools.reference_outputs import RUN_SCOPE, SCOPE_USER, current_surface, load_inputs, materialize
 
 REPO = Path(__file__).resolve().parents[1]
 PAGE = REPO / "packages/presentation/pages/citation-walk.v1.html"
 CENSUS = REPO / "docs/phases/engine-breadth/milestones/citation-labels-evidence/census.mjs"
-USER = "demo.user.filer-1"
 FALLBACKS = {"Supporting record", "Line reference"}
+# Committed reference return on the current core: wages plus a Form 1099-DIV.
+V1_RETURN = "demo/coverage/foreign-tax-30"
+WAGES_PIN = "demo.cgd.t2.finding.wages"
+STATUS_PIN = "demo.cgd.t2.finding.status"
+WAGES_RECORD = "Wages, tips, other compensation in box 1 of one W-2 slip"
+STATUS_RECORD = "Filing status for tax year 2025"
 # The Track 1 review's marker list. A button that draws any of these, or an
 # ADR id, or a tax.us. / demo. id, fails the saved-page control.
 CONTRACT_MARKERS = (
@@ -121,20 +126,24 @@ def test_shared_field_citation_draws_each_line_name() -> None:
     assert labels == ["Worksheet A line 1", "Worksheet A line 2"]
 
 
+def _v1_acts() -> list[dict[str, Any]]:
+    return materialize(load_inputs()[V1_RETURN])
+
+
 def test_live_page_names_a_source_finding_and_an_answer(tmp_path: Path) -> None:
-    acts = golden.canonical_acts()
+    acts = _v1_acts()
     cap = WorkspaceCapability(tmp_path / "L")
     outcome = live_coordinate_run(
         cap,
         repo_root=REPO,
         authoritative_acts=acts,
         workspace_revision=len(acts),
-        run_scope=golden.SCOPE,
-        scope_user=USER,
+        run_scope=RUN_SCOPE,
+        scope_user=SCOPE_USER,
         request={"schema": "run-request.v1"},
         run_id="demo.citation-labels.live",
         governance_pins=[],
-        surface=golden._surface(),
+        surface=current_surface(),
         output_name="out.json",
     )
     assert outcome.refusal is None
@@ -145,8 +154,8 @@ def test_live_page_names_a_source_finding_and_an_answer(tmp_path: Path) -> None:
     page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
     buttons = _buttons(model)
     by_pin = {button["pinId"]: button["label"] for button in buttons}
-    assert by_pin["demo.presentation-l2.finding.wages"] == "W-2 — Synthetic employer, box 1"
-    assert by_pin["demo.presentation-l2.finding.status"] == "Filing status for tax year 2025"
+    assert by_pin[WAGES_PIN] == WAGES_RECORD
+    assert by_pin[STATUS_PIN] == STATUS_RECORD
     named = model.get("pinLabels") or {}
     for button in buttons:
         pin_id = button["pinId"]
@@ -162,8 +171,8 @@ def test_live_page_names_a_source_finding_and_an_answer(tmp_path: Path) -> None:
             }
     wages_line = next(
         section for section in model["sections"]
-        if any(site.get("pinId") == "demo.presentation-l2.finding.wages" for site in section.get("citationSites") or [])
-        and any(site.get("pinId") == "demo.presentation-l2.finding.status" for site in section.get("citationSites") or [])
+        if any(site.get("pinId") == WAGES_PIN for site in section.get("citationSites") or [])
+        and any(site.get("pinId") == STATUS_PIN for site in section.get("citationSites") or [])
     )
     assert wages_line["field"]["label"]
 
@@ -378,27 +387,19 @@ def test_canonical_page_rejects_contract_text(tmp_path: Path) -> None:
     model = _run_case(
         tmp_path,
         "canonical",
-        golden.canonical_acts(),
-        golden.SCOPE,
-        USER,
-        golden._surface(),
+        _v1_acts(),
+        RUN_SCOPE,
+        SCOPE_USER,
+        current_surface(),
     )
     _assert_buttons_name_records(model)
     by_pin = {button["pinId"]: button["label"] for button in _buttons(model)}
-    assert by_pin["demo.presentation-l2.finding.wages"] == WAGES_BUTTON
+    assert by_pin[WAGES_PIN] == WAGES_RECORD
 
 
-def test_entry_loop_t1_page_rejects_contract_text(tmp_path: Path) -> None:
-    _assert_buttons_name_records(_run_recorded(tmp_path, "t1", "entry_loop_t1/workspace/acts.jsonl"))
-
-
-def test_entry_loop_v70_page_rejects_contract_text(tmp_path: Path) -> None:
-    _assert_buttons_name_records(_run_recorded(tmp_path, "v70", "entry_loop_v70/workspace/acts.jsonl"))
-
-
-def test_complete_core_page_rejects_contract_text(tmp_path: Path) -> None:
+def test_entry_loop_page_rejects_contract_text(tmp_path: Path) -> None:
     _assert_buttons_name_records(
-        _run_recorded(tmp_path, "core", "entry_loop_v70/complete-core-return.jsonl")
+        _run_recorded(tmp_path, "entry", "entry_loop_current/workspace/acts.jsonl")
     )
 
 

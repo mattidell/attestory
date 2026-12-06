@@ -19,6 +19,7 @@ from packages.tax.sli_relationship_recording import (
     current_claim_applicability,
     introduce_borrowing_reference_durably, record_submission_durably,
 )
+from tests.core_v1 import content_path
 from tests.support import act, demo_entity, demo_evidence
 
 
@@ -60,7 +61,7 @@ class OrdinaryRelationshipRecording(unittest.TestCase):
         schemas = DerivationSchemas()
         install_domain_scoped_supersession(schemas.registry)
         log = ActLog(Path(raw.name) / "workspace", schemas.registry)
-        fact_bundle = json.loads((CONTENT / "sli-relationship-source.bundle.json").read_text("utf-8"))
+        fact_bundle = json.loads(content_path("sli-relationship-source.bundle.json").read_text("utf-8"))
         form_bundle = json.loads((CONTENT / "f1098e.bundle.json").read_text("utf-8"))
         log.append(act(0, "bundle-adoption", {"bundle": form_bundle}), expected_revision=0)
         log.append(act(1, "bundle-adoption", {"bundle": fact_bundle}), expected_revision=1)
