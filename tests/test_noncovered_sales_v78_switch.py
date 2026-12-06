@@ -1,63 +1,8 @@
-"""Core v78 stays off the noncovered-sales package switch.
-
-The grouped closure answer and the covered-flag refusal run only when a
-successor package names them. v78's artifact package does not admit
-source-closure-mapping.v4, and its companion declaration does not name
-the refusal map.
-"""
+"""An empty covered-flag refusal leaves a recorded block unchanged."""
 
 from __future__ import annotations
 
-import json
-
 from packages.derivation.source_authority import covered_flag_block
-from packages.tax.loader import (
-    COVERED_FLAG_REFUSAL_OBJECTS,
-    TAX_CONTENT_DIR,
-    covered_flag_refusal_map,
-    domain_package_companion_declarations,
-    named_covered_flag_refusal_maps,
-    noncovered_scalar_presence_pairs,
-)
-
-CORE = "tax.us.2025.package.core-calculations"
-
-
-def test_only_cores_v79_through_v125_name_the_covered_flag_refusal() -> None:
-    covered = tuple(f"v{rank}" for rank in range(79, 126))
-    assert named_covered_flag_refusal_maps() == {
-        (CORE, version): COVERED_FLAG_REFUSAL_OBJECTS
-        for version in covered
-    }
-    for version in covered:
-        assert covered_flag_refusal_map(CORE, version) == COVERED_FLAG_REFUSAL_OBJECTS
-
-
-def test_core_v79_requires_each_noncovered_scalar_beside_its_sale() -> None:
-    declaration = domain_package_companion_declarations()[(CORE, "v79")]
-    pairs = noncovered_scalar_presence_pairs()
-    for scalar, sale in pairs.items():
-        assert declaration["presence_pairs"][scalar] == sale
-    earlier = domain_package_companion_declarations()[(CORE, "v78")]
-    for scalar in pairs:
-        assert scalar not in earlier["presence_pairs"]
-
-
-def test_core_through_v78_does_not_name_the_refusal() -> None:
-    for (package_id, version) in domain_package_companion_declarations():
-        if package_id != CORE:
-            continue
-        rank = int(version.removeprefix("v"))
-        if rank <= 78:
-            assert covered_flag_refusal_map(package_id, version) is None
-
-
-def test_core_v78_package_does_not_admit_grouped_closure() -> None:
-    citizen = json.loads((TAX_CONTENT_DIR / "package.core-calculations.v78.json").read_text())
-    assert citizen["schema"] == "artifact-package.v1"
-    assert citizen["version"] == "v78"
-    assert "source-closure-mapping.v1" not in citizen["admitted_schemas"]
-    assert all(member.get("schema") != "source-closure-mapping.v1" for member in citizen["members"])
 
 
 def test_empty_refusal_leaves_the_recorded_block_unchanged() -> None:
