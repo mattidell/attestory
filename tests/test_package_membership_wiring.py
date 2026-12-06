@@ -1,21 +1,17 @@
-"""Package-membership wiring: seam citizens join core-calculations v34.
+"""Package-membership wiring on the current core.
 
-Additive successor over published v33. ``live_coordinate_run`` of the
-current published package (v34 / published-packages v29 / release v27)
-must dispatch Seam 2 association, Seam 3 per-pairing and aggregate
-accrued-interest supportability, Seam 5's two consequence rules, the
-pairing-scoped current-year-adjustment subtotal, and the line-2b v5
-aggregator -- not only the isolated ``_execute`` path Integration already
-proved. The obligation-acquisition vocabulary member is the real,
-arbitrary-cardinality entity-identity bundle
-(``obligation-acquisition.bundle.json``, v1), and a single same-payer/year
-report is never silently associated without a statement reference or
-explicit, specifically-targeted confirmation.
+``live_coordinate_run`` of the current package must dispatch the pairing
+association, the per-pairing accrued-interest supportability, the two
+pairing-scoped consequence rules, and the current-year-adjustment
+subtotal. The obligation-acquisition vocabulary is the entity-identity
+bundle, and a single same-payer/year report is not silently associated
+without a statement reference or an explicit confirmation.
+
+``_surface`` is the current publication surface. Importers still use that name.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import unittest
 from decimal import Decimal
@@ -26,11 +22,6 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import (
-    load_published_citizen_checksums,
-    package_instance_checksum,
-    validate_package,
-)
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import project
 from packages.tax.identity_association import ASSOCIATION_SYMBOL
@@ -47,35 +38,15 @@ from packages.tax.supportability import SUPPORTABILITY_SYMBOL
 from tests.support import demo_evidence
 from tests.test_f1098e_student_loan_interest_agi_track6 import _f1098e_acts
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
+from tests.test_refund_or_amount_owed_track1 import _finish
 from tests.test_ssa1099_benefits_line6_track2 import SCOPE_KEY
 from tests import core_v1
-from tools.generate_package_membership_wiring import (
-    _NEW_MEMBER_FILES,
-    build_package,
-    build_registry,
-    build_release,
-)
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
 FIXTURES = ROOT / "packages" / "sample_data" / "package_membership_wiring"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
-
-PACKAGE_FILE = "package.core-calculations.v34.json"
-REGISTRY_FILE = "published-packages.v29.json"
-RELEASE_FILE = "demo.release.2025.v27.json"
-ADOPTION_FILE = "adopt-core-v34-current.json"
-
-SEAM_RULE_IDS = (
-    "tax.us.2025.rule.relationship.accrued-supported",
-    "tax.us.2025.rule.interest.current-year-adjustment.pairing-scoped",
-    "tax.us.2025.rule.basis.item-level-consequence.pairing-scoped",
-    "tax.us.2025.rule.interest.current-year-adjustment-subtotal",
-    "tax.us.2025.rule.interest.current-year-adjustment.aggregate-supportability",
-    "tax.us.2025.rule.form1040-line2b",
-)
-
 
 def _load(name: str) -> dict[str, Any]:
     return core_v1.load_content(name)
@@ -96,18 +67,8 @@ def _content_corpus() -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / REGISTRY_FILE,
-        CONTENT,
-    )
-
-
-def _load_adoption() -> dict[str, Any]:
-    return cast(
-        dict[str, Any],
-        json.loads((FIXTURES / "adoptions" / ADOPTION_FILE).read_text("utf-8")),
-    )
+    """The current publication surface. The name is kept for importers."""
+    return core_v1.SURFACE
 
 
 def _t2_answers() -> dict[str, Any]:
@@ -264,9 +225,19 @@ def _t2_acts() -> list[dict[str, object]]:
         extra["actor"] = USER
         acts.append(extra)
 
-    adoption = _load_adoption()
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
+    acts.append(
+        {
+            "schema": "act.v1",
+            "act_id": "demo.pkg-mem.adopt.current",
+            "kind": "package-adoption",
+            "actor": USER,
+            "at": "2026-08-08T12:00:00Z",
+            "committed_against": len(acts),
+            "payload": core_v1.adoption_payload(
+                revision=0, scope=SCOPE, note="demo.pkg-mem.adopt.current"
+            ),
+        }
+    )
     for index, act in enumerate(acts):
         act["committed_against"] = index
         act["act_id"] = f"demo.pkg-mem.act.{index:03d}"
@@ -274,116 +245,9 @@ def _t2_acts() -> list[dict[str, object]]:
     return acts
 
 
-class PackagePublication(unittest.TestCase):
-    def test_generator_matches_committed_bytes(self) -> None:
-        package = build_package()
-        registry = build_registry(package)
-        committed_pkg = _load(PACKAGE_FILE)
-        committed_reg = json.loads((CONTENT / REGISTRY_FILE).read_text("utf-8"))
-        self.assertEqual(committed_pkg, package)
-        self.assertEqual(committed_reg, registry)
-        registry_bytes = (json.dumps(registry, indent=2, sort_keys=True) + "\n").encode("utf-8")
-        release = build_release(registry_bytes)
-        committed_release = json.loads(
-            (FIXTURES / "publication_surface" / "releases" / RELEASE_FILE).read_text("utf-8")
-        )
-        self.assertEqual(committed_release, release)
-
-    def test_v34_validates_as_exclusive_graph(self) -> None:
-        pkg = _load(PACKAGE_FILE)
-        self.assertEqual(pkg["schema"], "artifact-package.v1")
-        self.assertEqual(pkg["version"], "v34")
-        self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
-        self.assertIn("rule-artifact.v1", pkg["admitted_schemas"])
-        corpus = _content_corpus()
-        members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in pkg["members"]}
-        result = validate_package(
-            pkg,
-            members,
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / REGISTRY_FILE),
-        )
-        self.assertTrue(result.ok, result.issues)
-
-    def test_v34_pins_seam_citizens_and_coexists_with_the_legacy_input_surface(self) -> None:
-        """v34 is the coexistence generation: it wires every seam citizen and
-        the coexistence line-2b v5, but does not yet retire the legacy
-        Schedule B accrued-interest input surface -- that happens only at
-        the migrated v35 successor (see
-        ``tests.test_legacy_pairing_coexistence_migration``)."""
-        pkg = _load(PACKAGE_FILE)
-        members = {(m["id"], m["version"]) for m in pkg["members"]}
-        self.assertNotIn(("tax.us.2025.rule.form1040-line2b", "v4"), members)
-        self.assertIn(("tax.us.2025.rule.form1040-line2b", "v5"), members)
-        self.assertIn(("tax.us.2025.rule.attachment.schedule-b", "v4"), members)
-        self.assertNotIn(("tax.us.2025.rule.attachment.schedule-b", "v5"), members)
-        self.assertIn(("tax.us.2025.rule.scheduleb-adjustment.accrued-interest-subtotal", "v1"), members)
-        self.assertIn(("tax.us.2025.scheduleb.adjustment.accrued-interest.vocabulary", "v1"), members)
-        self.assertIn(("tax.us.2025.scheduleb.adjustment.accrued-interest", "v1"), members)
-        self.assertIn(("tax.us.2025.closure-mapping.scheduleb-adjustment.accrued-interest", "v1"), members)
-        self.assertNotIn(("tax.us.2025.scheduleb-accrued-interest.succession", "v1"), members)
-        self.assertNotIn(("tax.us.2025.interest.accrued-interest-migrated.vocabulary", "v1"), members)
-        for name in _NEW_MEMBER_FILES:
-            citizen = _load(name)
-            self.assertIn((citizen["id"], citizen["version"]), members, name)
-        v33 = _load("package.core-calculations.v33.json")
-        v33_members = {(m["id"], m["version"]) for m in v33["members"]}
-        self.assertIn(("tax.us.2025.rule.form1040-line2b", "v4"), v33_members)
-        self.assertNotIn(("tax.us.2025.rule.form1040-line2b", "v5"), v33_members)
-        for rule_id in SEAM_RULE_IDS:
-            self.assertNotIn((rule_id, "v1"), v33_members)
-
-    def test_v33_still_validates_unchanged(self) -> None:
-        v33 = _load("package.core-calculations.v33.json")
-        self.assertEqual(v33["version"], "v33")
-        self.assertEqual(v33["schema"], "artifact-package.v1")
-        corpus = _content_corpus()
-        members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in v33["members"]}
-        result = validate_package(
-            v33,
-            members,
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v28.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
-
-    def test_registry_release_adoption_checksums(self) -> None:
-        pkg = _load(PACKAGE_FILE)
-        registry = json.loads((CONTENT / REGISTRY_FILE).read_text("utf-8"))
-        entry = next(
-            item
-            for item in registry["packages"]
-            if item["id"] == pkg["id"] and item["version"] == "v34"
-        )
-        self.assertEqual(entry["checksum"], pkg["package_checksum"])
-        v33_entry = next(
-            item
-            for item in registry["packages"]
-            if item["id"] == pkg["id"] and item["version"] == "v33"
-        )
-        self.assertEqual(
-            v33_entry["checksum"],
-            _load("package.core-calculations.v33.json")["package_checksum"],
-        )
-        release = json.loads(
-            (FIXTURES / "publication_surface" / "releases" / RELEASE_FILE).read_text("utf-8")
-        )
-        self.assertEqual(release["id"], "demo.release.2025")
-        self.assertEqual(release["version"], "v27")
-        self.assertEqual(
-            release["package_registry_sha256"],
-            hashlib.sha256((CONTENT / REGISTRY_FILE).read_bytes()).hexdigest(),
-        )
-        adoption = _load_adoption()
-        self.assertEqual(adoption["payload"]["revision"], 34)
-        self.assertEqual(adoption["payload"]["package"]["version"], "v34")
-        self.assertEqual(adoption["payload"]["package"]["checksum"], pkg["package_checksum"])
-        self.assertEqual(adoption["payload"]["release"]["version"], "v27")
-
-
 class LiveT2AccruedTreatment(unittest.TestCase):
     def test_published_package_dispatches_pairing_scoped_consequences(self) -> None:
-        acts = _t2_acts()
+        acts = _finish(_t2_acts(), note="demo.run.package-membership.t2")
         with TemporaryDirectory() as tmp:
             result = live_coordinate_run(
                 WorkspaceCapability(Path(tmp) / "L"),

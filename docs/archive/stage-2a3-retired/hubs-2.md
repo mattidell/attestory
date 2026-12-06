@@ -50,6 +50,14 @@ may still be blocked.
 | closed over a 1099-G statement with no box 4 | line 25b is 0 | blocked ``DEPENDENCY_ABSENT`` naming ``tax.us.2025.f1099g.box4-withholding`` | A statement must pair with its box 4. No answer is not zero. |
 | complete withholding | the two cores publish the same values and the same blocked rows | line 25b is 4,340 (single and joint) or 0 (closed empty), and the line 25b rule is not blocked | The return can still block on an unrelated rule. The withholding result is line 25b. |
 
+## tests/test_package_membership_wiring.py
+
+The live T2 return adopts the current core (`_surface` is that surface;
+importers still pop the last act, which is still a package-adoption) and
+runs through `finish`. The pairing consequences still publish: one
+association, supportability true, current-year and basis 42.0, subtotal
+42.0, taxable interest 458.
+
 ## Retired tests
 
 | Test | Why | What covers the invariant now |
@@ -62,3 +70,8 @@ may still be blocked.
 | tests/test_withholding_closure.py::RegistryDiff::test_v59_registry_only_adds_entries_to_v58 | Diff of removed registries. | Nothing needed. |
 | tests/test_withholding_closure.py::RegistryDiff::test_v61_differs_from_v60_only_in_the_line_25b_member | Diff of removed core packages. | The line 25b closure tests on v1. |
 | tests/test_withholding_closure.py::RegistryDiff::test_v61_shares_the_v60_withholding_declaration | Companion declarations of removed cores. | Nothing needed. |
+| tests/test_package_membership_wiring.py::PackagePublication::test_generator_matches_committed_bytes | Generator bytes of removed v34 package, v29 registry and v27 release. | Nothing needed. |
+| tests/test_package_membership_wiring.py::PackagePublication::test_v34_validates_as_exclusive_graph | Validation of removed core v34. | Nothing needed. |
+| tests/test_package_membership_wiring.py::PackagePublication::test_v34_pins_seam_citizens_and_coexists_with_the_legacy_input_surface | v33 / v34 member pin diff. | `LiveT2AccruedTreatment::test_published_package_dispatches_pairing_scoped_consequences` on v1. |
+| tests/test_package_membership_wiring.py::PackagePublication::test_v33_still_validates_unchanged | Validation of removed core v33. | Nothing needed. |
+| tests/test_package_membership_wiring.py::PackagePublication::test_registry_release_adoption_checksums | Checksums of removed v33 / v34 registry, release and adoption. | Nothing needed. |
