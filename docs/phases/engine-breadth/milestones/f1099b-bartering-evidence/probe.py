@@ -157,6 +157,20 @@ def num(value: Any) -> Any:
     return value
 
 
+def _withheld(acts: h.Acts) -> tuple[str, ...]:
+    """Return-level answers this scenario removed on purpose.
+
+    The current-core finish copies a missing answer from the complete base
+    return. A filer who left a scope question unanswered is not that copy.
+    """
+    present = {
+        str((finding or {}).get("fact_id", "")).split("|", 1)[0]
+        for act in acts
+        if (finding := ((act.get("payload") or {}).get("finding")))
+    }
+    return tuple(fact for fact in (*SHARED, OTHER) if fact not in present)
+
+
 def observe(core: Any, key: str) -> dict[str, Any]:
     acts = build(key, core.content)
     run_id = "demo.bart.p0." + key.replace("/", ".")
@@ -164,7 +178,8 @@ def observe(core: Any, key: str) -> dict[str, Any]:
     with h.loader_entries(core):
         finished = h._handover(h._finish(copy.deepcopy(acts), package_path=core.package_path,
                                          package_version=core.version, release_path=core.release_path,
-                                         release_version=core.release_version, note=run_id),
+                                         release_version=core.release_version, note=run_id,
+                                         withhold=_withheld(acts)),
                                surface=surface, reconfirm=True)
         with TemporaryDirectory() as tmp:
             capability = h.WorkspaceCapability(Path(tmp) / "L")
