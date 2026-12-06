@@ -139,7 +139,9 @@ BASIS = {
 
 
 def _load(name: str) -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads((CONTENT / name).read_text("utf-8"))
+    # Versioned citizens kept their newest file; an unversioned name resolves to it.
+    from tests.core_v1 import content_path
+    loaded: dict[str, Any] = json.loads(content_path(name).read_text("utf-8"))
     return loaded
 
 

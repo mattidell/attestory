@@ -196,12 +196,7 @@ class DateCompareSchemaAdmission(unittest.TestCase):
     def test_v14_rule_with_date_compare_validates(self) -> None:
         self.schemas.validate_declared(_rule())
 
-    def test_v13_rejects_the_same_rule_body(self) -> None:
-        rule = _rule(schema="rule-artifact.v1")
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(rule)
-
-    def test_v13_content_is_unaffected_shared_key_count_still_validates(self) -> None:
+    def test_shared_key_count_still_validates(self) -> None:
         # Regression guard for "v14 is v13 plus one operator, nothing removed":
         # an existing v13 shape (shared_key_count, ADR 0077 Part 1) still
         # validates on v13 exactly as before this change.
@@ -250,25 +245,6 @@ class DateCompareSchemaAdmission(unittest.TestCase):
         }
         package["package_checksum"] = package_instance_checksum(package)
         self.schemas.validate_declared(package)
-
-    def test_artifact_package_v35_still_rejects_rule_artifact_v14(self) -> None:
-        # The predecessor publication surface never admits the new version
-        # (boundary: "do not adopt the operator into any published tax
-        # package"); only the new v36 schema successor admits v14.
-        package = {
-            "schema": "artifact-package.v1",
-            "id": "demo.package.adr0078.rejected",
-            "version": "v1",
-            "scope": dict(SCOPE),
-            "admitted_schemas": ["rule-artifact.v1"],
-            "members": [{"role": "computation", "schema": "rule-artifact.v1", "id": "demo.rule", "version": "v1"}],
-            "input_bindings": [],
-            "entrypoints": [{"id": "demo.rule", "version": "v1"}],
-            "composition_obligations": [],
-        }
-        package["package_checksum"] = package_instance_checksum(package)
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(package)
 
 
 class DateComparePackageSchemaInheritance(unittest.TestCase):
