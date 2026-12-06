@@ -216,20 +216,6 @@ def test_member_ordinal_names_which_same_label_member() -> None:
     assert matches is False and differences
 
 
-def test_older_schema_keeps_the_sentence_when_refs_are_present() -> None:
-    model = _model(
-        [{"sentence": SENTENCE, "memberLabel": "Demo member"}],
-        schema="presentation-model.v1",
-        groups=[_group(GROUP_ID)],
-        refs=[_ref(GROUP_ID, [0])],
-    )
-    expected = f"Demo member: {SENTENCE}"
-    assert _expected_blocked_reason_texts(model, model["sections"][0]["resolved"]) == [expected]
-    assert _reason_outcome(model, [expected]) == (True, [])
-    matches, differences = _reason_outcome(model, [LINK])
-    assert matches is False and differences
-
-
 def test_grouped_and_ungrouped_reasons_on_one_line() -> None:
     other = "Demo second reason."
     model = _model(

@@ -12,15 +12,15 @@ from packages.tax.loader import (
     IDENTITY_EXCLUSIVITY_COLLISION_SENTENCE,
     SALE_COLLISION_CATEGORY_LABELS,
 )
+from tests import core_v1
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-CORE = "tax.us.2025.package.core-calculations"
 P = "tax.us.2025."
 
 
-def _v106_exclusivity_families() -> list[dict[str, Any]]:
-    pkg = json.loads((CONTENT / "package.core-calculations.v106.json").read_text(encoding="utf-8"))
+def _exclusivity_families() -> list[dict[str, Any]]:
+    pkg = core_v1.package()
     by_id_ver: dict[tuple[str, str], dict[str, Any]] = {}
     for path in sorted(CONTENT.glob("family.*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -35,8 +35,8 @@ def _v106_exclusivity_families() -> list[dict[str, Any]]:
     return out
 
 
-def test_all_v106_exclusivity_families_carry_plain_labels() -> None:
-    families = _v106_exclusivity_families()
+def test_exclusivity_families_carry_plain_labels() -> None:
+    families = _exclusivity_families()
     assert len(families) == 6
     total_rules = 0
     for family in families:
@@ -197,8 +197,9 @@ def test_unmapped_family_and_bare_collision_fall_back_to_generic_sentence() -> N
         assert reasons == [{"sentence": IDENTITY_EXCLUSIVITY_COLLISION_SENTENCE}]
 
 
-def test_pre_v106_gate_off_leaves_collision_empty() -> None:
-    members = _v106_exclusivity_families()
+def test_omitted_collision_gate_leaves_the_reason_empty() -> None:
+    """The collision sentence is opt-in. A caller that does not pass it gets none."""
+    members = _exclusivity_families()
     reasons = _closure_question_reasons(
         {
             "artifact_id": P + "rule.test-consumer",
@@ -224,7 +225,7 @@ def test_pre_v106_gate_off_leaves_collision_empty() -> None:
 
 
 def test_shared_covered_w_excl_id_distinguishes_short_and_long_term() -> None:
-    members = _v106_exclusivity_families()
+    members = _exclusivity_families()
     shared_excl = f"identity_exclusivity:{P}block.covered-w.identity-key-collision"
     st_reasons = _closure_question_reasons(
         {

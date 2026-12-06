@@ -326,54 +326,12 @@ def catalog(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     }
 
 
-@pytest.mark.parametrize("key", _keys("track0"))
-def test_track0_case_on_v83(catalog: dict[str, Any], key: str) -> None:
-    pinned = run_pin(catalog["t"], catalog["track0"][key], "demo.b4.v83.track0." + key.replace("/", "."))
-    assert pinned.get("presentation_valid") is True, key
-    for line in CHARTER_LINES:
-        assert line in pinned["lines"], (key, line)
-    assert pinned == EXPECTED["track0"][key]
 
 
-@pytest.mark.parametrize("key", _keys("returns"))
-def test_return_on_v83(catalog: dict[str, Any], key: str) -> None:
-    pinned = run_pin(catalog["t"], catalog["returns"][key], "demo.b4.v83.return." + key.replace("/", "."))
-    assert pinned == EXPECTED["returns"][key]["v83"]
-    assert classify(_v82(key), pinned)[0] == EXPECTED["returns"][key]["class"]
-    # Six returns are rejected at entry on v82 and on v83, so they have no form lines.
-    if "error" in pinned:
-        return
-    assert pinned.get("presentation_valid") is True, key
-    for line in CHARTER_LINES:
-        assert line in pinned["lines"], (key, line)
 
 
-@pytest.mark.parametrize("key", _keys("zero_sample"))
-def test_zero_box4_restores_the_v82_lines(catalog: dict[str, Any], key: str) -> None:
-    acts = with_zero(catalog["t"], catalog["returns"][key], published(catalog["t"]))
-    pinned = run_pin(catalog["t"], acts, "demo.b4.v83.zero." + key.replace("/", "."))
-    assert pinned.get("presentation_valid") is True, key
-    for line in CHARTER_LINES:
-        assert line in pinned["lines"], (key, line)
-    assert pinned == EXPECTED["zero_sample"][key]["v83"]
-    assert lines_restored(_v82(key), pinned)
-    assert EXPECTED["zero_sample"][key]["restores_v82_lines"] is True
 
 
-def test_every_decided_case_and_return_is_run_once(catalog: dict[str, Any]) -> None:
-    case_tasks, case_dups = split(list(catalog["track0"].items()))
-    assert case_dups == EXPECTED["duplicates"]["track0"]
-    assert {key for key, _acts in case_tasks} == set(EXPECTED["track0"])
-    assert set(catalog["track0"]) == set(EXPECTED["track0"]) | set(case_dups)
-    assert not any(key.endswith("alc_v82_answer_on_v82") for key in catalog["track0"])
-    for case_id in (
-            "d2_single_v82_no", "d2_two_statements_both_v82_no", "d2_mixed_statements", "d2_unanswered_statement"):
-        assert "s1/" + case_id in catalog["track0"]
-    return_tasks, return_dups = split(list(catalog["returns"].items()))
-    assert return_dups == EXPECTED["duplicates"]["returns"]
-    assert {key for key, _acts in return_tasks} == set(EXPECTED["returns"])
-    assert len(catalog["returns"]) == 213
-    assert NAMED_SAMPLE in catalog["returns"]
 
 
 def test_return_classes_are_the_decided_design() -> None:

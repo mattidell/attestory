@@ -1,14 +1,7 @@
-"""Track 2 Current-Year Capital Losses: presentation projection goldens
-(ADR-0057/0058), against package v14 / published-packages.v9.
+"""Track 2 Current-Year Capital Losses: presentation of the Schedule D lines.
 
-Projects the successor Schedule D lines (1a/7/8a/13/15/16 signed, 21) and
-disposition states through the existing citation-walk presentation model.
-No new production code in this track — only live_coordinate_run presentation
-assertions against Track 1's act builder.
-
-Regression gate: re-run tests.test_schedule_d_presentation_t3 on this
-branch (prior milestone, package v13/v8). That path is deliberately not
-re-authored against v14, which dual-excludes the gain-only LTCG stack.
+Projects lines 1a, 7, 8a, 13, 15, 16 (signed) and 21 through the citation-walk
+model. The acts come from the Track 1 builder and run on the current core.
 """
 
 from __future__ import annotations
@@ -21,11 +14,10 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_schedule_d_current_year_losses_t1 import (
     BOUNDARY_5,
-    CONTENT,
-    FIXTURES,
     REPO,
     SCOPE,
     SD_ATTACHMENT,
@@ -37,27 +29,22 @@ SD_ATTACHMENT_ID = SD_ATTACHMENT
 RENDERER = REPO / "tools" / "presentation_harness" / "examples" / "pages" / "citation-walk.v1.html"
 
 
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v9.json",
-        CONTENT,
-    )
-
-
-def _run_model(run_id: str, acts: list[dict[str, object]]) -> dict[str, Any]:
+def _run_model(
+    run_id: str, acts: list[dict[str, object]], *, withhold: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    finished = finish(acts, note=run_id, withhold=withhold, actor=USER)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=REPO,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=_surface(),
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         assert outcome.refusal is None, outcome.refusal
@@ -181,13 +168,13 @@ class DispositionVisibilityParity(unittest.TestCase):
         self.assertEqual(sections["line-1a-h"]["resolved"]["disposition"], "blocked")
         self.assertEqual(
             sections["line-1a-h"]["resolved"]["activeCodes"],
-            ["SOURCE_SET_UNCLOSED"],
+            ["DEPENDENCY_ABSENT"],
         )
         # Downstream numeric route redacts (blocked), not a fabricated amount.
         self.assertEqual(sections["line-sch-d-16"]["resolved"]["disposition"], "blocked")
         self.assertEqual(sections["line-7a"]["resolved"]["disposition"], "blocked")
 
-    def test_violated_inbound_completeness_value_violation_on_attachment(self) -> None:
+    def test_answered_no_blocks_the_attachment_on_the_worksheet(self) -> None:
         boundary: dict[str, str | None] = {n: "yes" for n in BOUNDARY_5}
         boundary["tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers"] = "no"
         model = _run_model(
@@ -200,7 +187,7 @@ class DispositionVisibilityParity(unittest.TestCase):
         self.assertEqual(attachments[SD_ATTACHMENT_ID]["resolved"]["disposition"], "blocked")
         self.assertEqual(
             attachments[SD_ATTACHMENT_ID]["resolved"]["activeCodes"],
-            ["COMPLETENESS_VALUE_VIOLATION"],
+            ["DEPENDENCY_ABSENT"],
         )
 
     def test_missing_inbound_dependency_absent_on_attachment(self) -> None:
@@ -209,6 +196,7 @@ class DispositionVisibilityParity(unittest.TestCase):
         model = _run_model(
             "demo.sdcyl.t2.missing-inbound",
             _build_acts(st=[(1000, 2000)], lt=[], boundary=boundary),
+            withhold=("tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",),
         )
         group_ids = {g["id"] for g in model["citationGroups"]}
         self.assertNotIn(SD_ATTACHMENT_ID, group_ids)

@@ -10,8 +10,6 @@ from __future__ import annotations
 
 from copy import deepcopy
 from functools import cache
-import json
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -20,22 +18,21 @@ from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.kernel.facts import fact_id_for
 from packages.tax.sale_recording import BOX_1G_FLAG, SaleFieldTarget, sale_field_target
+from tests import core_v1
 from tools.package_successor import load_corpus
 
-REPO = Path(__file__).resolve().parents[1]
-CONTENT = REPO / "packages/content/tax/2025"
+CONTENT = core_v1.CONTENT
 P = "tax.us.2025."
 F8949 = P + "rule.attachment.f8949"
 Json = dict[str, Any]
-# Validating the whole v110 package takes several seconds per call.
+# Validating the whole current package takes several seconds per call.
 VALIDATES_PACKAGE = pytest.mark.live
 
 
 @cache
 def _surface() -> tuple[Json, dict[tuple[str, str], Json], DerivationSchemas]:
     corpus, _ = load_corpus(CONTENT)
-    package = json.loads((CONTENT / "package.core-calculations.v110.json").read_bytes())
-    return package, corpus, DerivationSchemas()
+    return core_v1.package(), corpus, DerivationSchemas()
 
 
 def codes(mutate: Any) -> set[str]:
@@ -52,7 +49,7 @@ def part(attachment: Json, part_id: str) -> Json:
 
 
 @VALIDATES_PACKAGE
-def test_v110_attachment_is_admitted() -> None:
+def test_the_form_8949_attachment_is_admitted() -> None:
     assert codes(lambda attachment: None) == set()
 
 

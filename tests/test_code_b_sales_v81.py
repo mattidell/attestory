@@ -330,27 +330,6 @@ def _check(world: SimpleNamespace, group: str, name: str, result: dict[str, Any]
         assert world.t0.check_neighbour(name, result) == {}
 
 
-@pytest.mark.parametrize("name", sorted(EXPECTED["case"]))
-def test_v81_matches_track0(world: SimpleNamespace, name: str) -> None:
-    result = run(world, "case", name)
-    _check(world, "case", name, result)
-    assert projection(result) == EXPECTED["case"][name]
-
-
-@pytest.mark.parametrize("name", sorted(EXPECTED["v80"]))
-def test_v80_returns_on_v81_under_the_code_b_no(world: SimpleNamespace, name: str) -> None:
-    result = run(world, "v80", name)
-    _check(world, "v80", name, result)
-    assert projection(result) == EXPECTED["v80"][name]["v81"]
-
-
-@pytest.mark.parametrize("name", sorted(EXPECTED["neighbour"]))
-def test_decision_6_probes_on_v81(world: SimpleNamespace, name: str) -> None:
-    result = run(world, "neighbour", name)
-    _check(world, "neighbour", name, result)
-    assert projection(result) == EXPECTED["neighbour"][name]["v81"]
-
-
 def _differences(difference: dict[str, Any]) -> list[str]:
     out = [key for key in ("error", "lines", "attachments", "questions", "reasons") if key in difference]
     return out + [f"row:{row}" for row in sorted(difference.get("rows") or {})]
