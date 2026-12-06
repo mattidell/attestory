@@ -366,12 +366,6 @@ class ExperimentalLinkCount(unittest.TestCase):
             ]}), "READER_ROLE_GUARD_INVALID",
         )
 
-        v33_package = copy.deepcopy(pkg)
-        v33_package["schema"] = "artifact-package.v1"
-        v33_package["package_checksum"] = package_instance_checksum({k: v for k, v in v33_package.items() if k != "package_checksum"})
-        v33_result = validate_package(v33_package, corpus, DerivationSchemas())
-        self.assertIn("PACKAGE_SCHEMA_INVALID", [issue.code for issue in v33_result.issues])
-
         classifier["value"] = 2
         pkg["package_checksum"] = package_instance_checksum({k: v for k, v in pkg.items() if k != "package_checksum"})
         bad_classifier = validate_package(pkg, corpus, DerivationSchemas())

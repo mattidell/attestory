@@ -37,6 +37,12 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | tests/derivation/test_shared_key_count.py::SharedKeyCountValidation::test_v12_rule_and_v34_package_reject_the_operator | The current schemas accept the operator. | The acceptance tests in the same class. |
 | tests/derivation/test_subject_relationship_declarations.py::RuleArtifactV11Schema::test_missing_subject_is_rejected | The current rule schema does not require `subject`. | `test_a_subject_rule_is_a_member_of_the_current_package_schema`. |
 | tests/derivation/test_link_coverage_contract.py::LinkCoverageSchemaAndPackage::test_v30_package_rejects_the_same_rule | Both sides are `artifact-package.v1`, so the predecessor refusal cannot happen. | `test_v31_package_accepts_the_worked_example`. |
+| tests/derivation/test_experimental_link_count.py::ExperimentalLinkCount::test_six_role_package_admits_and_enforces_dependencies (predecessor tail only) | The copied package was already `artifact-package.v1`, so `PACKAGE_SCHEMA_INVALID` cannot appear. | The same test's reader-role rejections. |
+| tests/derivation/test_schema_version_dispatch_boundaries.py::PackageUnsupportedSemanticSchema::test_registry_unknown_schema_raises_registry_error | `validate_package` no longer raises `SchemaRegistryError` for an unknown schema. | `test_admitted_registry_recognized_member_is_exactly_unsupported`. |
+| tests/derivation/test_schema_version_dispatch_boundaries.py::RegistryKnownUnhandledVersions::test_fact_type_v1_is_registry_known_and_semantically_unsupported | `fact-type.v1` is a current supported schema. | `test_selected_core_package_has_no_unsupported_members`. |
+| tests/derivation/test_schema_version_dispatch_boundaries.py::RegistryKnownUnhandledVersions::test_source_closure_mapping_v1_is_registry_known_and_semantically_unsupported | `source-closure-mapping.v1` is a current supported schema. | `test_selected_core_package_has_no_unsupported_members`. |
+| tests/derivation/test_schema_version_dispatch_boundaries.py::PresentationUnsupportedSuccessors::test_unknown_form_field_successor_fails_closed | The successor id is `form-field.v1`, the current schema. | `test_existing_field_model_remains_unchanged`. |
+| tests/derivation/test_schema_version_dispatch_boundaries.py::PresentationUnsupportedSuccessors::test_unknown_attachment_successor_fails_closed | The successor id is `attachment-rule.v1`, the current schema. | `test_supported_attachment_rule_v6_model_includes_attachments_and_citation_groups`. |
 
 ## Retargeted and renamed
 
@@ -51,6 +57,7 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | test_date_compare.py::DateCompareSchemaAdmission::test_v13_content_is_unaffected_shared_key_count_still_validates | `test_shared_key_count_still_validates` (unlisted; the predecessor comment dropped). |
 | test_subject_relationship_declarations.py::test_v11_rejected_as_member_of_v31_accepted_on_v32 | `test_a_subject_rule_is_a_member_of_the_current_package_schema` (accept on `artifact-package.v1`). |
 | test_declarative_validation_runtime.py::test_unclosed_family_blocks_absent | Still asserts a block. The code is `SOURCE_SET_UNCLOSED` (`BLOCK_CLOSURE`). |
+| test_schema_version_dispatch_boundaries.py::test_selected_core_package_has_no_unsupported_members | Loads `tests.core_v1.PACKAGE` (`package.core-calculations.v1.json`). |
 
 ## Expected values and expectations changed
 
