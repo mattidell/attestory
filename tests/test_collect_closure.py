@@ -27,6 +27,7 @@ from typing import Any
 import pytest
 
 from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
 from packages.kernel.facts import fact_id_for
 from packages.tax.loader import domain_package_companion_declarations
 from tests.test_form_1099_k_income import _handover, _run_finished, _values
@@ -112,7 +113,7 @@ class Result:
 
 @functools.lru_cache(maxsize=1)
 def _package_index() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-    pkg = json.loads(PACKAGE_V61.read_text())
+    pkg = json.loads((PACKAGE_V61 if PACKAGE_V61.is_file() else core_v1.PACKAGE).read_text())
     idx: dict[tuple[str, str], dict[str, Any]] = {}
     for name in glob.glob(str(CONTENT / "*.json")):
         try:
@@ -123,7 +124,19 @@ def _package_index() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], di
             idx[(body["id"], body["version"])] = body
     members = [idx[(m["id"], m["version"])] for m in pkg["members"]]
     families = {m["id"]: m for m in members if str(m.get("schema", "")).startswith("source-family")}
-    mappings = {m["family"]["id"]: m for m in members if str(m.get("schema", "")).startswith("source-closure-mapping")}
+    mappings = {}
+    for member in members:
+        if not str(member.get("schema", "")).startswith("source-closure-mapping"):
+            continue
+        if isinstance(member.get("family"), dict):
+            named = [member["family"]]
+        else:
+            named = [
+                row["family"] for row in member.get("families") or ()
+                if isinstance(row, dict) and isinstance(row.get("family"), dict)
+            ]
+        for family in named:
+            mappings.setdefault(family["id"], member)
     fact_types: dict[str, Any] = {}
     bundles: dict[str, Any] = {}
     for m in pkg["members"]:

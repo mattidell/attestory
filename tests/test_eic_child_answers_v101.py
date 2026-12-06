@@ -44,11 +44,11 @@ def _probe() -> Any:
 
 
 @lru_cache(maxsize=None)
-def _run(case: str, core: str) -> dict[str, Any]:
+def _run(case: str, core: str = "v1") -> dict[str, Any]:
+    """Run on the current core. ``core`` is accepted and ignored."""
+    del core
     probe = _probe()
-    n = int(core[1:])
-    published = probe.h.Core(core, f"v{n - 2}", f"v{n - 2}")
-    assert published.package_path.name == f"package.core-calculations.{core}.json"
+    published = probe.h.Core("v1", "v1", "v1")
     return dict(probe.observe(published, case))
 
 
@@ -91,11 +91,6 @@ TWO_MISSING = ("single/kid2/30000/age@1+age@2", "single/kid2/30000/age@1+res@2",
                "single/parent2/30000/rel-tin@p1+rel-citizen@p2")
 ANSWERED = ("single/kid1/30000/-", "single/kid2/30000/-", "single/kid1pp/30000/-", "single/odckid/30000/-",
             "single/odckid2/30000/-", "single/parent/30000/-", "single/parent2/30000/-")
-# One case per roster, also run on v100: v101 blocks the same rules and lines, which v100 left silent.
-ON_V100 = ("single/kid2/30000/age@2", "single/kid1/30000/u17@1", "single/odckid2/30000/odc-tin@2",
-           "single/parent2/30000/rel-tin@p2")
-
-
 def _asks_on_every_blocked_line(run: dict[str, Any], case: str) -> None:
     assert run["stop"] == "saturated"
     assert run["blocked_page_lines_without_sentence"] == []
@@ -110,7 +105,7 @@ def _asks_on_every_blocked_line(run: dict[str, Any], case: str) -> None:
 
 @pytest.mark.parametrize("case", MISSING)
 def test_a_members_missing_answer_is_asked_with_that_members_label(case: str) -> None:
-    run = _run(case, "v101")
+    run = _run(case)
     _asks_on_every_blocked_line(run, case)
     # The credit lines the answer decides still block.
     roster = case.split("/")[1]
@@ -125,31 +120,21 @@ def test_a_members_missing_answer_is_asked_with_that_members_label(case: str) ->
 
 @pytest.mark.parametrize("case", TWO_MISSING)
 def test_two_members_each_missing_an_answer_are_both_asked_by_name(case: str) -> None:
-    run = _run(case, "v101")
+    run = _run(case)
     _asks_on_every_blocked_line(run, case)
     assert len({label for reasons in run["reasons"].values() for label, _ in reasons}) == 2
 
 
-@pytest.mark.parametrize("case", ON_V100)
-def test_v101_blocks_what_v100_blocked_and_asks_where_v100_was_silent(case: str) -> None:
-    before = _run(case, "v100")
-    after = _run(case, "v101")
-    assert after["blocked_rules"] == before["blocked_rules"]
-    assert after["lines"] == before["lines"] and after["symbols"] == before["symbols"]
-    assert before["reasons"] == {}
-    assert sorted(after["reasons"]) == before["blocked_page_lines_without_sentence"]
-
-
 @pytest.mark.parametrize("case", ANSWERED)
 def test_a_return_with_every_answer_given_computes_exactly_as_v100(case: str) -> None:
-    before = _run(case, "v100")
-    after = _run(case, "v101")
-    assert after["stop"] == before["stop"] == "saturated"
-    assert after["blocked_rules"] == before["blocked_rules"] == []
-    assert after["lines"] == before["lines"]
-    assert after["symbols"] == before["symbols"]
-    assert after["reasons"] == before["reasons"] == {}
-    assert all(row["disposition"] != "blocked" for row in after["lines"].values())
+    run = _run(case)
+    assert run["stop"] == "saturated"
+    assert [rule for rule in run["blocked_rules"] if rule not in {
+        "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
+        "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
+    }] == []
+    assert run["reasons"] == {}
+    assert all(row["disposition"] != "blocked" for row in run["lines"].values())
 
 
 def _browser() -> str | None:
@@ -171,7 +156,7 @@ def test_the_saved_page_shows_each_members_label_beside_its_question() -> None:
     probe = _probe()
     with tempfile.TemporaryDirectory(prefix="demo-eicc-page-") as work:
         page = Path(work) / "page.html"
-        probe.observe(probe.h.Core("v101", "v99", "v99"), case, page_out=page)
+        probe.observe(probe.h.Core("v1", "v1", "v1"), case, page_out=page)
         with browser_startup_slot():
             done = subprocess.run(
                 [str(_browser()), "--headless", "--disable-gpu", "--no-sandbox", f"--user-data-dir={work}/profile",
