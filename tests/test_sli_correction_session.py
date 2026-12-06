@@ -27,10 +27,8 @@ from tempfile import TemporaryDirectory
 from typing import Any, Mapping, Sequence, cast
 from unittest import mock
 
-import tests.test_sli_track1_combined_standing as T1
 from tests import core_v1
 import tests.test_sli_track4_support_chain as T4
-import tests.test_sli_track5_worksheet_integration as T5
 import tests.test_sli_track17_relationship_applicability as track17
 import packages.derivation.correction_session as correction_session_mod
 import packages.derivation.live as live_module
@@ -1068,37 +1066,43 @@ _SHARED_D1_SAVED_RUN_LOCK = threading.Lock()
 _shared_d1_saved_run_cache: dict[str, Any] = {}
 
 
-def _d1_capture_full(ws: Any) -> dict[str, Any]:
-    """``T2R._d1_capture``'s three ids, plus every other identity the
-    correction-2 and correction-4 tests need, captured once while the D1
-    act log is still live."""
-    import tests.test_sli_track2_repair as T2R
+def _d1_capture_full(acts: tuple[dict[str, Any], ...]) -> dict[str, Any]:
+    """The identities the correction-2 and correction-4 tests need, read once
+    from the committed D1 seed (``tools/generate_sli_correction_t1_fixtures.py``,
+    ``seed_acts_d1``)."""
+    from tools.generate_sli_correction_t1_fixtures import Return as SeedReturn
 
-    captured: dict[str, Any] = dict(T2R._d1_capture(ws))
-    captured["autumn_ref"] = ws.borrowing["autumn"]
-    captured["spring_loan_id"] = ws.current_finding(T4.LOAN, (("borrowing", ws.borrowing["spring"]),))
-    captured["spring_enroll_id"] = ws.current_finding(T4.ENROLL, (("borrowing", ws.borrowing["spring"]),))
-    captured["spring_financing_id"] = ws.current_finding(
-        T4.FIN, (("borrowing", ws.borrowing["spring"]),) + T5.Return.SCHOOL_KEYS["spring"])
-    captured["autumn_inclusion_id"] = ws.current_finding(
-        T4.INCL, ws.statement_keys["cedar"] + (("borrowing", ws.borrowing["autumn"]),))
-    return captured
+    registry = install_domain_scoped_supersession(DerivationSchemas().registry)
+    borrowing = SeedReturn.BORROWING
+    cedar = SeedReturn.STATEMENT_KEYS["cedar"]
+
+    def current(fact_type: str, keys: tuple[tuple[str, str], ...]) -> str:
+        finding = track17._current_source_finding(acts, registry, fact_id_for(fact_type, keys))
+        return str(finding["id"])
+
+    return {
+        "spring_denial_id": current(
+            "tax.us.2025.sli.statement-inclusion-denied", cedar + (("borrowing", borrowing["spring"]),)),
+        "autumn_loan_id": current(T4.LOAN, (("borrowing", borrowing["autumn"]),)),
+        "autumn_financing_id": current(
+            T4.FIN, (("borrowing", borrowing["autumn"]),) + SeedReturn.SCHOOL_KEYS["autumn"]),
+        "autumn_ref": borrowing["autumn"],
+        "spring_loan_id": current(T4.LOAN, (("borrowing", borrowing["spring"]),)),
+        "spring_enroll_id": current(T4.ENROLL, (("borrowing", borrowing["spring"]),)),
+        "spring_financing_id": current(
+            T4.FIN, (("borrowing", borrowing["spring"]),) + SeedReturn.SCHOOL_KEYS["spring"]),
+        "autumn_inclusion_id": current(T4.INCL, cedar + (("borrowing", borrowing["autumn"]),)),
+    }
 
 
 def _shared_d1_saved_run() -> tuple[Any, dict[str, Any], Any]:
     """D1's initial saved run, shared by every test that only reads it."""
     with _SHARED_D1_SAVED_RUN_LOCK:
         if "outcome" not in _shared_d1_saved_run_cache:
-            import tests.test_sli_track2_repair as T2R
-
             work_dir = TemporaryDirectory(prefix="sli-correction-shared-d1-")
             atexit.register(work_dir.cleanup)
-            ws = T5.Return(wages=50000, amounts=T1.STANDARD)
-            with ws.raw:
-                T2R._d1_populate(ws)
-                captured = _d1_capture_full(ws)
-                T1.adopt_v42(ws)
-                acts = ws.acts()
+            acts = tuple(load_seed_acts(REPO, STATE_D1))
+            captured = _d1_capture_full(acts)
             outcome = _run_saved(Path(work_dir.name), acts, "demo.correction.test.d1")
             _shared_d1_saved_run_cache["acts"] = acts
             _shared_d1_saved_run_cache["captured"] = captured
