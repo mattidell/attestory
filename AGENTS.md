@@ -11,7 +11,8 @@ This rule is absolute.
 
 - Real personal data never enters the repo, a branch, a test, a fixture, a
   log, a review or a chat. That covers real tax documents, real amounts, names,
-  identifiers, personal answers, prior returns and anything generated from them.
+  identifiers, personal answers, prior returns, credentials, tokens, workspace
+  locations and anything generated from them.
 - Committed data is synthetic. Use demo labels and obviously synthetic ids
   (`demo.*`, `demo-*`).
 - No absolute local machine paths in committed files.
@@ -44,7 +45,8 @@ behavior changed, then read the diff.
 The required `verify` check (mypy, envelope scan, full pytest) gates every
 merge to `main`. A green `verify` on the exact PR head is the record; do not
 re-run the suite to "confirm" it, and do not substitute a self-reported test
-count. Draft PRs run only the quick job; marking ready runs `verify` in full.
+count. On a draft PR, `verify` fails by design at its first step and the
+`quick` job runs the fast lane; marking the PR ready runs `verify` in full.
 
 ## Independent review
 
@@ -59,6 +61,8 @@ back clean. Reviews report findings; the author repairs.
   `git rev-list --left-right --count github/main...HEAD` (behind, ahead). If
   behind, rebase or re-cut before building. If ahead is 0 and the branch's PR
   is merged, the work already landed; stop and say so.
+- `main-ui` (the UI line) is dormant. Compare UI work against `github/main-ui`,
+  not `main`.
 - Run `git status` before editing and before staging. Another agent may share
   the tree. Stage named paths only, never `git add -A` or `git add .`.
 - Never force-push `main`. Never use `--no-verify`.
@@ -73,10 +77,10 @@ Branch names, the commit lock and commit conventions are in `docs/workflow.md`.
 
 ## Schemas
 
-Published schemas under `packages/schemas/*/published.json` were immutable.
-Before 1.0 that rule is suspended: Stage 2A of the simplification plan squashes
-pre-release versions to a clean `v1`. Strict additive immutability returns at
-1.0.
+Stage 2A of the simplification plan squashes pre-release schema versions to a
+clean `v1`; strict additive immutability returns at 1.0. Do not edit a
+published schema or its `published.json` checksum outside Stage 2A; until then
+add a new version file (`tests/test_schema_registry.py` still enforces this).
 
 ## Archives
 

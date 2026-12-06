@@ -29,8 +29,7 @@ generated/user/
 !.claude/agents/
 !.claude/commands/
 
-# Operational spawn/launch metrics (tools/spawn_ledger.py). Per-machine baseline;
-# commit a snapshot deliberately if you want a shared one.
+# Local operational metrics (the retired spawn ledger wrote here). Never committed.
 /metrics/
 
 # Owner-supplied session artifacts — never repository content (ADR-0031)

@@ -53,9 +53,10 @@ the author's summary.
 
 ## Branches
 
-- Cut from `main`. Name the branch for what it does:
-  `process/<purpose>` for process and instruction changes,
-  `stage-<n>/<purpose>` for plan stages, `fix/<purpose>` for small fixes.
+- Cut from `main`. Name the branch for what it does. Existing forms:
+  `milestone/<key>-<purpose>` for milestone work and `process/<purpose>` for
+  process and instruction changes. New conventions from this plan on:
+  `stage-<n>/<purpose>` for plan stages and `fix/<purpose>` for small fixes.
 - One branch per PR. A stage may be split into several PRs.
 - Force-push only your own open branch, and say so on the PR if a reviewer has
   already read it. Never force-push `main`.
@@ -91,7 +92,8 @@ If `mkdir` fails, someone else holds the lock: wait, do not remove it.
 Commit messages:
 
 - Subject: `<kind>(<scope>): <what changed>`, under about 72 characters.
-  Kinds in use: `build`, `fix`, `test`, `docs`, `process`, `plan`, `close`.
+  Kinds in use: `plan`, `build`, `close`, `review`, `adr`, `docs`, `process`,
+  `test`, `fix`.
 - Body: why, and anything a reviewer needs that the diff does not show.
 - Keep planning and implementation in separate commits.
 - Fold fix-up commits into the commit they repair before the final review,
