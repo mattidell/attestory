@@ -86,3 +86,38 @@ Tax results on v1 are guarded by the reference outputs
 | test_form_1099_withholding.py walk from line 25b | box 1 finding not on the walk | assertion dropped | The pairing check makes line 25b read each statement's box 1 identity. |
 | test_form_1099_k_income.py mixed statements | the unresolved statement had box 4 = 150 | the unresolved statement omits a circumstance answer | Box 4 no longer makes a statement unresolved (see the retired box 4 test). |
 | test_form1099g_box1_schedule1_line7.py p4 / p15 | box 4 companion on the line 8 walk | assertion dropped | The current line 8 does not read the retired companion. |
+
+## tests/test_w2g_gambling.py
+
+Retired:
+
+| Test | Why | What covers the invariant now |
+| --- | --- | --- |
+| W2GWinningsAndWithholding::test_case_6_a_v64_return_without_gambling_is_unchanged_on_v65 | v64 / v65 equivalence. | `test_base_return_is_the_hand_baseline` (v1); the reference outputs. |
+| W2GWinningsAndWithholding::test_a_log_carrying_a_w2g_is_refused_on_v64_not_computed_without_it | A refusal only v64 had. | Nothing needed. |
+| W2GWinningsAndWithholding::test_a_w2g_box_4_alone_is_refused_on_v64_naming_the_companion | A refusal only v64 had. | `test_r1_a_box_4_amount_without_box_1_is_refused_at_recording` (v1). |
+| W2GWinningsAndWithholding::test_case_5b_losses_with_a_recorded_w2g_are_refused_by_the_declaration | The Schedule A "no gambling losses declared" answer no longer gates the winnings: the current core records gambling losses in their own family. | Reference outputs `demo/coverage/w2g-6000`; `tests/test_gambling_losses.py`. |
+| PackageDeltas::test_registry_v63_only_adds_to_registry_v62 | Registry history. | Nothing needed. |
+| PackageDeltas::test_core_v65_replaces_exactly_the_six_successors_and_adds_the_ten_citizens | Package history. | Nothing needed. |
+| PackageDeltas::test_the_release_names_the_registry_it_ships_with | Pins release v63. | Nothing needed. |
+| PackageDeltas::test_companion_declarations_for_v65 | Per-version companion declarations of removed cores. | `test_r1_a_box_4_amount_without_box_1_is_refused_at_recording`. |
+| EarlierPackagesRefuseAW2G::test_r3_every_earlier_core_package_and_a_log_with_no_adoption_refuse_a_recorded_w2g | Sweeps removed core packages. | Nothing needed. |
+| ClosureRegression::test_core_v65_has_no_unexplained_path_to_a_bound_line | Compares v65 with v64 survey results. | Nothing needed (the survey's own tests). |
+| ClosureRegression::test_core_v65_attachment_known_gaps_are_unchanged | Pins the v63 known-gap list. | Nothing needed. |
+
+Retargeted: `_run` always runs on v1 (`core` accepted and ignored); `_w2g` now also
+opens and closes the gambling losses family empty (`losses=True`), which the current
+core asks once a W-2G is recorded. `run.blocked == []` became "only the two rows the
+base return itself leaves blocked" (`BASE_BLOCKED`: the spouse identification rules of
+the child and other-dependent credits on a single return; the reference base has the
+same two). `ClosureRegression::test_the_two_w2g_collects_are_guarded_at_their_own_site`
+runs on the current package. `test_r1_..._on_v65` renamed `test_r1_a_box_4_amount_without_box_1_is_refused_at_recording`;
+`EarlierPackagesRefuseAW2G` (keeping only r4) renamed `W2GWitness`.
+
+Expectations changed:
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| test_r2_known_gap_two_box_1_amounts_of_100_40_block_the_attachment → test_r2_two_box_1_amounts_of_100_40_keep_their_cents_and_tie_out | subtotal 201, attachment blocked ITEMIZATION_TIE_OUT_VIOLATION | subtotal 200.8, line 8b 201, attachment not blocked | The known gap is closed on the current core (subtotals keep cents). |
+| 1099-K path, unresolved statement | box 4 = 150 | a circumstance answer omitted; box 4 recorded in the box 4 family | Box 4 no longer makes a statement unresolved. |
+| Hand values (cases 1 to 4) | — | unchanged | — |
