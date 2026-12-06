@@ -1,0 +1,130 @@
+# Workflow
+
+How work moves from an idea to `main`. The safety and test rules this relies on
+are in `AGENTS.md`; this file does not repeat them.
+
+## The loop: Plan, Build, Independent Review, Merge
+
+### 1. Plan
+
+Work starts from a written plan. Today that is
+`docs/plans/simplification-and-python-plan.md`; each stage there names its
+goal, decisions, deliverables, checks and stop points. A new piece of work
+either fits a stage of the current plan or gets a short plan of its own in
+`docs/plans/` before code changes.
+
+A plan is good enough when a fresh agent can read it and know what to build,
+what not to touch, and how to tell it is done. Keep it short. Write decisions
+down where the next reader will look, not in chat.
+
+When the work turns on a product question the plan does not settle (what the
+user should see, what a tax rule means, whether to change a contract), stop and
+ask the owner rather than guess.
+
+### 2. Build
+
+- Cut a branch from a fresh `main` (see "Branches" below).
+- Work in small, complete steps. Each commit leaves the tree working.
+- Iterate with the inner loop, run the fast lane before handing off, and run
+  the full suite when `AGENTS.md` says to.
+- Commit as you go so work survives an interrupted session. An uncommitted
+  change is not handed off.
+- Open a draft PR early. Push to it as work lands.
+
+### 3. Independent review
+
+The author never reviews its own work. A reviewer is a fresh agent (or the
+owner) that did not write the change and reads it from the branch, not from
+the author's summary.
+
+- Point the reviewer at the plan section and the commit range. Ask for
+  findings: correctness, data safety, anything the plan required that is
+  missing, and anything changed that the plan did not ask for.
+- The author, or a builder that stays warm on the change, repairs the
+  findings.
+- Review again. Repeat until a review is clean. There is no limit on rounds.
+
+### 4. Merge
+
+- Mark the PR ready only when the work is complete and the last review was
+  clean. Marking ready runs `verify` in full.
+- Merge on a green `verify` for the exact PR head, with a merge commit.
+- After merge, update the stage status and any measured numbers in the plan.
+
+## Branches
+
+- Cut from `main`. Name the branch for what it does:
+  `process/<purpose>` for process and instruction changes,
+  `stage-<n>/<purpose>` for plan stages, `fix/<purpose>` for small fixes.
+- One branch per PR. A stage may be split into several PRs.
+- Force-push only your own open branch, and say so on the PR if a reviewer has
+  already read it. Never force-push `main`.
+- Rebase onto `main` when it moves under you, before the final review.
+
+## Worktrees
+
+- A worktree is for isolation: parallel work, or work that must not disturb
+  another agent's tree. Otherwise stay in the tree you were given; it keeps
+  the prompt cache warm.
+- Put a worktree you create under your own hidden directory (for example
+  a path containing `/.codex/` or `/.claude/`). Remove it, and its branch,
+  when its work is merged or abandoned.
+- Never remove, reset, prune or clean a worktree you did not create.
+- Several agents may share one worktree. Run `git status` before editing and
+  before staging; touch only the paths you were asked to change.
+
+## Commits
+
+When the tree may be shared, take the commit lock so only one agent stages
+and commits at a time:
+
+```sh
+mkdir "$(git rev-parse --git-dir)/collaboration-commit.lock"
+git add <named paths>
+git diff --cached --name-only   # only your paths
+git commit -F <message file>
+rmdir "$(git rev-parse --git-dir)/collaboration-commit.lock"
+```
+
+If `mkdir` fails, someone else holds the lock: wait, do not remove it.
+
+Commit messages:
+
+- Subject: `<kind>(<scope>): <what changed>`, under about 72 characters.
+  Kinds in use: `build`, `fix`, `test`, `docs`, `process`, `plan`, `close`.
+- Body: why, and anything a reviewer needs that the diff does not show.
+- Keep planning and implementation in separate commits.
+- Fold fix-up commits into the commit they repair before the final review,
+  so history shows working changes, not debugging.
+- Never commit with `--no-verify`.
+
+## Using sub-agents without wasting tokens
+
+Every fresh agent starts cold and re-reads context. Spend that cost only when
+it buys something.
+
+- **Stay warm for loops.** Edit, test, fix, repeat in one worker. Do not hand
+  each fix to a new agent.
+- **Start fresh for independence.** A reviewer must not share the author's
+  context; that is the point of review.
+- **Start fresh for true parallelism.** Independent units with no shared files
+  can run in parallel workers, each on its own branch or worktree.
+- **Use cheaper, faster models for mechanical work**: inventories, greps,
+  file moves, counting, reformatting. Keep the strongest model for design,
+  hard debugging and review.
+- **Give each agent a self-contained prompt**: the plan section, the branch
+  and worktree, what to change, what not to touch, how to verify, and what to
+  report. Ask for a short report: commit, files, test results, open questions.
+- **Avoid long blocking steps.** A single tool call longer than the cache TTL
+  makes the next turn cold. Prefer the fast lane while iterating.
+- **Do not re-run what CI already proved.** Reference the green check.
+
+## Asking the owner
+
+Ask when a decision changes what the product does, what a user sees, how
+data is handled, or what a plan committed to. Otherwise apply the recommended
+choice, record it in the commit or plan, and keep going; the owner adjusts
+afterwards.
+
+When you ask, state the question in one or two sentences, the options, your
+recommendation and what it costs to change later.

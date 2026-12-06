@@ -44,9 +44,6 @@ jobs:
       - name: Types (mypy)
         run: python -m mypy
 
-      - name: Governance lint
-        run: python tools/governance_lint.py
-
       - name: Data-boundary scan (envelope_scan)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -82,9 +79,6 @@ jobs:
 
       - name: Types (mypy)
         run: python -m mypy
-
-      - name: Governance lint
-        run: python tools/governance_lint.py
 
       - name: Data-boundary scan (envelope_scan)
         env:

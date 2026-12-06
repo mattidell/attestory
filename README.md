@@ -28,9 +28,9 @@ This is the project's third iteration. The first proved a working return generat
   resolves a contested child for the three child credits, and Schedule 8812
   is complete for the supported class (see "2025 child tax credit" below).
   Milestone plans, retrospectives and phase roadmaps (with their parked work)
-  are the record; `python3 tools/foreman_context.py --ref HEAD` reads the
-  active plan from the branch. Publication status is tracked by the pull
-  request's checks.
+  are the historical record; current direction lives in
+  [the simplification plan](docs/plans/simplification-and-python-plan.md).
+  Publication status is tracked by the pull request's checks.
 - **Current bounded capability:** production-shaped synthetic returns cover
   the Form 1099-DIV box-2a direct-reporting route, Schedule K-1 (Form 1065)
   box-5 taxable interest, payer-reported current-inclusion market discount
@@ -59,8 +59,8 @@ This is the project's third iteration. The first proved a working return generat
   subtractive interest adjustments, MFS filers, other Schedule 1 Part II
   adjustments, filing, and broader securities history remain outside the
   supported classes.
-- **Planning** (`PROJECT_PLANNING.md`, `docs/phases/`): the planning protocol and phase/milestone/track documents.
-- **Agent guide** (`AGENTS.md`): operating rules for development agents.
+- **Planning** (`docs/plans/`): the current plan. `docs/phases/` holds earlier phase and milestone documents as history.
+- **Agent guide** (`AGENTS.md`) and **workflow** (`docs/workflow.md`): operating rules for development agents. The retired process documents are in `docs/archive/process/`.
 - **Decisions** (`docs/adr/`) and **retrospectives** (`docs/milestone-retrospectives/`).
 - **Package successor tool** ([usage guide](docs/tools/package-successor.md)):
   construct and validate candidate package, registry, and release chains from
@@ -80,9 +80,7 @@ This is the project's third iteration. The first proved a working return generat
 pytest                         # full suite, parallel gate run; pytest.ini sets -n auto
 pytest -m "not live"           # fast lane, units only; see AGENTS.md "Test lanes"
 pytest tests/test_<module>.py  # targeted run while iterating
-python3 tools/governance_lint.py   # governance set structural checks
 python3 -m mypy                # type checks (tools)
-python3 tools/foreman_context.py --ref HEAD --format markdown  # advisory foreman re-entry routing
 python3 tools/audit_push_envelope_posture.py  # local synthetic hook/bypass posture
 python3 -m packages.kernel.runners.inspect_workspace --workspace packages/sample_data/kernel/demo_workspace
 python3 -m packages.derivation.runners.derive --scenario packages/sample_data/derivation/scenarios/first_slice/scenario.json

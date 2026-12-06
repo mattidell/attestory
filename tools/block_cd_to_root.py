@@ -52,7 +52,7 @@ def main() -> int:
         sys.stderr.write(
             "Blocked: redundant `cd` to the current directory. The Bash cwd "
             "persists between calls and already sits here — drop the `cd ... &&` "
-            "prefix and run the command directly (AGENTS.md Tool Preamble). Use "
+            "prefix and run the command directly (AGENTS.md, Git and worktree hygiene). Use "
             "absolute paths only to reach a *different* directory.\n"
         )
         return 2
