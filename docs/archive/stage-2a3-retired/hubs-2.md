@@ -58,6 +58,20 @@ runs through `finish`. The pairing consequences still publish: one
 association, supportability true, current-year and basis 42.0, subtotal
 42.0, taxable interest 458.
 
+## tests/test_collect_closure.py
+
+Retargeted onto the current core. ``PACKAGE_V61``, ``PACKAGE_V62``, ``PACKAGE_V63``, ``CORES`` and the helpers (``_run``, ``_case``, ``_add_member``, ``_package_index``, ``INTEREST_GAPS``) still have the same names; every core name is v1. A closure mapping that names several families (``families``) is indexed for each of them. Recording a Form 1099-DIV box 2a amount answers ``capital-gain-distributions`` yes, because the base return says no and the two contradict.
+
+The four scalar Form 1099-B basis and proceeds families are gone. A sale is one transaction on ``f1099b.covered-st`` / ``covered-lt``. Those gap cases are retired. The three scalar families that remain (box 2a, IRA line 4b, SSA-1099 line 6a) block while open and publish the recorded amount once closed. The nine interest sets block on their subtotal rules, so line 2b waits; a closed member still adds the same amount.
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| unclosed box 2a / IRA / SSA | v61 published a partial sum; v62 blocked | the current core blocks ``SOURCE_SET_UNCLOSED`` and the bound line is absent | Count-while-open is gone. |
+| closure answered | v62 values equal v61, and nothing is blocked | the bound line is the recorded amount (box 2a 1,000, line 4b 10,000, line 6a 12,000) | The comparison was two removed cores. Other rules may still block. |
+| unclosed interest set | line 2b published the partial sum | the subtotal rule blocks and ``interest.taxable-total`` is absent | The line 2b gap was closed by guarding the subtotals. |
+| interest closure answered | not separately asserted | ``interest.taxable-total`` is the base total plus the same delta (1,000, or −1,000 for the nominee and ABP adjustments) | The recorded amount is unchanged. |
+| complete return | v61 and v62 publish the same values, including two Schedule D lines | interest 1,000, box 2a 1,000, line 4b 10,000, line 6a 12,000 | The scalar sale families are gone, so the return records no sale. |
+
 ## Retired tests
 
 | Test | Why | What covers the invariant now |
@@ -75,3 +89,12 @@ association, supportability true, current-year and basis 42.0, subtotal
 | tests/test_package_membership_wiring.py::PackagePublication::test_v34_pins_seam_citizens_and_coexists_with_the_legacy_input_surface | v33 / v34 member pin diff. | `LiveT2AccruedTreatment::test_published_package_dispatches_pairing_scoped_consequences` on v1. |
 | tests/test_package_membership_wiring.py::PackagePublication::test_v33_still_validates_unchanged | Validation of removed core v33. | Nothing needed. |
 | tests/test_package_membership_wiring.py::PackagePublication::test_registry_release_adoption_checksums | Checksums of removed v33 / v34 registry, release and adoption. | Nothing needed. |
+| tests/test_collect_closure.py::test_v61_publishes_the_partial_sum | v61 counted a member while its family was open. | ``test_unclosed_family_blocks_and_the_lines_behind_wait`` on v1. |
+| tests/test_collect_closure.py::test_v62_blocks_unclosed_and_the_lines_behind_wait | Renamed; the four Form 1099-B basis and proceeds parameters addressed removed families. | ``test_unclosed_family_blocks_and_the_lines_behind_wait`` for box 2a, the IRA subtotal and line 6a. |
+| tests/test_collect_closure.py::test_answering_the_closure_gives_v61_values_on_v62 | Equality of two removed cores, including the four removed sale families. | ``test_answering_the_closure_publishes_the_recorded_amount``. |
+| tests/test_collect_closure.py::test_known_gap_interest_set_still_publishes_a_partial_sum_on_v62 | Pinned the line 2b gap, which the current core closed. | ``test_unclosed_interest_set_blocks_line_2b`` and ``test_answering_the_interest_closure_adds_the_amount_to_line_2b``. |
+| tests/test_collect_closure.py::test_known_gap_schedule_d_attachment_still_publishes_the_partial_amount_on_v62 | The covered long-term proceeds family is gone, and the partial attachment was the gap a later core closed. | Nothing in this file. ``tests/test_attachment_closure.py`` still owns attachment waiting and is not retargeted yet. |
+| tests/test_collect_closure.py::test_complete_return_publishes_identically_on_v61_and_v62 | Equality of two removed cores. | ``test_complete_return_publishes_the_recorded_lines``. |
+| tests/test_collect_closure.py::test_registry_v60_only_adds_the_five_successors | Diff of removed registries. | Nothing needed. |
+| tests/test_collect_closure.py::test_core_v62_differs_from_v61_only_in_the_five_members | Diff of removed core packages. | Nothing needed. |
+| tests/test_collect_closure.py::test_v62_shares_the_v61_companion_declaration | Companion declarations of removed cores. | Nothing needed. |

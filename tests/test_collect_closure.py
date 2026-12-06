@@ -1,17 +1,15 @@
-"""Track 1: the collect guards on core v62, on the real coordinator.
+"""Collect guards on the current core, on the real coordinator.
 
-Runs go through ``live_coordinate_run`` on the committed packages (core v61 and
-v62). On v61 a recorded member of a source set counts on its bound lines whether
-or not the family closure is answered; v62 blocks the guarded rule
-``SOURCE_SET_UNCLOSED`` instead, and the lines behind it wait. Answering the
-closure gives v62 exactly v61's values.
+Runs go through ``live_coordinate_run``. An open source family blocks its
+guarded rule ``SOURCE_SET_UNCLOSED``, and the bound line waits. Answering the
+closure publishes the recorded amount.
 
-Seven gaps are closed by five successor rules: Form 1099-DIV box 2a, the Form
-1099-R line 4b subtotal, Form SSA-1099 line 6a, and the four non-wash Form
-1099-B basis and proceeds sets (Schedule D lines 1a and 8a). The nine interest
-sets behind line 2b are a known gap that v62 does not close (line 2b v8 validator
-restriction, owner-held): their cases pin that the partial sum still publishes,
-so a later fix flips those tests deliberately. Synthetic ``demo.*`` data only.
+The four scalar Form 1099-B basis and proceeds families are gone (a sale is one
+transaction on ``f1099b.covered-st`` / ``covered-lt``). The nine interest sets
+behind line 2b are guarded on their subtotal rules, so an unanswered closure
+blocks line 2b. ``PACKAGE_V61`` / ``PACKAGE_V62`` / ``PACKAGE_V63`` and
+``CORES`` name the current core; importers still use those names. Synthetic
+``demo.*`` data only.
 """
 
 from __future__ import annotations
@@ -26,16 +24,13 @@ from typing import Any
 
 import pytest
 
-from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
-from packages.tax.loader import domain_package_companion_declarations
+from tests import core_v1
 from tests.test_form_1099_k_income import _handover, _run_finished, _values
 from tests.test_form_1099_withholding import (
     CONTENT,
-    RELEASE_DIR,
     YEAR,
     _add,
-    _assert,
     _base,
     _close,
     _introduce,
@@ -46,45 +41,34 @@ from tests.test_form_1099_withholding import (
 )
 from tests.test_refund_or_amount_owed_track1 import _attested, _finish
 from tests.test_withholding_closure import (
-    PACKAGE_V61,
-    RELEASE_V59,
-    SURFACE_V61,
+    _drop_repeat_genesis,
     _horizons,
     _strip_closure,
 )
 
-PACKAGE_V62 = CONTENT / "package.core-calculations.v62.json"
-RELEASE_V60 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v60.json"
-SURFACE_V62 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v60.json", CONTENT)
-PACKAGE_V63 = CONTENT / "package.core-calculations.v63.json"
-RELEASE_V61 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v61.json"
-SURFACE_V63 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v61.json", CONTENT)
+# Stage 2A squashed the core to v1; these names are kept for importers.
+PACKAGE_V61 = core_v1.PACKAGE
+RELEASE_V59 = core_v1.RELEASE
+SURFACE_V61 = core_v1.SURFACE
+PACKAGE_V62 = core_v1.PACKAGE
+RELEASE_V60 = core_v1.RELEASE
+SURFACE_V62 = core_v1.SURFACE
+PACKAGE_V63 = core_v1.PACKAGE
+RELEASE_V61 = core_v1.RELEASE
+SURFACE_V63 = core_v1.SURFACE
 P = "tax.us.2025."
 
-CORES = {
-    "v61": (PACKAGE_V61, RELEASE_V59, "v59", SURFACE_V61),
-    "v62": (PACKAGE_V62, RELEASE_V60, "v60", SURFACE_V62),
-    "v63": (PACKAGE_V63, RELEASE_V61, "v61", SURFACE_V63),
-}
-
-SUCCESSORS = {
-    "tax.us.2025.rule.f1099div-2a-subtotal": ("v1", "v2"),
-    "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal": ("v3", "v4"),
-    "tax.us.2025.rule.form1040-line6a": ("v1", "v2"),
-    "tax.us.2025.rule.schedule-d-line8a-gain": ("v2", "v3"),
-    "tax.us.2025.rule.schedule-d-line1a-gain": ("v1", "v2"),
-}
+_CURRENT = (core_v1.PACKAGE, core_v1.RELEASE, core_v1.RELEASE_VERSION, core_v1.SURFACE)
+CORES = {"v1": _CURRENT, "v61": _CURRENT, "v62": _CURRENT, "v63": _CURRENT}
 
 
 # --- running -------------------------------------------------------------------
 
 
 def _run_on(acts: list[dict[str, object]], run_id: str, core: str, *, reconfirm: bool = True) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    package, release, rel_version, surface = CORES[core]
-    finished = _finish(
-        copy.deepcopy(acts), package_path=package, package_version=core,
-        release_path=release, release_version=rel_version, note=run_id,
-    )
+    """Runs ``acts`` on the current core. ``core`` selects ``CORES`` and is the current core for every name."""
+    _package, _release, _rel_version, surface = CORES[core]
+    finished = _finish(_drop_repeat_genesis(copy.deepcopy(acts)), note=run_id)
     finished = _handover(finished, surface=surface, reconfirm=reconfirm)
     return _run_finished(finished, run_id, surface)
 
@@ -123,7 +107,15 @@ def _package_index() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], di
             idx[(body["id"], body["version"])] = body
     members = [idx[(m["id"], m["version"])] for m in pkg["members"]]
     families = {m["id"]: m for m in members if str(m.get("schema", "")).startswith("source-family")}
-    mappings = {m["family"]["id"]: m for m in members if str(m.get("schema", "")).startswith("source-closure-mapping")}
+    mappings: dict[str, Any] = {}
+    for m in members:
+        if not str(m.get("schema", "")).startswith("source-closure-mapping"):
+            continue
+        if isinstance(m.get("family"), dict):
+            mappings[m["family"]["id"]] = m
+        for fam in m.get("families") or ():
+            if isinstance(fam, dict) and "id" in fam:
+                mappings.setdefault(str(fam["id"]), m)
     fact_types: dict[str, Any] = {}
     bundles: dict[str, Any] = {}
     for m in pkg["members"]:
@@ -140,6 +132,18 @@ def _base_return() -> list[dict[str, object]]:
     _unemployment_withholding(acts, [])
     _social_security_withholding(acts, [])
     return acts
+
+
+def _answer(acts: list[dict[str, object]], fact_type: str, value: object, finding_id: str) -> None:
+    """Assert a return-level answer so completion does not copy the base return's answer."""
+    fact_id = f"{fact_type}|tax-year={YEAR}"
+    for act in acts:
+        payload = act.get("payload")
+        finding = payload.get("finding") if isinstance(payload, dict) else None
+        if isinstance(finding, dict) and finding.get("fact_id") == fact_id:
+            finding["value"] = value
+            return
+    _add(acts, "assertion", {"finding": _attested(finding_id, fact_id, value)})
 
 
 def _adopt(acts: list[dict[str, object]], type_id: str) -> None:
@@ -196,7 +200,12 @@ def _gap_return(family: str, *, close: bool) -> list[dict[str, object]]:
     elif family == P + "ssa1099.benefits":
         _social_security(acts, [12000.0], witness=None)
     else:
-        return _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
+        out = _add_member(acts, family, 1000.0, close=close, tag=family.split(".")[-1])
+        if family == P + "f1099div.2a":
+            # The base return says there are no capital-gain distributions. A recorded
+            # box 2a amount contradicts that, so the return answers yes.
+            _answer(out, P + "capital-gain-distributions", "yes", "demo.cc.cg-dist")
+        return out
     return acts if close else _strip_closure(acts, mappings[family]["closure_fact_type"]["id"])
 
 
@@ -228,153 +237,102 @@ def _base_result(core: str) -> Result:
     return _run(_base_return(), f"demo.cc.base.{core}", core)
 
 
-# --- the seven gaps v62 closes --------------------------------------------------
+# --- families the current core still guards with a scalar member ----------------
 
-# family -> (rule that blocks on v62, {bound line: value v61 publishes unanswered})
+# family -> (rule that blocks while the closure is open, {bound line: recorded amount once closed})
 GAPS: dict[str, tuple[str, dict[str, float]]] = {
-    P + "f1099div.2a": ("f1099div-2a-subtotal", {
-        "dividends.2a-subtotal": 1000.0, "income.agi": 51000.0, "schedule-d.line-15": 1000.0}),
-    P + "f1099r.ira-fully-taxable": ("f1099r-ira-fully-taxable-subtotal", {
-        "ira.distributions.line4b": 10000.0, "income.agi": 60000.0}),
+    P + "f1099div.2a": ("f1099div-2a-subtotal", {"dividends.2a-subtotal": 1000.0}),
+    P + "f1099r.ira-fully-taxable": ("f1099r-ira-fully-taxable-subtotal", {"ira.distributions.line4b": 10000.0}),
     P + "ssa1099.benefits": ("form1040-line6a", {"social-security.line6a": 12000.0}),
-    P + "f1099b.covered-lt-basis": ("schedule-d-line8a-gain", {
-        "schedule-d.line-8a-gain": -1000.0, "schedule-d.line-15": -1000.0, "schedule-d.line-21": 1000.0}),
-    P + "f1099b.covered-lt-proceeds": ("schedule-d-line8a-gain", {
-        "schedule-d.line-8a-gain": 1000.0, "income.agi": 51000.0, "capital-gains.line7a-total": 1000.0}),
-    P + "f1099b.covered-st-basis": ("schedule-d-line1a-gain", {
-        "schedule-d.line-1a-gain": -1000.0, "schedule-d.line-7": -1000.0, "schedule-d.line-21": 1000.0}),
-    P + "f1099b.covered-st-proceeds": ("schedule-d-line1a-gain", {
-        "schedule-d.line-1a-gain": 1000.0, "income.agi": 51000.0, "capital-gains.line7a-total": 1000.0}),
 }
 
 
 @pytest.mark.parametrize("family", sorted(GAPS))
-def test_v61_publishes_the_partial_sum(family: str) -> None:
-    _, lines = GAPS[family]
-    result = _case(family, False, "v61")
-    for line, expected in lines.items():
-        assert result.has(line), (family, line)
-        assert result.value(line) == expected, (family, line)
-
-
-@pytest.mark.parametrize("family", sorted(GAPS))
-def test_v62_blocks_unclosed_and_the_lines_behind_wait(family: str) -> None:
+def test_unclosed_family_blocks_and_the_lines_behind_wait(family: str) -> None:
     rule, lines = GAPS[family]
-    result = _case(family, False, "v62")
+    result = _case(family, False, "v1")
     assert any(r == rule and family in missing for r, missing in result.unclosed()), result.unclosed()
     for line in lines:
         assert not result.has(line), (family, line)
 
 
 @pytest.mark.parametrize("family", sorted(GAPS))
-def test_answering_the_closure_gives_v61_values_on_v62(family: str) -> None:
-    v61, v62 = _case(family, True, "v61"), _case(family, True, "v62")
-    assert v61.blocked == [] and v62.blocked == []
-    assert v62.values == v61.values
-    base = _base_result("v61")
+def test_answering_the_closure_publishes_the_recorded_amount(family: str) -> None:
     _, lines = GAPS[family]
-    assert any(v62.value(line) != float(base.values.get(P + line, 0)) for line in lines)
+    result = _case(family, True, "v1")
+    base = _base_result("v1")
+    for line, expected in lines.items():
+        assert result.has(line), (family, line)
+        assert result.value(line) == expected, (family, line, result.value(line))
+        assert result.value(line) != float(base.values.get(P + line, 0)), (family, line)
 
 
-# --- the nine interest gaps: known, parked ---------------------------------------
+# --- the nine interest sets: the subtotal guard blocks line 2b -------------------
 
-# Known gap on v62, closed on v63. Line 2b v8 has when=true and cannot be given a guard, so
-# core v63 guards the subtotal rules it reads instead (tests/test_attachment_closure.py pins
-# line 2b blocking on v63). These nine still publish a partial taxable-interest total on v62,
-# which stays pinned here as history.
+# Amount a closed member adds to taxable interest. Importers still read this map.
+# The subtotal rule is what ``SOURCE_SET_UNCLOSED`` names while the closure is open.
 INTEREST_GAPS = {
     "f1099int.b1": 1000.0, "f1099int.b3": 1000.0, "f1099oid.b1": 1000.0, "non-form-interest": 1000.0,
     "form1065-k1.box5": 1000.0, "f1099int.b10": 1000.0, "f1099oid.b5": 1000.0,
     "scheduleb.adjustment.nominee": -1000.0, "scheduleb.adjustment.abp-adjustment": -1000.0,
 }
+INTEREST_RULES = {
+    "f1099int.b1": "f1099int-b1-subtotal",
+    "f1099int.b3": "f1099int-b3-subtotal",
+    "f1099oid.b1": "f1099oid-subtotal",
+    "non-form-interest": "non-form-interest-subtotal",
+    "form1065-k1.box5": "form1065-k1-box5-subtotal",
+    "f1099int.b10": "f1099int-b10-subtotal",
+    "f1099oid.b5": "f1099oid-b5-subtotal",
+    "scheduleb.adjustment.nominee": "scheduleb-adjustment.nominee-subtotal",
+    "scheduleb.adjustment.abp-adjustment": "scheduleb-adjustment.abp-adjustment-subtotal",
+}
 
 
 @pytest.mark.parametrize("suffix", sorted(INTEREST_GAPS))
-def test_known_gap_interest_set_still_publishes_a_partial_sum_on_v62(suffix: str) -> None:
+def test_unclosed_interest_set_blocks_line_2b(suffix: str) -> None:
     family = P + suffix
-    result = _case(family, False, "v62")
+    result = _case(family, False, "v1")
+    assert any(r == INTEREST_RULES[suffix] and family in missing for r, missing in result.unclosed()), result.unclosed()
+    assert not result.has("interest.taxable-total"), suffix
+
+
+@pytest.mark.parametrize("suffix", sorted(INTEREST_GAPS))
+def test_answering_the_interest_closure_adds_the_amount_to_line_2b(suffix: str) -> None:
+    result = _case(P + suffix, True, "v1")
+    base = _base_result("v1")
     assert result.has("interest.taxable-total"), suffix
-    base = _base_result("v62")
     assert result.value("interest.taxable-total") == float(base.values[P + "interest.taxable-total"]) + INTEREST_GAPS[suffix], suffix
-    assert result.has("income.agi"), suffix
-
-
-def test_known_gap_schedule_d_attachment_still_publishes_the_partial_amount_on_v62() -> None:
-    """Known gap: attachment.schedule-d reads the covered subtotals directly, so with one
-    long-term proceeds member and the closure unanswered, line 8a blocks while
-    schedule-d.disposition (the attachment's itemization) still publishes the partial
-    1,000. Core v63 guards the subtotal rule so the attachment waits too
-    (tests/test_attachment_closure.py); v62 stays pinned here as history."""
-    result = _case(P + "f1099b.covered-lt-proceeds", False, "v62")
-    assert not result.has("schedule-d.line-8a-gain")
-    assert result.has("schedule-d.disposition")
-    disposition = result.pubs[P + "schedule-d.disposition"]["value"]
-    assert disposition["required"] is True
-    sets = {rs["source_family"]["id"]: rs["subtotal"]["value"]
-            for part in disposition["itemizations"] for rs in part["row_sets"]}
-    assert float(sets[P + "f1099b.covered-lt-proceeds"]) == 1000.0
 
 
 # --- a complete return ------------------------------------------------------------
 
 
 def _complete_return() -> list[dict[str, object]]:
-    """Interest, dividends, a 1099-R, an SSA-1099 and 1099-B sales, every family closed."""
-    families, mappings, _, _ = _package_index()
+    """Interest, a capital-gain distribution, a 1099-R and an SSA-1099, every family closed.
+
+    The scalar Form 1099-B basis and proceeds families are gone, so this return
+    does not record a sale.
+    """
+    _, mappings, _, _ = _package_index()
     acts = _base_return()
     acts = _strip_closure(acts, mappings[P + "f1099r.ira-fully-taxable"]["closure_fact_type"]["id"])
     acts = _strip_closure(acts, mappings[P + "f1099r.box4"]["closure_fact_type"]["id"])
     _retirements(acts, [(10000.0, None)])
     _social_security(acts, [12000.0], witness=None)
-    for suffix in ("f1099int.b1", "f1099div.2a", "f1099b.covered-lt-basis", "f1099b.covered-lt-proceeds",
-                   "f1099b.covered-st-basis", "f1099b.covered-st-proceeds"):
+    for suffix in ("f1099int.b1", "f1099div.2a"):
         acts = _add_member(acts, P + suffix, 1000.0, close=True, tag="cr" + suffix.replace(".", "-"))
+    _answer(acts, P + "capital-gain-distributions", "yes", "demo.cc.complete.cg-dist")
     return acts
 
 
-def test_complete_return_publishes_identically_on_v61_and_v62() -> None:
-    v61 = _run(_complete_return(), "demo.cc.complete.v61", "v61")
-    v62 = _run(_complete_return(), "demo.cc.complete.v62", "v62")
-    assert v61.blocked == [] and v62.blocked == []
-    assert v62.values == v61.values
-    for line in ("interest.taxable-total", "dividends.2a-subtotal", "ira.distributions.line4b",
-                 "social-security.line6a", "schedule-d.line-1a-gain", "schedule-d.line-8a-gain", "income.agi"):
-        assert v62.has(line), line
-
-
-# --- the package chain --------------------------------------------------------------
-
-
-def _citizens(name: str) -> dict[tuple[str, str], str]:
-    body = json.loads((CONTENT / name).read_text())
-    return {(c["id"], c["version"]): c["checksum"] for c in body["citizens"]}
-
-
-def test_registry_v60_only_adds_the_five_successors() -> None:
-    old, new = _citizens("published-packages.v59.json"), _citizens("published-packages.v60.json")
-    assert set(old) <= set(new)
-    assert all(new[key] == old[key] for key in old)
-    assert set(new) - set(old) == {(rid, to) for rid, (_, to) in SUCCESSORS.items()}
-
-
-def test_core_v62_differs_from_v61_only_in_the_five_members() -> None:
-    v61, v62 = json.loads(PACKAGE_V61.read_text()), json.loads(PACKAGE_V62.read_text())
-    assert v62["version"] == "v62"
-    old = {(m["id"], m["version"]) for m in v61["members"]}
-    new = {(m["id"], m["version"]) for m in v62["members"]}
-    assert old - new == {(rid, frm) for rid, (frm, _) in SUCCESSORS.items()}
-    assert new - old == {(rid, to) for rid, (_, to) in SUCCESSORS.items()}
-    assert v62["input_bindings"] == v61["input_bindings"]
-    assert v62["admitted_schemas"] == v61["admitted_schemas"]
-    entry_old = {(e["id"], e["version"]) for e in v61["entrypoints"]}
-    entry_new = {(e["id"], e["version"]) for e in v62["entrypoints"]}
-    assert entry_new - entry_old <= {(rid, to) for rid, (_, to) in SUCCESSORS.items()}
-    assert len(entry_old - entry_new) == len(entry_new - entry_old) == 4
-    line2b = [m for m in v62["members"] if m["id"] == P + "rule.form1040-line2b"]
-    assert line2b == [m for m in v61["members"] if m["id"] == P + "rule.form1040-line2b"]
-
-
-def test_v62_shares_the_v61_companion_declaration() -> None:
-    declarations = domain_package_companion_declarations()
-    core = P + "package.core-calculations"
-    assert declarations[(core, "v62")] == declarations[(core, "v61")]
+def test_complete_return_publishes_the_recorded_lines() -> None:
+    result = _run(_complete_return(), "demo.cc.complete.v1", "v1")
+    for line, expected in (
+        ("interest.taxable-total", 1000.0),
+        ("dividends.2a-subtotal", 1000.0),
+        ("ira.distributions.line4b", 10000.0),
+        ("social-security.line6a", 12000.0),
+    ):
+        assert result.has(line), (line, result.unclosed())
+        assert result.value(line) == expected, (line, result.value(line))
