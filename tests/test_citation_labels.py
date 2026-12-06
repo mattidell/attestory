@@ -388,17 +388,9 @@ def test_canonical_page_rejects_contract_text(tmp_path: Path) -> None:
     assert by_pin["demo.presentation-l2.finding.wages"] == WAGES_BUTTON
 
 
-def test_entry_loop_t1_page_rejects_contract_text(tmp_path: Path) -> None:
-    _assert_buttons_name_records(_run_recorded(tmp_path, "t1", "entry_loop_t1/workspace/acts.jsonl"))
-
-
-def test_entry_loop_v70_page_rejects_contract_text(tmp_path: Path) -> None:
-    _assert_buttons_name_records(_run_recorded(tmp_path, "v70", "entry_loop_v70/workspace/acts.jsonl"))
-
-
-def test_complete_core_page_rejects_contract_text(tmp_path: Path) -> None:
+def test_entry_loop_page_rejects_contract_text(tmp_path: Path) -> None:
     _assert_buttons_name_records(
-        _run_recorded(tmp_path, "core", "entry_loop_v70/complete-core-return.jsonl")
+        _run_recorded(tmp_path, "entry", "entry_loop_current/workspace/acts.jsonl")
     )
 
 

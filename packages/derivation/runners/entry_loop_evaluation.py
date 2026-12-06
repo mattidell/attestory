@@ -16,6 +16,7 @@ from threading import Event
 from typing import Any, Mapping, Sequence
 
 from packages.derivation.entry_loop import (
+    CURRENT_SEED_PROFILE,
     ENTRY_SEED_FIXTURES,
     EntryLoopServer,
     EntrySnapshot,
@@ -26,9 +27,6 @@ from packages.derivation.live_workspace import WorkspaceCapability
 
 
 REPO = Path(__file__).resolve().parents[3]
-EVIDENCE_PACK = Path(
-    "docs/phases/legible-entry/entry-loop-synthetic-evidence-pack.md"
-)
 
 
 def _evaluation_fixture(repo_root: Path, seed_profile: str) -> dict[str, Any]:
@@ -74,7 +72,7 @@ def _print_instructions(
     url: str,
     fingerprint: str,
     evaluation: Mapping[str, Any],
-    seed_profile: str = "v6",
+    seed_profile: str = CURRENT_SEED_PROFILE,
 ) -> None:
     entries = evaluation["entries"]
     if not isinstance(entries, dict):
@@ -86,9 +84,7 @@ def _print_instructions(
 
     print("Synthetic W-2 entry evaluation")
     print(f"URL: {url}")
-    if seed_profile == "v6":
-        print(f"Evidence pack: {EVIDENCE_PACK.as_posix()}")
-    elif seed_profile == "v70":
+    if seed_profile == CURRENT_SEED_PROFILE:
         impact_lines = evaluation.get("expected_impact_lines")
         comparison_lines = evaluation.get("untouched_comparison_lines")
         if (
@@ -123,8 +119,8 @@ def main(_argv: Sequence[str] | None = None) -> int:
         parser.add_argument(
             "--seed-profile",
             choices=sorted(ENTRY_SEED_FIXTURES),
-            default="v6",
-            help="select the v6 legacy or v70 current-core synthetic seed",
+            default=CURRENT_SEED_PROFILE,
+            help="the synthetic seed on the current core",
         )
         args = parser.parse_args(_argv)
         evaluation = _evaluation_fixture(REPO, args.seed_profile)
