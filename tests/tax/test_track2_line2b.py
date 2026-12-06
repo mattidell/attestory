@@ -19,7 +19,7 @@ from tests.helpers.current_core_upgrade import base_return
 from tests.helpers import current_core_returns as returns
 from tests.test_form_1099_withholding import _add, _assert, _close, _introduce
 from tests.test_refund_or_amount_owed_track1 import _attested
-from tests.test_w2g_gambling import _run
+from tests.test_w2g_gambling import _run, _set_answer
 
 P = "tax.us.2025."
 TOTAL = P + "interest.taxable-total"
@@ -128,7 +128,7 @@ def itemized_mortgage(acts: list[dict[str, object]], interest: float) -> list[di
     keys = (("payer", "demo.m.gl.payer"), ("statement", "demo.m.gl.statement"))
     for index, (short, value) in enumerate(returns._F1098_COMPANIONS):
         _assert(out, f"demo.m.gl.c{index}", returns._F1098 + short, keys, value)
-    returns._set_answer(out, returns.NO_MORTGAGE_STATEMENT, False)
+    _set_answer(out, returns.NO_MORTGAGE_STATEMENT, False)
     return out
 
 

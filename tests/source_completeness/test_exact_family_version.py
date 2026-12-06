@@ -58,8 +58,14 @@ def _finding(finding_id: str, fact_id: str, value: Any) -> dict[str, Any]:
 
 class ExactFamilyVersionAuthorityTests(unittest.TestCase):
     registry: Any
+    schemas: DerivationSchemas
+    canon: Any
+    families: Any
+    mappings: Any
     family: dict[str, Any]
     mapping: dict[str, Any]
+    family_id: str
+    version: str
 
     @classmethod
     def setUpClass(cls) -> None:
