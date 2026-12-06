@@ -102,6 +102,25 @@ both orders of the disagreeing pair blocked. Importers of ``execute``
 (``FIXTURES`` and ``_surface`` keep their names) now run on the current core
 too.
 
+## tests/helpers/current_core_returns.py and tests/test_current_core_returns.py
+
+Retargeted, none retired, no number changed. ``PACKAGE``, ``PACKAGE_VERSION``,
+``RELEASE``, ``RELEASE_VERSION``, ``SURFACE``, ``CONTENT`` and ``RELEASE_DIR``
+come from ``tests/core_v1.py``. The previous-core pair (``PACKAGE_V66``,
+``RELEASE_V66``, ``SURFACE_V66``) is removed; no other module imported it.
+``run_current_core`` and ``finished_acts`` still take ``core`` (and
+``package`` / ``version``) for callers and run on the current core;
+``finished_acts`` keeps the later chain of a family opened twice
+(``_drop_repeat_genesis``). ``add_gambling_losses`` drops the empty gambling
+losses family the W-2G recorder now opens by default before it opens its own.
+The reference outputs store their inputs, so these builders do not change
+them.
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| every case | nothing blocked | nothing blocked but ``odc.spouse-tin-effective`` and ``ctc.spouse-ssn-or-itin-effective`` | A single return gives no spouse answer. The current core still evaluates the spouse's effective answers, which block, but only a joint return's gates read them. Every asserted line is unchanged. |
+| box 8, box 12, box 7 adders | box 8 / 12 / 7 member and its companions | the same, plus a box 4 answer of 0 on each statement | The current core pairs every Form 1099-INT and 1099-DIV statement with its box 4 answer; without one, line 25b and the bottom line wait. |
+
 ## Retired tests
 
 | Test | Why | What covers the invariant now |

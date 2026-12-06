@@ -1,8 +1,9 @@
 """The current-core return helpers (``tests/helpers/current_core_returns.py``), each driven live.
 
-A helper is only worth keeping if its return really is complete on the latest core (v66), so
+A helper is only worth keeping if its return really is complete on the current core, so
 each case runs the return through ``live_coordinate_run`` and asserts that the target line
-publishes, that nothing is blocked, and that nothing unrelated moved. The hand values come
+publishes, that nothing is blocked (apart from the two spouse identification answers a single
+return never reads), and that nothing unrelated moved. The hand values come
 from the 2025 Tax Table and the form lines, worked before the engine ran:
 
 - Base: single, wages 50,000, standard deduction 15,750 -> taxable income 34,250; the Tax
@@ -35,14 +36,27 @@ NEEDED = P + "ctc.sch8812.part-ii-b-needed"
 SCH1_LINE26 = P + "schedule1.line26-total-adjustments"
 
 
+# A single return gives no spouse answer. The current core still evaluates the spouse's
+# effective identification answers, which block, but only a joint return's gates read them.
+SPOUSE_ONLY = {
+    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
+    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
+}
+
+
 def _run(acts: list[dict[str, object]], name: str) -> CurrentRun:
     return c.run_current_core(acts, f"demo.ccr.{name}")
+
+
+def _assert_complete(case: unittest.TestCase, run: CurrentRun) -> None:
+    """Nothing is blocked but the spouse answers a single return does not read."""
+    case.assertEqual(run.blocked_names() - SPOUSE_ONLY, set())
 
 
 class BaseReturn(unittest.TestCase):
     def test_base_return_publishes_with_nothing_blocked(self) -> None:
         run = _run(c.base_return(), "base")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(AGI), Decimal("50000"))
         self.assertEqual(run.value(TAXABLE), Decimal("34250"))
         self.assertEqual(run.value(TAX), Decimal("3875"))
@@ -78,7 +92,7 @@ class HelperDiscipline(unittest.TestCase):
 class Line2a(unittest.TestCase):
     def test_box_8_twice_publishes_line_2a_rounded_once(self) -> None:
         run = _run(c.add_tax_exempt_interest_1099int(c.base_return(), [100.40, 100.40]), "b8")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(c.BOX8_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(c.LINE2A), Decimal("201"))
         # Line 2a is reported, not taxed: the bottom line is the base return's.
@@ -87,7 +101,7 @@ class Line2a(unittest.TestCase):
 
     def test_box_12_twice_publishes_line_2a_rounded_once(self) -> None:
         run = _run(c.add_exempt_interest_dividends_1099div(c.base_return(), [100.40, 100.40]), "b12")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(c.BOX12_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(c.LINE2A), Decimal("201"))
         self.assertEqual(run.value(AGI), Decimal("50000"))
@@ -97,14 +111,14 @@ class Line2a(unittest.TestCase):
         acts = c.add_tax_exempt_interest_1099int(c.base_return(), [100.40])
         acts = c.add_exempt_interest_dividends_1099div(acts, [100.40])
         run = _run(acts, "b8b12")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(c.LINE2A), Decimal("201"))
 
 
 class StudentLoanInterest(unittest.TestCase):
     def test_two_statements_publish_schedule_1_line_21(self) -> None:
         run = _run(c.add_student_loan_interest_1098e(c.base_return(), [100.40, 100.40]), "sli")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(P + "sli-worksheet.line1-total-interest-paid-subtotal"), Decimal("200.8"))
         self.assertEqual(run.value(c.SCH1_LINE21), Decimal("201"))
         self.assertEqual(run.value(SCH1_LINE26), Decimal("201"))
@@ -121,7 +135,7 @@ class PartIIB(unittest.TestCase):
         percent of wages, to the dollar); line 24 is the earned income credit 6,761; line 25 =
         max(1,148 - 6,761, 0) = 0; line 26 = 1,875."""
         run = _run(c.part_ii_b_return(box4=930.0, box6=218.0), "p2b")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(NEEDED), Decimal("1"))
         self.assertEqual(run.value(c.SCH8812_LINE21), Decimal("1148"))
         self.assertEqual(run.value(P + "ctc.sch8812.line-24"), Decimal("6761"))
@@ -132,7 +146,7 @@ class PartIIB(unittest.TestCase):
         """Part II-B is needed from three children: with two, it is not needed (0), line 21 is 0
         and the box 4 total is not read."""
         run = _run(c.part_ii_b_return(box4=930.0, box6=218.0, children=2), "p2b-two")
-        self.assertEqual(run.blocked_names(), set())
+        _assert_complete(self, run)
         self.assertEqual(run.value(NEEDED), Decimal("0"))
         self.assertEqual(run.value(c.SCH8812_LINE21), Decimal("0"))
         self.assertNotIn(P + "w2.box4-total", run.pubs)

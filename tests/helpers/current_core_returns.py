@@ -1,4 +1,4 @@
-"""Complete returns on the latest core (v67), and the runner that drives them.
+"""Complete returns on the current core, and the runner that drives them.
 
 Why this exists: lines 2a (Form 1099-INT box 8, Form 1099-DIV box 12), Schedule 8812
 line 21 (W-2 boxes 4 and 6) and Schedule 1 line 21 (Form 1098-E) had no committed return
@@ -29,6 +29,7 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingModelError
+from tests import core_v1
 from tests import test_collect_closure as cc
 from tests import test_other_dependents_credit_track1 as odc
 from tests import test_w2g_gambling as w2g
@@ -44,23 +45,18 @@ from tests.test_form_1099_withholding import (
 )
 from tests.test_form_1099_k_income import _handover
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _elective, _finish, _load
-from tests.test_withholding_closure import _horizons, _strip_closure
+from tests.test_withholding_closure import _drop_repeat_genesis, _horizons, _strip_closure
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTENT = ROOT / "packages/content/tax/2025"
-RELEASE_DIR = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
+CONTENT = core_v1.CONTENT
+RELEASE_DIR = core_v1.RELEASE_DIR
 
-# The latest core: package v67 / release v65 / registry v65.
-PACKAGE = CONTENT / "package.core-calculations.v67.json"
-PACKAGE_VERSION = "v67"
-RELEASE = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v65.json"
-RELEASE_VERSION = "v65"
-SURFACE = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v65.json", CONTENT)
-
-# The previous core, kept so a return can be run on both: package v66 / release v64 / registry v64.
-PACKAGE_V66 = CONTENT / "package.core-calculations.v66.json"
-RELEASE_V66 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v64.json"
-SURFACE_V66 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v64.json", CONTENT)
+# The current core (Stage 2A squashed every earlier core into v1).
+PACKAGE = core_v1.PACKAGE
+PACKAGE_VERSION = core_v1.PACKAGE_VERSION
+RELEASE = core_v1.RELEASE
+RELEASE_VERSION = core_v1.RELEASE_VERSION
+SURFACE: PublicationSurface = core_v1.SURFACE
 
 P = "tax.us.2025."
 USER = "demo.user.filer-1"
@@ -105,7 +101,7 @@ W2_SLIP = "demo.cgd.t2.w2"
 
 @dataclass
 class CurrentRun:
-    """One run on the latest core: every published finding by symbol, and the blocked rows."""
+    """One run on the current core: every published finding by symbol, and the blocked rows."""
 
     pubs: dict[str, dict[str, Any]]
     blocked: list[dict[str, Any]]
@@ -118,8 +114,10 @@ class CurrentRun:
         return {(str(r.get("artifact_id", "")).replace(P, ""), str(r.get("code"))) for r in self.blocked}
 
 
-def run_current_core(acts: list[dict[str, object]], run_id: str, *, core: str = "v67") -> CurrentRun:
-    """Adopts the latest core on ``acts`` and runs them through ``live_coordinate_run``.
+def run_current_core(acts: list[dict[str, object]], run_id: str, *, core: str = "v1") -> CurrentRun:
+    """Adopts the current core on ``acts`` and runs them through ``live_coordinate_run``.
+
+    ``core`` is accepted for callers that named a removed core; every run is on the current one.
 
     Does not change ``acts``. A recorded member that contradicts a base declaration is a
     defect in the return, not something to repair here: it raises ``AssertionError`` naming the
@@ -138,23 +136,24 @@ def run_current_core(acts: list[dict[str, object]], run_id: str, *, core: str = 
         ) from exc
 
 
-def finished_acts(acts: list[dict[str, object]], note: str, *, core: str = "v67",
+def finished_acts(acts: list[dict[str, object]], note: str, *, core: str = "v1",
                   package: Path | None = None, version: str | None = None) -> list[dict[str, object]]:
-    """``acts`` with the core adoption (the latest, v67, or the previous, v66) and the hand-over appended."""
-    if core == "v66":
-        pkg, ver, release, rel_version, surface = PACKAGE_V66, "v66", RELEASE_V66, "v64", SURFACE_V66
-    else:
-        pkg, ver, release, rel_version, surface = PACKAGE, PACKAGE_VERSION, RELEASE, RELEASE_VERSION, SURFACE
+    """``acts`` upgraded to the current core, with its adoption and the hand-over appended.
+
+    ``core``, ``package`` and ``version`` are accepted for callers that named a removed core.
+    A family opened twice keeps its later chain (``_drop_repeat_genesis``).
+    """
+    del core, package, version
     finished = _finish(
-        copy.deepcopy(acts), package_path=package or pkg, package_version=version or ver,
-        release_path=release, release_version=rel_version, note=note,
+        _drop_repeat_genesis(copy.deepcopy(acts)), package_path=PACKAGE, package_version=PACKAGE_VERSION,
+        release_path=RELEASE, release_version=RELEASE_VERSION, note=note,
     )
-    return _handover(finished, surface=surface, reconfirm=True)
+    return _handover(finished, surface=SURFACE, reconfirm=True)
 
 
-def _run_once(acts: list[dict[str, object]], run_id: str, core: str = "v67") -> CurrentRun:
+def _run_once(acts: list[dict[str, object]], run_id: str, core: str = "v1") -> CurrentRun:
     finished = finished_acts(acts, run_id, core=core)
-    surface = SURFACE_V66 if core == "v66" else SURFACE
+    surface = SURFACE
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -306,10 +305,10 @@ def state_taxpayer_facts(
 
 
 def base_return(*, core: str | None = None) -> list[dict[str, object]]:
-    """A complete return on the latest core with no statement of any family.
+    """A complete return on the current core with no statement of any family.
 
     Single filer, wages 50,000 and 4,500 withheld on one W-2, standard deduction, no
-    dependents; every closure and absence answer the latest core asks is given, so a run
+    dependents; every closure and absence answer the current core asks is given, so a run
     publishes the bottom line (Form 1040 line 34) with no blocked rule.
     ``core="v88"`` also states the taxpayer's two facts false (Decision 6).
     Callers that omit ``core`` get the same act list as before.
@@ -325,26 +324,30 @@ def add_tax_exempt_interest_1099int(acts: list[dict[str, object]], amounts: Sequ
     statement, the only values the fact type admits besides zero. The box 8 family is closed
     after the last statement. The base's line 2a scope answer "no Form 1099-INT tax-exempt
     interest" is changed to "no" (it is the filer's own answer, contradicted by the statements),
-    which selects the route that reads the box 8 subtotal. Reaches Form 1040 line 2a.
+    which selects the route that reads the box 8 subtotal. Reaches Form 1040 line 2a. Each
+    statement also has a box 4 answer of 0 (``_pair_box4``).
 
     All amounts go in one call: a second call on the same return raises ``AssertionError``.
     Does not change ``acts``; returns a new act list.
     """
     acts = copy.deepcopy(acts)
     _set_answer(acts, LINE2A_NO_INT_SCOPE, "no")
-    return _record_members(acts, P + "f1099int.b8", amounts, tag="b8", companions=[(BOX9_COMPANION, None)])
+    acts = _record_members(acts, P + "f1099int.b8", amounts, tag="b8", companions=[(BOX9_COMPANION, None)])
+    return _pair_box4(acts, P + "f1099int.b4", tag="b8", count=len(amounts))
 
 
 def add_exempt_interest_dividends_1099div(acts: list[dict[str, object]], amounts: Sequence[float]) -> list[dict[str, object]]:
     """Form 1099-DIV box 12 statements, one per amount, each with its box 13 companion.
 
     Box 13 is recorded as absent (null) on each statement. The box 12 family is closed after
-    the last statement. Reaches Form 1040 line 2a through the box 12 subtotal.
+    the last statement. Reaches Form 1040 line 2a through the box 12 subtotal. Each statement
+    also has a box 4 answer of 0 (``_pair_box4``).
 
     All amounts go in one call: a second call on the same return raises ``AssertionError``.
     Does not change ``acts``; returns a new act list.
     """
-    return _record_members(acts, P + "f1099div.12", amounts, tag="b12", companions=[(BOX13_COMPANION, None)])
+    acts = _record_members(acts, P + "f1099div.12", amounts, tag="b12", companions=[(BOX13_COMPANION, None)])
+    return _pair_box4(acts, P + "f1099div.b4", tag="b12", count=len(amounts))
 
 
 def add_foreign_tax_1099div(acts: list[dict[str, object]], amounts: Sequence[float]) -> list[dict[str, object]]:
@@ -354,7 +357,8 @@ def add_foreign_tax_1099div(acts: list[dict[str, object]], amounts: Sequence[flo
     of 100.00, both asserted on the statement's own entities. The base's direct foreign tax
     credit election is set to "yes" (a foreign-tax return must elect to be complete; the
     scope answers the base already gives are kept). The box 7 family is closed after the
-    last statement. Reaches Schedule 3 line 1 through the box 7 subtotal.
+    last statement. Reaches Schedule 3 line 1 through the box 7 subtotal. Each statement also
+    has a box 4 answer of 0 (``_pair_box4``).
 
     All amounts go in one call: a second call on the same return raises ``AssertionError``.
     Does not change ``acts``; returns a new act list.
@@ -364,9 +368,22 @@ def add_foreign_tax_1099div(acts: list[dict[str, object]], amounts: Sequence[flo
     acts = [a for a in acts if not str(_finding_of(a).get("fact_id", "")).startswith(prefix)]
     acts.append(_act(len(acts), "assertion", {
         "finding": _elective("demo.ccr.b7.election", f"{DIRECT_FTC_ELECTION}|tax-year={YEAR}", "yes")}))
-    return _record_members(
+    acts = _record_members(
         acts, P + "f1099div.7", amounts, tag="b7",
         companions=[(BOX7_COUNTRY_COMPANION, "FR"), (BOX7_ORDINARY_COMPANION, 100.0)])
+    return _pair_box4(acts, P + "f1099div.b4", tag="b7", count=len(amounts))
+
+
+def _pair_box4(acts: list[dict[str, object]], family: str, *, tag: str, count: int) -> list[dict[str, object]]:
+    """A box 4 (federal income tax withheld) answer of 0 on each statement ``tag`` recorded.
+
+    The current core pairs every Form 1099-INT and 1099-DIV statement with its box 4 answer;
+    without one, line 25b waits. The box 4 family is re-closed after the last answer.
+    """
+    for i in range(count):
+        statement = {"payer": f"demo.ccr.{tag}{i}.payer", "statement": f"demo.ccr.{tag}{i}.statement"}
+        acts = _record_members(acts, family, [0.0], tag=f"{tag}w{i}", entities=statement)
+    return acts
 
 
 def _finding_of(act: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -392,7 +409,7 @@ def add_student_loan_interest_1098e(acts: list[dict[str, object]], amounts: Sequ
 
 def part_ii_b_return(*, box4: float, box6: float, wages: float = 15000.0, children: int = 3,
                      core: str | None = None) -> list[dict[str, object]]:
-    """A complete return on the latest core that reads Schedule 8812 Part II-B.
+    """A complete return on the current core that reads Schedule 8812 Part II-B.
 
     Single filer with ``children`` qualifying children (three by default, the least that
     triggers Part II-B), wages low enough that line 20 stays below line 17, and the base W-2
@@ -423,7 +440,7 @@ def part_ii_b_return(*, box4: float, box6: float, wages: float = 15000.0, childr
     return state_taxpayer_facts(_record_members(acts, P + "w2-box6", [box6], tag="w6", entities=slip), core=core)
 
 
-# --- gambling losses and the Form 1098 itemizer (core v67) -----------------------------------
+# --- gambling losses and the Form 1098 itemizer ------------------------------------------------
 
 LOSSES_FAMILY = P + "gambling.losses"
 LOSS = P + "gambling.loss"
@@ -433,7 +450,7 @@ OLD_GAMBLING_DECLARED = P + "schedule-a-boundary.no-gambling-other-declared"
 ITEMIZED_ASSERTION = P + "deductions.itemized"
 NO_MORTGAGE_STATEMENT = P + "f1098-scope.no-mortgage-statement"
 
-# A Form 1098 purchase mortgage as v66 and v67 read it: the statement's box companions, the
+# A Form 1098 purchase mortgage as the current core reads it: the statement's box companions, the
 # eight per-statement authority answers, and the filer's circumstance answers.
 _F1098 = P + "f1098."
 _F1098_COMPANIONS: tuple[tuple[str, object], ...] = (
@@ -469,7 +486,7 @@ def add_gambling_losses(
     first entry, then a later entry is recorded so the closure is behind the horizon; needs two
     amounts). All amounts go in one call. Does not change ``acts``; returns a new act list.
     """
-    out = copy.deepcopy(acts)
+    out = _without_losses_family(copy.deepcopy(acts))
     _adopt_losses_bundle(out)
     head = "demo.gl.loss.h0"
     _add(out, "horizon-genesis", {"family": {"id": LOSSES_FAMILY, "version": "v1"},
@@ -481,7 +498,22 @@ def add_gambling_losses(
             _close(out, LOSSES_CLOSURE, head, "demo.gl.loss.closure.stale")
     if closure == "closed":
         _close(out, LOSSES_CLOSURE, head, "demo.gl.loss.closure")
-    return out
+    return _renumbered(out)
+
+
+def _without_losses_family(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    """``acts`` without a gambling losses family already opened (and its closure).
+
+    The W-2G recorder opens the family and closes it empty by default; this adder opens its own.
+    """
+    kept: list[dict[str, object]] = []
+    for act in _strip_closure(acts, LOSSES_CLOSURE):
+        payload = act.get("payload")
+        family = payload.get("family") if isinstance(payload, dict) else None
+        if isinstance(family, dict) and family.get("id") == LOSSES_FAMILY:
+            continue
+        kept.append(act)
+    return kept
 
 
 def _transition_member(acts: list[dict[str, object]], pred: str, succ: str, finding_id: str,
@@ -491,7 +523,7 @@ def _transition_member(acts: list[dict[str, object]], pred: str, succ: str, find
 
 
 def declare_no_other_line16(acts: list[dict[str, object]], answer: str = "yes") -> list[dict[str, object]]:
-    """The core v67 Schedule A answer: apart from the recorded gambling losses, no line 16 deduction."""
+    """The Schedule A answer: apart from the recorded gambling losses, no line 16 deduction."""
     out = copy.deepcopy(acts)
     _adopt_losses_bundle(out)
     _add(out, "assertion", {"finding": _attested("demo.gl.no-other-line16", f"{NO_OTHER_LINE16}|tax-year={YEAR}", answer)})
