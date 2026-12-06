@@ -4,13 +4,9 @@ Form 1098-E Student Loan Interest Deduction / AGI milestone.
 
 Closes ``docs/phases/engine-breadth/milestones/f1098e-student-loan-interest-agi.md``
 Track 0's ``PENDING`` "Integration surface" row: every path here is *run*
-through the real coordinator (``live_coordinate_run``, ``packages/derivation/
-live.py:105``) against a real, wired production package (``package.core-
-calculations`` v33 / ``published-packages`` v28 / release v26 / the
-``adopt-core-v33-current`` fixture, built by ``tools/
-generate_f1098e_track6_content.py``), matching the ``ssa-no-activity-
-applicability`` precedent's own evidentiary bar
-(``tests/test_ssa_no_activity_line6b_track1.py``) exactly.
+through the real coordinator (``live_coordinate_run``) against the current
+core (``tests/core_v1.py``). A return recorded the way the removed core asked
+is upgraded and completed first (``tests/helpers/current_core_upgrade.py``).
 
 Paths (a)-(i) are the nine disposition paths named in artifact 6's own
 "Synthetic end-to-end models required" paragraph. Path (j) is the tenth
@@ -85,18 +81,28 @@ def _load(name: str) -> dict[str, Any]:
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v28.json",
-        CONTENT,
-    )
+    """The current publication surface. The v28 fixture surface is gone."""
+    return core_v1.SURFACE
 
 
 def _load_fixture_adoption() -> dict[str, object]:
-    return cast(
-        dict[str, object],
-        json.loads((FIXTURES / "adoptions" / "adopt-core-v33-current.json").read_text("utf-8")),
-    )
+    """A package-adoption of the current core. The v33 fixture adoption is gone."""
+    return {
+        "schema": "act.v1",
+        "act_id": "demo.f1098e.adopt.current",
+        "kind": "package-adoption",
+        "actor": USER,
+        "at": "2026-08-15T12:00:00Z",
+        "committed_against": 0,
+        "payload": core_v1.adoption_payload(revision=0, scope=SCOPE, note="demo.f1098e.adopt.current"),
+    }
+
+
+def _finished(acts: list[dict[str, object]], run_id: str) -> list[dict[str, object]]:
+    """``acts`` upgraded and completed on the current core, with its adoption."""
+    from tests.helpers.current_core_upgrade import finish
+
+    return cast(list[dict[str, object]], finish(_renumber(list(acts)), note=run_id, actor=USER))
 
 
 def _member_fact_id(fact_type: str, lender: str, statement: str) -> str:
@@ -288,7 +294,7 @@ def _renumber(acts: list[dict[str, object]]) -> list[dict[str, object]]:
 def execute(
     acts: list[dict[str, object]], run_id: str
 ) -> tuple[dict[str, Any], dict[str, Any] | None, str | None]:
-    acts = _renumber(list(acts))
+    acts = _finished(acts, run_id)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -422,7 +428,7 @@ class TestPathEBox2Checked(unittest.TestCase):
         finding outright before companion-presence admission is ever
         reached."""
         statements = [Statement(lender="demo.f1098e.lender.e", stmt="demo.f1098e.stmt.e", box1=1000.0, box2=True)]
-        acts = _renumber(_f1098e_acts(statements=statements, close=True, wages=50000))
+        acts = _finished(_f1098e_acts(statements=statements, close=True, wages=50000), "t6.e.box2-checked")
         with self.assertRaises(FindingModelError) as ctx:
             with TemporaryDirectory() as tmp:
                 live_coordinate_run(

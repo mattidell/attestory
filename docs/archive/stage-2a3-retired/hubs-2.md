@@ -89,6 +89,19 @@ surviving spouse or separate return now answers for the standard deduction.
 | child-tax-credit-only return, gate control, TP-no CTC return | nothing blocked on the return | the line 19 rule is not blocked and line 19 is 4,400 (or 1,000) | Other rules on the completed return can block; line 19 is the result. |
 | child-tax-credit-only return | line 19 equal on v55 and v56 | line 19 is 4,400 and the child count 2 | The comparison was two removed cores. |
 
+## tests/test_f1098e_student_loan_interest_agi_track6.py
+
+Retargeted, none retired, no expected value changed. ``_surface`` is the
+current surface and ``_load_fixture_adoption`` adopts the current core (the
+v28 fixture surface and v33 adoption are gone). ``execute`` and the box 2
+admission test run the return through ``finish``. All ten paths keep their
+results: closed-empty 0, below floor 2,500, phaseout band 1,334, at ceiling
+0, box 2 checked refused at admission, universal-component violation and
+unclosed family blocked, legal zero 0, late member blocked then 1,500, and
+both orders of the disagreeing pair blocked. Importers of ``execute``
+(``FIXTURES`` and ``_surface`` keep their names) now run on the current core
+too.
+
 ## Retired tests
 
 | Test | Why | What covers the invariant now |
