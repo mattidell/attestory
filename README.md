@@ -6,7 +6,7 @@ This is the project's third iteration. The first proved a working return generat
 
 ## Where things stand
 
-- **Governance** (`docs/governance/`): the ratified v0.1 set — Constitution, Ontology, Engineering Constraints, Principles, Commentary. The sole contract authority for this repository.
+- **Design invariants** (`docs/design-invariants.md`) and **glossary** (`docs/glossary.md`): the plain-English product and engineering commitments and the load-bearing terms. The former v0.1 governance set is archived, non-binding, under `docs/archive/governance/`.
 - **Current result**: on core calculations v70 the
   Schedule A attachment itemizes gambling losses on line 16; on v69 a line held
   by an unconfirmed family names the question that releases it; on v68 interest
