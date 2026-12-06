@@ -36,6 +36,20 @@ separate-condition, age, and blindness facts the standard deduction now asks.
 | production-shaped line 15 / line 16 | 35200 / 3992 | 34450 / 3899 | 2025 single standard deduction is 15,750: 50,200 − 15,750 = 34,450, and the tax table on that income is 3,899. |
 | qualified-dividend line 16 | 700 | 588 | Taxable income is 22,000 − 15,750 = 6,250. The qualified-dividend worksheet taxes 400 at 0% and the remaining 5,850 on the tax table (midpoint 5,875 at 10% rounds to 588). |
 
+## tests/test_withholding_closure.py
+
+Retargeted onto the current core. ``PACKAGE_V61``, ``RELEASE_V59`` and
+``SURFACE_V61`` name that core; importers still use the names. A family the
+dependent-credit base opens twice keeps the later chain, which is the one
+the sale-count rules read. Line 25b publishing is the assertion; other rules
+may still be blocked.
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| unclosed family | v60 counted the amount; v61 blocked | the current core blocks ``SOURCE_SET_UNCLOSED`` and, once closed, publishes the recorded amount | v60's count-while-open behavior is gone. |
+| closed over a 1099-G statement with no box 4 | line 25b is 0 | blocked ``DEPENDENCY_ABSENT`` naming ``tax.us.2025.f1099g.box4-withholding`` | A statement must pair with its box 4. No answer is not zero. |
+| complete withholding | the two cores publish the same values and the same blocked rows | line 25b is 4,340 (single and joint) or 0 (closed empty), and the line 25b rule is not blocked | The return can still block on an unrelated rule. The withholding result is line 25b. |
+
 ## Retired tests
 
 | Test | Why | What covers the invariant now |
@@ -45,3 +59,6 @@ separate-condition, age, and blindness facts the standard deduction now asks.
 | tests/test_ssa1099_benefits_line6_track2.py::TestSsaWorksheetLive::test_package_additive_only | v27 to v28 package diff. | Nothing needed. |
 | tests/test_ssa1099_benefits_line6_track2.py::TestSsaWorksheetLive::test_manifest_only_adds | v27 to v28 manifest diff. | Nothing needed. |
 | tests/test_ssa1099_benefits_line6_track2.py::TestSsaVerificationRepair::test_package_and_registry_semantic_integrity | Checksums of removed package and registry versions. | Nothing needed. |
+| tests/test_withholding_closure.py::RegistryDiff::test_v59_registry_only_adds_entries_to_v58 | Diff of removed registries. | Nothing needed. |
+| tests/test_withholding_closure.py::RegistryDiff::test_v61_differs_from_v60_only_in_the_line_25b_member | Diff of removed core packages. | The line 25b closure tests on v1. |
+| tests/test_withholding_closure.py::RegistryDiff::test_v61_shares_the_v60_withholding_declaration | Companion declarations of removed cores. | Nothing needed. |
