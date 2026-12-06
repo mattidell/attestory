@@ -26,7 +26,9 @@ opened is opened and closed as the base does (with the entities, members and
 statement facts on it), and a return-level answer (keyed on the tax year
 only) the scenario does not give is given as the base gives it. A statement
 fact keyed on the scenario's own entities is never invented. A scenario that
-leaves a return-level answer out on purpose names it in ``withhold``.
+leaves a return-level answer out on purpose names it in ``withhold``. A joint
+return that never states the spouse's age and blindness states them false
+(the base return is single, so it has no answer to copy).
 
 Synthetic ``demo.*`` data only; test code only.
 """
@@ -127,6 +129,39 @@ def _horizons_of(payload: Mapping[str, Any]) -> list[str]:
     if isinstance(successor, dict) and "id" in successor:
         found.append(str(successor["id"]))
     return found
+
+
+_SPOUSE_FACTS = ("tax.us.2025.spouse-over-65", "tax.us.2025.spouse-blind")
+
+
+def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str, ...]) -> list[Json]:
+    """A joint return's spouse age and blindness, stated false when the scenario leaves them out.
+
+    The current core reads both on a joint return (the base return is single, so it has no
+    answer to copy); a scenario written for an earlier core never stated them.
+    """
+    joint = any(
+        (f := _finding(act.get("payload") or {})) is not None
+        and str(f.get("fact_id", "")).startswith("tax.us.2025.filing-status|")
+        and f.get("value") == "married_filing_jointly"
+        for act in kept
+    )
+    if not joint:
+        return []
+    out: list[Json] = []
+    for fact_type in _SPOUSE_FACTS:
+        fact_id = f"{fact_type}|tax-year=2025"
+        if fact_id in asserted or fact_type.startswith(withhold):
+            continue
+        out.append({
+            "schema": "act.v1", "act_id": f"demo.upgrade.{fact_type.rsplit('.', 1)[-1]}", "kind": "assertion",
+            "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
+            "payload": {"finding": {
+                "schema": ro.newest_finding_schema(), "id": f"demo.upgrade.{fact_type.rsplit('.', 1)[-1]}",
+                "fact_id": fact_id, "value": False, "basis": "attested", "evidence_ids": [],
+            }},
+        })
+    return out
 
 
 def upgrade(
@@ -236,6 +271,7 @@ def upgrade(
             if named and not named <= member_entities:
                 continue
             filled.append(act)
+        filled.extend(_spouse_facts(kept, asserted, withhold))
     prefix = [
         {"schema": "act.v1", "act_id": f"demo.upgrade.bundle.{bundle_id}", "kind": "bundle-adoption",
          "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
