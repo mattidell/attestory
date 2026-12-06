@@ -7,7 +7,7 @@ deciding checks throughout are finding ids, not message strings. The lighter
 unit checks below (resolve outcomes, choice enumeration/dedup, admission,
 the neighbor) use the fast ``tests.test_sli_track4_support_chain.Workspace``
 fixture directly, without going through a live run, since they do not need
-the full v42 production surface to demonstrate the behavior under test.
+the full production surface to demonstrate the behavior under test.
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from typing import Any, Mapping, Sequence, cast
 from unittest import mock
 
 import tests.test_sli_track1_combined_standing as T1
+from tests import core_v1
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as T5
 import tests.test_sli_track17_relationship_applicability as track17
@@ -79,9 +80,9 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def core_calculations_surface(repo_root: Path) -> PublicationSurface:
-    """History: these tests stay pinned to the v42 core (registry v40) the session first served."""
+    """The canonical core's surface, the one the committed seeds adopt."""
     return PublicationSurface(
-        repo_root / CORE_RELEASE_DIR, repo_root / CORE_CONTENT / "published-packages.v40.json",
+        repo_root / CORE_RELEASE_DIR, repo_root / CORE_CONTENT / core_v1.REGISTRY.name,
         repo_root / CORE_CONTENT)
 
 _NODE = shutil.which("node")
