@@ -19,6 +19,7 @@ from packages.derivation.runner import (
     run,
 )
 from packages.kernel.schema_registry import SchemaValidationError
+from tests.core_v1 import content_path, package as core_package
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +27,7 @@ CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return cast(dict[str, Any], json.loads(content_path(name).read_text("utf-8")))
 
 
 def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
@@ -41,13 +42,12 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
 def _package_result(attachment: dict[str, Any]) -> PackageValidation:
     corpus = _corpus()
     corpus[(attachment["id"], attachment["version"])] = attachment
-    package = _load("package.core-calculations.v9.json")
-    return validate_package(package, corpus, DerivationSchemas())
+    return validate_package(core_package(), corpus, DerivationSchemas())
 
 
 class StructuralAdmission(unittest.TestCase):
     def setUp(self) -> None:
-        self.attachment = _load("rule.attachment.schedule-b.v2.json")
+        self.attachment = _load("rule.attachment.schedule-b.json")
 
     def assert_code(self, attachment: dict[str, Any], code: str) -> None:
         result = _package_result(attachment)
@@ -95,17 +95,27 @@ def _input(symbol: str, value: object) -> InputFinding:
 
 
 def _run_attachment(*, k1_rows: list[str], k1_subtotal: str, line2b: str) -> RunResult:
-    attachment = _load("rule.attachment.schedule-b.v2.json")
-    subtotals = {
-        "tax.us.2025.interest.b1-subtotal": "0",
-        "tax.us.2025.interest.b3-subtotal": "0",
-        "tax.us.2025.interest.oid-subtotal": "0",
-        "tax.us.2025.interest.non-form-subtotal": "0",
-        "tax.us.2025.interest.form1065-k1-box5-subtotal": k1_subtotal,
-        "tax.us.2025.interest.taxable-total": line2b,
-        "tax.us.2025.dividends.1a-subtotal": "0",
-        "tax.us.2025.dividends.ordinary-total": "0",
-    }
+    attachment = _load("rule.attachment.schedule-b.json")
+    subtotals: dict[str, str] = {}
+    for part in attachment["itemizations"]:
+        subtotals[part["tie_out"]["line_symbol"]] = "0"
+        for row_set in part["row_sets"]:
+            subtotals[row_set["subtotal_symbol"]] = "0"
+        for adjustment in part.get("adjustment_rows", []):
+            selection = adjustment.get("selection")
+            if isinstance(selection, dict):
+                for path in selection["paths"]:
+                    subtotals[path["subtotal_symbol"]] = "0"
+            else:
+                subtotals[adjustment["subtotal_symbol"]] = "0"
+    for trigger in attachment["requirement"]["triggers"]:
+        for symbol in trigger.get("subtotals", []):
+            subtotals[symbol] = "0"
+    # The threshold trigger reads positive-total, which is not a row subtotal.
+    # Keep the attachment required without changing the K-1 tie-out under test.
+    subtotals["tax.us.2025.interest.positive-total"] = "1600"
+    subtotals["tax.us.2025.interest.form1065-k1-box5-subtotal"] = k1_subtotal
+    subtotals["tax.us.2025.interest.taxable-total"] = line2b
     inputs = [_input(symbol, value) for symbol, value in subtotals.items()]
     inputs += [
         _input("tax.us.2025.scheduleb.foreign-account", "no"),

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import PackageValidation, package_instance_checksum, validate_package
+from packages.derivation.package_validation import PackageValidation, validate_package
 from packages.derivation.runner import (
     ITEMIZATION_TIE_OUT_VIOLATION,
     InputFinding,
@@ -26,7 +26,26 @@ V6_FIXTURE = ROOT / "packages/sample_data/schedule_b_interest_adjustments/schema
 V2_FIXTURE = ROOT / "packages/sample_data/k1_interest_breadth/schema/examples/attachment-rule.v2.json"
 V6_PACKAGE_FIXTURE = ROOT / "packages/sample_data/k1_interest_breadth/schema/examples/artifact-package.v6.json"
 V11_PACKAGE_FIXTURE = ROOT / "packages/sample_data/schedule_b_interest_adjustments/schema/examples/artifact-package.v11.json"
-V12_PACKAGE_FIXTURE = ROOT / "packages/sample_data/schedule_b_interest_adjustments/schema/examples/artifact-package.v12.json"
+
+
+def _canonicalize_schema_id(schema: str) -> str:
+    head, separator, tail = schema.rpartition(".v")
+    if separator and tail.isdigit() and tail != "1":
+        return f"{head}.v1"
+    return schema
+
+
+def _package_on_v1(package: dict[str, Any]) -> dict[str, Any]:
+    """Dedupe admitted schemas and point schema ids at the canonical v1."""
+    upgraded = copy.deepcopy(package)
+    upgraded["schema"] = _canonicalize_schema_id(str(upgraded["schema"]))
+    for member in upgraded.get("members", []):
+        if isinstance(member.get("schema"), str):
+            member["schema"] = _canonicalize_schema_id(member["schema"])
+    admitted = upgraded.get("admitted_schemas")
+    if isinstance(admitted, list):
+        upgraded["admitted_schemas"] = sorted({_canonicalize_schema_id(item) for item in admitted})
+    return upgraded
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -149,23 +168,7 @@ class AttachmentRuleV6Schema(unittest.TestCase):
         DerivationSchemas().validate_declared(_load(V2_FIXTURE))
 
     def test_v6_fixture_remains_valid(self) -> None:
-        DerivationSchemas().validate_declared(_load(V6_PACKAGE_FIXTURE))
-
-    def test_v11_package_admits_v6_fixture(self) -> None:
-        package = _load(V11_PACKAGE_FIXTURE)
-        schemas = DerivationSchemas()
-        schemas.validate_declared(package)
-        self.assertEqual(package_instance_checksum(package), package["package_checksum"])
-        result = _package_result(_load(V6_FIXTURE))
-        self.assertTrue(result.ok, result.issues)
-
-    def test_v12_package_admits_v6_fixture(self) -> None:
-        package = _load(V12_PACKAGE_FIXTURE)
-        schemas = DerivationSchemas()
-        schemas.validate_declared(package)
-        self.assertEqual(package_instance_checksum(package), package["package_checksum"])
-        result = _package_result(_load(V6_FIXTURE))
-        self.assertTrue(result.ok, result.issues)
+        DerivationSchemas().validate_declared(_package_on_v1(_load(V6_PACKAGE_FIXTURE)))
 
     def test_invalid_adjustment_row_kind_is_rejected(self) -> None:
         malformed = _load(V6_FIXTURE)

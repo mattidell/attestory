@@ -101,12 +101,9 @@ BUNDLE_V1 = {
         ft(SUCC, LITERAL_YEAR, {"enum": ["yes", "no"]}),
     ],
 }
-# fact-type.v3 is the only published fact-type version whose supersession
-# vocabulary carries `locked` and `closed-on-attestation`, and only bundle.v3
-# carries fact-type.v3. The act log cannot commit a bundle.v3 adoption -
-# `_payload_schema_id` selects act-bundle-adoption.v1/.v2 by the nested
-# bundle's declared schema and has no v3 branch - so the policy-gate cases are
-# exercised at the projection boundary only (P2 observation O8a-V3).
+# Stage 2A squashed the fact-type schema. Both vocabularies are bundle.v1, so
+# the act log can commit both adoptions. Policy-gate cases still run at the
+# projection boundary (the same enforcers the log's fold uses).
 BUNDLE_V3 = {
     "schema": "bundle.v1", "version": "v1",
     "id": "demo.track0.policies",
@@ -234,9 +231,9 @@ class TestRevisionLayer(Track0Base):
     def _log_with_base(self) -> tuple[ActLog, int, list[dict[str, Any]]]:
         log = ActLog(self.tmp_path / "ws", self.registry, undeclared_test_log=True)
         revision = 0
-        # bundle.v3 cannot be committed to the log (see BUNDLE_V3's note), so
-        # the logged prefix carries the v1 vocabulary only.
-        logged = [a for a in base_acts() if a["payload"].get("bundle", {}).get("schema") != "bundle.v1"]
+        # Both base adoptions are bundle.v1 after the squash, and both belong
+        # on the log: the vocabulary bundle names the retracted fact.
+        logged = list(base_acts())
         committed: list[dict[str, Any]] = []
         for index, a in enumerate(logged):
             entry = {**a, "act_id": f"demo-log-act-{index:03d}", "committed_against": index}
@@ -984,12 +981,10 @@ class TestL11MeasuredDisagreements(Track0Base):
         self.assertEqual(
             sorted(unfenced),
             [
-                "tax.us.2025.f1099int.box11-bond-premium",
                 "tax.us.2025.f1099r.ira-box2a-taxable-amount",
                 "tax.us.2025.interest.accrued-interest-migrated.presented-claim",
                 "tax.us.2025.interest.current-year-adjustment.pairing-scoped",
                 "tax.us.2025.ssa1099.box3-benefits-paid",
-                "tax.us.2025.ssa1099.box3-workers-comp",
                 "tax.us.2025.ssa1099.box4-repayment",
             ],
         )

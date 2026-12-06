@@ -84,3 +84,59 @@ No tests retired in this slice. Loaded example copies (not the shared JSON) now 
 | test_explanation_graph.py historical saved graph | sha256 `cdeab129…` | `061e89734258a309a1cea2de533ff593a6ee336df1b885ea1a0330aefe3ba0bc` | Digest of the committed `presentation-model.v2.json`. The validator still refuses that snapshot. |
 | test_portability.py attachment copies | `rows` on the attachment | `rows` lifted into `row_sets` | `attempt_attachment` reads `row_sets`. Both schedulers still agree: published, `ITEMIZATION_TIE_OUT_VIOLATION`, `DEPENDENCY_ABSENT`. |
 | test_runner.py record gate | top-level `published` | published dispositions | The current record puts publications on dispositions. The same two symbols are asserted. |
+
+## Continuation (attachment, worksheet, package, tax tracks)
+
+`tests/derivation/adr0077_worksheet_fixture.py` loads the current SLI worksheet through `content_path`, re-ids that citizen, and adds synthetic publishers for the current subject reads. It does not add a `value` tree.
+
+### Retired
+
+| Test | Why | What covers the invariant now |
+| --- | --- | --- |
+| tests/derivation/test_attachment_rule_v11.py::AdmissionAndPresentation::test_v29_package_is_schema_validated_and_admits_v11 | A removed package revision admitting attachment-rule v11. | The positive payload validates as `attachment-rule.v1`. |
+| tests/derivation/test_adr0077_derived_pins_and_closure.py::DerivedPinRecords::test_a_run_with_a_derived_entry_pin_closes_on_v10 | Derivation-record v9/v10 coexistence. | Nothing needed (history). Current records are v1. |
+| tests/derivation/test_adr0077_derived_pins_and_closure.py::DerivedPinRecords::test_a_run_without_one_stays_on_v9 | Same. | Nothing needed (history). |
+| tests/derivation/test_adr0077_derived_pins_and_closure.py::DerivedPinRecords::test_the_published_v9_and_v2_schemas_reject_a_derived_origin | Removed derived-finding v2. | `test_derived_origin_is_admitted` in `test_adr0077_schema_versions.py`. |
+| tests/derivation/test_presence_selection_subject_reads.py::TrackOneA4Cases::test_old_only_publishes_2500_pinning_five_derived_entries | The current worksheet has no old/new value-tree paths. | `test_closed_empty_publishes_zero_with_no_derived_pin` and the combined-path block tests. |
+| tests/derivation/test_presence_selection_subject_reads.py::TrackOneA4Cases::test_new_only_publishes_2500_while_the_inactive_path_is_blocked | Same removed shape. | Same. |
+| tests/derivation/test_presence_selection_subject_reads.py::SelectedPathEntries::test_a_blocked_statement_on_the_selected_path_refuses_and_names_it | Statement-entry reads of the removed value tree. | The combined path names the five effective scope symbols (`test_nonempty_neither_blocks_naming_the_statements`). |
+| tests/derivation/test_presence_selection_subject_reads.py::SelectedPathEntries::test_a_statement_with_no_result_refuses_and_names_it | Same. | Same. |
+| tests/derivation/test_presence_selection_subject_reads.py::SelectedPathEntries::test_two_supported_statements_publish_with_both_entries_pinned | Same. | Same. |
+| tests/derivation/test_presence_selection_subject_reads.py::SelectedPathEntries::test_a_not_supported_entry_reads_and_the_worksheet_refuses_on_its_own_value | Same. | Same. |
+| tests/test_attachment_rule_v6.py::AttachmentRuleV6Schema::test_v11_package_admits_v6_fixture | Checksum of a removed package. | `test_v6_fixture_remains_valid` on an in-memory v1 copy. |
+| tests/test_attachment_rule_v6.py::AttachmentRuleV6Schema::test_v12_package_admits_v6_fixture | Same. | Same. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_v2_mapping_with_only_v1_chain_gets_no_v2_closure_admission | Dual-version coexistence. The tree has one family version. | `test_unadopted_version_does_not_authorize_the_current_mapping`. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_dual_version_chains_containment_refusal | Same. | `test_multiple_scopes_for_the_current_version_refuses`. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_real_coordinator_v1_only_vs_fresh_v2_empty_authority | Contrast of two removed cores. | `test_coverage_follows_the_current_version`. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_coverage_parity_and_succession | The v1-chain half is history. | `test_coverage_follows_the_current_version`. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_unadopted_version_and_scope_isolation | Same. | `test_unadopted_version_does_not_authorize_the_current_mapping`. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_malformed_and_duplicate_mapping_refusal | Same. | `test_malformed_mapping_versions_are_refused`. |
+| tests/source_completeness/test_exact_family_version.py::ExactFamilyVersionAuthorityTests::test_multiple_scopes_for_same_version_refuses | Same. | `test_multiple_scopes_for_the_current_version_refuses`. |
+| tests/tax/test_track3_line1a_rule.py::PackageClosure::test_package_closes_with_only_existing_machinery_members | The first-slice package had one member. | `test_current_package_owns_the_line1a_symbol`. |
+| tests/tax/test_track3_line1a_rule.py::PackageClosure::test_package_carries_exactly_the_line1a_rule_no_downstream_line | The current core includes the rest of the return by design. | The reference outputs. |
+| tests/tax/test_track3_line1a_rule.py::DeriveCliGoldens::test_json_report_matches_golden_for_every_scenario | Byte-compare of a removed core's CLI report. Amounts were already equal. | `test_two_slip_report_shows_the_aggregated_total`. |
+| tests/tax/test_track3_line1a_rule.py::DeriveCliGoldens::test_human_report_matches_golden_for_every_scenario | Same. | Same. |
+| tests/tax/test_track6_integration.py::Track6IntegrationScenarios::test_cli_reports_match_committed_goldens | Byte-compare of removed CLI reports. | The v1 scenario tests in the same file. |
+| tests/tax/test_track6_integration.py::Track6IntegrationScenarios::test_all_scenarios_have_forward_reference_parity | Fixture runner against the removed unversioned package. | `tests/tax/test_track3_line1a_rule.py` forward/reference tests. |
+| tests/tax/test_track6_integration.py::Track6IntegrationScenarios::test_scenarios_cover_the_declared_lifecycle_outcomes | Old figures (standard 19000, tax 3968) from the pre-parameter core. | The v1 scenario tests below. |
+| tests/tax/test_track6_integration.py::Track6IntegrationScenarios::test_acm_a1_projects_only_adopted_members | The fixture CLI on an unpinned rule. | `test_an_unpinned_rule_is_not_a_package_member`. |
+| tests/test_all_questions_at_once.py::test_question_rounds_match_the_prototype | Compared removed cores v75 and v76, including per-field wash-sale questions the current core replaced with one closure question. | `test_later_ref_is_recorded_only_when_a_compared_set_has_a_member` and `test_mixed_closure_row_names_the_family_and_the_later_ref`. |
+| tests/test_chrome_test_resources.py::test_two_real_correction_scenarios_share_one_browser | The saved presentation path is `None` on scenarios that pin a removed core. | `test_python_and_node_share_startup_slot` and the owner/protocol tests. |
+
+### Expected values
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| attachment-rule example schema | `attachment-rule.v11` | `attachment-rule.v1` | That is the only attachment-rule schema. |
+| both worksheet paths active | old token | `DEPENDENCY_INVALID`, missing `[sli-worksheet-inert-path-conflict]` | The current selection is combined versus inert. Input pins are the box finding and the inert finding. |
+| nonempty neither | named statement fact ids | `DEPENDENCY_ABSENT` naming the five effective scope symbols | The combined path activates on any box 1 and requires those effective answers. |
+| MFS before statement reads | no effective facts | the five effective facts answered `yes`; code stays `SLI_MFS_INELIGIBLE` | The path can reach filing status. Statement reads stay unpinned. |
+| package containment bad op | `multiply` | `not-an-operation` | `multiply` is a legal operation on the current rule schema. |
+| track 2 line 2b | old composition | taxable interest and rounded line 2b `65` | 10 + 20 + 30 + 5 on the current families. An unclosed non-form family leaves the total unpublished. |
+| single wages 50,000 | standard `15000` | standard and line 12e `15750`, taxable `34250`, tax `3875` | Reference `demo/coverage/wages-50000`. The 15,000 figure is the pre-2025 parameter. |
+| joint, spouse 65 or older, wages 50,000 | old standard | standard and line 12e `33100`, Schedule 1-A `6000`, taxable `10900`, tax `1093` | Age chart (31,500 + 1,600) plus the senior deduction. Spouse valid-SSN is `yes`, which line 36b requires. |
+| single, 65 or older and blind, wages 50,000 | old standard | standard and line 12e `19750`, Schedule 1-A `6000`, taxable `24250`, tax `2675` | Age chart (15,750 + 4,000) plus the senior deduction. Taxpayer valid-SSN is `yes`. |
+| itemized, wages 120,000, Form 1098 24,000 | old line 12 | standard `15750`, line 12e `24000`, taxable `96000`, tax `16040` | Reference `demo/coverage/mortgage-24000`. |
+| wages 120,000 | old bracket | taxable `104250`, tax `17867` | Reference `demo/coverage/wages-120000`. |
+| unclosed interest | older block code | non-form subtotal `SOURCE_SET_UNCLOSED`; line 2b blocked | Current closure code. |
+| source-amount exposure | included bond premium and workers-comp box 3 | those two ids dropped | They are gone from content. The remaining five unfenced `source_amount` ids stay. |

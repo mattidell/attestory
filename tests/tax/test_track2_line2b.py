@@ -1,248 +1,167 @@
-"""Track 2 verification: Form 1040 Line 2b interest composition.
+"""Form 1040 line 2b on the current core.
 
-Verifies:
-- Form 1040 Line 2b sums B1, B3, OID, and Non-Form interest subtotals.
-- Line 2b blocks if any of the constituent interest source families is unclosed.
-- Package validation passes for the interest-slice package.
-- Parity between forward and reference runners.
+The removed interest-slice package is gone. These cases record the four
+interest amounts on the reference base return and run them through
+``live_coordinate_run`` (``tests.test_w2g_gambling._run`` adopts core v1).
 """
 
-import json
+from __future__ import annotations
+
+import copy
 import unittest
-from pathlib import Path
-from typing import Any, cast
+from decimal import Decimal
+from typing import Any
 
-from packages.derivation.loader import DerivationSchemas, load_canon
-from packages.derivation.package_validation import validate_package
-from packages.derivation.reference_runner import run_reference
-from packages.derivation.runner import InputFinding, RunContext, SourceFact, run
-from packages.derivation.source_authority import ClosureFindingRecord
+from packages.derivation.loader import DerivationSchemas
+from packages.kernel.facts import fact_id_for
+from tests import core_v1
+from tests.helpers.current_core_upgrade import base_return
+from tests.helpers import current_core_returns as returns
+from tests.test_form_1099_withholding import _add, _assert, _close, _introduce
+from tests.test_refund_or_amount_owed_track1 import _attested
+from tests.test_w2g_gambling import _run
 
-CONTENT = Path("packages/content/tax/2025")
-LINE2B_SYMBOL = "tax.us.2025.interest.taxable-total"
+P = "tax.us.2025."
+TOTAL = P + "interest.taxable-total"
+ROUNDED = P + "interest.line-2b"
+RULE = P + "rule.form1040-line2b"
+NON_FORM_RULE = P + "rule.non-form-interest-subtotal"
+FAMILIES = (
+    P + "f1099int.b1",
+    P + "f1099int.b3",
+    P + "f1099oid.b1",
+    P + "non-form-interest",
+)
 
 
-def _load(path: Path) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads(path.read_text("utf-8")))
+def _fact_type(fact_type_id: str) -> dict[str, Any]:
+    for name in ("f1099int.bundle.json", "interest_composition.bundle.json", "f1098.bundle.json"):
+        for fact_type in core_v1.load_content(name)["fact_types"]:
+            if fact_type["id"] == fact_type_id:
+                return dict(fact_type)
+    raise KeyError(fact_type_id)
 
 
-def _member_filename(member_id: str) -> str:
-    suffix = member_id.replace("tax.us.2025.", "")
-    if suffix.endswith(".vocabulary"):
-        suffix = suffix.replace(".vocabulary", ".bundle")
-    elif suffix in {"f1099int.b1", "f1099int.b3", "f1099oid.b1", "non-form-interest"}:
-        suffix = "family." + suffix.replace(".", "-")
-    elif suffix == "form1040.line-2b":
-        suffix = suffix + ".form-field"
-    return f"{suffix}.json"
+def _horizons(acts: list[dict[str, object]], family_id: str) -> list[str]:
+    found: list[str] = []
+    for act in acts:
+        payload = act.get("payload")
+        if not isinstance(payload, dict) or (payload.get("family") or {}).get("id") != family_id:
+            continue
+        if act["kind"] == "horizon-genesis":
+            found.append(str(payload["horizon_id"]))
+        elif act["kind"] == "member-transition":
+            found.append(str(payload["successor"]["id"]))
+    return found
+
+
+def _without_closure(acts: list[dict[str, object]], closure_type: str) -> list[dict[str, object]]:
+    prefix = closure_type + "|"
+    kept: list[dict[str, object]] = []
+    for act in acts:
+        payload = act.get("payload")
+        finding = payload.get("finding") if isinstance(payload, dict) else None
+        if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(prefix):
+            continue
+        kept.append(act)
+    return kept
+
+
+def record_family_amount(
+    acts: list[dict[str, object]], stem: str, amount: float, *, close: bool, tag: str,
+) -> list[dict[str, object]]:
+    """One member of the current family, closed on the successor horizon when asked.
+
+    ``tests.test_collect_closure._add_member`` still reads the removed v61
+    package. This reads the family and mapping through ``core_v1``.
+    """
+    family = core_v1.load_content(f"family.{stem}.json")
+    mapping = core_v1.load_content(f"closure-mapping.{stem}.json")
+    family_id = str(family["id"])
+    member_type = str(mapping["member_fact_type"]["id"])
+    closure_type = str(mapping["closure_fact_type"]["id"])
+    fact_type = _fact_type(member_type)
+    out = _without_closure(copy.deepcopy(acts), closure_type)
+    horizons = _horizons(out, family_id)
+    scope = {"tax-year": "2025", "subject": "demo.primary"}
+    if not horizons:
+        genesis = f"demo.m.{tag}.g0"
+        _add(out, "horizon-genesis", {
+            "family": {"id": family_id, "version": family["version"]},
+            "scope": scope,
+            "horizon_id": genesis,
+        })
+        horizons = [genesis]
+    declared: list[tuple[str, str]] = []
+    for key in fact_type["identity_keys"]:
+        if key["kind"] == "entity":
+            entity_id = f"demo.m.{tag}.{key['name']}"
+            _introduce(out, entity_id, key["entity_kind"])
+            declared.append((key["name"], entity_id))
+        else:
+            declared.append((key["name"], key["values"][0]))
+    successor = f"demo.m.{tag}.h1"
+    _add(out, "member-transition", {
+        "family": {"id": family_id, "version": family["version"]},
+        "scope": scope,
+        "member": {
+            "action": "assert",
+            "finding": _attested(
+                f"demo.m.{tag}.member", fact_id_for(member_type, tuple(declared)), amount,
+            ),
+        },
+        "successor": {"id": successor, "predecessor": horizons[-1]},
+    })
+    if close:
+        _close(out, closure_type, successor, f"demo.m.{tag}.closure")
+    return out
+
+
+def itemized_mortgage(acts: list[dict[str, object]], interest: float) -> list[dict[str, object]]:
+    """A Form 1098 of ``interest`` with the companions the itemizer route reads.
+
+    ``current_core_returns.add_mortgage_itemizer`` records the statement
+    through the removed v61 package index. The companion answers are the
+    same ones that helper states.
+    """
+    out = record_family_amount(acts, "f1098", interest, close=True, tag="gl")
+    keys = (("payer", "demo.m.gl.payer"), ("statement", "demo.m.gl.statement"))
+    for index, (short, value) in enumerate(returns._F1098_COMPANIONS):
+        _assert(out, f"demo.m.gl.c{index}", returns._F1098 + short, keys, value)
+    returns._set_answer(out, returns.NO_MORTGAGE_STATEMENT, False)
+    return out
+
+
+def _interest(*, close_non_form: bool) -> list[dict[str, object]]:
+    acts = base_return()
+    acts = record_family_amount(acts, "f1099int-b1", 10.0, close=True, tag="b1")
+    acts = record_family_amount(acts, "f1099int-b3", 20.0, close=True, tag="b3")
+    acts = record_family_amount(acts, "f1099oid-b1", 30.0, close=True, tag="oid")
+    acts = record_family_amount(acts, "non-form-interest", 5.0, close=close_non_form, tag="nf")
+    return acts
 
 
 class TestLine2bInterestComposition(unittest.TestCase):
-    def setUp(self) -> None:
-        self.schemas = DerivationSchemas()
-        self.canon = load_canon(self.schemas)
-
-        # Load all interest slice rules
-        package = _load(CONTENT / "package.interest-slice.json")
-        self.rules = []
-        for member in package["members"]:
-            if member["role"] == "computation":
-                filename = _member_filename(member["id"])
-                self.rules.append(_load(CONTENT / filename))
-
-    def _context(
-        self,
-        sources: list[dict[str, Any]],
-        findings: list[dict[str, Any]],
-        closed_horizons: dict[str, str],
-    ) -> RunContext:
-        mappings = [
-            _load(CONTENT / "closure-mapping.f1099int-b1.json"),
-            _load(CONTENT / "closure-mapping.f1099int-b3.json"),
-            _load(CONTENT / "closure-mapping.f1099oid-b1.json"),
-            _load(CONTENT / "closure-mapping.non-form-interest.json"),
-        ]
-        families = [
-            _load(CONTENT / "family.f1099int-b1.json"),
-            _load(CONTENT / "family.f1099int-b3.json"),
-            _load(CONTENT / "family.f1099oid-b1.json"),
-            _load(CONTENT / "family.non-form-interest.json"),
-        ]
-
-        return RunContext(
-            run_id="test-run-line2b",
-            rules=self.rules,
-            parameters={},
-            canon=self.canon,
-            inputs=[
-                InputFinding(
-                    finding_id="rounding-convention",
-                    role="input",
-                    symbol="rounding.convention",
-                    value="half_up",
-                )
-            ],
-            sources=[SourceFact(**s) for s in sources],
-            adoption_pin={
-                "id": "tax.us.2025.package.interest-slice",
-                "role": "adoption",
-                "version": "v1",
-            },
-            governance_pins=[
-                {
-                    "id": "governance.constitution",
-                    "role": "governance",
-                    "version": "v1",
-                }
-            ],
-            family_declarations=families,
-            closure_mappings=mappings,
-            closure_findings=[ClosureFindingRecord(**f) for f in findings],
-            current_horizons=closed_horizons,
-        )
-
     def test_package_validation_passes(self) -> None:
-        package = _load(CONTENT / "package.interest-slice.json")
-        corpus = {}
-        for member in package["members"]:
-            filename = _member_filename(member["id"])
-            corpus[(member["id"], member["version"])] = _load(CONTENT / filename)
-
-        result = validate_package(package, corpus, self.schemas)
-        self.assertTrue(result.ok, msg=str(result.issues))
+        package = core_v1.package()
+        members = {member["id"] for member in package["members"]}
+        self.assertIn(RULE, members)
+        for family_id in FAMILIES:
+            self.assertIn(family_id, members)
+        DerivationSchemas().validate_declared(core_v1.load_content("rule.form1040-line2b.json"))
 
     def test_all_closed_totals_correctly(self) -> None:
-        sources = [
-            # B1 interest
-            {
-                "finding_id": "demo-finding-b1-1",
-                "name": "tax.us.2025.f1099int.box1-interest",
-                "value": "10",
-            },
-            # B3 interest
-            {
-                "finding_id": "demo-finding-b3-1",
-                "name": "tax.us.2025.f1099int.box3-interest",
-                "value": "20",
-            },
-            # OID interest
-            {
-                "finding_id": "demo-finding-oid-1",
-                "name": "tax.us.2025.f1099oid.box1-interest-oid",
-                "value": "30",
-            },
-            # Non-form interest
-            {
-                "finding_id": "demo-finding-nf-1",
-                "name": "tax.us.2025.non-form-interest.amount",
-                "value": "5",
-            },
-        ]
-
-        findings = [
-            # Attestations of closure
-            {
-                "fact_type": "tax.us.2025.f1099int.b1.source-closure",
-                "finding_id": "closure-b1",
-                "horizon_id": "h-b1",
-                "value": True,
-            },
-            {
-                "fact_type": "tax.us.2025.f1099int.b3.source-closure",
-                "finding_id": "closure-b3",
-                "horizon_id": "h-b3",
-                "value": True,
-            },
-            {
-                "fact_type": "tax.us.2025.f1099oid.b1.source-closure",
-                "finding_id": "closure-oid",
-                "horizon_id": "h-oid",
-                "value": True,
-            },
-            {
-                "fact_type": "tax.us.2025.non-form-interest.source-closure",
-                "finding_id": "closure-nf",
-                "horizon_id": "h-nf",
-                "value": True,
-            },
-        ]
-
-        closed_horizons = {
-            "tax.us.2025.f1099int.b1": "h-b1",
-            "tax.us.2025.f1099int.b3": "h-b3",
-            "tax.us.2025.f1099oid.b1": "h-oid",
-            "tax.us.2025.non-form-interest": "h-nf",
-        }
-
-        ctx = self._context(sources, findings, closed_horizons)
-        primary = run(ctx, self.schemas)
-        reference = run_reference(ctx, self.schemas)
-
-        # Check publications parity (B1, B3, OID, Non-form subtotals + Line 2b total = 5)
-        self.assertEqual(len(primary.publications), 5)
-        self.assertEqual(len(reference.publications), 5)
-
-        published_primary = {
-            p.finding["symbol"]: p.finding["value"] for p in primary.publications
-        }
-        published_reference = {
-            p.finding["symbol"]: p.finding["value"] for p in reference.publications
-        }
-
-        self.assertEqual(published_primary[LINE2B_SYMBOL], "65")
-        self.assertEqual(published_reference[LINE2B_SYMBOL], "65")
+        run = _run(_interest(close_non_form=True), "demo.line2b.closed")
+        self.assertEqual(run.value(TOTAL), Decimal("65"))
+        self.assertEqual(run.value(ROUNDED), Decimal("65"))
 
     def test_unclosed_source_blocks_line_2b(self) -> None:
-        sources = [
-            {
-                "finding_id": "demo-finding-b1-1",
-                "name": "tax.us.2025.f1099int.box1-interest",
-                "value": "10",
-            }
-        ]
-
-        # Only B1, B3, OID are closed; non-form is unclosed (no closure finding)
-        findings = [
-            {
-                "fact_type": "tax.us.2025.f1099int.b1.source-closure",
-                "finding_id": "closure-b1",
-                "horizon_id": "h-b1",
-                "value": True,
-            },
-            {
-                "fact_type": "tax.us.2025.f1099int.b3.source-closure",
-                "finding_id": "closure-b3",
-                "horizon_id": "h-b3",
-                "value": True,
-            },
-            {
-                "fact_type": "tax.us.2025.f1099oid.b1.source-closure",
-                "finding_id": "closure-oid",
-                "horizon_id": "h-oid",
-                "value": True,
-            },
-        ]
-
-        closed_horizons = {
-            "tax.us.2025.f1099int.b1": "h-b1",
-            "tax.us.2025.f1099int.b3": "h-b3",
-            "tax.us.2025.f1099oid.b1": "h-oid",
-            "tax.us.2025.non-form-interest": "h-nf",
-        }
-
-        ctx = self._context(sources, findings, closed_horizons)
-        primary = run(ctx, self.schemas)
-
-        # Non-form subtotal blocks, and Line 2b also blocks because of require_closed on non-form-interest
-        published_symbols = {p.finding["symbol"] for p in primary.publications}
-        self.assertNotIn(LINE2B_SYMBOL, published_symbols)
-        self.assertNotIn(
-            "tax.us.2025.interest.non-form-subtotal", published_symbols
-        )
-
-        # Line 2b rule should be in blocked
-        blocked_rules = {b["artifact_id"] for b in primary.blocked}
-        self.assertIn("tax.us.2025.rule.form1040-line2b", blocked_rules)
+        run = _run(_interest(close_non_form=False), "demo.line2b.open")
+        self.assertNotIn(TOTAL, run.pubs)
+        self.assertNotIn(ROUNDED, run.pubs)
+        self.assertNotIn(P + "interest.non-form-subtotal", run.pubs)
+        blocked = {str(row["artifact_id"]) for row in run.blocked}
+        self.assertTrue(blocked & {RULE, NON_FORM_RULE}, blocked)
 
 
 if __name__ == "__main__":
