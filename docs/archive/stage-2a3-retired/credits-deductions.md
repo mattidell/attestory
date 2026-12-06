@@ -20,7 +20,18 @@ load content without them:
 `tests/test_f1098_statement_review.py` `_base_acts` is imported by
 `tests/test_per_subject_binding.py` (not in this batch). The helper still
 has the same signature. It now returns a current-core seed whose actor is
-`demo.user.filer-1`.
+`demo.user.filer-1`. The seed leaves out the Form 1098 circumstance bundle
+(`tax.us.2025.f1098-successor.vocabulary`) and every circumstance answer,
+under both the current and the pre-squash answer names, so the review save
+still adopts that bundle itself. Completion would add the bundle back for
+box 9 (the helper picks the first bundle by id that declares a fact type),
+so `_base_acts` drops that adoption after `finish`; box 9 stays declared by
+the adopted `tax.us.2025.f1098.vocabulary`, which precedes it.
+
+`tests/test_sch8812_line2b_v116_live.py` adopts
+`tax.us.2025.sch8812-line2b-questions.vocabulary` explicitly in the Form 2555
+amount case: no seeded answer asserts the amount fact, so completion would
+not adopt the bundle that declares it.
 
 ## Retired tests
 
@@ -37,7 +48,6 @@ has the same signature. It now returns a current-core seed whose actor is
 | tests/test_senior_and_dependent_deductions_track2.py::DependentStandardDeductionTrack2Tests::test_non_dependent_v51_matches_v50_every_filing_status | Equivalence of removed cores v50 and v51. | The ordinary line 12e cases on v1. |
 | tests/test_f1098_production_review_repair.py::F1098ProductionReviewRepairTests::test_personal_v1_tokens_do_not_satisfy_v2_and_v44_remains_available | The unversioned v1 circumstance bundle and the v44 surface are gone. | The v2 review cases (`filing-unit-owns-home`, `shared-main-home`). |
 | tests/test_f1098_production_review_repair.py::F1098ProductionReviewRepairTests::test_v2_versioned_answer_metadata_never_falls_back_or_depends_on_resolution_order | Required the removed unversioned bundle beside v2, and a support walk that pinned the removed reason rule. | `test_v2_labels_defaults_joint_return_debt_limit_and_append_only_registry` (response labels on the saved page). |
-| Form 2555 amount half of tests/test_sch8812_line2b_v116_live.py::test_joint_answers_record_correct_and_retract_in_one_saved_history | The amount fact is not opened. Line 19 shows the question sentence and no answer target, and asserting the fact id is rejected as an unknown fact. | Territory record, correct, and retract in the same test. Component cases cover the line 2b zeros. |
 
 ## Expected values that changed
 
@@ -47,11 +57,8 @@ has the same signature. It now returns a current-core seed whose actor is
 | EIC when only `not-claimable-as-dependent` is removed, single / none / 7000, QSS / none / 16000, HOH / parent / 7000 / yes | blocked, question shown | credit 537, 236, and 537, question not shown | Line 12a is already "no" on the completed return, and that answer proves the EIC fact, so the credit publishes. |
 | Several-missing EIC sentences | age, home, and not-claimable | age and home | The not-claimable question is not asked once line 12a has proved it. The lines still block. |
 | HOH with a counted child and no separated-spouse answer | `design.SEP_QUESTION` | the married-taxpayer question (`input-question.eic-married-taxpayer.v1.json`) | That is the sentence the page shows. The separated-spouse rule is still blocked. |
-| Circumstance timing default status before the nine answers | `proposed-until-bundle-adoption` | `declared` | The seed already adopted the circumstance bundle. |
-| Bundle adoptions added by the nine-answer save | 1 | 0 | The seed already contains `tax.us.2025.f1098-successor.vocabulary`. |
 | Line 8a missing list after one filing-unit answer | includes `shared-main-home` | `tax.us.2025.f1098.residence-interest-reason` | Line 8a blocks on the unpublished reason. The review still shows shared-main-home unanswered. |
 | Qualified account `basis.said` | names the filing unit and the shared home | "report-local answers" readiness sentence | The filing-unit wording is on the person answers, which the same test still checks. The old "you own and live" wording is still absent. |
-| Ensure-bundle length and incomplete-record bundle count | appends one adoption; count 0 after a refusal | no append; count 1 | The seed already adopted the bundle. A refusal still writes nothing. |
 
 Spouse-TIN effective blocks `ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT` and `odc.spouse-tin-effective:DEPENDENCY_ABSENT` are ignored where a test required an empty blocked-rule list. The current core emits them on a return that never records a spouse TIN. Credit amounts in those tests were not changed.
 

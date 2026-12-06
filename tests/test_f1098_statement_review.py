@@ -53,7 +53,16 @@ BASE_ANSWERS = {
     "what-the-money-paid-for": "bought-the-home", "this-is-the-original-loan": "yes",
     "mortgage-credit-certificate-received": "not-received",
 }
+# Pre-squash names of the first two answers; the recorded builders still assert them.
+_OLD_ANSWER_SUFFIXES = ("owns-the-home", "lives-there-most-of-the-time")
+SUCCESSOR_BUNDLE_ID = "tax.us.2025.f1098-successor.vocabulary"
 USER = "demo.taxpayer"
+
+
+def _adopts(row: dict[str, Any], bundle_id: str) -> bool:
+    payload = row.get("payload")
+    bundle = payload.get("bundle") if isinstance(payload, dict) else None
+    return row.get("kind") == "bundle-adoption" and isinstance(bundle, dict) and bundle.get("id") == bundle_id
 
 
 def _read_current(path: Path) -> dict[str, Any]:
@@ -94,13 +103,13 @@ def _base_acts(*, filing_status: str | None = None, second_interest: int | None 
         if row.get("kind") == "bundle-adoption":
             payload = row.get("payload")
             bundle = payload.get("bundle", {}) if isinstance(payload, dict) else {}
-            if isinstance(bundle, dict) and bundle.get("id") == "tax.us.2025.f1098-successor.vocabulary":
+            if isinstance(bundle, dict) and bundle.get("id") == SUCCESSOR_BUNDLE_ID:
                 continue
         payload = row.get("payload")
         finding = payload.get("finding") if isinstance(payload, dict) else None
         fact_id = finding.get("fact_id", "") if isinstance(finding, dict) else ""
         if row.get("kind") == "assertion" and fact_id.startswith(answer_prefix) and any(
-            f"{answer_prefix}{suffix}|" in fact_id for suffix in ANSWER_SUFFIXES + (
+            f"{answer_prefix}{suffix}|" in fact_id for suffix in ANSWER_SUFFIXES + _OLD_ANSWER_SUFFIXES + (
                 "loan-timing-relative-to-purchase", "loan-timing-relative-to-building-or-improving",
             )
         ):
@@ -108,7 +117,14 @@ def _base_acts(*, filing_status: str | None = None, second_interest: int | None 
         if row.get("kind") == "package-adoption":
             continue
         filtered.append(copy.deepcopy(row))
-    finished = finish(filtered, note="demo.f1098.track4.seed", actor=RUN_USER)
+    # The review save must adopt the circumstance bundle itself. Completion
+    # maps box 9 to the first bundle that declares it (the successor), so drop
+    # that adoption again; box 9 stays declared by the adopted
+    # tax.us.2025.f1098.vocabulary, which precedes it in the seed.
+    finished = [
+        row for row in finish(filtered, note="demo.f1098.track4.seed", actor=RUN_USER)
+        if not _adopts(row, SUCCESSOR_BUNDLE_ID)
+    ]
     for index, row in enumerate(finished):
         row["committed_against"] = index
         row["act_id"] = f"demo.f1098.track4.seed.act.{index:04d}"
@@ -165,7 +181,7 @@ class F1098StatementReviewTests(unittest.TestCase):
         self.assertEqual(review["questions"]["loan-timing-relative-to-purchase"]["state"], "absent")
         self.assertEqual(review["questions"]["loan-timing-relative-to-purchase"]["defaultPolicy"], {
             "parameterId": "tax.us.2025.parameter.f1098-timing-purchase-structural-default",
-            "parameterVersion": "v1", "value": "not-asked", "status": "declared",
+            "parameterVersion": "v1", "value": "not-asked", "status": "proposed-until-bundle-adoption",
         })
         before = self.log.read().revision
         saved = save_f1098_statement_review(
@@ -175,16 +191,7 @@ class F1098StatementReviewTests(unittest.TestCase):
         self.assertEqual(len(saved["finding_ids"]), 9)
         self.assertGreater(saved["revision"], before)
         acts = self.log.read().acts[before:]
-        # The seed already adopted the current circumstance bundle, so the save
-        # records the nine answers and does not adopt the bundle again.
-        self.assertEqual(sum(row["kind"] == "bundle-adoption" for row in acts), 0)
-        self.assertTrue(any(
-            row.get("kind") == "bundle-adoption"
-            and isinstance(row.get("payload"), dict)
-            and isinstance(row["payload"].get("bundle"), dict)
-            and row["payload"]["bundle"].get("id") == "tax.us.2025.f1098-successor.vocabulary"
-            for row in self.log.read().acts[:before]
-        ))
+        self.assertEqual(sum(row["kind"] == "bundle-adoption" for row in acts), 1)
         self.assertEqual(sum(row["kind"] == "evidence-submitted" for row in acts), 9)
         self.assertEqual(sum(row["kind"] == "contribution" for row in acts), 9)
         self.assertEqual(sum(row["kind"] == "assertion" for row in acts), 9)

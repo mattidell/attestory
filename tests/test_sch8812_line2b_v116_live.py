@@ -163,25 +163,34 @@ def _assert_line19_route(saved: dict[str, Any], fact: str, question: str, status
     return answer_target
 
 
-def test_joint_answers_record_correct_and_retract_in_one_saved_history(tmp_path: Path) -> None:
-    """Territory answers still record, correct, and retract on one saved history.
+def _amount_bundle_adoption() -> dict[str, Any]:
+    """Adopt the Schedule 8812 line 2b question bundle; finish() swaps in its current body."""
+    bundle = _probe().amount_bundle()
+    return {"schema": "act.v1", "act_id": "demo.sch8812.amount-bundle", "kind": "bundle-adoption",
+            "actor": rr._get_harness().ccr.USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
+            "payload": {"bundle": bundle}}
 
-    The Form 2555 amount fact is not opened on this return: line 19 shows the
-    question sentence and no answer target, and asserting the fact id is
-    rejected. That direct amount route is retired; the component cases still
-    cover the line 2b zeros.
-    """
+
+@pytest.mark.parametrize("target", ["amount", "territory"])
+def test_joint_answers_record_correct_and_retract_in_one_saved_history(tmp_path: Path, target: str) -> None:
     probe = _probe()
     harness = rr._get_harness()
     pattern = probe.prior()
-    target = "territory"
-    fact, question = probe.TERRITORY, probe.QUESTION_TERRITORY
-    answers: dict[str, str | None] = {
-        probe.TERRITORY: None, probe.SSA_TERRITORY: None, probe.SSA: None, probe.EIC: "yes",
-    }
-    held = {"2b"}
+    answers: dict[str, str | None]
+    if target == "amount":
+        fact, question = probe.AMOUNTS, probe.QUESTION_2B
+        answers = {probe.TERRITORY: "yes", probe.SSA: "no", probe.EIC: "yes"}
+        held = {"2a", "2c"}
+    else:
+        fact, question = probe.TERRITORY, probe.QUESTION_TERRITORY
+        answers = {probe.TERRITORY: None, probe.SSA_TERRITORY: None, probe.SSA: None, probe.EIC: "yes"}
+        held = {"2b"}
 
     acts = pattern.answered(pattern.template("odc"), answers, target)
+    if target == "amount":
+        # The amount fact is declared only by the line 2b question bundle, which
+        # no answer here asserts, so the return adopts it explicitly.
+        acts = [_amount_bundle_adoption(), *acts]
     seeded = _ready(acts, f"demo.sch8812.{target}")
     # finish() keeps the template's act ids. A later harness._add mints
     # demo.ug.act.<len>, which collides with one of those kept ids.
@@ -271,6 +280,3 @@ def test_proof_pins_follow_current_a15_and_eic_assertions() -> None:
             ssa_filing_check = findings[probe.SSA + "-current-no"]
             assert _input_pins(findings[probe.LINES["2b"]]) == {eic_proof["id"], ssa_filing_check["id"]}
             _assert_subtotal_and_magi_pins(saved)
-
-
-
