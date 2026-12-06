@@ -6,6 +6,7 @@ views are reloaded from the saved presentation JSON.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import unittest
@@ -18,8 +19,11 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
 from packages.derivation.production_resolver import PublicationSurface
+from packages.derivation.presentation_projection import PresentationModelError, _mortgage_basis_answers
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
+from packages.kernel.facts import facts_of
+from packages.kernel.findings import project
 from packages.tax.f1098_statement_review import (
     F1098ReviewRefused,
     answer_f1098_statement_review_question,
@@ -30,6 +34,8 @@ from packages.tax.f1098_statement_review import (
 )
 from packages.tax.loader import tax_registry
 from tests import core_v1
+from tools import reference_outputs
+from tools.package_successor import load_corpus
 from tests.test_f1098_circumstances_calculation import SCOPE, USER as RUN_USER  # type: ignore[attr-defined]
 from tests.test_f1098_statement_review import (
     USER,
@@ -484,6 +490,40 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(package_row["schema"], citizen["schema"])
             self.assertEqual(package_row["role"],
                              "fact-type-bundle" if citizen["schema"] == "bundle.v1" else "computation")
+
+    def test_v2_answer_metadata_refuses_a_bundle_missing_a_selected_answer_type(self) -> None:
+        """Answer labels come only from the selected v2 type; a missing one refuses, never falls back."""
+        with TemporaryDirectory(prefix="f1098-repair-versioned-labels-") as directory:
+            root = Path(directory)
+            registry, log, _ = _new_account(root)
+            _, _, _, outcome = _run_and_reload(root, registry, log, "metadata-version-order")
+            publications = outcome.publications or ()
+            reason_finding = next(pub.finding for pub in publications
+                                  if str(pub.finding.get("symbol", "")).startswith(REASON_SYMBOL + "|"))
+            publications_by_id = {pub.finding["id"]: pub.finding for pub in publications
+                                  if isinstance(pub.finding.get("id"), str)}
+            state = project(log.read().acts, registry)
+            fact_map = facts_of(state.fact_state)
+        v2 = _read(CONTENT / "f1098-circumstances.bundle.v2.json")
+        rule = _read(core_v1.content_path("tax.us.2025.rule.f1098-residence-interest-reason.json"))
+        without_paid_v2 = copy.deepcopy(v2)
+        without_paid_v2["fact_types"] = [item for item in v2["fact_types"]
+                                         if item["id"] != FACT_PREFIX + "paid-the-interest"]
+        # The current package's members resolve the support chain; only the
+        # selected v2 bundle loses its paid-the-interest type.
+        corpus, _ = load_corpus(CONTENT)
+        members = [corpus[member["id"], member["version"]] for member in reference_outputs.current_package()["members"]]
+        swapped = [without_paid_v2 if (member.get("id"), member.get("version")) == (v2["id"], v2["version"]) else member
+                   for member in members]
+        self.assertIn(without_paid_v2, swapped)
+        args: dict[str, Any] = {
+            "publications_by_id": publications_by_id, "state": state, "fact_map": fact_map, "reason_rule": rule,
+        }
+        answers = _mortgage_basis_answers(reason_finding, resolved_members=members, **args)
+        paid = next(item for item in answers["personAnswers"] if item["factType"] == FACT_PREFIX + "paid-the-interest")
+        self.assertEqual(paid["response"], "yes")
+        with self.assertRaisesRegex(PresentationModelError, r"paid-the-interest@v2 is not uniquely resolved"):
+            _mortgage_basis_answers(reason_finding, resolved_members=swapped, **args)
 
     def test_v2_single_answer_adopts_selected_questions_and_conflicting_save_is_atomic(self) -> None:
         with TemporaryDirectory(prefix="f1098-repair-v2-incremental-") as directory:

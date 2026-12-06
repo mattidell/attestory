@@ -163,7 +163,7 @@ def test_head_of_household_with_a_counted_child_is_unchanged(key: str) -> None:
     assert _run(key, "none")["symbols"]["eic.answer.not-married"] == 1
 
 
-def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_sees_the_question() -> None:
+def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_sees_the_married_question() -> None:
     key = "hoh/childnosep/7000"
     run = _run(key)
     assert run["stop"] == "saturated"
