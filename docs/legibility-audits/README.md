@@ -41,8 +41,8 @@ its findings feed the backlog.
 The artifacts a real reader of this product would have — the published system and
 its meaning canon, not the private rationale:
 
-- `docs/governance/` **Ontology and Constitution only** — the published
-  conceptual model and law a legible system may assume.
+- `docs/design-invariants.md` and `docs/glossary.md` — the published
+  conceptual model and terms a legible system may assume.
 - `packages/schemas/**` — the schema citizens.
 - `packages/content/**` and `packages/sample_data/**` — a representative
   workspace scenario, its expected outputs, and at least one explanation walk.
@@ -55,8 +55,8 @@ defeats the test:
 
 - `docs/adr/`, `docs/milestone-retrospectives/`, `docs/reviews/`,
   `docs/proposals/`, `docs/prototypes/`, `docs/phases/`, `docs/archive/`;
-- `docs/governance/` Commentary and Principles (rationale);
-- process/meta docs: `AGENTS.md`, `PROJECT_PLANNING.md`, `CLAUDE.md`;
+- `docs/specs/` and `docs/domain/` (mechanism and rationale);
+- process/meta docs: `AGENTS.md`, `docs/workflow.md`, `docs/plans/`, `CLAUDE.md`;
 - agent memory, commit messages, and this file.
 
 ## What it measures

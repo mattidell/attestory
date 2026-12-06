@@ -20,7 +20,8 @@ must respect when they are built.
 ### 1. The record remains faithful, even when understanding is incomplete
 
 The workspace may be missing anything; it may misstate nothing. A run can stop
-anywhere and leave the workspace incomplete but true. An interrupted write
+anywhere and leave the workspace incomplete, with valid recorded transitions
+and faithfully represented state. An interrupted write
 leaves a valid shorter log, never a repaired one. A blocked line says what is
 missing rather than showing a guess. Nothing the workspace holds is hidden from
 its owner behind a flow or a mode.

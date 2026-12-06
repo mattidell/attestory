@@ -40,7 +40,7 @@ or not it is answered; with no current finding it is *open*. A *finding*
 (`finding.v2`) is one immutable answer to a fact, with a `basis` of
 `documentary`, `attested`, or `elective`, optional evidence ids, and optional
 `capture` of what was presented versus asserted. A *derived finding*
-(`derived-finding.v1` or `.v2`) is a machine answer: it publishes a rule `symbol`
+(`derived-finding.vN`; v1, v2 and v3 are in use) is a machine answer: it publishes a rule `symbol`
 rather than answering a `fact_id`, and carries pins instead of a human basis.
 
 **Entity.** A thing facts are keyed on — a payer, an account, a person, a

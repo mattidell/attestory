@@ -18,8 +18,8 @@ is to test whether this system's committed artifacts let a fresh reader recover
 what its numbers mean and where they came from — from the artifacts alone.
 
 **You MAY read only:**
-- `docs/governance/` — the Ontology and Constitution files only (the published
-  conceptual model and law). Do NOT open Commentary or Principles.
+- `docs/design-invariants.md` and `docs/glossary.md` (the published conceptual
+  model and its terms).
 - `packages/schemas/**`
 - `packages/content/**` and `packages/sample_data/**`, focusing on the scenario
   `{{SCENARIO_PATH}}`, its expected outputs, and any explanation walk it carries.
@@ -27,8 +27,8 @@ what its numbers mean and where they came from — from the artifacts alone.
 
 **You MUST NOT read (this is the answer key — reading it invalidates the audit):**
 `docs/adr/`, `docs/milestone-retrospectives/`, `docs/reviews/`,
-`docs/proposals/`, `docs/prototypes/`, `docs/phases/`, `docs/archive/`, governance
-Commentary and Principles, `AGENTS.md`, `docs/workflow.md`, `docs/plans/`, `CLAUDE.md`, any
+`docs/proposals/`, `docs/prototypes/`, `docs/phases/`, `docs/archive/`,
+`docs/specs/`, `docs/domain/`, `AGENTS.md`, `docs/workflow.md`, `docs/plans/`, `CLAUDE.md`, any
 memory files, commit messages, and the legibility-audit docs themselves. Do not
 grep or search across these paths. If you open one by accident, say so in your
 report.
