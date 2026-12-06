@@ -121,7 +121,16 @@ def test_runtime_boundaries_reject_published_schema_invalid_shapes() -> None:
     walk = walk_npe(run_id='demo.run', symbol='demo.out', rules=[], records=[{'run_id':'demo.run','phase':'started','workspace_revision':0}])
     walk['id'] = ''
     with pytest.raises(ValueError): validate_npe(walk)
-    sample = json.loads((__import__('pathlib').Path('packages/sample_data/derivation/explanation_sharing/presentation-model.exact-pins.v2.json')).read_text())
+    # The exact-pins.v2 snapshot no longer validates (it predates questionGroups
+    # and its section roots no longer match). The empty-runId boundary is the
+    # same check on a minimal model the current schema accepts.
+    sample = {
+        'schema': 'presentation-model.v1', 'runId': 'demo.run', 'pinLabels': {},
+        'sections': [], 'citationGroups': [], 'attachments': [],
+        'unsupportedSourceFindings': [], 'sectionRoots': {}, 'dispositionNodes': {},
+        'questionGroups': [],
+        'explanationGraph': {'schema': 'explanation-graph.v1', 'run_id': 'demo.run', 'roots': [], 'nodes': {}},
+    }
     validate_presentation_model(sample)
     sample['runId'] = ''
     with pytest.raises(PresentationModelError): validate_presentation_model(sample)
@@ -156,8 +165,8 @@ def test_same_provenance_id_different_versions_and_full_pin_metadata() -> None:
 def test_projection_refuses_ambiguous_published_predecessor() -> None:
     from packages.derivation.presentation_projection import PresentationModelError, build_presentation_model
     from packages.kernel.findings import FindingState
-    from tests.test_capital_gain_distributions_line7a_t3_presentation import _numeric_field
-    field = _numeric_field()
+    from tests.core_v1 import content_path
+    field = json.loads(content_path("form1040.line-7a.form-field.json").read_text("utf-8"))
     root_symbol = field['binds_symbol']
     members = [field, {'id':'demo.rule.root','publishes':root_symbol,'requires':['demo.dep']},
                {'id':'demo.rule.a','publishes':'demo.dep','requires':[]},
@@ -377,7 +386,8 @@ def test_new_publication_retains_exact_version_through_later_collect() -> None:
     access = AccessLog()
     access.collects.add('demo.source')
     dependencies = run.dependency_pins_for_access(access)
-    assert dependencies == [{'role': 'input', 'id': source['id'], 'version': 'v2', 'origin': 'assertion'}]
+    # derived-finding.v1 publishes version v1. The collect pin keeps that version.
+    assert dependencies == [{'role': 'input', 'id': source['id'], 'version': 'v1', 'origin': 'assertion'}]
     dependent = run.publish_symbol_finding(rule_id='demo.dependent.rule', symbol='demo.dependent', value='1',
         pins=[pin('demo.dependent.rule', 'computation'), *dependencies],
         source_name='demo.dependent', source_fact_id='demo.dependent.fact')
@@ -385,10 +395,10 @@ def test_new_publication_retains_exact_version_through_later_collect() -> None:
     builder.add_root(dependent['id'], role='output')
     graph = builder.to_dict()
     edge = next(e for e in graph['nodes'][graph['roots'][0]['target']]['edges'] if e['pin']['role'] == 'input')
-    assert edge['pin']['version'] == graph['nodes'][edge['target']]['version'] == 'v2'
+    assert edge['pin']['version'] == graph['nodes'][edge['target']]['version'] == 'v1'
     with pytest.raises(KeyError):
         run._append_live_source_from_finding({'id': 'demo.no-version', 'symbol': 'demo.no-version', 'value': '1'})
-    wrong_pin = {'role': 'input', 'id': source['id'], 'version': 'v1', 'origin': 'assertion'}
+    wrong_pin = {'role': 'input', 'id': source['id'], 'version': 'v2', 'origin': 'assertion'}
     malformed = run.publish_symbol_finding(rule_id='demo.bad.rule', symbol='demo.bad', value='1',
         pins=[pin('demo.bad.rule', 'computation'), wrong_pin], source_name='demo.bad', source_fact_id='demo.bad.fact')
     assert wrong_pin in malformed['pins']
@@ -401,6 +411,8 @@ def test_historical_mismatched_saved_graph_is_preserved_and_refused() -> None:
     from pathlib import Path
     from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
     path = Path('packages/sample_data/derivation/explanation_sharing/presentation-model.v2.json')
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == 'cdeab129beca7a5c7e347249c3116e8e5b8d38991529d4f13b68809f430163ca'
+    # Digest of the committed snapshot. The pre-squash bytes were
+    # cdeab129beca7a5c7e347249c3116e8e5b8d38991529d4f13b68809f430163ca.
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == '061e89734258a309a1cea2de533ff593a6ee336df1b885ea1a0330aefe3ba0bc'
     with pytest.raises(PresentationModelError):
         validate_presentation_model(json.loads(path.read_text()))

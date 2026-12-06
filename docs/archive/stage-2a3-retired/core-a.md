@@ -71,3 +71,16 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | link_coverage attempt outside dispatch | `blocked` / `link-coverage-scope-unbound` | `inapplicable`, nothing published | A subject rule is not evaluated on the scalar path. |
 | link_coverage borrow-only joined row | `link-coverage-unjoinable` | `demo.finding.link.borrow-only` | The row lacks the subject's identity name, so it is malformed. It still blocks before the default. |
 | test_sli_relationship_recording.py uncertain inclusion | `statement_fact_id` `""` | `None` | Bundle v2 treats a string as an identified statement. `None` is unidentified, so inclusion still creates no membership. |
+
+## Continuation (derivation schema copies)
+
+No tests retired in this slice. Loaded example copies (not the shared JSON) now carry the v1 fields the schemas require: rule `pins`, package `admitted_schemas` / bindings / entrypoints / obligations / checksum and member `schema`, input-pin `origin`, and `finding_id` / `act_id` / `symbol` on a published disposition.
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| test_language_schemas.py round minimal and `test_round_without_stage_rejected` | round requires `stage`; mode may be `"half_up"` | mode is an expression ref; a round that still carries `stage` is rejected | `rule-artifact.v1` round has no `stage` and does not accept a string mode. |
+| test_explanation_cli.py goldens | raw finding ids | comparison scrubs `finding:derived:<hex>` | Input pins now include origin, so the content-addressed id changed. Amounts 42000 and 1559 stay. |
+| test_explanation_graph.py later collect | publication version `v2`, mismatch `v1` | publication `v1`, mismatch `v2` | A derived finding's version is `v1`. The later collect still keeps that exact version, and a different version is still refused. |
+| test_explanation_graph.py historical saved graph | sha256 `cdeab129…` | `061e89734258a309a1cea2de533ff593a6ee336df1b885ea1a0330aefe3ba0bc` | Digest of the committed `presentation-model.v2.json`. The validator still refuses that snapshot. |
+| test_portability.py attachment copies | `rows` on the attachment | `rows` lifted into `row_sets` | `attempt_attachment` reads `row_sets`. Both schedulers still agree: published, `ITEMIZATION_TIE_OUT_VIOLATION`, `DEPENDENCY_ABSENT`. |
+| test_runner.py record gate | top-level `published` | published dispositions | The current record puts publications on dispositions. The same two symbols are asserted. |
