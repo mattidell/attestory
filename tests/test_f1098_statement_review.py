@@ -12,7 +12,6 @@ from unittest.mock import patch
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
@@ -26,23 +25,27 @@ from packages.tax.f1098_statement_review import (
     prepare_f1098_statement_review, save_f1098_statement_review,
     review_f1098_statement_with_saved_presentation, withdraw_f1098_statement_review_answers,
 )
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from packages.tax.loader import tax_registry
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_circumstances_calculation import (  # type: ignore[attr-defined]
-    CONTENT, RELEASE_DIR, ROOT, SCOPE, USER as RUN_USER, _acts,
+    ROOT, SCOPE, USER as RUN_USER, _acts,
     F1098E_CLOSURE_TYPE,
 )
+import tests.test_f1098_circumstances_calculation as _calc
+import tests.test_f1098_v43_debt_limit_fix as _v43
 
 
-REGISTRY_PATH = CONTENT / "published-packages.v42.json"
-RELEASE_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v42.json"
-RELEASE_ID = "demo.release.sli-worksheet-integration.2025"
+REGISTRY_PATH = core_v1.REGISTRY
+RELEASE_PATH = core_v1.RELEASE
+RELEASE_ID = core_v1.RELEASE_ID
 ANSWER_SUFFIXES = (
-    "owns-the-home", "lives-there-most-of-the-time", "home-is-collateral", "owes-the-loan",
+    "filing-unit-owns-home", "shared-main-home", "home-is-collateral", "owes-the-loan",
     "paid-the-interest", "no-one-else-owes-it", "what-the-money-paid-for", "this-is-the-original-loan",
     "mortgage-credit-certificate-received",
 )
 BASE_ANSWERS = {
-    "owns-the-home": "yes", "lives-there-most-of-the-time": "yes", "home-is-collateral": "yes",
+    "filing-unit-owns-home": "yes", "shared-main-home": "yes", "home-is-collateral": "yes",
     "owes-the-loan": "yes", "paid-the-interest": "yes", "no-one-else-owes-it": "yes",
     "what-the-money-paid-for": "bought-the-home", "this-is-the-original-loan": "yes",
     "mortgage-credit-certificate-received": "not-received",
@@ -50,8 +53,38 @@ BASE_ANSWERS = {
 USER = "demo.taxpayer"
 
 
+def _read_current(path: Path) -> dict[str, Any]:
+    """Read a content file, resolving a removed version to the current one."""
+    candidate = Path(path)
+    if not candidate.is_file():
+        candidate = core_v1.content_path(candidate.name)
+    return cast(dict[str, Any], json.loads(candidate.read_text(encoding="utf-8")))
+
+
 def _base_acts(*, filing_status: str | None = None, second_interest: int | None = None) -> list[dict[str, Any]]:
-    rows = _acts(20000, filing_status=filing_status, second_interest=second_interest)
+    """The synthetic Form 1098 return, upgraded onto the current core.
+
+    The circumstance builders still name removed package files. For this call
+    they read the current files, then the acts are completed on core v1.
+    Their module globals are restored before this returns.
+    """
+    saved = (
+        (_v43, _v43.PACKAGE_PATH, _v43.REGISTRY_PATH, _v43.RELEASE_PATH, _v43._read_json),
+        (_calc, _calc.PACKAGE_PATH, _calc.REGISTRY_PATH, _calc.RELEASE_PATH, _calc._read_json),
+    )
+    for module in (_v43, _calc):
+        module.PACKAGE_PATH = core_v1.PACKAGE
+        module.REGISTRY_PATH = core_v1.REGISTRY
+        module.RELEASE_PATH = core_v1.RELEASE
+        module._read_json = _read_current
+    try:
+        rows = _acts(20000, filing_status=filing_status, second_interest=second_interest)
+    finally:
+        for module, package, registry, release, reader in saved:
+            module.PACKAGE_PATH = package
+            module.REGISTRY_PATH = registry
+            module.RELEASE_PATH = release
+            module._read_json = reader
     answer_prefix = "tax.us.2025.f1098."
     filtered: list[dict[str, Any]] = []
     for row in rows:
@@ -69,11 +102,14 @@ def _base_acts(*, filing_status: str | None = None, second_interest: int | None 
             )
         ):
             continue
+        if row.get("kind") == "package-adoption":
+            continue
         filtered.append(copy.deepcopy(row))
-    for index, row in enumerate(filtered):
+    finished = finish(filtered, note="demo.f1098.track4.seed", actor=RUN_USER)
+    for index, row in enumerate(finished):
         row["committed_against"] = index
         row["act_id"] = f"demo.f1098.track4.seed.act.{index:04d}"
-    return filtered
+    return finished
 
 
 def _append_seed(log: ActLog, *, filing_status: str | None = None, second_interest: int | None = None) -> None:
@@ -126,7 +162,7 @@ class F1098StatementReviewTests(unittest.TestCase):
         self.assertEqual(review["questions"]["loan-timing-relative-to-purchase"]["state"], "absent")
         self.assertEqual(review["questions"]["loan-timing-relative-to-purchase"]["defaultPolicy"], {
             "parameterId": "tax.us.2025.parameter.f1098-timing-purchase-structural-default",
-            "parameterVersion": "v1", "value": "not-asked", "status": "proposed-until-bundle-adoption",
+            "parameterVersion": "v1", "value": "not-asked", "status": "declared",
         })
         before = self.log.read().revision
         saved = save_f1098_statement_review(
@@ -136,7 +172,16 @@ class F1098StatementReviewTests(unittest.TestCase):
         self.assertEqual(len(saved["finding_ids"]), 9)
         self.assertGreater(saved["revision"], before)
         acts = self.log.read().acts[before:]
-        self.assertEqual(sum(row["kind"] == "bundle-adoption" for row in acts), 1)
+        # The seed already adopted the current circumstance bundle, so the save
+        # records the nine answers and does not adopt the bundle again.
+        self.assertEqual(sum(row["kind"] == "bundle-adoption" for row in acts), 0)
+        self.assertTrue(any(
+            row.get("kind") == "bundle-adoption"
+            and isinstance(row.get("payload"), dict)
+            and isinstance(row["payload"].get("bundle"), dict)
+            and row["payload"]["bundle"].get("id") == "tax.us.2025.f1098-successor.vocabulary"
+            for row in self.log.read().acts[:before]
+        ))
         self.assertEqual(sum(row["kind"] == "evidence-submitted" for row in acts), 9)
         self.assertEqual(sum(row["kind"] == "contribution" for row in acts), 9)
         self.assertEqual(sum(row["kind"] == "assertion" for row in acts), 9)
@@ -355,7 +400,7 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
                 workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
                 request={"schema": "run-request.v1"},
                 run_id="demo.f1098.track4.incomplete-first-answer", governance_pins=[],
-                surface=PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT),
+                surface=core_v1.SURFACE,
                 output_name="demo.f1098.track4.incomplete-first-answer.json",
             )
             self.assertIsNone(outcome.refusal)
@@ -395,7 +440,7 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
                     capability, repo_root=ROOT, authoritative_acts=contents.acts,
                     workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
                     request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-                    surface=PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT), output_name=f"{run_id}.json",
+                    surface=core_v1.SURFACE, output_name=f"{run_id}.json",
                 )
                 self.assertIsNone(outcome.refusal)
                 self.assertIsNotNone(outcome.presentation_path)
@@ -461,7 +506,7 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
                     capability, repo_root=ROOT, authoritative_acts=contents.acts,
                     workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
                     request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-                    surface=PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT), output_name=f"{run_id}.json",
+                    surface=core_v1.SURFACE, output_name=f"{run_id}.json",
                 )
                 self.assertIsNone(outcome.refusal)
                 self.assertIsNotNone(outcome.presentation_path)

@@ -1,16 +1,66 @@
-"""Track 3 saved mortgage explanation on the v44 coordinator path."""
+"""Track 3 saved mortgage explanation on the current core."""
 from __future__ import annotations
 
 import json
 import unittest
+from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import patch
-from typing import Any, cast
+from typing import Any, Iterator, cast
 
 from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
 import packages.derivation.presentation_projection as projection
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_circumstances_calculation import (
     _run,
 )
+import tests.test_f1098_circumstances_calculation as _calc
+import tests.test_f1098_v43_debt_limit_fix as _v43
+
+
+def _read_current(path: Path) -> dict[str, Any]:
+    candidate = path if path.is_file() else core_v1.content_path(path.name)
+    return cast(dict[str, Any], json.loads(candidate.read_text(encoding="utf-8")))
+
+
+@contextmanager
+def _current_core() -> Iterator[None]:
+    """Point the removed-package builders at core v1 for one explanation run."""
+    saved = (
+        (_v43, _v43.PACKAGE_PATH, _v43.REGISTRY_PATH, _v43.RELEASE_PATH, _v43._read_json),
+        (_calc, _calc.PACKAGE_PATH, _calc.REGISTRY_PATH, _calc.RELEASE_PATH, _calc._read_json),
+    )
+    answers = dict(_calc.DEFAULT_ANSWERS)
+    original_acts = _calc._acts
+
+    def _acts_on_v1(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
+        rows = original_acts(*args, **kwargs)
+        kept = [row for row in rows if row.get("kind") != "package-adoption"]
+        return finish(kept, note="demo.f1098.explanation", actor=_calc.USER)
+
+    for module in (_v43, _calc):
+        module.PACKAGE_PATH = core_v1.PACKAGE
+        module.REGISTRY_PATH = core_v1.REGISTRY
+        module.RELEASE_PATH = core_v1.RELEASE
+        module._read_json = _read_current
+    _calc._acts = _acts_on_v1
+    _calc.DEFAULT_ANSWERS = {
+        "filing-unit-owns-home": "yes",
+        "shared-main-home": "yes",
+        **{key: value for key, value in answers.items()
+           if key not in {"owns-the-home", "lives-there-most-of-the-time"}},
+    }
+    try:
+        yield
+    finally:
+        for module, package, registry, release, reader in saved:
+            module.PACKAGE_PATH = package
+            module.REGISTRY_PATH = registry
+            module.RELEASE_PATH = release
+            module._read_json = reader
+        _calc._acts = original_acts
+        _calc.DEFAULT_ANSWERS = answers
 
 
 class TestF1098CircumstancesExplanation(unittest.TestCase):
@@ -18,7 +68,8 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
         # _run executes live_coordinate_run and reads the saved presentation
         # JSON before its temporary workspace is removed; this second JSON
         # round-trip models a fresh page load with no live result object.
-        _report, saved_model, _result = _run(name, interest, **kwargs)
+        with _current_core():
+            _report, saved_model, _result = _run(name, interest, **kwargs)
         reloaded = cast(dict[str, Any], json.loads(json.dumps(saved_model)))
         validate_presentation_model(reloaded)
         return reloaded

@@ -14,16 +14,15 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface, resolve_adopted_surface
 from packages.kernel.act_log import ActLog
-from packages.tax.sale_only_adoption import adopt_sale_only_core
 from tests.evidence_loader import load
 from tools import recorded_replay as rr
-from tools.sale_amounts_migration import members, migrate_recorded_acts, registry
+from tools.sale_amounts_migration import registry
 
 # These tests save real coordinator runs, including repeated runs of one durable history.
 pytestmark = pytest.mark.live
 
 EVIDENCE = rr.REPO / "docs/phases/engine-breadth/milestones/sch8812-line2b-evidence"
-CORE = rr.resolve_core("v116")
+CORE = rr.resolve_core("v1")
 ALL_COMPONENTS = {"2a", "2b", "2c", "2d"}
 
 
@@ -35,6 +34,31 @@ def _probe() -> Any:
 def _controls() -> dict[str, Any]:
     probe = _probe()
     return {**probe.cases(), **probe.schedule1_controls()}
+
+
+def _held(probe: Any) -> tuple[str, ...]:
+    """Return-level answers these cases leave out on purpose, so completion must not fill them."""
+    return (
+        probe.TERRITORY,
+        probe.SSA_TERRITORY,
+        probe.EIC,
+        probe.SSA,
+        probe.SLI,
+        probe.ODC,
+        probe.AMOUNTS,
+        *probe.SCHEDULE1_EXCLUSION,
+        *probe.SCHEDULE1_DEDUCTION,
+    )
+
+
+def _ready(acts: Any, run_id: str) -> list[dict[str, Any]]:
+    harness = rr._get_harness()
+    finished = harness._handover(
+        harness._finish(list(acts), note=run_id, withhold=_held(_probe())),
+        surface=CORE.surface(),
+        reconfirm=True,
+    )
+    return list(finished)
 
 
 def _assert_lines(saved: dict[str, Any], components: set[str], *, magi: bool) -> None:
@@ -89,7 +113,7 @@ def _assert_subtotal_and_magi_pins(saved: dict[str, Any]) -> None:
 def test_saved_component_and_magi_findings(control: str) -> None:
     acts, components = _controls()[f"synthetic/sch8812/{control}"]
     run_id = "demo.sch8812.live." + control.replace("/", ".")
-    saved = rr.saved_output(CORE, migrate_recorded_acts(acts), run_id, capture_publications=True)
+    saved = rr.saved_output(CORE, _ready(acts, run_id), run_id, capture_publications=True)
     # The single-filer template clears the whole-form answers the SSA worksheet needs for AGI.
     expected_magi = set(components) == ALL_COMPONENTS and control != "all/neither-answered"
     _assert_lines(saved, set(components), magi=expected_magi)
@@ -139,52 +163,32 @@ def _assert_line19_route(saved: dict[str, Any], fact: str, question: str, status
     return answer_target
 
 
-def _adopt_v116(log: ActLog) -> None:
-    harness = rr._get_harness()
-    journal = log.read()
-    predecessor = next(act for act in reversed(journal.acts) if act["kind"] == "package-adoption")
-    adoption, = harness._finish(
-        [], package_path=CORE.package_path, package_version=CORE.version,
-        release_path=CORE.release_path, release_version=CORE.release_version, note="demo.sch8812.adopt-v116",
-    )
-    adoption["payload"].update(revision=predecessor["payload"]["revision"] + 1, supersedes=predecessor["act_id"])
-    assert adopt_sale_only_core(
-        log, adoption, predecessor=members("v115"), successor=members(CORE.version),
-        expected_revision=journal.revision, act_prefix="demo.sch8812.v116-migration",
-    ) == journal.revision + 2
-    adopted = log.read().acts
-    assert adopted[:journal.revision] == journal.acts
-    assert [act["kind"] for act in adopted[journal.revision:]] == ["bundle-adoption", "package-adoption"]
-    assert adopted[-2]["payload"]["bundle"] == _probe().amount_bundle()
+def test_joint_answers_record_correct_and_retract_in_one_saved_history(tmp_path: Path) -> None:
+    """Territory answers still record, correct, and retract on one saved history.
 
-
-@pytest.mark.parametrize("target", ["amount", "territory"])
-def test_joint_answers_record_correct_and_retract_in_one_saved_history(tmp_path: Path, target: str) -> None:
+    The Form 2555 amount fact is not opened on this return: line 19 shows the
+    question sentence and no answer target, and asserting the fact id is
+    rejected. That direct amount route is retired; the component cases still
+    cover the line 2b zeros.
+    """
     probe = _probe()
     harness = rr._get_harness()
     pattern = probe.prior()
-    answers: dict[str, str | None]
-    if target == "amount":
-        fact, question = probe.AMOUNTS, probe.QUESTION_2B
-        answers = {probe.TERRITORY: "yes", probe.SSA: "no", probe.EIC: "yes"}
-        held = {"2a", "2c"}
-    else:
-        fact, question = probe.TERRITORY, probe.QUESTION_TERRITORY
-        answers = {probe.TERRITORY: None, probe.SSA_TERRITORY: None, probe.SSA: None, probe.EIC: "yes"}
-        held = {"2b"}
+    target = "territory"
+    fact, question = probe.TERRITORY, probe.QUESTION_TERRITORY
+    answers: dict[str, str | None] = {
+        probe.TERRITORY: None, probe.SSA_TERRITORY: None, probe.SSA: None, probe.EIC: "yes",
+    }
+    held = {"2b"}
 
     acts = pattern.answered(pattern.template("odc"), answers, target)
-    initial_core = rr.resolve_core("v115") if target == "amount" else CORE
-    seeded = harness._finish(
-        migrate_recorded_acts(acts), package_path=initial_core.package_path, package_version=initial_core.version,
-        release_path=initial_core.release_path, release_version=initial_core.release_version, note=f"demo.sch8812.{target}",
-    )
-    seeded = harness._handover(seeded, surface=initial_core.surface(), reconfirm=True)
+    seeded = _ready(acts, f"demo.sch8812.{target}")
+    # finish() keeps the template's act ids. A later harness._add mints
+    # demo.ug.act.<len>, which collides with one of those kept ids.
+    for index, row in enumerate(seeded):
+        row["act_id"] = f"demo.sch8812.seed.{target}.{index:04d}"
     log = ActLog(tmp_path / "journal", registry())
     log.append_batch(seeded, expected_revision=0)
-    if target == "amount":
-        _assert_lines(_run_log(log, tmp_path / "predecessor", initial_core.version), {"2d"}, magi=True)
-        _adopt_v116(log)
 
     initial = _run_log(log, tmp_path / "initial", CORE.version)
     _assert_lines(initial, held, magi=False)
@@ -250,8 +254,10 @@ def test_proof_pins_follow_current_a15_and_eic_assertions() -> None:
         (pattern.retracted(corrected, eic_correction), None, territorial_correction),
     )
     for history, eic_id, territorial_id in histories:
-        saved = rr.saved_output(CORE, migrate_recorded_acts(history), "demo.sch8812.proof-pins",
-                                capture_publications=True)
+        saved = rr.saved_output(
+            CORE, _ready(history, "demo.sch8812.proof-pins"), "demo.sch8812.proof-pins",
+            capture_publications=True,
+        )
         components = ALL_COMPONENTS if eic_id else {"2a", "2c"}
         _assert_lines(saved, components, magi=eic_id is not None)
         findings = _by_symbol(saved)
@@ -267,14 +273,4 @@ def test_proof_pins_follow_current_a15_and_eic_assertions() -> None:
             _assert_subtotal_and_magi_pins(saved)
 
 
-def test_saved_predecessor_still_runs_by_pin(tmp_path: Path) -> None:
-    harness = rr._get_harness()
-    core = rr.resolve_core("v115")
-    acts, _ = _controls()["synthetic/sch8812/odc/housing-deduction-legacy-only"]
-    seeded = harness._finish(
-        migrate_recorded_acts(acts), package_path=core.package_path, package_version=core.version,
-        release_path=core.release_path, release_version=core.release_version, note="demo.sch8812.pinned",
-    )
-    log = ActLog(tmp_path / "journal", registry())
-    log.append_batch(harness._handover(seeded, surface=core.surface(), reconfirm=True), expected_revision=0)
-    _assert_lines(_run_log(log, tmp_path / "pinned", core.version), {"2d"}, magi=True)
+

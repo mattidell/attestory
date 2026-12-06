@@ -85,11 +85,15 @@ class F1098ProjectionReuseTests(unittest.TestCase):
     def test_ensure_bundle_matches_a_fresh_fold_after_append_and_without_one(self) -> None:
         staged = list(self.log.read().acts)
         before = len(staged)
+        # The current seed already adopted the circumstance bundle, so ensure
+        # leaves the log length unchanged and still folds the same state.
+        already = _bundle_count(staged, BUNDLE_ID)
         adopted = _ensure_bundle(staged, self.registry, USER, "2026-10-27T12:00:00Z", "demo.f1098.ensure")
-        self.assertEqual(len(staged), before + 1)
+        self.assertEqual(already, 1)
+        self.assertEqual(len(staged), before)
         self.assertEqual(adopted, project(tuple(staged), self.registry))
         again = _ensure_bundle(staged, self.registry, USER, "2026-10-27T12:00:01Z", "demo.f1098.ensure.again")
-        self.assertEqual(len(staged), before + 1)
+        self.assertEqual(len(staged), before)
         self.assertEqual(again, project(tuple(staged), self.registry))
 
     def test_separate_calls_do_not_share_a_projection(self) -> None:
@@ -144,7 +148,7 @@ class F1098ProjectionReuseTests(unittest.TestCase):
         self.assertIsInstance(refused, F1098RecordingRefused)
         self.assertEqual(len(counts[f1098_recording.__name__]), 1)
         self.assertEqual(self.log.read().revision, revision)
-        self.assertEqual(_bundle_count(self.log.read().acts, BUNDLE_ID), 0)
+        self.assertEqual(_bundle_count(self.log.read().acts, BUNDLE_ID), 1)
 
     def test_stale_revision_refuses_before_any_fold(self) -> None:
         revision = self.log.read().revision
