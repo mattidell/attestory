@@ -1,4 +1,4 @@
-"""Saved presentations on core-calculations v51 and the explanation walk.
+"""Saved presentations on the current core and the explanation walk.
 
 Pattern: ``tests/test_tax_on_taxable_income_track2.py``. The goldens are the
 presentation models ``live_coordinate_run`` writes; the walk uses that run's
@@ -16,6 +16,7 @@ from typing import Any, cast
 
 import unittest
 
+from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
@@ -27,6 +28,7 @@ from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 from tests.test_tax_on_taxable_income_track2 import (
     _assert_no_machine_path,
     _ids,
+    _load_golden,
     _nodes,
     _section,
     _symbol_values,
@@ -126,12 +128,16 @@ def _published_numeric(model: dict[str, Any], section_id: str) -> Any:
 class SeniorAndDependentDeductionsPresentationTests(unittest.TestCase):
     def test_joint_65_presentation_golden(self) -> None:
         model, _pubs = _present(_acts_joint(), RUN_JOINT)
+        golden = _load_golden(JOINT_GOLDEN)
+        self.assertEqual(project_presentation_v1(model), golden)
         self.assertEqual(_published_numeric(model, "line-12e"), 34700)
         self.assertEqual(_published_numeric(model, "line-13b"), 10800)
         _assert_no_machine_path(model)
 
     def test_dependent_66_blind_presentation_golden(self) -> None:
         model, _pubs = _present(_acts_dependent(), RUN_DEPENDENT)
+        golden = _load_golden(DEPENDENT_GOLDEN)
+        self.assertEqual(project_presentation_v1(model), golden)
         self.assertEqual(_published_numeric(model, "line-12e"), 7450)
         self.assertEqual(_published_numeric(model, "line-13b"), 6000)
         _assert_no_machine_path(model)

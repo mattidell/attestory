@@ -63,3 +63,26 @@ not adopt the bundle that declares it.
 Spouse-TIN effective blocks `ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT` and `odc.spouse-tin-effective:DEPENDENCY_ABSENT` are ignored where a test required an empty blocked-rule list. The current core emits them on a return that never records a spouse TIN. Credit amounts in those tests were not changed.
 
 EIC hand amounts that were kept: single none 7000 credit 537 refund 887; married filing jointly none 16000 credit 649 refund 1149; qualifying surviving spouse none 16000 credit 236. Dependent standard-deduction worksheet figures were kept. Joint age-65 presentation stays line 12e 34700 and line 13b 10800. Dependent 66 and blind stays 7450 and 6000.
+
+## Goldens regenerated
+
+`packages/sample_data/senior_and_dependent_deductions/presentation/joint-65-ssn.presentation-model.v1.json`
+and `dependent-66-blind.presentation-model.v1.json` were regenerated on core
+v1, and `tests/test_senior_and_dependent_deductions_presentation.py` compares
+against them again. The diff was read before committing:
+
+- 41 sections were added (45 to 86): the line 12d checkbox pairs, lines 19,
+  24 through 38, the Schedule 8812 and EIC worksheet lines, and the household
+  wage lines. No section was removed.
+- Changed results: line 20 and Schedule 3 line 8 go from blocked to 0;
+  Schedule 3 line 1 goes from guard-inapplicable to 0; line 22 goes from
+  blocked to 15018 (joint: taxable income 114500 on the joint brackets, no
+  credits) and to 0 (dependent: taxable income 0). Lines 12e and 13b are
+  unchanged (34700 and 10800; 7450 and 6000).
+- Payment lines 25a, 33, 34 and 37 are blocked on the W-2 box 2 question:
+  the scenarios record wages and no withholding answer.
+- Pin labels use the current question wording.
+
+`tests/test_refund_or_amount_owed_presentation.py::test_v51_presentation_still_reads_as_before`
+(another batch, still skipped) compares a v51 run with the joint golden; it
+checks history and is for that batch to retire.
