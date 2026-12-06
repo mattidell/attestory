@@ -95,7 +95,7 @@ contracts or instructions.
 | `OWNER_MODEL.md` | The owner's current model of the product and of agent judgment |
 | `docs/plans/simplification-and-python-plan.md` | The current plan and stage status |
 | `docs/workflow.md` | Plan, build, review, merge; branches; commits; sub-agent use |
-| `docs/design-invariants.md` | Product and engineering invariants (forthcoming, Stage 1b) |
-| `docs/glossary.md` | Load-bearing terms (forthcoming, Stage 1b) |
-| `docs/specs/` | Living subsystem specs (forthcoming, Stage 1c) |
+| `docs/design-invariants.md` | Product and engineering invariants |
+| `docs/glossary.md` | Load-bearing terms |
+| `docs/specs/` | Living subsystem specs |
 | `README.md` | Usage and runner commands |

@@ -111,7 +111,7 @@ flowchart TD
 
 | Stage | Status | Primary Lever | Expected Effort | Main Payoff |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | `[ ]` Pending | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
+| **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
 | **2A** | `[ ]` Pending | Pure Pre-1.0 Squash (175→~58 schemas, 115→1 core) & test retargeting (zero tax-behavior change) | 1–1.5 weeks | Cleanest CI before/after delta; slashes grep noise & engine version-branching; tests guard live package |
 | **2B** | `[ ]` Paused for design | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions |
 | **3** | `[ ]` Pending | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before scaling |
