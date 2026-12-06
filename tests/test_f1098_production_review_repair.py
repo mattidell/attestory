@@ -31,7 +31,7 @@ from packages.tax.f1098_statement_review import (
 from packages.tax.loader import tax_registry
 from tests import core_v1
 from tests.test_f1098_circumstances_calculation import SCOPE, USER as RUN_USER  # type: ignore[attr-defined]
-from tests.test_f1098_statement_review import (  # type: ignore[attr-defined]
+from tests.test_f1098_statement_review import (
     USER,
     _base_acts,
     _evidence_ids,

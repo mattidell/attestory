@@ -33,6 +33,10 @@ from tests.test_tax_on_taxable_income_track2 import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+PRESENTATION = ROOT / "packages" / "sample_data" / "senior_and_dependent_deductions" / "presentation"
+# Imported by tests/test_refund_or_amount_owed_presentation.py.
+JOINT_GOLDEN = PRESENTATION / "joint-65-ssn.presentation-model.v1.json"
+DEPENDENT_GOLDEN = PRESENTATION / "dependent-66-blind.presentation-model.v1.json"
 RUN_JOINT = "demo.sdd.presentation.joint65"
 RUN_DEPENDENT = "demo.sdd.presentation.dependent66blind"
 

@@ -15,8 +15,11 @@ from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_circumstances_calculation import (
     _run,
 )
-import tests.test_f1098_circumstances_calculation as _calc
-import tests.test_f1098_v43_debt_limit_fix as _v43
+import tests.test_f1098_circumstances_calculation as _calc_module
+import tests.test_f1098_v43_debt_limit_fix as _v43_module
+
+_calc = cast(Any, _calc_module)
+_v43 = cast(Any, _v43_module)
 
 
 def _read_current(path: Path) -> dict[str, Any]:

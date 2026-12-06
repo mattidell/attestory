@@ -124,7 +124,7 @@ def _package_index() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], di
             idx[(body["id"], body["version"])] = body
     members = [idx[(m["id"], m["version"])] for m in pkg["members"]]
     families = {m["id"]: m for m in members if str(m.get("schema", "")).startswith("source-family")}
-    mappings = {}
+    mappings: dict[str, dict[str, Any]] = {}
     for member in members:
         if not str(member.get("schema", "")).startswith("source-closure-mapping"):
             continue
