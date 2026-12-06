@@ -1,4 +1,7 @@
-"""Seven distinct published-v95 lists, once each through the saved page model.
+"""Seven distinct lists, once each on the current core through the saved page model.
+
+Written for published v95; Stage 2A-3 runs them on the current core (v1) and
+reads the expected question and answer sentences from the current content.
 
 Measured reason for the live marker: this module's seven distinct saved-page
 cases measured 18.75–19.68 s per call at standard xdist concurrency, above
@@ -18,7 +21,7 @@ import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_session import _render_page
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 
 pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
@@ -93,7 +96,7 @@ def act_lists() -> dict[str, Acts]:
 
 def _run(acts: Acts, case: str, root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     h = _harness()
-    core = h.Core("v95", "v93", "v93")
+    core = h.V81
     assert core.loader_from is None
     finished = h._handover(h._finish(copy.deepcopy(acts), package_path=core.package_path,
         package_version=core.version, release_path=core.release_path,
@@ -125,9 +128,27 @@ def _sentences(section: dict[str, Any]) -> list[str]:
     return [reason["sentence"] for reason in section["resolved"].get("reasons", [])]
 
 
-def _questions(names: list[str]) -> list[str]:
-    words = {P + row["name"]: row["sentence"] for row in json.loads((EVIDENCE / "law.json").read_text())["questions"]}
-    return sorted(words[name] for name in names)
+def _words(role: str, field: str) -> dict[tuple[str, str | None], str]:
+    """The current core's sentence of each question (role input-question) or no-answer explanation."""
+    found: dict[tuple[str, str | None], str] = {}
+    for member in core_v1.package()["members"]:
+        if member["role"] != role:
+            continue
+        body = core_v1.load_content(f"{member['id'].removeprefix(P)}.{member['version']}.json")
+        found[(body["fact_type"]["id"], body.get("value"))] = body[field]
+    return found
+
+
+def _questions(names: list[str], acts: Acts) -> list[str]:
+    """Each named fact's current question, then the current explanation of each "no" answer to it."""
+    questions = _words("input-question", "question")
+    explained = _words("answer-explanation", "explanation")
+    sentences = [questions[(name, None)] for name in names]
+    for name in names:
+        answers = _findings(acts, name)
+        if answers and (name, answers[-1]["value"]) in explained:
+            sentences.append(explained[(name, answers[-1]["value"])])
+    return sorted(sentences)
 
 
 def _states(model: dict[str, Any]) -> dict[str, Any]:
@@ -137,7 +158,7 @@ def _states(model: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_published_v95_names_from_current_facts_once(case: str, act_lists: dict[str, Acts], tmp_path: Path) -> None:
+def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[str, Acts], tmp_path: Path) -> None:
     acts = act_lists[case]
     expected = _failed(acts)
     if case in ("one", "two", "four", "correct-one"):
@@ -155,14 +176,16 @@ def test_published_v95_names_from_current_facts_once(case: str, act_lists: dict[
         assert json.dumps(_states(model), sort_keys=True) == json.dumps(frozen, sort_keys=True)
         assert _section(model, "form1040.line-16")["resolved"]["value"] == 3875
         return
-    names = list(FOUR) if case == "personal-loss" else [FOUR[2]] if case == "boundary-unanswered" else expected
+    # The current core names the "no" exception answer before the unanswered
+    # Schedule D boundary question (v95 named the boundary question).
+    names = list(FOUR) if case == "personal-loss" else expected
     if case == "personal-loss": assert _findings(acts, FOUR[2])[-1]["value"] == "no"
     if case == "boundary-unanswered": assert _findings(acts, FOUR[2]) == []
     for field in FIELDS:
         section = _section(model, field)
         assert section["resolved"]["disposition"] == "blocked"
-        assert _sentences(section) == _questions(names)
-    if case not in ("personal-loss", "boundary-unanswered"):
+        assert sorted(_sentences(section)) == _questions(names, acts)
+    if case != "personal-loss":
         for artifact in ("form1040-line16", "selected-preferential-base"):
             row = next(r for r in report["dispositions"] if r["artifact_id"] == P + "rule." + artifact)
             assert (row["disposition"], row["code"], row["missing"]) == ("blocked", "DEPENDENCY_ABSENT", expected)

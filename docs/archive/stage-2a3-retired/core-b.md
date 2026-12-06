@@ -20,6 +20,10 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | tests/test_declarative_validation_2025_migration.py::PackagePublication::test_v32_publication_and_adoption_checksums | Checksums of the removed v32 package, registry v27 and release v25. | Nothing needed (history). |
 | tests/test_declarative_validation_2025_migration.py::PackagePublication::test_historical_v31_and_v26_byte_identity | Byte identity of the removed v31 package and registry v26. | Nothing needed (history). |
 | tests/test_line_explanation_wording.py::test_v78_selectable_explains_are_not_the_v77_generics (the v77/v78 half) | The banned-word, two-sentence and double-negative checks applied to text v78 replaced relative to v77, two removed cores. | `test_selectable_explains_are_not_generic_sentences` keeps the invariant on the current core. |
+| tests/test_preferential_base_reason_v91.py (whole file, 1 test) | Every case runs the v90 and v91 cores side by side and compares them (lines equal, producer changed to name the eight questions). | Tax results: the reference outputs. The blocked line 16 naming its questions on the current core: `tests/test_line16_names_v95.py`. |
+| tests/test_plain_line_texts_v96.py (whole file, 1 test over six cases) | Each case runs v95 and v96 and checks the v96 replacement texts against the v95 page and values. | Wording of selectable explanations on the current core: `tests/test_line_explanation_wording.py`. |
+| tests/test_recorded_replay.py::test_recorded_lists_returns_775_keys_equal_to_committed | Gathers the 775 act lists recorded on cores v81 to v86 for cross-core replay; the gatherer builds them through removed-core harnesses (`Core("v86")`, the v81 code B prototype). | The replay tool's own unit tests in the same file. |
+| tests/test_statement_payer_labels.py::test_form_1099b_on_core_v108_keeps_statement_only_label | Pins that an adoption of core v108 shows no payer label. Production no longer gates payer labels on the core version (`withholding_statement_question_entities` ignores it). | The other payer-label tests in the file (current behaviour). |
 
 ## Retargeted
 
@@ -35,6 +39,7 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | test_family_handover_recording.py::test_finding_1_helper_log_containment | Loads the current covered-W short-term closure mapping through `content_path`. |
 | test_identity_association.py::TestProductionSchemaIds::test_derived_finding_v2_is_the_published_finding_schema | `test_derived_finding_is_the_published_finding_schema` (`derived-finding.v1`). |
 | test_line_explanation_wording.py::test_v78_selectable_explains_are_not_the_v77_generics | `test_selectable_explains_are_not_generic_sentences`: every current form field whose rule can select a disposition explains it with a non-generic sentence, except `KNOWN_GENERIC`. |
+| test_line16_names_v95.py::test_published_v95_names_from_current_facts_once | `test_current_core_names_from_current_facts_once` on the current core. Expected sentences are read from the current input questions and answer explanations, not the v95 `law.json`. |
 
 ## Expected values changed
 
@@ -45,3 +50,5 @@ Batch `core-b`. Tax results on v1 stay with the reference outputs
 | test_current_package_validates_and_compiled_graph | the six covered-W subtotal rules require their family's member validation | not checked | The current subtotal rules sum per-transaction amounts that the admission rules derive and carry no member-validation edge; lines 1b/8b and the attachments still do. |
 | test_current_package_validates_and_compiled_graph | exactly two synthesized producers | the covered-W pair is among eight | The current core constrains six more sale families (code B, noncovered, no-1099-B). |
 | test_selectable_explains_are_not_generic_sentences | no generic selectable explain on any v78 field | `KNOWN_GENERIC`: Schedule D lines 2, 3, 9, 10 `guard_inapplicable` say "Inapplicable." | Found on v1: these fields were added after v78 with the stock sentence. A wording gap, not a tax result; pinned so a new one fails. Reported to the orchestrator. |
+| test_current_core_names_from_current_facts_once | the v95 `law.json` question sentences only | the current question sentence of each named fact, plus the current "You answered no ..." explanation of each "no" answer | The current core adds an answer explanation for a "no" exception answer and words the Form 8949 questions differently (current content). |
+| test_current_core_names_from_current_facts_once, `boundary-unanswered` | names the unanswered Schedule D boundary question | names the "no" exception 1 answer (line 16 missing is that fact) | On the current core the "no" answer to exception 1 blocks line 16 and the preferential base before the boundary question is read. Same result as the `one` case; no number changes (line 16 is blocked either way). |
