@@ -76,6 +76,9 @@ PENDING_RETARGET_FILE = Path(__file__).resolve().parent / "pending_retarget_2a3.
 
 
 def _pending_retarget() -> dict[str, str]:
+    # RETARGET_2A3_UNSKIP=1 runs the listed tests, for the agent retargeting them.
+    if os.environ.get("RETARGET_2A3_UNSKIP") == "1":
+        return {}
     try:
         document = json.loads(PENDING_RETARGET_FILE.read_text("utf-8"))
     except OSError:
