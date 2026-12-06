@@ -55,3 +55,15 @@ v42/v66 test in `test_correction_current_core.py`.
 | `test_correction_current_core.py::CurrentCoreCalculation::test_line21_view_shows_the_line_21_rows_of_the_correction_seed` | 201 (two 100.40 statements) -> 2300 (Cedar 1500 + Birch 800) | different fixture: the committed correction seed instead of the retired old-core helper return |
 | `test_correction_current_core.py::CurrentCoreCalculation::test_unconfirmed_family_blocks_in_the_session_as_in_the_fresh_run` | expected row `form1040-line25b` -> `closure-check.w2` | the open family is now the W-2 (reference return) instead of Form 1099-G |
 | `test_correction_current_core.py::CurrentCoreCalculation::test_line21_view_tolerates_a_return_with_no_student_loan_interest` | `line21_value is None` -> `None or 0` | the reference return carries a closed, empty Form 1098-E family |
+| `test_citation_labels.py::test_live_page_names_a_source_finding_and_an_answer`, `::test_canonical_page_rejects_contract_text` | pins `demo.presentation-l2.finding.wages` / `.status` and the wages label `W-2 — Synthetic employer, box 1` -> `demo.cgd.t2.finding.wages` / `.status` and `Wages, tips, other compensation in box 1 of one W-2 slip` | the return is now `demo/coverage/foreign-tax-30` on the current core. That finding is attested with no evidence label, so the button names the W-2 box 1 fact-type title. Filing status stays `Filing status for tax year 2025` |
+
+## Kept
+
+`tools/generate_presentation_l2_golden.py` and
+`tools/presentation_harness/examples/pages/citation-walk-fixtures/production-shaped.v1.json`
+stay. Current users, outside this repair:
+
+- `tests/test_presentation_l2_integration.py` imports the tool. `GoldenRegeneration.test_committed_golden_has_no_absolute_local_path` reads the golden and is not pending. The tests that call `canonical_acts()` are pending retarget on another batch.
+- `tests/test_presentation_live_session.py` imports the tool. Its tests are pending retarget on another batch.
+- `tools/presentation_harness/examples/manifests/citation-walk-production-shaped.v1.json` points at the golden.
+- `docs/phases/real-return/maturity-matrix.md` cites the golden as renderer input.
