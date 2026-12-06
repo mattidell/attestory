@@ -140,3 +140,49 @@ No tests retired in this slice. Loaded example copies (not the shared JSON) now 
 | wages 120,000 | old bracket | taxable `104250`, tax `17867` | Reference `demo/coverage/wages-120000`. |
 | unclosed interest | older block code | non-form subtotal `SOURCE_SET_UNCLOSED`; line 2b blocked | Current closure code. |
 | source-amount exposure | included bond premium and workers-comp box 3 | those two ids dropped | They are gone from content. The remaining five unfenced `source_amount` ids stay. |
+
+## Continuation (blocked causes, box 7 wording, capture once)
+
+The live files that used `tools.recorded_replay.saved_output` or the sale
+audit harness (its bundle files are gone) now build synthetic returns on
+`tests.helpers.current_core_upgrade.base_return()`, finish them through
+`_finish` in `tests/test_refund_or_amount_owed_track1.py`, and call
+`live_coordinate_run` on core v1. Old-core versus new-core comparisons become
+direct assertions on the v1 result.
+
+### Retired
+
+| Test | Why | What covers the invariant now |
+| --- | --- | --- |
+| tests/test_blocked_cause_decided_collect.py::test_successor_publication_inherits_admissions | Compared package, registry and release bytes of removed cores v120 to v122. | Nothing needed (history). |
+| tests/test_blocked_cause_decided_live.py::test_live_controls_fail_with_v120_in_place_of_v121 | Proved the controls fail on removed core v120. | The four v1 tests in the same file assert the causes directly. |
+| tests/test_blocked_names_question_v89.py (whole file: `test_track0_authority_matrix_late_and_surface_on_v89`, `test_named_cases_reach_instruction_hand_values`, `test_v82_recorded_line16_and_below_name_their_questions`) | Built on the sale audit harness and removed cores v87 to v89; the harness reads bundle files the squash removed. | `tests/test_blocked_cause_named_live.py`, `tests/test_capture_once_inventory_v114_live.py` and `tests/test_box7_reason_polish_live.py` (blocked lines name their questions on v1); tax figures by the reference outputs. |
+| tests/test_blocked_names_question_v89_recorded.py (whole file: `test_recorded_v83_numbers_on_v89`) | A migration check: v83 recorded numbers replayed on v89. | The reference outputs. |
+| tests/test_box7_reason_polish_package.py::test_each_v3_check_changes_only_version_and_wording | Diffed removed v2 and v3 check files. | `test_named_line_wording` in `tests/test_box7_reason_polish_live.py` asserts the current wording. |
+| tests/test_box7_reason_polish_package.py::test_core_v125_pins_those_checks_and_keeps_the_rest | Diffed removed packages v124 and v125. | Nothing needed (history). |
+| tests/test_box7_reason_polish_package.py::test_registry_and_release_v123_append_the_successor | Removed registry and release files. | Nothing needed (history). |
+| tests/test_capture_once_inventory_v114_live.py::test_published_successor_matches_pinned_line25b_provenance_and_lifecycle_controls | Replayed committed v114 controls through the evidence probe on removed cores. | `test_statement_box4_and_residual_box4_stay_separate` on v1. |
+
+### Renamed
+
+| Was | Now | Why |
+| --- | --- | --- |
+| tests/test_box7_reason_polish_package.py::test_group_key_is_the_declared_checks_from_v125 | `test_group_key_is_the_declared_checks` | Asserts the key on `v1`; the v124 negative case was history. |
+| tests/test_box7_reason_polish_live.py::test_named_line_wording_fails_on_v124 | `test_named_line_wording` | Asserts the current wording on v1; no v124 run. |
+
+### Expected values
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| tests/derivation/test_blocked_code_coverage.py::test_every_recorded_code_is_found_by_the_scan | `RECORD_CODES - emitted == []` | `["MULTIPLE_F1098_OUT_OF_SCOPE", "VALUE_INVALID"]` | Both stay in the record enum (`packages/derivation/runner.py`, `derivation-record.v1`) so older records validate. No current content or engine source emits them; the content that did was removed by the squash (mortgage rules now block with `DEPENDENCY_ABSENT` or `DEPENDENCY_INVALID`). |
+| tests/test_blocked_cause_decided_live.py, tests/test_blocked_cause_named_live.py | missing lists equal to the v120 list plus the new causes | the causes are a subset of the v1 missing list | No v120 baseline exists; the invariant is that the cause is named. |
+| tests/test_blocked_cause_decided_collect.py::test_line10_only_names_causes_reached_in_every_absence_completion | one unemployment `source_set` | every `require_closed` set in the guard; the Form 1099-K family left open | The current line 10 guard closes several families. |
+| tests/test_blocked_cause_decided_collect.py selection cases | no `reads_subject_results` | `"reads_subject_results": []` | The squash tells a subject-reading selection by that key, not by a schema version. |
+| tests/test_capture_once_inventory_v114_live.py | before/after equality on v113 and v114 | line 25b blocked naming the presence question; 200 + 125 = `325` published; statement question asked when the statement amount is missing | The same three outcomes, asserted on v1. 325 matches the v125 reference behaviour. |
+
+### Fast lane
+
+`tests/test_attachment_rule_v2.py::StructuralAdmission` `test_k1_n7_*`,
+`test_k1_n8_*` and `test_k1_n9_*` validate the whole v1 core package (about
+1,250 citizens, tens of seconds of schema validation). They are marked
+`@pytest.mark.live` with that reason.

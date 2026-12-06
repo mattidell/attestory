@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.package_validation import PackageValidation, validate_package
 from packages.derivation.runner import (
@@ -60,12 +62,18 @@ class StructuralAdmission(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             DerivationSchemas().validate_declared(malformed)
 
+    # Live: validating the whole v1 core package (about 1,250 citizens) takes
+    # tens of seconds of schema validation, far over the fast-lane budget.
+    @pytest.mark.live
     def test_k1_n7_omitted_composition_slot_rejects(self) -> None:
         """K1-N7: a composition-backed part cannot omit even a zero family."""
         malformed = copy.deepcopy(self.attachment)
         malformed["itemizations"][0]["row_sets"].pop()
         self.assert_code(malformed, "ATTACHMENT_COMPOSITION_BIJECTION_MISMATCH")
 
+    # Live: validating the whole v1 core package (about 1,250 citizens) takes
+    # tens of seconds of schema validation, far over the fast-lane budget.
+    @pytest.mark.live
     def test_k1_n8_wrong_member_or_subtotal_rejects(self) -> None:
         """K1-N8: family predicate and authorized subtotal are exact joins."""
         for key, value, code in (
@@ -81,6 +89,9 @@ class StructuralAdmission(unittest.TestCase):
                     row_set[key] = value
                 self.assert_code(malformed, code)
 
+    # Live: validating the whole v1 core package (about 1,250 citizens) takes
+    # tens of seconds of schema validation, far over the fast-lane budget.
+    @pytest.mark.live
     def test_k1_n9_duplicate_or_extra_family_rejects(self) -> None:
         """K1-N9: duplicate/extra Part-I families fail structural admission."""
         malformed = copy.deepcopy(self.attachment)
