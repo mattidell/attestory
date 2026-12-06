@@ -72,6 +72,23 @@ The four scalar Form 1099-B basis and proceeds families are gone. A sale is one 
 | interest closure answered | not separately asserted | ``interest.taxable-total`` is the base total plus the same delta (1,000, or −1,000 for the nominee and ABP adjustments) | The recorded amount is unchanged. |
 | complete return | v61 and v62 publish the same values, including two Schedule D lines | interest 1,000, box 2a 1,000, line 4b 10,000, line 6a 12,000 | The scalar sale families are gone, so the return records no sale. |
 
+## tests/test_other_dependents_credit_track1.py
+
+Retargeted onto the current core. ``PACKAGE_V56``, ``REGISTRY_V54``,
+``RELEASE_V54``, ``SURFACE_V56``, ``build`` and ``run_v56`` keep their names
+for importers. ``run_v56`` upgrades through ``finish``, keeps the later of two
+sale-family chains (``_drop_repeat_genesis``), and answers the dependent
+tie-breaker "no one else could claim" for each child the return does not
+already answer. ``build`` adds the eligibility a head of household, qualifying
+surviving spouse or separate return now answers for the standard deduction.
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| omitted taxpayer TIN, spouse TIN, Form 2555 | the gate's ``missing`` names the question | the gate names ``<question>-effective`` and that rule names the question | The current core settles each question from a broader proving answer (EIC and senior-deduction SSN answers, the Form 2555 scope answers, the CTC spouse answer) when one is recorded. A scenario that omits the question now omits those proving answers too. |
+| omitted answer, Puerto Rico | the base's scope answer could stand | the Social Security scope answer is omitted with it | Same proving-answer rule. |
+| child-tax-credit-only return, gate control, TP-no CTC return | nothing blocked on the return | the line 19 rule is not blocked and line 19 is 4,400 (or 1,000) | Other rules on the completed return can block; line 19 is the result. |
+| child-tax-credit-only return | line 19 equal on v55 and v56 | line 19 is 4,400 and the child count 2 | The comparison was two removed cores. |
+
 ## Retired tests
 
 | Test | Why | What covers the invariant now |
@@ -98,3 +115,7 @@ The four scalar Form 1099-B basis and proceeds families are gone. A sale is one 
 | tests/test_collect_closure.py::test_registry_v60_only_adds_the_five_successors | Diff of removed registries. | Nothing needed. |
 | tests/test_collect_closure.py::test_core_v62_differs_from_v61_only_in_the_five_members | Diff of removed core packages. | Nothing needed. |
 | tests/test_collect_closure.py::test_v62_shares_the_v61_companion_declaration | Companion declarations of removed cores. | Nothing needed. |
+| tests/test_other_dependents_credit_track1.py::PackageChain::test_earlier_registry_and_v55_are_unchanged | Checksums of removed registry v53 and core v55. | Nothing needed. |
+| tests/test_other_dependents_credit_track1.py::PackageChain::test_v56_is_listed_with_registry_v54_and_release_v54 | Renamed; the v56 adoption file is gone. | ``test_current_package_is_listed_in_the_registry``. |
+| tests/test_other_dependents_credit_track1.py::ChildAndRelativeCases::test_v55_child_tax_credit_only_return_gets_the_v55_result_on_v56 | Renamed; compared removed cores v55 and v56. | ``test_child_tax_credit_only_return_publishes_line_19``. |
+| tests/test_other_dependents_credit_track1.py::CreditUnchangedForChildrenOnly::test_child_tax_credit_case_is_unchanged_on_v56 | Renamed; compared removed cores v55 and v56. | ``test_child_tax_credit_case_publishes_line_19``. |
