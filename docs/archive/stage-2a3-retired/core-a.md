@@ -32,6 +32,11 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | tests/derivation/test_rule_artifact_v17.py::test_v16_rejects_the_v17_property | A refusal only the removed rule schema had. | `test_v17_accepts_only_nonempty_unique_declared_names`. |
 | tests/test_blocked_cause_named_collect.py::test_core_v118_republishes_v117_members_unchanged | Compares removed cores v117 and v118. | Nothing needed (history). |
 | tests/test_blocked_cause_named_collect.py::test_registry_v116_is_add_only_and_release_v116_moves_only_the_registry | Registry and release history. | Nothing needed (history). |
+| tests/derivation/test_declarative_validation_runtime.py::AttachmentVersionDispatchTest::test_v7_is_unknown_and_fails_loud | Unknown-version KeyError dispatch is gone. `attachment-rule.v1` is the only attachment. | The remaining attachment checks in that class. |
+| tests/derivation/test_declarative_validation_runtime.py::AttachmentVersionDispatchTest::test_v99_is_unknown_and_fails_loud | Same removed version dispatch. | Same. |
+| tests/derivation/test_shared_key_count.py::SharedKeyCountValidation::test_v12_rule_and_v34_package_reject_the_operator | The current schemas accept the operator. | The acceptance tests in the same class. |
+| tests/derivation/test_subject_relationship_declarations.py::RuleArtifactV11Schema::test_missing_subject_is_rejected | The current rule schema does not require `subject`. | `test_a_subject_rule_is_a_member_of_the_current_package_schema`. |
+| tests/derivation/test_link_coverage_contract.py::LinkCoverageSchemaAndPackage::test_v30_package_rejects_the_same_rule | Both sides are `artifact-package.v1`, so the predecessor refusal cannot happen. | `test_v31_package_accepts_the_worked_example`. |
 
 ## Retargeted and renamed
 
@@ -44,6 +49,8 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | test_artifact_package_v28.py::ArtifactPackageV28Schema::test_v8_member_requires_admitted_schemas_entry | `test_member_schema_must_be_admitted`. |
 | test_rule_artifact_v17.py::test_v17_accepts_only_nonempty_unique_declared_names | Loads the current Schedule D line 3 rule through `content_path`. |
 | test_date_compare.py::DateCompareSchemaAdmission::test_v13_content_is_unaffected_shared_key_count_still_validates | `test_shared_key_count_still_validates` (unlisted; the predecessor comment dropped). |
+| test_subject_relationship_declarations.py::test_v11_rejected_as_member_of_v31_accepted_on_v32 | `test_a_subject_rule_is_a_member_of_the_current_package_schema` (accept on `artifact-package.v1`). |
+| test_declarative_validation_runtime.py::test_unclosed_family_blocks_absent | Still asserts a block. The code is `SOURCE_SET_UNCLOSED` (`BLOCK_CLOSURE`). |
 
 ## Expected values and expectations changed
 
@@ -52,3 +59,8 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | test_adr0077_schema_versions.py basis on the predecessor schema | predecessor schema rejects `basis` | assertion dropped | The current rule schema admits `basis`. The four-group constraints stay. |
 | test_adr0077_schema_versions.py selection with one path | rejected | assertion dropped | The current rule schema allows a selection of one path (`minItems` 1). Closed `mode` and `conflict` stay. |
 | closure_backed_zero_1099int expected report | finding id `finding:derived:d42720a0eafd9096f5c8979c` | `finding:derived:93204ee4cc7889da0e74f4e8` | The subtotal rule's current bytes change the derived finding id. The published value stays 0. |
+| link_coverage emission_only_names | `(LINKS,)` | `(LINKS, BOX1)` | A declared subject is an emission-only source. |
+| link_coverage missing keys, keyless joined row | `link-coverage-keys-unavailable` | the finding id | A joined row with no keys is malformed and the block names it. A keyless reduction stays the sentinel. |
+| link_coverage attempt outside dispatch | `blocked` / `link-coverage-scope-unbound` | `inapplicable`, nothing published | A subject rule is not evaluated on the scalar path. |
+| link_coverage borrow-only joined row | `link-coverage-unjoinable` | `demo.finding.link.borrow-only` | The row lacks the subject's identity name, so it is malformed. It still blocks before the default. |
+| test_sli_relationship_recording.py uncertain inclusion | `statement_fact_id` `""` | `None` | Bundle v2 treats a string as an identified statement. `None` is unidentified, so inclusion still creates no membership. |

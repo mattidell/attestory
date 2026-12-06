@@ -117,6 +117,11 @@ def _run(rules: list[dict[str, Any]]) -> _Run:
         canon={},
         adoption_pin=ADOPTION,
         governance_pins=GOVERNANCE,
+        fact_types=[
+            _fact_type(BOX1, "Demo box 1"),
+            _fact_type(LINKS, "Demo statement to borrowing link"),
+            _fact_type(REDUCTIONS, "Demo reductions"),
+        ],
         collect_source_names=[BOX1, LINKS, REDUCTIONS],
     )
     return _Run(ctx, DerivationSchemas())
@@ -369,16 +374,19 @@ class LinkCoverageDispatch(unittest.TestCase):
         unkeyed_link = _row(LINKS, "demo.finding.link.unkeyed", None, "1000")
         unkeyed_reduction = _row(REDUCTIONS, "demo.finding.reduction.unkeyed", None, "10")
         cases = (
-            [box, unkeyed_link],
-            [box, keyed_link, unkeyed_reduction],
+            # A joined row with no keys is malformed: the block names that
+            # finding. A keyless reduction is not the declared joined type,
+            # so it stays the keys-unavailable sentinel.
+            ([box, unkeyed_link], ("demo.finding.link.unkeyed",)),
+            ([box, keyed_link, unkeyed_reduction], (LINK_COVERAGE_KEYS_UNAVAILABLE,)),
         )
-        for sources in cases:
+        for sources, missing in cases:
             with self.subTest(sources=[source.finding_id for source in sources]):
                 result = self._dispatch(sources)
                 self.assertEqual(result.publications, ())
                 self.assertEqual(len(result.blocked), 1)
                 self.assertEqual(result.blocked[0].code, "DEPENDENCY_INVALID")
-                self.assertEqual(result.blocked[0].missing, (LINK_COVERAGE_KEYS_UNAVAILABLE,))
+                self.assertEqual(result.blocked[0].missing, missing)
 
     def test_covered_dispatch_pins_each_link_and_reduction(self) -> None:
         box = self._box()
@@ -418,12 +426,11 @@ class LinkCoverageDispatch(unittest.TestCase):
         self.prepared.symbol_pin[BOX1] = ("demo.finding.box1.runtime", "v1", "input", "assertion")
         self.prepared.sources.setdefault(LINKS, []).append("100")
         self.prepared.sources.setdefault(REDUCTIONS, []).append("40")
-        self.assertEqual(self.prepared.attempt(self.rule), "blocked")
+        # A declared subject is not evaluated on the scalar path. With no
+        # subject rows, attempt publishes nothing and reports inapplicable.
+        self.assertEqual(self.prepared.attempt(self.rule), "inapplicable")
         self.assertEqual(self.prepared.publications, [])
-        row = self.prepared.dispositions[-1]
-        self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["code"], "DEPENDENCY_INVALID")
-        self.assertEqual(row["missing"], [LINK_COVERAGE_SCOPE_UNBOUND])
+        self.assertEqual(self.prepared.blocked, [])
 
 
 class LinkCoverageAuthorization(unittest.TestCase):

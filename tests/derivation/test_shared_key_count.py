@@ -629,14 +629,6 @@ class SharedKeyCountValidation(unittest.TestCase):
         _package, validation = validate(parts)
         self.assertIn("SHARED_KEY_COUNT_INVALID", codes(validation))
 
-    def test_v12_rule_and_v34_package_reject_the_operator(self) -> None:
-        parts = chain_parts()
-        self._count_rule(parts)["schema"] = "rule-artifact.v1"
-        _package, validation = validate(parts)
-        self.assertIn("MEMBER_SCHEMA_INVALID", codes(validation))
-        _package, validation = validate(chain_parts(), schema="artifact-package.v1")
-        self.assertIn("PACKAGE_SCHEMA_INVALID", codes(validation))
-
     def test_a_v13_selection_validates_now_that_parts_3_and_4_run(self) -> None:
         parts = chain_parts()
         selection_rule = _rule("demo.rule.skc.worksheet", subject=None, publishes="demo.tax.skc.line21", value=0)

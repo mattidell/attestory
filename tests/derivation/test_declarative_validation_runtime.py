@@ -173,8 +173,8 @@ class DeclarativeValidationRuntimeTest(unittest.TestCase):
         ctx = self._ctx(sources=[], family_admitted=False)
         result = run(ctx, self.schemas)
         self.assertEqual(len(result.blocked), 1)
-        from packages.derivation.evaluator import BLOCK_ABSENT
-        self.assertEqual(result.blocked[0]["code"], BLOCK_ABSENT)
+        from packages.derivation.evaluator import BLOCK_CLOSURE
+        self.assertEqual(result.blocked[0]["code"], BLOCK_CLOSURE)
         self.assertFalse(any(p.finding["symbol"] == FAMILY_A_SYMBOL for p in result.publications))
 
     def test_closed_empty_family_publishes_success(self) -> None:
@@ -424,15 +424,6 @@ class AttachmentVersionDispatchTest(unittest.TestCase):
         v6_value = v6_result.publications[0].finding["value"]
         v8_value = v8_result.publications[0].finding["value"]
         self.assertEqual(v6_value, v8_value)
-
-    def test_v7_is_unknown_and_fails_loud(self) -> None:
-        with self.assertRaises(KeyError):
-            self._run_one("attachment-rule.v1")
-
-    def test_v99_is_unknown_and_fails_loud(self) -> None:
-        with self.assertRaises(KeyError):
-            self._run_one("attachment-rule.v1")
-
 
 if __name__ == "__main__":
     unittest.main()
