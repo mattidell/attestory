@@ -392,17 +392,10 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
     }
 
     mixed_explanation = _line9_mixed_blocker_explanation(
-        field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v91"),
+        field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v1"),
     )
     transaction_leaf = amount_check_row["missing"][0]
     assert mixed_explanation == (explanation, transaction_leaf)
-    assert _line9_mixed_blocker_explanation(
-        field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v90"),
-    ) is None
-    for version in ("v91", "v99", "v100"):
-        assert _line9_mixed_blocker_explanation(
-            field, row, by_symbol, ("tax.us.2025.package.core-calculations", version),
-        ) == (explanation, transaction_leaf)
     assert _line9_mixed_blocker_explanation(
         field, row, by_symbol, ("demo.other.package", "v100"),
     ) is None
@@ -458,14 +451,14 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
 
     wrong_field = {**field, "binds_symbol": "tax.us.2025.form1040.line-9"}
     assert _line9_mixed_blocker_explanation(
-        wrong_field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v91"),
+        wrong_field, row, by_symbol, ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     wrong_fact = {
         **by_symbol,
         amount_check: [{**amount_check_row, "missing": ["tax.us.2025.other-sale-txn|broker=demo-broker"]}],
     }
     assert _line9_mixed_blocker_explanation(
-        field, row, wrong_fact, ("tax.us.2025.package.core-calculations", "v91"),
+        field, row, wrong_fact, ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     second_transaction_leaf = transaction_type + "|broker=demo-other,statement=demo-statement,transaction=demo-second,tax-year=2025"
     multiple_transaction_facts = {
@@ -474,7 +467,7 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
     }
     assert _line9_mixed_blocker_explanation(
         field, row, multiple_transaction_facts,
-        ("tax.us.2025.package.core-calculations", "v91"),
+        ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     assert _closure_question_reasons(
         row,
@@ -488,7 +481,7 @@ def test_stale_line9_keeps_its_closure_question_beside_the_amount_check_explanat
 
     unanswered = {**row, "missing": list(subtotals)}
     assert _line9_mixed_blocker_explanation(
-        field, unanswered, by_symbol, ("tax.us.2025.package.core-calculations", "v91"),
+        field, unanswered, by_symbol, ("tax.us.2025.package.core-calculations", "v1"),
     ) is None
     assert _closure_question_reasons(
         unanswered, resolved_members=[mapping], by_symbol=by_symbol, later_any_arm_refs=True,
@@ -585,6 +578,4 @@ def test_stale_line9_projection_uses_adopted_core_version_for_mixed_reason() -> 
         )
         return cast(list[dict[str, Any]], model["sections"][0]["resolved"].get("reasons", []))
 
-    assert projected("v90") == []
-    assert projected("v91") == [{"sentence": question}, {"sentence": explanation}]
-    assert projected("v99") == [{"sentence": question}, {"sentence": explanation}]
+    assert projected("v1") == [{"sentence": question}, {"sentence": explanation}]

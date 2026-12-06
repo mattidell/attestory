@@ -19,7 +19,7 @@
   "parameter-declaration.v1.schema.json": "f8a8fa869c4c64d2ac081083fdfa81a8aca42fa791aa478d3d392040e4c510b1",
   "presentation-model.v1.schema.json": "c47c1b4a4faf8203f471f6e64397897fd87043a5adf55bcf8ffe6e9e6299fbb5",
   "release-registry.v1.schema.json": "c81e432be13e81d038598236df2670c788cec7b9506fbfd3a0142993f44e6be0",
-  "rule-artifact.v1.schema.json": "f66927a8abbdeb261d702d3f3a3e41f841c291c6b30cf87bf61e6f75f7648b06",
+  "rule-artifact.v1.schema.json": "0cee410aaad4aad87b8abe6bc615eba68c232ace03d9287b96ef5d57870553e4",
   "run-request.v1.schema.json": "ef7426c5b1cbcfae5b3d5b8292676b102012dd90bd10f9ded98a59a06c353102",
   "source-closure-mapping.v1.schema.json": "714780509abe98b19eb5a0dfdc90d64dc0593efb061987d9fa035d9ab126b70a",
   "source-family.v1.schema.json": "6d1fdc8cd7505d420d8baf6e349dfe82c3ee51f00e64301635f29a6bc9acba3a",

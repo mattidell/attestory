@@ -62,3 +62,28 @@ def test_grouped_and_single_closure_mappings() -> None:
     single = [m for m in mappings if not shapes.is_group_mapping(m)]
     assert grouped and single
     assert all("family" in m for m in single)
+
+
+def test_rule_schema_rejects_mixed_layouts() -> None:
+    import copy
+
+    import pytest
+
+    from packages.derivation.loader import DerivationSchemas
+    from packages.kernel.schema_registry import SchemaValidationError
+
+    schemas = DerivationSchemas()
+    aggregate = _load("rule.interest.derived-nominee-subtotal.v1.json")
+    accounted = _load("rule.schedule-d-line1b.v4.json")
+    schemas.validate_declared(aggregate)
+    schemas.validate_declared(accounted)
+    subject = {"id": "demo.subject", "version": "v1"}
+    mixed = [
+        {**copy.deepcopy(aggregate), "subject": subject, "joined": subject,
+         "direction": "joined_contains_subject"},
+        {**copy.deepcopy(accounted), "subject": subject, "joined": subject},
+        {**copy.deepcopy(aggregate), "accounts_for": accounted["accounts_for"]},
+    ]
+    for rule in mixed:
+        with pytest.raises(SchemaValidationError):
+            schemas.validate_declared(rule)

@@ -1399,5 +1399,73 @@
       ],
       "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "aggregation"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "subject"
+              ]
+            },
+            {
+              "required": [
+                "joined"
+              ]
+            },
+            {
+              "required": [
+                "direction"
+              ]
+            },
+            {
+              "required": [
+                "accounts_for"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "accounts_for"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "subject"
+              ]
+            },
+            {
+              "required": [
+                "joined"
+              ]
+            },
+            {
+              "required": [
+                "direction"
+              ]
+            },
+            {
+              "required": [
+                "aggregation"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

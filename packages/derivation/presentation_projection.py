@@ -488,7 +488,6 @@ def _missing_mentions(
 _SCHEDULE_D_LINE9_SYMBOL = "tax.us.2025.schedule-d.line-9"
 _SCHEDULE_D_LINE9_RULE = "tax.us.2025.rule.schedule-d-line9"
 _CORE_CALCULATIONS_PACKAGE = "tax.us.2025.package.core-calculations"
-_SCHEDULE_D_MIXED_REASON_FROM = 91
 _NONCOVERED_LT_FAMILY = "tax.us.2025.f1099b.noncovered-lt"
 _NONCOVERED_LT_MEMBER_VALIDATION = _NONCOVERED_LT_FAMILY + ".member-validation"
 _NONCOVERED_LT_AMOUNT_CHECK = "tax.us.2025.f1099b.noncovered-lt-txn.amounts-check"
@@ -509,17 +508,11 @@ def _line9_mixed_blocker_explanation(
     """Return the field's existing explanation for the exact mixed line-9 trace.
 
     The stale noncovered long-term closure question is kept beside this text
-    only for core v91 onward, when Schedule D line 9 also reaches the blocked
-    current-transaction amount check. Other lines, earlier saved cores, and
-    other invalid dependencies keep the existing all-roots-must-be-explained
-    behavior. The returned fact key is the exact unresolved transaction leaf.
+    when Schedule D line 9 also reaches the blocked current-transaction amount
+    check. Other lines and other invalid dependencies keep the existing
+    all-roots-must-be-explained behavior. The returned fact key is the exact unresolved transaction leaf.
     """
     if adopted_package is None or adopted_package[0] != _CORE_CALCULATIONS_PACKAGE:
-        return None
-    version = adopted_package[1]
-    if not version.startswith("v") or not version[1:].isdigit():
-        return None
-    if int(version[1:]) < _SCHEDULE_D_MIXED_REASON_FROM:
         return None
     if (field.get("binds_symbol") != _SCHEDULE_D_LINE9_SYMBOL
             or row.get("disposition") != "blocked"
@@ -1342,8 +1335,7 @@ class _SaleQuestions:
         self.adopted_package = adopted_package
         self.enabled = (
             adopted_package is not None and adopted_package[0] == "tax.us.2025.package.core-calculations"
-            and re.fullmatch(r"v[1-9][0-9]*", adopted_package[1]) is not None
-            and int(adopted_package[1][1:]) >= 109 and current_ids is not None
+            and current_ids is not None
         )
         self.state = state
         self.current_ids = current_ids
