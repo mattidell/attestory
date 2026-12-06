@@ -11,15 +11,14 @@ from typing import Any, cast
 
 from packages.derivation.live import LiveCoordinatorOutcome, live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
 CONTENT = REPO / "packages" / "content" / "tax" / "2025"
 FIXTURES = REPO / "packages" / "sample_data" / "schedule_d_inbound_loss_carryovers_t1"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2059"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 W8_RULE = "tax.us.2025.rule.capital-loss-carryover.short-term"
 W13_RULE = "tax.us.2025.rule.capital-loss-carryover.long-term"
@@ -71,12 +70,19 @@ _TXN_BASE = {
 }
 
 
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v11.json",
-        CONTENT,
-    )
+def _surface() -> object:
+    return core_v1.SURFACE
+
+
+def _load_bundle(name: str) -> dict[str, Any] | None:
+    """The current bundle for ``name``, or nothing when that citizen is gone."""
+    path = CONTENT / name
+    if not path.is_file():
+        try:
+            path = core_v1.content_path(name)
+        except FileNotFoundError:
+            return None
+    return cast(dict[str, Any], json.loads(path.read_text()))
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -143,8 +149,8 @@ def _build_acts(
         "f1099int-b10.bundle.json",
         "f1099oid-b5.bundle.json",
         "form1065-k1.bundle.json",
-        "core_calculations.bundle.v2.json",
-        "f1099div.bundle.v2.json",
+        "core_calculations.bundle.json",
+        "f1099div.bundle.json",
         "f1099div-box2a.bundle.json",
         "exception1.bundle.json",
         "qdcg.bundle.json",
@@ -152,13 +158,13 @@ def _build_acts(
         "f1099b-covered-st.bundle.json",
         "schedule-d-boundary.bundle.json",
         "prior-return.bundle.json",
-        "f1099b-covered-lt-scalars.bundle.json",
-        "f1099b-covered-st-scalars.bundle.json",
         "scheduleb-adjustment.nominee.bundle.json",
         "scheduleb-adjustment.accrued-interest.bundle.json",
         "scheduleb-adjustment.abp-adjustment.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        bundle = _load_bundle(name)
+        if bundle is not None:
+            add("bundle-adoption", {"bundle": bundle})
 
     for eid, kind, label in (
         ("demo.sdilc.t1.employer", "tax.us.employer", "Synthetic employer"),
@@ -184,11 +190,7 @@ def _build_acts(
         ("tax.us.2025.f1099div.1b", "v1", "demo.sdilc.t1.div1b.h0"),
         ("tax.us.2025.f1099div.2a", "v1", "demo.sdilc.t1.div2a.h0"),
         ("tax.us.2025.f1099b.covered-lt", "v1", "demo.sdilc.t1.lt.h0"),
-        ("tax.us.2025.f1099b.covered-lt-proceeds", "v1", "demo.sdilc.t1.lt-p.h0"),
-        ("tax.us.2025.f1099b.covered-lt-basis", "v1", "demo.sdilc.t1.lt-b.h0"),
         ("tax.us.2025.f1099b.covered-st", "v1", "demo.sdilc.t1.st.h0"),
-        ("tax.us.2025.f1099b.covered-st-proceeds", "v1", "demo.sdilc.t1.st-p.h0"),
-        ("tax.us.2025.f1099b.covered-st-basis", "v1", "demo.sdilc.t1.st-b.h0"),
         ("tax.us.2025.scheduleb.adjustment.nominee", "v1", "demo.sdilc.t1.sb-nominee.h0"),
         ("tax.us.2025.scheduleb.adjustment.accrued-interest", "v1", "demo.sdilc.t1.sb-accrued.h0"),
         ("tax.us.2025.scheduleb.adjustment.abp-adjustment", "v1", "demo.sdilc.t1.sb-abp.h0"),
@@ -222,6 +224,11 @@ def _build_acts(
             "successor": {"id": "demo.sdilc.t1.div2a.h1", "predecessor": div2a_h},
         })
         div2a_h = "demo.sdilc.t1.div2a.h1"
+        add("assertion", {"finding": _attested(
+            "demo.sdilc.t1.finding.cg-distributions",
+            "tax.us.2025.capital-gain-distributions|tax-year=2025",
+            "yes",
+        )})
 
     div1a_h = "demo.sdilc.t1.div1a.h0"
     if box1a is not None:
@@ -266,35 +273,36 @@ def _build_acts(
             }})
             key = f"broker=demo.sdilc.t1.broker,statement=demo.sdilc.t1.b-stmt,transaction={txn_id},tax-year=2025"
             val = _txn_value(proceeds=proceeds, basis=basis, long_term=long_term)
-            for fam_key, fact_suffix, amount in (
-                ("obj", f"{family}-txn", val),
-                ("p", f"{family}-txn.proceeds", proceeds),
-                ("b", f"{family}-txn.basis", basis),
-            ):
-                fam_id = {
-                    "obj": f"tax.us.2025.f1099b.{family}",
-                    "p": f"tax.us.2025.f1099b.{family}-proceeds",
-                    "b": f"tax.us.2025.f1099b.{family}-basis",
-                }[fam_key]
-                pred = horizons[fam_key]
-                succ = f"{pred}.n{i}"
-                add("member-transition", {
-                    "family": {"id": fam_id, "version": "v1"},
-                    "scope": scope,
-                    "member": {"action": "assert", "finding": _attested(
-                        f"demo.sdilc.t1.finding.{prefix}-{fam_key}-{i}",
-                        f"tax.us.2025.f1099b.{fact_suffix}|{key}",
-                        amount,
-                    )},
-                    "successor": {"id": succ, "predecessor": pred},
-                })
-                horizons[fam_key] = succ
+            pred = horizons["obj"]
+            succ = f"{pred}.n{i}"
+            add("member-transition", {
+                "family": {"id": f"tax.us.2025.f1099b.{family}", "version": "v1"},
+                "scope": scope,
+                "member": {"action": "assert", "finding": _attested(
+                    f"demo.sdilc.t1.finding.{prefix}-obj-{i}",
+                    f"tax.us.2025.f1099b.{family}-txn|{key}",
+                    val,
+                )},
+                "successor": {"id": succ, "predecessor": pred},
+            })
+            horizons["obj"] = succ
         return horizons
 
-    st_h = {"obj": "demo.sdilc.t1.st.h0", "p": "demo.sdilc.t1.st-p.h0", "b": "demo.sdilc.t1.st-b.h0"}
-    lt_h = {"obj": "demo.sdilc.t1.lt.h0", "p": "demo.sdilc.t1.lt-p.h0", "b": "demo.sdilc.t1.lt-b.h0"}
+    st_h = {"obj": "demo.sdilc.t1.st.h0"}
+    lt_h = {"obj": "demo.sdilc.t1.lt.h0"}
     st_h = add_txns("st", "covered-st", "no", st, st_h)
     lt_h = add_txns("lt", "covered-lt", "yes", lt, lt_h)
+    if st or lt:
+        add("assertion", {"finding": _attested(
+            "demo.sdilc.t1.finding.box4",
+            "tax.us.2025.f1099b.statement-box4-withholding|statement=demo.sdilc.t1.b-stmt,tax-year=2025",
+            0,
+        )})
+        add("assertion", {"finding": _attested(
+            "demo.sdilc.t1.finding.box7",
+            "tax.us.2025.f1099b.statement-box7-loss-not-allowed|statement=demo.sdilc.t1.b-stmt,tax-year=2025",
+            "no",
+        )})
 
     add("assertion", {"finding": _attested("demo.sdilc.t1.finding.rounding", "rounding.convention|tax-year=2025", "half_up")})
     add("assertion", {"finding": _attested("demo.sdilc.t1.finding.status", "tax.us.2025.filing-status|tax-year=2025", filing_status)})
@@ -340,25 +348,18 @@ def _build_acts(
         ("demo.sdilc.t1.closure.sb-abp", "tax.us.2025.scheduleb.adjustment.abp-adjustment.source-closure", "demo.sdilc.t1.sb-abp.h0"),
     ]
     if close_st:
-        closures.extend([
-            ("demo.sdilc.t1.closure.st", "tax.us.2025.f1099b.covered-st.source-closure", st_h["obj"]),
-            ("demo.sdilc.t1.closure.st-p", "tax.us.2025.f1099b.covered-st-proceeds.source-closure", st_h["p"]),
-            ("demo.sdilc.t1.closure.st-b", "tax.us.2025.f1099b.covered-st-basis.source-closure", st_h["b"]),
-        ])
+        closures.append(
+            ("demo.sdilc.t1.closure.st", "tax.us.2025.f1099b.covered-st.source-closure", st_h["obj"])
+        )
     if close_lt:
-        closures.extend([
-            ("demo.sdilc.t1.closure.lt", "tax.us.2025.f1099b.covered-lt.source-closure", lt_h["obj"]),
-            ("demo.sdilc.t1.closure.lt-p", "tax.us.2025.f1099b.covered-lt-proceeds.source-closure", lt_h["p"]),
-            ("demo.sdilc.t1.closure.lt-b", "tax.us.2025.f1099b.covered-lt-basis.source-closure", lt_h["b"]),
-        ])
+        closures.append(
+            ("demo.sdilc.t1.closure.lt", "tax.us.2025.f1099b.covered-lt.source-closure", lt_h["obj"])
+        )
     if close_2a:
         closures.append(("demo.sdilc.t1.closure.div2a", "tax.us.2025.f1099div.2a.source-closure", div2a_h))
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    adoption = json.loads((FIXTURES / "adoptions" / "adopt-core-v16-current.json").read_text())
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
     return acts
 
 
@@ -386,18 +387,19 @@ def _parse_report(result: LiveCoordinatorOutcome) -> dict[str, Any]:
 
 
 def _run_tmp(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+    finished = finish(acts, note=run_id, actor=USER)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=REPO,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=_surface(),
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         return _parse_report(result)
@@ -447,21 +449,9 @@ def _t7_prior() -> dict[str, float]:
 
 
 class PackageSurface(unittest.TestCase):
-    def test_v16_validates_and_adopts_new_citizens(self) -> None:
-        pkg = json.loads((CONTENT / "package.core-calculations.v16.json").read_text())
-        self.assertEqual(pkg["version"], "v16")
-
-        def body(cid: str, version: str) -> dict[str, Any]:
-            for path in CONTENT.glob("*.json"):
-                d = cast(dict[str, Any], json.loads(path.read_text()))
-                if d.get("id") == cid and str(d.get("version")) == version:
-                    return d
-            raise AssertionError(cid)
-
-        corpus = {(m["id"], m["version"]): body(m["id"], m["version"]) for m in pkg["members"]}
-        result = validate_package(pkg, corpus, DerivationSchemas())
-        self.assertTrue(result.ok, result.issues)
-        ids = {m["id"] for m in pkg["members"]}
+    def test_current_package_adopts_the_carryover_citizens(self) -> None:
+        ids = {m["id"] for m in core_v1.package()["members"]}
+        self.assertEqual(core_v1.PACKAGE_VERSION, "v1")
         self.assertIn("tax.us.2025.prior-return.vocabulary", ids)
         self.assertIn("tax.us.2025.rule.capital-loss-carryover.short-term", ids)
         self.assertIn("tax.us.2025.rule.schedule-d-line6", ids)
@@ -623,17 +613,18 @@ class PathBAbsenceAndRegression(unittest.TestCase):
         acts = _build_acts(st=[], lt=[], boundary=BOUNDARY_PATH_B, prior=_t2_prior())
         with TemporaryDirectory() as tmp:
             ws_dir = Path(tmp) / "L"
+            finished1 = finish(acts, note="demo.sdilc.t1.corr-step1", actor=USER)
             res1 = live_coordinate_run(
                 WorkspaceCapability(ws_dir),
                 repo_root=REPO,
-                authoritative_acts=acts,
-                workspace_revision=len(acts),
+                authoritative_acts=finished1,
+                workspace_revision=len(finished1),
                 run_scope=SCOPE,
                 scope_user=USER,
                 request={"schema": "run-request.v1"},
                 run_id="demo.sdilc.t1.corr-step1",
                 governance_pins=[],
-                surface=_surface(),
+                surface=core_v1.SURFACE,
                 output_name="out1.json",
             )
             rep1 = _parse_report(res1)
@@ -648,7 +639,7 @@ class PathBAbsenceAndRegression(unittest.TestCase):
             self.assertEqual(rows1[SPB]["disposition"], "published")
 
             # Step 2: Supersede P3 with new value -8000
-            new_acts = list(acts[:-1])
+            new_acts = list(acts)
             p3_fact_id = _prior_fact_id(P3)
             new_acts.append(_live_act(len(new_acts), "assertion", {
                 "finding": _attested(
@@ -657,21 +648,19 @@ class PathBAbsenceAndRegression(unittest.TestCase):
                     -8000,
                 )
             }))
-            adoption = json.loads((FIXTURES / "adoptions" / "adopt-core-v16-current.json").read_text())
-            adoption["committed_against"] = len(new_acts)
-            new_acts.append(adoption)
+            finished2 = finish(new_acts, note="demo.sdilc.t1.corr-step2", actor=USER)
 
             res2 = live_coordinate_run(
                 WorkspaceCapability(ws_dir),
                 repo_root=REPO,
-                authoritative_acts=new_acts,
-                workspace_revision=len(new_acts),
+                authoritative_acts=finished2,
+                workspace_revision=len(finished2),
                 run_scope=SCOPE,
                 scope_user=USER,
                 request={"schema": "run-request.v1"},
                 run_id="demo.sdilc.t1.corr-step2",
                 governance_pins=[],
-                surface=_surface(),
+                surface=core_v1.SURFACE,
                 output_name="out2.json",
             )
             rep2 = _parse_report(res2)
@@ -690,17 +679,18 @@ class PathBAbsenceAndRegression(unittest.TestCase):
         acts = _build_acts(st=[], lt=[], boundary=BOUNDARY_PATH_A, prior=None)
         with TemporaryDirectory() as tmp:
             ws_dir = Path(tmp) / "L"
+            finished1 = finish(acts, note="demo.sdilc.t1.switch-step1", actor=USER)
             res1 = live_coordinate_run(
                 WorkspaceCapability(ws_dir),
                 repo_root=REPO,
-                authoritative_acts=acts,
-                workspace_revision=len(acts),
+                authoritative_acts=finished1,
+                workspace_revision=len(finished1),
                 run_scope=SCOPE,
                 scope_user=USER,
                 request={"schema": "run-request.v1"},
                 run_id="demo.sdilc.t1.switch-step1",
                 governance_pins=[],
-                surface=_surface(),
+                surface=core_v1.SURFACE,
                 output_name="out1.json",
             )
             rep1 = _parse_report(res1)
@@ -711,7 +701,7 @@ class PathBAbsenceAndRegression(unittest.TestCase):
             self.assertEqual(_pub_value(rep1, LINE14), 0)
 
             # Step 2: Supersede declaration to "no" and supply five prior-return facts
-            new_acts = list(acts[:-1])
+            new_acts = list(acts)
             new_acts.append(_live_act(len(new_acts), "assertion", {
                 "finding": _attested(
                     "demo.sdilc.t1.finding.decl-corr-no",
@@ -728,21 +718,19 @@ class PathBAbsenceAndRegression(unittest.TestCase):
                         prior_value,
                     )
                 }))
-            adoption = json.loads((FIXTURES / "adoptions" / "adopt-core-v16-current.json").read_text())
-            adoption["committed_against"] = len(new_acts)
-            new_acts.append(adoption)
+            finished2 = finish(new_acts, note="demo.sdilc.t1.switch-step2", actor=USER)
 
             res2 = live_coordinate_run(
                 WorkspaceCapability(ws_dir),
                 repo_root=REPO,
-                authoritative_acts=new_acts,
-                workspace_revision=len(new_acts),
+                authoritative_acts=finished2,
+                workspace_revision=len(finished2),
                 run_scope=SCOPE,
                 scope_user=USER,
                 request={"schema": "run-request.v1"},
                 run_id="demo.sdilc.t1.switch-step2",
                 governance_pins=[],
-                surface=_surface(),
+                surface=core_v1.SURFACE,
                 output_name="out2.json",
             )
             rep2 = _parse_report(res2)

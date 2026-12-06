@@ -21,12 +21,11 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_schedule_d_inbound_loss_carryovers_t1 import (
     BOUNDARY_PATH_A,
     BOUNDARY_PATH_B,
-    CONTENT,
-    FIXTURES,
     REPO,
     SCOPE,
     SD_ATT,
@@ -41,27 +40,20 @@ SD_ATTACHMENT_ID = SD_ATT
 RENDERER = REPO / "tools" / "presentation_harness" / "examples" / "pages" / "citation-walk.v1.html"
 
 
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v11.json",
-        CONTENT,
-    )
-
-
 def _run_model(run_id: str, acts: list[dict[str, object]]) -> dict[str, Any]:
+    finished = finish(acts, note=run_id, actor=USER)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=REPO,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=_surface(),
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         assert outcome.refusal is None, outcome.refusal
