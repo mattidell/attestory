@@ -3,8 +3,7 @@
 > `docs/design-invariants.md` and `docs/glossary.md`; how each subsystem keeps
 > them today is in `docs/specs/`. Article numbers, parentage, the legal
 > register, and governance-version pinning were dropped. Read these files for
-> rationale only. `tools/governance_lint.py` still checks this archive's
-> structure until its statutory checks are retired.
+> rationale only. `tools/governance_lint.py`, named below, has been deleted.
 
 # Governance
 

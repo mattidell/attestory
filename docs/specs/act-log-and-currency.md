@@ -85,8 +85,8 @@ the next run.
 
 ## Derived publications and run records
 
-- A run publishes each derived value as a `derived-finding.vN` (v1 and v2 are
-  both in use today) inside a
+- A run publishes each derived value as a `derived-finding.vN` (v1, v2 and
+  v3 are all in use today) inside a
   `derived-publication` act. It is never an `assertion`; it is attributed to
   the user through the adoption pin. Its pins carry roles and are built from
   what evaluation actually read. Ids are content hashes over canonical
