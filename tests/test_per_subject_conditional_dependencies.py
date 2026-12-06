@@ -2,7 +2,7 @@
 
 Milestone: dependent-tie-breaker-2025
 Track: 0 (per-subject conditional dependencies)
-Decision: docs/adr/0081-per-subject-conditional-dependencies.md
+Decision: docs/archive/adr/0081-per-subject-conditional-dependencies.md
 
 Contracts verified through live_coordinate_run with synthetic two-subject surface:
 1. Condition false, member absent: rule publishes; member is neither named nor pinned.

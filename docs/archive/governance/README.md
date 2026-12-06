@@ -1,3 +1,11 @@
+> **Archived — non-binding history.** This governance set (v0.1, 2026-07-09)
+> no longer carries authority. Its surviving commitments were distilled into
+> `docs/design-invariants.md` and `docs/glossary.md`; how each subsystem keeps
+> them today is in `docs/specs/`. Article numbers, parentage, the legal
+> register, and governance-version pinning were dropped. Read these files for
+> rationale only. `tools/governance_lint.py` still checks this archive's
+> structure until its statutory checks are retired.
+
 # Governance
 
 This directory holds the project's governance set: the versioned artifacts that carry all contract authority for this repository. Development agents treat these documents as the source of truth for what the system is and what implementations may do. The set was ratified by the user and stamped v0.1 on 2026-07-09.

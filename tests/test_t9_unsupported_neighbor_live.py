@@ -18,7 +18,7 @@ b8-subtotal.json`` and ``rule.f1099int-b10-subtotal.json``).
 This file uses Form 1099-INT box 11 (bond premium on a taxable bond)
 instead -- a real, recognizable IRS box the domain model already names as a
 non-goal ("It does not implement bond premium...",
-``docs/domain-models/taxable-interest-translation.md``). No source-family,
+``docs/domain/taxable-interest-translation.md``). No source-family,
 closure mapping, or computation rule anywhere in the adopted production
 package reads ``tax.us.2025.f1099int.box11-bond-premium``
 (``packages/content/tax/2025/f1099int-box11.bundle.json`` declares the fact

@@ -1,0 +1,122 @@
+# Act Log and Currency
+
+How the workspace is stored, how it changes, and how "current" is computed.
+Serves invariants 1–4 and 7. Code: `packages/kernel/`, plus
+`packages/derivation/records.py` and `projection.py`.
+
+## The act log
+
+- One append-only JSON Lines file per workspace, `acts.jsonl`
+  (`packages/kernel/act_log.py`). Each line is a complete `act.v1` envelope:
+  `act_id`, `kind`, `actor`, `at`, `committed_against` (the revision it was
+  written against), and a `payload` validated against the kind's own schema.
+- A revision is a position in the sequence. `append` refuses a stale expected
+  revision, a mismatched `committed_against`, or a duplicate `act_id`; then it
+  validates the act against the projection of everything before it, and only
+  then writes one newline-terminated line, flushed and fsynced.
+- `append_batch` writes a whole save to a `.pending` file and renames it over
+  the log, so a save is all of its acts or none.
+- A partial trailing line (no newline) is detected and quarantined, never
+  repaired; the workspace is simply shorter. A malformed line anywhere else is
+  corruption and halts reads.
+- Everything else — current state, read models, coverage — is a projection
+  (`findings.project`) rebuilt from the log. A stored materialization must
+  diff clean against recomputation (`currency.assert_materialization_matches`).
+
+## What acts exist
+
+Kernel kinds (`findings.KERNEL_ACT_KINDS`): `evidence-submitted`,
+`evidence-replaced`, `assertion`, `entity-introduced`, `entity-superseded`,
+`bundle-adoption`, `horizon-genesis`, `member-transition`, `family-handover`,
+`contribution`, `migration-adoption`, `finding-retracted`. Other families
+project their own kinds from the same log and ignore the rest:
+`derived-publication`, `package-adoption`, `surface-adoption`, and the
+calculation-authorization kinds (`workspace-authorization.md`).
+
+- **Assertion** records a `finding.v2`: the answer to one fact, with a basis
+  (`documentary`, `attested`, `elective`), optional evidence ids, and optional
+  `capture` of presented versus asserted values.
+- **Contribution** is a manual-entry batch as its own event
+  (`packages/kernel/contribution.py`). Findings it produces carry
+  `contribution_id` as provenance only — never a derivation edge.
+- **Membership** of a source family changes only through `member-transition`;
+  the kernel enforces the horizon chain (one genesis per family and scope,
+  successors only from the current predecessor, ids never reused) in
+  `packages/kernel/horizons.py`. `family-handover` carries a chain across
+  family versions and remembers retirement, refusing genesis on a retired
+  chain and reverse handover.
+- **Retraction** (`finding-retracted`) ends one finding's current standing
+  without naming a replacement value. It is gated by the fact type's
+  supersession policy and refused for a finding already corrected away,
+  retracted, or displaced. A retracted source-family member may be restored
+  only along its recorded removal lineage.
+- **Migration adoption** retires named predecessor facts and findings and
+  instantiates successors from an adopted `migration-artifact.v1`. A migration
+  never silently discards a live nonzero claim: a predecessor whose current or
+  last value is nonzero blocks it until resolved by an explicit act.
+
+## Supersession policy
+
+Each fact type declares `supersession.policy`: `free` (correct any time),
+`locked`, or `closed-on-attestation` (closed once a named gate fact is
+attested). The policy is state-gated only; there is no actor or role concept.
+
+## Currency
+
+`compute_currency` (`packages/kernel/currency.py`) is the one projection every
+reader uses — kernel admission, read models, the derivation layer, migration,
+and the tax readers. It never trusts a stored flag.
+
+1. **Roots** come from the record alone: a later finding for the same fact
+   (correction), a member withdrawal, a superseded entity, a migration
+   supersession, and a retraction.
+2. **Closure** walks exactly two edge kinds from those roots:
+   - *derivation*: a derived finding's `input` and `choice` pins
+     (`packages/derivation/projection.py` adds these on top of the kernel);
+   - *individuation*: a fact keyed on a superseded entity (including a
+     superseded horizon) is displaced.
+   Parameter, operation-semantics, adoption, and governance pins are
+   provenance, never edges.
+3. Each displaced id carries its reasons (kind and the act that caused it).
+
+Displacement is immediate in the projection; recomputation is lazy. A
+displaced derived value with no replacement is a valid incomplete state until
+the next run.
+
+## Derived publications and run records
+
+- A run publishes each derived value as a `derived-finding.vN` (v1 and v2 are
+  both in use today) inside a
+  `derived-publication` act. It is never an `assertion`; it is attributed to
+  the user through the adoption pin. Its pins carry roles and are built from
+  what evaluation actually read. Ids are content hashes over canonical
+  payloads, so reruns and shuffled order give identical bytes.
+- Runs are accounted for in a separate stream, `derivation_records.jsonl`
+  (`packages/derivation/records.py`): an immutable `started` record, then a
+  separate closing record (`completed`, `interrupted`, or `failed`) with
+  published findings, one disposition per rule, blocks, and the stop reason.
+  A start with no close is detectable and recovered by appending a close. A
+  run may start only against an adopted package.
+- Derivation never reads records; records describe runs.
+- A run consumes only current projected findings and adopted content. Its
+  request (`run-request.v1`) is closed and carries no values; `RunContext` is
+  built only by the marshal-only constructor (`packages/derivation/marshal.py`,
+  `live.py`). A missing current finding blocks `DEPENDENCY_ABSENT`.
+
+## Tradeoffs & Rationale
+
+- **JSONL over SQLite or a directory of files**: readable diffs for synthetic
+  fixtures, a single ordered history, and no second table one `CREATE` away.
+  The cost is a full replay per projection; replay cost is a known hot spot
+  (plan §3) addressed by incremental lattices, not by storing currency.
+- **Two edges only.** Every extra displacement edge is a way for state to
+  change that no one can see in the record. Contribution provenance, governance
+  pins, and authorization are deliberately not edges.
+- **One currency path.** Before retraction landed, two readers computed
+  standing differently and a retracted answer could still drive a filing-status
+  computation (archived ADR 0073). One function for every reader is the fix.
+- **Content-addressed derived ids** make delete-and-rerun testable as byte
+  equality.
+- **Governance pins.** Runs still pin a `governance` role taken from run
+  input. The documents those pins named are archived; whether to keep the
+  role is an open question for Stage 2A.

@@ -49,10 +49,10 @@ COMMITTED_CITIZENS = (
 )
 
 HISTORICAL_BYTES = {
-    "docs/adr/0036-schedule-attachment-ontology.md": (
+    "docs/archive/adr/0036-schedule-attachment-ontology.md": (
         "3c32cd7409b9f9eaeb52efbe746dd448f92a40a72871144a2c86385b6ea6b67b"
     ),
-    "docs/adr/0050-capital-gain-distributions-and-line-7a.md": (
+    "docs/archive/adr/0050-capital-gain-distributions-and-line-7a.md": (
         "4e31b65810662cfccf1561bf2b6e9ac9e3968f9c0e59c8a1a2e6741c2092a5a7"
     ),
     "packages/content/tax/2025/family.f1099div-2a.json": (
