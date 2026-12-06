@@ -1,0 +1,32 @@
+# Stage 2A-3 retarget ledger: core-b
+
+Batch `core-b`. Tax results on v1 stay with the reference outputs
+(`tests/test_reference_outputs.py`).
+
+## Retired tests
+
+| Test | Why | What covers the invariant now |
+| --- | --- | --- |
+| tests/test_package_successor_cli.py::CommandTests::test_command_and_existing_destination_refusal | Replays the removed v57 to v58 successor and compares committed bytes. | `test_invalid_option_has_concise_refusal` (the command still refuses a bad change set). The write-boundary refusals in `tests/test_package_successor.py`. |
+| tests/test_package_successor.py::SuccessorTests (the whole class: inherited mismatch, bad release pin, missing replacement, invalid entrypoint, both historical chains, frozen deltas, public boundary) | Each case builds a successor of a removed core (v57 through v60) and compares removed bytes. | The input and write-boundary refusals in `SuccessorInputTests`, which use synthetic packages. |
+| tests/test_collect_closure_regression.py (whole file) | Every test compares the removed v61, v62 and v63 packages. | `tests/test_collect_closure.py` and `tests/test_closure_live_confirmation.py` (named by the retired module). A fresh survey of the v1 package still flags sets; those flags are an over-approximation, not a new allowlist. |
+| tests/test_selection_collect_by_family.py::test_v85_and_earlier_keep_the_requires_equality | Compares removed packages v84 and v85 with the unversioned subtotal rule, which was deleted. | `test_v86_own_family_collect_needs_no_requires` and `test_v86_foreign_collect_still_must_be_listed` on the current rule. |
+| tests/test_selection_collect_by_family.py::test_v16_one_path_validates_and_v15_one_path_does_not | The one-path rejection belonged to rule-artifact.v15. The published schema is rule-artifact.v1 and accepts one path. | `test_one_path_rule_validates_on_the_current_schema`. |
+| tests/test_plain_line_texts_v96_validator.py::test_published_v95_is_still_accepted | Validates the removed v95 package against registry v93. | `test_current_package_with_line_2b_field_v7_is_accepted`. |
+| tests/test_plain_line_texts_v96_validator.py::test_v95_with_line_2b_field_v7_is_rejected | The validator no longer special-cases v95; it requires the current successor set on every core package. | `test_current_package_with_line_2b_field_v6_is_rejected`. |
+
+## Retargeted
+
+| Listed test | Now |
+| --- | --- |
+| test_content_rule_files_stay_within_their_caps | The worksheet set drops the removed unversioned line 6 and line 13 files. The earned-income extra file is `rule.form1040-lines28-31.v2.json`. Caps unchanged. |
+| test_published_v96_with_line_2b_field_v7_is_accepted | `test_current_package_with_line_2b_field_v7_is_accepted` |
+| test_v96_with_line_2b_field_v6_is_rejected | `test_current_package_with_line_2b_field_v6_is_rejected` |
+| test_v3_counts_the_linked_imperative_and_not_the_unlinked_question_mark, test_v3_without_links_asks_nothing, test_clean_is_applied_to_each_question | Pass `presentation-model.v3`, the version string the probe still treats as linked. The published schema id is `presentation-model.v1`, which this probe still treats as unlinked (`test_pre_v3_falls_back_to_the_question_mark`). |
+
+## Expected values changed
+
+| Test | Was | Now | Why |
+| --- | --- | --- | --- |
+| test_current_package_with_line_2b_field_v6_is_rejected | codes == [NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED] | that code is present, and MEMBER_ABSENT is present | The form-field v6 file was removed, so a pin at v6 is also an absent member. The graph check still fires. |
+| test_member_edit_refusals_with_synthetic_inputs, second edit | replacement schema `rule-artifact.v1` (was v16 before the squash) | schema `fact-type.v1` | After the squash both sides were `rule-artifact.v1`, so the edit was a legal successor and then crashed on a missing `entrypoints` key. A different schema family is still refused. |

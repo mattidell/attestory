@@ -1,7 +1,6 @@
-"""Exercise the command as a process with a committed historical delta."""
+"""Exercise the command as a process."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -9,8 +8,6 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages/content/tax/2025"
-RELEASES = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
 
 
 class CommandTests(unittest.TestCase):
@@ -31,26 +28,3 @@ class CommandTests(unittest.TestCase):
             self.assertIn("invalid registry_new_key_order", completed.stderr)
             self.assertNotIn("Traceback", completed.stderr)
             self.assertFalse(target.exists())
-
-    def test_command_and_existing_destination_refusal(self) -> None:
-        package = CONTENT / "package.core-calculations.v57.json"
-        registry = CONTENT / "published-packages.v55.json"
-        release = RELEASES / "demo.release.sli-worksheet-integration.2025.v55.json"
-        changes = ROOT / "tests/fixtures/package_successor/v57-to-v58.json"
-        sources = [path.read_bytes() for path in (package, registry, release, changes)]
-        with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory).resolve() / "candidate"
-            command = [sys.executable, "-m", "tools.package_successor", "--package", str(package),
-                       "--registry", str(registry), "--release", str(release), "--corpus", str(CONTENT),
-                       "--changes", str(changes), "--output", str(target)]
-            completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
-            report = json.loads(completed.stdout)
-            self.assertIn("ADR-0082", report["publication_boundary"])
-            self.assertTrue(report["inherited_inconsistencies"])
-            self.assertEqual((target / "package.json").read_bytes(), (CONTENT / "package.core-calculations.v58.json").read_bytes())
-            self.assertEqual((target / "registry.json").read_bytes(), (CONTENT / "published-packages.v56.json").read_bytes())
-            self.assertEqual((target / "release.json").read_bytes(), (RELEASES / "demo.release.sli-worksheet-integration.2025.v56.json").read_bytes())
-            refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-            self.assertNotEqual(refused.returncode, 0)
-            self.assertIn("destination already exists", refused.stderr)
-            self.assertEqual([path.read_bytes() for path in (package, registry, release, changes)], sources)

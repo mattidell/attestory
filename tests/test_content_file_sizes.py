@@ -46,10 +46,14 @@ EXCEPTIONS: tuple[tuple[str, int, str], ...] = (
 DEFAULT_CAP = 5000
 WORKSHEET_CAP = 6 * 1024
 WORKSHEET_LINES = (4, 5, *range(6, 26))
+# Lines 6 and 13 keep only their v2 files. The unversioned files were removed
+# with the pre-release squash, so the set is the files the tree holds now.
 WORKSHEET_NAMES = {
     f"rule.qdcg-worksheet.line-{number}.json" for number in WORKSHEET_LINES
+} - {
+    "rule.qdcg-worksheet.line-6.json",
+    "rule.qdcg-worksheet.line-13.json",
 } | {
-    # Core v104 successors. The unversioned v1 files stay published history.
     "rule.qdcg-worksheet.line-6.v2.json",
     "rule.qdcg-worksheet.line-13.v2.json",
 }
@@ -57,7 +61,7 @@ WORKSHEET_NAMES = {
 # Named by the earned-income guard in addition to the rule.eic-*.json glob.
 EARNED_INCOME_ALSO = (
     "rule.form1040-line27a.json",
-    "rule.form1040-lines28-31.json",
+    "rule.form1040-lines28-31.v2.json",
     "rule.form1040-lines27-31-total.v2.json",
     "rule.form1040-line32.v2.json",
 )
