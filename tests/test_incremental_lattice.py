@@ -157,18 +157,20 @@ class _ObservedReplay:
 def _observe_private(check_at: int) -> Iterator[_ObservedReplay]:
     original = findings._apply_project_act
     observed = _ObservedReplay()
+    owner_thread = threading.get_ident()
     def apply(state: findings.FindingState, entry: dict[str, Any], registry: SchemaRegistry,
               holder: findings._CurrentLatticeHolder) -> findings.FindingState:
         result = original(state, entry, registry, holder)
-        observed.accepted_steps += 1
-        if observed.accepted_steps == check_at:
-            replay = facts._active_lattices()
-            assert replay is not None
-            # Compare these bytes directly with the isolated oracle's rows.
-            # No duplicate candidate-side full rebuild, public fallback or
-            # mock call records retaining every intermediate FindingState.
-            observed.rows = (_ordered(replay.current.view(result.fact_state)),
-                             _ordered(replay.historical.view(result.fact_state)))
+        if threading.get_ident() == owner_thread:
+            observed.accepted_steps += 1
+            if observed.accepted_steps == check_at:
+                replay = facts._active_lattices()
+                assert replay is not None
+                # Compare these bytes directly with the isolated oracle's rows.
+                # No duplicate candidate-side full rebuild, public fallback or
+                # mock call records retaining every intermediate FindingState.
+                observed.rows = (_ordered(replay.current.view(result.fact_state)),
+                                 _ordered(replay.historical.view(result.fact_state)))
         return result
     with patch.object(findings, "_apply_project_act", apply):
         yield observed

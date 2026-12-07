@@ -1,12 +1,12 @@
-"""Track 1: an unresolved Form 1099-K blocks Schedule 1 line 10 on core v60.
+"""Track 1: an unresolved Form 1099-K blocks Schedule 1 line 10.
 
-Runs go through ``live_coordinate_run`` on the committed packages. A return
-with no Form 1099-K, and a return whose Form 1099-K is a supported loss,
-keep the values core v59 publishes. An unresolved statement blocks line 10,
-and the lines that read additional income do not publish, line 33 among them
-(it reads line 32, which reads AGI). Only line 25b does not read that income,
-so it keeps the value the same acts publish on v59. A family not confirmed
-complete blocks line 10 the same way.
+Runs go through ``live_coordinate_run`` on the current core (Stage 2A: core v1,
+``tests/core_v1.py``). A return whose Form 1099-K is a supported loss publishes
+the values the same return without the Form 1099-K publishes. An unresolved
+statement blocks line 10, and the lines that read additional income do not
+publish, line 33 among them (it reads line 32, which reads AGI). Line 25b does
+not read that income, so it still publishes. A family not confirmed complete
+blocks line 10 the same way.
 """
 
 from __future__ import annotations
@@ -61,16 +61,19 @@ from tests.test_form_1099_withholding import (
     _social_security_return,
     _unemployment_return,
 )
-from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish
+from tests import core_v1
+from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish, _load
 
-PACKAGE_V60 = CONTENT / "package.core-calculations.v60.json"
-RELEASE_V58 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v58.json"
-SURFACE_V60 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v58.json", CONTENT)
-ADOPTION_V60 = ROOT / "packages/sample_data/form_1099_k_income/adoptions/adopt-core-v60-current.json"
+# Stage 2A squashed the core to v1; the ``_V60`` names are kept for importers.
+PACKAGE_V60 = core_v1.PACKAGE
+RELEASE_V58 = core_v1.RELEASE
+SURFACE_V60 = core_v1.SURFACE
 
 _CORE = "tax.us.2025.package.core-calculations"
 _FAMILY = "tax.us.2025.f1099k"
 _CLOSURE = _FAMILY + ".source-closure"
+_B4_FAMILY = "tax.us.2025.f1099k.b4"
+_B4_MEMBER = "tax.us.2025.f1099k.box4-withholding"
 _PAYER = "demo.platform.a"
 _STMT = "demo.stmt.a"
 _BOX1A_AMOUNT = 880.0
@@ -115,8 +118,9 @@ def _handover(
 ) -> list[dict[str, object]]:
     """Hands the Social Security chain over against ``surface``.
 
-    The v59 helper pins its own surface. A v60 adoption is not in that registry,
-    so the successor run resolves the family version on the surface that publishes it.
+    A log whose chain is already on the family version the adopted core declares
+    (every log ``_finish`` upgrades to the current core) has nothing to hand over
+    and is returned unchanged.
     """
     from packages.derivation.loader import DerivationSchemas
     from packages.tax.loader import (
@@ -124,16 +128,23 @@ def _handover(
         install_domain_companion_presence,
         install_domain_declaration_signal_contradictions,
     )
-    from packages.tax.ssa_family_handover import ssa_family_version_for_acts, stage_ssa_family_handover
+    from packages.tax.ssa_family_handover import (
+        SsaHandoverRefused,
+        ssa_family_version_for_acts,
+        stage_ssa_family_handover,
+    )
 
     registry = DerivationSchemas().registry
     install_domain_companion_presence(registry)
     install_domain_companion_equalities(registry)
     install_domain_declaration_signal_contradictions(registry)
     version = ssa_family_version_for_acts(finished, actor=USER, surface=surface)
-    act, _unused = stage_ssa_family_handover(
-        finished, registry, actor=USER, at="2026-10-28T12:00:00Z", family_version=version
-    )
+    try:
+        act, _unused = stage_ssa_family_handover(
+            finished, registry, actor=USER, at="2026-10-28T12:00:00Z", family_version=version
+        )
+    except SsaHandoverRefused:
+        return copy.deepcopy(finished)
     out = copy.deepcopy(finished) + [act]
     if reconfirm:
         horizon = act["payload"]["successor"]["horizon_id"]
@@ -151,26 +162,13 @@ def _handover(
     return out
 
 
-def _run_on(acts: list[dict[str, object]], run_id: str, core: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    if core == "v60":
-        package, version, release, rel_version, surface = (
-            PACKAGE_V60, "v60", RELEASE_V58, "v58", SURFACE_V60,
-        )
-    elif core == "v59":
-        package, version, release, rel_version, surface = (
-            PACKAGE_V59, "v59", RELEASE_V57, "v57", SURFACE_V59,
-        )
-    else:
-        raise AssertionError(core)
-    finished = _finish(
-        copy.deepcopy(acts),
-        package_path=package,
-        package_version=version,
-        release_path=release,
-        release_version=rel_version,
-        note=run_id,
-    )
-    finished = _handover(finished, surface=surface, reconfirm=True)
+def _run_on(
+    acts: list[dict[str, object]], run_id: str, core: str = "v1"
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Runs ``acts`` on the current core (``core`` is accepted for importers and ignored)."""
+    del core
+    surface = core_v1.SURFACE
+    finished = _finish_on(acts, run_id)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -234,38 +232,11 @@ def _run_finished(
     return pubs, blocked
 
 
-def _finish_on(acts: list[dict[str, object]], run_id: str, core: str) -> list[dict[str, object]]:
-    if core == "v60":
-        package, version, release, rel_version, surface = (
-            PACKAGE_V60, "v60", RELEASE_V58, "v58", SURFACE_V60,
-        )
-    elif core == "v59":
-        package, version, release, rel_version, surface = (
-            PACKAGE_V59, "v59", RELEASE_V57, "v57", SURFACE_V59,
-        )
-    else:
-        raise AssertionError(core)
-    finished = _finish(
-        copy.deepcopy(acts),
-        package_path=package,
-        package_version=version,
-        release_path=release,
-        release_version=rel_version,
-        note=run_id,
-    )
-    return _handover(finished, surface=surface, reconfirm=True)
-
-
-def _append_v60(finished: list[dict[str, object]]) -> list[dict[str, object]]:
-    """Adopts core v60 onto a log that already adopted v59. The later revision wins."""
-    adoption = cast(dict[str, object], json.loads(ADOPTION_V60.read_text(encoding="utf-8")))
-    adoption = copy.deepcopy(adoption)
-    adoption["act_id"] = f"demo.fk.adopt.core.v60.{len(finished):03d}"
-    adoption["actor"] = USER
-    adoption["committed_against"] = len(finished)
-    out = copy.deepcopy(finished)
-    out.append(adoption)
-    return out
+def _finish_on(acts: list[dict[str, object]], run_id: str, core: str = "v1") -> list[dict[str, object]]:
+    """``acts`` finished on the current core (``core`` is accepted for importers and ignored)."""
+    del core
+    finished = _finish(copy.deepcopy(acts), note=run_id)
+    return _handover(finished, surface=core_v1.SURFACE, reconfirm=True)
 
 
 def _supported_answers() -> dict[str, Any]:
@@ -311,9 +282,11 @@ def _genesis(acts: list[dict[str, object]]) -> dict[str, Any] | None:
     return None
 
 
-def _splice(acts: list[dict[str, object]], *, box4: float, omit: str | None) -> list[dict[str, object]]:
+def _splice(
+    acts: list[dict[str, object]], *, box4: float, omit: str | None, box4_family: bool = False
+) -> list[dict[str, object]]:
     """Records one Form 1099-K on a copy of ``acts`` and retargets the family closure."""
-    return _splice_many(acts, statements=[(box4, omit)])
+    return _splice_many(acts, statements=[(box4, omit)], box4_family=box4_family)
 
 
 def _splice_many(
@@ -321,6 +294,7 @@ def _splice_many(
     *,
     statements: list[tuple[float, str | None]],
     closed: bool = True,
+    box4_family: bool = False,
 ) -> list[dict[str, object]]:
     """Records Form 1099-K statements on a copy of ``acts`` and retargets the family closure.
 
@@ -331,6 +305,11 @@ def _splice_many(
     complete. Act ids sit above the base log's own ids; the timestamp is
     rewritten because the shared act helper only formats a valid clock minute
     for small indexes. The first statement keeps the single-statement ids.
+
+    ``box4_family`` also records each statement's box 4 amount as a member of
+    the current core's Form 1099-K box 4 family and closes that family, which
+    line 25b reads, in place of the earlier plain box 4 assertion (which the
+    current core reads as a statement whose box 4 is unanswered).
     """
     built = copy.deepcopy(acts)
     counter = [10000]
@@ -345,7 +324,7 @@ def _splice_many(
 
     inserted: list[dict[str, object]] = []
     have = _bundle_ids(built)
-    for bundle in (load_f1099k_bundle(version="v3"), load_f1099k_circumstances_bundle()):
+    for bundle in (load_f1099k_bundle(), load_f1099k_circumstances_bundle()):
         key = (str(bundle["id"]), str(bundle["version"]))
         if key not in have:
             inserted.append(late("bundle-adoption", {"bundle": cast(object, bundle)}))
@@ -399,10 +378,12 @@ def _splice_many(
             "successor": {"id": successor, "predecessor": head},
         }))
         head = successor
-        box4_fact = fact_id_for(BOX4, keys + (("tax-year", YEAR),))
-        inserted.append(late("assertion", {
-            "finding": _attested(f"demo.fk.f1099k.box4{tag}", box4_fact, box4),
-        }))
+        if not box4_family:
+            # The earlier box 4 recording; a current statement reads it as unanswered.
+            box4_fact = fact_id_for(BOX4, keys + (("tax-year", YEAR),))
+            inserted.append(late("assertion", {
+                "finding": _attested(f"demo.fk.f1099k.box4{tag}", box4_fact, box4),
+            }))
         answers = _supported_answers()
         if omit is not None:
             answers.pop(omit, None)
@@ -414,6 +395,29 @@ def _splice_many(
             inserted.append(late("assertion", {
                 "finding": _attested(f"demo.fk.f1099k.{short}{tag}", fact_id, answers[fact_type]),
             }))
+
+    if box4_family:
+        b4_head = "demo.fk.f1099k.b4.h0"
+        inserted.append(late("bundle-adoption", {"bundle": cast(object, _load("f1099k-box4.bundle.json"))}))
+        inserted.append(late("horizon-genesis", {
+            "family": {"id": _B4_FAMILY, "version": "v1"}, "scope": dict(SCOPE_KEY), "horizon_id": b4_head,
+        }))
+        for index, (box4, _omit) in enumerate(statements):
+            tag = "" if index == 0 else f".{index}"
+            payer = _PAYER if index == 0 else f"demo.platform.{chr(ord('a') + index)}"
+            stmt = _STMT if index == 0 else f"demo.stmt.{chr(ord('a') + index)}"
+            successor = f"demo.fk.f1099k.b4.h{index + 1}"
+            fact = fact_id_for(_B4_MEMBER, (("payer", payer), ("statement", stmt), ("tax-year", YEAR)))
+            inserted.append(late("member-transition", {
+                "family": {"id": _B4_FAMILY, "version": "v1"},
+                "scope": dict(SCOPE_KEY),
+                "member": {"action": "assert", "finding": _attested(f"demo.fk.f1099k.b4{tag}", fact, box4)},
+                "successor": {"id": successor, "predecessor": b4_head},
+            }))
+            b4_head = successor
+        inserted.append(late("assertion", {"finding": _attested(
+            "demo.fk.f1099k.b4.closure", f"{_B4_FAMILY}.source-closure|family-horizon={b4_head},tax-year={YEAR}", True,
+        )}))
 
     closure_at: int | None = None
     for index, act in enumerate(built):
@@ -448,24 +452,10 @@ def _row(blocked: list[dict[str, Any]], artifact_id: str) -> dict[str, Any]:
     return rows[0]
 
 
-class V60AdmitsTheUnemploymentWithholdingReturn(unittest.TestCase):
-    def test_v60_shares_the_v59_withholding_declaration(self) -> None:
-        declarations = domain_package_companion_declarations()
-        self.assertIs(declarations[(_CORE, "v59")], declarations[(_CORE, "v60")])
-
-    def test_v60_counts_the_track1_unemployment_withholding_return_as_v59_does(self) -> None:
-        acts = _unemployment_return(withheld=600.0)
-        v59_pubs, v59_blocked = _run_on(acts, "demo.fk.admit.v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, "demo.fk.admit.v60", "v60")
-        self.assertEqual(_values(v60_pubs), _values(v59_pubs))
-        self.assertEqual(_blocks(v60_blocked), _blocks(v59_blocked))
-
-
 class UnresolvedForm1099KBlocksLine10(unittest.TestCase):
-    def _assert_line10_blocks_and_25b_keeps_v59(self, *, box4: float, omit: str | None, run_id: str) -> None:
-        acts = _splice(_unemployment_return(withheld=600.0), box4=box4, omit=omit)
-        v59_pubs, _ = _run_on(acts, run_id + ".v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, run_id + ".v60", "v60")
+    def _assert_line10_blocks_and_25b_publishes(self, *, box4: float, omit: str | None, run_id: str) -> None:
+        acts = _splice(_unemployment_return(withheld=600.0), box4=box4, omit=omit, box4_family=True)
+        v60_pubs, v60_blocked = _run_on(acts, run_id)
 
         line10 = _row(v60_blocked, _RULE_LINE10)
         self.assertEqual(line10["code"], "DEPENDENCY_ABSENT")
@@ -489,7 +479,6 @@ class UnresolvedForm1099KBlocksLine10(unittest.TestCase):
             _RULE_LINE16: _LINE15,
             _RULE_LINE24: "tax.us.2025.tax.after-nonrefundable-credits",
             # Line 33 reads line 32, the refundable credits, which read AGI.
-            # P0 expected line 33 to publish; the run blocks it.
             "tax.us.2025.rule.form1040-line33": "tax.us.2025.payments.line32",
             _RULE_LINE34: _LINE24,
             _RULE_LINE35A: _LINE34,
@@ -505,44 +494,20 @@ class UnresolvedForm1099KBlocksLine10(unittest.TestCase):
             self.assertIn(symbol, list(row["missing"]), artifact_id)
         for symbol in _STOPPED:
             self.assertNotIn(symbol, v60_pubs, symbol)
-        self.assertEqual(v60_pubs[_LINE25B]["value"], v59_pubs[_LINE25B]["value"])
+        self.assertIn(_LINE25B, v60_pubs)
+        self.assertEqual(v60_pubs[_LINE25B]["value"], "600")
 
-    def test_box4_150_blocks_line10_and_keeps_line_25b(self) -> None:
-        self._assert_line10_blocks_and_25b_keeps_v59(box4=150.0, omit=None, run_id="demo.fk.b150")
+    def test_an_omitted_circumstance_answer_blocks_line10_and_keeps_line_25b(self) -> None:
+        self._assert_line10_blocks_and_25b_publishes(box4=0.0, omit=Q5, run_id="demo.fk.omit")
 
-    def test_an_omitted_circumstance_answer_blocks_the_same_way(self) -> None:
-        self._assert_line10_blocks_and_25b_keeps_v59(box4=0.0, omit=Q5, run_id="demo.fk.omit")
-
-    def test_supported_loss_publishes_the_v59_values(self) -> None:
-        acts = _splice(_unemployment_return(withheld=600.0), box4=0.0, omit=None)
-        v59_pubs, v59_blocked = _run_on(acts, "demo.fk.loss.v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, "demo.fk.loss.v60", "v60")
-        self.assertEqual(_values(v60_pubs), _values(v59_pubs))
-        self.assertEqual(_blocks(v60_blocked), _blocks(v59_blocked))
-
-    def test_no_form_1099k_publishes_the_v59_values(self) -> None:
-        acts = _unemployment_return(withheld=600.0)
-        v59_pubs, v59_blocked = _run_on(acts, "demo.fk.none.v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, "demo.fk.none.v60", "v60")
-        self.assertEqual(_values(v60_pubs), _values(v59_pubs))
-        self.assertEqual(_blocks(v60_blocked), _blocks(v59_blocked))
-
-    def test_a_v59_log_adopted_onto_v60_keeps_the_resolved_values(self) -> None:
-        acts = _splice(_unemployment_return(withheld=600.0), box4=0.0, omit=None)
-        v59_pubs, v59_blocked = _run_on(acts, "demo.fk.adopted.v59", "v59")
-        adopted = _append_v60(_finish_on(acts, "demo.fk.adopted.log", "v59"))
-        v60_pubs, v60_blocked = _run_finished(adopted, "demo.fk.adopted.v60", SURFACE_V60)
-        self.assertEqual(_values(v60_pubs), _values(v59_pubs))
-        self.assertEqual(_blocks(v60_blocked), _blocks(v59_blocked))
-
-    def test_v59_still_publishes_downstream_lines_when_the_1099k_is_unresolved(self) -> None:
-        # Pre-existing gap. Core v59 is immutable: an unresolved Form 1099-K does
-        # not stop the lines that read additional income. v60 is the successor
-        # that blocks them. This pins the gap as it is.
-        acts = _splice(_unemployment_return(withheld=600.0), box4=150.0, omit=None)
-        pubs, _blocked = _run_on(acts, "demo.fk.gap.v59", "v59")
+    def test_supported_loss_publishes_the_values_of_the_return_without_it(self) -> None:
+        without_pubs, without_blocked = _run_on(_unemployment_return(withheld=600.0), "demo.fk.none")
+        acts = _splice(_unemployment_return(withheld=600.0), box4=0.0, omit=None, box4_family=True)
+        pubs, blocked = _run_on(acts, "demo.fk.loss")
         for symbol in _GAP_LINES:
             self.assertIn(symbol, pubs, symbol)
+            self.assertEqual(pubs[symbol]["value"], without_pubs[symbol]["value"], symbol)
+        self.assertEqual(_blocks(blocked), _blocks(without_blocked))
 
 
 _LINE32 = "tax.us.2025.payments.line32"
@@ -555,16 +520,12 @@ class UnclosedForm1099KFamilyBlocksLine10(unittest.TestCase):
 
     def _assert_waits_for_the_closure(self, statements: list[tuple[float, str | None]], run_id: str) -> None:
         acts = _splice_many(_unemployment_return(withheld=600.0), statements=statements, closed=False)
-        v59_pubs, _ = _run_on(acts, run_id + ".v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, run_id + ".v60", "v60")
+        v60_pubs, v60_blocked = _run_on(acts, run_id)
         line10 = _row(v60_blocked, _RULE_LINE10)
         self.assertEqual(line10["code"], "SOURCE_SET_UNCLOSED")
         self.assertEqual(list(line10["missing"]), [_FAMILY])
         for symbol in _WAITING:
             self.assertNotIn(symbol, v60_pubs, symbol)
-        # Pre-existing gap on immutable v59: line 10 and everything below it publish.
-        for symbol in _WAITING:
-            self.assertIn(symbol, v59_pubs, symbol)
 
     def test_no_statement_and_no_closure_waits(self) -> None:
         self._assert_waits_for_the_closure([], "demo.fk.unclosed.none")
@@ -575,8 +536,8 @@ class UnclosedForm1099KFamilyBlocksLine10(unittest.TestCase):
 
 class MixedForm1099KStatements(unittest.TestCase):
     def _assert_unresolved_blocks(self, statements: list[tuple[float, str | None]], run_id: str) -> None:
-        acts = _splice_many(_unemployment_return(withheld=600.0), statements=statements)
-        v60_pubs, v60_blocked = _run_on(acts, run_id + ".v60", "v60")
+        acts = _splice_many(_unemployment_return(withheld=600.0), statements=statements, box4_family=True)
+        v60_pubs, v60_blocked = _run_on(acts, run_id)
         line10 = _row(v60_blocked, _RULE_LINE10)
         self.assertEqual(line10["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(list(line10["missing"]), [_UNRESOLVED])
@@ -584,27 +545,20 @@ class MixedForm1099KStatements(unittest.TestCase):
             self.assertNotIn(symbol, v60_pubs, symbol)
 
     def test_a_supported_then_an_unresolved_statement_blocks(self) -> None:
-        self._assert_unresolved_blocks([(0.0, None), (150.0, None)], "demo.fk.mix.su")
+        self._assert_unresolved_blocks([(0.0, None), (0.0, Q5)], "demo.fk.mix.su")
 
     def test_an_unresolved_then_a_supported_statement_blocks(self) -> None:
-        self._assert_unresolved_blocks([(150.0, None), (0.0, None)], "demo.fk.mix.us")
+        self._assert_unresolved_blocks([(0.0, Q5), (0.0, None)], "demo.fk.mix.us")
 
-    def test_two_supported_statements_publish_the_v59_values(self) -> None:
-        acts = _splice_many(_unemployment_return(withheld=600.0), statements=[(0.0, None), (0.0, None)])
-        v59_pubs, v59_blocked = _run_on(acts, "demo.fk.mix.ss.v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, "demo.fk.mix.ss.v60", "v60")
-        self.assertEqual(_values(v60_pubs), _values(v59_pubs))
-        self.assertEqual(_blocks(v60_blocked), _blocks(v59_blocked))
-
-
-class SocialSecurityWithholdingOnV60(unittest.TestCase):
-    def test_form_ssa_1099_withholding_equals_v59(self) -> None:
-        acts = _social_security_return(withheld=800.0)
-        v59_pubs, v59_blocked = _run_on(acts, "demo.fk.ssa.v59", "v59")
-        v60_pubs, v60_blocked = _run_on(acts, "demo.fk.ssa.v60", "v60")
-        self.assertEqual(_values(v60_pubs), _values(v59_pubs))
-        self.assertEqual(_blocks(v60_blocked), _blocks(v59_blocked))
-        self.assertEqual(str(v60_pubs[_LINE25B]["value"]), "800")
+    def test_two_supported_statements_publish_the_values_of_the_return_without_them(self) -> None:
+        without_pubs, _ = _run_on(_unemployment_return(withheld=600.0), "demo.fk.mix.none")
+        acts = _splice_many(
+            _unemployment_return(withheld=600.0), statements=[(0.0, None), (0.0, None)], box4_family=True
+        )
+        pubs, _ = _run_on(acts, "demo.fk.mix.ss")
+        for symbol in _GAP_LINES:
+            self.assertIn(symbol, pubs, symbol)
+            self.assertEqual(pubs[symbol]["value"], without_pubs[symbol]["value"], symbol)
 
 
 if __name__ == "__main__":

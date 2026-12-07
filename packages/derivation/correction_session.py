@@ -32,7 +32,8 @@ from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from secrets import token_hex, token_urlsafe
-from threading import Lock, Thread
+from threading import Lock, Thread, current_thread
+from time import monotonic
 from typing import Any, Mapping, Protocol, Sequence
 from urllib.parse import urlsplit
 
@@ -1514,16 +1515,55 @@ class CorrectionRuntimeLike(Protocol):
 class _CorrectionHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
+    request_queue_size = 128
 
     def __init__(self, runtime: CorrectionRuntimeLike, static_root: Path, route: str) -> None:
         self.runtime = runtime
         self.static_root = static_root.resolve(strict=True)
         self.route = route.rstrip("/")
+        self._active_handlers: set[Thread] = set()
+        self._active_handlers_lock = Lock()
         super().__init__(("127.0.0.1", 0), _CorrectionRequestHandler)
+
+    def process_request(self, request: Any, client_address: Any) -> None:
+        worker = Thread(
+            target=self.process_request_thread,
+            args=(request, client_address),
+            daemon=self.daemon_threads,
+        )
+        with self._active_handlers_lock:
+            self._active_handlers.add(worker)
+        try:
+            worker.start()
+        except BaseException:
+            with self._active_handlers_lock:
+                self._active_handlers.discard(worker)
+            raise
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        worker = current_thread()
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            with self._active_handlers_lock:
+                self._active_handlers.discard(worker)
+
+    def join_active_requests(self, timeout: float = 60.0) -> bool:
+        deadline = monotonic() + timeout
+        while True:
+            with self._active_handlers_lock:
+                pending = [t for t in self._active_handlers if t.is_alive()]
+            if not pending:
+                return True
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                return False
+            pending[0].join(timeout=remaining)
 
 
 class _CorrectionRequestHandler(BaseHTTPRequestHandler):
     server: _CorrectionHTTPServer
+    timeout = 5.0
 
     def log_message(self, _format: str, *_args: object) -> None:
         return
@@ -1676,19 +1716,26 @@ class CorrectionSessionServer(AbstractContextManager["CorrectionSessionServer"])
             target=self._http.serve_forever, name="synthetic-correction-loopback", daemon=True)
         self._thread.start()
         self.url = f"http://127.0.0.1:{self._http.server_address[1]}{route}/index.html"
+        self._close_lock = Lock()
+        self._stopped = False
         self._closed = False
 
     def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        try:
-            self._http.shutdown()
-        finally:
-            self._http.server_close()
-        self._thread.join(timeout=3)
-        if self._thread.is_alive():
-            raise CorrectionSessionError("correction-server-teardown-failed")
+        with self._close_lock:
+            if self._closed:
+                return
+            if not self._stopped:
+                self._stopped = True
+                try:
+                    self._http.shutdown()
+                finally:
+                    self._http.server_close()
+            self._thread.join(timeout=3)
+            if self._thread.is_alive():
+                raise CorrectionSessionError("correction-server-teardown-failed")
+            if not self._http.join_active_requests(timeout=60.0):
+                raise CorrectionSessionError("correction-server-teardown-failed")
+            self._closed = True
 
     def __exit__(self, _type: Any, _value: Any, _traceback: Any) -> None:
         self.close()

@@ -8,11 +8,6 @@ credit of hoh/nossn/apart/more away from the self-only column.
 """
 from __future__ import annotations
 
-import pytest
-
-pytest.skip('Stage 2A-2: runs on a core-calculations version or content file the squash removed; retarget onto core v1 in Stage 2A-3', allow_module_level=True)
-
-
 from pathlib import Path
 from typing import Any
 

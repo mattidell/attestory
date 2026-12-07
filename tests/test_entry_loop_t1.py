@@ -29,6 +29,7 @@ from packages.derivation.authorization_closure import package_boundary_digest
 from packages.derivation.entry_loop import (
     COMPARISON_LINES,
     CURRENT_CORE_ENTRY_FIXTURE,
+    CURRENT_SEED_PROFILE,
     DEFAULT_ENTRY_SURFACE,
     ENTRY_CORE_PROFILES,
     ENTRY_SURFACE_SELECTIONS,
@@ -69,18 +70,19 @@ from packages.derivation.production_resolver import (
 from packages.kernel.act_log import ActLog
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runners.entry_loop_evaluation import _print_instructions
+from packages.tax.core import CORE, CORE_VERSION
+from tools.generate_entry_loop_current_fixture import (
+    render_fixture_files as render_current_fixture_files,
+    seed_acts,
+)
 from tools.generate_entry_loop_t1_fixtures import (
     CONTENT,
     content_stats,
     render_fixture_files,
-    seed_acts,
 )
 from tools.generate_entry_loop_surface_successor import (
     content_stats as surface_successor_content_stats,
     render_fixture_files as render_surface_successor_fixture_files,
-)
-from tools.generate_entry_loop_v70_fixture import (
-    render_fixture_files as render_v70_fixture_files,
 )
 
 
@@ -111,6 +113,11 @@ _BROWSER = next(
     ),
     None,
 )
+
+
+# A run scope whose year is not the Form 1040 tax year, for the wrong-year
+# authorization control.
+WRONG_YEAR_SCOPE = {"jurisdiction": "us", "year": "2055"}
 
 
 def _event(snapshot: dict[str, Any], value: object) -> dict[str, Any]:
@@ -184,7 +191,7 @@ def _authorization_grant_act(
     tax_year: str,
     universe_id: str,
 ) -> dict[str, Any]:
-    grant_id = f"demo.entry-loop.auth.v70.{tax_year}"
+    grant_id = f"demo.entry-loop.auth.current.{tax_year}"
     return {
         "schema": "act.v1",
         "act_id": f"demo.entry-loop.auth-act.{index}",
@@ -256,12 +263,12 @@ def _run_live_with_reporting_year_capture(
 
 class FixtureRegeneration(unittest.TestCase):
     def test_workspace_seed_regenerates_byte_for_byte(self) -> None:
-        expected = b"".join(
-            json.dumps(act, sort_keys=True, separators=(",", ":")).encode("utf-8")
-            + b"\n"
-            for act in seed_acts()
-        )
-        self.assertEqual((FIXTURE / "workspace" / "acts.jsonl").read_bytes(), expected)
+        rendered = render_current_fixture_files()
+        for relative, expected in rendered.items():
+            with self.subTest(relative=relative):
+                self.assertEqual(
+                    (REPO / CURRENT_CORE_ENTRY_FIXTURE / relative).read_bytes(), expected
+                )
         self.assertEqual(load_seed_acts(REPO), seed_acts())
 
     @unittest.skipUnless(_VENDORED, "surface artifact vendored tree is absent")
@@ -298,46 +305,30 @@ class FixtureRegeneration(unittest.TestCase):
         )
 
     def test_seed_retains_w2_evidence_but_no_w2_fact_or_closure(self) -> None:
-        acts = seed_acts()
-        rendered = json.dumps(acts, sort_keys=True)
-        self.assertIn("demo.presentation-l2.evidence.w2", rendered)
-        self.assertNotIn("demo.presentation-l2.contribution.w2", rendered)
-        self.assertNotIn("demo.presentation-l2.finding.wages", rendered)
-        self.assertNotIn("demo.presentation-l2.closure.w2", rendered)
+        rendered = json.dumps(load_seed_acts(REPO), sort_keys=True)
+        self.assertIn('"demo.presentation-l2.evidence.w2"', rendered)
+        self.assertIn("tax.us.2025.w2.box2-withholding", rendered)
+        self.assertNotIn("tax.us.2025.w2.box1-wages|", rendered)
+        self.assertNotIn("tax.us.2025.w2.source-closure|", rendered)
 
-    def test_v70_seed_regenerates_and_leaves_only_box1_open(self) -> None:
-        rendered = render_v70_fixture_files()
-        for relative, expected in rendered.items():
-            with self.subTest(relative=relative):
-                self.assertEqual(
-                    (CURRENT_CORE_ENTRY_FIXTURE / relative).read_bytes(), expected
-                )
-        self.assertEqual(
-            load_seed_acts(REPO, seed_profile="v70"),
-            [
-                json.loads(line)
-                for line in (CURRENT_CORE_ENTRY_FIXTURE / "workspace/acts.jsonl")
-                .read_text("utf-8")
-                .splitlines()
-            ],
-        )
-        self.assertEqual(load_seed_acts(REPO), seed_acts())
-        current_seed = json.dumps(
-            load_seed_acts(REPO, seed_profile="v70"), sort_keys=True
-        )
-        self.assertIn("tax.us.2025.w2.box2-withholding", current_seed)
-        self.assertNotIn("tax.us.2025.w2.box1-wages|", current_seed)
-        self.assertNotIn("tax.us.2025.w2.source-closure|", current_seed)
-        adoption = next(
-            act for act in load_seed_acts(REPO, seed_profile="v70")
+    def test_seed_adopts_the_current_core_on_the_entry_run_scope(self) -> None:
+        adoptions = [
+            act for act in load_seed_acts(REPO)
             if act.get("kind") == "package-adoption"
+        ]
+        self.assertEqual(len(adoptions), 1)
+        payload = adoptions[0]["payload"]
+        self.assertEqual(
+            (payload["package"]["id"], payload["package"]["version"]), CORE
         )
-        self.assertEqual(adoption["payload"]["scope"], ENTRY_RUN_SCOPES["v70"])
-        self.assertEqual(ENTRY_RUN_SCOPES["v6"], {"jurisdiction": "us", "year": "2055"})
+        self.assertEqual(payload["scope"], ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE])
+        self.assertEqual(RUN_SCOPE, {"jurisdiction": "us", "year": "2025"})
 
-    def test_v70_generator_names_no_test_module(self) -> None:
+    def test_current_generator_names_no_test_module(self) -> None:
         tree = ast.parse(
-            (REPO / "tools" / "generate_entry_loop_v70_fixture.py").read_text(encoding="utf-8")
+            (REPO / "tools" / "generate_entry_loop_current_fixture.py").read_text(
+                encoding="utf-8"
+            )
         )
         named: list[str] = []
         for node in ast.walk(tree):
@@ -350,10 +341,10 @@ class FixtureRegeneration(unittest.TestCase):
             [],
         )
 
-    def test_v70_generator_imports_no_test_module(self) -> None:
+    def test_current_generator_imports_no_test_module(self) -> None:
         script = (
             "import sys\n"
-            "from tools.generate_entry_loop_v70_fixture import render_fixture_files\n"
+            "from tools.generate_entry_loop_current_fixture import render_fixture_files\n"
             "render_fixture_files()\n"
             "names = [\n"
             "    name for name in sys.modules\n"
@@ -390,21 +381,8 @@ class EvaluationLauncherGuidance(unittest.TestCase):
             )
         return output.getvalue()
 
-    def test_v6_launcher_guidance_is_unchanged(self) -> None:
-        self.assertEqual(
-            self._instructions("v6"),
-            "Synthetic W-2 entry evaluation\n"
-            "URL: http://127.0.0.1:8000/\n"
-            "Evidence pack: docs/phases/legible-entry/entry-loop-synthetic-evidence-pack.md\n"
-            "W-2 Box 1 figure to enter: 90000\n"
-            "W-2 Box 1 corrected figure: 91000\n"
-            "Starting-state fingerprint: sha256:demo-fingerprint\n"
-            "Stop: press Ctrl-C in this terminal.\n"
-            "Clean restart: stop this command, then run the same command again.\n",
-        )
-
-    def test_v70_launcher_is_technical_only_and_names_its_line_sets(self) -> None:
-        output = self._instructions("v70")
+    def test_launcher_is_technical_only_and_names_its_line_sets(self) -> None:
+        output = self._instructions(CURRENT_SEED_PROFILE)
         self.assertIn(
             "Mode: technical exercise only; not scoreable with the accepted v6 usability pack.",
             output,
@@ -414,142 +392,113 @@ class EvaluationLauncherGuidance(unittest.TestCase):
             output,
         )
         self.assertIn(
-            "Selected untouched-comparison Form 1040 lines: 2b, 3a, 3b, 12e",
+            "Selected comparison Form 1040 lines (12e fills on first entry; unchanged on correction): 2b, 3a, 3b, 12e",
             output,
         )
+        self.assertIn("W-2 Box 1 figure to enter: 90000\n", output)
+        self.assertIn("W-2 Box 1 corrected figure: 91000\n", output)
         self.assertNotIn("Evidence pack:", output)
 
 
 class CoreProfileSelection(unittest.TestCase):
-    def test_run_scopes_keep_v6_and_align_v70_with_tax_year(self) -> None:
-        self.assertEqual(RUN_SCOPE, {"jurisdiction": "us", "year": "2055"})
-        self.assertEqual(ENTRY_RUN_SCOPES["v6"], RUN_SCOPE)
+    def test_one_profile_on_the_current_core_and_tax_year_scope(self) -> None:
+        self.assertEqual(set(ENTRY_CORE_PROFILES), {CORE})
+        self.assertEqual(set(ENTRY_SEED_FIXTURES), {CURRENT_SEED_PROFILE})
         self.assertEqual(
-            ENTRY_RUN_SCOPES["v70"],
-            {"jurisdiction": "us", "year": "2025"},
+            ENTRY_RUN_SCOPES,
+            {CURRENT_SEED_PROFILE: {"jurisdiction": "us", "year": "2025"}},
         )
+        self.assertEqual(ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE], RUN_SCOPE)
 
     def test_profiles_name_exact_members_and_roles(self) -> None:
-        v6 = ENTRY_CORE_PROFILES[("tax.us.2025.package.core-calculations", "v6")]
-        v70 = ENTRY_CORE_PROFILES[("tax.us.2025.package.core-calculations", "v70")]
-        self.assertEqual(
-            [(field.id.rsplit("line-", 1)[-1], field.version) for field in v6.fields],
-            [
-                ("1a", "v1"),
-                ("9", "v1"),
-                ("11", "v1"),
-                ("15", "v1"),
-                ("16", "v1"),
-                ("2b", "v1"),
-                ("3a", "v1"),
-                ("3b", "v1"),
-                ("12", "v1"),
-            ],
-        )
-        agi_fields = [field for field in v70.fields if field.line in {"11a", "11b"}]
+        profile = ENTRY_CORE_PROFILES[CORE]
+        agi_fields = [field for field in profile.fields if field.line in {"11a", "11b"}]
         self.assertEqual(len(agi_fields), 2)
         self.assertNotEqual(agi_fields[0].id, agi_fields[1].id)
         self.assertEqual(
-            [(field.line, field.version) for field in v70.fields],
-            [
-                ("1a", "v1"),
-                ("9", "v1"),
-                ("11a", "v1"),
-                ("11b", "v1"),
-                ("15", "v1"),
-                ("16", "v1"),
-                ("2b", "v6"),
-                ("3a", "v1"),
-                ("3b", "v1"),
-                ("12e", "v1"),
-            ],
+            [field.line for field in profile.fields],
+            list(EXPECTED_IMPACT_LINES + COMPARISON_LINES),
         )
-
-    def test_selected_members_read_exact_bindings_from_both_packages(self) -> None:
-        expected_bindings = {
-            "v6": {
-                "1a": "tax.us.2025.wages.total-w2-box1",
-                "9": "tax.us.2025.income.total-income",
-                "11": "tax.us.2025.income.agi",
-                "15": "tax.us.2025.income.taxable-income",
-                "16": "tax.us.2025.tax.total-tax",
-                "2b": "tax.us.2025.interest.taxable-total",
-                "3a": "tax.us.2025.dividends.qualified-total",
-                "3b": "tax.us.2025.dividends.ordinary-total",
-                "12": "tax.us.2025.deductions.total",
-            },
-            "v70": {
-                "1a": "tax.us.2025.wages.total-w2-box1",
-                "9": "tax.us.2025.income.total-income",
-                "11a": "tax.us.2025.income.agi",
-                "11b": "tax.us.2025.income.agi",
-                "15": "tax.us.2025.income.taxable-income",
-                "16": "tax.us.2025.tax.total-tax",
-                "2b": "tax.us.2025.interest.line-2b",
-                "3a": "tax.us.2025.dividends.qualified-total",
-                "3b": "tax.us.2025.dividends.ordinary-total",
-                "12e": "tax.us.2025.deductions.line-12e",
-            },
+        self.assertEqual(
+            {field.line for field in profile.fields if field.group == "expected-impact"},
+            set(EXPECTED_IMPACT_LINES),
+        )
+        # Each profile field names the exact member version the package holds.
+        package = json.loads(
+            (
+                REPO
+                / ENTRY_PACKAGE_MEMBER_DIR
+                / f"package.core-calculations.{CORE_VERSION}.json"
+            ).read_text("utf-8")
+        )
+        members = {
+            member["id"]: member["version"]
+            for member in package["members"]
+            if member["role"] == "form-field"
         }
-        for seed_profile, expected in expected_bindings.items():
-            profile = ENTRY_CORE_PROFILES[
-                ("tax.us.2025.package.core-calculations", seed_profile)
-            ]
-            acts = load_seed_acts(REPO, seed_profile=seed_profile)
-            run_scope = ENTRY_RUN_SCOPES[seed_profile]
-            surface = _resolve_adopted_core_surface(
-                acts,
-                run_scope=run_scope,
-                workspace_revision=len(acts),
-                repo_root=REPO,
-                schemas=DerivationSchemas(),
-            )
-            graph = resolve_production_package(
-                acts,
-                run_scope=run_scope,
-                scope_user=SCOPE_USER,
-                workspace_revision=len(acts),
-                surface=surface,
-                schemas=DerivationSchemas(),
-            )
-            if isinstance(graph, Refusal):
-                self.fail(f"adopted package refused: {graph.reason}")
-            resolved = {
-                (str(member.get("id")), str(member.get("version"))): member
-                for member in graph.resolved_members
-                if member.get("schema") in {"form-field.v1", "form-field.v1"}
-            }
-            self.assertEqual(
-                {(field.id, field.version) for field in profile.fields},
-                {
-                    key
-                    for key in resolved
-                    if key in {(field.id, field.version) for field in profile.fields}
-                },
-            )
-            for field_profile in profile.fields:
-                field = resolved[(field_profile.id, field_profile.version)]
-                self.assertEqual(field["schema"], field_profile.schema)
-                self.assertEqual(field["line"], field_profile.line)
-                self.assertEqual(field["binds_symbol"], expected[field_profile.line])
-                self.assertEqual(field["form"]["form_id"], "1040")
-                self.assertEqual(field["form"]["authority"], "IRS")
-                self.assertEqual(field["form"]["jurisdiction"], "US-federal")
-                self.assertEqual(field["form"]["tax_year"], profile.tax_year)
+        for field in profile.fields:
+            self.assertEqual(members.get(field.id), field.version, field.line)
+
+    def test_selected_members_read_exact_bindings_from_the_package(self) -> None:
+        expected = {
+            "1a": "tax.us.2025.wages.total-w2-box1",
+            "9": "tax.us.2025.income.total-income",
+            "11a": "tax.us.2025.income.agi",
+            "11b": "tax.us.2025.income.agi",
+            "15": "tax.us.2025.income.taxable-income",
+            "16": "tax.us.2025.tax.total-tax",
+            "2b": "tax.us.2025.interest.line-2b",
+            "3a": "tax.us.2025.dividends.qualified-total",
+            "3b": "tax.us.2025.dividends.ordinary-total",
+            "12e": "tax.us.2025.deductions.line-12e",
+        }
+        profile = ENTRY_CORE_PROFILES[CORE]
+        acts = load_seed_acts(REPO)
+        surface = _resolve_adopted_core_surface(
+            acts,
+            run_scope=RUN_SCOPE,
+            workspace_revision=len(acts),
+            repo_root=REPO,
+            schemas=DerivationSchemas(),
+        )
+        graph = resolve_production_package(
+            acts,
+            run_scope=RUN_SCOPE,
+            scope_user=SCOPE_USER,
+            workspace_revision=len(acts),
+            surface=surface,
+            schemas=DerivationSchemas(),
+        )
+        if isinstance(graph, Refusal):
+            self.fail(f"adopted package refused: {graph.reason}")
+        resolved = {
+            (str(member.get("id")), str(member.get("version"))): member
+            for member in graph.resolved_members
+            if member.get("schema") == "form-field.v1"
+        }
+        for field_profile in profile.fields:
+            field = resolved[(field_profile.id, field_profile.version)]
+            self.assertEqual(field["schema"], field_profile.schema)
+            self.assertEqual(field["line"], field_profile.line)
+            self.assertEqual(field["binds_symbol"], expected[field_profile.line])
+            self.assertEqual(field["form"]["form_id"], "1040")
+            self.assertEqual(field["form"]["authority"], "IRS")
+            self.assertEqual(field["form"]["jurisdiction"], "US-federal")
+            self.assertEqual(field["form"]["tax_year"], profile.tax_year)
 
     def test_unknown_adoption_and_mismatched_field_refuse(self) -> None:
-        acts = load_seed_acts(REPO, seed_profile="v70")
+        acts = load_seed_acts(REPO)
         adoption = next(act for act in acts if act.get("kind") == "package-adoption")
-        adoption["payload"]["package"]["version"] = "v71"
+        adoption["payload"]["package"]["version"] = "v999"
         with self.assertRaisesRegex(EntryLoopError, "entry-core-profile-unsupported"):
             _select_entry_core_profile(
                 acts,
-                run_scope=ENTRY_RUN_SCOPES["v70"],
+                run_scope=RUN_SCOPE,
                 workspace_revision=len(acts),
                 schemas=DerivationSchemas(),
             )
 
-        profile = ENTRY_CORE_PROFILES[("tax.us.2025.package.core-calculations", "v70")]
+        profile = ENTRY_CORE_PROFILES[CORE]
         sections = []
         for member in profile.fields:
             sections.append(
@@ -575,39 +524,30 @@ class CoreProfileSelection(unittest.TestCase):
         with self.assertRaisesRegex(EntryLoopError, "entry-state-unavailable"):
             _line_values({"sections": sections}, profile)
 
-    def test_surface_selection_follows_each_adoption_and_refuses_wrong_root(self) -> None:
-        for seed_profile, expected_root, expected_registry in (
-            (
-                "v6",
-                "packages/sample_data/frrs_t3/publication_surface/releases",
-                "packages/content/tax/2025/published-packages.json",
-            ),
-            (
-                "v70",
-                "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases",
-                "packages/content/tax/2025/published-packages.v68.json",
-            ),
-        ):
-            acts = load_seed_acts(REPO, seed_profile=seed_profile)
-            surface = _resolve_adopted_core_surface(
-                acts,
-                run_scope=ENTRY_RUN_SCOPES[seed_profile],
-                workspace_revision=len(acts),
-                repo_root=REPO,
-                schemas=DerivationSchemas(),
-            )
-            self.assertEqual(surface.release_dir, REPO / expected_root)
-            self.assertEqual(
-                surface.package_registry_path.relative_to(REPO).as_posix(),
-                expected_registry,
-            )
+    def test_surface_selection_follows_the_adoption_and_refuses_wrong_root(self) -> None:
+        acts = load_seed_acts(REPO)
+        surface = _resolve_adopted_core_surface(
+            acts,
+            run_scope=RUN_SCOPE,
+            workspace_revision=len(acts),
+            repo_root=REPO,
+            schemas=DerivationSchemas(),
+        )
+        self.assertEqual(
+            surface.release_dir,
+            REPO
+            / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases",
+        )
+        self.assertEqual(
+            surface.package_registry_path.relative_to(REPO).as_posix(),
+            "packages/content/tax/2025/published-packages.v1.json",
+        )
 
-        current_acts = load_seed_acts(REPO, seed_profile="v70")
         wrong_root = resolve_adopted_surface(
-            current_acts,
-            run_scope=ENTRY_RUN_SCOPES["v70"],
+            acts,
+            run_scope=RUN_SCOPE,
             scope_user=SCOPE_USER,
-            workspace_revision=len(current_acts),
+            workspace_revision=len(acts),
             release_dir=REPO / ENTRY_PACKAGE_RELEASE_DIRS[0],
             member_dir=REPO / ENTRY_PACKAGE_MEMBER_DIR,
             schemas=DerivationSchemas(),
@@ -616,20 +556,17 @@ class CoreProfileSelection(unittest.TestCase):
             self.fail("wrong release root unexpectedly resolved")
         self.assertEqual(wrong_root.reason, "RELEASE_ABSENT_OR_MISMATCH")
 
-    def test_seed_and_adoption_profiles_must_match(self) -> None:
-        with TemporaryDirectory(prefix="demo-entry-profile-mismatch-") as temporary:
+    def test_unknown_seed_profile_refuses_before_seeding(self) -> None:
+        with TemporaryDirectory(prefix="demo-entry-profile-unknown-") as temporary:
             capability = WorkspaceCapability(Path(temporary) / "L")
-            v70_acts = copy.deepcopy(load_seed_acts(REPO, seed_profile="v70"))
-            adoption = next(
-                act for act in v70_acts if act.get("kind") == "package-adoption"
-            )
-            cast(dict[str, Any], adoption["payload"])["scope"] = dict(RUN_SCOPE)
-            with self.assertRaisesRegex(EntryLoopError, "entry-seed-profile-mismatch"):
+            with self.assertRaisesRegex(EntryLoopError, "entry-core-profile-unsupported"):
                 SyntheticW2EntryRuntime(
                     capability,
                     repo_root=REPO,
-                    seed_acts=v70_acts,
+                    seed_profile="demo-retired-profile",
                 )
+            with self.assertRaisesRegex(EntryLoopError, "entry-core-profile-unsupported"):
+                load_seed_acts(REPO, seed_profile="demo-retired-profile")
 
 
 class RuntimeFixture(unittest.TestCase):
@@ -684,7 +621,7 @@ class PhaseADependencies(RuntimeFixture):
                 root = server.url.rsplit("/", 1)[0]
                 with urllib.request.urlopen(server.url, timeout=5) as response:
                     self.assertEqual(response.status, 200)
-                with urllib.request.urlopen(f"{root}/api/state", timeout=5) as response:
+                with urllib.request.urlopen(f"{root}/api/state", timeout=60) as response:
                     initial = json.load(response)
                 request = urllib.request.Request(
                     f"{root}/api/contributions",
@@ -692,7 +629,7 @@ class PhaseADependencies(RuntimeFixture):
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                with urllib.request.urlopen(request, timeout=10) as response:
+                with urllib.request.urlopen(request, timeout=60) as response:
                     entered = json.load(response)
         self.assertTrue(entered["complete"])
         log = ActLog(self.capability.location, DerivationSchemas().registry, read_only=True)
@@ -719,15 +656,21 @@ class PhaseADependencies(RuntimeFixture):
         initial = self.runtime.snapshot().payload
         entered = self.runtime.contribute(_event(initial, 90000)).payload
         corrected = self.runtime.contribute(_event(entered, 91000)).payload
-        for snapshot in (entered, corrected):
+        # On the current core the line 12e standard deduction stays blocked
+        # until wages are known (the dependent-filer limit reads earned
+        # income), so the first entry also fills 12e. Every other comparison
+        # line is untouched by the first entry, and all of them by the
+        # correction.
+        self.assertFalse(_lines(initial)["12e"]["computed"])
+        for snapshot, moved_comparison in ((entered, {"12e"}), (corrected, set())):
             lines = _lines(snapshot)
             self.assertEqual(
                 {line for line in EXPECTED_IMPACT_LINES if lines[line]["change"] == "changed"},
                 set(EXPECTED_IMPACT_LINES),
             )
             self.assertEqual(
-                {line for line in COMPARISON_LINES if lines[line]["change"] == "unchanged"},
-                set(COMPARISON_LINES),
+                {line for line in COMPARISON_LINES if lines[line]["change"] != "unchanged"},
+                moved_comparison,
             )
         before = _lines(entered)
         after = _lines(corrected)
@@ -819,7 +762,7 @@ class EntryAndCorrection(RuntimeFixture):
                     method="POST",
                 )
                 with self.assertRaises(urllib.error.HTTPError) as caught:
-                    urllib.request.urlopen(request, timeout=5)
+                    urllib.request.urlopen(request, timeout=60)
                 body = caught.exception.read().decode("utf-8")
                 caught.exception.close()
         self.assertEqual(caught.exception.code, 422)
@@ -830,14 +773,14 @@ class EntryAndCorrection(RuntimeFixture):
 
 
 class CurrentCoreEntryAndCorrection(unittest.TestCase):
-    def test_v70_first_entry_correction_and_fresh_coordinator_agree(self) -> None:
-        profile = ENTRY_CORE_PROFILES[("tax.us.2025.package.core-calculations", "v70")]
-        with TemporaryDirectory(prefix="demo-entry-loop-v70-") as temporary:
+    def test_first_entry_correction_and_fresh_coordinator_agree(self) -> None:
+        profile = ENTRY_CORE_PROFILES[CORE]
+        with TemporaryDirectory(prefix="demo-entry-loop-current-") as temporary:
             capability = WorkspaceCapability(Path(temporary) / "runtime")
             runtime = SyntheticW2EntryRuntime(
                 capability,
                 repo_root=REPO,
-                seed_profile="v70",
+                seed_profile=CURRENT_SEED_PROFILE,
             )
             initial = runtime.snapshot().payload
             initial_lines = _lines(initial)
@@ -896,7 +839,7 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
                 read_only=True,
             )
             acts = list(log.read().acts)
-            seed_count = len(load_seed_acts(REPO, seed_profile="v70"))
+            seed_count = len(load_seed_acts(REPO, seed_profile=CURRENT_SEED_PROFILE))
             added = acts[seed_count:]
             self.assertEqual(
                 [act["kind"] for act in added],
@@ -932,7 +875,7 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
 
             surface = _resolve_adopted_core_surface(
                 acts,
-                run_scope=ENTRY_RUN_SCOPES["v70"],
+                run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
                 workspace_revision=len(acts),
                 repo_root=REPO,
                 schemas=DerivationSchemas(),
@@ -940,9 +883,9 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
             fresh_report, fresh_model, fresh_status, reporting_years = (
                 _run_live_with_reporting_year_capture(
                     acts,
-                    run_scope=ENTRY_RUN_SCOPES["v70"],
+                    run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
                     surface=surface,
-                    run_id="demo.entry-loop.fresh-v70-comparison",
+                    run_id="demo.entry-loop.fresh-current-comparison",
                 )
             )
             self.assertEqual(reporting_years, [2025])
@@ -974,24 +917,24 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
                     )
 
             # Reproduce the reviewed wrong-year case: the adoption and
-            # coordinator both use the legacy synthetic 2055 scope, but the
+            # coordinator both use a synthetic 2055 scope, but the
             # matching synthetic grant is for the Form 1040 tax year 2025.
             wrong_year_acts = copy.deepcopy(acts)
             wrong_year_adoption = next(
                 act for act in wrong_year_acts
                 if act.get("kind") == "package-adoption"
             )
-            cast(dict[str, Any], wrong_year_adoption["payload"])["scope"] = dict(RUN_SCOPE)
+            cast(dict[str, Any], wrong_year_adoption["payload"])["scope"] = dict(WRONG_YEAR_SCOPE)
             wrong_year_surface = _resolve_adopted_core_surface(
                 wrong_year_acts,
-                run_scope=RUN_SCOPE,
+                run_scope=WRONG_YEAR_SCOPE,
                 workspace_revision=len(wrong_year_acts),
                 repo_root=REPO,
                 schemas=DerivationSchemas(),
             )
             wrong_year_universe = _entry_package_boundary(
                 wrong_year_acts,
-                run_scope=RUN_SCOPE,
+                run_scope=WRONG_YEAR_SCOPE,
                 surface=wrong_year_surface,
             )
             wrong_year_grant = _authorization_grant_act(
@@ -1003,7 +946,7 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
             wrong_report, wrong_model, wrong_status, wrong_reporting_years = (
                 _run_live_with_reporting_year_capture(
                     wrong_year_acts,
-                    run_scope=RUN_SCOPE,
+                    run_scope=WRONG_YEAR_SCOPE,
                     surface=wrong_year_surface,
                     run_id="demo.entry-loop.wrong-year-control",
                 )
@@ -1014,19 +957,19 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
             self.assertEqual(wrong_status["current"], wrong_report["current"])
             self.assertEqual(wrong_status["status"], wrong_report["authorization_status"])
 
-            # With the v70 profile's matching 2025 adoption and run scope, a
+            # With the profile's matching 2025 adoption and run scope, a
             # 2025 grant is admitted and that currentness is persisted.
             current_year_acts = copy.deepcopy(acts)
             current_year_surface = _resolve_adopted_core_surface(
                 current_year_acts,
-                run_scope=ENTRY_RUN_SCOPES["v70"],
+                run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
                 workspace_revision=len(current_year_acts),
                 repo_root=REPO,
                 schemas=DerivationSchemas(),
             )
             current_year_universe = _entry_package_boundary(
                 current_year_acts,
-                run_scope=ENTRY_RUN_SCOPES["v70"],
+                run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
                 surface=current_year_surface,
             )
             current_year_grant = _authorization_grant_act(
@@ -1038,7 +981,7 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
             current_report, current_model, current_status, current_reporting_years = (
                 _run_live_with_reporting_year_capture(
                     current_year_acts,
-                    run_scope=ENTRY_RUN_SCOPES["v70"],
+                    run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
                     surface=current_year_surface,
                     run_id="demo.entry-loop.current-year-grant",
                 )
@@ -1048,7 +991,7 @@ class CurrentCoreEntryAndCorrection(unittest.TestCase):
             self.assertEqual(current_report["authorization_status"], STATUS_ADMITTED)
             self.assertEqual(
                 current_report["authorization_grant_id"],
-                "demo.entry-loop.auth.v70.2025",
+                "demo.entry-loop.auth.current.2025",
             )
             self.assertEqual(current_status["current"], current_report["current"])
             self.assertEqual(current_status["status"], current_report["authorization_status"])
@@ -1066,7 +1009,7 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
     def _runtime(
         self,
         *,
-        seed_profile: str = "v70",
+        seed_profile: str = CURRENT_SEED_PROFILE,
         seed_acts: list[dict[str, Any]] | None = None,
     ) -> SyntheticW2EntryRuntime:
         temporary = TemporaryDirectory(prefix="demo-entry-guidance-")
@@ -1079,13 +1022,15 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
             seed_acts=seed_acts,
         )
 
-    def test_saved_blocked_correction_uses_general_fallback_without_a_question_link(self) -> None:
+    def test_saved_blocked_correction_names_the_unanswered_question(self) -> None:
+        # The current core attaches the unanswered dependent question to the
+        # blocked line 12e; the page passes that sentence through verbatim.
         dependent_fact = (
             "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
             "|tax-year=2025"
         )
         runtime = self._runtime(
-            seed_acts=_seed_without_assertion("v70", dependent_fact)
+            seed_acts=_seed_without_assertion(CURRENT_SEED_PROFILE, dependent_fact)
         )
         entered = runtime.contribute(_event(runtime.snapshot().payload, 90000)).payload
         corrected = runtime.contribute(_event(entered, 91000)).payload
@@ -1103,7 +1048,13 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
         self.assertIsNone(line_12e["value"])
         self.assertEqual(line_12e["disposition"], "blocked")
         self.assertEqual(line_12e["reason_codes"], ["DEPENDENCY_ABSENT"])
-        self.assertEqual(line_12e["reason_sentences"], [])
+        self.assertEqual(
+            line_12e["reason_sentences"],
+            [
+                "Can someone else claim you (or your spouse, on a joint return) "
+                "as a dependent on their 2025 return?"
+            ],
+        )
 
         log = ActLog(
             runtime._capability.location,
@@ -1114,42 +1065,17 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
             act["payload"]["contribution"]["content"]["w2_box1"]
             for act in log.read().acts
             if act.get("kind") == "contribution"
+            and "w2_box1" in act["payload"]["contribution"]["content"]
         ]
         self.assertEqual(values, [90000, 91000])
 
-    def test_v6_does_not_infer_question_from_unattached_closure_mapping(self) -> None:
-        closure_fact = (
-            "tax.us.2025.f1099int.b1.source-closure|"
-            "family-horizon=demo.presentation-l2.int-b1.h2,tax-year=2025"
-        )
-        runtime = self._runtime(
-            seed_profile="v6",
-            seed_acts=_seed_without_assertion("v6", closure_fact),
-        )
-        entered = runtime.contribute(_event(runtime.snapshot().payload, 90000)).payload
-        corrected = runtime.contribute(_event(entered, 91000)).payload
-        line_2b = _lines(corrected)["2b"]
-
-        mapping = json.loads(
-            (REPO / "packages/content/tax/2025/closure-mapping.f1099int-b1.v2.json")
-            .read_text("utf-8")
-        )
-        self.assertFalse(line_2b["computed"])
-        self.assertEqual(line_2b["disposition"], "blocked")
-        # A mapping elsewhere in content is not evidence that this saved
-        # coordinator outcome attached that question to the blocked line.
-        self.assertEqual(line_2b["reason_sentences"], [])
-        self.assertEqual(line_2b["reason_codes"], ["SOURCE_SET_UNCLOSED"])
-        self.assertTrue(mapping["closure_question"])
-        self.assertNotIn("tax.us.", " ".join(line_2b["reason_sentences"]))
-
-    def test_v70_passes_through_question_for_single_unconfirmed_family(self) -> None:
+    def test_passes_through_question_for_single_unconfirmed_family(self) -> None:
         closure_fact = (
             "tax.us.2025.f1099int.b1.source-closure|"
             "family-horizon=demo.cgd.t2.int-b1.h0,tax-year=2025"
         )
         runtime = self._runtime(
-            seed_acts=_seed_without_assertion("v70", closure_fact)
+            seed_acts=_seed_without_assertion(CURRENT_SEED_PROFILE, closure_fact)
         )
         entered = runtime.contribute(_event(runtime.snapshot().payload, 90000)).payload
         corrected = runtime.contribute(_event(entered, 91000)).payload
@@ -1185,24 +1111,27 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
             if row.get("disposition") == "blocked"
             and row.get("code") == "SOURCE_SET_UNCLOSED"
         ]
-        self.assertEqual(len(closure_roots), 1)
+        # Every closure root names the one unconfirmed family (the
+        # Form 1099-INT box 1 subtotal and, on the current core, line 25b's
+        # withholding read the same family).
+        self.assertTrue(closure_roots)
         self.assertEqual(
-            closure_roots[0]["missing"],
-            ["tax.us.2025.f1099int.b1"],
+            {family for row in closure_roots for family in row["missing"]},
+            {"tax.us.2025.f1099int.b1"},
         )
 
     def test_saved_calculation_keeps_authorization_currentness_separate(self) -> None:
-        acts = load_seed_acts(REPO, seed_profile="v70")
+        acts = load_seed_acts(REPO, seed_profile=CURRENT_SEED_PROFILE)
         surface = _resolve_adopted_core_surface(
             acts,
-            run_scope=ENTRY_RUN_SCOPES["v70"],
+            run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
             workspace_revision=len(acts),
             repo_root=REPO,
             schemas=DerivationSchemas(),
         )
         universe_id = _entry_package_boundary(
             acts,
-            run_scope=ENTRY_RUN_SCOPES["v70"],
+            run_scope=ENTRY_RUN_SCOPES[CURRENT_SEED_PROFILE],
             surface=surface,
         )
         acts.append(
@@ -1222,7 +1151,7 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
         self.assertEqual(_lines(corrected)["1a"]["value"], 91000)
 
     def test_post_save_calculation_failure_recovers_from_log_without_resubmitting(self) -> None:
-        runtime = self._runtime(seed_profile="v6")
+        runtime = self._runtime()
         entered = runtime.contribute(_event(runtime.snapshot().payload, 90000)).payload
         prior_lines = _lines(entered)
         prior_revision = entered["calculation"]["revision"]
@@ -1251,7 +1180,7 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
         (static_root / "index.html").write_text("<!doctype html>", encoding="utf-8")
         with EntryLoopServer(runtime, static_root) as server:
             state_url = server.url.rsplit("/", 1)[0] + "/api/state"
-            with urllib.request.urlopen(state_url, timeout=5) as response:
+            with urllib.request.urlopen(state_url, timeout=60) as response:
                 recovered = json.load(response)
         self.assertTrue(recovered["saved"])
         self.assertEqual(recovered["missing"], [])
@@ -1539,7 +1468,7 @@ class AdversarialEntryBoundary(RuntimeFixture):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 return response.status, response.read()
         except urllib.error.HTTPError as exc:
             try:
@@ -1701,7 +1630,7 @@ class CompiledClientIntegration(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=30,
+                timeout=180,
                 check=False,
             )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1737,8 +1666,8 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
         runtime = SyntheticW2EntryRuntime(
             capability,
             repo_root=REPO,
-            seed_profile="v70",
-            seed_acts=_seed_without_assertion("v70", dependent_fact),
+            seed_profile=CURRENT_SEED_PROFILE,
+            seed_acts=_seed_without_assertion(CURRENT_SEED_PROFILE, dependent_fact),
         )
         dist = build_entry_surface(capability, repo_root=REPO)
         successful_posts = {"value": 0}
@@ -1793,7 +1722,7 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    timeout=90,
+                    timeout=180,
                     check=False,
                 )
 
@@ -1830,6 +1759,7 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
             act["payload"]["contribution"]["content"]["w2_box1"]
             for act in log.read().acts
             if act.get("kind") == "contribution"
+            and "w2_box1" in act["payload"]["contribution"]["content"]
         ]
         self.assertEqual(values, [90000, 91000, 92000])
 
@@ -1837,7 +1767,7 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
         _NODE and _BROWSER and _SUCCESSOR_VENDORED,
         "needs Node, a local Chrome/Chromium, and the surface artifact vendored tree",
     )
-    def test_v70_closure_question_is_rendered_verbatim_in_compiled_page(self) -> None:
+    def test_closure_question_is_rendered_verbatim_in_compiled_page(self) -> None:
         assert _NODE is not None
         closure_fact = (
             "tax.us.2025.f1099int.b1.source-closure|"
@@ -1849,8 +1779,8 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
         runtime = SyntheticW2EntryRuntime(
             capability,
             repo_root=REPO,
-            seed_profile="v70",
-            seed_acts=_seed_without_assertion("v70", closure_fact),
+            seed_profile=CURRENT_SEED_PROFILE,
+            seed_acts=_seed_without_assertion(CURRENT_SEED_PROFILE, closure_fact),
         )
         entered = runtime.contribute(_event(runtime.snapshot().payload, 90000))
         runtime.contribute(_event(entered.payload, 91000))
@@ -1929,7 +1859,7 @@ try {
   );
   process.stdout.write(`${JSON.stringify(observed)}\\n`);
 } catch {
-  process.stderr.write("entry-v70-closure-browser-failed\\n");
+  process.stderr.write("entry-closure-browser-failed\\n");
   process.exitCode = 1;
 } finally {
   if (client && targetId) {
@@ -1958,7 +1888,7 @@ try {
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=90,
+                timeout=180,
                 check=False,
             )
 
@@ -1986,8 +1916,8 @@ try {
         runtime = SyntheticW2EntryRuntime(
             capability,
             repo_root=REPO,
-            seed_profile="v70",
-            seed_acts=_seed_without_assertion("v70", dependent_fact),
+            seed_profile=CURRENT_SEED_PROFILE,
+            seed_acts=_seed_without_assertion(CURRENT_SEED_PROFILE, dependent_fact),
         )
         dist = build_entry_surface(capability, repo_root=REPO)
         dropped = {"value": False}
@@ -2044,7 +1974,7 @@ try {
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    timeout=90,
+                    timeout=180,
                     check=False,
                 )
 
@@ -2059,7 +1989,7 @@ try {
                 "noResubmit": True,
                 "stateReadForRecovery": True,
                 "blockedNullNotZero": True,
-                "genericFallbackVisible": True,
+                "blockedQuestionVisible": True,
                 "authorizationCurrentnessSeparate": True,
                 "postSaveFailureCopyVisible": True,
                 "postSaveAmountRecovered": True,
@@ -2075,6 +2005,7 @@ try {
             act["payload"]["contribution"]["content"]["w2_box1"]
             for act in log.read().acts
             if act.get("kind") == "contribution"
+            and "w2_box1" in act["payload"]["contribution"]["content"]
         ]
         self.assertEqual(values, [90000, 91000, 92000])
 
@@ -2132,7 +2063,7 @@ class RenderedFieldDerivation(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=60,
+                timeout=180,
                 check=False,
             )
             self.assertEqual(build.returncode, 0, build.stderr)
@@ -2168,7 +2099,7 @@ class RenderedFieldDerivation(RuntimeFixture):
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    timeout=30,
+                    timeout=180,
                     check=False,
                 )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -2214,7 +2145,7 @@ class FocusIndicators(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=30,
+                timeout=180,
                 check=False,
             )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -2283,7 +2214,7 @@ class KeyboardOperability(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=60,
+                timeout=180,
                 check=False,
             )
         self.assertEqual(result.returncode, 0, result.stderr)

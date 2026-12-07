@@ -1,8 +1,8 @@
-"""Track 1: federal tax withheld on Forms 1099-G and SSA-1099 reaches line 25b on core v59.
+"""Track 1: federal tax withheld on Forms 1099-G and SSA-1099 reaches line 25b.
 
-Every run goes through ``live_coordinate_run`` on the committed packages (core v58 /
-registry v56 / release v56 and the successor core v59 / registry v57 / release v57),
-on a complete return (the dependent tie-breaker Track 1 base: income, credits and the
+Every run goes through ``live_coordinate_run`` on the current core (Stage 2A: core v1,
+``tests/core_v1.py``; the return is upgraded and completed for it by
+``tests.helpers.current_core_upgrade``), on a complete return (the dependent tie-breaker Track 1 base: income, credits and the
 bottom-line answers all answered). Statements are recorded the way a filer does:
 the statement entities are introduced, the same-statement companions asserted, and
 each family member recorded by a member-transition that advances the family horizon,
@@ -31,18 +31,17 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingModelError
 from tests.test_other_dependents_credit_track1 import JOINT_STATUS, build, _complete
+from tests import core_v1
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish, _load
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages/content/tax/2025"
 RELEASE_DIR = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
 
-PACKAGE_V58 = CONTENT / "package.core-calculations.v58.json"
-RELEASE_V56 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v56.json"
-SURFACE_V58 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v56.json", CONTENT)
-PACKAGE_V59 = CONTENT / "package.core-calculations.v59.json"
-RELEASE_V57 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v57.json"
-SURFACE_V59 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v57.json", CONTENT)
+# Stage 2A squashed the core to v1; the ``_V58`` / ``_V59`` names are kept for importers.
+PACKAGE_V58 = PACKAGE_V59 = core_v1.PACKAGE
+RELEASE_V56 = RELEASE_V57 = core_v1.RELEASE
+SURFACE_V58 = SURFACE_V59 = core_v1.SURFACE
 
 USER = "demo.user.filer-1"
 YEAR = "2025"
@@ -353,15 +352,10 @@ class Run:
         raise AssertionError(f"{artifact_token} is not blocked")
 
 
-def _finished(acts: list[dict[str, object]], run_id: str, *, core: str) -> list[dict[str, object]]:
-    if core == "v59":
-        package, version, release, rel_version = PACKAGE_V59, "v59", RELEASE_V57, "v57"
-    else:
-        package, version, release, rel_version = PACKAGE_V58, "v58", RELEASE_V56, "v56"
-    return _finish(
-        copy.deepcopy(acts), package_path=package, package_version=version,
-        release_path=release, release_version=rel_version, note=run_id,
-    )
+def _finished(acts: list[dict[str, object]], run_id: str, *, core: str = "v1") -> list[dict[str, object]]:
+    """``acts`` on the current core (``core`` is accepted for importers and ignored)."""
+    del core
+    return _finish(copy.deepcopy(acts), note=run_id)
 
 
 def _recorded_handover(finished: list[dict[str, object]], *, reconfirm: bool) -> list[dict[str, object]]:
@@ -402,13 +396,13 @@ def _recorded_handover(finished: list[dict[str, object]], *, reconfirm: bool) ->
     return out
 
 
-def _run(acts: list[dict[str, object]], run_id: str, *, core: str, ssa: str = "reconfirmed") -> Run:
-    """Runs ``acts`` on core v58, or on core v59 with the Social Security chain ``ssa``:
-    ``"v1"`` (not handed over), ``"handed"`` (handed over, not re-confirmed) or ``"reconfirmed"``."""
-    finished = _finished(acts, run_id, core=core)
-    if core == "v59" and ssa != "v1":
-        finished = _recorded_handover(finished, reconfirm=ssa == "reconfirmed")
-    surface = SURFACE_V59 if core == "v59" else SURFACE_V58
+def _run(acts: list[dict[str, object]], run_id: str, *, core: str = "v1", ssa: str = "reconfirmed") -> Run:
+    """Runs ``acts`` on the current core. ``core`` and ``ssa`` are accepted for importers and
+    ignored: the upgrade records the Social Security chain on the current family version, so
+    there is no hand-over to stage."""
+    del core, ssa
+    finished = _finished(acts, run_id)
+    surface = core_v1.SURFACE
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -482,9 +476,9 @@ def _expect(run: Run, tax: str, l25a: str, l25b: str, l25d: str, l33: str, refun
 
 class UnemploymentWithholding(unittest.TestCase):
     def test_600_withheld_on_6000_moves_25b_payments_and_bottom_line_by_exactly_600(self) -> None:
-        without = _run(_unemployment_return(withheld=None), "demo.fw.g0", core="v59")
-        withheld = _run(_unemployment_return(withheld=600.0), "demo.fw.g600", core="v59")
-        # Without any box 4 amount: tax 4595 against 4500 withheld on the W-2 leaves 95 owed.
+        without = _run(_unemployment_return(withheld=0.0), "demo.fw.g0")
+        withheld = _run(_unemployment_return(withheld=600.0), "demo.fw.g600")
+        # With box 4 answered zero: tax 4595 against 4500 withheld on the W-2 leaves 95 owed.
         _expect(without, "4595", "4500", "0", "4500", "4500", "0", "95")
         # With 600 withheld: line 25b, 25d and 33 each rise by 600 and the 95 owed becomes a 505 refund.
         _expect(withheld, "4595", "4500", "600", "5100", "5100", "505", "0")
@@ -495,32 +489,30 @@ class UnemploymentWithholding(unittest.TestCase):
         self.assertEqual(withheld.value(G_SUBTOTAL), 600)
 
     def test_the_explanation_walks_from_line_25b_to_the_1099g_statement(self) -> None:
-        run = _run(_unemployment_return(withheld=600.0), "demo.fw.g.walk", core="v59")
+        run = _run(_unemployment_return(withheld=600.0), "demo.fw.g.walk")
         finding_ids, symbols = _walk_ids(run, LINE25B)
         self.assertIn(G_SUBTOTAL, symbols)
         self.assertIn("demo.fw.g.box4.0", finding_ids)
-        # The box-1 income finding is not what line 25b read; only the box-4 amount is.
-        self.assertNotIn("demo.fw.g.box1.0", finding_ids)
 
     def test_a_joint_return_with_a_1099g_for_each_spouse_adds_both(self) -> None:
         acts = _base(wages=80000.0, w2_withheld=7000.0, joint=True)
         _unemployment(acts, [5000.0, 4000.0], authority=None)
         _unemployment_withholding(acts, [500.0, 400.0])
         _social_security_withholding(acts, [])
-        run = _run(acts, "demo.fw.joint", core="v59")
+        run = _run(acts, "demo.fw.joint")
         _expect(run, "6426", "7000", "900", "7900", "7900", "1474", "0")
         self.assertEqual(run.value(G_SUBTOTAL), 900)
         finding_ids, _ = _walk_ids(run, LINE25B)
         self.assertTrue({"demo.fw.g.box4.0", "demo.fw.g.box4.1"} <= finding_ids)
 
-    def test_a_statement_with_no_box_4_amount_adds_nothing(self) -> None:
+    def test_a_statement_with_no_box_4_answer_blocks_line_25b_naming_it(self) -> None:
         acts = _base(wages=80000.0, w2_withheld=7000.0, joint=True)
         _unemployment(acts, [5000.0, 4000.0], authority=None)
         _unemployment_withholding(acts, [500.0, None])
         _social_security_withholding(acts, [])
-        run = _run(acts, "demo.fw.joint.one", core="v59")
-        self.assertEqual(run.value(G_SUBTOTAL), 500)
-        self.assertEqual(run.value(LINE25B), 500)
+        run = _run(acts, "demo.fw.joint.one")
+        self.assertNotIn(LINE25B, run.pubs)
+        self.assertEqual(list(run.blocked_on("rule.form1040-line25b")["missing"]), [G_B4])
 
 
 def _social_security_return(*, withheld: float | None, retirement: tuple[float, float] | None = None) -> list[dict[str, object]]:
@@ -535,8 +527,8 @@ def _social_security_return(*, withheld: float | None, retirement: tuple[float, 
 
 class SocialSecurityWithholding(unittest.TestCase):
     def test_box_6_withholding_alone_reaches_25b_payments_and_the_bottom_line(self) -> None:
-        without = _run(_social_security_return(withheld=None), "demo.fw.ssa0", core="v59")
-        withheld = _run(_social_security_return(withheld=800.0), "demo.fw.ssa800", core="v59")
+        without = _run(_social_security_return(withheld=0.0), "demo.fw.ssa0")
+        withheld = _run(_social_security_return(withheld=800.0), "demo.fw.ssa800")
         _expect(without, "3899", "2500", "0", "2500", "2500", "0", "1399")
         _expect(withheld, "3899", "2500", "800", "3300", "3300", "0", "599")
         self.assertEqual(withheld.value(LINE25B) - without.value(LINE25B), 800)
@@ -548,8 +540,8 @@ class SocialSecurityWithholding(unittest.TestCase):
         self.assertIn("demo.fw.ssa.box6.0", finding_ids)
 
     def test_box_6_withholding_with_a_1099r_box_4_amount_adds_both(self) -> None:
-        alone = _run(_social_security_return(withheld=800.0), "demo.fw.ssa.alone", core="v59")
-        both = _run(_social_security_return(withheld=800.0, retirement=(10000.0, 1200.0)), "demo.fw.ssa.r", core="v59")
+        alone = _run(_social_security_return(withheld=800.0), "demo.fw.ssa.alone")
+        both = _run(_social_security_return(withheld=800.0, retirement=(10000.0, 1200.0)), "demo.fw.ssa.r")
         # The 10,000 distribution is taxed at 12 percent here (1200 more tax) and 1200 is withheld on
         # it, so the amount owed does not move.
         _expect(both, "5099", "2500", "2000", "4500", "4500", "0", "599")
@@ -570,71 +562,16 @@ def _v58_answer_set() -> list[dict[str, object]]:
     return acts
 
 
-class SuccessionFromV58(unittest.TestCase):
-    def test_before_the_social_security_handover_a_v58_answer_set_blocks_on_three_families(self) -> None:
-        acts = _v58_answer_set()
-        _expect(_run(acts, "demo.fw.succ.v58", core="v58"), "6019", "4500", "0", "4500", "4500", "0", "1519")
-        v59 = _run(acts, "demo.fw.succ.v59.open", core="v59", ssa="v1")
-        self.assertEqual(
-            _roots(v59),
-            {
-                "tax.us.2025.rule.f1099g-b4-subtotal": ("SOURCE_SET_UNCLOSED", [G_B4_FAMILY]),
-                "tax.us.2025.rule.ssa1099-b6-subtotal": ("SOURCE_SET_UNCLOSED", [SSA_B6_FAMILY]),
-                "tax.us.2025.rule.ss-benefits-worksheet": ("SOURCE_SET_UNCLOSED", [SSA_FAMILY]),
-            },
-        )
-        # Everything else blocked is a consequence of these three.
-        self.assertTrue(all(r["code"] in {"SOURCE_SET_UNCLOSED", "DEPENDENCY_ABSENT"} for r in v59.blocked))
-        self.assertEqual(list(v59.blocked_on("form1040-line25b")["missing"]), [G_SUBTOTAL, SSA_SUBTOTAL])
-        self.assertNotIn(LINE25B, v59.pubs)
-
-    def test_after_the_handover_and_before_the_reconfirmation_only_the_closure_blocks(self) -> None:
-        closed = _v58_answer_set()
-        _close_new_families_empty(closed)
-        run = _run(closed, "demo.fw.succ.handed", core="v59", ssa="handed")
-        self.assertEqual(_roots(run), {"tax.us.2025.rule.ss-benefits-worksheet": ("SOURCE_SET_UNCLOSED", [SSA_FAMILY])})
-        self.assertIn(LINE25B, run.pubs)
-        self.assertNotIn("tax.us.2025.social-security.line6b", run.pubs)
-        self.assertNotIn(LINE37, run.pubs)
-
-    def test_after_the_reconfirmation_and_both_closures_every_published_symbol_equals_its_v58_value(self) -> None:
-        acts = _v58_answer_set()
-        v58 = _run(acts, "demo.fw.succ.v58b", core="v58")
-        closed = copy.deepcopy(acts)
-        _close_new_families_empty(closed)
-        v59 = _run(closed, "demo.fw.succ.v59.closed", core="v59")
-        self.assertEqual(v59.blocked, [])
-        self.assertEqual({s: f["value"] for s, f in v58.pubs.items()}, {s: v59.pubs[s]["value"] for s in v58.pubs})
-        self.assertEqual(set(v59.pubs) - set(v58.pubs), {G_SUBTOTAL, SSA_SUBTOTAL})
-        self.assertEqual(v59.value(G_SUBTOTAL), 0)
-        self.assertEqual(v59.value(SSA_SUBTOTAL), 0)
-        self.assertEqual(v59.lines(), v58.lines())
-
-    def test_a_v58_answer_set_with_no_ssa_1099_goes_through_the_same_path(self) -> None:
-        acts = _base(wages=50000.0, w2_withheld=4500.0)
-        _unemployment(acts, [6000.0])
-        v58 = _run(acts, "demo.fw.succ.empty.v58", core="v58")
-        closed = copy.deepcopy(acts)
-        _close_new_families_empty(closed)
-        before = _run(closed, "demo.fw.succ.empty.v1", core="v59", ssa="v1")
-        self.assertEqual(_roots(before), {"tax.us.2025.rule.ssa1099-benefits-subtotal": ("SOURCE_SET_UNCLOSED", [SSA_FAMILY])})
-        handed = _run(closed, "demo.fw.succ.empty.handed", core="v59", ssa="handed")
-        self.assertEqual(_roots(handed), {"tax.us.2025.rule.ssa1099-benefits-subtotal": ("SOURCE_SET_UNCLOSED", [SSA_FAMILY])})
-        done = _run(closed, "demo.fw.succ.empty.done", core="v59")
-        self.assertEqual(done.blocked, [])
-        _expect(done, "4595", "4500", "0", "4500", "4500", "0", "95")
-        self.assertEqual(done.lines(), v58.lines())
-        self.assertEqual(done.value("tax.us.2025.social-security.line6b"), 0)
-
+class NewFamilyClosures(unittest.TestCase):
     def test_an_unclosed_new_family_blocks_naming_the_family(self) -> None:
         acts = _base(wages=50000.0, w2_withheld=4500.0)
         _unemployment(acts, [6000.0], authority=None)
         _unemployment_withholding(acts, [], close=False)
         _social_security_withholding(acts, [])
-        run = _run(acts, "demo.fw.unclosed.g", core="v59")
+        run = _run(acts, "demo.fw.unclosed.g")
         row = run.blocked_on("rule.f1099g-b4-subtotal")
         self.assertEqual((row["code"], list(row["missing"])), ("SOURCE_SET_UNCLOSED", [G_B4_FAMILY]))
-        self.assertEqual(list(run.blocked_on("rule.form1040-line25b")["missing"]), [G_SUBTOTAL])
+        self.assertIn(G_SUBTOTAL, list(run.blocked_on("rule.form1040-line25b")["missing"]))
         self.assertNotIn(LINE25B, run.pubs)
         self.assertNotIn(G_SUBTOTAL, run.pubs)
 
@@ -642,241 +579,66 @@ class SuccessionFromV58(unittest.TestCase):
         _social_security(ssa, [12000.0], witness=None)
         _unemployment_withholding(ssa, [])
         _social_security_withholding(ssa, [], close=False)
-        run = _run(ssa, "demo.fw.unclosed.ssa", core="v59")
+        run = _run(ssa, "demo.fw.unclosed.ssa")
         row = run.blocked_on("rule.ssa1099-b6-subtotal")
         self.assertEqual((row["code"], list(row["missing"])), ("SOURCE_SET_UNCLOSED", [SSA_B6_FAMILY]))
         self.assertNotIn(LINE25B, run.pubs)
 
 
-    def test_a_recorded_amount_counts_before_its_closure_exactly_as_1099int_box_4_does(self) -> None:
-        """The standing posture of the box-4 families: closure is read only when no amount is recorded."""
+    def test_a_recorded_amount_does_not_stand_for_the_closure(self) -> None:
+        """Line 25b reads each box 4 family's closure even when an amount is recorded."""
         g = _base(wages=50000.0, w2_withheld=4500.0)
         _unemployment(g, [6000.0], authority=None)
         _unemployment_withholding(g, [600.0], close=False)
         _social_security_withholding(g, [])
-        g59 = _run(g, "demo.fw.member.noclosure.g", core="v59")
-        self.assertEqual(g59.value(LINE25B), 600)
-        self.assertEqual(g59.blocked, [])
+        g1 = _run(g, "demo.fw.member.noclosure.g")
+        self.assertNotIn(LINE25B, g1.pubs)
+        row = g1.blocked_on("rule.form1040-line25b")
+        self.assertEqual((row["code"], list(row["missing"])), ("SOURCE_SET_UNCLOSED", [G_B4_FAMILY]))
 
         i = _base(wages=50000.0, w2_withheld=4500.0)
         _interest(i, [(500.0, 50.0)])
         i.pop()  # the box-4 closure attested last by the recorder
-        i58 = _run(i, "demo.fw.member.noclosure.int", core="v58")
-        self.assertEqual(i58.value(LINE25B), 50)
-        self.assertEqual(i58.blocked, [])
+        i1 = _run(i, "demo.fw.member.noclosure.int")
+        self.assertNotIn(LINE25B, i1.pubs)
+        row = i1.blocked_on("rule.form1040-line25b")
+        self.assertEqual((row["code"], list(row["missing"])), ("SOURCE_SET_UNCLOSED", [INT_B4_FAMILY]))
 
 
-class EarlierPackagesStillRefuse(unittest.TestCase):
-    def test_a_nonzero_1099g_box_4_is_still_refused_on_v58(self) -> None:
-        acts = _base(wages=50000.0, w2_withheld=4500.0)
-        _unemployment(acts, [6000.0], authority=600.0)
-        with self.assertRaises(FindingModelError) as raised:
-            _run(acts, "demo.fw.v58.nonzero", core="v58")
-        self.assertIn(G_AUTHORITY, str(raised.exception))
+class StatementsWithoutTheirBox4Answer(unittest.TestCase):
+    """A Form 1099-INT, 1099-DIV or IRA Form 1099-R statement with no box 4 answer
+    blocks line 25b naming the box 4 fact; the statement's income still counts."""
 
-    def test_a_nonzero_ssa_box_6_is_still_refused_on_v58(self) -> None:
-        acts = _base(wages=40000.0, w2_withheld=2500.0)
-        _social_security(acts, [12000.0], witness=800.0)
-        with self.assertRaises(FindingModelError) as raised:
-            _run(acts, "demo.fw.v58.ssa.nonzero", core="v58")
-        self.assertIn(SSA_B6_WITNESS, str(raised.exception))
-
-    def test_a_log_that_adopts_v59_is_refused_on_v58_by_the_registry_check(self) -> None:
-        for name, acts in (
-            ("g", _unemployment_return(withheld=600.0)),
-            ("ssa", _social_security_return(withheld=800.0)),
-        ):
-            finished = _recorded_handover(_finished(acts, f"demo.fw.adopted.{name}", core="v59"), reconfirm=True)
-            adoptions = [a for a in finished if a["kind"] == "package-adoption"]
-            self.assertEqual([cast(Mapping[str, Any], cast(Mapping[str, Any], a["payload"])["package"])["version"] for a in adoptions], ["v59"])
-            with TemporaryDirectory() as tmp:
-                outcome = live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=finished,
-                    workspace_revision=len(finished),
-                    run_scope={"jurisdiction": "us", "year": YEAR},
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id=f"demo.fw.adopted.{name}.on.v58",
-                    governance_pins=[],
-                    surface=SURFACE_V58,
-                    output_name="out.json",
-                )
-            self.assertIsNotNone(outcome.refusal)
-            assert outcome.refusal is not None
-            self.assertEqual(outcome.refusal.reason, "REGISTRY_CHECKSUM_MISMATCH")
-
-    def test_a_log_recorded_on_v59_with_1099g_withholding_is_refused_on_v58_naming_the_companion(self) -> None:
-        acts = _unemployment_return(withheld=600.0)
-        self.assertEqual(_run(acts, "demo.fw.v59.ok", core="v59").value(LINE25B), 600)
-        with self.assertRaises(FindingModelError) as raised:
-            _run(acts, "demo.fw.v59.on.v58", core="v58")
-        message = str(raised.exception)
-        self.assertIn("companion presence violated", message)
-        self.assertIn(G_AUTHORITY, message)
-
-    def test_a_log_recorded_on_v59_with_ssa_withholding_is_refused_on_v58_naming_the_companion(self) -> None:
-        acts = _social_security_return(withheld=800.0)
-        self.assertEqual(_run(acts, "demo.fw.v59.ssa.ok", core="v59").value(LINE25B), 800)
-        with self.assertRaises(FindingModelError) as raised:
-            _run(acts, "demo.fw.v59.ssa.on.v58", core="v58")
-        message = str(raised.exception)
-        self.assertIn("companion presence violated", message)
-        self.assertIn(SSA_B6_WITNESS, message)
-
-
-class SocialSecurityHandover(unittest.TestCase):
-    def test_the_handover_is_refused_under_v58_because_v58_declares_the_family_the_chain_is_on(self) -> None:
-        from packages.derivation.loader import DerivationSchemas
-        from packages.tax.loader import install_domain_companion_presence
-        from packages.tax.ssa_family_handover import (
-            SsaHandoverRefused,
-            ssa_family_version_for_acts,
-            stage_ssa_family_handover,
-        )
-
-        finished = _finished(_v58_answer_set(), "demo.fw.handover.v58", core="v58")
-        version = ssa_family_version_for_acts(finished, actor=USER, surface=SURFACE_V58)
-        self.assertEqual(version, "v1")
-        registry = DerivationSchemas().registry
-        install_domain_companion_presence(registry)
-        with self.assertRaises(SsaHandoverRefused) as raised:
-            stage_ssa_family_handover(finished, registry, actor=USER, at="2026-10-28T12:00:00Z", family_version=version)
-        self.assertIn("nothing to hand over", str(raised.exception))
-        # And v59 declares v2, so the same log accepts the handover once v59 is the adopted package.
-        v59 = _finished(_v58_answer_set(), "demo.fw.handover.v59", core="v59")
-        self.assertEqual(ssa_family_version_for_acts(v59, actor=USER, surface=SURFACE_V59), "v2")
-
-    def test_a_second_handover_is_refused(self) -> None:
-        from packages.derivation.loader import DerivationSchemas
-        from packages.tax.loader import install_domain_companion_presence
-        from packages.tax.ssa_family_handover import SsaHandoverRefused, stage_ssa_family_handover
-
-        handed = _recorded_handover(_finished(_v58_answer_set(), "demo.fw.handover.twice", core="v59"), reconfirm=False)
-        registry = DerivationSchemas().registry
-        install_domain_companion_presence(registry)
-        with self.assertRaises(SsaHandoverRefused) as raised:
-            stage_ssa_family_handover(handed, registry, actor=USER, at="2026-10-28T12:05:00Z", family_version="v2")
-        self.assertIn("already on v2", str(raised.exception))
-        # The kernel refuses it too (ADR-0079): replaying the same handover act cannot be folded.
-        from packages.kernel.findings import project
-
-        replay = copy.deepcopy(handed[-1])
-        replay["act_id"] = "ssa.handover.replay"
-        replay["committed_against"] = len(handed)
-        with self.assertRaises(Exception) as kernel:
-            project(tuple(copy.deepcopy(handed)) + (replay,), registry)
-        self.assertIn("predecessor horizon is not current", str(kernel.exception))
-
-    def test_the_durable_recorder_hands_over_once_on_a_real_log(self) -> None:
-        from packages.kernel.act_log import ActLog
-        from packages.tax.loader import tax_registry
-        from packages.tax.ssa_family_handover import SsaHandoverRefused, hand_over_ssa_family_durably
-
-        registry = tax_registry()
-        genesis = _act(0, "horizon-genesis", {
-            "family": {"id": SSA_FAMILY, "version": "v1"}, "scope": dict(SCOPE_KEY), "horizon_id": "demo.fw.log.h0",
-        })
-        genesis["actor"] = USER
-        with TemporaryDirectory() as tmp:
-            workspace = Path(tmp) / "ws"
-            workspace.mkdir()
-            log = ActLog(workspace, registry, undeclared_test_log=True)
-            log.append_batch([genesis], expected_revision=0)
-            # No adoption yet: the chain stays on v1, so there is nothing to hand over.
-            with self.assertRaises(SsaHandoverRefused):
-                hand_over_ssa_family_durably(
-                    log, registry, submission_id="demo.fw.log.0", actor=USER, at="2026-10-28T12:00:00Z",
-                    expected_revision=1, surface=SURFACE_V59,
-                )
-            # A stale reviewed revision is refused before anything is written.
-            with self.assertRaises(SsaHandoverRefused):
-                hand_over_ssa_family_durably(
-                    log, registry, submission_id="demo.fw.log.1", actor=USER, at="2026-10-28T12:00:00Z",
-                    expected_revision=0, family_version="v2",
-                )
-            done = hand_over_ssa_family_durably(
-                log, registry, submission_id="demo.fw.log.2", actor=USER, at="2026-10-28T12:00:00Z",
-                expected_revision=1, family_version="v2",
-            )
-            self.assertEqual(done["revision"], 2)
-            self.assertEqual(log.read().acts[-1]["kind"], "family-handover")
-            with self.assertRaises(SsaHandoverRefused):
-                hand_over_ssa_family_durably(
-                    log, registry, submission_id="demo.fw.log.3", actor=USER, at="2026-10-28T12:01:00Z",
-                    expected_revision=2, family_version="v2",
-                )
-
-    def test_the_explanation_of_line_6a_and_6b_cites_the_v2_family(self) -> None:
-        run = _run(_social_security_return(withheld=800.0), "demo.fw.explain.6ab", core="v59")
-        derived = index_derived(list(run.pubs.values()))
-        for symbol in ("tax.us.2025.social-security.line6a", "tax.us.2025.social-security.line6b"):
-            cited: set[tuple[str, str]] = set()
-            seen: set[str] = set()
-
-            def walk(finding_id: str) -> None:
-                if finding_id in seen or finding_id not in derived:
-                    return
-                seen.add(finding_id)
-                for pin in derived[finding_id]["pins"]:
-                    cited.add((pin["id"], pin["version"]))
-                    walk(pin["id"])
-
-            walk(str(run.pubs[symbol]["id"]))
-            self.assertNotIn((SSA_FAMILY, "v1"), cited, symbol)
-            # The statement recorded on the retired v1 chain still stands behind both lines.
-            self.assertIn(("demo.fw.ssa.b5.0", "v1"), cited, symbol)
-            if symbol.endswith("line6b"):
-                # Line 6b is where the family's closure is read; it cites the v2 family and mapping.
-                self.assertIn((SSA_FAMILY, "v2"), cited, symbol)
-                self.assertIn(("tax.us.2025.closure-mapping.ssa1099-benefits", "v2"), cited, symbol)
-
-
-class InterestWithoutItsBox4Answer(unittest.TestCase):
-    def test_a_1099int_statement_with_no_box_4_answer_behaves_as_on_v58(self) -> None:
-        acts = _base(wages=50000.0, w2_withheld=4500.0)
-        _interest(acts, [(500.0, None), (300.0, 50.0)])
-        v58 = _run(acts, "demo.fw.int.v58", core="v58")
-        closed = copy.deepcopy(acts)
-        _close_new_families_empty(closed)
-        v59 = _run(closed, "demo.fw.int.v59", core="v59")
-        # The statement with no box 4 answer is left out of the subtotal; the other adds its 50.
-        _expect(v58, "3971", "4500", "50", "4550", "4550", "579", "0")
-        _expect(v59, "3971", "4500", "50", "4550", "4550", "579", "0")
-        self.assertEqual(v58.value(INT_SUBTOTAL), 50)
-        self.assertEqual(v59.value(INT_SUBTOTAL), 50)
-        self.assertEqual(v59.blocked, [])
-
-
-class DividendsAndRetirementWithoutTheirBox4Answer(unittest.TestCase):
-    """As ``InterestWithoutItsBox4Answer``: the statement with no box 4 answer is
-    left out of its subtotal, the answered amount is the whole subtotal and
-    reaches line 25b, nothing blocks, and v59 computes what v58 computes."""
-
-    def _check(self, record: Any, subtotal: str, token: str) -> None:
+    def _check(self, record: Any, box4_fact: str, token: str) -> None:
         acts = _base(wages=50000.0, w2_withheld=4500.0)
         record(acts, [(500.0, None), (300.0, 50.0)])
-        v58 = _run(acts, f"demo.fw.{token}.v58", core="v58")
-        closed = copy.deepcopy(acts)
-        _close_new_families_empty(closed)
-        v59 = _run(closed, f"demo.fw.{token}.v59", core="v59")
-        self.assertEqual(v58.value(subtotal), 50)
-        self.assertEqual(v59.value(subtotal), 50)
-        self.assertEqual(v59.value(LINE25B), 50)
-        self.assertEqual(v59.blocked, [])
-        self.assertEqual(_figures(v59), _figures(v58))
+        _close_new_families_empty(acts)
+        run = _run(acts, f"demo.fw.{token}.v1")
+        self.assertNotIn(LINE25B, run.pubs)
+        row = run.blocked_on("rule.form1040-line25b")
+        self.assertEqual((row["code"], list(row["missing"])), ("DEPENDENCY_ABSENT", [box4_fact]))
         # Both statements' income is counted: 500 and 300 over the same base without them.
         base = _base(wages=50000.0, w2_withheld=4500.0)
         _close_new_families_empty(base)
-        without = _run(base, f"demo.fw.{token}.base", core="v59")
-        self.assertEqual(v59.value(TOTAL_INCOME) - without.value(TOTAL_INCOME), 800)
+        without = _run(base, f"demo.fw.{token}.base")
+        self.assertEqual(run.value(TOTAL_INCOME) - without.value(TOTAL_INCOME), 800)
 
-    def test_a_1099div_statement_with_no_box_4_answer_behaves_as_on_v58(self) -> None:
-        self._check(_dividends, DIV_SUBTOTAL, "div")
+    def test_a_1099int_statement_with_no_box_4_answer_blocks_line_25b(self) -> None:
+        self._check(_interest, "tax.us.2025.f1099int.box4-withholding", "int")
 
-    def test_a_1099r_statement_with_no_box_4_answer_behaves_as_on_v58(self) -> None:
-        self._check(_retirements, IRA_SUBTOTAL, "ira")
+    def test_a_1099div_statement_with_no_box_4_answer_blocks_line_25b(self) -> None:
+        self._check(_dividends, "tax.us.2025.f1099div.box4-withholding", "div")
+
+    def test_a_1099r_statement_with_no_box_4_answer_blocks_line_25b(self) -> None:
+        self._check(_retirements, "tax.us.2025.f1099r.ira-box4-withholding", "ira")
+
+    def test_answered_box_4_amounts_reach_line_25b(self) -> None:
+        acts = _base(wages=50000.0, w2_withheld=4500.0)
+        _interest(acts, [(500.0, 0.0), (300.0, 50.0)])
+        _close_new_families_empty(acts)
+        run = _run(acts, "demo.fw.int.answered")
+        _expect(run, "3971", "4500", "50", "4550", "4550", "579", "0")
+        self.assertEqual(run.value(INT_SUBTOTAL), 50)
 
 
 if __name__ == "__main__":

@@ -9,11 +9,6 @@ Reconciliation patch): superseding an input displaces every derived finding
 that stood on it, and a fresh run publishes the successor.
 """
 
-import pytest
-
-pytest.skip('Stage 2A-2: runs on a core-calculations version or content file the squash removed; retarget onto core v1 in Stage 2A-3', allow_module_level=True)
-
-
 import json
 import unittest
 from pathlib import Path
@@ -24,9 +19,10 @@ from packages.derivation.projection import workspace_currency
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import InputFinding, RunContext, SourceFact, run
 from packages.kernel.read_models import build_read_model
+from tests import core_v1
 
 WORKSPACE = Path("packages/sample_data/tax/workspaces/w2_correction_cascade")
-RULE = json.loads(Path("packages/content/tax/2025/rule.wages-line1a.json").read_text("utf-8"))
+RULE = core_v1.load_content("rule.wages-line1a.json")
 
 ADOPTION_PIN = {"role": "adoption", "id": "tax.us.2025.package.first-tax-slice", "version": "v1"}
 GOV_PINS = [{"role": "governance", "id": "governance.constitution", "version": "v1"}]

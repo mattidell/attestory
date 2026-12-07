@@ -22,6 +22,7 @@ from packages.derivation.production_resolver import (
 from packages.tax.loader import TAX_CONTENT_DIR
 from packages.tax.ssa_benefits import SsaBenefitsError
 from tests.test_form1099r_ira_line4b_track2 import _ira_acts
+from tests import core_v1
 from tests.test_form1099g_box1_schedule1_line7 import (
     _act,
     _attested,
@@ -82,7 +83,7 @@ SCOPE_TOKENS = (
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _scope_id(token: str) -> str:

@@ -1,0 +1,350 @@
+"""Run an act list written for a removed core on the current core (v1).
+
+Stage 2A squashed the core-calculations package to ``v1``. The shared test
+builders (the capital-gain-distribution base, the Form 1099-G, SSA-1099 and
+Form 1098-E layers, the child-credit and withholding layers) record a return
+the way the core they were written for asked for it. The current core reads
+the same facts, plus closures and answers later cores added, and no longer
+has a few families and fact types earlier cores had.
+
+``upgrade`` keeps everything the scenario records and makes it runnable on
+the current core:
+
+- every bundle adoption carries the current package's body of that bundle;
+  a bundle the current package does not have is left out;
+- every family pin carries the current package's family version; an act on a
+  family the current package does not have is left out, with the assertions
+  keyed on its horizons;
+- an assertion of a fact type no current bundle declares is left out;
+- every finding carries the current finding schema;
+- a package adoption is left out (``_finish`` appends the current one).
+
+Then the return is completed from the reference outputs' complete base return
+(``demo/coverage/wages-50000``, the same builder chain migrated to the
+current core by ``tools/reference_outputs.py``): a family the scenario never
+opened is opened and closed as the base does (with the entities, members and
+statement facts on it), and a return-level answer (keyed on the tax year
+only) the scenario does not give is given as the base gives it. A statement
+fact keyed on the scenario's own entities is never invented. A scenario that
+leaves a return-level answer out on purpose names it in ``withhold``. A joint
+return that never states the spouse's age and blindness states them false
+(the base return is single, so it has no answer to copy).
+
+Synthetic ``demo.*`` data only; test code only.
+"""
+
+from __future__ import annotations
+
+import copy
+import re
+from functools import cache
+from typing import Any, Mapping, Sequence
+
+from tools import reference_outputs as ro
+from tools.package_successor import load_corpus
+
+Json = dict[str, Any]
+
+BASE_KEY = "demo/coverage/wages-50000"
+_HORIZON_KEY = re.compile(r"(?:^|[|,])family-horizon=([^,]+)")
+
+
+@cache
+def _corpus() -> Mapping[tuple[str, str], Json]:
+    corpus, _ = load_corpus(ro.CONTENT)
+    return corpus
+
+
+@cache
+def _bundles() -> dict[str, Json]:
+    """Current bundle id -> its body in the current package."""
+    return {
+        bundle_id: _corpus()[bundle_id, version]
+        for bundle_id, version in ro._member_versions("fact-type-bundle").items()
+    }
+
+
+@cache
+def _bundle_of_type() -> dict[str, str]:
+    """Fact type -> the current bundle that declares it (the first, by id)."""
+    found: dict[str, str] = {}
+    for bundle_id in sorted(_bundles()):
+        for fact_type in _bundles()[bundle_id].get("fact_types", ()):
+            found.setdefault(fact_type["id"], bundle_id)
+    return found
+
+
+@cache
+def _families() -> dict[str, str]:
+    return dict(ro._member_versions("source-family"))
+
+
+@cache
+def _base() -> tuple[Json, ...]:
+    """The reference complete base return, materialized, without its adoption."""
+    acts = ro.materialize(ro.load_inputs()[BASE_KEY])
+    return tuple(act for act in acts if act["kind"] != "package-adoption")
+
+
+def base_return() -> list[Json]:
+    """A copy of the complete current-core base return (no package adoption).
+
+    Single filer, one W-2 with wages 50,000 and 4,500 withheld, standard
+    deduction, every closure and absence answer the current core asks;
+    a run publishes the bottom line.
+    """
+    return copy.deepcopy(list(_base()))
+
+
+def _finding(payload: Mapping[str, Any]) -> Json | None:
+    finding = payload.get("finding")
+    if finding is None and isinstance(payload.get("member"), dict):
+        finding = payload["member"].get("finding")
+    return finding if isinstance(finding, dict) else None
+
+
+def _type(fact_id: str) -> str:
+    return fact_id.split("|", 1)[0]
+
+
+def _horizon(fact_id: str) -> str | None:
+    found = _HORIZON_KEY.search(fact_id)
+    return found.group(1) if found else None
+
+
+def _entities(fact_id: str) -> set[str]:
+    """The entity ids a fact id is keyed on (every key but the tax year and horizon)."""
+    if "|" not in fact_id:
+        return set()
+    keys = fact_id.split("|", 1)[1].split(",")
+    return {
+        key.split("=", 1)[1] for key in keys
+        if "=" in key and key.split("=", 1)[0] not in ("tax-year", "family-horizon")
+    }
+
+
+def _horizons_of(payload: Mapping[str, Any]) -> list[str]:
+    found = [str(payload["horizon_id"])] if "horizon_id" in payload else []
+    successor = payload.get("successor")
+    if isinstance(successor, dict) and "id" in successor:
+        found.append(str(successor["id"]))
+    return found
+
+
+_SPOUSE_FACTS = ("tax.us.2025.spouse-over-65", "tax.us.2025.spouse-blind")
+
+
+def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str, ...]) -> list[Json]:
+    """A joint return's spouse age and blindness, stated false when the scenario leaves them out.
+
+    The current core reads both on a joint return (the base return is single, so it has no
+    answer to copy); a scenario written for an earlier core never stated them.
+    """
+    joint = any(
+        (f := _finding(act.get("payload") or {})) is not None
+        and str(f.get("fact_id", "")).startswith("tax.us.2025.filing-status|")
+        and f.get("value") == "married_filing_jointly"
+        for act in kept
+    )
+    if not joint:
+        return []
+    out: list[Json] = []
+    for fact_type in _SPOUSE_FACTS:
+        fact_id = f"{fact_type}|tax-year=2025"
+        if fact_id in asserted or fact_type.startswith(withhold):
+            continue
+        out.append({
+            "schema": "act.v1", "act_id": f"demo.upgrade.{fact_type.rsplit('.', 1)[-1]}", "kind": "assertion",
+            "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
+            "payload": {"finding": {
+                "schema": ro.newest_finding_schema(), "id": f"demo.upgrade.{fact_type.rsplit('.', 1)[-1]}",
+                "fact_id": fact_id, "value": False, "basis": "attested", "evidence_ids": [],
+            }},
+        })
+    return out
+
+
+def upgrade(
+    acts: Sequence[Mapping[str, Any]],
+    *,
+    complete: bool = True,
+    withhold: tuple[str, ...] = (),
+    inject_bundles: bool | None = None,
+) -> list[Json]:
+    """``acts`` made runnable on the current core (see the module docstring).
+
+    ``withhold`` names fact-type prefixes the completion must not answer
+    (including baseline family members and horizon-keyed closures): a scenario
+    that leaves such an answer out on purpose (to see the rule that needs it
+    block) passes them.
+
+    ``inject_bundles`` controls whether undeclared bundles are auto-adopted;
+    it defaults to ``complete`` so ``complete=False`` admission tests never
+    receive unrequested bundles unless they explicitly opt in.
+    """
+    bundles = _bundles()
+    declared = _bundle_of_type()
+    families = _families()
+    schema = ro.newest_finding_schema()
+
+    adopted: set[str] = set()
+    opened: set[str] = set()
+    asserted: set[str] = set()
+    entities: set[str] = set()
+    supports: set[str] = set()
+    dead: set[str] = set()
+    kept: list[Json] = []
+    for raw in acts:
+        act = copy.deepcopy(dict(raw))
+        kind = act.get("kind")
+        payload = act.get("payload")
+        if kind == "package-adoption" or not isinstance(payload, dict):
+            if kind != "package-adoption":
+                kept.append(act)
+            continue
+        if kind == "bundle-adoption":
+            body = payload.get("bundle") or {}
+            bundle_id = body.get("id")
+            if bundle_id not in bundles:
+                continue
+            payload["bundle"] = copy.deepcopy(bundles[bundle_id])
+            adopted.add(bundle_id)
+            kept.append(act)
+            continue
+        if isinstance(payload.get("family"), dict):
+            family_id = payload["family"].get("id")
+            if family_id not in families:
+                dead.update(_horizons_of(payload))
+                continue
+            payload["family"] = {"id": family_id, "version": families[family_id]}
+            if kind == "horizon-genesis":
+                opened.add(family_id)
+        finding = _finding(payload)
+        if finding is not None:
+            fact_id = str(finding.get("fact_id", ""))
+            if _type(fact_id) not in declared or _horizon(fact_id) in dead:
+                continue
+            finding["schema"] = schema
+            asserted.add(fact_id)
+        if kind == "entity-introduced":
+            entities.add(str(payload["entity"]["id"]))
+        for key in ("evidence", "contribution"):
+            if isinstance(payload.get(key), dict):
+                supports.add(str(payload[key].get("id")))
+        kept.append(act)
+
+    do_inject = complete if inject_bundles is None else inject_bundles
+    declared_by_adopted = {
+        str(fact_type["id"])
+        for bundle_id in adopted
+        for fact_type in bundles[bundle_id].get("fact_types", ())
+    }
+    needed: set[str] = set()
+    if do_inject:
+        needed.update(
+            declared[fact_type]
+            for act in kept
+            if isinstance(act.get("payload"), dict)
+            and (f := _finding(act["payload"])) is not None
+            and (fact_type := _type(str(f.get("fact_id", "")))) not in declared_by_adopted
+        )
+    filled: list[Json] = []
+    if complete and kept:
+        filled_horizons: set[str] = set()
+        withheld_horizons: set[str] = set()
+        member_entities: set[str] = set()  # entities of the members the completion records
+        for act in copy.deepcopy(list(_base())):
+            kind, payload = act["kind"], act["payload"]
+            if kind == "bundle-adoption":
+                if do_inject:
+                    needed.add(payload["bundle"]["id"])
+                continue
+            if kind == "entity-introduced":
+                if payload["entity"]["id"] not in entities:
+                    filled.append(act)
+                continue
+            if kind in ("evidence-submitted", "contribution"):
+                key = "evidence" if kind == "evidence-submitted" else "contribution"
+                if payload[key]["id"] not in supports:
+                    filled.append(act)
+                continue
+            if isinstance(payload.get("family"), dict):
+                if payload["family"]["id"] in opened:
+                    continue
+                act_horizons = _horizons_of(payload)
+                member = _finding(payload)
+                if (
+                    any(h in withheld_horizons for h in act_horizons)
+                    or (member is not None and _type(str(member["fact_id"])).startswith(withhold))
+                ):
+                    withheld_horizons.update(act_horizons)
+                    continue
+                filled_horizons.update(act_horizons)
+                if member is not None:
+                    member_entities.update(_entities(str(member["fact_id"])))
+                filled.append(act)
+                continue
+            finding = _finding(payload)
+            if finding is None:
+                continue
+            fact_id = str(finding["fact_id"])
+            if _type(fact_id).startswith(withhold):
+                continue
+            horizon = _horizon(fact_id)
+            if horizon is not None:
+                if horizon in filled_horizons and horizon not in withheld_horizons:
+                    filled.append(act)
+                continue
+            if fact_id in asserted:
+                continue
+            named = _entities(fact_id)
+            if named and not named <= member_entities:
+                continue
+            filled.append(act)
+        filled.extend(_spouse_facts(kept, asserted, withhold))
+    prefix = (
+        [
+            {"schema": "act.v1", "act_id": f"demo.upgrade.bundle.{bundle_id}", "kind": "bundle-adoption",
+             "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
+             "payload": {"bundle": copy.deepcopy(bundles[bundle_id])}}
+            for bundle_id in sorted(needed - adopted)
+        ]
+        if do_inject
+        else []
+    )
+    out = prefix + kept + filled
+    seen: set[str] = set()
+    for index, act in enumerate(out):
+        act_id = str(act.get("act_id", f"demo.upgrade.{index}"))
+        if act_id in seen:
+            act_id = f"{act_id}.u{index}"
+        seen.add(act_id)
+        act["act_id"] = act_id
+        act["committed_against"] = index
+    return out
+
+
+def finish(
+    acts: Sequence[Mapping[str, Any]], *, note: str, withhold: tuple[str, ...] = (),
+    actor: str = ro.SCOPE_USER,
+) -> list[Json]:
+    """``upgrade(acts)`` with the current core's adoption appended (any earlier one dropped).
+
+    An empty ``acts`` gives the adoption alone.
+    """
+    from tests import core_v1
+
+    built = upgrade(acts, withhold=withhold) if acts else []
+    built.append({
+        "schema": "act.v1",
+        "act_id": f"demo.upgrade.adopt.{len(built):03d}",
+        "kind": "package-adoption",
+        "actor": actor,
+        "at": "2026-08-08T12:00:00Z",
+        "committed_against": len(built),
+        "payload": core_v1.adoption_payload(revision=len(built), scope=dict(ro.RUN_SCOPE), note=note),
+    })
+    for index, act in enumerate(built):
+        act["committed_against"] = index
+        act["actor"] = actor
+    return built

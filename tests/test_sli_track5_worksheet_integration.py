@@ -58,6 +58,7 @@ from packages.tax.sli_relationship_recording import introduce_borrowing_referenc
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track4_support_chain as track4
 from tests.support import act, demo_entity
+from tests import core_v1
 
 # Integration by construction: every case builds a full synthetic return in a
 # saved ActLog and runs the whole core calculations package on both runners.
@@ -106,8 +107,7 @@ COMMON = tuple(tail for tail in ANSWER_TAILS if tail != REPLACED)
 
 
 def _load(name: str) -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads((CONTENT / name).read_text("utf-8"))
-    return loaded
+    return core_v1.load_content(name)
 
 
 # ---------------------------------------------------------------------------

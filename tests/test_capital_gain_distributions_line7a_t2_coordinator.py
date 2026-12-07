@@ -16,6 +16,7 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
 
 REPO = Path(__file__).resolve().parent.parent
 CONTENT = REPO / "packages" / "content" / "tax" / "2025"
@@ -99,7 +100,7 @@ def _cgd_t2_acts(
         "exception1.bundle.json",
         "qdcg.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.cgd.t2.employer", "kind": "tax.us.employer", "label": "Synthetic employer"}})
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.cgd.t2.w2", "kind": "tax.us.w2-slip", "label": "Synthetic W-2"}})

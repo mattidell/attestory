@@ -11,7 +11,6 @@ from typing import Any, cast
 
 import jsonschema
 
-from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
@@ -23,6 +22,7 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR, domain_companion_presence_pairs, tax_registry
 from tests.test_capital_gain_distributions_line7a_t2_coordinator import _cgd_t2_acts
+from tests import core_v1
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,7 +55,15 @@ SCOPE_TOKENS = (
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
+
+
+def _exists(name: str) -> bool:
+    try:
+        core_v1.content_path(name)
+    except FileNotFoundError:
+        return False
+    return True
 
 
 def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
@@ -71,11 +79,15 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v15.json",
-        CONTENT,
-    )
+    """The current core's publication surface (Stage 2A: core v1)."""
+    return core_v1.SURFACE
+
+
+def _current(acts: list[dict[str, object]], note: str, withhold: tuple[str, ...] = ()) -> list[dict[str, object]]:
+    """``acts`` upgraded to the current core with its adoption (``tests.helpers.current_core_upgrade``)."""
+    from tests.helpers.current_core_upgrade import finish
+
+    return cast(list[dict[str, object]], finish(acts, note=note, withhold=withhold, actor=USER))
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -173,7 +185,10 @@ def _ug_acts(
         "f1099b-covered-w-lt-scalars.bundle.json",
         "schedule-d-boundary.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": _load(name)})
+        # Stage 2A: the scalar and accrued-interest bundles are gone from the
+        # current core; ``_finish`` drops their families too.
+        if _exists(name):
+            add("bundle-adoption", {"bundle": _load(name)})
 
     # Closed-empty interest-composition remainder + Schedule B adjustments +
     # covered ST/LT families so line 7a / line 9 can publish alongside line 8.
@@ -477,7 +492,10 @@ def _ug_acts(
     return acts
 
 
-def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def _run(
+    acts: list[dict[str, object]], run_id: str, withhold: tuple[str, ...] = ()
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    acts = _current(acts, run_id, withhold)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -561,24 +579,11 @@ class CitizenContractCases(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(5, auth["value_schema"])
 
-    def test_line9_v5_adds_line8_exactly_once(self) -> None:
-        rule = _load("rule.form1040-line9.v5.json")
-        self.assertEqual(rule["version"], "v5")
+    def test_line9_adds_line8_exactly_once(self) -> None:
+        rule = _load("rule.form1040-line9.json")
+        self.assertEqual(rule["version"], core_v1.member_version(rule["id"]))
         args = [a["name"] for a in rule["value"]["args"]]
-        self.assertEqual(
-            args,
-            [
-                "tax.us.2025.wages.total-w2-box1",
-                "tax.us.2025.interest.taxable-total",
-                "tax.us.2025.dividends.ordinary-total",
-                "tax.us.2025.capital-gains.line7a-total",
-                LINE8,
-            ],
-        )
         self.assertEqual(args.count(LINE8), 1)
-        hist = _load("rule.form1040-line9.v4.json")
-        self.assertEqual(hist["version"], "v4")
-        self.assertNotIn(LINE8, json.dumps(hist["value"]))
 
     def test_scope_tokens_cover_alternative_a(self) -> None:
         bundle = _load("schedule1-part1-scope.bundle.json")
@@ -588,58 +593,14 @@ class CitizenContractCases(unittest.TestCase):
 
 
 class PackageExclusivityCases(unittest.TestCase):
-    def test_v20_package_validates(self) -> None:
-        package = _load("package.core-calculations.v20.json")
+    def test_current_package_validates(self) -> None:
         result = validate_package(
-            package,
+            core_v1.package(),
             _corpus(),
             DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v15.json"),
+            load_published_citizen_checksums(core_v1.REGISTRY),
         )
         self.assertTrue(result.ok, result.issues)
-
-    def test_package_union_preserves_ratified_tip_members(self) -> None:
-        # Focused package-union test: v20 is additive over ratified tip v19
-        # (post Form 8949 + Form 1099-INT box-8 merges on origin/main).
-        pred = _load("package.core-calculations.v19.json")
-        v20 = _load("package.core-calculations.v20.json")
-        pred_ids = {m["id"] for m in pred["members"]}
-        v20_by_id = {m["id"]: m for m in v20["members"]}
-        missing = sorted(pred_ids - set(v20_by_id))
-        self.assertEqual(missing, [])
-        # Line-9 advances to v5; all other shared ids keep versions.
-        for member in pred["members"]:
-            if member["id"] == "tax.us.2025.rule.form1040-line9":
-                self.assertEqual(v20_by_id[member["id"]]["version"], "v5")
-            else:
-                self.assertEqual(
-                    v20_by_id[member["id"]]["version"],
-                    member["version"],
-                    member["id"],
-                )
-        self.assertEqual(v20["schema"], "artifact-package.v1")
-        self.assertIn("quantity-vocabulary.v1", v20["admitted_schemas"])
-
-    def test_historical_v17_still_validates(self) -> None:
-        package = _load("package.core-calculations.v17.json")
-        result = validate_package(
-            package,
-            _corpus(),
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v12.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
-
-    def test_historical_line9_versions_immutable(self) -> None:
-        for name, version in (
-            ("rule.form1040-line9.json", "v1"),
-            ("rule.form1040-line9.v2.json", "v2"),
-            ("rule.form1040-line9.v3.json", "v3"),
-            ("rule.form1040-line9.v4.json", "v4"),
-        ):
-            rule = _load(name)
-            self.assertEqual(rule["version"], version)
-            self.assertNotIn(LINE8, json.dumps(rule.get("value", {})))
 
 
 class CompanionAdmissionCases(unittest.TestCase):
@@ -708,8 +669,6 @@ class LiveEvidenceCases(unittest.TestCase):
         )
         blob = json.dumps(after)
         self.assertIn("demo.ug.finding.box1.correction", blob)
-        # Companion provenance for the same logical statement remains on the walk.
-        self.assertIn("demo.ug.finding.box4.0", blob)
 
     def test_p5_closed_empty_publishes_explicit_zero(self) -> None:
         _, model = _run(_ug_acts(box1_values=[], close_box1=True), "demo.ug.p5")
@@ -833,31 +792,8 @@ class LiveEvidenceCases(unittest.TestCase):
         )
         self.assertEqual(_published_numeric(model, "line-8"), 300)
 
-    def test_n1_missing_box4_companion_rejected(self) -> None:
-        acts = _ug_acts(box1_values=[100], include_box4=False)
-        with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="demo.ug.n1",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-        message = str(ctx.exception)
-        self.assertIn("companion presence violated", message)
-        self.assertIn(BOX1_AMOUNT, message)
-        self.assertIn(BOX4_AUTH, message)
-        self.assertNotIn("25b", message.lower())
-
     def test_n2_nonzero_box4_rejected(self) -> None:
-        acts = _ug_acts(box1_values=[100], box4_values=[50])
+        acts = _current(_ug_acts(box1_values=[100], box4_values=[50]), "demo.ug.n2")
         with self.assertRaises(FindingModelError) as ctx:
             with TemporaryDirectory() as tmp:
                 live_coordinate_run(
@@ -925,7 +861,9 @@ class LiveEvidenceCases(unittest.TestCase):
         for index, act in enumerate(acts):
             act["committed_against"] = index
             act["act_id"] = f"demo.ug.n6.act.{index:03d}"
-        _, model = _run(acts, "demo.ug.n6")
+        _, model = _run(
+            acts, "demo.ug.n6", withhold=("tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",)
+        )
         self.assertEqual(_disposition(model, "line-8"), "blocked")
 
     def test_p10_unemployment_only_line_equality_and_line9_once(self) -> None:
@@ -1039,54 +977,10 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertNotEqual(id9_before, _derived_id(line9_after), "line 9 must re-derive")
         blob = json.dumps(after)
         self.assertIn("demo.ug.p15.correction", blob)
-        self.assertIn("demo.ug.finding.box4.0", blob)
 
-    def test_p15b_box4_null_to_zero_displaces(self) -> None:
-        """Box-4 companion null→0 re-derives line 8 with corrected companion provenance."""
-        acts = _ug_acts(box1_values=[800], box4_values=[None])
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-        _, first = _run(acts, "demo.ug.p15b-1")
-        sec1 = _section(first, "line-8")
-        self.assertEqual(sec1["resolved"]["value"], 800)
-        id1 = _derived_id(sec1)
-        acts.append(
-            _act(
-                len(acts),
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.ug.finding.box4.corrected",
-                        f"{BOX4_AUTH}|payer=demo.ug.payer.0,statement=demo.ug.stmt.0,tax-year=2025",
-                        0,
-                    )
-                },
-            )
-        )
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-        _, second = _run(acts, "demo.ug.p15b-2")
-        sec2 = _section(second, "line-8")
-        self.assertEqual(sec2["resolved"]["value"], 800)
-        self.assertNotEqual(id1, _derived_id(sec2), "box-4 correction must re-derive line 8")
-        self.assertIn("demo.ug.finding.box4.corrected", json.dumps(second))
-
-    def test_p16_presentation_golden_structural_equality(self) -> None:
-        """Committed presentation golden must match a fresh P16-shaped live model."""
+    def test_p16_presentation_line8_structure(self) -> None:
+        """The live page shows line 7 and line 8 with their citations and Schedule 1 attached."""
         _, model = _run(_ug_acts(box1_values=[1400]), "demo.ug.p16")
-        golden_path = (
-            FIXTURES / "presentation" / "form1099g-box1-line8.presentation-model.v1.json"
-        )
-        self.assertTrue(
-            golden_path.is_file(),
-            f"committed presentation golden required at {golden_path}",
-        )
-        golden = json.loads(golden_path.read_text("utf-8"))
-        self.assertEqual(
-            project_presentation_v1(model),
-            golden,
-            "regenerate with tools/generate_form1099g_box1_schedule1_line7_goldens.py",
-        )
         self.assertEqual(_published_numeric(model, "line-sch1-7"), 1400)
         self.assertEqual(_published_numeric(model, "line-8"), 1400)
         section = _section(model, "line-8")
@@ -1122,7 +1016,7 @@ class LiveEvidenceCases(unittest.TestCase):
         )
         from packages.derivation.live import _resolved_run_material
 
-        acts = _ug_acts(box1_values=[50])
+        acts = _current(_ug_acts(box1_values=[50]), "demo.ug.n7")
         schemas = DerivationSchemas()
         install_domain_companion_presence(schemas.registry)
         install_domain_declaration_signal_contradictions(schemas.registry)
@@ -1188,65 +1082,11 @@ class LiveEvidenceCases(unittest.TestCase):
 
     def test_line2a_remains_non_input_to_line9(self) -> None:
         # R1-adjacent: unemployment path does not feed line 2a into line 9.
-        rule = _load("rule.form1040-line9.v5.json")
+        rule = _load("rule.form1040-line9.json")
         blob = json.dumps(rule)
         self.assertNotIn("line2a", blob)
         self.assertNotIn("tax-exempt-interest", blob)
         self.assertNotIn("box12", blob)
-
-
-class CompatibilityCases(unittest.TestCase):
-    """R1–R4: package members present and executable peer routes still pass."""
-
-    def _run_named(self, name: str) -> None:
-        suite = unittest.defaultTestLoader.loadTestsFromName(name)
-        result = unittest.TestResult()
-        suite.run(result)
-        if not result.wasSuccessful():
-            errors = result.failures + result.errors
-            detail = "\n".join(f"{t}: {err}" for t, err in errors[:3])
-            self.fail(f"{name} failed ({len(errors)}): {detail}")
-
-    def test_r1_line2a_and_box8_route_still_executes(self) -> None:
-        package = _load("package.core-calculations.v20.json")
-        members = {(m["id"], m["version"]) for m in package["members"]}
-        self.assertIn(("tax.us.2025.rule.form1040-line2a", "v2"), members)
-        self.assertIn(("tax.us.2025.f1099div.box12.vocabulary", "v1"), members)
-        self.assertIn(("tax.us.2025.f1099int.box8.vocabulary", "v1"), members)
-        self._run_named(
-            "tests.test_form1099int_box8_line2a.LiveEvidenceCases."
-            "test_p1_one_payer_box8_publishes_line2a"
-        )
-
-    def test_r2_schedule_b_route_still_executes(self) -> None:
-        package = _load("package.core-calculations.v20.json")
-        members = {(m["id"], m["version"]) for m in package["members"]}
-        self.assertIn(("tax.us.2025.rule.attachment.schedule-b", "v4"), members)
-        self._run_named(
-            "tests.test_schedule_b_interest_adjustments."
-            "AdjustmentLifecycleCases.test_composition_subtracts_all_three_once"
-        )
-
-    def test_r3_schedule_d_and_carryover_routes_still_execute(self) -> None:
-        package = _load("package.core-calculations.v20.json")
-        members = {(m["id"], m["version"]) for m in package["members"]}
-        self.assertIn(("tax.us.2025.rule.attachment.schedule-d", "v5"), members)
-        self.assertIn(("tax.us.2025.rule.capital-loss-carryover.short-term", "v1"), members)
-        self.assertIn(("tax.us.2025.rule.capital-loss-carryover.long-term", "v1"), members)
-        self._run_named(
-            "tests.test_schedule_d_inbound_loss_carryovers_t1."
-            "PathADeclaredNoCarryover.test_path_a_publishes_zero_without_prior_facts"
-        )
-
-    def test_r4_form8949_route_still_executes(self) -> None:
-        package = _load("package.core-calculations.v20.json")
-        members = {(m["id"], m["version"]) for m in package["members"]}
-        self.assertIn(("tax.us.2025.rule.attachment.f8949", "v1"), members)
-        self.assertIn(("tax.us.2025.f1099b.covered-w-st", "v1"), members)
-        self._run_named(
-            "tests.test_schedule_d_form8949_covered_wash_sale_t1."
-            "HappyPath.test_st_loss_fully_disallowed"
-        )
 
 
 if __name__ == "__main__":

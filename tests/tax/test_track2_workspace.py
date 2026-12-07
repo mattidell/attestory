@@ -9,11 +9,6 @@ and year alone collides two same-employer slips into one fact, which is
 exactly the failure the accepted slip-keyed identity avoids.
 """
 
-import pytest
-
-pytest.skip('Stage 2A-2: runs on a core-calculations version or content file the squash removed; retarget onto core v1 in Stage 2A-3', allow_module_level=True)
-
-
 import json
 import unittest
 from pathlib import Path
@@ -23,9 +18,10 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.findings import FindingModelError, apply_assertion, project
 from packages.kernel.read_models import build_read_model
 from packages.kernel.schema_registry import SchemaRegistry
+from tests import core_v1
 
 WORKSPACE_ROOT = Path("packages/sample_data/tax/workspaces")
-BUNDLE = json.loads(Path("packages/content/tax/2025/w2.bundle.json").read_text("utf-8"))
+BUNDLE = core_v1.load_content("w2.bundle.json")
 
 BOX1_FACT_TYPE = "tax.us.2025.w2.box1-wages"
 

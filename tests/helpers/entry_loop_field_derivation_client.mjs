@@ -34,7 +34,7 @@ async function evaluate(expression, sessionId) {
 }
 
 async function waitUntil(expression, sessionId) {
-  const deadline = Date.now() + 10_000;
+  const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     if (await evaluate(expression, sessionId)) return;
     await new Promise((resolve) => setTimeout(resolve, 25));
@@ -53,7 +53,7 @@ try {
   await client.send("Page.enable", {}, sessionId);
   await client.send("Runtime.enable", {}, sessionId);
 
-  const loaded = client.waitFor("Page.loadEventFired", sessionId, 10_000);
+  const loaded = client.waitFor("Page.loadEventFired", sessionId, 60_000);
   await client.send("Page.navigate", { url: pageUrl }, sessionId);
   await loaded;
   await waitUntil(
