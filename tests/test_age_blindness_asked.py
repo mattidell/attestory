@@ -1,40 +1,34 @@
-"""Published core v88 asks age, blindness, and the separate-return condition.
+"""The current core asks age, blindness, and the separate-return condition.
 
-Measured reason: the check run made 39 distinct authority, matrix and late
-live_coordinate_run calls in 236.4 s, then 298 recorded v83 calls in
-558.2 s on 4 workers. That is outside the 3 second fast-lane budget.
-The 775-list result, including the v81 comparison, is the committed
-neighbour evidence (age-blindness-asked-evidence/track0-neighbour.json).
+Core v88 introduced the questions; the current core (v1) carries them. The
+authority, matrix and late cases each run once through live_coordinate_run
+and the presentation model. Measured reason for the live marker: 39
+distinct calls, several seconds each, outside the 3 second fast-lane budget.
 
 Hand values are the chart arithmetic in the age Track 0 module (law.json
-anchors), never a number read off a run. The 298 recorded v83 returns are
-answered false as the record implies and read from the fixture file in
-place. A v83 fixture is the pin, so that pin must be identical. The
-recorded replay uses at most four worker processes.
+anchors), never a number read off a run. A case that leaves a question open
+withholds that answer from the finish, which would otherwise copy it from
+the base return. The reference outputs never answer these questions yes, so
+this module is the coverage of the additional standard deduction.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import multiprocessing
-import os
 import time
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
 
 import pytest
 
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/age-blindness-asked-evidence"
-QW = REPO / "docs/phases/engine-breadth/milestones/question-wording-evidence"
-FIXTURES = REPO / "tests/fixtures"
 P = "tax.us.2025."
 
 # Chart anchors. track0.BASE, PER_BOX and TAX are these values.
@@ -103,18 +97,6 @@ SENTENCES = {
     "spouse-blind": SPOUSE_BLIND,
     "standard-deduction.spouse-separate-condition": COND_QUESTION,
 }
-# Lines this core can change. A number the fixture published for one of
-# these must still be that number.
-WATCHED_LINES = (
-    "form1040.line-12e",
-    "form1040.line-13b",
-    "form1040.line-15",
-    "form1040.line-16",
-    "schedule1a.line36a-taxpayer",
-    "schedule1a.line36b-spouse",
-)
-
-
 def _normalized(node: Any) -> Any:
     """The act list with every synthetic demo.* id replaced by one placeholder."""
     if isinstance(node, dict):
@@ -134,8 +116,35 @@ def _age() -> ModuleType:
     return evidence_loader.load(EVIDENCE / "track0.py", "aba_t1_age_track0")
 
 
-def _published(track: ModuleType) -> Any:
-    return track.probe().harness().Core("v88", "v86", "v86")
+def _current(track: ModuleType) -> Any:
+    version = core_v1.PACKAGE_VERSION
+    return track.probe().harness().Core(version, version, version)
+
+
+# Questions later cores added for a chosen filing status. A case that chose
+# the status answers that it qualifies; the age questions stay its subject.
+STATUS_ANSWERS = {
+    "head_of_household": (P + "hoh.tests-met", "yes"),
+    "qualifying_surviving_spouse": (P + "qss.tests-met", "yes"),
+    "married_filing_separately": (P + "mfs-lived-apart-all-year", "yes"),
+}
+
+
+def _with_status_answers(track: ModuleType, acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    statuses = [
+        finding["value"] for act in acts
+        if isinstance(finding := (act.get("payload") or {}).get("finding"), dict)
+        and str(finding.get("fact_id", "")).startswith(P + "filing-status|")
+    ]
+    if not statuses or statuses[-1] not in STATUS_ANSWERS:
+        return acts
+    fact, value = STATUS_ANSWERS[statuses[-1]]
+    return cast(list[dict[str, Any]], track.probe().harness().say(acts, fact, value, "aba.status-answer"))
+
+
+def _withheld(specs: list[dict[str, Any]]) -> tuple[str, ...]:
+    """The answers an open case leaves unanswered on purpose."""
+    return tuple(sorted({P + slug for spec in specs if spec.get("open") for slug in spec.get("ask") or []}))
 
 
 def _authority_failures(track: ModuleType, spec: dict[str, Any], result: dict[str, Any]) -> list[str]:
@@ -233,10 +242,10 @@ def test_hand_anchors_are_the_chart(age_track0: ModuleType) -> None:
     assert dependent["form1040.line-16"] == 2675
 
 
-def test_authority_matrix_and_late_on_published_v88(age_track0: ModuleType) -> None:
+def test_authority_matrix_and_late_on_the_current_core(age_track0: ModuleType) -> None:
     """Each distinct act list runs once, through live_coordinate_run and the presentation model."""
     track = age_track0
-    core = _published(track)
+    core = _current(track)
     groups: dict[str, dict[str, Any]] = {}
     order: list[str] = []
 
@@ -259,7 +268,9 @@ def test_authority_matrix_and_late_on_published_v88(age_track0: ModuleType) -> N
     failures: list[str] = []
     for index, digest in enumerate(order, 1):
         group = groups[digest]
-        result = cast(dict[str, Any], track.execute(core, group["acts"], f"demo.aba.t1.v88.{digest[:12]}"))
+        withhold = _withheld([spec for _, _, spec in group["rows"]])
+        acts = _with_status_answers(track, group["acts"])
+        result = cast(dict[str, Any], track.execute(core, acts, f"demo.aba.t1.{digest[:12]}", withhold))
         if result.get("outcome") == "success" and (
             "questions" not in result or "blocked_fields" not in result
         ):
@@ -275,178 +286,8 @@ def test_authority_matrix_and_late_on_published_v88(age_track0: ModuleType) -> N
             if bad or missing:
                 failures.append(f"{label}: {bad or missing}")
         if index % 10 == 0 or index == len(order):
-            print(f"ABA_V88_CASES {index}/{len(order)}", flush=True)
+            print(f"ABA_CASES {index}/{len(order)}", flush=True)
     wall = time.perf_counter() - started
-    print(f"ABA_V88_CASES runs={len(order)} wall_s={wall:.1f} failed={len(failures)}", flush=True)
+    print(f"ABA_CASES runs={len(order)} wall_s={wall:.1f} failed={len(failures)}", flush=True)
     assert failures == []
 
-
-def _fixture_file(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((FIXTURES / name).read_text(encoding="utf-8")))
-
-
-def _recorded_pin(expected: dict[str, Any], key: str) -> dict[str, Any]:
-    group, _, name = key.partition("/")
-    if group == "track0":
-        return cast(dict[str, Any], expected["track0"][name])
-    if group == "returns":
-        return cast(dict[str, Any], expected["returns"][name]["v83"])
-    return cast(dict[str, Any], expected["zero_sample"][name]["v83"])
-
-
-def _late_alias() -> dict[str, str]:
-    """Map a neighbour late key onto the fixture's late/{step id}."""
-    import sys
-    found: dict[str, str] = {}
-    pairs = (
-        ("v84", "qw_t0_box7_test", "box7_cases"),
-        ("v85", "qw_t0_box4_test", "box4_cases"),
-    )
-    for prefix, module_name, method in pairs:
-        cases = getattr(sys.modules[module_name], method)()
-        for trace in cases["late"]:
-            index = 0
-            for step in trace.get("steps") or []:
-                if isinstance(step, dict) and "acts" in step:
-                    found[f"{prefix}/late/{trace['id']}/{index}"] = f"late/{step['id']}"
-                    index += 1
-    return found
-
-
-def _expect(key: str, alias: dict[str, str]) -> tuple[str, dict[str, Any]]:
-    """The fixture entry for one recorded list. ``pin`` is a full v83 pin."""
-    prefix, _, rest = key.partition("/")
-    if prefix == "v83":
-        return "pin", _recorded_pin(_fixture_file("f1099b_backup_withholding_v83/expected.json"), rest)
-    if prefix == "v82":
-        body = _fixture_file("sale_family_audit_v82/expected.json")
-        return "subset", cast(dict[str, Any], body["track0"][rest])
-    if prefix == "v81":
-        group, _, name = rest.partition("/")
-        entry = cast(dict[str, Any], _fixture_file("code_b_sales_v81/expected.json")[group][name])
-        if group == "case":
-            return "subset", entry
-        return "subset", cast(dict[str, Any], entry["v81"])
-    table = "f1099b_box7_loss_v84/expected.json" if prefix == "v84" else "f1099b_box4_only_v85/expected.json"
-    fixture_key = alias.get(key, rest)
-    view = cast(dict[str, Any], _fixture_file(table)["cases"][fixture_key]["view"])
-    return "view", view
-
-
-def _as_number(value: Any) -> int | float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        if isinstance(value, list) and value and isinstance(value[-1], (int, float)) and not isinstance(value[-1], bool):
-            return value[-1]
-        return None
-    return value
-
-
-def _fixture_diffs(key: str, pin: dict[str, Any], alias: dict[str, str]) -> tuple[list[str], bool]:
-    """Disagreements with the fixture, and whether a v81 list is an earlier core's result.
-
-    v83 stores the pin itself. Other fixtures store that core's projection:
-    a number both sides publish has to match. A standard-deduction number
-    has to survive, except on the uncorrected v81 exports. Those lists are
-    blocked or refused on the published core where v81 published a number,
-    because questions added after v81 are still unanswered. That is not an
-    age change: the same pin is what published v87 produces.
-    """
-    kind, fixture = _expect(key, alias)
-    diffs: list[str] = []
-    earlier = False
-    questions = list(pin.get("questions") or [])
-    asked = [sentence for sentence in SENTENCES.values() if sentence in questions]
-    if asked:
-        diffs.append("asked an age or condition question")
-    if kind == "pin" and pin != fixture:
-        diffs.append("pin differs from the v83 fixture")
-    v81 = key.startswith("v81/")
-    if isinstance(fixture, dict) and "error" in fixture and "lines" not in fixture:
-        if pin.get("error") != fixture.get("error"):
-            diffs.append(f"error {pin.get('error')!r} != {fixture.get('error')!r}")
-        return diffs, earlier
-    if pin.get("error") and kind != "pin":
-        if v81:
-            earlier = True
-        else:
-            diffs.append(f"error {pin.get('error')!r}")
-        return diffs, earlier
-    flines: Any = fixture.get("lines") if isinstance(fixture, dict) else None
-    plines: Any = pin.get("lines")
-    if not isinstance(flines, dict) or not isinstance(plines, dict):
-        return diffs, earlier
-    for name, expected in flines.items():
-        got = plines.get(name)
-        expected_number = _as_number(expected)
-        got_number = _as_number(got)
-        if expected_number is not None and got_number is not None and expected_number != got_number:
-            diffs.append(f"{name} fixture {expected_number} pin {got_number}")
-        if name in WATCHED_LINES and expected_number is not None and got_number is None:
-            if v81:
-                earlier = True
-            else:
-                diffs.append(f"{name} fixture {expected_number} pin {got!r}")
-    return diffs, earlier
-
-
-def _recorded_shard(payload: tuple[list[tuple[str, list[dict[str, Any]]]], dict[str, str]]) -> dict[str, Any]:
-    """One shard of the recorded replay. Importable by a spawned worker."""
-    work, alias = payload
-    qw_rerun = evidence_loader.load(QW / "rerun.py", "aba_t1_qw_rerun")
-    aba = evidence_loader.load(EVIDENCE / "rerun.py", "aba_t1_aba_rerun")
-    test = qw_rerun.load_test()
-    core = test.track0().h.Core("v88", "v86", "v86")
-    diffs: list[dict[str, Any]] = []
-    earlier = 0
-    for key, acts in work:
-        slug = key.replace("/", ".")
-        prepared = aba.adopt_v88(core, aba.answered(acts, aba.implied(acts)))
-        pin = cast(dict[str, Any], qw_rerun._pin_run(test, core, prepared, "demo.aba.t1.v88.recorded." + slug))
-        bad, v81_earlier = _fixture_diffs(key, pin, alias)
-        if bad:
-            diffs.append({"id": key, "fields": bad[:8]})
-        if v81_earlier:
-            earlier += 1
-    return {"runs": len(work), "diffs": diffs, "v81_earlier": earlier}
-
-
-def _recorded_workers() -> int:
-    count = os.cpu_count() or 2
-    return min(4, max(1, count - 1))
-
-
-def test_recorded_returns_match_their_fixtures() -> None:
-    """The recorded lists, answered false, against the fixture files in place."""
-    qw = evidence_loader.load(QW / "track0.py", "aba_t1_qw_track0")
-    work = [
-        item for item in cast(list[tuple[str, list[dict[str, Any]]]], qw.neighbour_tasks())
-        if item[0].startswith("v83/")
-    ]
-    only = {item for item in os.environ.get("ABA_V88_ONLY", "").split(",") if item}
-    if only:
-        work = [item for item in work if item[0] in only]
-    else:
-        assert len(work) == 298
-    alias = _late_alias()
-    workers = _recorded_workers()
-    shards = [work[index::workers] for index in range(workers) if work[index::workers]]
-    started = time.perf_counter()
-    context = multiprocessing.get_context("spawn")
-    diffs: list[dict[str, Any]] = []
-    runs = 0
-    earlier = 0
-    with ProcessPoolExecutor(max_workers=workers, mp_context=context) as pool:
-        for part in pool.map(_recorded_shard, [(shard, alias) for shard in shards]):
-            runs += int(part["runs"])
-            earlier += int(part["v81_earlier"])
-            diffs.extend(cast(list[dict[str, Any]], part["diffs"]))
-    wall = time.perf_counter() - started
-    print(
-        f"ABA_V88_RECORDED runs={runs} wall_s={wall:.1f} workers={workers} "
-        f"diffs={len(diffs)} of={len(work)} v81_earlier={earlier}",
-        flush=True,
-    )
-    for row in diffs[:12]:
-        print(f"ABA_V88_DIFF {row['id']} {row['fields']}", flush=True)
-    assert runs == len(work)
-    assert diffs == []

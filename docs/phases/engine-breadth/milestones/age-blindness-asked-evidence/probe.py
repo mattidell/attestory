@@ -105,9 +105,22 @@ def _num(value: Any) -> Any:
     return value
 
 
+# Since Stage 2A the tree has one core, v1, which carries v88's bundles (or
+# their successors). Its bundles are read through tests/core_v1.py.
+CURRENT_CORE = "v1"
+
+
+def _bundle(c: Any, name: str) -> Any:
+    if c.version == CURRENT_CORE:
+        from tests import core_v1
+
+        return core_v1.load_content(name)
+    return json.loads((c.content / name).read_text(encoding="utf-8"))
+
+
 def bundles_for(c: Any) -> tuple[str, ...]:
     """v88's package member is vocabulary v4, which already carries v3's other titles."""
-    if c.version == "v88":
+    if c.version in ("v88", CURRENT_CORE):
         return ("exception1.bundle.v2.json", "sli-scope.bundle.v2.json", "core_calculations.bundle.v4.json")
     return SUCCESSOR_BUNDLES
 
@@ -140,16 +153,15 @@ def readopt(acts: Acts, c: Any) -> Acts:
     out = copy.deepcopy(acts)
     names = list(bundles_for(c))
     vocabulary = "core_calculations.bundle.v4.json"
-    if c.version == "v88" and vocabulary in names:
+    if c.version in ("v88", CURRENT_CORE) and vocabulary in names:
         at = _condition_assertion_index(out)
         if at is not None:
             holder: Acts = []
-            h._add(holder, "bundle-adoption", {
-                "bundle": json.loads((c.content / vocabulary).read_text(encoding="utf-8"))})
+            h._add(holder, "bundle-adoption", {"bundle": _bundle(c, vocabulary)})
             out = out[:at] + holder + out[at:]
             names.remove(vocabulary)
     for name in names:
-        h._add(out, "bundle-adoption", {"bundle": json.loads((c.content / name).read_text(encoding="utf-8"))})
+        h._add(out, "bundle-adoption", {"bundle": _bundle(c, name)})
     return h.renumber(out)
 
 
