@@ -46,8 +46,8 @@ def _probe() -> Any:
 @lru_cache(maxsize=None)
 def _run(case: str) -> dict[str, Any]:
     probe = _probe()
-    core = probe.h.Core("v108", "v106", "v106")
-    assert core.package_path.name == "package.core-calculations.v108.json"
+    core = probe.h.Core("v1", "v1", "v1")
+    assert core.package_path.name == "package.core-calculations.v1.json"
     if shutil.which("node"):
         return dict(_ordinal_probe().observe(core, case, page=PAGE))
     return dict(probe.observe(core, case))

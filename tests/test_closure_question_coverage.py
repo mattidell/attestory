@@ -1,466 +1,221 @@
-"""Core v75 names an unconfirmed family's existing closure question.
+"""Live core v1 closure-question coverage for covered-W families and Form 1099-K.
 
-The runs go through ``live_coordinate_run``. v74 is compared to the P0 survey.
-v75 is compared to that same survey where the charter says nothing changes,
-and to the sentences the survey recorded where a line gains its question.
+Restored for Stage 2A-3 on core v1:
+- Open covered short-term and long-term wash-sale families (with and without a
+  recorded sale member) block their synthesized member-validation producer with
+  ``SOURCE_SET_UNCLOSED`` and name their pinned closure question on every
+  blocked line (zero silent blocked lines).
+- Form 1099-K with one recorded member and an open family closure blocks the
+  two Schedule 1 selection rows (``sch1-10`` and ``sch1-top``) and names both
+  the Form 1099-K closure question and the selection reason sentence on each.
 """
 
 from __future__ import annotations
 
-import hashlib
+import copy
 import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any, cast
 
 import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
-from packages.tax.loader import domain_package_companion_declarations
-from tests import evidence_loader
-from tests.test_form_1099_k_income import _handover
-from tests.test_form_1099_withholding import _close
+from tests import core_v1, evidence_loader
+from tests.helpers import current_core_returns as ccr
+from tests.test_form_1099_k_income import _handover, _splice_many
 from tests.test_refund_or_amount_owed_track1 import _finish
 
-ROOT = Path(__file__).resolve().parents[1]
-CORE = "tax.us.2025.package.core-calculations"
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-RELEASE_DIR = (
-    ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
-)
-_PROBE_PATH = (
-    ROOT / "docs/phases/engine-breadth/milestones/closure-question-coverage-evidence/probe.py"
-)
+pytestmark = pytest.mark.live
 
-# (package file, package version, registry file, release file, release version)
-_CORES: dict[str, tuple[str, str, str, str, str]] = {
-    "v74": (
-        "package.core-calculations.v74.json",
-        "v74",
-        "published-packages.v72.json",
-        "demo.release.sli-worksheet-integration.2025.v72.json",
-        "v72",
+REPO = Path(__file__).resolve().parents[1]
+AUDIT = REPO / "docs/phases/engine-breadth/milestones/sale-family-audit-evidence/audit_harness.py"
+P = "tax.us.2025."
+
+# Pinned expected closure questions (non-tautological; independent of reading content).
+EXPECTED_CLOSURE_QUESTIONS: dict[str, str] = {
+    P + "f1099b.covered-w-st": (
+        "Have you recorded every covered short-term sale with a wash-sale loss adjustment "
+        "(a loss disallowed because you bought the same investment within 30 days before "
+        "or after the sale) on every Form 1099-B you or your spouse received for 2025?"
     ),
-    "v75": (
-        "package.core-calculations.v75.json",
-        "v75",
-        "published-packages.v73.json",
-        "demo.release.sli-worksheet-integration.2025.v73.json",
-        "v73",
+    P + "f1099b.covered-w-lt": (
+        "Have you recorded every covered long-term sale with a wash-sale loss adjustment "
+        "(a loss disallowed because you bought the same investment within 30 days before "
+        "or after the sale) on every Form 1099-B you or your spouse received for 2025?"
+    ),
+    P + "f1099k": (
+        "Have you recorded every gross payment amount in box 1a of every Form 1099-K "
+        "you or your spouse received for 2025 for personal items you sold?"
     ),
 }
 
-# The two families P0 left unnamed, each with and without a member.
-_WASH = (
-    ("f1099b.covered-w-st", "none"),
-    ("f1099b.covered-w-st", "members"),
-    ("f1099b.covered-w-lt", "none"),
-    ("f1099b.covered-w-lt", "members"),
+_WASH_CASES = (
+    ("f1099b.covered-w-st", "st", "none"),
+    ("f1099b.covered-w-st", "st", "members"),
+    ("f1099b.covered-w-lt", "lt", "none"),
+    ("f1099b.covered-w-lt", "lt", "members"),
 )
-
-# A sample of the families P0 already showed naming their question on every line.
-_SAMPLE = (
-    ("f1099int.b1", "none"),
-    ("f1099int.b1", "members"),
-    ("w2", "none"),
-    ("w2", "members"),
-    ("f1099b.covered-w-st-basis", "none"),
-    ("f1098", "none"),
-    # No member: Form 1099-K already names its question, including on the selection lines.
-    ("f1099k", "none"),
-)
-
 _SELECTION_LINES = ("sch1-10", "sch1-top")
+EXPECTED_F1099K_CIRCUMSTANCE_REASON = (
+    "The question regarding single item sale scope has no current answer."
+)
 
 
-def _probe() -> Any:
-    return evidence_loader.load(_PROBE_PATH, "closure_question_coverage_probe")
+def _harness() -> Any:
+    return evidence_loader.load(AUDIT, "cqc_v1_audit_harness")
 
 
-probe = _probe()
-SURVEY = json.loads(probe.OUTPUT.read_text(encoding="utf-8"))
+def _strip_fact(acts: list[dict[str, Any]], fact_prefix: str) -> list[dict[str, Any]]:
+    kept: list[dict[str, Any]] = []
+    for act in acts:
+        payload = act.get("payload")
+        finding = payload.get("finding") if isinstance(payload, dict) else None
+        if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(fact_prefix + "|"):
+            continue
+        kept.append(act)
+    return kept
 
 
-def _load(path: Path) -> dict[str, Any]:
-    body: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return body
+def _has_fact(acts: list[dict[str, Any]], fact_prefix: str) -> bool:
+    for act in acts:
+        payload = act.get("payload")
+        finding = payload.get("finding") if isinstance(payload, dict) else None
+        if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(fact_prefix + "|"):
+            return True
+    return False
 
 
-def _survey_body(summary: dict[str, Any]) -> dict[str, Any]:
-    """The survey record without the timing and the probe's setup note.
-
-    ``run_case`` stores ``seconds`` and ``setup``. ``summarize`` does not.
-    Both are about the probe run, not the blocked lines.
-    """
-    return {key: value for key, value in summary.items() if key not in {"seconds", "setup"}}
-
-
-def _freeze(value: Any) -> Any:
-    if isinstance(value, dict):
-        return tuple(sorted((str(key), _freeze(item)) for key, item in value.items()))
-    if isinstance(value, list):
-        return tuple(_freeze(item) for item in value)
-    return value
-
-
-def _reason_face(reasons: Any) -> tuple[Any, ...] | None:
-    if not reasons:
-        return None
-    return tuple(
-        tuple(sorted((str(key), _freeze(item)) for key, item in reason.items()))
-        for reason in reasons
-    )
-
-
-def _face(model: dict[str, Any]) -> dict[str, Any]:
-    """Line and attachment presentation, without finding ids or the adoption pin."""
-    sections = []
-    for section in model.get("sections") or []:
-        field = section.get("field") or {}
-        resolved = section.get("resolved") or {}
-        sections.append((
-            str(field.get("line") or field.get("id")),
-            str(field.get("binds_symbol") or ""),
-            resolved.get("disposition"),
-            _freeze(resolved.get("value")),
-            _reason_face(resolved.get("reasons")),
-            tuple(resolved.get("activeCodes") or ()),
-        ))
-    attachments = []
-    for attachment in model.get("attachments") or []:
-        resolved = attachment.get("resolved") or {}
-        attachments.append((
-            attachment.get("id"),
-            resolved.get("disposition"),
-            tuple(resolved.get("activeCodes") or ()),
-        ))
-    inputs = tuple(sorted(
-        (row.get("factTypeId"), _freeze(row.get("value")))
-        for row in model.get("unsupportedSourceFindings") or []
-    ))
-    return {"sections": sections, "attachments": attachments, "inputs": inputs}
-
-
-def _published(outcome: Any) -> list[tuple[str, Any]]:
-    rows = [
-        (str(item.finding["symbol"]), _freeze(item.finding.get("value")))
-        for item in outcome.publications or ()
-    ]
-    return sorted(rows, key=lambda pair: pair[0])
-
-
-def _run(acts: list[dict[str, Any]], run_id: str, core: str, *, reconfirm: bool = True) -> dict[str, Any]:
-    package_name, package_version, registry_name, release_name, release_version = _CORES[core]
-    surface = PublicationSurface(RELEASE_DIR, CONTENT / registry_name, CONTENT)
+def _run_v1(
+    acts: list[dict[str, Any]],
+    run_id: str,
+    root: Path,
+    *,
+    strip_closure: str,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     finished = _handover(
         _finish(
-            acts,
-            package_path=CONTENT / package_name,
-            package_version=package_version,
-            release_path=RELEASE_DIR / release_name,
-            release_version=release_version,
+            copy.deepcopy(acts),
+            package_path=core_v1.PACKAGE,
+            package_version=core_v1.PACKAGE_VERSION,
+            release_path=core_v1.RELEASE,
+            release_version=core_v1.RELEASE_VERSION,
             note=run_id,
         ),
-        surface=surface,
-        reconfirm=reconfirm,
+        surface=core_v1.SURFACE,
+        reconfirm=True,
     )
-    with TemporaryDirectory() as tmp:
-        outcome = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "L"),
-            repo_root=probe.ROOT,
-            authoritative_acts=finished,
-            workspace_revision=len(finished),
-            run_scope={"jurisdiction": "us", "year": probe.YEAR},
-            scope_user=probe.ccr.USER,
-            request={"schema": "run-request.v1"},
-            run_id=run_id,
-            governance_pins=[],
-            surface=surface,
-            output_name="out.json",
-        )
-        if outcome.refusal is not None:
-            raise AssertionError(f"{run_id} refused: {outcome.refusal.reason} {outcome.refusal.detail}")
-        assert outcome.output_path is not None and outcome.presentation_path is not None
-        report = json.loads(outcome.output_path.read_text(encoding="utf-8"))
-        model = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
-        return {
-            "dispositions": list(report.get("dispositions") or []),
-            "model": model,
-            "published": _published(outcome),
-        }
+    # Remove the target family's closure attestation after completion so the
+    # family is genuinely open on core v1 (never re-closed by upgrade).
+    open_acts = _strip_fact(cast(list[dict[str, Any]], finished), strip_closure)
+    assert not _has_fact(open_acts, strip_closure), f"{strip_closure} still present"
+    renumbered = ccr._renumbered(open_acts)
+    outcome = live_coordinate_run(
+        WorkspaceCapability(root / "L"),
+        repo_root=REPO,
+        authoritative_acts=renumbered,
+        workspace_revision=len(renumbered),
+        run_scope={"jurisdiction": "us", "year": "2025"},
+        scope_user=ccr.USER,
+        request={"schema": "run-request.v1"},
+        run_id=run_id,
+        governance_pins=[],
+        surface=core_v1.SURFACE,
+        output_name="out.json",
+    )
+    assert outcome.refusal is None, outcome.refusal
+    assert outcome.output_path is not None and outcome.presentation_path is not None
+    report = cast(dict[str, Any], json.loads(outcome.output_path.read_text(encoding="utf-8")))
+    model = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text(encoding="utf-8")))
+    assert report["stop_reason"] == "saturated"
+    return report, model
 
 
-def _unconfirmed(short: str, variant: str, core: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    family_id = probe.P + short
-    acts, _note = probe.prepare(family_id, variant)
-    _families, mappings, _fact_types, _extra = probe.load_index()
-    question = str(mappings[family_id].get("closure_question") or "")
-    payload = _run(acts, f"demo.t1.{short.replace('.', '-')}.{variant}.{core}", core)
-    return payload, probe.summarize(family_id, question, payload)
-
-
-def _reasons_for(model: dict[str, Any], line: str) -> list[dict[str, Any]]:
-    found: list[list[dict[str, Any]]] = []
-    for section in model.get("sections") or []:
-        field = section.get("field") or {}
-        if str(field.get("line") or field.get("id")) != line:
-            continue
-        reasons = (section.get("resolved") or {}).get("reasons") or []
-        found.append(list(reasons))
-    assert len(found) == 1, line
-    return found[0]
-
-
-def _blocked_reasons(model: dict[str, Any]) -> dict[str, Any]:
-    found: dict[str, Any] = {}
+def _blocked_sections(model: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    found: dict[str, list[dict[str, Any]]] = {}
     for section in model.get("sections") or []:
         resolved = section.get("resolved") or {}
         if resolved.get("disposition") != "blocked":
             continue
         field = section.get("field") or {}
-        line = str(field.get("line") or field.get("id"))
-        assert line not in found, line
-        found[line] = resolved.get("reasons")
+        field_id = str(field.get("id") or field.get("line"))
+        found[field_id] = list(resolved.get("reasons") or [])
     return found
 
 
-@pytest.mark.parametrize(("short", "variant"), _WASH)
-def test_v74_wash_matches_the_survey(short: str, variant: str) -> None:
-    _payload, summary = _unconfirmed(short, variant, "v74")
-    assert _survey_body(summary) == _survey_body(SURVEY["results"][short][variant])
-
-
-@pytest.mark.parametrize(("short", "variant"), _WASH)
-def test_v75_wash_names_its_question(short: str, variant: str) -> None:
-    family_id = probe.P + short
-    _payload, summary = _unconfirmed(short, variant, "v75")
-    survey = SURVEY["results"][short][variant]
-    assert survey["blocked_line_count"] == 32
-    assert summary["blocked_line_count"] == 32
-    assert {line["line"] for line in summary["blocked_lines"]} == {
-        line["line"] for line in survey["blocked_lines"]
-    }
-    silent = [line["line"] for line in summary["blocked_lines"] if not line["names_question"]]
-    assert silent == []
-    assert summary["unnamed"] == []
-    assert len(summary["names_on"]) == 32
-    synthesized = [
-        row for row in summary["direct_blocks"]
-        if str(row["artifact_id"]).endswith(".member-validation.synthesized")
-    ]
-    assert synthesized == [{
-        "artifact_id": f"{short}.member-validation.synthesized",
-        "code": "SOURCE_SET_UNCLOSED",
-        "missing": [short],
-    }]
-    _families, mappings, _fact_types, _extra = probe.load_index()
-    question = str(mappings[family_id]["closure_question"])
-    assert question
-    assert all(line["names_question"] for line in summary["blocked_lines"])
-
-
-@pytest.mark.parametrize(("short", "variant"), _SAMPLE)
-def test_sample_family_is_unchanged_on_v75(short: str, variant: str) -> None:
-    surveyed = SURVEY["results"][short][variant]
-    before, summary_v74 = _unconfirmed(short, variant, "v74")
-    after, summary_v75 = _unconfirmed(short, variant, "v75")
-    assert _survey_body(summary_v74) == _survey_body(surveyed)
-    assert _survey_body(summary_v75) == _survey_body(surveyed)
-    assert after["published"] == before["published"]
-    assert _face(after["model"]) == _face(before["model"])
-
-
-def test_f1099k_with_one_member_names_both_sentences() -> None:
-    before, summary_v74 = _unconfirmed("f1099k", "members", "v74")
-    after, summary_v75 = _unconfirmed("f1099k", "members", "v75")
-    surveyed = SURVEY["results"]["f1099k"]["members"]
-    assert _survey_body(summary_v74) == _survey_body(surveyed)
-    _families, mappings, _fact_types, _extra = probe.load_index()
-    question = str(mappings[probe.P + "f1099k"]["closure_question"])
-    assert question
-
-    v74_lines = _blocked_reasons(before["model"])
-    v75_lines = _blocked_reasons(after["model"])
-    assert set(v74_lines) == set(v75_lines)
-    for line in _SELECTION_LINES:
-        prior = _reasons_for(before["model"], line)
-        gained = _reasons_for(after["model"], line)
-        prior_sentences = [str(reason["sentence"]) for reason in prior]
-        recorded = next(row for row in surveyed["blocked_lines"] if row["line"] == line)
-        assert prior_sentences == recorded["other_reasons"]
-        assert question not in prior_sentences
-        assert [str(reason["sentence"]) for reason in gained] == sorted({*prior_sentences, question})
-        for reason in prior:
-            assert reason in gained
-        for reason in gained:
-            if reason["sentence"] == question:
-                assert set(reason) == {"sentence"}
-    for line, reasons in v74_lines.items():
-        if line in _SELECTION_LINES:
-            continue
-        assert v75_lines[line] == reasons
-    assert summary_v75["blocked_line_count"] == summary_v74["blocked_line_count"] == 30
-    assert after["published"] == before["published"]
-
-
-def test_confirmed_base_return_matches_v74() -> None:
-    acts = probe.ccr._renumbered(probe.w2g._w2g_return([]))
-    before = _run(acts, "demo.t1.base.v74", "v74")
-    after = _run(acts, "demo.t1.base.v75", "v75")
-    assert _survey_body(probe.summarize("", "", before)) == _survey_body(SURVEY["base"])
-    assert _survey_body(probe.summarize("", "", after)) == _survey_body(SURVEY["base"])
-    assert before["published"]
-    assert after["published"] == before["published"]
-    assert _face(after["model"]) == _face(before["model"])
-    assert SURVEY["base"]["blocked_line_count"] == 0
-
-
-_WASH_ST = probe.P + "f1099b.covered-w-st"
-_COVERED_ST = probe.P + "f1099b.covered-st"
-_WASH_VALIDATION = _WASH_ST + ".member-validation"
-_WASH_SYNTHESIZED = _WASH_VALIDATION + ".synthesized"
-_WASH_CONSUMERS = (
-    "tax.us.2025.rule.attachment.f8949",
-    "tax.us.2025.rule.attachment.schedule-d",
-    "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal",
-    "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal",
-    "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal",
-    "tax.us.2025.rule.schedule-d-line1b",
-)
-_IDENTITY_BLOCK = "tax.us.2025.block.covered-w.identity-key-collision"
-
-
-def _member_finding(acts: list[dict[str, Any]], family_id: str) -> dict[str, Any]:
-    found: list[dict[str, Any]] = []
-    for act in acts:
-        if act.get("kind") != "member-transition":
-            continue
-        payload = act.get("payload")
-        if not isinstance(payload, dict) or payload.get("family", {}).get("id") != family_id:
-            continue
-        member = payload.get("member")
-        finding = member.get("finding") if isinstance(member, dict) else None
-        if isinstance(finding, dict):
-            found.append(finding)
-    assert len(found) == 1, family_id
-    return found[0]
-
-
-def _bound_entities(fact_id: str) -> dict[str, str]:
-    _fact_type, _bar, suffix = fact_id.partition("|")
-    entities: dict[str, str] = {}
-    for part in suffix.split(","):
-        name, value = part.split("=", 1)
-        if name != "tax-year":
-            entities[name] = value
-    return entities
-
-
-def _reclose(acts: list[dict[str, Any]], family_id: str, mappings: dict[str, Any], finding_id: str) -> None:
-    closure = str(mappings[family_id]["closure_fact_type"]["id"])
-    acts[:] = probe.strip_closure(acts, closure)
-    _close(acts, closure, probe.latest_horizon(acts, family_id), finding_id)
-
-
-def _closed_wash(*, drop_amount: bool, collide: bool) -> tuple[list[dict[str, Any]], str]:
-    """One closed covered short-term wash-sale member, optionally invalid or colliding."""
-    acts, _note = probe.prepare(_WASH_ST, "members")
-    families, mappings, fact_types, extra = probe.load_index()
-    question = str(mappings[_WASH_ST]["closure_question"])
-    if drop_amount:
-        value = _member_finding(acts, _WASH_ST)["value"]
-        assert value["box_1g_wash_sale_adjustment"] == "yes"
-        del value["box_1g_wash_sale_disallowed_amount"]
-    if collide:
-        entities = _bound_entities(str(_member_finding(acts, _WASH_ST)["fact_id"]))
-        mapped = str(mappings[_COVERED_ST]["family"]["version"])
-        probe.align_family_version(acts, _COVERED_ST, mapped)
-        saved = probe.REUSE_ENTITIES.get(_COVERED_ST)
-        probe.REUSE_ENTITIES[_COVERED_ST] = entities
-        try:
-            probe.add_member(acts, families[_COVERED_ST], mappings[_COVERED_ST], fact_types, extra["bundles"])
-        finally:
-            if saved is None:
-                probe.REUSE_ENTITIES.pop(_COVERED_ST, None)
-            else:
-                probe.REUSE_ENTITIES[_COVERED_ST] = saved
-        covered = _bound_entities(str(_member_finding(acts, _COVERED_ST)["fact_id"]))
-        assert covered == entities
-        _reclose(acts, _COVERED_ST, mappings, "demo.t1.covered-st.reclose")
-    _reclose(acts, _WASH_ST, mappings, "demo.t1.wash-st.reclose")
-    return acts, question
-
-
-def _blocked(payload: dict[str, Any], artifact_id: str) -> dict[str, Any]:
-    rows = [
-        row for row in payload["dispositions"]
-        if row.get("disposition") == "blocked" and row.get("artifact_id") == artifact_id
-    ]
-    assert len(rows) == 1, (artifact_id, rows)
-    return cast(dict[str, Any], rows[0])
-
-
-def _assert_validation_failure(payload: dict[str, Any], question: str, missing: set[str]) -> None:
-    synthesized = _blocked(payload, _WASH_SYNTHESIZED)
-    assert synthesized["code"] == "FAMILY_VALIDATION_BLOCKED"
-    assert set(synthesized["missing"]) == missing
-    symbol = _WASH_VALIDATION
-    for artifact_id in _WASH_CONSUMERS:
-        row = _blocked(payload, artifact_id)
-        assert row["code"] == "DEPENDENCY_ABSENT"
-        assert symbol in row["missing"]
-    for section in payload["model"].get("sections") or []:
-        resolved = section.get("resolved") or {}
-        if resolved.get("disposition") != "blocked":
-            continue
-        sentences = [str(reason.get("sentence")) for reason in resolved.get("reasons") or []]
-        assert question not in sentences
-
-
-def _both_cores(acts: list[dict[str, Any]], stem: str, question: str, missing: set[str]) -> None:
-    before = _run(acts, f"demo.t1.{stem}.v74", "v74")
-    after = _run(acts, f"demo.t1.{stem}.v75", "v75")
-    _assert_validation_failure(before, question, missing)
-    _assert_validation_failure(after, question, missing)
-    assert before["published"]
-    assert after["published"] == before["published"]
-    assert _face(after["model"]) == _face(before["model"])
-
-
-def test_closed_wash_sale_without_the_disallowed_amount_stays_invalid() -> None:
-    """A closed member with the flag set and the amount absent fails validation on both cores."""
-    acts, question = _closed_wash(drop_amount=True, collide=False)
-    _both_cores(acts, "wash-flag-without-amount", question, {"BOX_1G_FLAG_WITHOUT_AMOUNT"})
-
-
-def test_closed_wash_sale_identity_collision_stays_invalid() -> None:
-    """A closed wash-sale member that shares its identity with a closed covered short-term member."""
-    acts, question = _closed_wash(drop_amount=False, collide=True)
-    _both_cores(
+@pytest.mark.parametrize(("short", "term", "variant"), _WASH_CASES)
+def test_open_covered_w_names_its_closure_question(
+    short: str, term: str, variant: str, tmp_path: Path,
+) -> None:
+    h = _harness()
+    family_id = P + short
+    closure_fact = family_id + ".source-closure"
+    acts = cast(list[dict[str, Any]], h.opened())
+    if variant == "members":
+        acts = cast(
+            list[dict[str, Any]],
+            h.sale(acts, "w", term, proceeds=1000.0, basis=2000.0, wash=500.0, tag=f"cqc.{term}"),
+        )
+    # Answer Exception 1 so Schedule D evaluates the covered-W family.
+    acts = cast(list[dict[str, Any]], h.answer(acts, **h.honest({"w"}, loss=True)))
+    acts = cast(list[dict[str, Any]], h.say(acts, P + "exception1.only-box2a-capital-gains", "no", f"cqc.{term}.exc1"))
+    report, model = _run_v1(
         acts,
-        "wash-identity-collision",
-        question,
-        {"IDENTITY_EXCLUSIVITY_COLLISION", f"identity_exclusivity:{_IDENTITY_BLOCK}"},
+        f"demo.cqc.v1.{short.replace('.', '-')}.{variant}",
+        tmp_path,
+        strip_closure=closure_fact,
     )
+    synthesized = [
+        row for row in report.get("dispositions") or []
+        if row.get("disposition") == "blocked"
+        and row.get("artifact_id") == family_id + ".member-validation.synthesized"
+    ]
+    assert len(synthesized) == 1, synthesized
+    assert synthesized[0]["code"] == "SOURCE_SET_UNCLOSED"
+    assert synthesized[0]["missing"] == [family_id]
+
+    question = EXPECTED_CLOSURE_QUESTIONS[family_id]
+    blocked = _blocked_sections(model)
+    watched_field = P + ("schedule-d.line-1b" if term == "st" else "schedule-d.line-8b")
+    assert watched_field in blocked, sorted(blocked)
+    silent = [
+        field_id for field_id, reasons in blocked.items()
+        if question not in [str(r.get("sentence")) for r in reasons]
+    ]
+    assert silent == [], f"blocked lines missing closure question for {short} ({variant}): {silent}"
 
 
-def test_admitted_wash_sale_matches_v74() -> None:
-    """A constrained family that is admitted still validates as it does on v74."""
-    family_id = probe.P + "f1099b.covered-w-st"
-    acts, _note = probe.prepare(family_id, "members")
-    _families, mappings, _fact_types, _extra = probe.load_index()
-    closure = str(mappings[family_id]["closure_fact_type"]["id"])
-    _close(acts, closure, probe.latest_horizon(acts, family_id), "demo.t1.reclose")
-    before = _run(acts, "demo.t1.wash-admitted.v74", "v74")
-    after = _run(acts, "demo.t1.wash-admitted.v75", "v75")
-    assert before["published"]
-    assert after["published"] == before["published"]
-    assert _face(after["model"]) == _face(before["model"])
-    summary = probe.summarize(family_id, str(mappings[family_id]["closure_question"]), after)
-    assert all(
-        row["code"] != "SOURCE_SET_UNCLOSED"
-        for row in summary["direct_blocks"]
-        if str(row["artifact_id"]).endswith(".member-validation.synthesized")
+def test_f1099k_with_one_member_names_both_sentences(tmp_path: Path) -> None:
+    family_id = P + "f1099k"
+    closure_fact = family_id + ".source-closure"
+    acts = _splice_many(
+        ccr.base_return(),
+        statements=[(0.0, P + "f1099k.covers-only-single-item")],
+        closed=False,
+        box4_family=True,
     )
+    report, model = _run_v1(
+        cast(list[dict[str, Any]], acts),
+        "demo.cqc.v1.f1099k.members",
+        tmp_path,
+        strip_closure=closure_fact,
+    )
+    blocked_rules = {
+        (row.get("artifact_id"), row.get("code"))
+        for row in report.get("dispositions") or []
+        if row.get("disposition") == "blocked"
+    }
+    assert (P + "rule.schedule1-top-entry", "SOURCE_SET_UNCLOSED") in blocked_rules
+
+    question = EXPECTED_CLOSURE_QUESTIONS[family_id]
+    by_line = {
+        str((s.get("field") or {}).get("line") or (s.get("field") or {}).get("id")): list(
+            (s.get("resolved") or {}).get("reasons") or []
+        )
+        for s in model.get("sections") or []
+        if (s.get("resolved") or {}).get("disposition") == "blocked"
+    }
+    for line in _SELECTION_LINES:
+        assert line in by_line, (line, sorted(by_line))
+        sentences = [str(r.get("sentence")) for r in by_line[line]]
+        assert sorted(sentences) == sorted([question, EXPECTED_F1099K_CIRCUMSTANCE_REASON]), (line, sentences)

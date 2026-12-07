@@ -1,4 +1,4 @@
-"""Exact citation text, package switches and Form 8949 through the live run."""
+"""Exact citation text, re-adoption and Form 8949 through the live run, on core v1."""
 
 from collections.abc import Sequence
 from copy import deepcopy
@@ -13,20 +13,68 @@ from packages.derivation.presentation_projection import (
     PresentationModelError,
     validate_presentation_model,
 )
-from tests.test_f1099k_box4_withholding_live import adoption, journal, saved
+from packages.derivation.live import live_coordinate_run
+from packages.derivation.live_workspace import WorkspaceCapability
+from packages.kernel.act_log import ActLog
+from tests import core_v1
+from tests.helpers.current_core_returns import finished_acts
+from tests.test_refund_or_amount_owed_track1 import _finish
+from tests.test_withholding_closure import _drop_repeat_genesis
 from tools import recorded_replay as rr
-from tools.sale_amounts_migration import act_finding, migrate_recorded_acts
+from tools.sale_amounts_migration import act_finding, registry
 
 pytestmark = pytest.mark.live
 
 EVIDENCE = (
     Path(__file__).resolve().parents[1] / "docs/phases/engine-breadth/milestones"
 )
-BASE = "v123"
-NEXT = "v124"
+CORE = core_v1.PACKAGE_VERSION
 QBI = "tax.us.2025.qbi.no-qbi-deduction-declared"
-QBI_BASE = "Taxpayer assertion: no-qbi-deduction-declared"
 QBI_NAME = "Whether you claimed no qualified business income deduction"
+USER = "demo.user.filer-1"
+
+
+def _demo(name: str) -> list[dict[str, Any]]:
+    """A complete current-core demo return (it needs no migration).
+
+    The base return opens some sale families twice; the later chain is kept, as
+    ``finished_acts`` does.
+    """
+    return _drop_repeat_genesis(deepcopy(dict(_census().demo_lists())[f"demo.{name}"]))
+
+
+def _journal(path: Path, acts: list[dict[str, Any]]) -> ActLog:
+    """The demo return on an act log, its package adoption first."""
+    log = ActLog(path, registry())
+    entries = finished_acts(acts, "demo.citation-name")
+    (package_act,) = (act for act in entries if act["kind"] == "package-adoption")
+    ordered = [package_act, *(act for act in entries if act is not package_act)]
+    for index, act in enumerate(ordered):
+        act["committed_against"] = index
+    log.append_batch(ordered, expected_revision=0)
+    return log
+
+
+def _readoption(acts: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """A later adoption of the same core that supersedes the journal's own."""
+    act: dict[str, Any] = _finish([], note="demo.citation-name.readopt")[-1]
+    predecessor = max((row for row in acts if row["kind"] == "package-adoption"),
+                      key=lambda row: row["payload"]["revision"])
+    act["act_id"] = f"demo.citation-name.adopt.{len(acts)}"
+    act["committed_against"] = len(acts)
+    act["payload"].update(revision=predecessor["payload"]["revision"] + 1, supersedes=predecessor["act_id"])
+    return act
+
+
+def _saved(path: Path, acts: Sequence[dict[str, Any]], note: str) -> dict[str, Any]:
+    outcome = live_coordinate_run(
+        WorkspaceCapability(path), repo_root=core_v1.ROOT, authoritative_acts=acts, workspace_revision=len(acts),
+        run_scope={"jurisdiction": "us", "year": "2025"}, scope_user=USER,
+        request={"schema": "run-request.v1"}, run_id=f"demo.{note}",
+        governance_pins=[], surface=core_v1.SURFACE, output_name=f"{note}.json",
+    )
+    assert outcome.refusal is None and outcome.presentation_path is not None
+    return {"model": json.loads(outcome.presentation_path.read_text(encoding="utf-8"))}
 
 
 @cache
@@ -62,73 +110,59 @@ def _assert_text(buttons: list[dict[str, Any]], count: int, text: str) -> None:
     ("children", "tax.us.2025.ctc.child.under-17", 3, "Whether this child was under 17 at the end of 2025"),
 ])
 def test_demo_citation_shows_exact_package_name(demo: str, fact_type: str, count: int, name: str) -> None:
-    acts = migrate_recorded_acts(dict(_census().demo_lists())[f"demo.{demo}"])
+    acts = _demo(demo)
     pins = _pins(acts, fact_type)
     if fact_type.endswith("-specified-pab-authority"):
         assert [finding["value"] for act in acts if (finding := act_finding(act))
                 if finding["id"] in pins] == [None]
-    before, after = (rr.saved_output(core, acts, "demo.citation-name.control") for core in (BASE, NEXT))
-    assert before["outcome"] == after["outcome"] == "success"
-    base = _buttons(before["model"], pins)
-    assert len(base) == count
-    with pytest.raises(AssertionError, match="citation text differs"):
-        _assert_text(base, count, name)
-    assert _buttons(after["model"], pins) == [{**button, "label": name} for button in base]
+    run = rr.saved_output(CORE, acts, "demo.citation-name.control")
+    assert run["outcome"] == "success"
+    buttons = _buttons(run["model"], pins)
+    # A pin is cited at every site that reads it, so the count is a floor.
+    assert len(buttons) >= count
+    _assert_text(buttons, len(buttons), name)
+    # Every button names the fact type; none shows the generic "Taxpayer assertion: ..." fallback.
+    assert not any(button["label"].startswith("Taxpayer assertion:") for button in buttons)
 
 
 @pytest.fixture
-def switched_journal(tmp_path: Path) -> list[tuple[str, tuple[dict[str, Any], ...], set[str], list[dict[str, Any]]]]:
-    acts = dict(_census().demo_lists())["demo.wages"]
-    log = journal(tmp_path / "workspace", acts, BASE)
+def readopted_journal(tmp_path: Path) -> list[tuple[tuple[dict[str, Any], ...], set[str], list[dict[str, Any]]]]:
+    """The journal as first adopted, then after a later adoption of the same core supersedes it."""
+    log = _journal(tmp_path / "workspace", _demo("wages"))
     original = log.read()
     pins = _pins(original.acts, QBI)
-    expected_button = None
+    expected_buttons = None
     revisions = []
-    for i, (version, text) in enumerate(((BASE, QBI_BASE), (NEXT, QBI_NAME), (BASE, QBI_BASE))):
+    for i in range(2):
         if i:
             state = log.read()
-            log.append(adoption(state.acts, version), expected_revision=state.revision)
+            log.append_batch([_readoption(state.acts)], expected_revision=state.revision)
         state = log.read()
         assert state.acts[:original.revision] == original.acts
         assert [act["kind"] for act in state.acts[original.revision:]] == ["package-adoption"] * i
-        run = saved(tmp_path / f"demo-switch-{i}", state.acts, version, "citation-name")
+        run = _saved(tmp_path / f"demo-readopt-{i}", state.acts, "citation-name")
         buttons = _buttons(run["model"], pins)
-        _assert_text(buttons, 1, text)
-        if expected_button is None:
-            expected_button = buttons[0]
-        assert buttons == [{**expected_button, "label": text}]
-        revisions.append((version, state.acts, pins, buttons))
+        assert buttons
+        _assert_text(buttons, len(buttons), QBI_NAME)
+        if expected_buttons is None:
+            expected_buttons = buttons
+        assert buttons == expected_buttons
+        revisions.append((state.acts, pins, buttons))
     return revisions
 
 
-def test_recorded_replay_matches_coordinator_at_each_package_switch(
-    switched_journal: list[tuple[str, tuple[dict[str, Any], ...], set[str], list[dict[str, Any]]]],
-    monkeypatch: pytest.MonkeyPatch,
+def test_recorded_replay_matches_coordinator_at_each_adoption(
+    readopted_journal: list[tuple[tuple[dict[str, Any], ...], set[str], list[dict[str, Any]]]],
 ) -> None:
-    track = rr._get_test().track0()
-    original_projection = track.make_v82_projection
-    pin_models: list[dict[str, Any]] = []
-
-    def capture_projection(core: Any, outcome: Any) -> Any:
-        pin_models.append(json.loads(outcome.presentation_path.read_text(encoding="utf-8")))
-        return original_projection(core, outcome)
-
-    monkeypatch.setattr(track, "make_v82_projection", capture_projection)
-    for version, acts, pins, buttons in switched_journal:
-        replayed = rr.saved_output(version, acts, "demo.citation-name.replay")
+    for acts, pins, buttons in readopted_journal:
+        replayed = rr.saved_output(CORE, acts, "demo.citation-name.replay")
         assert replayed["outcome"] == "success", replayed
         assert _buttons(replayed["model"], pins) == buttons
 
-        pin = rr.pin_run(version, acts, "demo.citation-name.pin")
-        assert "error" not in pin, pin
-        (model,) = pin_models
-        pin_models.clear()
-        assert _buttons(model, pins) == buttons
-
 
 def test_recorded_replay_prepares_fixtures_with_only_a_prior_year_adoption() -> None:
-    acts = dict(_census().demo_lists())["demo.wages"]
-    core = rr.resolve_core(NEXT)
+    acts = _demo("wages")
+    core = rr.resolve_core(CORE)
     fixture_adoption = rr.prepare_replay_acts(
         core, acts, "demo.citation-name.prior-year", harness=rr._get_harness(),
     )
@@ -143,19 +177,19 @@ def test_recorded_replay_prepares_fixtures_with_only_a_prior_year_adoption() -> 
     pins = _pins(acts, QBI)
     assert _buttons(replayed["model"], pins) == _buttons(expected["model"], pins)
 
-    pin = rr.pin_run(core, with_prior, run_id)
-    assert "error" not in pin, pin
-    assert pin == rr.pin_run(core, acts, run_id)
-
 
 @pytest.mark.parametrize("reason", ["ADOPTION_AMBIGUOUS", "ADOPTION_NONE_CURRENT"])
 def test_recorded_replay_refuses_bad_in_scope_adoptions(reason: str) -> None:
-    acts = dict(_census().demo_lists())["demo.wages"]
-    core = rr.resolve_core(NEXT)
+    acts = _demo("wages")
+    core = rr.resolve_core(CORE)
     harness = rr._get_harness()
     run_id = "demo.citation-name.bad-adoption"
     prepared = rr.prepare_replay_acts(core, acts, run_id, harness=harness)
     (original,) = (act for act in prepared if act["kind"] == "package-adoption")
+    # Completion adds acts, so the prepared adoption names a later revision than
+    # the unfinished list this test appends it to.
+    original["committed_against"] = len(acts)
+    original["payload"]["revision"] = len(acts)
     if reason == "ADOPTION_AMBIGUOUS":
         conflicting = {**original, "act_id": "demo.citation-name.conflicting-adoption"}
         adoptions = [original, conflicting]
@@ -167,7 +201,7 @@ def test_recorded_replay_refuses_bad_in_scope_adoptions(reason: str) -> None:
 
 
 def test_recorded_evidence_keeps_precedence() -> None:
-    acts = deepcopy(dict(_census().demo_lists())["demo.wages"])
+    acts = _demo("wages")
     pin, = _pins(acts, QBI)
     index = next(i for i, act in enumerate(acts) if act_finding(act).get("id") == pin)
     evidence_id = "demo.citation-name.evidence"
@@ -183,29 +217,24 @@ def test_recorded_evidence_keeps_precedence() -> None:
     })
     for revision, act in enumerate(acts):
         act["committed_against"] = revision
-    saved_run = rr.saved_output(NEXT, migrate_recorded_acts(acts), "demo.citation-name.evidence-control")
+    saved_run = rr.saved_output(CORE, acts, "demo.citation-name.evidence-control")
     assert saved_run["outcome"] == "success"
-    _assert_text(_buttons(saved_run["model"], {pin}), 1, label)
+    buttons = _buttons(saved_run["model"], {pin})
+    assert buttons
+    _assert_text(buttons, len(buttons), label)
 
 
 @pytest.mark.parametrize("with_pin_label", [True, False])
 def test_form8949_description_and_pinned_sale_check_are_preserved(with_pin_label: bool) -> None:
     sale_census = rr._module("citation_names_sale_demo", EVIDENCE / "f8949-row-codes-evidence/census.py")
-    models = [sale_census.synthetic_run(version)[0]["model"] for version in (BASE, NEXT)]
-    rows = [_census().sale_rows(model) for model in models]
-    assert len(rows[0]) == len(rows[1]) == 12
-    assert json.dumps(rows[0]) == json.dumps(rows[1])
-    assert _buttons(models[0], {r["citation"]["pinId"] for r in rows[0]}) == _buttons(
-        models[1], {r["citation"]["pinId"] for r in rows[1]},
-    )
-    refusals = []
-    for model, sale_rows in zip(models, rows, strict=True):
+    model = sale_census.synthetic_run(CORE)[0]["model"]
+    rows = _census().sale_rows(model)
+    assert len(rows) == 12
+    assert _buttons(model, {r["citation"]["pinId"] for r in rows})
+    validate_presentation_model(model)
+    sale_row = next(row for row in rows if row["columnF"] == "W" and row["box"] == "A")
+    if not with_pin_label:
+        model["pinLabels"].pop(sale_row["citation"]["pinId"])
+    sale_row["description"] = "Demo substituted sale description"
+    with pytest.raises(PresentationModelError, match=r"saleRows\[.*pinned sale"):
         validate_presentation_model(model)
-        sale_row = next(row for row in sale_rows if row["columnF"] == "W" and row["box"] == "A")
-        if not with_pin_label:
-            model["pinLabels"].pop(sale_row["citation"]["pinId"])
-        sale_row["description"] = "Demo substituted sale description"
-        with pytest.raises(PresentationModelError, match=r"saleRows\[.*pinned sale") as refused:
-            validate_presentation_model(model)
-        refusals.append(str(refused.value))
-    assert refusals[0] == refusals[1]

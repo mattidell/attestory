@@ -130,7 +130,6 @@ def test_box4_no_is_filtered_by_published_need() -> None:
     {"answered": (0, 1)},
     {"needs": ("0", "NaN")},
     {"extra_cause": True},
-    {"version": "v105"},
 ])
 def test_unattributed_question_keeps_the_original_sentence(kwargs: dict[str, Any]) -> None:
     assert _walk(("demo A", "demo B"), **kwargs) == PLAIN
@@ -156,7 +155,7 @@ def test_withholding_expansion_preserves_existing_link_targets() -> None:
 @pytest.mark.parametrize("case", [
     "labelled", "no paired row", "extra unpaired cause", "ambiguous pairing",
     "wrong join key", "missing identity key", "ambiguous identity", "incompatible declaration",
-    "all covered", "missing label", "displaced statement", "stale finding", "older core",
+    "all covered", "missing label", "displaced statement", "stale finding",
     pytest.param("unresolved pin", id="T1-01-unresolved-pin"),
     pytest.param("retracted without currency", id="T1-02-retracted-without-currency"),
     pytest.param("wrong payer kind", id="T1-03-wrong-payer-kind"),
@@ -260,9 +259,7 @@ def test_line25b_withholding_attribution_fails_closed(case: str) -> None:
             *answer_keys, {"kind": "literal", "name": "demo-extra-key", "values": ["demo.extra"]},
         ]}
         members.append({"schema": "bundle.v1", "fact_types": [successor]})
-    version = "v108" if case == "older core" else "v109"
-    if case in {"wrong payer kind", "year outside declaration", "inactive pairing", "question pins successor"}:
-        version = "v110"
+    version = "v1"
     questions = _StatementQuestions(
         rules_by_id=rules, state=state, resolved_members=members, publications_by_id={},
         by_symbol=by_symbol, entity_kinds=frozenset(), needs={},

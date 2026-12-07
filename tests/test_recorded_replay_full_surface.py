@@ -377,9 +377,12 @@ def test_pin_classify_is_unchanged() -> None:
 
 @pytest.mark.live
 def test_controls_on_one_real_saved_output() -> None:
+    from tests.helpers.current_core_upgrade import upgrade
+
     harness = rr._get_harness()
-    saved = rr.saved_output("v96", harness.opened(), "demo.fsr.test")
-    assert saved["outcome"] == "success"
+    acts = upgrade(harness.opened(), complete=False)
+    saved = rr.saved_output("v1", acts, "demo.fsr.test")
+    assert saved["outcome"] == "success", saved
     verdicts = rr.run_controls(saved["model"], saved["report"])
     assert verdicts["changed_field_value"]["ok"]
     assert verdicts["changed_unwatched_row_code"]["ok"]
@@ -390,7 +393,7 @@ def test_controls_on_one_real_saved_output() -> None:
     for name in ("changed_graph_node_value", "changed_disposition_node", "changed_section_root", "changed_authorization"):
         assert verdicts[name]["available"] and verdicts[name]["ok"], name
     assert not verdicts["changed_explanation_block_note"]["available"]  # no recorded list reaches the block
-    again = rr.saved_output("v96", harness.opened(), "demo.fsr.test")
+    again = rr.saved_output("v1", acts, "demo.fsr.test")
     assert rr.diff_snapshots(rr.snapshot(saved["model"], saved["report"]), rr.snapshot(again["model"], again["report"])) == []
 
 
@@ -403,17 +406,33 @@ def mortgage_explanation_acts() -> list[dict[str, Any]]:
     """
     from unittest import mock
 
-    from tests import test_mortgage_borrowing_calculation as mortgage
+    from tests import core_v1, test_mortgage_borrowing_calculation as mortgage
+    from tests.helpers.current_core_upgrade import finish as _finish_v1
+
+    class _Captured(Exception):
+        pass
 
     captured: list[list[dict[str, Any]]] = []
-    real = getattr(mortgage, "live_coordinate_run")
+    real_f1098 = getattr(mortgage, "_f1098_acts")
+
+    def upgraded_f1098(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
+        return _finish_v1(real_f1098(*args, **kwargs), note="demo.fsr.mortgage")
 
     def spy(*args: Any, **kwargs: Any) -> Any:
         captured.append(copy.deepcopy(list(kwargs["authoritative_acts"])))
-        return real(*args, **kwargs)
+        raise _Captured()
 
-    with mock.patch.object(mortgage, "live_coordinate_run", spy):
-        mortgage._run_connected_case()
+    with (
+        mock.patch.object(mortgage, "PACKAGE", core_v1.PACKAGE),
+        mock.patch.object(mortgage, "REGISTRY", core_v1.REGISTRY),
+        mock.patch.object(mortgage, "RELEASE", core_v1.RELEASE),
+        mock.patch.object(mortgage, "_f1098_acts", upgraded_f1098),
+        mock.patch.object(mortgage, "live_coordinate_run", spy),
+    ):
+        try:
+            mortgage._run_connected_case()
+        except _Captured:
+            pass
     acts = [row for row in captured[-1] if row["kind"] != "package-adoption"]
     for index, row in enumerate(acts):
         row["committed_against"] = index
@@ -422,17 +441,18 @@ def mortgage_explanation_acts() -> list[dict[str, Any]]:
 
 @pytest.mark.live
 def test_mortgage_explanation_block_is_snapshotted_and_its_notes_are_controlled() -> None:
-    acts = mortgage_explanation_acts()
+    from tests.helpers.current_core_upgrade import upgrade
+
+    acts = upgrade(mortgage_explanation_acts(), complete=False)
     assert all(row["actor"] == "demo.user.filer-1" for row in acts)
-    for core in ("v95", "v96"):
-        saved = rr.saved_output(core, acts, "demo.fsr.mortgage")
-        assert saved["outcome"] == "success", core
-        assert "mortgageBorrowingExplanation" in saved["model"]
-        snap = rr.snapshot(saved["model"], saved["report"])
-        assert "mortgageBorrowingExplanation" in snap["blocks"]
-        notes = [r for r in snap["records"] if r[0] == "model" and r[2] == "notes"
-                 and r[1].startswith("mortgageBorrowingExplanation.calculationChain.resolvedContent[")]
-        assert len(notes) >= 15 and all(isinstance(r[3], str) and r[3] for r in notes)
+    saved = rr.saved_output("v1", acts, "demo.fsr.mortgage")
+    assert saved["outcome"] == "success", saved
+    assert "mortgageBorrowingExplanation" in saved["model"]
+    snap = rr.snapshot(saved["model"], saved["report"])
+    assert "mortgageBorrowingExplanation" in snap["blocks"]
+    notes = [r for r in snap["records"] if r[0] == "model" and r[2] == "notes"
+             and r[1].startswith("mortgageBorrowingExplanation.calculationChain.resolvedContent[")]
+    assert len(notes) >= 15 and all(isinstance(r[3], str) and r[3] for r in notes)
     verdicts = rr.run_controls(saved["model"], saved["report"])
     assert verdicts["changed_explanation_block_note"]["available"] and verdicts["changed_explanation_block_note"]["ok"]
     assert verdicts["changed_explanation_block_note"]["class"] == "unexpected"

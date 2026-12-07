@@ -1,21 +1,16 @@
-"""Six distinct act lists, once each on published v95 and published v96.
+"""Live core v1 check that mortgage borrowing notes draw in plain English on the saved page.
 
-Each list goes through live_coordinate_run, the real presentation projection
-and the saved page model. The live test reads only the active disposition
-explain text, attachment headings and drawn mortgage notes. The Track 0 and
-repair manifest texts appear in the v96 page exactly as the manifests word
-them, no text judged not-plain in the repair table remains drawn, and every
-value, disposition and refusal code equals v95's.
-
-Measured reason for the live marker: each live_coordinate_run with page
-rendering took about 20 s per core at standard xdist concurrency, above the
-3.0 s fast-lane budget (two cores per case).
+Restored for Stage 2A-3 on core v1: runs a mortgage-itemizer return through
+``live_coordinate_run``, presentation projection, and ``_render_page``, and
+verifies that the saved page model's ``mortgageBorrowingExplanation`` carries
+the pinned plain-English calculation-chain notes and no retired jargon text.
 """
+
 from __future__ import annotations
 
-import copy
-import hashlib
+import contextlib
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -23,85 +18,27 @@ import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_session import _render_page
-from tests import evidence_loader
+from packages.derivation.live_workspace import WorkspaceCapability
+from tests import core_v1, test_collect_closure as cc
+from tests.helpers import current_core_returns as ccr
+from tests.test_form_1099_k_income import _handover
+from tests.test_refund_or_amount_owed_track1 import _finish
 
 pytestmark = pytest.mark.live
+
 REPO = Path(__file__).resolve().parents[1]
-MILESTONES = REPO / "docs/phases/engine-breadth/milestones"
-EVIDENCE = MILESTONES / "plain-line-texts-evidence"
-BNQ = MILESTONES / "blocked-names-question-evidence"
-CASES = ("wage-only", "interest-dividends", "closed-empty", "rounds-to-zero", "sale", "mortgage-detail")
-Acts = list[dict[str, Any]]
+EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/plain-line-texts-evidence"
+P = "tax.us.2025."
 
-
-def _harness() -> Any:
-    # Bind legacy bare-name siblings by exact path before loading their parent.
-    evidence_loader.load(BNQ / "common.py", "common")
-    evidence_loader.load(BNQ / "probe.py", "probe")
-    return evidence_loader.load(MILESTONES / "sale-family-audit-evidence/audit_harness.py", "plt_v96_harness")
-
-
-def _builders() -> tuple[Any, Any]:
-    _harness()
-    census = evidence_loader.load(EVIDENCE / "census.py", "plt_v96_census")
-    states = evidence_loader.load(EVIDENCE / "track0_states.py", "plt_v96_states")
-    return census, states
-
-
-def _fixture(case: str) -> Acts:
-    h = _harness()
-    census, states = _builders()
-    named = dict(census.synthetic())
-    if case == "wage-only":
-        return cast(Acts, named["demo.plt.wage.single"])
-    if case == "interest-dividends":
-        return cast(Acts, named["demo.plt.interest-dividends"])
-    if case == "sale":
-        return cast(Acts, named["demo.plt.sale"])
-    if case == "mortgage-detail":
-        return cast(Acts, h.ccr.add_mortgage_itemizer(h.ccr.base_return(), 18000.0))
-    wanted = {"closed-empty": "demo.t0.no-w2-interest-only", "rounds-to-zero": "demo.t0.rounding-zeros-and-w2g-only"}[case]
-    return cast(Acts, next(acts for key, acts, _ in states.supplementary_cases() if key == wanted))
-
-
-@pytest.fixture(scope="module")
-def act_lists() -> dict[str, Acts]:
-    cases = {case: _fixture(case) for case in CASES}
-    digests = {hashlib.sha256(json.dumps(acts, sort_keys=True).encode()).hexdigest() for acts in cases.values()}
-    assert len(digests) == len(CASES)
-    return cases
-
-
-def _run(acts: Acts, case: str, version: str, root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-    h = _harness()
-    registry = {"v95": "v93", "v96": "v94"}[version]
-    core = h.Core(version, registry, registry)
-    finished = h._handover(h._finish(copy.deepcopy(acts), package_path=core.package_path,
-        package_version=core.version, release_path=core.release_path,
-        release_version=core.release_version, note="demo.plt96." + case), surface=core.surface(), reconfirm=True)
-    cap = h.WorkspaceCapability(root / version)
-    outcome = live_coordinate_run(cap, repo_root=REPO, authoritative_acts=finished,
-        workspace_revision=len(finished), run_scope={"jurisdiction": "us", "year": h.YEAR},
-        scope_user=h.ccr.USER, request={"schema": "run-request.v1"}, run_id="demo.plt96." + case,
-        governance_pins=[], surface=core.surface(), output_name="out.json")
-    assert outcome.refusal is None
-    assert outcome.output_path is not None and outcome.presentation_path is not None
-    report = cast(dict[str, Any], json.loads(outcome.output_path.read_text()))
-    model = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text()))
-    page = root / f"demo.plt96.{version}.page.html"
-    page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
-    text = page.read_text()
-    marker = "const MODEL = Object.freeze("
-    saved, _ = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
-    assert saved == model
-    return cast(dict[str, Any], saved), report
-
-
-def _manifest() -> list[dict[str, Any]]:
-    rows = cast(list[dict[str, Any]], json.loads((EVIDENCE / "track0-wording.json").read_text())["replacements"])
-    rows += cast(list[dict[str, Any]], json.loads((EVIDENCE / "repair-wording.json").read_text())["replacements"])
-    assert len(rows) == 71
-    return rows
+# Pinned plain-English mortgage calculation-chain notes (non-tautological).
+EXPECTED_MORTGAGE_NOTES: tuple[str, ...] = (
+    "Schedule A line 8a uses the included Form 1098 box 1 interest only after all required checks for the borrowing are complete. Connected forms are not added together before those checks pass.",
+    "For each recorded borrowing and tax year, the principal must fit the applicable limit and each form must be connected to that borrowing. When two forms are used, both need current confirmation that they report different payments, tied to the forms and the answers that include them and identify the borrowing. A borrowing with one form does not need a two-form comparison.",
+    "This check gives 1 when the interest on this linked Form 1098 qualifies and the outstanding principal in box 2 fits within the annual limit used for the borrowing; otherwise it gives 0.",
+    "For each recorded borrowing and tax year, every linked Form 1098 must be connected to that borrowing and the shared answers about the loan must be complete. Each linked form is checked on its own; if a form-level answer disagrees with the shared answer, the line is blocked.",
+    "The annual principal limit used for this borrowing and tax year is the current limit recorded for that borrowing.",
+    "Each Form 1098 is counted only when it is linked to this borrowing by the recorded connection, not by matching names or amounts.",
+)
 
 
 def _not_plain() -> list[str]:
@@ -109,7 +46,7 @@ def _not_plain() -> list[str]:
     return [row["text"] for row in rows if not row["plain"] and not row.get("parked")]
 
 
-def _drawn(model: dict[str, Any]) -> list[str]:
+def _drawn_texts(model: dict[str, Any]) -> tuple[list[str], list[str]]:
     drawn: list[str] = []
     for section in model["sections"]:
         resolved = section["resolved"]
@@ -126,43 +63,103 @@ def _drawn(model: dict[str, Any]) -> list[str]:
         title = attachment.get("title")
         if isinstance(title, str) and title:
             drawn.append(title.split(":", 1)[0].strip())
+    mortgage_notes: list[str] = []
     chain = (model.get("mortgageBorrowingExplanation") or {}).get("calculationChain") or {}
     for member in chain.get("resolvedContent") or []:
         note = member.get("notes")
         if isinstance(note, str) and note:
+            mortgage_notes.append(note)
             drawn.append(note)
-    return drawn
+    return drawn, mortgage_notes
 
 
-def _dispositions(report: dict[str, Any]) -> list[Any]:
-    return sorted(
-        ((r["artifact_id"], r.get("symbol")), r["disposition"], r.get("code"), r.get("missing", []))
-        for r in report["dispositions"])
+def _v1_package_index() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    pkg = core_v1.package()
+    idx: dict[tuple[str, str], dict[str, Any]] = {}
+    for path in core_v1.CONTENT.glob("*.json"):
+        try:
+            body = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(body, dict) and "id" in body and "version" in body:
+            idx[(body["id"], body["version"])] = body
+    members = [idx[(m["id"], m["version"])] for m in pkg["members"]]
+    families = {m["id"]: m for m in members if str(m.get("schema", "")).startswith("source-family")}
+    mappings = {
+        m["family"]["id"]: m
+        for m in members
+        if str(m.get("schema", "")).startswith("source-closure-mapping") and isinstance(m.get("family"), dict)
+    }
+    fact_types: dict[str, Any] = {}
+    bundles: dict[str, Any] = {}
+    for m in pkg["members"]:
+        if m["role"] == "fact-type-bundle":
+            bundle = idx[(m["id"], m["version"])]
+            for ft in bundle["fact_types"]:
+                fact_types[ft["id"]] = ft
+                bundles[ft["id"]] = bundle
+    return families, mappings, fact_types, bundles
 
 
-def _states(model: dict[str, Any]) -> list[Any]:
-    return [(s["id"], s["field"]["id"], s["resolved"].get("value"), s["resolved"].get("disposition"),
-             s["resolved"].get("activeCodes")) for s in model["sections"]]
+@contextlib.contextmanager
+def _with_v1_package_index() -> Iterator[None]:
+    """Supply core v1's package index to test_collect_closure without editing hubs-2."""
+    saved = cc._package_index
+    cc._package_index = _v1_package_index  # type: ignore[assignment]
+    try:
+        yield
+    finally:
+        cc._package_index = saved
 
 
-@pytest.mark.parametrize("case", CASES)
-def test_published_v96_draws_the_manifest_texts_and_keeps_v95_values(
-    case: str, act_lists: dict[str, Acts], tmp_path: Path,
-) -> None:
-    old_model, old_report = _run(act_lists[case], case, "v95", tmp_path)
-    new_model, new_report = _run(act_lists[case], case, "v96", tmp_path)
-    old_drawn, new_drawn = _drawn(old_model), _drawn(new_model)
-    replaced = 0
-    for row in _manifest():
-        for before, after in ((row["shown"], row["new_shown"]),):
-            if before in old_drawn:
-                replaced += 1
-                assert after in new_drawn, (row["id"], row["property"])
-            assert before not in new_drawn, (row["id"], row["property"])
-    assert replaced >= 1
-    leftover = [text for text in _not_plain() if text in new_drawn]
-    assert leftover == []
-    assert _states(new_model) == _states(old_model)
-    assert (new_report["stop_reason"], new_report["values"] if "values" in new_report else None) == (
-        old_report["stop_reason"], old_report["values"] if "values" in old_report else None)
-    assert _dispositions(new_report) == _dispositions(old_report)
+def test_saved_page_draws_plain_mortgage_notes_on_core_v1(tmp_path: Path) -> None:
+    with _with_v1_package_index():
+        acts = ccr.add_mortgage_itemizer(ccr.base_return(), 18000.0)
+    finished = _handover(
+        _finish(
+            acts,
+            package_path=core_v1.PACKAGE,
+            package_version=core_v1.PACKAGE_VERSION,
+            release_path=core_v1.RELEASE,
+            release_version=core_v1.RELEASE_VERSION,
+            note="demo.plt.v1.mortgage-detail",
+        ),
+        surface=core_v1.SURFACE,
+        reconfirm=True,
+    )
+    cap = WorkspaceCapability(tmp_path / "L")
+    outcome = live_coordinate_run(
+        cap,
+        repo_root=REPO,
+        authoritative_acts=finished,
+        workspace_revision=len(finished),
+        run_scope={"jurisdiction": "us", "year": "2025"},
+        scope_user=ccr.USER,
+        request={"schema": "run-request.v1"},
+        run_id="demo.plt.v1.mortgage-detail",
+        governance_pins=[],
+        surface=core_v1.SURFACE,
+        output_name="out.json",
+    )
+    assert outcome.refusal is None, outcome.refusal
+    assert outcome.output_path is not None and outcome.presentation_path is not None
+    report = cast(dict[str, Any], json.loads(outcome.output_path.read_text(encoding="utf-8")))
+    assert report["stop_reason"] == "saturated"
+    projected = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text(encoding="utf-8")))
+    page = tmp_path / "demo.plt.v1.mortgage.page.html"
+    page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
+    text = page.read_text(encoding="utf-8")
+    marker = "const MODEL = Object.freeze("
+    saved, _ = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
+    assert saved == projected
+
+    line12e = next(s for s in saved["sections"] if s["field"]["id"] == P + "form1040.line-12e")
+    assert line12e["resolved"]["disposition"] == "published_value"
+    assert line12e["resolved"]["value"] == 18000
+
+    drawn, mortgage_notes = _drawn_texts(saved)
+    assert mortgage_notes, "expected mortgageBorrowingExplanation calculation-chain notes on saved page"
+    for expected in EXPECTED_MORTGAGE_NOTES:
+        assert expected in mortgage_notes, expected
+    leftover = [sentence for sentence in _not_plain() if sentence in drawn]
+    assert leftover == [], leftover

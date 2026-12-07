@@ -252,16 +252,6 @@ def test_broker_peer_can_be_recorded_only_by_a_current_statement_anchor() -> Non
     assert [r[FIELD] for r in case.reasons()] == [NAMES[0]]
 
 
-def test_form_1099b_on_core_v108_keeps_statement_only_label() -> None:
-    case = WalkCase(BOX7)
-    named = case.reasons()
-    assert [r[FIELD] for r in named] == list(NAMES)
-    case.adoption["version"] = "v108"
-    assert case.reasons(case.walker(version="v108")) == [
-        {key: value for key, value in reason.items() if key != FIELD} for reason in named
-    ]
-
-
 def test_all_sale_findings_contribute_to_broker_agreement_and_must_be_pinned() -> None:
     case = WalkCase(BOX7)
     sale = case.income[1]

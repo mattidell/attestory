@@ -1,4 +1,4 @@
-"""Published core v92 draws line 6c and cites the Schedule 1 top entry.
+"""Published core v1 draws line 6c and cites the Schedule 1 top entry.
 
 Measured reason: five distinct act lists and the SSA-1099 guard each call
 the live coordinate run, and three saved pages are drawn in headless Chrome.
@@ -103,7 +103,7 @@ def _boxes() -> ModuleType:
 
 
 def _core(probe: ModuleType) -> Any:
-    return cast(Any, probe).l12d.harness().Core("v92", "v90", "v90")
+    return cast(Any, probe).l12d.harness().Core("v1", "v1", "v1")
 
 
 def _facts(acts: list[dict[str, Any]], fact: str) -> list[dict[str, Any]]:
@@ -156,6 +156,7 @@ def _run(
     module = cast(Any, probe)
     harness = module.l12d.harness()
     surface = core.surface()
+    withhold = (LUMP,) if not _facts(acts, LUMP) else ()
     with harness.loader_entries(core):
         finished = harness._handover(
             harness._finish(
@@ -165,6 +166,7 @@ def _run(
                 release_path=core.release_path,
                 release_version=core.release_version,
                 note=run_id,
+                withhold=withhold,
             ),
             surface=surface,
             reconfirm=reconfirm,
@@ -298,7 +300,7 @@ def _dump(page: Path, profile: Path) -> str:
     return done.stdout
 
 
-def test_line_6c_and_the_top_entry_on_published_v92() -> None:
+def test_line_6c_and_the_top_entry_on_core_v1() -> None:
     """Each distinct act list once, through the projection and the saved page.
 
     The wage return draws the zero sentence. Published Form 1099-K content

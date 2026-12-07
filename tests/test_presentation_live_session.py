@@ -12,6 +12,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 from typing import Any
 
+import pytest
+
 from packages.derivation import live_session, live_viewing
 from packages.derivation.live_session import PresentationSessionError, open_presentation_session
 from packages.derivation.live_viewing import (
@@ -78,6 +80,7 @@ def _open(root: Path, *, probes: PreflightProbes, vehicle: Any) -> Any:
     )
 
 
+@pytest.mark.live
 class SessionTests(unittest.TestCase):
     def test_preflight_refusal_happens_before_derivation_or_browser(self) -> None:
         with tempfile.TemporaryDirectory(prefix="demo-live-session-") as raw:

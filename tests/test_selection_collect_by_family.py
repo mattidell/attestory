@@ -7,17 +7,13 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
-import pytest
-
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import MemberIssue, _v13_selection_issues
-from packages.kernel.schema_registry import SchemaValidationError
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "packages/content/tax/2025"
 CORE = "tax.us.2025.package.core-calculations"
 P = "tax.us.2025."
-BOX4 = P + "f1099b.statement-box4-withholding"
 FAMILY = P + "f1099b.b4"
 INT_MEMBER = P + "f1099int.box4-withholding"
 INT_FAMILY = P + "f1099int.b4"
@@ -85,24 +81,14 @@ def test_v86_own_family_categorical_read_is_not_exempt() -> None:
     assert _dep_invalid(_issues("v86", body), SUBTOTAL)
 
 
-def test_v85_and_earlier_keep_the_requires_equality() -> None:
-    v1 = _load("rule.f1099b-b4-withholding-subtotal.json")
-    v2 = _load("rule.f1099b-b4-withholding-subtotal.v2.json")
-    assert v1["selection"]["paths"][0]["requires"] == [BOX4]
-    for version in ("v85", "v84"):
-        assert _dep_invalid(_issues(version, v1), SUBTOTAL) == []
-        assert _dep_invalid(_issues(version, v2), SUBTOTAL)
-    assert _dep_invalid(_issues("v86", v1), SUBTOTAL)
+def test_one_path_rule_validates_on_the_current_schema() -> None:
+    """The current rule-artifact schema accepts a one-path selection.
 
-
-def test_v16_one_path_validates_and_v15_one_path_does_not() -> None:
+    The rejection of a one-path rule belonged to rule-artifact.v15, which the
+    squash removed. The published schema is rule-artifact.v1.
+    """
     schemas = DerivationSchemas()
-    v16 = _load("rule.f1099b-b4-withholding-subtotal.v2.json")
-    assert len(v16["selection"]["paths"]) == 1
-    assert schemas.validate_declared(v16) == "rule-artifact.v1"
-    v15 = copy.deepcopy(v16)
-    v15["schema"] = "rule-artifact.v1"
-    with pytest.raises(SchemaValidationError) as raised:
-        schemas.validate_declared(v15)
-    assert raised.value.schema_id == "rule-artifact.v1"
-    assert any("minItems" in error or "too short" in error for error in raised.value.errors)
+    rule = _load("rule.f1099b-b4-withholding-subtotal.v2.json")
+    assert len(rule["selection"]["paths"]) == 1
+    assert rule["schema"] == "rule-artifact.v1"
+    assert schemas.validate_declared(rule) == "rule-artifact.v1"

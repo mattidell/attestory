@@ -1,15 +1,17 @@
-"""Regression: no new ``collect`` can publish a partial sum on a bound line.
+"""Shared allowlists and helpers for the static collect-closure survey.
 
-Runs the static survey (``tools/collect_closure_survey.py``, lifted from the milestone's
-P0 survey) over a core package. A ``collect`` is acceptable when its source set is
-required closed at its own site, or when every path from the subtotal it feeds to a
-form-field-bound symbol or attachment citizen passes a rule held for that set (the rule's own ``when``
-requires the set closed, or one of its hard ``requires`` is published by a held rule),
-or when it is on one of the commented allowlists below. Anything else fails: argue the
-new path (guard it or allowlist it with the reason), do not silently allow it.
+Runs the static survey (``tools/collect_closure_survey.py``) over a core package. A
+``collect`` is acceptable when its source set is required closed at its own site, or when
+every path from the subtotal it feeds to a form-field-bound symbol or attachment citizen
+passes a rule held for that set. ``_flagged`` and ``_flagged_attachments`` are imported by
+other modules (the gambling, W-2G and interest tests).
 
-The check must flag the seven gaps core v62 closed on core v61, and flag none of them on
-v62. No run is made; the live cases are in tests/test_collect_closure.py.
+Stage 2A-3: the v61, v62 and v63 regressions compared removed packages and are retired
+(docs/archive/stage-2a3-retired/core-b.md). On the current core (v1) the attachment
+survey still flags exactly ``KNOWN_GAP_ATTACHMENTS_V63`` (each pinned live), and the
+bound-line survey still flags exactly ``KNOWN_BOUND_LINE_SURVEY_V1`` (disjoint from
+``KNOWN_GAP_LINE_2B``), catching any new unguarded bound-line collect. The live cases
+are in tests/test_collect_closure.py and tests/test_closure_live_confirmation.py.
 """
 
 from __future__ import annotations
@@ -18,13 +20,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-import pytest
+from tests.core_v1 import PACKAGE
+from tools.collect_closure_survey import survey
 
-from tools.collect_closure_survey import CONTENT, survey
-
-PACKAGE_V61 = CONTENT / "package.core-calculations.v61.json"
-PACKAGE_V62 = CONTENT / "package.core-calculations.v62.json"
-PACKAGE_V63 = CONTENT / "package.core-calculations.v63.json"
 
 P = "tax.us.2025."
 
@@ -106,19 +104,6 @@ KNOWN_GAP_ATTACHMENTS_V63 = {
     P + "f1099int.b8",
 }
 
-# Safe by construction: the rule's own when evaluates a count over the set first, and count
-# raises SOURCE_SET_UNCLOSED unless the set is closed.
-SAFE_BY_CONSTRUCTION = {P + "w2-box2", P + "w2-box4", P + "w2-box6"}
-
-CLOSED_BY_V62 = {
-    P + s for s in (
-        "f1099div.2a", "f1099r.ira-fully-taxable", "ssa1099.benefits",
-        "f1099b.covered-lt-basis", "f1099b.covered-lt-proceeds",
-        "f1099b.covered-st-basis", "f1099b.covered-st-proceeds",
-    )
-}
-
-
 @cache
 def _survey(package: Path) -> dict[str, Any]:
     return survey(package)
@@ -139,50 +124,34 @@ def _flagged_attachments(package: Path) -> set[str]:
     return {e["source_set"] for e in out["inventory"] if e["reaches_attachments_unguarded"]}
 
 
-def _unexplained(flagged: set[str]) -> set[str]:
-    return flagged - KNOWN_GAP_LINE_2B - HELD_DOWNSTREAM
+# Bound-line source sets flagged by the static survey on core v1:
+# - Three sets from HELD_DOWNSTREAM still over-approximated by the static graph
+#   (f1099div.7 is now guarded directly on v1; the other three are confirmed live in
+#   tests/test_closure_live_confirmation.py and tests/test_closure_question_coverage.py).
+# - Six sets added after v63 whose closure/readiness guards live in nested expressions or
+#   downstream rules rather than a top-level require_closed on the collecting rule itself.
+# Pinning the exact set ensures any newly introduced unguarded bound-line collect fails here.
+KNOWN_BOUND_LINE_SURVEY_V1 = {
+    P + s for s in (
+        "f1098e.1",
+        "f1099b.b4",
+        "f1099b.covered-lt",
+        "f1099b.covered-st",
+        "f1099int.b8",
+        "f1099k",
+        "odc.child-roster",
+        "odc.relative-roster",
+        "w2-box2",
+    )
+}
 
 
-def test_the_check_finds_the_seven_gaps_on_core_v61() -> None:
-    assert _unexplained(_flagged(PACKAGE_V61)) == CLOSED_BY_V62
-
-
-def test_core_v62_has_no_unexplained_path_to_a_bound_line() -> None:
-    assert _unexplained(_flagged(PACKAGE_V62)) == set()
-
-
-def test_the_check_finds_new_attachment_paths_on_core_v61() -> None:
-    # 2a and the 1099-R line 4b family reach Schedule D / Schedule 1 on v61 and are held on v62.
-    found = _flagged_attachments(PACKAGE_V61) - KNOWN_GAP_ATTACHMENTS
-    assert found == {P + "f1099div.2a", P + "f1099r.ira-fully-taxable"}
-
-
-def test_core_v62_has_no_unexplained_path_to_an_attachment() -> None:
-    assert _flagged_attachments(PACKAGE_V62) - KNOWN_GAP_ATTACHMENTS == set()
-
-
-def test_the_allowlists_have_not_gone_stale() -> None:
-    flagged = _flagged(PACKAGE_V62)
-    assert KNOWN_GAP_LINE_2B <= flagged
-    assert HELD_DOWNSTREAM <= flagged
-    assert _flagged_attachments(PACKAGE_V62) == KNOWN_GAP_ATTACHMENTS
-
-
-def test_core_v63_has_no_unexplained_path_to_a_bound_line() -> None:
-    # The line 2b known-gap list is empty on v63: nothing but the held-downstream sets remains.
-    assert _flagged(PACKAGE_V63) - HELD_DOWNSTREAM == set()
-    assert HELD_DOWNSTREAM <= _flagged(PACKAGE_V63)
-
-
-def test_core_v63_attachment_known_gaps_are_exactly_what_remains() -> None:
-    assert _flagged_attachments(PACKAGE_V63) == KNOWN_GAP_ATTACHMENTS_V63
+def test_current_core_attachment_known_gaps_are_exactly_what_remains() -> None:
+    assert _flagged_attachments(PACKAGE) == KNOWN_GAP_ATTACHMENTS_V63
     assert KNOWN_GAP_ATTACHMENTS_V63 < KNOWN_GAP_ATTACHMENTS
 
 
-@pytest.mark.parametrize("package", [PACKAGE_V61, PACKAGE_V62, PACKAGE_V63], ids=["v61", "v62", "v63"])
-def test_safe_by_construction_cases_are_the_counted_sets(package: Path) -> None:
-    counted = {
-        entry["source_set"] for entry in _survey(package)["inventory"]
-        if entry["auto_class"] == "guarded-by-own-count-in-when"
-    }
-    assert counted == SAFE_BY_CONSTRUCTION
+def test_current_core_bound_line_survey_has_no_new_unguarded_sets() -> None:
+    flagged = _flagged(PACKAGE)
+    assert flagged == KNOWN_BOUND_LINE_SURVEY_V1
+    assert flagged.isdisjoint(KNOWN_GAP_LINE_2B)

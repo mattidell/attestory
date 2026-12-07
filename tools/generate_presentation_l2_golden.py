@@ -29,11 +29,12 @@ from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.live import live_coordinate_run  # noqa: E402
 from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
 from packages.derivation.production_resolver import PublicationSurface  # noqa: E402
+from tests import core_v1  # noqa: E402
+from tests.helpers.current_core_upgrade import finish as _finish_v1  # noqa: E402
 
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-T3 = ROOT / "packages" / "sample_data" / "frrs_t3"
+CONTENT = core_v1.CONTENT
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2055"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 RUN_ID = "demo.presentation-l2.production-shaped"
 GOLDEN_PATH = (
     ROOT / "tools" / "presentation_harness" / "examples" / "pages"
@@ -42,11 +43,7 @@ GOLDEN_PATH = (
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(T3 / "publication_surface" / "releases", CONTENT / "published-packages.json", CONTENT)
-
-
-def _act(name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((T3 / "adoptions" / name).read_text("utf-8")))
+    return core_v1.SURFACE
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -88,7 +85,7 @@ def canonical_acts() -> list[dict[str, object]]:
         "scheduleb.bundle.json",
         "qdcg.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     def entity(entity_id: str, kind: str, label: str) -> None:
         add("entity-introduced", {"entity": {"schema": "entity.v1", "id": entity_id, "kind": kind, "label": label}})
@@ -195,6 +192,10 @@ def canonical_acts() -> list[dict[str, object]]:
     add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.foreign-trust", "tax.us.2025.scheduleb.foreign-trust|tax-year=2025", "no")})
     add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.cg-dist", "tax.us.2025.capital-gain-distributions|tax-year=2025", "no")})
     add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.sched-d", "tax.us.2025.schedule-d-required|tax-year=2025", "no")})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.w2-box2", "tax.us.2025.w2.box2-withholding|employer=demo.presentation-l2.employer,w2-slip=demo.presentation-l2.w2,tax-year=2025", 0)})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.int1-box4", "tax.us.2025.f1099int.box4-withholding|payer=demo.presentation-l2.bank1,statement=demo.presentation-l2.stmt1,tax-year=2025", 0)})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.int2-box4", "tax.us.2025.f1099int.box4-withholding|payer=demo.presentation-l2.bank2,statement=demo.presentation-l2.stmt2,tax-year=2025", 0)})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.div-box4", "tax.us.2025.f1099div.box4-withholding|payer=demo.presentation-l2.payer,statement=demo.presentation-l2.divstmt,tax-year=2025", 0)})
 
     closures = (
         ("demo.presentation-l2.closure.w2", "tax.us.2025.w2.source-closure", "demo.presentation-l2.w2.h1"),
@@ -208,10 +209,10 @@ def canonical_acts() -> list[dict[str, object]]:
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    adoption = _act("adopt-core-v6-current.json")
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    return cast(
+        list[dict[str, object]],
+        _finish_v1(acts, note="demo.presentation-l2.adopt.v1", actor=USER),
+    )
 
 
 def regenerate() -> dict[str, Any]:

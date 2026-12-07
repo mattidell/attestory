@@ -33,7 +33,7 @@ from packages.kernel.findings import FindingModelError, project
 from packages.tax.loader import tax_registry
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE_PACKAGE = ROOT / "packages/content/tax/2025/package.core-calculations.v53.json"
+BASE_PACKAGE = ROOT / "packages/content/tax/2025/package.core-calculations.v1.json"
 
 USER = "demo.user.filer-1"
 YEAR = "2025"
@@ -133,6 +133,7 @@ def _mapping(mapping_id: str, family_id: str, member: str, closure: str, subtota
         "admits_symbol": subtotal,
         "closure_fact_type": _pin(closure),
         "closure_horizon_key": "family-horizon",
+        "closure_question": "Have you recorded every synthetic statement?",
         "family": _pin(family_id),
         "member_fact_type": _pin(member),
     }

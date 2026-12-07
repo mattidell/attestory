@@ -53,7 +53,7 @@ from packages.derivation.live import live_coordinate_run  # noqa: E402
 from packages.derivation.live_session import _render_page  # noqa: E402
 
 P = h.P
-CORE = h.Core("v96", "v94", "v94")
+CORE = h.V81  # Stage 2A-3: the current core (v1); the harness keeps the V81 name.
 STATUSES = ("single", "married_filing_jointly")
 PATHS = ("covered", "w", "noncovered", "codeb", "no1099b")
 TERMS = ("st", "lt")

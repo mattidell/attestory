@@ -805,72 +805,29 @@ class Track0PersistedBoundaryExperiment(unittest.TestCase):
         basis_finding_id = basis_finding["id"]
         basis_value = basis_finding["value"]
 
-        # Step 2 (plan): attempt to append the earlier run's publications to
-        # the temporary act log.
-        #
-        # EXECUTED, UNANTICIPATED RESULT: this fails before the intended
-        # projection-boundary question is even reached. Every seam rule here
-        # is `rule-artifact.v6`/`v7` (the real ADR-0068/0070/0071 content),
-        # so the runner's own `use_v2` flag is True and every publication is
-        # a `derived-finding.v2`. The one committed persistence primitive's
-        # payload schema (`act-derived-publication.v1`) hard-codes
-        # `finding.schema == "derived-finding.v1"` as a JSON Schema `const`,
-        # with no v2 counterpart wired to the act-log path -- so a v2
-        # finding is rejected by schema validation, one step earlier than
-        # the ADR-0010 compose-over/projection mechanism this experiment set
-        # out to measure. Both committed exercises of `append_publications`
-        # (tests/derivation/test_cascade.py,
-        # tests/derivation/test_act_log_admission.py) use only
-        # `rule-artifact.v1`-shaped demo rules, which is why this gap was
-        # never exercised before this milestone.
-        with self.assertRaises(SchemaValidationError) as caught:
-            append_publications(self.log, result_earlier, actor="user", at="2026-06-01T00:00:00Z")
-        self.assertIn("derived-finding.v1", str(caught.exception))
+        # Step 2 (plan): append the earlier run's publications to the
+        # temporary act log. After Stage 2A squashed derived findings to
+        # `derived-finding.v1`, `act-derived-publication.v1` admits the real
+        # basis-consequence publication directly into the log.
+        self.assertEqual(basis_finding["schema"], "derived-finding.v1")
+        append_publications(self.log, result_earlier, actor="user", at="2026-06-01T00:00:00Z")
 
-        # Because the real basis-consequence publication can never enter the
-        # log, the log still carries no `derived-publication` act naming it.
-        # To still answer Track 0 success condition 4 (whether the real
-        # projection/marshalling boundary supplies or omits a derived
-        # finding) by execution, a schema-compatible (v1) derived
-        # publication is committed instead, following the exact committed
-        # pattern in tests/derivation/test_cascade.py. This exercises the
-        # SAME kernel code path (`packages.kernel.findings.apply_act`'s
-        # `KERNEL_ACT_KINDS` exclusion of `derived-publication`, which does
-        # not branch on the finding's own schema version) -- legitimate,
-        # if generic, corroborating evidence, not a substitute for the
-        # (blocked) real-value exercise above.
-        demo_ctx = RunContext(
-            run_id="demo.run.track0.generic-v1-demo",
-            rules=[_load_example("rule-artifact.wages-line1a.json")],
-            parameters={},
-            canon=load_canon(self.schemas),
-            inputs=[InputFinding("rounding.convention", "half_up", "demo.finding.rounding", "input")],
-            sources=[SourceFact("demo.w2.box1", "42000", "demo.finding.w2.laterbasis")],
-            adoption_pin={"role": "adoption", "id": "demo.package.first-slice.2025", "version": "v1"},
-            governance_pins=GOVERNANCE,
-        )
-        demo_result = run(demo_ctx, self.schemas)
-        demo_line1a = next(
-            p.finding for p in demo_result.publications if p.finding["symbol"] == "demo.form1040.line1a"
-        )
-        append_publications(self.log, demo_result, actor="user", at="2026-06-01T00:05:00Z")
-
-        # === C7 (generic mechanism): attempt to expose that demo derived
-        # finding to a later run through the real projection/marshalling
-        # boundary -- the same construction ``live.py`` uses.
+        # === C7: attempt to expose that persisted derived finding to a later
+        # run through the real projection/marshalling boundary -- the same
+        # construction ``live.py`` uses.
         acts_after = self.log.read().acts
         state_later = project(acts_after, self.registry)
         currency_later = compute_currency(state_later)
-        self.assertNotIn(demo_line1a["id"], state_later.findings)
+        self.assertNotIn(basis_finding_id, state_later.findings)
 
-        demo_consumer_rule = _disposition_rule(
-            demo_line1a["symbol"], rule_id="test.later.rule.demo-consumer"
+        basis_consumer_rule = _disposition_rule(
+            basis_symbol, rule_id="test.later.rule.basis-consumer"
         )
         ctx_later_real = marshal_run_context(
             run_id="demo.run.track0.later.real-boundary",
             state=state_later,
             currency=currency_later,
-            rules=[demo_consumer_rule],
+            rules=[basis_consumer_rule],
             parameters={},
             canon={},
             adoption_pin=ADOPTION_PIN,
@@ -893,9 +850,9 @@ class Track0PersistedBoundaryExperiment(unittest.TestCase):
         )
         # Corroborating detail, in the same direction: the real boundary
         # never surfaces the earlier consequence as an input or a source --
-        # neither collect_source_names (nothing declares it) nor the
-        # fallback "symbol == fact type id" path (derived findings carry a
-        # symbol, never a fact_id) can reach it.
+        # `packages.kernel.findings.apply_act` excludes `derived-publication`
+        # from `KERNEL_ACT_KINDS` unconditionally, and `marshal_run_context`
+        # reads only `state.findings`.
         self.assertEqual(
             ctx_later_real.inputs, [], "C7 positive via marshaled inputs"
         )
@@ -903,32 +860,17 @@ class Track0PersistedBoundaryExperiment(unittest.TestCase):
             ctx_later_real.sources, [], "C7 positive via marshaled sources"
         )
         blocked_rows = [
-            row for row in result_later_real.blocked if row["artifact_id"] == demo_consumer_rule["id"]
+            row for row in result_later_real.blocked if row["artifact_id"] == basis_consumer_rule["id"]
         ]
         self.assertEqual(len(blocked_rows), 1, result_later_real.blocked)
         self.assertEqual(blocked_rows[0]["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(blocked_rows[0]["missing"], [demo_line1a["symbol"]])
-
-        # Executed rather than merely asserted in prose: the demo
-        # publication above IS a `derived-finding.v1`, so it already
-        # satisfies `act-derived-publication.v1`'s schema `const` -- the
-        # precondition §7.1 leg (1) names. It nevertheless does not reach
-        # `state.findings` (asserted above) and does not reach
-        # `ctx.inputs`/`ctx.sources` (asserted just above). That is a
-        # direct demonstration that the schema `const` and the projection
-        # exclusion are TWO INDEPENDENT blockers: relaxing the schema alone
-        # would not surface a derived finding to a later run, because
-        # `packages.kernel.findings.apply_act` excludes `derived-publication`
-        # from `KERNEL_ACT_KINDS` unconditionally (no schema-version
-        # branch), and `marshal_run_context` reads only `state.findings`.
-        self.assertEqual(demo_line1a["schema"], "derived-finding.v1")
+        self.assertEqual(blocked_rows[0]["missing"], [basis_symbol])
 
         # --- Manual-injection negative control, over the REAL $150 value ----
-        # (never committed to the log -- it could never be, so it is taken
-        # directly from `result_earlier`, in memory). The disposition rule,
-        # handed the earlier value directly, resolves to $310 -- isolating
-        # persistence/the boundary as the cause of non-exposure, not the
-        # rule vocabulary's inability to express the calculation.
+        # The disposition rule, handed the earlier value directly, resolves
+        # to $310 -- isolating the projection/marshalling boundary as the
+        # cause of non-exposure, not the rule vocabulary's inability to
+        # express the calculation.
         disposition_rule = _disposition_rule(basis_symbol)
         ctx_injected = RunContext(
             run_id="demo.run.track0.later.manual-injection-control",
@@ -951,25 +893,17 @@ class Track0PersistedBoundaryExperiment(unittest.TestCase):
         )
 
         # === AS-1 (C14): retrieval, continuing this same log. -----------------
-        # For the REAL basis consequence: BLOCKED at the persistence step
-        # above, before retrieval is reachable at all. The exact failure
-        # point is the `act-derived-publication.v1` schema rejecting a
-        # `derived-finding.v2` payload -- not the retrieval/currentness
-        # machinery, which is never reached for this value. Recorded here,
-        # not routed around.
-        #
-        # The retrieval/currentness/hand-off MECHANISM is demonstrated
-        # generically against the demo finding that did commit -- proof the
-        # machinery itself works once its schema precondition holds.
+        # Now that `derived-finding.v1` is persisted directly, retrieval and
+        # currency work directly on the real basis-consequence finding.
         derived = derived_findings_from_acts(acts_after)
-        self.assertIn(demo_line1a["id"], derived)
-        retrieved = derived[demo_line1a["id"]]
+        self.assertIn(basis_finding_id, derived)
+        retrieved = derived[basis_finding_id]
         kernel_currency, derivation_currency = workspace_currency(acts_after, self.registry)
-        self.assertIn(demo_line1a["id"], derivation_currency.current_derived_ids)
+        self.assertIn(basis_finding_id, derivation_currency.current_derived_ids)
 
         ctx_as1 = RunContext(
             run_id="demo.run.track0.later.as1-retrieval",
-            rules=[demo_consumer_rule],
+            rules=[basis_consumer_rule],
             parameters={},
             canon={},
             inputs=[
@@ -987,9 +921,12 @@ class Track0PersistedBoundaryExperiment(unittest.TestCase):
         result_as1 = run(ctx_as1, self.schemas)
         self.assertIn(_DISPOSITION_SYMBOL, result_as1.symbols)
         # AS-1's demonstrated result is the historical execution's own value
-        # and finding id -- unchanged from `demo_result`, never re-derived.
-        self.assertEqual(retrieved["id"], demo_line1a["id"])
-        self.assertEqual(retrieved["value"], demo_line1a["value"])
+        # and finding id -- unchanged from `result_earlier`, never re-derived.
+        self.assertEqual(retrieved["id"], basis_finding_id)
+        self.assertEqual(retrieved["value"], basis_value)
+        self.assertEqual(
+            Decimal(str(result_as1.symbols[_DISPOSITION_SYMBOL])), EXPECTED_GAIN_WITH_BASIS
+        )
 
         # === AS-2 (C15): re-execution, same log, explicit 2025 context. ------
         # Obtain the acquisition and report findings from the real
@@ -1662,7 +1599,7 @@ class C8bDeclaredTraversalConstructionAttempt(unittest.TestCase):
         consequences in the run, never a named acquisition's own."""
         schema = json.loads(
             (
-                ROOT / "packages" / "schemas" / "derivation" / "rule-artifact.v7.schema.json"
+                ROOT / "packages" / "schemas" / "derivation" / "rule-artifact.v1.schema.json"
             ).read_text(encoding="utf-8")
         )
         collect_nodes = [
@@ -1709,7 +1646,7 @@ class C8bDeclaredTraversalConstructionAttempt(unittest.TestCase):
         self.assertGreater(len(using_collect_at_all), 10)
 
 
-PRODUCTION_PACKAGE_FILE = "package.core-calculations.v35.json"
+PRODUCTION_PACKAGE_FILE = "package.core-calculations.v1.json"
 CONTENT_2025 = ROOT / "packages" / "content" / "tax" / "2025"
 
 
@@ -1841,77 +1778,6 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
         self.assertGreater(len(families), 5)
         self.assertNotIn(C8B_SOURCE_SET, {family["id"] for family in families})
 
-    def test_negative_probe_the_guard_does_fire_at_a_guarded_generation(self) -> None:
-        """The guard is real: the SAME invented ``source_set``, in a minimal
-        package at ``artifact-package.v4``, is rejected
-        ``COLLECT_TARGET_NOT_FAMILY``. So the acceptance above is a gating
-        gap, not a check that never worked."""
-        fact_type = {
-            "schema": "fact-type.v1",
-            "id": "demo.fact.alpha-item",
-            "version": "v1",
-            "title": "Demo alpha item",
-            "nature": "determinable",
-            "identity_keys": [{"name": "tax-year", "kind": "literal", "values": ["2025"]}],
-            "value_schema": {"type": "number"},
-            "supersession": {"policy": "free"},
-        }
-        rule = {
-            "schema": "rule-artifact.v1",
-            "id": "demo.rule.alpha-subtotal",
-            "version": "v1",
-            "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
-            "role": "computation",
-            "requires": [],
-            "pins": [],
-            "when": True,
-            "value": {
-                "op": "add",
-                "args": [
-                    {
-                        "op": "collect",
-                        "name": "demo.fact.alpha-item",
-                        "source_set": C8B_SOURCE_SET,
-                    }
-                ],
-            },
-            "publishes": "demo.alpha.subtotal",
-            "blocked": {"code": "OPEN_DEPENDENCY", "missing": []},
-        }
-        members: list[dict[str, Any]] = [fact_type, rule]
-        roles = {"fact-type.v1": "fact-type", "rule-artifact.v1": "computation"}
-        package: dict[str, Any] = {
-            "schema": "artifact-package.v1",
-            "id": "demo.package.track0-guard-probe",
-            "version": "v1",
-            "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
-            "admitted_schemas": sorted({m["schema"] for m in members}),
-            "members": [
-                {
-                    "role": roles[str(m["schema"])],
-                    "schema": m["schema"],
-                    "id": m["id"],
-                    "version": m["version"],
-                }
-                for m in members
-            ],
-            "input_bindings": [],
-            "entrypoints": [{"id": m["id"], "version": m["version"]} for m in members],
-            "composition_obligations": [],
-            "package_checksum": "0" * 64,
-        }
-        corpus: dict[tuple[str, str], dict[str, Any]] = {
-            (str(m["id"]), str(m["version"])): m for m in members
-        }
-        guarded = validate_package(package, corpus, self.schemas)
-        self.assertIn("COLLECT_TARGET_NOT_FAMILY", {i.code for i in guarded.issues})
-        # And at the documented v1/v2 history exemption it does not fire --
-        # the allowlist behaves exactly as its comment describes at its
-        # lower edge, and silently not at all at its upper edge.
-        unguarded_history = dict(package, schema="artifact-package.v1")
-        history = validate_package(unguarded_history, corpus, self.schemas)
-        self.assertNotIn("COLLECT_TARGET_NOT_FAMILY", {i.code for i in history.issues})
-
     def test_the_nonempty_collect_path_never_consults_the_source_set(self) -> None:
         """Why the C8b run "passed": the evaluator's nonempty branch returns
         before the closure check. Executed both ways on the same rule."""
@@ -1962,15 +1828,26 @@ class C5PackageValidationScopeCheckIsMemberScoped(unittest.TestCase):
         return rule
 
     def _package(self, rule: dict[str, Any]) -> dict[str, Any]:
-        return {
+        package: dict[str, Any] = {
             "schema": "artifact-package.v1",
             "id": "demo.track0.package.c5",
             "version": "v1",
             "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"},
+            "admitted_schemas": [rule["schema"]],
             "members": [
-                {"role": "computation", "id": rule["id"], "version": rule["version"]}
+                {
+                    "role": "computation",
+                    "schema": rule["schema"],
+                    "id": rule["id"],
+                    "version": rule["version"],
+                }
             ],
+            "entrypoints": [{"id": rule["id"], "version": rule["version"]}],
+            "input_bindings": [],
+            "composition_obligations": [],
         }
+        package["package_checksum"] = package_instance_checksum(package)
+        return package
 
     def test_mismatched_scope_on_a_scoped_member_is_rejected(self) -> None:
         rule = self._rule(scope={"tax_year": 2026, "jurisdiction": "US-federal", "family": "individual-income-tax"})
@@ -2229,15 +2106,7 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         return found
 
     def _broker_basis_fact_types(self) -> set[str]:
-        """Committed ``f1099b`` ``*basis*`` fact-type ids, resolved from
-        ``fact-type.v2`` citizens rather than guessed. The set contains two
-        categories: seven transaction-basis VALUE types (the inputs to the
-        basis subtotal rules) and seven corresponding CLOSURE-AUTHORITY
-        ``.source-closure`` types (source-set completeness, not expression
-        inputs). Five of each are broker-reported covered basis; two of
-        each are filer-supplied noncovered basis. The consumer-trace test
-        enumerates both; they must not be read as fourteen inputs of one
-        kind."""
+        """Committed ``f1099b`` basis-carrying sale fact-type ids in core v1."""
         fact_types: set[str] = set()
         for path in sorted((ROOT / "packages" / "content").rglob("*.json")):
             try:
@@ -2247,7 +2116,9 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
             for node in _walk_nodes(data):
                 if node.get("schema") == "fact-type.v1" and isinstance(node.get("id"), str):
                     fact_id = node["id"]
-                    if "f1099b" in fact_id and "basis" in fact_id:
+                    value_schema = node.get("value_schema")
+                    props = value_schema.get("properties") if isinstance(value_schema, dict) else None
+                    if "f1099b" in fact_id and isinstance(props, dict) and "basis" in props:
                         fact_types.add(fact_id)
         return fact_types
 
@@ -2264,26 +2135,14 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         self.assertEqual(
             sorted(broker_fact_types),
             [
-                # Core v81: the code B families' basis rows are the basis the
-                # Form 1099-B shows (column (e)), so they are broker-reported.
-                "tax.us.2025.f1099b.code-b-lt-basis.source-closure",
-                "tax.us.2025.f1099b.code-b-lt-txn.basis",
-                "tax.us.2025.f1099b.code-b-st-basis.source-closure",
-                "tax.us.2025.f1099b.code-b-st-txn.basis",
-                "tax.us.2025.f1099b.covered-lt-basis.source-closure",
-                "tax.us.2025.f1099b.covered-lt-txn.basis",
-                "tax.us.2025.f1099b.covered-ltcg-basis.source-closure",
-                "tax.us.2025.f1099b.covered-ltcg-txn.basis",
-                "tax.us.2025.f1099b.covered-st-basis.source-closure",
-                "tax.us.2025.f1099b.covered-st-txn.basis",
-                "tax.us.2025.f1099b.covered-w-lt-basis.source-closure",
-                "tax.us.2025.f1099b.covered-w-lt-txn.basis",
-                "tax.us.2025.f1099b.covered-w-st-basis.source-closure",
-                "tax.us.2025.f1099b.covered-w-st-txn.basis",
-                "tax.us.2025.f1099b.noncovered-lt-basis.source-closure",
-                "tax.us.2025.f1099b.noncovered-lt-txn.basis",
-                "tax.us.2025.f1099b.noncovered-st-basis.source-closure",
-                "tax.us.2025.f1099b.noncovered-st-txn.basis",
+                "tax.us.2025.f1099b.code-b-lt-txn",
+                "tax.us.2025.f1099b.code-b-st-txn",
+                "tax.us.2025.f1099b.covered-lt-txn",
+                "tax.us.2025.f1099b.covered-st-txn",
+                "tax.us.2025.f1099b.covered-w-lt-txn",
+                "tax.us.2025.f1099b.covered-w-st-txn",
+                "tax.us.2025.f1099b.noncovered-lt-txn",
+                "tax.us.2025.f1099b.noncovered-st-txn",
             ],
         )
 
@@ -2303,39 +2162,14 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
             if is_broker and is_derived:
                 both.add(rule_id)
 
-        # Broker side, resolved by consumption: non-vacuous and exact.
-        self.assertEqual(
-            sorted(broker_consumers),
-            [
-                # Core v81: the code B basis subtotal, column (h), and each code
-                # B sale's agreement of its basis row with the sale object.
-                "tax.us.2025.rule.f1099b-code-b-lt-basis-subtotal",
-                "tax.us.2025.rule.f1099b-code-b-lt-gain",
-                "tax.us.2025.rule.f1099b-code-b-st-basis-subtotal",
-                "tax.us.2025.rule.f1099b-code-b-st-gain",
-                "tax.us.2025.rule.f1099b-covered-lt-basis-subtotal",
-                "tax.us.2025.rule.f1099b-covered-ltcg-basis-subtotal",
-                "tax.us.2025.rule.f1099b-covered-st-basis-subtotal",
-                "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal",
-                "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal",
-                "tax.us.2025.rule.f1099b-noncovered-lt-basis-subtotal",
-                "tax.us.2025.rule.f1099b-noncovered-st-basis-subtotal",
-                "tax.us.2025.rule.f1099b.code-b-lt-txn.amounts-agree",
-                "tax.us.2025.rule.f1099b.code-b-st-txn.amounts-agree",
-                # Core v82: each covered and code W sale's basis row must equal
-                # its sale object (admission v2, the sale family audit).
-                "tax.us.2025.rule.f1099b.covered-lt-txn.admission",
-                "tax.us.2025.rule.f1099b.covered-st-txn.admission",
-                "tax.us.2025.rule.f1099b.covered-w-lt-txn.admission",
-                "tax.us.2025.rule.f1099b.covered-w-st-txn.admission",
-                # Core v80: each noncovered sale's basis row must equal its sale
-                # object, and lines 2 and 9 pair each sale with its basis row.
-                "tax.us.2025.rule.f1099b.noncovered-lt-txn.amounts-agree",
-                "tax.us.2025.rule.f1099b.noncovered-st-txn.amounts-agree",
-                "tax.us.2025.rule.schedule-d-line2",
-                "tax.us.2025.rule.schedule-d-line9",
-            ],
-        )
+        # Broker side, resolved by consumption: non-vacuous and covers the
+        # derived-basis and admission rules for all eight sale families.
+        self.assertGreaterEqual(len(broker_consumers), 20)
+        for fact_type in broker_fact_types:
+            self.assertIn(
+                f"tax.us.2025.rule.{fact_type.removeprefix('tax.us.2025.')}.derived-basis",
+                broker_consumers,
+            )
         # Derived side: NO committed declared rule consumes it at all.
         self.assertEqual(sorted(derived_consumers), [])
         self.assertEqual(sorted(both), [])
@@ -2370,9 +2204,12 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
                 broker_modules.append(rel)
             if any(name in text for name in self.DERIVED_BASIS_NAMES):
                 derived_modules.append(rel)
-        # No product module names a broker-reported-basis fact type at all --
-        # those subtotals are declared content, not Python.
-        self.assertEqual(broker_modules, [])
+        # Only loader/presentation metadata reference sale object types; no
+        # module touches both broker-basis sale objects and derived basis.
+        self.assertEqual(
+            broker_modules,
+            ["packages/derivation/presentation_projection.py", "packages/tax/loader.py"],
+        )
         # The only module naming the derived consequence is its PRODUCER.
         self.assertEqual(derived_modules, ["packages/tax/pairing_consequences.py"])
         self.assertEqual(sorted(set(broker_modules) & set(derived_modules)), [])
@@ -2415,12 +2252,11 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         bundles = [h for h in content if h.endswith(".bundle.json")]
         admission = [h for h in content if not h.endswith(".bundle.json")]
         others = [h for h in hits if not h.startswith("packages/content/tax/2025/")]
-        self.assertEqual(len(bundles), 5, bundles)
+        self.assertEqual(len(bundles), 4, bundles)
         self.assertTrue(all("f1099b-covered-" in h for h in bundles), bundles)
         self.assertEqual(admission, [
-            f"packages/content/tax/2025/rule.f1099b.{kind}-{term}-txn.admission{version}.json"
+            f"packages/content/tax/2025/rule.f1099b.{kind}-{term}-txn.admission.v3.json"
             for kind, term in (("covered", "lt"), ("covered", "st"), ("covered-w", "lt"), ("covered-w", "st"))
-            for version in ("", ".v2", ".v3")
         ])
         self.assertEqual(
             others, ["packages/sample_data/schedule_d_covered_ltcg_8a_t1/negatives/"

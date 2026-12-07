@@ -79,7 +79,12 @@ def _sli_workspace(suffix: str = "a") -> tuple[TemporaryDirectory[str], ActLog, 
     schemas = DerivationSchemas()
     install_domain_scoped_supersession(schemas.registry)
     log = ActLog(Path(raw.name) / "workspace", schemas.registry)
-    fact_bundle = json.loads((CONTENT / "sli-relationship-source.bundle.json").read_text("utf-8"))
+    fact_bundle = json.loads((CONTENT / "sli-relationship-source.bundle.v2.json").read_text("utf-8"))
+    fact_bundle["version"] = "v1"
+    v2_only = set(sli_rec.BORROWING_QUESTIONS.values())
+    fact_bundle["fact_types"] = [
+        ft for ft in fact_bundle["fact_types"] if ft["id"] not in v2_only
+    ]
     log.append(
         {"schema": "act.v1", "act_id": f"demo.track2.bundle.{suffix}.0", "kind": "bundle-adoption",
          "actor": USER, "at": "2026-10-21T00:00:00Z", "committed_against": 0,

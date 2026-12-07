@@ -13,29 +13,36 @@ import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import Any
 import importlib.util
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("l6b_check_probe", HERE / "probe.py")
-probe = importlib.util.module_from_spec(spec)
+assert spec is not None and spec.loader is not None
+probe: Any = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = probe
 spec.loader.exec_module(probe)
 from tools import recorded_replay as rr
 
 
-def worker(task: tuple) -> dict:
+def worker(task: tuple[dict[str, Any], dict[str, Any] | None, str]) -> dict[str, Any]:
     row, baseline, core_path = task
     if baseline is None:
         baseline = probe.worker(row)
     try:
-        result = probe.view(probe.run(row["acts"], "demo.l6b.prototype." + row["id"],
-            rr.resolve_core(core_path), reconfirm=row["vary"] not in {"ssa-open", "no-benefits-open"}))
+        result = probe.view(probe.run(
+            row["acts"],
+            "demo.l6b.prototype." + row["id"],
+            rr.resolve_core(core_path),
+            reconfirm=row["vary"] not in {"ssa-open", "no-benefits-open"},
+            withhold=tuple(row.get("withhold", ())),
+        ))
     except Exception as exc:
         import re
         result = {"outcome": "error", "error": type(exc).__name__,
                   "message": re.sub(r"/(?:Users|private|tmp|var)/\S+", "<path>", str(exc))[:600]}
     a, b = baseline.get("sections", []), result.get("sections", [])
-    def value_pin(sections: list) -> list:
+    def value_pin(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [{k: v for k, v in s.items() if k != "reasons"} for s in sections]
     same_state = (baseline["outcome"] == result["outcome"] and value_pin(a) == value_pin(b)
                   and baseline.get("worksheet_rows") == result.get("worksheet_rows")
