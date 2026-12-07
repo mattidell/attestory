@@ -34,11 +34,15 @@ KIND_TO_FAMILY_PREFIX = {
 
 def _load_probe() -> tuple[Any, Any]:
     h = evidence_loader.load(AUDIT_HARNESS, "sce_t1_audit_harness")
+    # The adopted core derives the proceeds and basis rows from the sale.
+    h.SALE_KINDS["covered"]["kinds"] = ()
     probe = evidence_loader.load(EVIDENCE / "collision_probe.py", "sce_t1_collision_probe")
     return h, probe
 
 
-def _run_model(h: Any, core: Any, name: str, acts: list[dict[str, Any]]) -> dict[str, Any]:
+def _run_model(
+    h: Any, core: Any, name: str, acts: list[dict[str, Any]], *, withhold: tuple[str, ...] = (),
+) -> tuple[dict[str, Any], dict[str, Any]]:
     surface = core.surface()
     finished = h._handover(
         h._finish(
@@ -48,6 +52,7 @@ def _run_model(h: Any, core: Any, name: str, acts: list[dict[str, Any]]) -> dict
             release_path=core.release_path,
             release_version=core.release_version,
             note=name,
+            withhold=withhold,
         ),
         surface=surface,
         reconfirm=True,
@@ -67,10 +72,10 @@ def _run_model(h: Any, core: Any, name: str, acts: list[dict[str, Any]]) -> dict
             output_name="out.json",
         )
         assert outcome.refusal is None, (name, outcome.refusal)
-        assert outcome.presentation_path is not None
+        assert outcome.output_path is not None and outcome.presentation_path is not None
         model: dict[str, Any] = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
         validate_presentation_model(model)
-        return model
+        return json.loads(outcome.output_path.read_text(encoding="utf-8")), model
 
 
 def _expected_pair_sentence(kind_a: str, term_a: str, kind_b: str, term_b: str) -> str:
@@ -86,92 +91,80 @@ def _expected_pair_sentence(kind_a: str, term_a: str, kind_b: str, term_b: str) 
     )
 
 
-def test_v106_all_18_declared_pairs_and_controls_via_live_coordinate_run() -> None:
-    _h, probe = _load_probe()
-    results = probe.run_probe(ROOT, "v106", "v104", "v104")
+def _validation_blocks(report: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        row for row in report["dispositions"]
+        if row["disposition"] == "blocked" and row["artifact_id"].endswith(".member-validation.synthesized")
+    ]
 
+
+def _line7a(model: dict[str, Any]) -> dict[str, Any]:
+    return next(s["resolved"] for s in model["sections"] if s["id"] == "line-7a")
+
+
+def test_declared_sale_collisions_and_controls_run_live() -> None:
+    h, probe = _load_probe()
+    core = h.CURRENT
     for kind_a, term_a, kind_b, term_b, excl_id in probe.DECLARED_PAIRS:
-        key = f"pair.{kind_a}_{term_a}.vs.{kind_b}_{term_b}"
-        entry = results[key]
-        assert entry["blocked_sections_count"] == 32, (key, entry)
-        assert entry["question_groups_count"] == 0, (key, entry)
-        assert len(entry["member_validation_blocks"]) == 1, (key, entry)
-        mv = entry["member_validation_blocks"][0]
-        assert mv["missing"] == ["IDENTITY_EXCLUSIVITY_COLLISION", f"identity_exclusivity:{excl_id}"]
-        expected_sentence = _expected_pair_sentence(kind_a, term_a, kind_b, term_b)
-        assert entry["sample_reasons"] == [{"sentence": expected_sentence}], (key, entry)
-        assert entry["distinct_reason_shapes"] == {
-            json.dumps([{"sentence": expected_sentence}], sort_keys=True): 32
-        }, (key, entry)
-        assert "family" not in expected_sentence.lower()
-        assert "tax.us." not in expected_sentence.lower()
+        name = f"pair.{kind_a}_{term_a}.vs.{kind_b}_{term_b}"
+        acts = probe.build_collision_pair(kind_a, term_a, kind_b, term_b, core, h, ccr)
+        report, model = _run_model(h, core, name, acts)
+        assert [row["missing"] for row in _validation_blocks(report)] == [
+            ["IDENTITY_EXCLUSIVITY_COLLISION", f"identity_exclusivity:{excl_id}"]
+        ], name
+        line = _line7a(model)
+        assert line["disposition"] == "blocked", name
+        assert line["reasons"] == [
+            {"sentence": _expected_pair_sentence(kind_a, term_a, kind_b, term_b)}
+        ], name
+        assert line.get("questionRefs", []) == [], name
 
-    three_way = results["three_way.w_st.noncovered_st.codeb_st"]
-    assert three_way["blocked_sections_count"] == 33
-    assert three_way["question_groups_count"] == 0
-    assert len(three_way["member_validation_blocks"]) == 2
-    assert all(
-        json.loads(shape) != []
-        for shape in three_way["distinct_reason_shapes"]
-    )
+    report, model = _run_model(h, core, "three_way", probe.build_three_way_collision(core, h, ccr))
+    assert len(_validation_blocks(report)) == 2
+    assert _line7a(model)["reasons"]
+    assert _line7a(model).get("questionRefs", []) == []
 
-    mixed_q = results["mixed.w_st.vs.covered_st.unanswered_over_65"]
-    assert mixed_q["blocked_sections_count"] == 35
-    assert mixed_q["question_groups_count"] == 1
-    assert mixed_q["question_groups"][0]["answerTarget"]["factTypeId"] == P + "taxpayer-over-65"
-    expected_w_cov = _expected_pair_sentence("w", "st", "covered", "st")
-    assert all(
-        json.loads(shape) != []
-        for shape in mixed_q["distinct_reason_shapes"]
-    )
+    collision = _expected_pair_sentence("w", "st", "covered", "st")
+    age = P + "taxpayer-over-65"
+    acts = probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr, omit_over_65=True)
+    _, model = _run_model(h, core, "missing_age", acts, withhold=(age,))
+    groups = {g["id"]: g["answerTarget"]["factTypeId"] for g in model["questionGroups"]}
+    assert age in groups.values()
     assert any(
-        len(json.loads(shape)) == 2
-        and any(r["sentence"] == expected_w_cov for r in json.loads(shape))
-        and any("born before January 2, 1961" in r["sentence"] for r in json.loads(shape))
-        for shape in mixed_q["distinct_reason_shapes"]
+        collision in sentences and any("born before January 2, 1961" in s for s in sentences)
+        for section in model["sections"]
+        for sentences in [[r["sentence"] for r in section["resolved"].get("reasons", [])]]
     )
 
-    mixed_w = results["mixed.w_st.vs.covered_st.code_w_on_gain"]
-    assert mixed_w["blocked_sections_count"] == 32
-    assert mixed_w["question_groups_count"] == 1
-    assert mixed_w["question_groups"][0]["answerTarget"]["factTypeId"] == P + "f1099b.covered-w-st-txn.adjustment"
-    mixed_sentences = [r["sentence"] for r in mixed_w["sample_reasons"]]
-    assert expected_w_cov in mixed_sentences
-    assert any("not a loss" in s for s in mixed_sentences)
-    assert any("more than this sale's loss" in s for s in mixed_sentences)
-    assert any("What is the nondeductible wash-sale loss in box 1g" in s for s in mixed_sentences)
-    assert len(mixed_w["sample_question_refs"]) == 1
+    acts = probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr, gain_for_w=True)
+    _, model = _run_model(h, core, "wash_on_gain", acts)
+    line = _line7a(model)
+    sentences = [r["sentence"] for r in line["reasons"]]
+    assert collision in sentences
+    assert any("this sale has no loss" in s for s in sentences)
+    assert any("more than this sale lost" in s for s in sentences)
+    groups = {g["id"]: g["answerTarget"]["factTypeId"] for g in model["questionGroups"]}
+    assert [groups[ref["groupId"]] for ref in line["questionRefs"]] == [
+        P + "f1099b.covered-w-st-txn"
+    ]
 
-    control = results["control.w_st.vs.covered_st.distinct"]
-    assert control["blocked_sections_count"] == 0
-    assert control["question_groups_count"] == 0
-    assert control["member_validation_blocks"] == []
+    acts = probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr, distinct_identity=True)
+    report, model = _run_model(h, core, "distinct", acts)
+    assert _validation_blocks(report) == []
+    assert _line7a(model)["disposition"] == "published_value"
+    assert _line7a(model).get("questionRefs", []) == []
 
 
-def test_v105_backward_compatibility_keeps_empty_collision_reasons() -> None:
+def test_collision_models_render_cleanly_in_citation_walk_html() -> None:
     h, probe = _load_probe()
-    v105 = h.Core("v105", "v103", "v103")
-    model = _run_model(
-        h,
-        v105,
-        "compat_v105_collision",
-        probe.build_collision_pair("w", "st", "covered", "st", v105, h, ccr),
-    )
-    blocked = [s for s in model["sections"] if s["resolved"]["disposition"] == "blocked"]
-    assert len(blocked) == 32
-    assert all(s["resolved"].get("reasons", []) == [] for s in blocked)
-
-
-def test_v106_collision_models_render_cleanly_in_citation_walk_html() -> None:
-    h, probe = _load_probe()
-    v106 = h.Core("v106", "v104", "v104")
+    core = h.CURRENT
     cases = {
-        "pair_w_covered": probe.build_collision_pair("w", "st", "covered", "st", v106, h, ccr),
-        "three_way": probe.build_three_way_collision(v106, h, ccr),
-        "mixed_code_w": probe.build_collision_pair("w", "st", "covered", "st", v106, h, ccr, gain_for_w=True),
+        "pair_w_covered": probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr),
+        "three_way": probe.build_three_way_collision(core, h, ccr),
+        "mixed_code_w": probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr, gain_for_w=True),
     }
     payload_lines = [
-        json.dumps({"key": key, "model": _run_model(h, v106, f"dom_{key}", acts)})
+        json.dumps({"key": key, "model": _run_model(h, core, f"dom_{key}", acts)[1]})
         for key, acts in cases.items()
     ]
     env = os.environ.copy()
@@ -197,4 +190,4 @@ def test_v106_collision_models_render_cleanly_in_citation_walk_html() -> None:
         assert rep["total_first_read_leaks"] == 0, (key, rep)
         assert expected_sentence in rep["first_read_text"], (key, rep)
     assert "See the question and affected lines above" in reports["mixed_code_w"]["first_read_text"]
-    assert "What is the nondeductible wash-sale loss in box 1g" in reports["mixed_code_w"]["first_read_text"]
+    assert "What wash-sale loss was disallowed on this sale?" in reports["mixed_code_w"]["first_read_text"]

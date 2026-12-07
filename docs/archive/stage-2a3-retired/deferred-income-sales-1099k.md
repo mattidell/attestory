@@ -18,3 +18,23 @@ The K-1 threshold case checks that Schedule B is absent. The citation model
 can now carry groups for other schedules. The itemization cases locate
 Schedule B and Part I by identity. Both interest builders preserve open
 source families and withhold omitted foreign-account and trust answers.
+
+## Sale explanations, code B wording, and collisions
+
+| Test | Change | Reason and coverage |
+| --- | --- | --- |
+| `tests/test_sale_collision_explanation_live.py::test_v105_backward_compatibility_keeps_empty_collision_reasons` | Retired | Covered the missing explanation on a removed package. All 18 collision pairs and the mixed cases now check the explanation on the adopted core. |
+| `tests/test_sale_collision_explanation_live.py::test_v106_all_18_declared_pairs_and_controls_via_live_coordinate_run` | Renamed to `test_declared_sale_collisions_and_controls_run_live` | Preserves exact refusals and line 7a reasons and checks the affected line instead of counting unrelated later form fields. |
+| `tests/test_sale_collision_explanation_live.py::test_v106_collision_models_render_cleanly_in_citation_walk_html` | Renamed to `test_collision_models_render_cleanly_in_citation_walk_html` | Checks the current question and explanation in Chromium. |
+| `tests/test_sale_explanation_wording_v107_live.py::test_core_v107_passes_full_validate_package` | Renamed to `test_current_core_validates` | Validates the registered current package. |
+| `tests/test_sale_explanation_wording_v107_live.py::test_v107_all_38_cases_keep_every_result_and_link_and_read_the_new_words` | Renamed to `test_current_sale_cases_show_the_declared_reasons_and_questions` | Runs all 38 cases, checking the current losses, reasons, and exact question targets. |
+| `tests/test_sale_explanation_wording_v107_live.py::test_live_v107_wash_sale_block_renders_the_new_words_and_its_question` | Renamed to `test_live_wash_sale_block_renders_the_new_words_and_its_question` | Uses the currently declared per-sale amount question. |
+| `tests/test_code_b_basis_sentence_v108_live.py::test_core_v108_passes_full_validate_package` | Renamed to `test_current_core_validates` | Validates the registered current package. |
+| `tests/test_code_b_basis_sentence_v108_live.py::test_v108_code_b_cases_keep_every_result_and_link_and_show_the_correct_basis_sentence` | Renamed to `test_code_b_wash_sale_blocks_explain_corrected_basis` | Checks the four corrected-basis reasons and question targets. The 38-case suite retains the valid and other blocked code B cases. |
+| `tests/test_code_b_basis_sentence_v108_live.py::test_live_v108_code_b_wash_sale_block_renders_the_correct_basis_sentence` | Renamed to `test_live_code_b_wash_sale_block_renders_the_correct_basis_sentence` | Keeps browser verification of the corrected-basis reason. |
+
+The current recording route stores amounts on the sale. Repair questions
+now target that sale, including the missing box 1g amount and the conflicting
+box 1g flag. The collision fixture records sale objects and lets the
+current rules derive the proceeds and basis. The mixed collision and missing
+age scenario leaves the age answer out of completion.
