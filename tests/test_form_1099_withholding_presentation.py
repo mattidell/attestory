@@ -1,7 +1,7 @@
-"""Track 2: federal tax withheld on Forms 1099 in saved presentations on core v59.
+"""Track 2: federal tax withheld on Forms 1099 in saved presentations on core v1.
 
 The goldens are the presentation models ``live_coordinate_run`` writes for two synthetic
-returns, through the real coordinator on core v59 / registry v57 / release v57, built from
+returns, through the real coordinator on core v1, built from
 the Track 1 return builders (``tests/test_form_1099_withholding.py``):
 
 1. Unemployment: wages $50,000 with $4,500 withheld, a Form 1099-G with $6,000 in box 1 and
@@ -10,9 +10,9 @@ the Track 1 return builders (``tests/test_form_1099_withholding.py``):
    box 3 and $800 withheld in box 6, and a Form 1099-R with $10,000 distributed and $1,200
    withheld in box 4.
 
-Line 25b is the sum of the five withholding subtotals, and its form-field text is the
-successor ``form1040.line-25b.form-field`` v2, which names Forms 1099-INT, 1099-DIV and
-1099-R box 4, Form 1099-G box 4 and Form SSA-1099 box 6, and not Form 1099-K.
+Line 25b is the sum of the withholding subtotals, and its form-field text is
+``form1040.line-25b.form-field``, which names Forms 1099-INT, 1099-DIV and
+1099-R box 4, Form 1099-G box 4, Form SSA-1099 box 6, and Forms 1099-B and 1099-K.
 """
 
 from __future__ import annotations
@@ -27,18 +27,16 @@ from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
+from tests import core_v1
 from tests.test_form_1099_withholding import (
-    CONTENT,
     LINE25B,
     ROOT,
-    SURFACE_V59,
     USER,
     YEAR,
     G_SUBTOTAL,
     IRA_SUBTOTAL,
     SSA_SUBTOTAL,
     _finished,
-    _recorded_handover,
     _social_security_return,
     _unemployment_return,
 )
@@ -51,7 +49,7 @@ RUN_SOCIAL_SECURITY = "demo.fw.presentation.social-security-800-and-retirement-1
 
 
 def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
-    finished = _recorded_handover(_finished(acts, run_id, core="v59"), reconfirm=True)
+    finished = _finished(acts, run_id)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -63,7 +61,7 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any]
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V59,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -164,21 +162,19 @@ class WithholdingPresentationTests(unittest.TestCase):
         sites = {s["pinId"] for s in _section(model, "line-25b").get("citationSites", [])}
         self.assertTrue({"demo.fw.ssa.box6.0", "demo.fw.r.box4"} <= sites)
 
-    def test_line_25b_form_field_text_is_the_successor(self) -> None:
-        v2 = json.loads((CONTENT / "form1040.line-25b.form-field.v2.json").read_text(encoding="utf-8"))
-        v1 = json.loads((CONTENT / "form1040.line-25b.form-field.json").read_text(encoding="utf-8"))
-        self.assertEqual((v1["version"], v2["version"]), ("v1", "v2"))
-        package = json.loads((CONTENT / "package.core-calculations.v59.json").read_text(encoding="utf-8"))
-        members = [m for m in package["members"] if m["id"] == v2["id"] and m["role"] == "form-field"]
-        self.assertEqual([m["version"] for m in members], ["v2"])
-        text = json.dumps(v2)
-        for named in ("1099-INT", "1099-DIV", "1099-R box 4", "1099-G box 4", "SSA-1099 box 6", "five"):
+    def test_line_25b_form_field_names_each_withholding_form(self) -> None:
+        field = json.loads(core_v1.content_path("form1040.line-25b.form-field.json").read_text(encoding="utf-8"))
+        members = [m for m in json.loads(core_v1.PACKAGE.read_text(encoding="utf-8"))["members"]
+                   if m["id"] == field["id"] and m["role"] == "form-field"]
+        self.assertEqual([m["version"] for m in members], [field["version"]])
+        text = json.dumps(field)
+        # The five forms the subtotals cover, then the two later sources: Form 1099-B and
+        # Form 1099-K box 4 (the field text no longer excludes Form 1099-K).
+        for named in ("1099-INT", "1099-DIV", "1099-R box 4", "1099-G box 4", "SSA-1099 box 6", "1099-B", "1099-K"):
             self.assertIn(named, text)
-        self.assertNotIn("1099-K", text)
-        self.assertIn("1099-K", json.dumps(v1))
-        # Both saved presentations carry the successor, not v1.
+        # Both saved presentations carry the package's own field text.
         for model in (_unemployment()[0], _social_security()[0]):
-            self.assertEqual(_section(model, "line-25b")["field"], v2)
+            self.assertEqual(_section(model, "line-25b")["field"], field)
 
 
 if __name__ == "__main__":
