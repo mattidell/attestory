@@ -2605,13 +2605,19 @@ def _scenario_reduction() -> dict[str, Any]:
 
 def _coverage_rules() -> list[dict[str, Any]]:
     status = next(rule for rule in _p3_rules() if rule["id"] == T2_STATUS_RULE)
-    return [status, _scenario_reduction(), _coverage()]
+    coverage = {
+        **_coverage(),
+        "subject": {"id": BOX1, "version": "v1"},
+        "joined": {"id": STATEMENT_BORROWING, "version": "v1"},
+        "direction": "joined_contains_subject",
+    }
+    return [status, _scenario_reduction(), coverage]
 
 
 def _status_surface_bundle() -> dict[str, Any]:
     """Puts schooling status on the fact surface without a second coverage name.
 
-    The bundle also names the link type, so the coverage edge reaches it.
+    The bundle also names the link and subject types, so the coverage edges reach them.
     """
     return {
         "schema": "bundle.v1",
@@ -2619,6 +2625,7 @@ def _status_surface_bundle() -> dict[str, Any]:
         "version": "v1",
         "label": "Demo statement links",
         "fact_types": [
+            {"schema": "fact-type.v1", "id": BOX1, "version": "v1"},
             {"schema": "fact-type.v1", "id": STATEMENT_BORROWING, "version": "v1"},
             {"schema": "fact-type.v1", "id": STATUS, "version": "v1"},
         ],
@@ -2660,6 +2667,22 @@ def _coverage_execute(
         withdrawn_fact_ids=frozenset(withdrawn),
     )
     currency = compute_currency(state)
+    lattice = _t2_lattice()
+    coverage_fact_types = [
+        {**ft, "identity_keys": lattice[ft["id"]]["identity_keys"]}
+        if ft["id"] in lattice else ft
+        for ft in _p3_fact_types()
+    ]
+    coverage_fact_types.append({
+        "schema": "fact-type.v1",
+        "id": BOX1,
+        "version": "v1",
+        "title": "Demo Form 1098-E box 1",
+        "nature": "determinable",
+        "identity_keys": lattice[BOX1]["identity_keys"],
+        "value_schema": {"type": "number", "minimum": 0},
+        "supersession": {"policy": "free"},
+    })
     ctx = marshal_run_context(
         run_id="demo.sli-a4-pass2-p3b-coverage",
         state=state,
@@ -2672,7 +2695,7 @@ def _coverage_execute(
         canon={},
         adoption_pin=ADOPTION_PIN,
         governance_pins=GOVERNANCE_PINS,
-        fact_types=_p3_fact_types(),
+        fact_types=coverage_fact_types,
         input_bindings=[{
             "symbol": ENROLMENT,
             "fact_type": {"id": ENROLMENT, "version": "v1"},

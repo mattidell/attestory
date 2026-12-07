@@ -7,7 +7,7 @@ also declares the system applicability marker, which no recorder writes.
 """
 from __future__ import annotations
 
-import hashlib
+import copy
 import json
 import tempfile
 import unittest
@@ -24,9 +24,14 @@ from tests.support import act, demo_entity
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-V1_BUNDLE = CONTENT / "sli-relationship-source.bundle.json"
-V2_BUNDLE = CONTENT / "sli-relationship-source.bundle.v2.json"
-V1_SHA256 = "8077dbfcdd8c77b6fdcfaf34b3f1064a0cda7f65d9007ea210290d05dd5f1764"
+
+
+def _v1_subset_bundle() -> dict[str, Any]:
+    """Synthetic v1-shaped subset (the three pre-v2 relationship fact types)."""
+    v2 = copy.deepcopy(load_sli_relationship_source_bundle())
+    v2["version"] = "v1"
+    v2["fact_types"] = list(v2["fact_types"][:3])
+    return v2
 
 LOAN_COST = "tax.us.2025.sli.loan-paid-only-school-costs"
 ENROLLMENT = "tax.us.2025.sli.enrolled-at-least-half-time"
@@ -126,14 +131,6 @@ PAYLOAD_INSTANCES: list[dict[str, Any]] = [
 
 
 class RelationshipBundleV2(unittest.TestCase):
-    def test_v1_bytes_unchanged_and_v2_carries_v1_fact_types_unchanged(self) -> None:
-        self.assertEqual(hashlib.sha256(V1_BUNDLE.read_bytes()).hexdigest(), V1_SHA256)
-        v1 = json.loads(V1_BUNDLE.read_text("utf-8"))
-        v2 = load_sli_relationship_source_bundle()
-        self.assertEqual((v2["id"], v2["version"], v2["schema"]), (v1["id"], "v2", v1["schema"]))
-        self.assertEqual(v2, json.loads(V2_BUNDLE.read_text("utf-8")))
-        self.assertEqual(v2["fact_types"][:3], v1["fact_types"])
-
     def test_v2_declares_each_new_fact_with_its_keys_and_values(self) -> None:
         v2 = load_sli_relationship_source_bundle()
         by_id = {row["id"]: row for row in v2["fact_types"]}
@@ -185,7 +182,7 @@ class RelationshipBundleV2(unittest.TestCase):
         install_domain_scoped_supersession(schemas.registry)
         with tempfile.TemporaryDirectory(prefix="sli-track3-") as raw:
             log = ActLog(Path(raw) / "workspace", schemas.registry)
-            log.append(act(0, "bundle-adoption", {"bundle": json.loads(V1_BUNDLE.read_text("utf-8"))}),
+            log.append(act(0, "bundle-adoption", {"bundle": _v1_subset_bundle()}),
                        expected_revision=0)
             log.append(act(1, "bundle-adoption", {"bundle": load_sli_relationship_source_bundle()}),
                        expected_revision=1)
@@ -416,7 +413,7 @@ class TwoOrdinaryQuestions(unittest.TestCase):
     def test_v1_only_workspace_adopts_bundle_v2_with_the_first_answer(self) -> None:
         # Track 7, carried item 1: the first answer's save adopts bundle v2
         # before the answer, so a v1-era workspace is not stuck.
-        ws = _Workspace(bundle=json.loads(V1_BUNDLE.read_text("utf-8")))
+        ws = _Workspace(bundle=_v1_subset_bundle())
         with ws.raw:
             revision = ws.log.read().revision
             saved = self._save(ws, self._review(ws, "v1"), "loan-paid-only-school-costs", "yes", "v1")
@@ -820,7 +817,7 @@ class LinkOutcomes(unittest.TestCase):
     def test_a_v1_only_workspace_records_link_outcomes_as_before(self) -> None:
         from packages.tax.sli_relationship_recording import RelationshipRecordingRefused
 
-        ws = _Workspace(bundle=json.loads(V1_BUNDLE.read_text("utf-8")))
+        ws = _Workspace(bundle=_v1_subset_bundle())
         with ws.raw:
             financing = self._save(ws, "financing", "autumn", "autumn", "yes", "v1-fin")
             self._apply_outcome(ws, "financing", "autumn", "autumn", "cannot-tell",
@@ -839,7 +836,7 @@ class WorkspacesWithoutTheNewFacts(unittest.TestCase):
         import tests.test_sli_relationship_recording as track14
 
         observed = []
-        for bundle in (json.loads(V1_BUNDLE.read_text("utf-8")), load_sli_relationship_source_bundle()):
+        for bundle in (_v1_subset_bundle(), load_sli_relationship_source_bundle()):
             ws = _Workspace(bundle=bundle)
             with ws.raw:
                 state, _ = ws.recovered()

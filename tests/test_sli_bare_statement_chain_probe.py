@@ -2,7 +2,7 @@
 
 HAND-DISPATCHED. Nothing in this module is a production schedule. Each case
 calls ``_Run.evaluate_subject_scoped_rule`` in the chain's order. Synthetic
-``demo.*`` identities only. Rules are ``rule-artifact.v10`` and the package is
+``demo.*`` identities only. Rules are ``rule-artifact.v1`` and the package is
 accepted by ``validate_package`` before any dispatch.
 
 The chain, per Form 1098-E statement (subject: its box-1 fact):
@@ -101,8 +101,11 @@ def _rule(
     requires: list[str] | None = None,
     when: Any = True,
     role: str = "computation",
+    subject: str | None = None,
+    joined: str | None = None,
+    direction: str | None = None,
 ) -> dict[str, Any]:
-    return {
+    citizen: dict[str, Any] = {
         "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
@@ -116,6 +119,13 @@ def _rule(
         "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
         "citations": [{"id": _citation()["id"], "version": "v1"}],
     }
+    if subject is not None:
+        citizen["subject"] = {"id": subject, "version": "v1"}
+    if joined is not None:
+        citizen["joined"] = {"id": joined, "version": "v1"}
+    if direction is not None:
+        citizen["direction"] = direction
+    return citizen
 
 
 def _eq_zero(name: str) -> dict[str, Any]:
@@ -137,7 +147,14 @@ def _token(fact_type: str, value: str) -> dict[str, Any]:
 
 RULES: dict[str, dict[str, Any]] = {
     "marker": _rule("demo.rule.link-presence-marker", MARKER, 1),
-    "count": _rule("demo.rule.link-count", COUNT, _coverage_of(LINKS, MARKER, PARAM_ID)),
+    "count": _rule(
+        "demo.rule.link-count",
+        COUNT,
+        _coverage_of(LINKS, MARKER, PARAM_ID),
+        subject=BOX1,
+        joined=LINKS,
+        direction="joined_contains_subject",
+    ),
     "classify": _rule(
         "demo.rule.statement-scope-whole-disqualifier-mark",
         DISQUALIFIER_MARK,
@@ -167,6 +184,9 @@ RULES: dict[str, dict[str, Any]] = {
         "demo.rule.statement-scope-whole-disqualifier-count",
         DISQUALIFIER_TOTAL,
         _coverage_of(CLAIMS, DISQUALIFIER_MARK, NO_CLAIM_PARAM),
+        subject=BOX1,
+        joined=CLAIMS,
+        direction="joined_contains_subject",
     ),
     "conclusion": _rule(
         "demo.rule.no-enumerated-adverse-for-statement",
@@ -177,7 +197,12 @@ RULES: dict[str, dict[str, Any]] = {
         role="applicability",
     ),
     "reduction": _reduction(),
-    "amount": _coverage(),
+    "amount": {
+        **_coverage(),
+        "subject": {"id": BOX1, "version": "v1"},
+        "joined": {"id": LINKS, "version": "v1"},
+        "direction": "joined_contains_subject",
+    },
     "old": _rule(
         "demo.rule.responsibility.old-shape",
         OLD_RESPONSIBILITY,
@@ -242,6 +267,7 @@ def _parts() -> list[tuple[dict[str, Any], str]]:
     parts += [
         (_parameter(), "parameter"),
         (_no_claim_parameter(), "parameter"),
+        (_fact_type(BOX1, "Demo Form 1098-E box 1"), "fact-type"),
         (_fact_type(LINKS, "Demo statement to borrowing link"), "fact-type"),
         (_enum_type(CLAIMS, list(CLAIM_VOCABULARY)), "fact-type"),
         (_enum_type(CONCLUSION_TYPE, ["no-enumerated-adverse"]), "fact-type"),
@@ -283,7 +309,7 @@ def _drive(sources: list[SourceFact], *, skip: frozenset[str] = frozenset()) -> 
         parts,
         bindings=[],
         entrypoints=[{"id": RULES[s]["id"], "version": "v1"} for s in (*RESPONSIBILITIES, "old")]
-        + [{"id": CONCLUSION_TYPE, "version": "v1"}, {"id": RESP_TYPE, "version": "v1"}],
+        + [{"id": BOX1, "version": "v1"}, {"id": CONCLUSION_TYPE, "version": "v1"}, {"id": RESP_TYPE, "version": "v1"}],
     )
     if not validated.ok:
         raise AssertionError(validated.issues)

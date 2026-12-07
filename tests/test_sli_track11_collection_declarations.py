@@ -37,10 +37,7 @@ AVAILABLE_FAMILY = "demo.family.sli.track11.financing-available"
 
 def _reseal(surface: Any, acts: list[dict[str, Any]], *, reverse: bool) -> tuple[str, ...]:
     """Change a test-local declaration, then run ordinary package admission."""
-    generator = __import__(
-        "tools.presentation_harness.examples.generate_track6b_saved_presentations",
-        fromlist=["_bytes"],
-    )
+    generator = _track6b_generator()
     package_path = surface.members / generator.PACKAGE_FILE
     package = json.loads(package_path.read_text("utf-8"))
     consumer_path = surface.members / f"{MEMBERSHIP_RULE}.json"
@@ -97,9 +94,8 @@ def _reseal(surface: Any, acts: list[dict[str, Any]], *, reverse: bool) -> tuple
 
 def _reseal_readiness_candidate(surface: Any, acts: list[dict[str, Any]], *,
                                 consumer_first: bool) -> tuple[str, ...]:
-    """Add expected/available witnesses using admitted v12 rules and ops."""
-    generator = __import__("tools.presentation_harness.examples.generate_track6b_saved_presentations",
-                           fromlist=["_reader_rule"])
+    """Add expected/available witnesses using admitted v1 rules and ops."""
+    generator = _track6b_generator()
     package_path = surface.members / generator.PACKAGE_FILE
     package = json.loads(package_path.read_text("utf-8"))
     registry_path = surface.members / generator.REGISTRY_FILE

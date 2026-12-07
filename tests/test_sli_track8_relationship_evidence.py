@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import importlib.util
+import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -36,17 +37,119 @@ from packages.tax.loader import (
     install_domain_companion_presence,
     install_domain_declaration_signal_contradictions,
 )
+from tests import core_v1
+from tests.helpers.current_core_upgrade import base_return
+from tests.test_form_1099_withholding import _assert, _close, _head, _introduce, _transition
+from tests.test_refund_or_amount_owed_track1 import _finish
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRATCH = ROOT / "temp" / "track8"
 TRACK6B_GENERATOR = ROOT / "tools/presentation_harness/examples/generate_track6b_saved_presentations.py"
+_P = "tax.us.2025."
+_F1098E_FAMILY = _P + "f1098e.1"
+_F1098E_BOX1 = _P + "f1098e.box1-student-loan-interest"
+_F1098E_BOX2 = _P + "f1098e.box2-checked-authority"
+_F1098E_CLOSURE = _F1098E_FAMILY + ".source-closure"
+_F1098E_WITNESS_TAILS = (
+    "no-related-person-interest",
+    "no-qualified-employer-plan-interest",
+    "no-non-qualified-loan-component",
+    "no-employer-educational-assistance-interest",
+    "no-qtp-earnings-used",
+)
+
+
+class _V1DisposableSurface:
+    """Copy of the core v1 content/release surface for disposable package mutations."""
+
+    def __init__(self, root: Path, *, user: str) -> None:
+        self.root = root
+        self.members = root / "members"
+        self.releases = root / "releases"
+        shutil.copytree(core_v1.CONTENT, self.members)
+        shutil.copytree(core_v1.RELEASE.parent, self.releases)
+        self.adoption: dict[str, Any] = {
+            "schema": "act.v1",
+            "act_id": "demo.track6b.adopt.core.v1",
+            "kind": "package-adoption",
+            "actor": user,
+            "at": "2026-09-27T12:10:00Z",
+            "committed_against": 0,
+            "payload": core_v1.adoption_payload(
+                revision=1,
+                scope={"jurisdiction": "us", "year": "2025"},
+                note="demo.track6b.adopt.core.v1",
+            ),
+        }
+
+
+def _drop_fact_types(acts: list[dict[str, Any]], types: set[str]) -> list[dict[str, Any]]:
+    kept: list[dict[str, Any]] = []
+    for act in acts:
+        payload = act.get("payload") or {}
+        candidates = [payload.get("finding")]
+        member = payload.get("member")
+        if isinstance(member, dict):
+            candidates.append(member.get("finding"))
+        if any(isinstance(f, dict) and str(f.get("fact_id", "")).split("|", 1)[0] in types for f in candidates):
+            continue
+        kept.append(act)
+    return kept
+
+
+def _v1_f1098e_acts(
+    module: Any,
+    *,
+    statements: list[Any],
+    close: bool = True,
+    wages: int = 50000,
+    **_extra: Any,
+) -> list[dict[str, Any]]:
+    del wages  # base_return() already carries single wages = 50,000
+    acts = _drop_fact_types(base_return(), {_F1098E_CLOSURE})
+    head = _head(acts, _F1098E_FAMILY)
+    seen_lenders: set[str] = set()
+    for idx, spec in enumerate(statements):
+        if spec.lender not in seen_lenders:
+            _introduce(acts, spec.lender, "tax.us.student-loan-lender")
+            seen_lenders.add(spec.lender)
+        acts.append({
+            "schema": "act.v1",
+            "act_id": f"demo.track6b.stmt.entity.{idx}",
+            "actor": module.USER,
+            "at": f"2026-09-27T11:0{idx}:00Z",
+            "committed_against": len(acts),
+            "kind": "entity-introduced",
+            "payload": {"entity": {"schema": "entity.v1", "id": spec.stmt,
+                                   "kind": "tax.us.1098e-statement", "label": spec.stmt}},
+        })
+        keys = (("lender", spec.lender), ("statement", spec.stmt))
+        box2 = getattr(spec, "box2", False)
+        _assert(acts, f"demo.f1098e.box2.{idx}", _F1098E_BOX2, keys, box2)
+        head = _transition(
+            acts, (_F1098E_FAMILY, "v1"), head, f"demo.f1098e.h{idx + 1}",
+            f"demo.f1098e.box1.{idx}", _F1098E_BOX1, keys, spec.box1,
+        )
+        witnesses = getattr(spec, "witnesses", None) or {}
+        for tail in _F1098E_WITNESS_TAILS:
+            _assert(acts, f"demo.f1098e.witness.{idx}.{tail}", _P + "f1098e." + tail, keys,
+                    witnesses.get(tail, "yes"))
+    if close:
+        _close(acts, _F1098E_CLOSURE, head, "demo.f1098e.closure")
+    return _finish(acts, note="demo.track6b.f1098e")
 
 
 def _track6b_generator() -> Any:
     spec = importlib.util.spec_from_file_location("track6b_track8_relationship", TRACK6B_GENERATOR)
     if spec is None or spec.loader is None:
         raise AssertionError(f"cannot load prototype package helper at {TRACK6B_GENERATOR}")
-    module = importlib.util.module_from_spec(spec)
+    module = cast(Any, importlib.util.module_from_spec(spec))
     spec.loader.exec_module(module)
+    module.PACKAGE_FILE = core_v1.PACKAGE.name
+    module.REGISTRY_FILE = core_v1.REGISTRY.name
+    module.RELEASE_FILE = core_v1.RELEASE.name
+    module.DisposableSurface = lambda root: _V1DisposableSurface(root, user=module.USER)
+    module._f1098e_acts = lambda **kwargs: _v1_f1098e_acts(module, **kwargs)
     return module
 
 
