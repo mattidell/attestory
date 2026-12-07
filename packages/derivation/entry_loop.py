@@ -1215,31 +1215,45 @@ class _EntryHTTPServer(ThreadingHTTPServer):
         self._active_handlers_lock = Lock()
         super().__init__(("127.0.0.1", 0), _EntryRequestHandler)
 
-    def process_request_thread(self, request: Any, client_address: Any) -> None:
-        worker = current_thread()
+    def process_request(self, request: Any, client_address: Any) -> None:
+        worker = Thread(
+            target=self.process_request_thread,
+            args=(request, client_address),
+            daemon=self.daemon_threads,
+        )
         with self._active_handlers_lock:
             self._active_handlers.add(worker)
+        try:
+            worker.start()
+        except BaseException:
+            with self._active_handlers_lock:
+                self._active_handlers.discard(worker)
+            raise
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        worker = current_thread()
         try:
             super().process_request_thread(request, client_address)
         finally:
             with self._active_handlers_lock:
                 self._active_handlers.discard(worker)
 
-    def join_active_requests(self, timeout: float = 60.0) -> None:
+    def join_active_requests(self, timeout: float = 60.0) -> bool:
         deadline = monotonic() + timeout
         while True:
             with self._active_handlers_lock:
                 pending = [t for t in self._active_handlers if t.is_alive()]
             if not pending:
-                return
+                return True
             remaining = deadline - monotonic()
             if remaining <= 0:
-                return
+                return False
             pending[0].join(timeout=remaining)
 
 
 class _EntryRequestHandler(BaseHTTPRequestHandler):
     server: _EntryHTTPServer
+    timeout = 5.0
 
     def log_message(self, _format: str, *_args: object) -> None:
         return
@@ -1386,7 +1400,8 @@ class EntryLoopServer(AbstractContextManager["EntryLoopServer"]):
         self._thread.join(timeout=3)
         if self._thread.is_alive():
             raise EntryLoopError("entry-server-teardown-failed")
-        self._http.join_active_requests(timeout=60.0)
+        if not self._http.join_active_requests(timeout=60.0):
+            raise EntryLoopError("entry-server-teardown-failed")
 
     def __exit__(self, _type: Any, _value: Any, _traceback: Any) -> None:
         self.close()
