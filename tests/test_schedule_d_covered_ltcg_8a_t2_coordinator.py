@@ -1,8 +1,12 @@
-"""Track 2 Schedule D Covered LTCG: coordinator-from-facts goldens.
+"""Act builders for the removed gain-only covered-LTCG route (ADR-0052/0053/0054).
 
-Every named class enters exclusively through ``live_coordinate_run`` from an
-authoritative act log (never a hand-built ``RunContext``), against package
-``tax.us.2025.package.core-calculations`` v11 (ADR-0052/0053/0054).
+The route was package ``tax.us.2025.package.core-calculations`` v11's
+covered-long-term-gain stack. The current core (v1) has no such stack, so
+Stage 2A-3 retired every coordinator test that ran it; the module has no
+tests. ``_sdcl_t2_acts``, ``BOUNDARY_DECLARATIONS`` and the run helpers stay
+because ``tools/generate_schedule_d_presentation_t3_goldens.py`` imports
+them. Covered long-term sales on v1 are recorded as covered transactions
+(``tests/test_schedule_d_current_year_losses_t1.py``).
 """
 
 from __future__ import annotations
@@ -335,225 +339,22 @@ def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {row["artifact_id"]: row for row in report["dispositions"]}
 
 
-class DirectRouteClosedEmptyEligibleFamily(unittest.TestCase):
-    """No eligible 1099-B transactions: direct route publishes exactly as ADR-0050,
-    the seven Schedule D boundary declarations are never required."""
-
-    def test_direct_route_publishes_without_boundary_declarations(self) -> None:
-        report = _run_tmp(_sdcl_t2_acts(box2a=1500, eligible_txn=False), "demo.sdcl.t2.direct-route")
-        rows = _by_artifact(report)
-        self.assertEqual(rows[CONCLUSION_RULE]["disposition"], "published")
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE9_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE16_RULE]["disposition"], "published")
-        self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "inapplicable")
-        # The selected preferential base's finding pins the direct producer's
-        # signature only - box-2a subtotal + conclusion - never a Schedule D symbol.
-        base_pin_ids = {p["id"] for p in rows[SELECTED_BASE_RULE]["pins"]}
-        self.assertNotIn(rows[SD_LINE16]["finding_id"], base_pin_ids)
 
 
-class ScheduleDRouteEligibleTransaction(unittest.TestCase):
-    """One eligible covered-LTCG transaction, closed-empty box 2a, all seven
-    boundary declarations yes: the Schedule D producer is selected."""
-
-    def test_schedule_d_route_publishes_and_line9_includes_once(self) -> None:
-        report = _run_tmp(
-            _sdcl_t2_acts(box2a=None, close_2a=True, eligible_txn=True),
-            "demo.sdcl.t2.schedule-d-route",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[PROCEEDS_SUBTOTAL_RULE]["disposition"], "published")
-        self.assertEqual(rows[BASIS_SUBTOTAL_RULE]["disposition"], "published")
-        self.assertEqual(rows[SD_LINE8A_GAIN]["disposition"], "published")
-        self.assertEqual(rows[SD_LINE15]["disposition"], "published")
-        self.assertEqual(rows[SD_LINE16]["disposition"], "published")
-        self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "published")
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE9_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE16_RULE]["disposition"], "published")
-        # The selected preferential base's finding pins the Schedule D
-        # producer's signature only - the untaken direct branch's box-2a
-        # subtotal / conclusion / C1-C4 are never named or pinned.
-        base_pin_ids = {p["id"] for p in rows[SELECTED_BASE_RULE]["pins"]}
-        self.assertIn(rows[SD_LINE16]["finding_id"], base_pin_ids)
-        self.assertNotIn(rows[CONCLUSION_RULE].get("finding_id"), base_pin_ids)
 
 
-class ScheduleDRouteMissingBoundaryDeclaration(unittest.TestCase):
-    """An eligible transaction with one boundary declaration missing: the
-    selected preferential base blocks naming exactly the missing declaration."""
-
-    def test_missing_declaration_blocks_naming_it(self) -> None:
-        boundary: dict[str, str | None] = {name: "yes" for name in BOUNDARY_DECLARATIONS}
-        boundary["tax.us.2025.schedule-d-boundary.no-form8949-sources"] = None
-        report = _run_tmp(
-            _sdcl_t2_acts(box2a=None, close_2a=True, eligible_txn=True, boundary=boundary),
-            "demo.sdcl.t2.missing-declaration",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "blocked")
-        self.assertIn(
-            "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-            rows[SELECTED_BASE_RULE]["missing"],
-        )
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE9_RULE]["disposition"], "blocked")
 
 
-class ScheduleDRouteViolatedBoundaryDeclaration(unittest.TestCase):
-    """An eligible transaction with one boundary declaration answered "no":
-    a known violation of ADR-0052 Decision 2's bounded source class. The
-    selected-preferential-base rule re-checks declaration *values* (not just
-    presence) and correctly goes inapplicable, blocking every downstream
-    numeric publication - no fabricated tax result. Known gap (see handoff):
-    the attachment citizen's own required-and-complete/incomplete disposition
-    uses ADR-0036's generic completeness check, which is presence-only (built
-    for Schedule B's different semantics); it does not yet distinguish a
-    declared "no" from a declared "yes" and remains "published" here."""
-
-    def test_violated_declaration_is_inapplicable_not_a_fabricated_publish(self) -> None:
-        boundary: dict[str, str | None] = {name: "yes" for name in BOUNDARY_DECLARATIONS}
-        boundary["tax.us.2025.schedule-d-boundary.no-current-capital-losses"] = "no"
-        report = _run_tmp(
-            _sdcl_t2_acts(box2a=None, close_2a=True, eligible_txn=True, boundary=boundary),
-            "demo.sdcl.t2.violated-declaration",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "inapplicable")
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE9_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE16_RULE]["disposition"], "blocked")
 
 
-class BothGainsPreservedExactlyOnce(unittest.TestCase):
-    """Box 2a present-and-nonzero alongside an eligible transaction: the
-    Schedule D route is selected (C1 cannot hold), and box 2a flows through
-    Schedule D line 13 exactly once, not lost and not double-counted."""
-
-    def test_box2a_and_eligible_transaction_both_flow_through_line15(self) -> None:
-        report = _run_tmp(
-            _sdcl_t2_acts(box2a=500, close_2a=True, eligible_txn=True),
-            "demo.sdcl.t2.both-gains",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[SD_LINE8A_GAIN]["disposition"], "published")
-        self.assertEqual(rows[SD_LINE15]["disposition"], "published")
-        # line 15 pins both line 8a's gain and the box-2a subtotal, exactly once each.
-        line15_pin_ids = {p["id"] for p in rows[SD_LINE15]["pins"]}
-        self.assertIn(rows[SD_LINE8A_GAIN]["finding_id"], line15_pin_ids)
-        self.assertIn(rows["tax.us.2025.rule.f1099div-2a-subtotal"]["finding_id"], line15_pin_ids)
-        # The Schedule D route is selected despite a nonzero box-2a subtotal:
-        # C1 (only box-2a gains) cannot hold once an eligible 1099-B gain exists.
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "published")
-        base_pin_ids = {p["id"] for p in rows[SELECTED_BASE_RULE]["pins"]}
-        self.assertIn(rows[SD_LINE16]["finding_id"], base_pin_ids)
 
 
-class AttachmentCompletenessViolationConverges(unittest.TestCase):
-    """ADR-0055 N1: a present, current, disqualifying declaration now makes
-    the attachment's own disposition agree with selected-preferential-base,
-    against package v12 (attachment-rule.v4)."""
-
-    def test_violated_declaration_blocks_attachment_naming_it(self) -> None:
-        boundary: dict[str, str | None] = {name: "yes" for name in BOUNDARY_DECLARATIONS}
-        boundary["tax.us.2025.schedule-d-boundary.no-current-capital-losses"] = "no"
-        report = _run_tmp(
-            _sdcl_t2_acts(
-                box2a=None, close_2a=True, eligible_txn=True, boundary=boundary,
-                adoption_file="adopt-core-v12-current.json",
-            ),
-            "demo.sdcl.t2.v12.violated",
-            registry="published-packages.v7.json",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "blocked")
-        self.assertEqual(rows[SD_ATTACHMENT]["code"], "COMPLETENESS_VALUE_VIOLATION")
-        self.assertIn(
-            "tax.us.2025.schedule-d-boundary.no-current-capital-losses=no",
-            rows[SD_ATTACHMENT]["missing"],
-        )
-        # Both authorities now agree: the numeric route is inapplicable too.
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "inapplicable")
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "blocked")
 
 
-class AttachmentAbsenceUnaffected(unittest.TestCase):
-    """ADR-0055 N2 (contrast case): an absent declaration is unaffected -
-    still DEPENDENCY_ABSENT naming the missing symbol, no value read."""
-
-    def test_missing_declaration_still_dependency_absent(self) -> None:
-        boundary: dict[str, str | None] = {name: "yes" for name in BOUNDARY_DECLARATIONS}
-        boundary["tax.us.2025.schedule-d-boundary.no-form8949-sources"] = None
-        report = _run_tmp(
-            _sdcl_t2_acts(
-                box2a=None, close_2a=True, eligible_txn=True, boundary=boundary,
-                adoption_file="adopt-core-v12-current.json",
-            ),
-            "demo.sdcl.t2.v12.absent",
-            registry="published-packages.v7.json",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "blocked")
-        self.assertEqual(rows[SD_ATTACHMENT]["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(
-            "tax.us.2025.schedule-d-boundary.no-form8949-sources",
-            rows[SD_ATTACHMENT]["missing"],
-        )
 
 
-class AttachmentPositiveUnaffected(unittest.TestCase):
-    """ADR-0055 P1: all seven declarations "yes" - unaffected, still
-    published (required-and-complete), against package v12."""
-
-    def test_all_yes_still_publishes(self) -> None:
-        report = _run_tmp(
-            _sdcl_t2_acts(
-                box2a=None, close_2a=True, eligible_txn=True,
-                adoption_file="adopt-core-v12-current.json",
-            ),
-            "demo.sdcl.t2.v12.positive",
-            registry="published-packages.v7.json",
-        )
-        rows = _by_artifact(report)
-        self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "published")
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "published")
 
 
-class AttachmentLifecycleCorrection(unittest.TestCase):
-    """ADR-0055 T0->T1->T2: the attachment's disposition now changes in
-    step with a correction that flips real-world eligibility, instead of
-    staying invariant across it."""
-
-    def test_correction_converges_attachment_from_blocked_to_published(self) -> None:
-        boundary: dict[str, str | None] = {name: "yes" for name in BOUNDARY_DECLARATIONS}
-        boundary["tax.us.2025.schedule-d-boundary.no-current-capital-losses"] = "no"
-        report_t0 = _run_tmp(
-            _sdcl_t2_acts(
-                box2a=None, close_2a=True, eligible_txn=True, boundary=boundary,
-                adoption_file="adopt-core-v12-current.json",
-            ),
-            "demo.sdcl.t2.v12.lifecycle-t0",
-            registry="published-packages.v7.json",
-        )
-        rows_t0 = _by_artifact(report_t0)
-        self.assertEqual(rows_t0[SD_ATTACHMENT]["disposition"], "blocked")
-        self.assertEqual(rows_t0[SD_ATTACHMENT]["code"], "COMPLETENESS_VALUE_VIOLATION")
-
-        report_t2 = _run_tmp(
-            _sdcl_t2_acts(
-                box2a=None, close_2a=True, eligible_txn=True, boundary=boundary,
-                adoption_file="adopt-core-v12-current.json",
-                correction={"tax.us.2025.schedule-d-boundary.no-current-capital-losses": "yes"},
-            ),
-            "demo.sdcl.t2.v12.lifecycle-t2",
-            registry="published-packages.v7.json",
-        )
-        rows_t2 = _by_artifact(report_t2)
-        self.assertEqual(rows_t2[SD_ATTACHMENT]["disposition"], "published")
-        self.assertEqual(rows_t2[SELECTED_BASE_RULE]["disposition"], "published")
 
 
 if __name__ == "__main__":

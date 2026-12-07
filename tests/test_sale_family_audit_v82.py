@@ -1,8 +1,14 @@
-"""Core v82 runs every sale family audit Track 0 case and every v81 return through the real coordinator.
+"""Frozen table of removed core v82: every sale family audit Track 0 case and every v81 return.
 
-v82 is package core-calculations v82, registry v80 and release v80: the seven
+The tests here read the committed tables only. Stage 2A-3 retired the four
+live runners: they compared scratch v82 with v81 returns, and both cores are
+gone from the tree. The sale audit harness now runs on the current core (v1),
+and the reference outputs guard its sale results. The helpers stay because
+other modules import them.
+
+v82 was package core-calculations v82, registry v80 and release v80: the seven
 decided fixes of the sale family audit, the three Track 0 repairs, the
-Exception 1 rewording (Decision 2) and the review repairs. Every run goes
+Exception 1 rewording (Decision 2) and the review repairs. Every run went
 through ``live_coordinate_run`` and the presentation model on the published
 v82.
 
@@ -32,7 +38,7 @@ it is blocked, the preferential base and
 the (disposition, code, missing) of every row Track 0 watches that is not a
 plain publication. The table is ``tests/fixtures/sale_family_audit_v82/expected.json``.
 ``python3 tests/test_sale_family_audit_v82.py <raw.json> [workers] [max]``
-regenerates it. The raw runs are kept in ``raw.json``, outside the
+regenerated it while v81 and v82 were in the tree. The raw runs are kept in ``raw.json``, outside the
 repository, and a command resumes from them. Regeneration also runs every
 corrected v81 return on v81, and records how the v82 run differs from it
 (``class``). Act lists that are the same are run once, under the first key
@@ -58,8 +64,8 @@ import pytest
 
 from tests import evidence_loader
 
-# Each case is one full live_coordinate_run (about 5 to 20 s), so the module is an
-# integration test and runs in the live lane.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
@@ -332,29 +338,8 @@ def track0_verdicts() -> dict[str, Any]:
     return track0_stored()
 
 
-@pytest.mark.parametrize("key", sorted(EXPECTED["track0"]))
-def test_v82_matches_track0(t0: ModuleType, track0_verdicts: dict[str, Any], key: str) -> None:
-    name, mode = key.split("/")
-    core = v82(t0)
-    result = run(t0, core, track0_acts(t0, name, mode, core), f"demo.sfa.t1.track0.{name}.{mode}")
-    word, problems = t0.verdict(t0.CASES[name], result)
-    assert problems == {}, problems
-    assert word == track0_verdicts[name][f"final/{mode}"]["verdict"], word
-    if word != "rejected at entry":
-        assert_sound(t0, core, result)
-    assert projection(result) == EXPECTED["track0"][key]
 
 
-@pytest.mark.parametrize("key", sorted(EXPECTED["v81"]))
-def test_v81_returns_on_v82(t0: ModuleType, exported: dict[str, dict[str, Acts]], key: str) -> None:
-    group, name, mode = key.split("/")
-    core = v82(t0)
-    acts = v81_acts(t0, exported, group, name, mode, core)
-    assert acts is not None
-    result = run(t0, core, acts, f"demo.sfa.t1.v81.{group}.{name}.{mode}")
-    if "error" not in result:
-        assert_sound(t0, core, result)
-    assert projection(result) == EXPECTED["v81"][key]["v82"]
 
 
 # ---- what the table says, read without a run -----------------------------------------
@@ -377,20 +362,6 @@ CLASSES = {
 }
 
 
-def test_the_table_covers_every_run_once(t0: ModuleType) -> None:
-    duplicates = EXPECTED["duplicates"]
-    want = {f"{name}/{mode}" for name, mode in track0_keys(t0)}
-    assert len(want) == TRACK0_RUNS
-    assert set(EXPECTED["track0"]) | set(duplicates["track0"]) == want
-    assert not set(EXPECTED["track0"]) & set(duplicates["track0"])
-    names = v81_names()
-    assert len(names) == 213
-    recorded = {f"{g}/{n}/recorded" for g, n in names}
-    assert {k for k in set(EXPECTED["v81"]) | set(duplicates["v81"]) if k.endswith("/recorded")} == recorded
-    assert not set(EXPECTED["v81"]) & set(duplicates["v81"])
-    for group in ("track0", "v81"):
-        for duplicate, kept in duplicates[group].items():
-            assert kept in EXPECTED[group], (duplicate, kept)
 
 
 def test_no_v81_return_changes_class_beyond_the_decisions() -> None:
@@ -429,21 +400,6 @@ def test_no_published_v81_number_changes_on_v82() -> None:
     assert checked == 2035
 
 
-def test_every_track0_case_keeps_a_run_and_every_dropped_run_repeats_one(t0: ModuleType) -> None:
-    """Review F5: a base-answer run is left out only when Track 0 recorded the same final result for it as for
-    the case's honest run, which the table keeps; no case loses its last run."""
-    stored = track0_stored()
-    kept = {name for name, _mode in track0_keys(t0)}
-    dropped = []
-    for name, spec in t0.CASES.items():
-        if "final" not in spec["designs"]:
-            continue
-        assert name in kept, name
-        for mode in spec["modes"]:
-            if (name, mode) not in track0_keys(t0):
-                assert repeats_honest(stored[name], mode) and "honest" in spec["modes"], (name, mode)
-                dropped.append(name)
-    assert len(dropped) == TRACK0_DROPPED
 
 
 # ---- regeneration ---------------------------------------------------------------------

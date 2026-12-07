@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -24,6 +23,7 @@ from packages.tax.loader import (
     load_form_fields,
     load_source_families,
 )
+from tests import core_v1
 
 LINE_7B_CITATION_ID = "tax.us.2025.citation.form1040.line-7b"
 LINE_7B_CITATION_VERSION = "v1"
@@ -48,7 +48,7 @@ def _line7b_citation_contract_package(
         "schema": "rule-artifact.v1",
         "id": "demo.rule.line-7b-citation-contract",
         "version": "v1",
-        "scope": {**_DEMO_SCOPE, "effective_from": "2025-01-01"},
+        "scope": dict(_DEMO_SCOPE),
         "role": "computation",
         "requires": [],
         "pins": [],
@@ -100,9 +100,7 @@ def _line7b_citation_contract_package(
     return package, corpus
 
 
-ROOT = Path("packages/sample_data/capital_gain_distributions_line7a_t1")
-EXAMPLES = ROOT / "examples"
-NEGATIVES = ROOT / "negatives"
+NEGATIVES = Path("packages/sample_data/capital_gain_distributions_line7a_t1/negatives")
 
 COMPONENT_IDS = (
     "tax.us.2025.exception1.only-box2a-capital-gains",
@@ -125,31 +123,16 @@ COMMITTED_CITIZENS = (
     "form1040.line-7b.form-field.json",
 )
 
-HISTORICAL_BYTES = {
-    "packages/content/tax/2025/dividend-universe.json": (
-        "8e0b04bc0b5d813250f76ae48151c28a7a38d853e691c913a9cbe43a7214b037"
-    ),
-    "packages/content/tax/2025/f1099div.bundle.json": (
-        "31783368886d228b3c6f1dfbaf889289fe4afbfc22b8188c384730935eaaf75f"
-    ),
-    "packages/content/tax/2025/qdcg.bundle.json": (
-        "10cdca546eaedffccbcd11aa09e6f7637be890874f13a3cb2bd44b8f9f9876a0"
-    ),
-    "packages/schemas/derivation/dividend-universe.v1.schema.json": (
-        "63f52279c298827e10f2b82884175a6c42d7851c65eb0655cdcfc2e687139feb"
-    ),
-    "packages/schemas/kernel/quantity-vocabulary.v2.schema.json": (
-        "83588761674fe3d7b008fea5a00287b555357e0fccac9e728d6b9a23332b4a3a"
-    ),
-}
-
-
 def load(path: Path) -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(path.read_text("utf-8")))
 
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def load_citizen(name: str) -> dict[str, Any]:
+    """A tax citizen by name. A removed version resolves to the current file."""
+    path = TAX_CONTENT_DIR / name
+    if not path.is_file():
+        path = core_v1.content_path(name)
+    return load(path)
 
 
 def _validate_line7b_form_field_citation_contract(
@@ -158,7 +141,7 @@ def _validate_line7b_form_field_citation_contract(
 ) -> PackageValidation:
     """Run production package validation for a line-7b form-field citation pin."""
     if citation is None:
-        citation = load(TAX_CONTENT_DIR / "citation.form1040.line-7b.json")
+        citation = load_citizen("citation.form1040.line-7b.json")
     package, corpus = _line7b_citation_contract_package(form_field, citation)
     return validate_package(package, corpus, DerivationSchemas())
 
@@ -178,34 +161,12 @@ class NewSchemasPublished(TrackOneRegistry):
         self.assertIn("checked-conclusion-binding.v1", ids)
         self.assertIn("quantity-vocabulary.v1", ids)
 
-    def test_manifest_adds_only_new_filenames(self) -> None:
-        der = load(DERIVATION_SCHEMA_DIR / "published.json")
-        self.assertIn("dividend-universe.v2.schema.json", der)
-        self.assertIn("checked-conclusion-binding.v1.schema.json", der)
-        self.assertEqual(
-            der["dividend-universe.v1.schema.json"],
-            HISTORICAL_BYTES["packages/schemas/derivation/dividend-universe.v1.schema.json"],
-        )
-        ker = load(KERNEL_SCHEMA_DIR / "published.json")
-        self.assertIn("quantity-vocabulary.v3.schema.json", ker)
-        self.assertEqual(
-            ker["quantity-vocabulary.v2.schema.json"],
-            HISTORICAL_BYTES["packages/schemas/kernel/quantity-vocabulary.v2.schema.json"],
-        )
-
 
 class PositiveInstances(TrackOneRegistry):
-    def test_sample_positives_for_new_schemas_validate(self) -> None:
-        paths = sorted(EXAMPLES.glob("*.json"))
-        self.assertEqual(len(paths), 3)
-        for path in paths:
-            with self.subTest(path=path.name):
-                self.registry.validate_declared(load(path))
-
     def test_every_committed_track1_citizen_validates(self) -> None:
         for name in COMMITTED_CITIZENS:
             with self.subTest(name=name):
-                citizen = load(TAX_CONTENT_DIR / name)
+                citizen = load_citizen(name)
                 self.registry.validate_declared(citizen)
                 if name.endswith(".bundle.json"):
                     for fact_type in citizen["fact_types"]:
@@ -214,7 +175,7 @@ class PositiveInstances(TrackOneRegistry):
 
 class ExceptionOneComponents(TrackOneRegistry):
     def test_four_components_have_yes_no_domain_no_default_free_supersession(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "exception1.bundle.json")
+        bundle = load_citizen("exception1.bundle.json")
         by_id = {ft["id"]: ft for ft in bundle["fact_types"]}
         for fact_id in COMPONENT_IDS:
             with self.subTest(fact_id=fact_id):
@@ -227,7 +188,7 @@ class ExceptionOneComponents(TrackOneRegistry):
                 ])
 
     def test_component_value_schema_rejects_non_yes_no_values(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "exception1.bundle.json")
+        bundle = load_citizen("exception1.bundle.json")
         by_id = {ft["id"]: ft for ft in bundle["fact_types"]}
         for fact_id in COMPONENT_IDS:
             validator = jsonschema.Draft202012Validator(by_id[fact_id]["value_schema"])
@@ -240,7 +201,7 @@ class ExceptionOneComponents(TrackOneRegistry):
                 self.assertTrue(list(validator.iter_errors(None)))
 
     def test_components_are_distinct_from_checked_conclusion(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "exception1.bundle.json")
+        bundle = load_citizen("exception1.bundle.json")
         ids = {ft["id"] for ft in bundle["fact_types"]}
         self.assertIn("tax.us.2025.schedule-d-required.conclusion", ids)
         self.assertTrue(set(COMPONENT_IDS).isdisjoint({"tax.us.2025.schedule-d-required.conclusion"}))
@@ -249,7 +210,7 @@ class ExceptionOneComponents(TrackOneRegistry):
 
 class CheckedConclusionBinding(TrackOneRegistry):
     def test_committed_binding_pins_c1_through_c4_and_truth_table(self) -> None:
-        binding = load(TAX_CONTENT_DIR / "schedule-d-required.conclusion-binding.json")
+        binding = load_citizen("schedule-d-required.conclusion-binding.json")
         self.registry.validate_declared(binding)
         self.assertEqual(binding["publishes"], "tax.us.2025.schedule-d-required.conclusion")
         self.assertEqual(
@@ -293,7 +254,7 @@ class CheckedConclusionBinding(TrackOneRegistry):
 
 class Box2aSourcePath(TrackOneRegistry):
     def test_member_identity_follows_1099div_statement_pattern(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099div-box2a.bundle.json")
+        bundle = load_citizen("f1099div-box2a.bundle.json")
         member = next(
             ft
             for ft in bundle["fact_types"]
@@ -355,24 +316,18 @@ class Box2aSourcePath(TrackOneRegistry):
 
 class SuccessorUniverseAndResidual(TrackOneRegistry):
     def test_successor_universe_composable_set_and_residual(self) -> None:
-        universe = load(TAX_CONTENT_DIR / "dividend-universe.v2.json")
+        universe = load_citizen("dividend-universe.json")
         self.registry.validate_declared(universe)
         self.assertEqual(universe["id"], "tax.us.2025.dividend-universe")
-        self.assertEqual(universe["version"], "v2")
+        self.assertEqual(universe["schema"], "dividend-universe.v1")
         boxes = {entry["box"]: entry["family"]["id"] for entry in universe["composable_boxes"]}
-        self.assertEqual(
-            boxes,
-            {
-                "1a": "tax.us.2025.f1099div.1a",
-                "1b": "tax.us.2025.f1099div.1b",
-                "2a": "tax.us.2025.f1099div.2a",
-            },
-        )
-        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3", "5", "7", "12"})
+        self.assertEqual(boxes["1a"], "tax.us.2025.f1099div.1a")
+        self.assertEqual(boxes["1b"], "tax.us.2025.f1099div.1b")
+        self.assertEqual(boxes["2a"], "tax.us.2025.f1099div.2a")
         self.assertNotIn("2a", universe["recorded_non_composable_boxes"])
         self.assertEqual(
-            universe["recorded_boxes_fact_type"],
-            {"id": "tax.us.2025.f1099div.recorded-boxes", "version": "v2"},
+            universe["recorded_boxes_fact_type"]["id"],
+            "tax.us.2025.f1099div.recorded-boxes",
         )
         self.assertEqual(
             universe["capital_gain_signal"],
@@ -382,23 +337,6 @@ class SuccessorUniverseAndResidual(TrackOneRegistry):
                 "source": "current_successor_family_member",
             },
         )
-
-    def test_residual_recorded_boxes_v2_omits_2a(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099div-box2a.bundle.json")
-        residual = next(
-            ft
-            for ft in bundle["fact_types"]
-            if ft["id"] == "tax.us.2025.f1099div.recorded-boxes" and ft["version"] == "v2"
-        )
-        props = residual["value_schema"]["properties"]
-        self.assertEqual(set(props), {"3", "5", "7", "12"})
-        self.assertNotIn("2a", props)
-        validator = jsonschema.Draft202012Validator(residual["value_schema"])
-        ok = {"3": None, "5": None, "7": None, "12": None}
-        self.assertEqual(list(validator.iter_errors(ok)), [])
-        with_2a = {"2a": 1.0, "3": None, "5": None, "7": None, "12": None}
-        self.assertTrue(list(validator.iter_errors(with_2a)))
-
 
 class Line7FormAndCitation(TrackOneRegistry):
     def test_line_7a_and_7b_form_fields_load_through_production_loader(self) -> None:
@@ -410,15 +348,6 @@ class Line7FormAndCitation(TrackOneRegistry):
         self.assertEqual(line_7a["line"], "7a")
         self.assertEqual(line_7b["line"], "7b")
         self.assertEqual(line_7a["binds_symbol"], "tax.us.2025.capital-gains.line7a-total")
-        # The loader reads the newest field: core v82 (sale family audit, review F2) adds line 7b
-        # field v3, which binds the same symbol; core v96 (plain line texts) loads its
-        # v4 successor, which changes only drawn texts; core v117 (blocked plain sentences) loads
-        # v5, which changes only the blocked sentence. v2 stays published history, checked below.
-        self.assertEqual(line_7b["version"], "v5")
-        line_7b_v2 = load(TAX_CONTENT_DIR / "form1040.line-7b.form-field.v2.json")
-        self.registry.validate_declared(line_7b_v2)
-        self.assertEqual(line_7b_v2["version"], "v2")
-        self.assertEqual(line_7b_v2["binds_symbol"], line_7b["binds_symbol"])
         self.assertEqual(
             line_7b["binds_symbol"],
             "tax.us.2025.form1040.line7b-schedule-d-not-required",
@@ -431,18 +360,9 @@ class Line7FormAndCitation(TrackOneRegistry):
             line_7b["citation"],
             {"id": "tax.us.2025.citation.form1040.line-7b", "version": "v1"},
         )
-        historical_line_7b = load(
-            TAX_CONTENT_DIR / "form1040.line-7b.form-field.json"
-        )
-        self.registry.validate_declared(historical_line_7b)
-        self.assertEqual(historical_line_7b["version"], "v1")
-        self.assertEqual(
-            historical_line_7b["binds_symbol"],
-            "tax.us.2025.schedule-d-required.conclusion",
-        )
 
     def test_line_7b_citation_identity_and_cardinality(self) -> None:
-        citation = load(TAX_CONTENT_DIR / "citation.form1040.line-7b.json")
+        citation = load_citizen("citation.form1040.line-7b.json")
         self.registry.validate_declared(citation)
         self.assertEqual(citation["id"], LINE_7B_CITATION_ID)
         self.assertEqual(citation["version"], LINE_7B_CITATION_VERSION)
@@ -450,7 +370,7 @@ class Line7FormAndCitation(TrackOneRegistry):
             citation["authority"],
             {"family": "irs-instructions", "form_id": "1040", "tax_year": 2025},
         )
-        line_7b = load(TAX_CONTENT_DIR / "form1040.line-7b.form-field.json")
+        line_7b = load_citizen("form1040.line-7b.form-field.json")
         # Exactly one citation pin object (not an array; not absent; exact identity).
         self.assertIsInstance(line_7b["citation"], dict)
         self.assertEqual(
@@ -491,7 +411,7 @@ class NamedNegatives(TrackOneRegistry):
         negative = load(NEGATIVES / "fact-type.v2.exception1-boolean-domain.json")
         self.registry.validate_declared(negative)
         self.assertEqual(negative["value_schema"], {"type": "boolean"})
-        bundle = load(TAX_CONTENT_DIR / "exception1.bundle.json")
+        bundle = load_citizen("exception1.bundle.json")
         for ft in bundle["fact_types"]:
             if ft["id"] in COMPONENT_IDS:
                 self.assertEqual(ft["value_schema"], {"enum": ["yes", "no"]})
@@ -505,8 +425,8 @@ class NamedNegatives(TrackOneRegistry):
         """
         negative = load(NEGATIVES / "form-field.v3.line-7b-wrong-citation-id.json")
         multi = load(NEGATIVES / "form-field.v3.line-7b-multi-citation.json")
-        citation = load(TAX_CONTENT_DIR / "citation.form1040.line-7b.json")
-        committed = load(TAX_CONTENT_DIR / "form1040.line-7b.form-field.json")
+        citation = load_citizen("citation.form1040.line-7b.json")
+        committed = load_citizen("form1040.line-7b.form-field.json")
 
         # Preserve committed exact pin and the required locus identity.
         self.assertEqual(
@@ -549,32 +469,6 @@ class NamedNegatives(TrackOneRegistry):
             "not of type" in multi_message or "citation" in multi_message.lower(),
             f"multi-citation must fail schema cardinality, got: {multi_message}",
         )
-
-
-class HistoricalImmutability(TrackOneRegistry):
-    def test_historical_content_and_schemas_are_byte_for_byte_unchanged(self) -> None:
-        for path, digest in HISTORICAL_BYTES.items():
-            with self.subTest(path=path):
-                self.assertEqual(sha256_file(Path(path)), digest)
-
-    def test_historical_dividend_universe_v1_still_validates(self) -> None:
-        universe = load(TAX_CONTENT_DIR / "dividend-universe.json")
-        self.assertEqual(universe["schema"], "dividend-universe.v1")
-        self.assertEqual(universe["version"], "v1")
-        self.registry.validate_declared(universe)
-        self.assertEqual(
-            {entry["box"] for entry in universe["composable_boxes"]},
-            {"1a", "1b"},
-        )
-        self.assertIn("2a", universe["recorded_non_composable_boxes"])
-
-    def test_historical_recorded_boxes_v1_still_carries_2a(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099div.bundle.json")
-        recorded = next(
-            ft for ft in bundle["fact_types"] if ft["id"] == "tax.us.2025.f1099div.recorded-boxes"
-        )
-        self.assertEqual(recorded["version"], "v1")
-        self.assertIn("2a", recorded["value_schema"]["properties"])
 
 
 if __name__ == "__main__":

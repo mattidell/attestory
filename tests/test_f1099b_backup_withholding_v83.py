@@ -1,26 +1,31 @@
-"""Core v83 runs the decided Form 1099-B box 4 cases and every pinned return through the coordinator.
+"""Frozen table of removed core v83: the decided Form 1099-B box 4 cases and every pinned return.
 
-v83 is package core-calculations v83, registry v81 and release v81. The bridge
-repair is not taken: a recorded v82 box 4 yes/no does not close the amount.
-Every run goes through ``live_coordinate_run`` and the presentation model on
-the published v83. The v82 sibling of a case is not run again, and the repair
-scratch is not run.
+The test here reads the committed table only. Stage 2A-3 retired the four
+live runners: v82 and v83 are gone from the tree. The helpers stay because
+other modules import them. Box 4 on the current core (v1) is
+``tests/test_box4_no_prompt_live.py``.
+
+v83 was package core-calculations v83, registry v81 and release v81. The
+bridge repair was not taken: a recorded v82 box 4 yes/no does not close the
+amount. Every run went through ``live_coordinate_run`` and the presentation
+model on the published v83. The v82 sibling of a case was not run again, and
+the repair scratch was not run.
 
 - ``track0``: each decided-design Track 0 case (scopes 0, 1, 2, 3, 4, 5 and 7).
-  Scope 0 uses the v83 act list. Scope 1 runs once, on published v83. The
-  published-v82 authority case is omitted.
+  Scope 0 used the v83 act list. Scope 1 ran once, on published v83. The
+  published-v82 authority case was omitted.
 - ``returns``: each of the 213 returns pinned by the sale-family audit, with
   the same act-list corrections that audit uses, compared with its committed
   v82 projection. Answering box 4 as $0 on a sample of the changed returns
-  restores that projection's lines.
+  restored that projection's lines.
 
 The pin is lines 25b, 25d, 33, 34, 35a and 37 (25d and 35a overlaid from the
 full form; the sale-family watch list does not carry them), the other watched
 lines, the attachments, each blocked line's reason sentences, and the watched
 rows.
-Act lists that are the same are run once. The table is
+Act lists that were the same ran once. The table is
 ``tests/fixtures/f1099b_backup_withholding_v83/expected.json``.
-``python3 tests/test_f1099b_backup_withholding_v83.py`` regenerates it.
+``python3 tests/test_f1099b_backup_withholding_v83.py`` regenerated it while v83 was in the tree.
 
 Synthetic demo.* data only.
 """
@@ -43,8 +48,8 @@ import pytest
 
 from tests import evidence_loader
 
-# Each case is one full live_coordinate_run (about 5 to 20 s), so the module is an
-# integration test and runs in the live lane.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
@@ -326,54 +331,12 @@ def catalog(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     }
 
 
-@pytest.mark.parametrize("key", _keys("track0"))
-def test_track0_case_on_v83(catalog: dict[str, Any], key: str) -> None:
-    pinned = run_pin(catalog["t"], catalog["track0"][key], "demo.b4.v83.track0." + key.replace("/", "."))
-    assert pinned.get("presentation_valid") is True, key
-    for line in CHARTER_LINES:
-        assert line in pinned["lines"], (key, line)
-    assert pinned == EXPECTED["track0"][key]
 
 
-@pytest.mark.parametrize("key", _keys("returns"))
-def test_return_on_v83(catalog: dict[str, Any], key: str) -> None:
-    pinned = run_pin(catalog["t"], catalog["returns"][key], "demo.b4.v83.return." + key.replace("/", "."))
-    assert pinned == EXPECTED["returns"][key]["v83"]
-    assert classify(_v82(key), pinned)[0] == EXPECTED["returns"][key]["class"]
-    # Six returns are rejected at entry on v82 and on v83, so they have no form lines.
-    if "error" in pinned:
-        return
-    assert pinned.get("presentation_valid") is True, key
-    for line in CHARTER_LINES:
-        assert line in pinned["lines"], (key, line)
 
 
-@pytest.mark.parametrize("key", _keys("zero_sample"))
-def test_zero_box4_restores_the_v82_lines(catalog: dict[str, Any], key: str) -> None:
-    acts = with_zero(catalog["t"], catalog["returns"][key], published(catalog["t"]))
-    pinned = run_pin(catalog["t"], acts, "demo.b4.v83.zero." + key.replace("/", "."))
-    assert pinned.get("presentation_valid") is True, key
-    for line in CHARTER_LINES:
-        assert line in pinned["lines"], (key, line)
-    assert pinned == EXPECTED["zero_sample"][key]["v83"]
-    assert lines_restored(_v82(key), pinned)
-    assert EXPECTED["zero_sample"][key]["restores_v82_lines"] is True
 
 
-def test_every_decided_case_and_return_is_run_once(catalog: dict[str, Any]) -> None:
-    case_tasks, case_dups = split(list(catalog["track0"].items()))
-    assert case_dups == EXPECTED["duplicates"]["track0"]
-    assert {key for key, _acts in case_tasks} == set(EXPECTED["track0"])
-    assert set(catalog["track0"]) == set(EXPECTED["track0"]) | set(case_dups)
-    assert not any(key.endswith("alc_v82_answer_on_v82") for key in catalog["track0"])
-    for case_id in (
-            "d2_single_v82_no", "d2_two_statements_both_v82_no", "d2_mixed_statements", "d2_unanswered_statement"):
-        assert "s1/" + case_id in catalog["track0"]
-    return_tasks, return_dups = split(list(catalog["returns"].items()))
-    assert return_dups == EXPECTED["duplicates"]["returns"]
-    assert {key for key, _acts in return_tasks} == set(EXPECTED["returns"])
-    assert len(catalog["returns"]) == 213
-    assert NAMED_SAMPLE in catalog["returns"]
 
 
 def test_return_classes_are_the_decided_design() -> None:

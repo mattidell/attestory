@@ -1,9 +1,16 @@
-"""Live controls for resolving unmatched Form 1099-K box 4 findings."""
+"""Live controls for resolving unmatched Form 1099-K box 4 findings.
+
+A Form 1099-K box 4 amount with no matching statement is surfaced for review
+(the line 25b question names it; the review shows it), never silently summed
+or dropped. Runs on the current core (v1). The v119-to-v120 upgrade controls
+were history and were retired in Stage 2A-3.
+"""
 
 import json
 from pathlib import Path
 import subprocess
-from typing import Any
+from copy import deepcopy
+from typing import Any, cast
 
 import pytest
 
@@ -22,19 +29,18 @@ from packages.tax import f1099k_statement_recording as recording
 from packages.tax import f1099k_statement_review as review
 from packages.tax.statements import statement_entity_id, statement_key
 from tests.helpers.chrome_startup_slot import browser_startup_slot
+from tests import core_v1
 from tests.test_f1099k_box4_withholding_live import (
     AT,
     CLOSURE_QUESTION,
     KEYS_A,
     KEYS_B,
     REVIEW_QUESTION,
-    adoption,
     amount,
     answer,
     base,
     blocked,
     close,
-    journal,
     line,
     provenance,
     reachable,
@@ -42,15 +48,63 @@ from tests.test_f1099k_box4_withholding_live import (
 )
 from tests.test_form_1099_k_income import _splice_many, _supported_answers
 from tests.test_form_1099_withholding import ROOT, USER
+from tests.test_refund_or_amount_owed_track1 import _finish
 from tests.test_sli_line21_explanation_page import BROWSER
 from tools import recorded_replay as rr
-from tools.sale_amounts_migration import act_finding
+from tools.sale_amounts_migration import act_finding, registry
 
 pytestmark = pytest.mark.live
 
 LEGACY_ID = "demo.fk.f1099k.box4"
 EVIDENCE_ID = "demo.f1099k-box4-orphan.no-match"
 IDENTITY = tuple(sorted(KEYS_A.items()))
+V1 = core_v1.PACKAGE_VERSION
+
+
+def finished(acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The list on the current core. The finish leaves out retired sale companions."""
+    core = rr.resolve_core(V1)
+    staged = _finish(
+        deepcopy(acts), package_path=core.package_path, package_version=core.version,
+        release_path=core.release_path, release_version=core.release_version, note="demo.f1099k-box4",
+    )
+    return cast(list[dict[str, Any]], rr._get_harness()._handover(
+        _box4_left_open(staged), surface=core.surface(), reconfirm=True,
+    ))
+
+
+def _box4_left_open(acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The finish opens and closes every family the base return closes.
+
+    These scenarios have not checked box 4 yet; the tests record that closure
+    themselves. The scenario acts never touch the box 4 family before then,
+    so every box 4 family act here is the completion's.
+    """
+    horizons = {
+        str(act["payload"].get("horizon_id") or act["payload"].get("successor", {}).get("id"))
+        for act in acts
+        if (act["payload"].get("family") or {}).get("id") == box4.FAMILY
+    }
+    kept = [
+        act for act in acts
+        if (act["payload"].get("family") or {}).get("id") != box4.FAMILY
+        and not any(f"family-horizon={horizon}" in str(act_finding(act).get("fact_id", "")) for horizon in horizons)
+    ]
+    for index, act in enumerate(kept):
+        act["committed_against"] = index
+    return kept
+
+
+def journal(path: Path, acts: list[dict[str, Any]], version: str = V1) -> ActLog:
+    assert version == V1
+    log = ActLog(path, registry())
+    entries = finished(acts)
+    package_act, = (act for act in entries if act["kind"] == "package-adoption")
+    ordered = [package_act, *(act for act in entries if act is not package_act)]
+    for index, act in enumerate(ordered):
+        act["committed_against"] = index
+    log.append_batch(ordered, expected_revision=0)
+    return log
 
 
 def legacy_orphan(path: Path, base: list[dict[str, Any]], version: str) -> ActLog:
@@ -123,9 +177,9 @@ def assert_published_zero(result: dict[str, Any], removed: str) -> None:
 
 
 def test_legacy_orphan_review_retracts_with_filer_evidence(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = legacy_orphan(tmp_path / "log", base, "v120")
+    log = legacy_orphan(tmp_path / "log", base, V1)
     close(log, "orphan.deny")
-    blocked(saved(tmp_path, log.read().acts, "v120", "deny.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
+    blocked(saved(tmp_path, log.read().acts, V1, "deny.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
     shown = shown_orphan(log, LEGACY_ID)
     assert snapshot(log) == shown
     stale = {**shown, "revision": shown["revision"] - 1}
@@ -141,14 +195,11 @@ def test_legacy_orphan_review_retracts_with_filer_evidence(tmp_path: Path, base:
     result = deny(log, shown)
     assert log.read().acts[:before.revision] == before.acts
     assert_retracted(log, result, LEGACY_ID)
-    assert_published_zero(saved(tmp_path, log.read().acts, "v120", "deny.after"), LEGACY_ID)
+    assert_published_zero(saved(tmp_path, log.read().acts, V1, "deny.after"), LEGACY_ID)
 
 
-# Successors inherit v120's box 4 members and gates.
-@pytest.mark.parametrize("core", ["v120", "v121", "v122", "v123", "v124", "v125"])
-def test_legacy_orphan_binds_at_the_reviewed_identity(
-    tmp_path: Path, base: list[dict[str, Any]], core: str,
-) -> None:
+def test_legacy_orphan_binds_at_the_reviewed_identity(tmp_path: Path, base: list[dict[str, Any]]) -> None:
+    core = V1
     log = legacy_orphan(tmp_path / "log", base, core)
     close(log, "orphan.bind")
     before = saved(tmp_path, log.read().acts, core, "bind.before")
@@ -186,24 +237,8 @@ def test_legacy_orphan_binds_at_the_reviewed_identity(
     assert LEGACY_ID not in reachable(after, "25b")
 
 
-def test_v119_orphan_upgrades_and_pinned_revision_replays(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = legacy_orphan(tmp_path / "log", base, "v119")
-    old = log.read()
-    original = saved(tmp_path / "old", old.acts, "v119", "pinned")
-    assert_published_zero(original, LEGACY_ID)
-    assert snapshot(log)["closedEmpty"] is True
-    upgraded = answer(log, [], "orphan.upgrade", adoption=adoption(old.acts, "v120"))
-    assert LEGACY_ID in compute_currency(upgraded["state"]).current_finding_ids
-    assert log.read().acts[:old.revision] == old.acts
-    close(log, "orphan.upgraded")
-    blocked(saved(tmp_path, log.read().acts, "v120", "upgrade.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
-    assert_retracted(log, deny(log, shown_orphan(log, LEGACY_ID)), LEGACY_ID)
-    assert_published_zero(saved(tmp_path, log.read().acts, "v120", "upgrade.after"), LEGACY_ID)
-    assert saved(tmp_path / "replay", log.read().acts[:old.revision], "v119", "pinned") == original
-
-
 def test_raw_box1a_removal_leaves_resolvable_successor_orphan(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = journal(tmp_path / "log", _splice_many(base, statements=[(0.0, None)]), "v120")
+    log = journal(tmp_path / "log", _splice_many(base, statements=[(0.0, None)]), V1)
     entered = answer(log, [(KEYS_A, 150.0)], "orphan.raw")
     successor_id, = entered["finding_ids"]
     state = close(log, "orphan.raw")["state"]
@@ -220,7 +255,7 @@ def test_raw_box1a_removal_leaves_resolvable_successor_orphan(tmp_path: Path, ba
             "successor": {"id": "demo.f1099k-box4-orphan.h-removed", "predecessor": head},
         },
     }], expected_revision=revision)
-    blocked(saved(tmp_path, log.read().acts, "v120", "raw.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
+    blocked(saved(tmp_path, log.read().acts, V1, "raw.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
     shown = shown_orphan(log, successor_id)
     assert "matching-statement" not in shown["orphanAnswers"]
     before = log.read()
@@ -230,13 +265,13 @@ def test_raw_box1a_removal_leaves_resolvable_successor_orphan(tmp_path: Path, ba
         )
     assert log.read().acts == before.acts
     assert_retracted(log, deny(log, shown), successor_id)
-    blocked(saved(tmp_path, log.read().acts, "v120", "raw.open"), "SOURCE_SET_UNCLOSED", CLOSURE_QUESTION)
+    blocked(saved(tmp_path, log.read().acts, V1, "raw.open"), "SOURCE_SET_UNCLOSED", CLOSURE_QUESTION)
     close(log, "orphan.raw.after")
-    assert_published_zero(saved(tmp_path, log.read().acts, "v120", "raw.after"), successor_id)
+    assert_published_zero(saved(tmp_path, log.read().acts, V1, "raw.after"), successor_id)
 
 
 def test_recorders_refuse_an_identity_without_an_orphan(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = journal(tmp_path / "log", _splice_many(base, statements=[(0.0, None)]), "v120")
+    log = journal(tmp_path / "log", _splice_many(base, statements=[(0.0, None)]), V1)
     matched = answer(log, [(KEYS_A, 150.0)], "orphan.matched")
     current_id, = matched["finding_ids"]
     before = log.read()
@@ -254,26 +289,8 @@ def test_recorders_refuse_an_identity_without_an_orphan(tmp_path: Path, base: li
     assert current_id in compute_currency(project(log.read().acts, log.registry)).current_finding_ids
 
 
-def test_upgrade_without_orphan_preserves_all_displayed_values(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = journal(tmp_path / "log", _splice_many(base, statements=[]), "v119")
-    original = saved(tmp_path, log.read().acts, "v119", "empty.before")
-    answer(log, [], "orphan.empty", adoption=adoption(log.read().acts, "v120"))
-    close(log, "orphan.empty")
-    after = saved(tmp_path, log.read().acts, "v120", "empty.after")
-
-    def values(run: dict[str, Any]) -> dict[str, tuple[str, Any]]:
-        return {
-            section["id"]: (section["resolved"]["disposition"], section["resolved"]["value"])
-            for section in run["model"]["sections"] if "value" in section["resolved"]
-        }
-
-    assert values(after) == values(original)
-    assert snapshot(log)["closedEmpty"] is True
-
-
 def test_matching_answer_refuses_a_different_box4_amount(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = legacy_orphan(tmp_path / "log", base, "v119")
-    answer(log, [], "repair.adopt", adoption=adoption(log.read().acts, "v120"))
+    log = legacy_orphan(tmp_path / "log", base, V1)
     close(log, "repair.adopt")
     shown = shown_orphan(log, LEGACY_ID)
     before = log.read()
@@ -287,14 +304,14 @@ def test_matching_answer_refuses_a_different_box4_amount(tmp_path: Path, base: l
     assert log.read().acts == before.acts
     state = project(before.acts, log.registry)
     assert LEGACY_ID in compute_currency(state).current_finding_ids
-    blocked(saved(tmp_path, before.acts, "v120", "mismatch"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
+    blocked(saved(tmp_path, before.acts, V1, "mismatch"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
     assert_retracted(log, deny(log, shown), LEGACY_ID)
     recording.record_f1099k_statement_durably(
         log, log.registry, payer_id=KEYS_A["payer"], statement_ref="demo.repair.correct-amount",
         **entry, **provenance(log, "repair.new-statement"),
     )
     close(log, "repair.new-statement")
-    assert_published_zero(saved(tmp_path, log.read().acts, "v120", "mismatch.after"), LEGACY_ID)
+    assert_published_zero(saved(tmp_path, log.read().acts, V1, "mismatch.after"), LEGACY_ID)
 
 
 def test_saved_presentation_review_keeps_mixed_statement_results_local(
@@ -307,11 +324,11 @@ def test_saved_presentation_review_keeps_mixed_statement_results_local(
             act["payload"]["entity"]["id"] in (KEYS_B["payer"], KEYS_B["statement"]))
         or act_finding(act).get("id") == LEGACY_ID + ".1"
     ]
-    log = journal(tmp_path / "log", [*_splice_many(base, statements=[(0.0, None)]), *orphan], "v120")
+    log = journal(tmp_path / "log", [*_splice_many(base, statements=[(0.0, None)]), *orphan], V1)
     answer(log, [(KEYS_A, 0.0)], "repair.mixed")
     close(log, "repair.mixed")
     workspace = tmp_path / "run"
-    run = saved(workspace, log.read().acts, "v120", "mixed")
+    run = saved(workspace, log.read().acts, V1, "mixed")
     top, = [
         section["resolved"] for section in run["model"]["sections"]
         if section["field"]["id"] == "tax.us.2025.schedule1.top-entry.form-field"
@@ -355,7 +372,7 @@ def test_page_opens_each_same_payer_orphan_review(
         elif entity.get("id") == KEYS_B["statement"]:
             entity["label"] = "Demo Spring Statement" if check == "position" else "Demo Fall Statement"
     orphan_acts = json.loads(json.dumps(orphan_acts).replace(KEYS_B["payer"], KEYS_A["payer"]))
-    log = journal(tmp_path / "log", [*_splice_many(base, statements=[]), *orphan_acts], "v120")
+    log = journal(tmp_path / "log", [*_splice_many(base, statements=[]), *orphan_acts], V1)
     close(log, "repair.page")
     acts = log.read().acts
     workspace = WorkspaceCapability(tmp_path / "run")
@@ -363,7 +380,7 @@ def test_page_opens_each_same_payer_orphan_review(
         workspace, repo_root=ROOT, authoritative_acts=acts, workspace_revision=len(acts),
         run_scope={"jurisdiction": "us", "year": "2025"}, scope_user=USER,
         request={"schema": "run-request.v1"}, run_id="demo.repair.page", governance_pins=[],
-        surface=rr.resolve_core("v120").surface(), output_name="page.json",
+        surface=rr.resolve_core(V1).surface(), output_name="page.json",
     )
     assert outcome.refusal is None and outcome.presentation_path is not None
     model = json.loads(outcome.presentation_path.read_text())
@@ -373,10 +390,9 @@ def test_page_opens_each_same_payer_orphan_review(
         _render_page(ROOT, workspace, outcome.presentation_path, f1099k_orphan_reviews=cards)
         if cards else _render_page(ROOT, workspace, outcome.presentation_path)
     ).decode()
-    harness = (ROOT / "tools/presentation_harness/examples/pages/citation-walk.v1.html").read_text()
-    harness = harness.replace("__FIXTURE_JSON__", json.dumps(model)).replace(
-        "const F1099K_ORPHAN_REVIEWS = {};", "const F1099K_ORPHAN_REVIEWS = " + json.dumps(cards) + ";",
-    )
+    # Only the product page. The evaluation copy under tools/presentation_harness
+    # is a frozen baseline that reads presentation-model.v2/v3, not the
+    # squashed presentation-model.v1.
     script = """{
     const check = CHECK;
     const links = [...document.querySelectorAll('#line-25b a[href^="#question-group-"]')];
@@ -416,7 +432,7 @@ def test_page_opens_each_same_payer_orphan_review(
     }));
     }""".replace("CHECK", json.dumps(check))
     assert BROWSER is not None
-    for name, page in (("product", product), ("harness", harness)):
+    for name, page in (("product", product),):
         path = tmp_path / f"{name}.html"
         path.write_text(page.replace("</body>", f"<script>{script}</script></body>"))
         with browser_startup_slot():
@@ -448,7 +464,7 @@ def test_ordinary_entry_checks_the_orphan_at_the_resolved_identity(tmp_path: Pat
         json.loads(json.dumps(act).replace(KEYS_A["statement"], statement))
         for act in sources if act["kind"] == "entity-introduced" or act_finding(act).get("id") == LEGACY_ID
     ]
-    log = journal(tmp_path / "log", [*_splice_many(base, statements=[]), *orphan], "v120")
+    log = journal(tmp_path / "log", [*_splice_many(base, statements=[]), *orphan], V1)
     close(log, "ordinary.before")
     before = log.read()
     specific: dict[str, Any] = {"payer_id": KEYS_A["payer"], "statement_ref": reference}
@@ -458,14 +474,14 @@ def test_ordinary_entry_checks_the_orphan_at_the_resolved_identity(tmp_path: Pat
         )
     assert "$150.00" in str(refused.value) and "$0.00" in str(refused.value)
     assert log.read().acts == before.acts
-    blocked(saved(tmp_path, before.acts, "v120", "ordinary.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
+    blocked(saved(tmp_path, before.acts, V1, "ordinary.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
     entered = recording.record_f1099k_statement_durably(
         log, log.registry, **specific, **statement_entry(), **provenance(log, "ordinary.match"),
     )
     assert entered["statement_keys"] == {**KEYS_A, "statement": statement}
     assert LEGACY_ID not in compute_currency(entered["state"]).current_finding_ids
     close(log, "ordinary.after")
-    result = saved(tmp_path, log.read().acts, "v120", "ordinary.after")
+    result = saved(tmp_path, log.read().acts, V1, "ordinary.after")
     assert amount(result, "25b") == 150
     assert entered["finding_ids"][1] in reachable(result, "25b")
 
@@ -474,7 +490,7 @@ def test_ordinary_entry_checks_the_orphan_at_the_resolved_identity(tmp_path: Pat
 def test_conflicting_orphan_amounts_need_an_explicit_disposition(
     tmp_path: Path, base: list[dict[str, Any]], remove_legacy: bool,
 ) -> None:
-    log = legacy_orphan(tmp_path / "log", base, "v120")
+    log = legacy_orphan(tmp_path / "log", base, V1)
     state = close(log, "conflict.genesis")["state"]
     horizon = current_horizon_id(state.horizon_state, family=recording.BOX4_FAMILY, scope=recording.DEFAULT_FAMILY_SCOPE)
     assert horizon is not None
@@ -494,7 +510,7 @@ def test_conflicting_orphan_amounts_need_an_explicit_disposition(
     }], expected_revision=revision)
     close(log, "conflict.both")
     before = log.read()
-    blocked(saved(tmp_path, before.acts, "v120", "conflict.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
+    blocked(saved(tmp_path, before.acts, V1, "conflict.before"), "DEPENDENCY_ABSENT", REVIEW_QUESTION)
     shown = snapshot(log)
     assert {
         row["findingId"]: row["amount"] for row in shown["statement"].get("box4Findings", [])
@@ -526,14 +542,14 @@ def test_conflicting_orphan_amounts_need_an_explicit_disposition(
     )
     if not remove_legacy:
         close(log, "conflict.after")
-    result = saved(tmp_path, log.read().acts, "v120", "conflict.after")
+    result = saved(tmp_path, log.read().acts, V1, "conflict.after")
     assert amount(result, "25b") == (125 if remove_legacy else 150)
     assert submitted["finding_ids"][1] in reachable(result, "25b")
     assert removed not in reachable(result, "25b")
 
 
 def test_corrected_form_keeps_the_bound_identity_current(tmp_path: Path, base: list[dict[str, Any]]) -> None:
-    log = legacy_orphan(tmp_path / "log", base, "v120")
+    log = legacy_orphan(tmp_path / "log", base, V1)
     original = review.record_f1099k_matching_statement_review(
         log, log.registry, shown_orphan(log, LEGACY_ID),
         submission_id="demo.repair.bound", actor=USER, at=AT, **statement_entry(),
@@ -553,7 +569,7 @@ def test_corrected_form_keeps_the_bound_identity_current(tmp_path: Path, base: l
     assert (box1a["fact_id"], box1a["value"]) == (fact_id_for(box4.BOX1A, IDENTITY), 881)
     assert (successor["fact_id"], successor["value"]) == (fact_id_for(box4.BOX4, IDENTITY), 151.25)
     assert set(original["finding_ids"][:2]).isdisjoint(current)
-    after = saved(tmp_path, log.read().acts, "v120", "corrected")
+    after = saved(tmp_path, log.read().acts, V1, "corrected")
     assert after["findings"]["tax.us.2025.f1099k.b4-withholding-subtotal"]["value"] == "151.25"
     assert amount(after, "25b") == 151
     assert successor["id"] in reachable(after, "25b")

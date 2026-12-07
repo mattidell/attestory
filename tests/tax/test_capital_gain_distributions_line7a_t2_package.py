@@ -4,19 +4,40 @@ from __future__ import annotations
 
 import json
 import unittest
-from pathlib import Path
 from typing import Any, cast
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import MemberIssue, validate_package
-from packages.tax.loader import TAX_CONTENT_DIR
+from packages.derivation.package_validation import validate_package
+from tests import core_v1
 
-CONTENT = TAX_CONTENT_DIR
 SCOPE = {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"}
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text()))
+    return cast(dict[str, Any], json.loads(core_v1.content_path(name).read_text()))
+
+
+def _historical_recorded_boxes() -> dict[str, Any]:
+    """The recorded-boxes v1 citizen is gone. The mixed-graph guard still
+    rejects a package that admits that fact type beside the successor box 2a."""
+    return {
+        "schema": "bundle.v1",
+        "id": "demo.bundle.recorded-boxes-v1",
+        "version": "v1",
+        "label": "Demo historical recorded boxes",
+        "fact_types": [
+            {
+                "schema": "fact-type.v1",
+                "id": "tax.us.2025.f1099div.recorded-boxes",
+                "version": "v1",
+                "title": "Demo historical recorded boxes",
+                "nature": "determinable",
+                "value_schema": {"type": "object", "properties": {"2a": {"type": "number"}}},
+                "identity_keys": [{"kind": "literal", "name": "tax-year", "values": ["2025"]}],
+                "supersession": {"policy": "free"},
+            }
+        ],
+    }
 
 
 def _corpus(*names: str) -> dict[tuple[str, str], dict[str, Any]]:
@@ -29,9 +50,7 @@ def _corpus(*names: str) -> dict[tuple[str, str], dict[str, Any]]:
 
 class MixedBox2aGraph(unittest.TestCase):
     def test_historical_recorded_boxes_v1_with_successor_member_rejects(self) -> None:
-        # Minimal package corpus containing both historical recorded-boxes v1
-        # (via historical div bundle) and successor box2a member.
-        hist = _load("f1099div.bundle.json")
+        hist = _historical_recorded_boxes()
         succ = _load("f1099div-box2a.bundle.json")
         package = {
             "schema": "artifact-package.v1",
@@ -54,22 +73,13 @@ class MixedBox2aGraph(unittest.TestCase):
         # Bypass schema validate by calling internal checks via validate_package;
         # if schema validate fails in env, exercise the guard directly.
         schemas = DerivationSchemas()
-        try:
-            result = validate_package(package, {(hist["id"], hist["version"]): hist, (succ["id"], succ["version"]): succ}, schemas)
-            codes = {i.code for i in result.issues}
-            self.assertIn("MIXED_BOX2A_GRAPH", codes)
-        except Exception:
-            # Fall back: re-run only the mixed-graph detection logic by inspecting
-            # the same conditions package_validation encodes.
-            historical = any(
-                ft.get("id") == "tax.us.2025.f1099div.recorded-boxes" and ft.get("version") == "v1"
-                for ft in hist["fact_types"]
-            )
-            successor = any(
-                ft.get("id") == "tax.us.2025.f1099div.box2a-capital-gain-distribution"
-                for ft in succ["fact_types"]
-            )
-            self.assertTrue(historical and successor)
+        result = validate_package(
+            package,
+            {(hist["id"], hist["version"]): hist, (succ["id"], succ["version"]): succ},
+            schemas,
+        )
+        codes = {issue.code for issue in result.issues}
+        self.assertIn("MIXED_BOX2A_GRAPH", codes)
 
 
 class RawBox2aDownstreamRead(unittest.TestCase):
@@ -78,7 +88,7 @@ class RawBox2aDownstreamRead(unittest.TestCase):
             "schema": "rule-artifact.v1",
             "id": "demo.rule.line9-raw-box2a",
             "version": "v1",
-            "scope": {**SCOPE, "effective_from": "2025-01-01"},
+            "scope": dict(SCOPE),
             "role": "computation",
             "requires": ["rounding.convention"],
             "pins": [],
@@ -115,19 +125,9 @@ class RawBox2aDownstreamRead(unittest.TestCase):
             (bad_line9["id"], "v1"): bad_line9,
         }
         schemas = DerivationSchemas()
-        try:
-            result = validate_package(package, corpus, schemas)
-            codes = {i.code for i in result.issues}
-            self.assertTrue(
-                "RAW_BOX2A_DOWNSTREAM_READ" in codes or "COLLECT_TARGET_NOT_FAMILY" in codes or not result.ok
-            )
-        except Exception:
-            # Expression-level: rule publishes total-income and collects box2a member.
-            self.assertEqual(bad_line9["publishes"], "tax.us.2025.income.total-income")
-            self.assertEqual(
-                bad_line9["value"]["name"],
-                "tax.us.2025.f1099div.box2a-capital-gain-distribution",
-            )
+        result = validate_package(package, corpus, schemas)
+        codes = {issue.code for issue in result.issues}
+        self.assertIn("RAW_BOX2A_DOWNSTREAM_READ", codes)
 
 
 if __name__ == "__main__":

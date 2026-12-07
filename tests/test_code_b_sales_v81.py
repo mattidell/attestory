@@ -1,10 +1,15 @@
-"""Core v81 runs the code B Track 0 cases and every v80 return through the real coordinator.
+"""Frozen table of removed core v81: the code B Track 0 cases, every v80 return and the Decision 6 probes.
 
-v81 is package core-calculations v81, registry v79 and release v79: Form
+The tests here read the committed table only. Stage 2A-3 retired the three
+live runners: cores v80 and v81 are gone from the tree, and the reference
+outputs guard sale results on the current core (v1). The helpers stay because
+other modules and evidence probes import them.
+
+v81 was package core-calculations v81, registry v79 and release v79: Form
 1099-B sales whose reported basis is wrong (Form 8949 boxes A and D, code
-B), and the four inherited v80 fixes of Decision 6. Every case is built by
+B), and the four inherited v80 fixes of Decision 6. Every case was built by
 the Track 0 harness (``codeb_track0.py``, which builds through
-``codeb_prototype.py``) and run here on the published v81 through
+``codeb_prototype.py``) and run on the published v81 through
 ``live_coordinate_run`` and the presentation model.
 
 - ``case``: each Track 0 case, held to the harness's hand values and
@@ -20,7 +25,8 @@ each blocked Schedule D line's reason sentences, the (disposition, code,
 missing) of every row Track 0 watches and, when Form 8949 is published, the
 tie-out text of each of its parts that is not zero. The table is
 ``tests/fixtures/code_b_sales_v81/expected.json``; ``python3
-tests/test_code_b_sales_v81.py [workers]`` regenerates it. Exact duplicate
+tests/test_code_b_sales_v81.py [workers]`` regenerated it while v81 was in
+the tree. Exact duplicate
 cases (the same act list) are run once, under the first name. A v80 return
 whose v81 projection and v80 difference another v80 return already pins is
 run when the table is regenerated and then dropped (``SAME_PROJECTION``).
@@ -42,8 +48,8 @@ import pytest
 
 from tests import evidence_loader
 
-# Each case is one full live_coordinate_run (about 5 to 20 s), so the module
-# is an integration test and runs in the live lane.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
@@ -328,27 +334,6 @@ def _check(world: SimpleNamespace, group: str, name: str, result: dict[str, Any]
         assert world.t0.check(name, result) == {}
     elif group == "neighbour":
         assert world.t0.check_neighbour(name, result) == {}
-
-
-@pytest.mark.parametrize("name", sorted(EXPECTED["case"]))
-def test_v81_matches_track0(world: SimpleNamespace, name: str) -> None:
-    result = run(world, "case", name)
-    _check(world, "case", name, result)
-    assert projection(result) == EXPECTED["case"][name]
-
-
-@pytest.mark.parametrize("name", sorted(EXPECTED["v80"]))
-def test_v80_returns_on_v81_under_the_code_b_no(world: SimpleNamespace, name: str) -> None:
-    result = run(world, "v80", name)
-    _check(world, "v80", name, result)
-    assert projection(result) == EXPECTED["v80"][name]["v81"]
-
-
-@pytest.mark.parametrize("name", sorted(EXPECTED["neighbour"]))
-def test_decision_6_probes_on_v81(world: SimpleNamespace, name: str) -> None:
-    result = run(world, "neighbour", name)
-    _check(world, "neighbour", name, result)
-    assert projection(result) == EXPECTED["neighbour"][name]["v81"]
 
 
 def _differences(difference: dict[str, Any]) -> list[str]:

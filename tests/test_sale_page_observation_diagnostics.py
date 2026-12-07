@@ -45,68 +45,6 @@ def test_explicit_core_selection_restores_v79_after_v80() -> None:
     assert probe.RELEASE_VERSION == "v87"
 
 
-@pytest.mark.parametrize("source_case", ["covered_flag_yes", "covered_flag_corrected_to_no"])
-def test_v89_covered_sale_carry_rekeys_companions_without_changing_values(
-    source_case: str,
-) -> None:
-    from copy import deepcopy
-
-    from tests.test_noncovered_sales_v79 import world
-
-    world_factory = getattr(world, "__wrapped__", None)
-    assert callable(world_factory)
-    source = cast(list[dict[str, Any]], world_factory().cases[source_case])
-    original = deepcopy(source)
-    adapted = sale_page_observation._prepare_v89_covered_sale_companions(source)
-    expected_identity = (
-        "broker=demo.ns.corr.broker,statement=demo.ns.corr.statement,"
-        "transaction=demo.ns.corr.transaction,tax-year=2025"
-    )
-
-    def fact_rows(acts: list[dict[str, object]]) -> dict[str, object]:
-        rows: dict[str, object] = {}
-        for act in acts:
-            payload = act.get("payload")
-            if not isinstance(payload, dict):
-                continue
-            finding = payload.get("finding")
-            if isinstance(finding, dict) and isinstance(finding.get("fact_id"), str):
-                rows[finding["fact_id"]] = finding.get("value")
-            member = payload.get("member")
-            if isinstance(member, dict):
-                member_finding = member.get("finding")
-                if isinstance(member_finding, dict) and isinstance(member_finding.get("fact_id"), str):
-                    rows[member_finding["fact_id"]] = member_finding.get("value")
-        return rows
-
-    original_rows = fact_rows(original)
-    adapted_rows = fact_rows(adapted)
-    child_types = (
-        "tax.us.2025.f1099b.covered-lt-txn.proceeds",
-        "tax.us.2025.f1099b.covered-lt-txn.basis",
-    )
-    closure_types = (
-        "tax.us.2025.f1099b.covered-lt.source-closure",
-        "tax.us.2025.f1099b.covered-lt-proceeds.source-closure",
-        "tax.us.2025.f1099b.covered-lt-basis.source-closure",
-    )
-
-    assert source == original
-    assert sorted(original_rows.values(), key=repr) == sorted(adapted_rows.values(), key=repr)
-    for fact_type in child_types:
-        assert f"{fact_type}|{expected_identity}" in adapted_rows
-    assert {
-        fact_id for fact_id in original_rows
-        if any(fact_id.startswith(f"{fact_type}|") for fact_type in closure_types)
-    } == {
-        fact_id for fact_id in adapted_rows
-        if any(fact_id.startswith(f"{fact_type}|") for fact_type in closure_types)
-    }
-    assert f"{closure_types[0]}|family-horizon=demo.ns.corr.h1,tax-year=2025" in adapted_rows
-    assert f"{closure_types[1]}|family-horizon=demo.ns.corrp.h1,tax-year=2025" in adapted_rows
-    assert f"{closure_types[2]}|family-horizon=demo.ns.corrb.h1,tax-year=2025" in adapted_rows
-    assert adapted_rows[f"{child_types[0]}|{expected_identity}"] == 6000.0
-    assert adapted_rows[f"{child_types[1]}|{expected_identity}"] == 2000.0
 
 
 def test_owned_chrome_tmpdir_ignores_long_inherited_tmpdir_and_cleans_up(
