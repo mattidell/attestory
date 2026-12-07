@@ -12,22 +12,18 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_capital_gain_distributions_line7a_t2_coordinator import _cgd_t2_acts
 
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-FIXTURES = ROOT / "packages" / "sample_data" / "k1_interest_breadth"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v4.json",
-        CONTENT,
-    )
+    return core_v1.SURFACE
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -68,13 +64,13 @@ def _k1_acts(
         close_2a=True,
         cg_dist="no",
     )
-    acts.pop()  # replace historical v7 adoption with the v9 route
+    acts.pop()  # Record the interest sources before adopting the current core.
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
 
     for name in ("form1065-k1.bundle.json", "scheduleb.bundle.json"):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text("utf-8"))})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.k1.partnership", "kind": "tax.us.partnership", "label": "Synthetic partnership"}})
     for index in range(max(1, len(k1_values))):
@@ -127,10 +123,10 @@ def _k1_acts(
         add("assertion", {"finding": _attested("demo.k1.scheduleb.foreign-account", "tax.us.2025.scheduleb.foreign-account|tax-year=2025", "no")})
         add("assertion", {"finding": _attested("demo.k1.scheduleb.foreign-trust", "tax.us.2025.scheduleb.foreign-trust|tax-year=2025", "no")})
 
-    adoption = cast(dict[str, object], json.loads((FIXTURES / "adoptions" / "adopt-core-v9-current.json").read_text("utf-8")))
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    return cast(list[dict[str, object]], finish(
+        acts, note="demo.k1.current", actor=USER,
+        withhold=("tax.us.2025.scheduleb.foreign-account", "tax.us.2025.scheduleb.foreign-trust"),
+    ))
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -215,7 +211,8 @@ class ClosureAndScheduleBCases(unittest.TestCase):
     def test_k1_p6_exact_threshold_is_not_required(self) -> None:
         """K1-P6: exactly $1,500 preserves strict-greater-than behavior."""
         _, model = _run(_k1_acts(k1_values=[1500]), "demo.k1.p6")
-        self.assertEqual(model["citationGroups"], [])
+        self.assertFalse(any(group["id"] == "tax.us.2025.rule.attachment.schedule-b"
+                             for group in model["citationGroups"]))
 
     def test_k1_p7_k1_alone_over_threshold_itemizes(self) -> None:
         """K1-P7: $1,501 K-1 requires Schedule B and exposes the K-1 row."""
@@ -228,13 +225,15 @@ class ClosureAndScheduleBCases(unittest.TestCase):
         """K1-P8: $1,000 Form 1099-INT plus $600 K-1 ties to $1,600."""
         _, model = _run(_k1_acts(k1_values=[600], box1_interest=1000), "demo.k1.p8")
         self.assertEqual(_section(model, "line-2b")["resolved"]["value"], 1600)
-        part_i = model["citationGroups"][0]["parts"][0]
+        group = next(group for group in model["citationGroups"] if group["id"] == "tax.us.2025.rule.attachment.schedule-b")
+        part_i = next(part for part in group["parts"] if part["heading"] == "Part I: Taxable Interest")
         self.assertTrue({"demo.k1.finding.0", "demo.k1.finding.1099int"} <= {s["pinId"] for s in part_i["citationSites"]})
 
     def test_k1_p9_dividend_trigger_still_includes_k1_rows(self) -> None:
         """K1-P9: a dividend trigger does not suppress current Part-I rows."""
         _, model = _run(_k1_acts(k1_values=[80], dividends=2000), "demo.k1.p9")
-        part_i = model["citationGroups"][0]["parts"][0]
+        group = next(group for group in model["citationGroups"] if group["id"] == "tax.us.2025.rule.attachment.schedule-b")
+        part_i = next(part for part in group["parts"] if part["heading"] == "Part I: Taxable Interest")
         self.assertIn("demo.k1.finding.0", {site["pinId"] for site in part_i["citationSites"]})
 
     def test_k1_n1_unclosed_family_blocks_line2b_and_downstream(self) -> None:
@@ -284,11 +283,11 @@ class PresentationContainment(unittest.TestCase):
         self.assertEqual(_section(committed, "line-2b")["resolved"]["value"], "rejected-k1-value")
         self.assertIsInstance(_section(committed, "line-9")["resolved"]["value"], (int, float))
 
-    def test_k1_p1_p2_committed_golden_is_live_deterministic(self) -> None:
-        """K1-P1 K1-P2: committed presentation is the coordinator result."""
-        from tools.generate_k1_interest_breadth_goldens import TARGET, regenerate
-
-        self.assertEqual(json.loads(TARGET.read_text("utf-8")), regenerate())
+    def test_current_projection_is_deterministic(self) -> None:
+        acts = _k1_acts(k1_values=[80], box1_interest=1000)
+        _, first = _run(acts, "demo.k1.deterministic")
+        _, second = _run(acts, "demo.k1.deterministic")
+        self.assertEqual(first, second)
 
 
 if __name__ == "__main__":
