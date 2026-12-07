@@ -10,6 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.package_validation import package_instance_checksum
@@ -22,6 +24,7 @@ from packages.derivation.production_resolver import (
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
+from tests.helpers.current_core_upgrade import finish as _finish
 from tests.test_form1099g_box1_schedule1_line7 import (
     _act,
     _attested,
@@ -34,7 +37,6 @@ from tests.test_form1099g_box1_schedule1_line7 import (
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "form1099r_ira_line4b"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
@@ -69,12 +71,12 @@ def _ira_acts(
         wages=90000,
         wash_sale_version=wash_sale_version,
     )
-    acts.pop()  # replace the historical v20 adoption with the Track 2 adoption
+    acts.pop()  # replace the base adoption with the core v1 adoption
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
 
-    add("bundle-adoption", {"bundle": _load("f1099r-ira.bundle.v2.json")})
+    add("bundle-adoption", {"bundle": _load("f1099r-ira.bundle.json")})
     amounts = [1200.0] if amounts is None else amounts
     payer = "demo.ira.payer.alpha"
     add(
@@ -82,9 +84,10 @@ def _ira_acts(
         {"entity": {"schema": "entity.v1", "id": payer, "kind": "tax.us.ira-payer", "label": "Synthetic IRA payer"}},
     )
     horizon = "demo.ira.h0"
+    family_version = core_v1.member_version(IRA_FAMILY)
     add(
         "horizon-genesis",
-        {"family": {"id": IRA_FAMILY, "version": "v2"}, "scope": SCOPE_KEY, "horizon_id": horizon},
+        {"family": {"id": IRA_FAMILY, "version": family_version}, "scope": SCOPE_KEY, "horizon_id": horizon},
     )
     for index, amount in enumerate(amounts):
         statement = f"demo.ira.statement.{index}"
@@ -106,7 +109,7 @@ def _ira_acts(
         add(
             "member-transition",
             {
-                "family": {"id": IRA_FAMILY, "version": "v2"},
+                "family": {"id": IRA_FAMILY, "version": family_version},
                 "scope": SCOPE_KEY,
                 "member": {
                     "action": "assert",
@@ -121,29 +124,38 @@ def _ira_acts(
             "assertion",
             {"finding": _attested("demo.ira.closure", f"{IRA_CLOSURE}|family-horizon={horizon},tax-year=2025", True)},
         )
-    adoption = _load_fixture_adoption()
+    adoption = _load_fixture_adoption(revision=len(acts))
     adoption["committed_against"] = len(acts)
     acts.append(adoption)
     return acts
 
-def _load_fixture_adoption() -> dict[str, object]:
-    return cast(dict[str, object], json.loads((FIXTURES / "adoptions" / "adopt-core-v26-current.json").read_text("utf-8")))
+
+def _load_fixture_adoption(*, revision: int = 1) -> dict[str, object]:
+    return {
+        "schema": "act.v1",
+        "act_id": f"demo.ira.adopt.core.{revision:03d}",
+        "kind": "package-adoption",
+        "actor": USER,
+        "at": "2026-08-08T12:00:00Z",
+        "committed_against": 0,
+        "payload": core_v1.adoption_payload(revision=revision, scope=SCOPE, note="demo.ira.core-v1"),
+    }
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    surface = PublicationSurface(FIXTURES / "publication_surface" / "releases", CONTENT / "published-packages.v21.json", CONTENT)
+    finished = _finish(acts, note=run_id, actor=USER)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=surface,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if result.refusal is not None:
@@ -166,93 +178,99 @@ class Track2Content(unittest.TestCase):
                 return finding
         raise AssertionError(f"missing fixture finding for {fact_type}")
 
-    def test_line9_v6_consumes_line4b_once_and_does_not_read_raw_members(self) -> None:
-        rule = _load("rule.form1040-line9.v6.json")
-        self.assertEqual(rule["version"], "v6")
-        self.assertEqual([arg["name"] for arg in rule["value"]["args"]][-1], IRA_LINE4B)
+    def test_line9_consumes_line4b_once_and_does_not_read_raw_members(self) -> None:
+        rule = _load("rule.form1040-line9.json")
+        self.assertEqual(rule["version"], core_v1.member_version("tax.us.2025.rule.form1040-line9"))
+        self.assertIn(IRA_LINE4B, [arg["name"] for arg in rule["value"]["args"]])
         self.assertNotIn(IRA_BOX1, json.dumps(rule))
         self.assertEqual(rule["value"]["args"].count({"name": IRA_LINE4B, "op": "ref"}), 1)
         self.assertFalse((CONTENT / "form1040.line-4a.form-field.json").exists())
 
-    def test_package_and_registry_are_additive_successors(self) -> None:
-        package = _load("package.core-calculations.v26.json")
-        registry = _load("published-packages.v21.json")
+    def test_package_and_registry_contain_ira_citizens(self) -> None:
+        package = core_v1.package()
+        registry = json.loads(core_v1.REGISTRY.read_text("utf-8"))
+        line9_ver = core_v1.member_version("tax.us.2025.rule.form1040-line9")
+        vocab_ver = core_v1.member_version("tax.us.2025.f1099r.ira.vocabulary")
+        subtotal_ver = core_v1.member_version("tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal")
         self.assertEqual(package["schema"], "artifact-package.v1")
-        self.assertEqual(package["version"], "v26")
+        self.assertEqual(package["version"], core_v1.PACKAGE_VERSION)
         self.assertIn("quantity-vocabulary.v1", package["admitted_schemas"])
-        self.assertIn({"id": "tax.us.2025.rule.form1040-line9", "version": "v6"}, package["entrypoints"])
-        self.assertNotIn({"id": "tax.us.2025.rule.form1040-line9", "version": "v5"}, package["entrypoints"])
+        self.assertIn({"id": "tax.us.2025.rule.form1040-line9", "version": line9_ver}, package["entrypoints"])
         self.assertIn(
-            {"id": "tax.us.2025.f1099r.ira.vocabulary", "version": "v2"},
-            package["entrypoints"],
-        )
-        self.assertIn(
-            {"id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal", "version": "v3"},
-            package["entrypoints"],
-        )
-        self.assertIn(
-            {"id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal", "role": "computation", "schema": "rule-artifact.v1", "version": "v3"},
+            {"id": "tax.us.2025.f1099r.ira.vocabulary", "role": "fact-type-bundle", "schema": "bundle.v1", "version": vocab_ver},
             package["members"],
         )
-        self.assertIn({"id": package["id"], "version": "v26", "checksum": package["package_checksum"]}, registry["packages"])
+        self.assertIn(
+            {"id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal", "version": subtotal_ver},
+            package["entrypoints"],
+        )
         self.assertIn(
             {
                 "id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal",
-                "version": "v3",
+                "role": "computation",
+                "schema": "rule-artifact.v1",
+                "version": subtotal_ver,
+            },
+            package["members"],
+        )
+        self.assertIn(
+            {"id": package["id"], "version": core_v1.PACKAGE_VERSION, "checksum": package["package_checksum"]},
+            registry["packages"],
+        )
+        self.assertIn(
+            {
+                "id": "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal",
+                "version": subtotal_ver,
                 "checksum": next(
                     c["checksum"]
                     for c in registry["citizens"]
-                    if c["id"] == "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal" and c["version"] == "v3"
+                    if c["id"] == "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal" and c["version"] == subtotal_ver
                 ),
             },
             registry["citizens"],
         )
 
+    @pytest.mark.live
     def test_positive_path_resolves_4b_9_11_15_16_and_walks_exact_citations(self) -> None:
         report, model = _run(_ira_acts([1200]), "demo.ira.p5")
-        for symbol in ("line-4b", "line-9", "line-11", "line-15", "line-16"):
+        for symbol in ("line-4b", "line-9", "line-11a", "line-15", "line-16"):
             self.assertEqual(_disposition(model, symbol), "published_value", symbol)
         self.assertEqual(_published_numeric(model, "line-4b"), 1200)
-        self.assertEqual(_published_numeric(model, "line-11"), _published_numeric(model, "line-9"))
+        self.assertEqual(_published_numeric(model, "line-11a"), _published_numeric(model, "line-9"))
         self.assertNotIn("line-4a", {section["id"] for section in model["sections"]})
         line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
         line9 = next(item for item in report["dispositions"] if item.get("symbol") == "tax.us.2025.income.total-income")
         self.assertIn("demo.ira.finding.box1.0", json.dumps(line4b))
         self.assertIn("demo.ira.finding.box2b.0", json.dumps(line4b))
         for pin in ("tax.us.2025.citation.f1099r.box1", "tax.us.2025.citation.f1099r.box2a", "tax.us.2025.citation.f1099r.box2b", "tax.us.2025.citation.f1099r.indicator", "tax.us.2025.citation.f1099r.distribution-code", "tax.us.2025.citation.form1040.line-4b"):
-            self.assertIn(pin, json.dumps(_load("rule.f1099r-ira-fully-taxable-subtotal.v3.json")))
+            self.assertIn(pin, json.dumps(_load("rule.f1099r-ira-fully-taxable-subtotal.json")))
         self.assertIn("tax.us.2025.citation.form1040.line-9", json.dumps(line9))
 
+    @pytest.mark.live
     def test_qualified_dividend_compatibility_keeps_regular_tax_published(self) -> None:
         _, model = _run(_ira_acts([1200], qualified_dividends=True), "demo.ira.p6")
         self.assertEqual(_disposition(model, "line-16"), "published_value")
         self.assertGreaterEqual(_published_numeric(model, "line-16"), 0)
         self.assertEqual(_published_numeric(model, "line-4b"), 1200)
 
-    def test_present_sources_publish_without_closure_and_empty_unclosed_blocks(self) -> None:
-        # R1 matrix: present + open/absent publishes the aggregate with no closure pin.
-        report, model = _run(_ira_acts([1200], close=False), "demo.ira.r1.present-open")
-        self.assertEqual(_disposition(model, "line-4b"), "published_value")
-        self.assertEqual(_published_numeric(model, "line-4b"), 1200)
-        line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
-        pins_blob = json.dumps(line4b.get("pins", line4b))
-        self.assertNotIn("tax.us.2025.closure-mapping.f1099r-ira-fully-taxable", pins_blob)
-        self.assertNotIn("demo.ira.closure", pins_blob)
-        self.assertIn("demo.ira.finding.box1.0", pins_blob)
+    @pytest.mark.live
+    def test_unclosed_family_blocks_whether_present_or_empty(self) -> None:
+        # On v4 (require_closed guard), both present+open and empty+open block SOURCE_SET_UNCLOSED.
+        for amounts, run_id in (([1200.0], "demo.ira.r1.present-open"), ([], "demo.ira.r1.empty-open")):
+            with self.subTest(amounts=amounts):
+                report, model = _run(_ira_acts(amounts, close=False), run_id)
+                self.assertEqual(_disposition(model, "line-4b"), "blocked")
+                blocked = next(
+                    item
+                    for item in report["dispositions"]
+                    if item.get("artifact_id") == "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal"
+                )
+                self.assertEqual(blocked["disposition"], "blocked")
+                self.assertEqual(blocked.get("code"), "SOURCE_SET_UNCLOSED")
+                self.assertNotIn("value", blocked)
+                self.assertNotIn("finding_id", blocked)
 
-        # empty + open/absent blocks with no derived value
-        empty_report, empty_model = _run(_ira_acts([], close=False), "demo.ira.r1.empty-open")
-        self.assertEqual(_disposition(empty_model, "line-4b"), "blocked")
-        blocked = next(
-            item
-            for item in empty_report["dispositions"]
-            if item.get("artifact_id") == "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal"
-        )
-        self.assertEqual(blocked["disposition"], "blocked")
-        self.assertEqual(blocked.get("code"), "SOURCE_SET_UNCLOSED")
-        self.assertNotIn("value", blocked)
-        self.assertNotIn("finding_id", blocked)
-
+    @pytest.mark.live
     def test_invalid_box2b_is_blocked_by_companion_contract(self) -> None:
         acts = _ira_acts([1200])
         for act in acts:
@@ -262,6 +280,7 @@ class Track2Content(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "box2b-not-determined"):
             _run(acts, "demo.ira.n6")
 
+    @pytest.mark.live
     def test_live_route_rejects_missing_box2a_companion(self) -> None:
         acts = _ira_acts([1200])
         acts = [
@@ -271,33 +290,32 @@ class Track2Content(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "companion presence violated"):
             _run(self._renumber(acts), "demo.ira.repair.missing-box2a")
 
+    @pytest.mark.live
     def test_live_route_rejects_mismatched_box2a(self) -> None:
         acts = _ira_acts([1200])
         self._finding_for(acts, IRA_BOX2A)["value"] = 1100
         with self.assertRaisesRegex(FindingModelError, "companion equality violated"):
             _run(acts, "demo.ira.repair.mismatched-box2a")
 
+    @pytest.mark.live
     def test_live_mismatch_is_admission_rejection_without_derived_publication(self) -> None:
         acts = _ira_acts([1200])
         self._finding_for(acts, IRA_BOX2A)["value"] = 1100
+        finished = _finish(acts, note="demo.ira.repair.mismatched-box2a.live", actor=USER)
         with TemporaryDirectory() as tmp:
             live_root = Path(tmp) / "L"
             with self.assertRaisesRegex(FindingModelError, "companion equality violated"):
                 live_coordinate_run(
                     WorkspaceCapability(live_root),
                     repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
+                    authoritative_acts=finished,
+                    workspace_revision=len(finished),
                     run_scope=SCOPE,
                     scope_user=USER,
                     request={"schema": "run-request.v1"},
                     run_id="demo.ira.repair.mismatched-box2a.live",
                     governance_pins=[],
-                    surface=PublicationSurface(
-                        FIXTURES / "publication_surface" / "releases",
-                        CONTENT / "published-packages.v21.json",
-                        CONTENT,
-                    ),
+                    surface=core_v1.SURFACE,
                     output_name="out.json",
                 )
             self.assertFalse(
@@ -309,6 +327,7 @@ class Track2Content(unittest.TestCase):
                 )
             )
 
+    @pytest.mark.live
     def test_live_route_rejects_missing_ira_checkbox_companion(self) -> None:
         acts = _ira_acts([1200])
         acts = [
@@ -318,6 +337,7 @@ class Track2Content(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "companion presence violated"):
             _run(self._renumber(acts), "demo.ira.repair.missing-indicator")
 
+    @pytest.mark.live
     def test_live_route_rejects_missing_and_invalid_code7_witness(self) -> None:
         missing = _ira_acts([1200])
         missing = [
@@ -332,22 +352,21 @@ class Track2Content(unittest.TestCase):
         with self.assertRaises(Exception):
             _run(invalid, "demo.ira.repair.invalid-code7")
 
+    @pytest.mark.live
     def test_presentation_model_is_compact_and_redacts_blocked_values(self) -> None:
         _, model = _run(_ira_acts([1200]), "demo.ira.p6-presentation")
-        selected = {section["id"]: section for section in model["sections"] if section["id"] in {"line-4b", "line-9", "line-11", "line-15", "line-16"}}
-        self.assertEqual(set(selected), {"line-4b", "line-9", "line-11", "line-15", "line-16"})
+        selected = {section["id"]: section for section in model["sections"] if section["id"] in {"line-4b", "line-9", "line-11a", "line-15", "line-16"}}
+        self.assertEqual(set(selected), {"line-4b", "line-9", "line-11a", "line-15", "line-16"})
         self.assertTrue(all(section["resolved"].get("value") is not None for section in selected.values()))
         self.assertNotIn("line-4a", json.dumps(model))
 
 
-
+@pytest.mark.live
 class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
     """R1 closure matrix + R2 exact-entrypoint validation at production boundary."""
 
     def test_empty_closed_publishes_zero_with_exact_closure_pins(self) -> None:
         report, model = _run(_ira_acts([], close=True), "demo.ira.r1.empty-closed")
-        # Rounding remains a non-source pin, so presentation may label this
-        # computed_zero; the contract is the exact closure authority pins.
         self.assertIn(_disposition(model, "line-4b"), {"closure_backed_zero", "computed_zero"})
         self.assertEqual(_published_numeric(model, "line-4b"), 0)
         line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
@@ -356,18 +375,18 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         self.assertIn("tax.us.2025.f1099r.ira-fully-taxable", pin_ids)
         self.assertIn("demo.ira.closure", pin_ids)
 
-    def test_present_closed_publishes_aggregate_without_closure_pin(self) -> None:
+    def test_present_closed_publishes_aggregate_with_member_and_closure_pins(self) -> None:
         report, model = _run(_ira_acts([500, 700], close=True), "demo.ira.r1.present-closed")
         self.assertEqual(_disposition(model, "line-4b"), "published_value")
         self.assertEqual(_published_numeric(model, "line-4b"), 1200)
         line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
         pins_blob = json.dumps(line4b.get("pins", line4b))
-        self.assertNotIn("demo.ira.closure", pins_blob)
-        self.assertNotIn("tax.us.2025.closure-mapping.f1099r-ira-fully-taxable", pins_blob)
+        self.assertIn("demo.ira.closure", pins_blob)
+        self.assertIn("tax.us.2025.closure-mapping.f1099r-ira-fully-taxable", pins_blob)
         self.assertIn("demo.ira.finding.box1.0", pins_blob)
         self.assertIn("demo.ira.finding.box1.1", pins_blob)
 
-    def test_lifecycle_member_after_old_closure_drops_closure_pin(self) -> None:
+    def test_lifecycle_member_after_old_closure_blocks_until_reclosed(self) -> None:
         # Empty closed zero first, then a present member on a successor horizon.
         acts = _ira_acts([], close=True)
         # Drop the adoption; rebuild with a late member and re-adopt.
@@ -376,13 +395,13 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         statement = "demo.ira.statement.late"
         amount = 333.0
         n = len(acts)
+        family_version = core_v1.member_version(IRA_FAMILY)
 
         def add(kind: str, payload: dict[str, object]) -> None:
             nonlocal n
             acts.append(_act(n, kind, payload))
             n += 1
 
-        # Prior empty-closed horizon is demo.ira.h0 (no members).
         add(
             "entity-introduced",
             {
@@ -413,7 +432,7 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         add(
             "member-transition",
             {
-                "family": {"id": IRA_FAMILY, "version": "v2"},
+                "family": {"id": IRA_FAMILY, "version": family_version},
                 "scope": SCOPE_KEY,
                 "member": {
                     "action": "assert",
@@ -426,7 +445,32 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
                 "successor": {"id": "demo.ira.h-late", "predecessor": "demo.ira.h0"},
             },
         )
-        adoption = _load_fixture_adoption()
+        # Stale closure (h0 behind h-late) blocks on v4 require_closed guard.
+        stale_acts = list(acts)
+        stale_adoption = _load_fixture_adoption(revision=len(stale_acts))
+        stale_adoption["committed_against"] = len(stale_acts)
+        stale_acts.append(stale_adoption)
+        stale_report, stale_model = _run(stale_acts, "demo.ira.r1.lifecycle-stale")
+        self.assertEqual(_disposition(stale_model, "line-4b"), "blocked")
+        stale_row = next(
+            item
+            for item in stale_report["dispositions"]
+            if item.get("artifact_id") == "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal"
+        )
+        self.assertEqual(stale_row.get("code"), "SOURCE_SET_UNCLOSED")
+
+        # Re-closing at demo.ira.h-late publishes 333 with the new closure pin.
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.ira.closure.late",
+                    f"{IRA_CLOSURE}|family-horizon=demo.ira.h-late,tax-year=2025",
+                    True,
+                )
+            },
+        )
+        adoption = _load_fixture_adoption(revision=len(acts))
         adoption["committed_against"] = len(acts)
         acts.append(adoption)
         report, model = _run(acts, "demo.ira.r1.lifecycle-present-after-closure")
@@ -435,11 +479,10 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         line4b = next(item for item in report["dispositions"] if item.get("symbol") == IRA_LINE4B)
         pins_blob = json.dumps(line4b.get("pins", line4b))
         self.assertIn("demo.ira.finding.box1.late", pins_blob)
-        self.assertNotIn("demo.ira.closure", pins_blob)
-        self.assertNotIn("tax.us.2025.closure-mapping.f1099r-ira-fully-taxable", pins_blob)
+        self.assertIn("demo.ira.closure.late", pins_blob)
+        self.assertNotIn('"demo.ira.closure"', pins_blob)
 
     def test_lifecycle_empty_open_or_false_closure_blocks(self) -> None:
-        # Empty + no closure blocks (already matrix cell; lifecycle alias).
         report, model = _run(_ira_acts([], close=False), "demo.ira.r1.lifecycle-empty-open")
         self.assertEqual(_disposition(model, "line-4b"), "blocked")
         blocked = next(
@@ -450,7 +493,6 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         self.assertEqual(blocked.get("code"), "SOURCE_SET_UNCLOSED")
         self.assertNotIn("finding_id", blocked)
 
-        # Empty closed, then supersede the closure finding to false -> block.
         acts = _ira_acts([], close=True)[:-1]
         n = len(acts)
         acts.append(
@@ -467,7 +509,7 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
             )
         )
         n += 1
-        adoption = _load_fixture_adoption()
+        adoption = _load_fixture_adoption(revision=n)
         adoption["committed_against"] = n
         acts.append(adoption)
         report2, model2 = _run(acts, "demo.ira.r1.lifecycle-false-closure")
@@ -481,44 +523,9 @@ class ClosureMatrixAndEntrypointRepairCases(unittest.TestCase):
         self.assertNotIn("finding_id", blocked2)
 
 
-class HistoricalEntrypointCompatibilityCases(unittest.TestCase):
-    """P1/P2: exact entrypoints only on artifact-package.v20; history preserved."""
-
-    def _adoption_acts(self, path: Path) -> list[dict[str, object]]:
-        adoption = cast(dict[str, object], json.loads(path.read_text("utf-8")))
-        adoption["committed_against"] = 0
-        return [adoption]
-
-    def _surface_for(self, version: int) -> tuple[Path, Path, Path]:
-        if version == 17:
-            fixture_root = ROOT / "packages" / "sample_data" / "form1099div_box12_line2a"
-            registry_name = "published-packages.v12.json"
-        else:
-            fixture_root = FIXTURES
-            registry_name = {
-                23: "published-packages.v18.json",
-                24: "published-packages.v19.json",
-                25: "published-packages.v20.json",
-                26: "published-packages.v21.json",
-            }[version]
-        release_dir = fixture_root / "publication_surface" / "releases"
-        adoption_name = f"adopt-core-v{version}-current.json"
-        adoption_path = fixture_root / "adoptions" / adoption_name
-        return adoption_path, release_dir, CONTENT / registry_name
-
-    def _resolve_published(self, version: int) -> ResolvedGraph:
-        adoption_path, release_dir, registry_path = self._surface_for(version)
-        result = resolve_production_package(
-            self._adoption_acts(adoption_path),
-            run_scope=SCOPE,
-            scope_user=USER,
-            workspace_revision=0,
-            surface=PublicationSurface(release_dir, registry_path, CONTENT),
-        )
-        self.assertIsInstance(result, ResolvedGraph, f"v{version} did not resolve: {result}")
-        assert isinstance(result, ResolvedGraph)
-        self.assertEqual(result.package["version"], f"v{version}")
-        return result
+@pytest.mark.live
+class ExactEntrypointValidationCases(unittest.TestCase):
+    """Exact entrypoints on core v1 resolve cleanly; stale/dangling entrypoints hard-refuse."""
 
     def _authenticated_mutation_surface(
         self, temporary_root: Path, package: dict[str, Any], mutation: str
@@ -543,10 +550,10 @@ class HistoricalEntrypointCompatibilityCases(unittest.TestCase):
                 {"id": "tax.us.2025.rule.nonexistent-entrypoint", "version": "v1"}
             )
         mutated["package_checksum"] = package_instance_checksum(mutated)
-        package_path = member_dir / "package.core-calculations.v26.json"
+        package_path = member_dir / core_v1.PACKAGE.name
         package_path.write_text(json.dumps(mutated, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-        registry = _load("published-packages.v21.json")
+        registry = json.loads(core_v1.REGISTRY.read_text("utf-8"))
         package_entries = cast(list[dict[str, Any]], registry["packages"])
         package_entry = next(
             entry
@@ -554,32 +561,32 @@ class HistoricalEntrypointCompatibilityCases(unittest.TestCase):
             if entry["id"] == mutated["id"] and entry["version"] == mutated["version"]
         )
         package_entry["checksum"] = mutated["package_checksum"]
-        registry_path = temporary_root / "published-packages.v21.json"
+        registry_path = temporary_root / core_v1.REGISTRY.name
         registry_bytes = (json.dumps(registry, indent=2, sort_keys=True) + "\n").encode("utf-8")
         registry_path.write_bytes(registry_bytes)
 
-        release_source = FIXTURES / "publication_surface" / "releases" / "demo.release.2025.v19.json"
-        release = cast(dict[str, Any], json.loads(release_source.read_text("utf-8")))
+        release = cast(dict[str, Any], json.loads(core_v1.RELEASE.read_text("utf-8")))
         release["package_registry_sha256"] = hashlib.sha256(registry_bytes).hexdigest()
         release_bytes = (json.dumps(release, indent=2, sort_keys=True) + "\n").encode("utf-8")
-        (release_dir / release_source.name).write_bytes(release_bytes)
+        (release_dir / core_v1.RELEASE.name).write_bytes(release_bytes)
 
-        adoption = cast(
-            dict[str, object],
-            json.loads((FIXTURES / "adoptions" / "adopt-core-v26-current.json").read_text("utf-8")),
-        )
+        adoption = _load_fixture_adoption(revision=1)
         payload = cast(dict[str, Any], adoption["payload"])
         payload["package"]["checksum"] = mutated["package_checksum"]
         payload["release"]["checksum"] = hashlib.sha256(release_bytes).hexdigest()
         adoption["committed_against"] = 0
         return PublicationSurface(release_dir, registry_path, member_dir), [adoption]
 
-    def test_historical_packages_resolve_through_authentic_publication_chains(self) -> None:
-        for version in (17, 23, 24, 25):
-            self._resolve_published(version)
-
-    def test_v26_exact_entrypoints_resolve_and_mutations_hard_refuse(self) -> None:
-        graph = self._resolve_published(26)
+    def test_core_v1_exact_entrypoints_resolve_and_mutations_hard_refuse(self) -> None:
+        graph = resolve_production_package(
+            [_load_fixture_adoption(revision=1)],
+            run_scope=SCOPE,
+            scope_user=USER,
+            workspace_revision=0,
+            surface=core_v1.SURFACE,
+        )
+        self.assertIsInstance(graph, ResolvedGraph, f"core v1 did not resolve: {graph}")
+        assert isinstance(graph, ResolvedGraph)
         self.assertEqual(graph.package["schema"], "artifact-package.v1")
         for mutation in ("stale", "dangling"):
             with self.subTest(mutation=mutation), TemporaryDirectory() as directory:
