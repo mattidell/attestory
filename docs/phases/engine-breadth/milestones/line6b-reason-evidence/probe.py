@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
@@ -258,11 +258,23 @@ def write_json(path: Path, body: Any) -> None:
     path.write_text(text)
 
 
+def _load_supplement_base(path: Path) -> dict[str, Any]:
+    """Load an existing probe snapshot for ``--supplement``, refusing mismatched cores."""
+    previous = cast(dict[str, Any], json.loads(path.read_text()))
+    if previous.get("core") != "v1":
+        raise SystemExit(
+            f"--supplement refuses to mix snapshots across cores: "
+            f"{path.name} has core={previous.get('core')!r}, expected 'v1'"
+        )
+    return previous
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--supplement", action="store_true", help="replace corrected open cases; add election and combined-absence cases")
     args = parser.parse_args()
+    previous = _load_supplement_base(HERE / "probe-output.json") if args.supplement else None
     started = time.monotonic()
     rows = cases()
     if args.smoke:
@@ -281,8 +293,7 @@ def main() -> None:
             sections = result.get("sections", [{}])
             print(result["id"], [(r.get("disposition"), len(r.get("reasons", []))) for r in sections], flush=True)
     elapsed = round(time.monotonic()-started, 3)
-    if args.supplement:
-        previous = json.loads((HERE / "probe-output.json").read_text())
+    if previous is not None:
         merged = {row["id"]: row for row in previous["cases"]}
         merged.update({row["id"]: row for row in results})
         results = list(merged.values())

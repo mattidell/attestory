@@ -57,6 +57,9 @@ _WASH_CASES = (
     ("f1099b.covered-w-lt", "lt", "members"),
 )
 _SELECTION_LINES = ("sch1-10", "sch1-top")
+EXPECTED_F1099K_CIRCUMSTANCE_REASON = (
+    "The question regarding single item sale scope has no current answer."
+)
 
 
 def _harness() -> Any:
@@ -215,6 +218,4 @@ def test_f1099k_with_one_member_names_both_sentences(tmp_path: Path) -> None:
     for line in _SELECTION_LINES:
         assert line in by_line, (line, sorted(by_line))
         sentences = [str(r.get("sentence")) for r in by_line[line]]
-        assert question in sentences, (line, sentences)
-        other_sentences = [s for s in sentences if s != question]
-        assert len(other_sentences) >= 1, (line, sentences)
+        assert sorted(sentences) == sorted([question, EXPECTED_F1099K_CIRCUMSTANCE_REASON]), (line, sentences)

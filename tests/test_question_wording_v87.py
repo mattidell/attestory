@@ -207,7 +207,12 @@ def test_sli_dependent_question_display_conditions_on_core_v1(
         acts = _set_fact(acts, STD_DEPENDENT_FACT, "no", "proving-no")
         withhold = (SLI_DEPENDENT_FACT,)
     elif case == "explicit-not-claimed":
+        # Withhold the proving standard-deduction answer so the explicit "yes"
+        # answer itself is what resolves Schedule 1 line 21 to $500 (removing it
+        # reduces to the blocked "unanswered" case above).
+        acts = _strip_facts(acts, (STD_DEPENDENT_FACT,))
         acts = _set_fact(acts, SLI_DEPENDENT_FACT, "yes", "explicit-yes")
+        withhold = (STD_DEPENDENT_FACT,)
     elif case == "explicit-claimed":
         acts = _set_fact(acts, SLI_DEPENDENT_FACT, "no", "explicit-no")
 
