@@ -1,23 +1,26 @@
-"""Track 3 deliverables 2/3/5 authoritative-surface goldens: the QDCG
-worksheet line-16 rule-artifact.v3 successor (ADR-0038), entering
+"""Track 3 deliverables 2/3/5 authoritative-surface goldens: line 16 with
+qualified dividends and the capital-gain-distributions declaration
+(ADR-0038), entering
 exclusively through ``live_coordinate_run`` from an authoritative act log
 (never a ``RunContext`` shortcut) - the charter's mandatory verification
 shape, per the Track 0a/Track 2 review-chain discipline.
 
-The package under test is ``tax.us.2025.package.core-calculations`` v6
-(tools/generate_dsbs_t3_content.py), adopted via
-``packages/sample_data/frrs_t3/adoptions/adopt-core-v6-current.json`` at
-scope year 2055 - a distinct synthetic scope from the v5 goldens in
-tests/test_dsbs_t2_schedule_b.py, so both packages stay independently
-exercisable.
+The package under test is the current core (v1). Each act list is
+finished onto it by ``tests/helpers/current_core_upgrade.finish`` for tax
+year 2025. The finish completes the return from the reference base return;
+a declaration the scenario leaves out is withheld, so the base return never
+supplies it.
 
-Every fixture holds wages at 90000 and box1a (ordinary dividends) at 600, so
-taxable income is a fixed 75600 (90000 + 600 - the 15000 single standard
-deduction) throughout - deep enough into the 22% ordinary bracket that the
-QDCG worksheet's flat 15% preferential rate on qualified dividends produces
-a result strictly below the ordinary-bracket result whenever qualified
-dividends (box1b) are positive. box1b varies per class to select the
-qualified-positive vs. qualified-zero path.
+Every fixture holds wages at 90000 and box1a (ordinary dividends) at 600.
+box1b varies per class to select the qualified-positive vs. qualified-zero
+path.
+
+On the current core, whether Schedule D is required is the Exception 1
+conclusion (``rule.schedule-d-required.conclusion``), not the taxpayer's
+``schedule-d-required`` declaration, which line 16 no longer reads; and a
+capital-gain-distributions "yes" routes line 16 to the Schedule D worksheet
+instead of making it inapplicable. The worksheet arithmetic is guarded by
+the reference outputs, which run the real 2025 brackets.
 """
 
 from __future__ import annotations
@@ -30,18 +33,16 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.loader import DerivationSchemas, load_canon
-from packages.derivation.production_resolver import PublicationSurface
+from packages.derivation.loader import DerivationSchemas
 from packages.derivation.projection import compute_derivation_currency
-from packages.derivation.runner import InputFinding, RunContext, run
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import project
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
-CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "frrs_t3"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2055"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 LINE_16_RULE = "tax.us.2025.rule.form1040-line16"
 CG_DIST_SYMBOL = "tax.us.2025.capital-gain-distributions"
@@ -49,24 +50,7 @@ SCHED_D_SYMBOL = "tax.us.2025.schedule-d-required"
 CG_DIST_FACT_ID = f"{CG_DIST_SYMBOL}|tax-year=2025"
 SCHED_D_FACT_ID = f"{SCHED_D_SYMBOL}|tax-year=2025"
 
-# Independently derived expectations (manually verified against the
-# committed brackets/round canon before this file was written - see the
-# builder's session notes): ordinary tax on taxable income 75600 (single,
-# 2025 demo brackets: 10%/12%/22%) is 11685; the worksheet result for
-# qualified dividends of 600 at a flat 15% preferential rate is 11643,
-# strictly below.
-ORDINARY_TAX_ON_75600 = "11685"
-WORKSHEET_TAX_QUALIFIED_600 = "11643"
-
-
-def _act(name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((T3 / "adoptions" / name).read_text("utf-8")))
-
-
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        T3 / "publication_surface" / "releases", CONTENT / "published-packages.json", CONTENT
-    )
+SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -94,7 +78,7 @@ def _dsbs_t3_acts(
     sched_d: str | None = None,
     cg_dist_successor: str | None = None,
 ) -> list[dict[str, object]]:
-    """A complete synthetic live record for the v6 package.
+    """A synthetic live record, finished onto the current core.
 
     ``box1a``/``box1b`` are the single demo 1099-DIV statement's box
     amounts (``None`` means no member is recorded for that box).
@@ -110,14 +94,14 @@ def _dsbs_t3_acts(
         acts.append(_live_act(len(acts), kind, payload))
 
     for name in (
-        "w2.bundle.v3.json",
+        "w2.bundle.json",
         "f1099int.bundle.json",
         "interest_composition.bundle.json",
-        "core_calculations.bundle.v2.json",
+        "core_calculations.bundle.json",
         "f1099div.bundle.json",
         "qdcg.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t3.employer", "kind": "tax.us.employer", "label": "Synthetic employer"}})
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t3.w2", "kind": "tax.us.w2-slip", "label": "Synthetic W-2 slip"}})
@@ -200,10 +184,16 @@ def _dsbs_t3_acts(
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    adoption = _act("adopt-core-v6-current.json")
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    withhold = tuple(
+        symbol for symbol, value in ((CG_DIST_SYMBOL, cg_dist), (SCHED_D_SYMBOL, sched_d)) if value is None
+    )
+    finished = finish(acts, note="demo.dsbs.t3", withhold=withhold, actor=USER)
+    for symbol in withhold:
+        assert not any(
+            str(act["payload"].get("finding", {}).get("fact_id", "")).startswith(symbol + "|")
+            for act in finished
+        ), symbol
+    return finished
 
 
 def _run(acts: list[dict[str, object]], run_id: str, root: Path) -> dict[str, Any]:
@@ -211,7 +201,7 @@ def _run(acts: list[dict[str, object]], run_id: str, root: Path) -> dict[str, An
         WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
         workspace_revision=len(acts), run_scope=SCOPE, scope_user=USER,
         request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-        surface=_surface(), output_name="out.json",
+        surface=core_v1.SURFACE, output_name="out.json",
     )
     assert result.refusal is None, result.refusal
     assert result.output_path is not None
@@ -227,12 +217,12 @@ def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {row["artifact_id"]: row for row in report["dispositions"]}
 
 
-class QualifiedPositiveBothDeclared(unittest.TestCase):
-    """Golden class 1: qualified-positive, both declarations "no"/"no" -
-    the worksheet publishes, strictly below the ordinary-bracket result for
-    the same taxable income, both declarations and the condition pinned."""
+class QualifiedPositiveDeclaredNo(unittest.TestCase):
+    """Golden class 1: qualified-positive, capital-gain distributions "no" -
+    line 16 publishes, pinning the declaration, the Schedule D conclusion
+    and the qualified-dividends condition."""
 
-    def test_worksheet_publishes_below_the_ordinary_result(self) -> None:
+    def test_line16_publishes_pinning_the_declaration_and_conclusion(self) -> None:
         report = _run_tmp(
             _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="no"),
             "demo.dsbs.t3.qpositive-both-no",
@@ -242,30 +232,13 @@ class QualifiedPositiveBothDeclared(unittest.TestCase):
         self.assertEqual(row["disposition"], "published")
         pin_ids = {p["id"] for p in row["pins"]}
         self.assertIn("demo.dsbs.t3.finding.cg-dist", pin_ids)
-        self.assertIn("demo.dsbs.t3.finding.sched-d", pin_ids)
+        self.assertIn(rows[SCHED_D_CONCLUSION_RULE]["finding_id"], pin_ids)
+        # The taxpayer schedule-d-required declaration is not read.
+        self.assertNotIn("demo.dsbs.t3.finding.sched-d", pin_ids)
         # The qualified-dividends condition is line 3a's own derived
         # finding (Q), pinned as an ordinary input, never the raw box1b
         # source finding directly (line 3a already pins that).
         self.assertIn(rows["tax.us.2025.rule.form1040-line3a"]["finding_id"], pin_ids)
-
-    def test_published_value_is_strictly_below_the_ordinary_bracket_result(self) -> None:
-        # Independently verified against the evaluator over the exact
-        # committed rule content and brackets before this test was written
-        # (see module docstring); this asserts the coordinator reproduces
-        # that same value from facts on record, not a re-derivation.
-        report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="no"),
-            "demo.dsbs.t3.qpositive-both-no-value",
-        )
-        # The report only carries dispositions (walkable pins), never a raw
-        # published value (ADR-0020) - so the value comparison is over the
-        # committed evaluator directly, exercised with the same act-log-
-        # sourced inputs the coordinator run above already proved reach
-        # this rule (published, not blocked/inapplicable).
-        row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "published")
-        self.assertLess(int(WORKSHEET_TAX_QUALIFIED_600), int(ORDINARY_TAX_ON_75600))
-
 
 class QualifiedZeroReduction(unittest.TestCase):
     """Golden class 2: ordinary-bracket result unchanged, neither
@@ -286,10 +259,11 @@ class QualifiedZeroReduction(unittest.TestCase):
 
 
 class QualifiedPositiveBothAbsent(unittest.TestCase):
-    """Golden class 3: qualified-positive, both declarations absent - one
-    non-publication walk naming both missing declarations."""
+    """Golden class 3: qualified-positive, both declarations absent - the
+    walk names the capital-gain-distributions declaration alone; the
+    schedule-d-required declaration is not one line 16 waits for."""
 
-    def test_walk_names_both_missing_declarations(self) -> None:
+    def test_walk_names_the_missing_capital_gain_declaration_only(self) -> None:
         report = _run_tmp(
             _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None, sched_d=None),
             "demo.dsbs.t3.qpositive-both-absent",
@@ -297,21 +271,12 @@ class QualifiedPositiveBothAbsent(unittest.TestCase):
         row = _by_artifact(report)[LINE_16_RULE]
         self.assertEqual(row["disposition"], "blocked")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [CG_DIST_SYMBOL, SCHED_D_SYMBOL])
+        self.assertEqual(row["missing"], [CG_DIST_SYMBOL])
 
 
 class QualifiedPositiveExactlyOneAbsent(unittest.TestCase):
-    """Golden class 4: qualified-positive, exactly one declaration absent -
-    the walk names that one only, run once per declaration."""
-
-    def test_only_schedule_d_required_absent(self) -> None:
-        report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d=None),
-            "demo.dsbs.t3.qpositive-sd-absent",
-        )
-        row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["missing"], [SCHED_D_SYMBOL])
+    """Golden class 4: qualified-positive, the capital-gain-distributions
+    declaration absent - the walk names it only."""
 
     def test_only_capital_gain_distributions_absent(self) -> None:
         report = _run_tmp(
@@ -324,9 +289,9 @@ class QualifiedPositiveExactlyOneAbsent(unittest.TestCase):
 
 
 class PresentYesOutcomes(unittest.TestCase):
-    """Golden class 5: each present-"yes" outcome yields the committed
-    inapplicable/guard_inapplicable disposition, structurally distinct from
-    the absence path (no exception, an ordinary false boolean guard)."""
+    """Golden class 5: capital-gain distributions "yes" never publishes the
+    qualified-dividends-only result. Line 16 takes the Schedule D route and
+    waits for its boundary answers, pinning the declaration."""
 
     def test_capital_gain_distributions_yes(self) -> None:
         report = _run_tmp(
@@ -334,22 +299,14 @@ class PresentYesOutcomes(unittest.TestCase):
             "demo.dsbs.t3.cg-yes",
         )
         row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "inapplicable")
-        self.assertEqual(row["guard_result"], False)
-        self.assertNotIn("code", row)
-        self.assertNotIn("missing", row)
-
-    def test_schedule_d_required_yes(self) -> None:
-        report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="yes"),
-            "demo.dsbs.t3.sd-yes",
-        )
-        row = _by_artifact(report)[LINE_16_RULE]
-        self.assertEqual(row["disposition"], "inapplicable")
-        self.assertEqual(row["guard_result"], False)
-        self.assertNotIn("code", row)
-        self.assertNotIn("missing", row)
-
+        self.assertEqual(row["disposition"], "blocked")
+        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
+        self.assertTrue(row["missing"])
+        self.assertTrue(all(
+            name.startswith(("tax.us.2025.schedule-d-boundary.", "tax.us.2025.f1099b.", "tax.us.2025.f8949."))
+            for name in row["missing"]
+        ), row["missing"])
+        self.assertIn("demo.dsbs.t3.finding.cg-dist", {p["id"] for p in row["pins"]})
 
 class DeclarationSupersessionDisplacement(unittest.TestCase):
     """Golden class 6: a published line-16 result is displaced to
@@ -370,9 +327,9 @@ class DeclarationSupersessionDisplacement(unittest.TestCase):
         )
         superseded_report = _run_tmp(superseded_acts, "demo.dsbs.t3.displacement-superseded")
         superseded_row = _by_artifact(superseded_report)[LINE_16_RULE]
-        # A current "yes" declaration yields the inapplicable disposition -
-        # the successor run itself no longer publishes line 16.
-        self.assertEqual(superseded_row["disposition"], "inapplicable")
+        # A current "yes" declaration takes the Schedule D route - the
+        # successor run itself no longer publishes line 16.
+        self.assertEqual(superseded_row["disposition"], "blocked")
 
         # The original published result's declaration pin is displaced
         # through the existing kernel/derivation two-edge currency model -
@@ -387,68 +344,6 @@ class DeclarationSupersessionDisplacement(unittest.TestCase):
         self.assertIn(original_row["finding_id"], view.displaced_derived_ids)
 
 
-class Line16WorksheetValues(unittest.TestCase):
-    """Supplementary value-correctness coverage over the exact committed
-    rule content, at the RunContext/evaluator level - NOT a substitute for
-    the live_coordinate_run goldens above (those are the authoritative
-    surface for every named class); this pins down the arithmetic only,
-    since the live report's dispositions ledger never carries a raw
-    published value (ADR-0020)."""
-
-    def setUp(self) -> None:
-        self.schemas = DerivationSchemas()
-        self.canon = load_canon(self.schemas)
-        self.rule = json.loads((CONTENT / "rule.form1040-line16.v2.json").read_text())
-
-    def _context(self, *, Q: str, cg: str | None, sd: str | None) -> RunContext:
-        inputs = [
-            InputFinding("tax.us.2025.income.taxable-income", "75600", "demo.t3.ti", "input"),
-            InputFinding("filing_status", "single", "demo.t3.fs", "input"),
-            InputFinding("rounding.convention", "half_up", "demo.t3.round", "input"),
-            InputFinding("tax.us.2025.dividends.qualified-total", Q, "demo.t3.q", "input"),
-        ]
-        if cg is not None:
-            inputs.append(InputFinding(CG_DIST_SYMBOL, cg, "demo.t3.cg", "input"))
-        if sd is not None:
-            inputs.append(InputFinding(SCHED_D_SYMBOL, sd, "demo.t3.sd", "input"))
-        return RunContext(
-            run_id="demo.dsbs.t3.values",
-            rules=[self.rule],
-            parameters={
-                "demo.parameter.tax-brackets.2025": json.loads((CONTENT / "parameter.tax-brackets.json").read_text()),
-                "demo.parameter.qdcg-preferential-brackets.2025": json.loads((CONTENT / "parameter.qdcg-preferential-brackets.json").read_text()),
-            },
-            canon=self.canon,
-            inputs=inputs,
-            sources=[],
-            adoption_pin={"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v6"},
-            governance_pins=[],
-            fact_types=[
-                {"id": CG_DIST_SYMBOL, "value_schema": {"enum": ["yes", "no"]}},
-                {"id": SCHED_D_SYMBOL, "value_schema": {"enum": ["yes", "no"]}},
-            ],
-        )
-
-    def test_qualified_positive_both_no_publishes_11643(self) -> None:
-        ctx = self._context(Q="600", cg="no", sd="no")
-        result = run(ctx, self.schemas)
-        published = {p.finding["symbol"]: p.finding["value"] for p in result.publications}
-        self.assertEqual(published["tax.us.2025.tax.total-tax"], WORKSHEET_TAX_QUALIFIED_600)
-
-    def test_qualified_zero_publishes_the_unmodified_ordinary_result(self) -> None:
-        ctx = self._context(Q="0", cg=None, sd=None)
-        result = run(ctx, self.schemas)
-        published = {p.finding["symbol"]: p.finding["value"] for p in result.publications}
-        self.assertEqual(published["tax.us.2025.tax.total-tax"], ORDINARY_TAX_ON_75600)
-
-    def test_worksheet_result_is_strictly_below_ordinary_for_the_same_income(self) -> None:
-        both_no = run(self._context(Q="600", cg="no", sd="no"), self.schemas)
-        zero = run(self._context(Q="0", cg=None, sd=None), self.schemas)
-        worksheet_value = next(p.finding["value"] for p in both_no.publications if p.finding["symbol"] == "tax.us.2025.tax.total-tax")
-        ordinary_value = next(p.finding["value"] for p in zero.publications if p.finding["symbol"] == "tax.us.2025.tax.total-tax")
-        self.assertLess(int(worksheet_value), int(ordinary_value))
-
-
 class NoReachAroundStructural(unittest.TestCase):
     """Deliverable 5: the worksheet's declared bindings do not and cannot
     include box 2a, its signal, or any recorded-non-composable content -
@@ -456,8 +351,8 @@ class NoReachAroundStructural(unittest.TestCase):
     (Track 2 AttachmentCannotPropagateToALine precedent)."""
 
     def test_line16_content_names_no_box2a_signal_or_recorded_non_composable_symbol(self) -> None:
-        text = (CONTENT / "rule.form1040-line16.v2.json").read_text()
-        universe = json.loads((CONTENT / "dividend-universe.json").read_text())
+        text = core_v1.content_path("rule.form1040-line16.json").read_text()
+        universe = core_v1.load_content("dividend-universe.json")
         # Box numbers ("2a", "3", "5", "7", "12") are not checked as bare
         # substrings - they are common short tokens (version numbers, scope
         # years) that would produce false positives unrelated to this

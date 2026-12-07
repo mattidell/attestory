@@ -100,10 +100,10 @@ def _schedule_b_acts(
         acts.append(_live_act(len(acts), kind, payload))
 
     for name in (
-        "w2.bundle.v3.json",
+        "w2.bundle.json",
         "f1099int.bundle.json",
         "interest_composition.bundle.json",
-        "core_calculations.bundle.v2.json",
+        "core_calculations.bundle.json",
         "f1099div.bundle.json",
         "scheduleb.bundle.json",
     ):
