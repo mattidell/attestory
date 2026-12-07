@@ -17,12 +17,15 @@ this exact path. All bodies are synthetic (mirrors
 
 from __future__ import annotations
 
+from functools import cache
 import json
 import unittest
 from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
+
+import pytest
 
 from packages.derivation.authorization import (
     STATUS_ABSENT,
@@ -44,13 +47,37 @@ from packages.derivation.production_resolver import PublicationSurface, Resolved
 from packages.kernel.act_log import ActLog
 from packages.kernel.schema_registry import SchemaValidationError
 
-from tests.test_frrs_t4_w2_live_integration import CONTENT, T3, USER, _act, _live_act, _surface, _v3_authoritative_acts
+from tests import core_v1
+from tests.helpers.current_core_upgrade import base_return, finish as _finish_v1
 
+CONTENT = core_v1.CONTENT
+USER = "demo.user.filer-1"
 WRONG_SUBJECT = "demo.subject.wrong"
-SCOPE_YEAR = "2052"
+SCOPE_YEAR = "2025"
 RUN_SCOPE = {"jurisdiction": "us", "year": SCOPE_YEAR}
 
 
+def _surface() -> PublicationSurface:
+    return core_v1.SURFACE
+
+
+def _live_act(index: int, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema": "act.v1",
+        "act_id": f"demo.auth.act.{index:03d}",
+        "kind": kind,
+        "actor": USER,
+        "at": f"2026-07-26T00:00:{index % 60:02d}Z",
+        "committed_against": index,
+        "payload": payload,
+    }
+
+
+def _v3_authoritative_acts() -> list[dict[str, Any]]:
+    return _finish_v1(base_return(), note="demo.auth.core-v1", actor=USER)
+
+
+@cache
 def _v3_universe() -> str:
     """The real production digest for the v3 package's single rule root.
 
@@ -145,6 +172,7 @@ def _acts_with(*extra: Callable[[int], dict[str, Any]]) -> list[dict[str, Any]]:
     return acts
 
 
+@pytest.mark.live
 class LiveAuthorizationCorrectAndWrongTaxpayer(unittest.TestCase):
     def _run(self, acts: list[dict[str, Any]], run_id: str) -> tuple[LiveCoordinatorOutcome, dict[str, Any] | None]:
         with TemporaryDirectory() as tmp:
@@ -200,6 +228,7 @@ class LiveAuthorizationCorrectAndWrongTaxpayer(unittest.TestCase):
         self.assertNotEqual(result.authorization_status, STATUS_TAXPAYER_MISMATCH)
 
 
+@pytest.mark.live
 class DurableRunOutputCarriesAuthorization(unittest.TestCase):
     """The durable run
     output and presentation model must carry ``current``,
@@ -263,6 +292,7 @@ class DurableRunOutputCarriesAuthorization(unittest.TestCase):
         self.assertFalse(presentation["authorization"]["admitted"])
 
 
+@pytest.mark.live
 class LiveAuthorizationSuspendWithdraw(unittest.TestCase):
     def _run(self, acts: list[dict[str, Any]], run_id: str) -> tuple[LiveCoordinatorOutcome, dict[str, Any] | None]:
         with TemporaryDirectory() as tmp:
@@ -319,6 +349,7 @@ class LiveAuthorizationSuspendWithdraw(unittest.TestCase):
         self.assertEqual(admitted_pub, withdrawn_pub)
 
 
+@pytest.mark.live
 class LiveAuthorizationAbsentIsExplicitAndNonCurrent(unittest.TestCase):
     def test_no_authorization_acts_resolves_to_explicit_absent_not_current(self) -> None:
         """Absence must resolve to an
@@ -691,6 +722,7 @@ class ScopeDeclarationProducerFoldAndLiveResolutionAgree(unittest.TestCase):
             # And it must not have been partially committed.
             self.assertEqual(log.read().acts, ())
 
+    @pytest.mark.live
     def test_scope_declaration_omitting_the_real_entrypoint_does_not_narrow_the_live_boundary(self) -> None:
         """A declared scope that names no rule overlapping the run's real
         entrypoint must not be able to shrink the reauthorization boundary
@@ -748,6 +780,7 @@ class ScopeDeclarationProducerFoldAndLiveResolutionAgree(unittest.TestCase):
         self.assertIn("tax.us.2025.tax.total-tax", with_scope_published)
 
 
+@pytest.mark.live
 class ProductionResolverStillResolvesTheV3Package(unittest.TestCase):
     """A sanity check that the fixture used above is a real,
     independently resolvable package (not itself a test artifact)."""

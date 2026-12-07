@@ -22,6 +22,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import (
@@ -33,16 +35,16 @@ from packages.derivation.presentation_projection import (
 from packages.derivation.production_resolver import PublicationSurface, Refusal
 from packages.derivation.runner import Publication
 from packages.kernel.findings import EvidenceLifecycle, FindingState
+from tests import core_v1
 from tools import generate_presentation_l2_golden as golden
 
 REPO = Path(__file__).resolve().parent.parent
-CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "frrs_t3"
+CONTENT = core_v1.CONTENT
 USER = "demo.user.filer-1"
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(T3 / "publication_surface" / "releases", CONTENT / "published-packages.json", CONTENT)
+    return core_v1.SURFACE
 
 
 # --- Small, hand-built fixtures for unit-level projector tests ---------------
@@ -116,7 +118,7 @@ class ProjectorPositive(unittest.TestCase):
         raw = {"schema": "finding.v1", "id": "demo.raw.b", "fact_id": "demo.fact.b", "value": 3, "basis": "attested", "evidence_ids": []}
         state = _state({"demo.raw.b": raw})
         subtotal = _finding("demo.derived.subtotal", "demo.symbol.subtotal", "3", [{"role": "input", "id": "demo.raw.b", "version": "v1"}])
-        total = _finding("demo.derived.x", "demo.symbol.line-x", "3", [{"role": "input", "id": "demo.derived.subtotal", "version": "v2"}])
+        total = _finding("demo.derived.x", "demo.symbol.line-x", "3", [{"role": "input", "id": "demo.derived.subtotal", "version": "v1"}])
         row = {"artifact_id": "demo.rule.line-x", "disposition": "published", "finding_id": "demo.derived.x", "symbol": "demo.symbol.line-x", "pins": total["pins"]}
         model = build_presentation_model(
             run_id="demo.run", resolved_members=[FIELD, RULE], state=state,
@@ -343,6 +345,7 @@ class ValidatorStrictness(unittest.TestCase):
         validate_presentation_model(self._valid_model())
 
 
+@pytest.mark.live
 class GoldenRegeneration(unittest.TestCase):
     def test_regeneration_is_deterministic(self) -> None:
         first = golden.regenerate()
@@ -365,6 +368,7 @@ class GoldenRegeneration(unittest.TestCase):
         self.assertNotIn("/home/", body)
 
 
+@pytest.mark.live
 class CoordinatorIntegration(unittest.TestCase):
     def test_presentation_artifact_is_confined_and_result_json_carries_authorization(self) -> None:
         """The durable result file carries ``current``,
@@ -446,12 +450,23 @@ class CoordinatorIntegration(unittest.TestCase):
     def test_declared_output_name_cannot_escape_the_workspace(self) -> None:
         from packages.derivation.live_workspace import ResidencyViolation
 
+        adoption_act = {
+            "schema": "act.v1",
+            "act_id": "demo.presentation-l2.escape.adopt",
+            "kind": "package-adoption",
+            "actor": USER,
+            "at": "2026-07-26T00:00:00Z",
+            "committed_against": 0,
+            "payload": core_v1.adoption_payload(
+                revision=0, scope={"jurisdiction": "us", "year": "2051"}, note="demo.escape",
+            ),
+        }
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             with self.assertRaises(ResidencyViolation):
                 live_coordinate_run(
                     WorkspaceCapability(root / "L"), repo_root=REPO,
-                    authoritative_acts=[json.loads((T3 / "adoptions" / "adopt-core-v2-current.json").read_text())],
+                    authoritative_acts=[adoption_act],
                     workspace_revision=10, run_scope={"jurisdiction": "us", "year": "2051"}, scope_user=USER,
                     request={"schema": "run-request.v1"}, run_id="demo.presentation-l2.escape", governance_pins=[],
                     surface=_surface(), output_name="../../escape.json",
