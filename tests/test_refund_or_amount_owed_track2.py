@@ -1,13 +1,4 @@
-"""Track 2: total tax to the refund or amount owed, proved through the real
-coordinator on core-calculations v52.
-
-Reuses Track 1's own act-log builders directly (``_income_acts``,
-``_finish_v52``/``_finish_v51``, ``_run_v52``/``_run_v51``,
-``_close_other_box4_families``, ``_close_empty``) rather than re-deriving
-the income chain or the withholding families from scratch. Every test
-drives the real coordinator (``live_coordinate_run``, via Track 1's
-``_run``) -- this file is an integration test, routed to the live lane.
-"""
+"""Total tax, payments, refunds, and amounts owed on the current core."""
 
 from __future__ import annotations
 
@@ -17,6 +8,8 @@ from typing import Any, cast
 
 import unittest
 
+import pytest
+
 from tests.test_refund_or_amount_owed_track1 import (
     LINE22,
     SCOPE_KEY,
@@ -24,16 +17,16 @@ from tests.test_refund_or_amount_owed_track1 import (
     _attested,
     _close_empty,
     _close_other_box4_families,
-    _elective,
-    _finish_v51,
     _finish_v52,
-    _income_acts,
     _load,
     _missing_names,
-    _run_v51,
     _run_v52,
     _value,
 )
+from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts
+
+# Every case drives live_coordinate_run via Track 1's _run_v52.
+pytestmark = pytest.mark.live
 
 LINE23 = "tax.us.2025.tax.line23-other-taxes"
 LINE24 = "tax.us.2025.tax.line24-total-tax"
@@ -49,9 +42,16 @@ LINE38 = "tax.us.2025.tax.line38-penalty"
 
 NO21 = "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes"
 NO2731 = "tax.us.2025.lines27-31-scope.no-refundable-credits-or-other-payments"
+NO29_31 = "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
 NO38 = "tax.us.2025.line38-scope.no-estimated-tax-penalty"
 EST = "tax.us.2025.payments.estimated-and-prior-year-applied"
 APPLIED = "tax.us.2025.payments.overpayment-applied-to-2026"
+
+
+def _income_acts(*, wages: float) -> list[dict[str, object]]:
+    acts = _ssa_acts(wages=wages, benefits=[])
+    acts.pop()  # The scenario records payments before adopting the current core.
+    return acts
 
 
 def _add_bottom_line_answers(
@@ -64,7 +64,8 @@ def _add_bottom_line_answers(
 
     add("bundle-adoption", {"bundle": _load("refund-or-amount-owed-questions.bundle.json")})
     add("assertion", {"finding": _attested("demo.t2.no21", f"{NO21}|tax-year=2025", "yes")})
-    add("assertion", {"finding": _attested("demo.t2.no2731", f"{NO2731}|tax-year=2025", "yes")})
+    add("bundle-adoption", {"bundle": _load("ctc-return-questions.bundle.json")})
+    add("assertion", {"finding": _attested("demo.t2.no2931", f"{NO29_31}|tax-year=2025", "yes")})
     add("assertion", {"finding": _attested("demo.t2.no38", f"{NO38}|tax-year=2025", "yes")})
     add("assertion", {"finding": _attested("demo.t2.estimated", f"{EST}|tax-year=2025", estimated)})
     if applied_2026 is not None:
@@ -166,7 +167,6 @@ class BottomLine(unittest.TestCase):
         self.assertEqual(_value(pubs, LINE36), Decimal("0"))
         self.assertEqual(_value(pubs, LINE35A), Decimal("625"))
         self.assertEqual(_value(pubs, LINE37), Decimal("0"))
-        self.assertEqual(blocked, [] if False else blocked)  # no strict empty check; see _missing_names below
         self.assertEqual(_missing_names(blocked, "form1040-line35a"), [])
         self.assertEqual(_missing_names(blocked, "form1040-line37"), [])
 
@@ -285,56 +285,48 @@ class BottomLine(unittest.TestCase):
 
         for fact, token in (
             (NO21, "form1040-line23"),
-            (NO2731, "form1040-lines27-31-total"),
+            (NO29_31, "form1040-lines28-31"),
             (NO38, "form1040-line38"),
             (EST, "form1040-line26"),
         ):
             acts = strip(copy.deepcopy(base), f"{fact}|")
-            acts2 = _finish_v52(acts, f"missing {fact}")
+            acts2 = _finish_v52(acts, f"missing {fact}", withhold=(fact,))
             pubs, blocked = _run_v52(acts2, f"demo.t2.missing.{token}")
             missing = _missing_names(blocked, token)
             self.assertIn(fact, missing, f"{fact} not named for {token}")
 
-    def test_v51_senior_and_dependent_cases_carried_to_bottom_line(self) -> None:
-        import importlib.util
-        from pathlib import Path
+    def test_senior_and_dependent_cases_reach_bottom_line(self) -> None:
+        senior = _income_acts(wages=60000)
+        senior.append(_act(len(senior), "assertion", {"finding": _attested(
+            "demo.t2.senior.age", "tax.us.2025.taxpayer-over-65|tax-year=2025", True,
+        )}))
+        senior.append(_act(len(senior), "assertion", {"finding": _attested(
+            "demo.t2.senior.ssn", "tax.us.2025.senior-deduction.taxpayer-valid-ssn|tax-year=2025", "yes",
+        )}))
+        dependent = _income_acts(wages=3000)
+        dependent.append(_act(len(dependent), "assertion", {"finding": _attested(
+            "demo.t2.dependent.status", "tax.us.2025.standard-deduction.can-be-claimed-as-dependent|tax-year=2025", "yes",
+        )}))
+        for tail, answer in (
+            ("not-claimable-as-dependent", "no"),
+            ("age-25-under-65", "yes"),
+            ("main-home-in-us", "yes"),
+        ):
+            dependent.append(_act(len(dependent), "assertion", {"finding": _attested(
+                f"demo.t2.dependent.eic.{tail}", f"tax.us.2025.eic.{tail}|tax-year=2025", answer,
+            )}))
+        for name, acts, box2 in (("senior", senior, 5000.0), ("dependent", dependent, 0.0)):
+            with self.subTest(name=name):
+                pubs, blocked = _run_v52(self._finish_bottom_line(acts, box2=box2), f"demo.t2.{name}")
+                self.assertIn(LINE34, pubs.keys(), _missing_names(blocked, "form1040-line34"))
+                self.assertIn(LINE37, pubs.keys(), _missing_names(blocked, "form1040-line37"))
 
-        path = Path(__file__).resolve().parent / "test_senior_and_dependent_deductions_track1.py"
-        spec = importlib.util.spec_from_file_location("t2_sdd", path)
-        assert spec is not None and spec.loader is not None
-        sdd = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sdd)
-
-        acts = sdd._senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes")
-        acts = self._v52_bottom_line(acts, box2=5000.0)
-        pubs, blocked = _run_v52(acts, "demo.t2.senior")
-        self.assertIn(LINE34, pubs)
-        self.assertIn(LINE37, pubs)
-
-        acts = sdd._senior_acts(wages=3000, can_be_claimed="yes")
-        acts = self._v52_bottom_line(acts, box2=0.0)
-        pubs, blocked = _run_v52(acts, "demo.t2.dependent")
-        self.assertIn(LINE34, pubs)
-        self.assertIn(LINE37, pubs)
-
-    def _v52_bottom_line(self, acts: list[dict[str, object]], *, box2: float) -> list[dict[str, object]]:
+    def _finish_bottom_line(self, acts: list[dict[str, object]], *, box2: float) -> list[dict[str, object]]:
         acts = _add_box2_only(acts, employer="demo.cgd.t2.employer", slip="demo.cgd.t2.w2", amount=box2)
         _close_empty(acts, family="tax.us.2025.w2-box2", version="v1", closure_fact="tax.us.2025.w2-box2.source-closure", horizon=f"demo.t2.w2box2.bl{int(box2)}")
         _close_other_box4_families(acts, skip={"w2-box2"})
         acts = _add_bottom_line_answers(acts, applied_2026=None)
-        return _finish_v52(acts, "v51 senior/dependent case carried to the bottom line on v52")
-
-    def test_v51_run_is_unaffected(self) -> None:
-        acts = _income_acts(wages=50000.0)
-        from tests.test_refund_or_amount_owed_track1 import ELECTION, SCOPE_TOKENS, _strip_fact
-
-        acts = _strip_fact(acts, ELECTION + "|")
-        acts.append(_act(len(acts), "assertion", {"finding": _elective("demo.t2.v51.election", f"{ELECTION}|tax-year=2025", "yes")}))
-        acts = _finish_v51(acts, "v51 unaffected by Track 2")
-        pubs, _ = _run_v51(acts, "demo.t2.v51check")
-        self.assertEqual(_value(pubs, LINE22), Decimal("3875"))
-        for new_symbol in (LINE23, LINE24, LINE26, LINE27_31, LINE32, LINE33, LINE34, LINE35A, LINE36, LINE37, LINE38):
-            self.assertNotIn(new_symbol, pubs)
+        return _finish_v52(acts, "senior or dependent case at the bottom line")
 
 
 if __name__ == "__main__":

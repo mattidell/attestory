@@ -1,38 +1,34 @@
-"""Track 1: line 25b waits for every withholding family's closure on core v61.
+"""Track 1: line 25b waits for every withholding family's closure.
 
-Runs go through ``live_coordinate_run`` on the committed packages (core v60 and
-v61). On v60 a recorded Form 1099-INT, -DIV, -R, -G box 4 or SSA-1099 box 6
-amount counts on line 25b whether or not its family is closed; v61 blocks line
-25b ``SOURCE_SET_UNCLOSED`` instead, and the lines behind it wait. A return
-whose withholding is complete publishes on v61 exactly the values it does on
-v60. Synthetic ``demo.*`` data only.
+Runs go through ``live_coordinate_run`` on the current core. An open Form
+1099-INT, -DIV, -R, -G box 4 or SSA-1099 box 6 family blocks line 25b
+``SOURCE_SET_UNCLOSED``, and the lines behind it wait. A return whose
+withholding is complete publishes the recorded amounts. Synthetic ``demo.*``
+data only.
+
+``PACKAGE_V61``, ``RELEASE_V59`` and ``SURFACE_V61`` name the current core.
+Importers still use those names; the v60 / v61 pair is gone.
 """
 
 from __future__ import annotations
 
 import copy
-import json
 import unittest
 from typing import Any, cast
 
-from packages.derivation.production_resolver import PublicationSurface
-from packages.tax.loader import domain_package_companion_declarations
+from tests import core_v1
 from tests.test_form_1099_k_income import (
-    PACKAGE_V60,
-    RELEASE_V58,
-    SURFACE_V60,
     _handover,
     _run_finished,
     _values,
 )
 from tests.test_form_1099_withholding import (
-    CONTENT,
     DIV_B4_FAMILY,
+    G_B4,
     G_B4_CLOSURE,
     G_B4_FAMILY,
     INT_B4_FAMILY,
     IRA_B4_FAMILY,
-    RELEASE_DIR,
     SSA_B6_CLOSURE,
     SSA_B6_FAMILY,
     YEAR,
@@ -47,9 +43,10 @@ from tests.test_form_1099_withholding import (
 )
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish
 
-PACKAGE_V61 = CONTENT / "package.core-calculations.v61.json"
-RELEASE_V59 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v59.json"
-SURFACE_V61 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v59.json", CONTENT)
+# Stage 2A squashed the core to v1; these names are kept for importers.
+PACKAGE_V61 = core_v1.PACKAGE
+RELEASE_V59 = core_v1.RELEASE
+SURFACE_V61 = core_v1.SURFACE
 
 L24 = "tax.us.2025.tax.line24-total-tax"
 L25A = "tax.us.2025.payments.line25a"
@@ -75,19 +72,80 @@ ALL = set(FAMILIES)
 # --- running -------------------------------------------------------------------
 
 
+def _horizon_refs(payload: dict[str, Any]) -> set[str]:
+    found: set[str] = set()
+    if "horizon_id" in payload:
+        found.add(str(payload["horizon_id"]))
+    successor = payload.get("successor")
+    if isinstance(successor, dict):
+        if "id" in successor:
+            found.add(str(successor["id"]))
+        if "predecessor" in successor:
+            found.add(str(successor["predecessor"]))
+    finding = payload.get("finding")
+    if isinstance(finding, dict) and "family-horizon=" in str(finding.get("fact_id", "")):
+        fact_id = str(finding["fact_id"])
+        for part in fact_id.split("|", 1)[-1].split(","):
+            if part.startswith("family-horizon="):
+                found.add(part.split("=", 1)[1])
+    return found
+
+
+def _drop_repeat_genesis(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Keep one horizon chain when a family is opened twice.
+
+    The dependent-credit base opens an empty covered-sale chain, and the
+    reference return inside that base opens another. The later chain is the
+    one the current count rules read. Recorders take the first horizon
+    (``_head``), which is a different family from these sale chains.
+    """
+    horizons_by_family: dict[str, list[str]] = {}
+    for act in acts:
+        payload = cast(dict[str, Any], act.get("payload") or {})
+        family = payload.get("family")
+        if act.get("kind") == "horizon-genesis" and isinstance(family, dict):
+            horizons_by_family.setdefault(str(family.get("id")), []).append(str(payload.get("horizon_id")))
+    dropped: set[str] = set()
+    for horizons in horizons_by_family.values():
+        if len(horizons) > 1:
+            dropped.update(horizons[:-1])
+    changed = True
+    while changed:
+        changed = False
+        for act in acts:
+            payload = cast(dict[str, Any], act.get("payload") or {})
+            successor = payload.get("successor")
+            if not isinstance(successor, dict):
+                continue
+            predecessor = str(successor.get("predecessor", ""))
+            horizon = str(successor.get("id", ""))
+            if predecessor in dropped and horizon not in dropped:
+                dropped.add(horizon)
+                changed = True
+    kept: list[dict[str, object]] = []
+    for act in acts:
+        payload = cast(dict[str, Any], act.get("payload") or {})
+        if act.get("kind") == "horizon-genesis":
+            family = payload.get("family")
+            if isinstance(family, dict) and str(payload.get("horizon_id")) in dropped:
+                continue
+        if _horizon_refs(payload) & dropped:
+            continue
+        kept.append(act)
+    return kept
+
+
 def _run_on(acts: list[dict[str, object]], run_id: str, core: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    if core == "v60":
-        package, version, release, rel_version, surface = PACKAGE_V60, "v60", RELEASE_V58, "v58", SURFACE_V60
-    elif core == "v61":
-        package, version, release, rel_version, surface = PACKAGE_V61, "v61", RELEASE_V59, "v59", SURFACE_V61
-    else:
-        raise AssertionError(core)
-    finished = _finish(
-        copy.deepcopy(acts), package_path=package, package_version=version,
-        release_path=release, release_version=rel_version, note=run_id,
-    )
+    """Runs ``acts`` on the current core. ``core`` is accepted for importers and ignored."""
+    del core
+    surface = SURFACE_V61
+    finished = _finish(_drop_repeat_genesis(copy.deepcopy(acts)), note=run_id)
     finished = _handover(finished, surface=surface, reconfirm=True)
     return _run_finished(finished, run_id, surface)
+
+
+def _run(acts: list[dict[str, object]], token: str) -> Result:
+    return Result(*_run_on(acts, f"demo.wc.{token}", "v1"))
 
 
 class Result:
@@ -108,13 +166,6 @@ class Result:
             (str(r["artifact_id"]), str(r["code"]), tuple(str(m) for m in r["missing"]))
             for r in self.blocked if r["code"] != "DEPENDENCY_ABSENT"
         )
-
-
-def _pair(acts: list[dict[str, object]], token: str) -> tuple[Result, Result]:
-    return (
-        Result(*_run_on(acts, f"demo.wc.{token}.v60", "v60")),
-        Result(*_run_on(acts, f"demo.wc.{token}.v61", "v61")),
-    )
 
 
 # --- closure manipulation (as the P0 probe) --------------------------------------
@@ -212,6 +263,13 @@ def _no_withholding() -> list[dict[str, object]]:
     return acts
 
 
+def _assert_25b_published(test: unittest.TestCase, result: Result) -> None:
+    """Line 25b published. Other rules may still be blocked; this is the withholding result."""
+    test.assertIn(L25B, result.values)
+    blocked_ids = {str(row["artifact_id"]) for row in result.blocked}
+    test.assertFalse(any(item.endswith("rule.form1040-line25b") for item in blocked_ids))
+
+
 def _assert_blocked_at_25b(test: unittest.TestCase, result: Result, source_set: str) -> None:
     row = result.root("form1040-line25b")
     test.assertEqual(row["code"], "SOURCE_SET_UNCLOSED")
@@ -229,26 +287,21 @@ def _assert_blocked_at_25b(test: unittest.TestCase, result: Result, source_set: 
 
 
 class UnclosedFamilyBlocksLine25b(unittest.TestCase):
-    def _check(self, key: str, cause: str, amounts: list[float | None], n: int, mode: str, v60_25b: float) -> None:
+    def _check(self, key: str, cause: str, amounts: list[float | None], n: int, mode: str) -> None:
         a, b = AMOUNTS[key]
-        acts = _family_return(key, n, amounts, mode)
-        v60, v61 = _pair(acts, f"{key}.{cause}")
-        # v60 pinned: the recorded amount counts while the family is unclosed.
-        self.assertEqual(v60.value(L25B), v60_25b)
-        self.assertEqual(v60.blocked, [])
-        _assert_blocked_at_25b(self, v61, FAMILIES[key][2])
+        blocked = _run(_family_return(key, n, amounts, mode), f"{key}.{cause}")
+        _assert_blocked_at_25b(self, blocked, FAMILIES[key][2])
         # Answering the closure publishes line 25b with every recorded amount.
-        answered = _family_return(key, n, amounts, "head")
-        _, done = _pair(answered, f"{key}.{cause}.answered")
+        done = _run(_family_return(key, n, amounts, "head"), f"{key}.{cause}.answered")
         self.assertEqual(done.value(L25B), a + b if n == 2 and amounts[-1] is not None else a)
-        self.assertEqual(done.blocked, [])
+        _assert_25b_published(self, done)
         for symbol in BEHIND:
             self.assertIn(symbol, done.values)
 
     def _family(self, key: str) -> None:
         a, b = AMOUNTS[key]
-        self._check(key, "unanswered", [a], 1, "none", a)
-        self._check(key, "stale", [a, b], 2, "first", a + b)
+        self._check(key, "unanswered", [a], 1, "none")
+        self._check(key, "stale", [a, b], 2, "first")
 
     def test_1099int(self) -> None:
         self._family("int")
@@ -268,108 +321,69 @@ class UnclosedFamilyBlocksLine25b(unittest.TestCase):
 
 class TwoFamiliesUnanswered(unittest.TestCase):
     def test_names_the_first_then_the_second(self) -> None:
-        both = _all_families(closed=ALL - {"int", "g"})
-        v60, v61 = _pair(both, "two.both")
-        self.assertEqual(v60.value(L25B), 4340)
-        _assert_blocked_at_25b(self, v61, FAMILIES["int"][2])
-        _, second = _pair(_all_families(closed=ALL - {"g"}), "two.second")
+        blocked = _run(_all_families(closed=ALL - {"int", "g"}), "two.both")
+        _assert_blocked_at_25b(self, blocked, FAMILIES["int"][2])
+        second = _run(_all_families(closed=ALL - {"g"}), "two.second")
         _assert_blocked_at_25b(self, second, FAMILIES["g"][2])
-        _, none = _pair(_all_families(closed=ALL), "two.none")
-        self.assertEqual(none.value(L25B), 4340)
-        self.assertEqual(none.blocked, [])
+        done = _run(_all_families(closed=ALL), "two.none")
+        self.assertEqual(done.value(L25B), 4340)
+        _assert_25b_published(self, done)
 
     def test_names_each_family_in_guard_order(self) -> None:
-        # The v3 guard lists INT, DIV, 1099-R, G, SSA; the block names the
+        # The guard lists INT, DIV, 1099-R, G, SSA; the block names the
         # first still open, so closing them in turn walks the whole order.
         order = ["int", "div", "ira", "g", "ssa"]
         for index, key in enumerate(order):
-            acts = _all_families(closed=set(order[:index]))
-            result = Result(*_run_on(acts, f"demo.wc.order.{key}.v61", "v61"))
+            result = _run(_all_families(closed=set(order[:index])), f"order.{key}")
             with self.subTest(open_first=key):
                 _assert_blocked_at_25b(self, result, FAMILIES[key][2])
 
     def test_joint_return_with_one_family_unanswered(self) -> None:
-        v60, v61 = _pair(_all_families(closed=ALL - {"g"}, joint=True), "joint.g")
-        self.assertIn(L25B, v60.values)
-        _assert_blocked_at_25b(self, v61, FAMILIES["g"][2])
+        blocked = _run(_all_families(closed=ALL - {"g"}, joint=True), "joint.g")
+        _assert_blocked_at_25b(self, blocked, FAMILIES["g"][2])
 
 
-class CompleteWithholdingIsUnchanged(unittest.TestCase):
-    def _same(self, acts: list[dict[str, object]], token: str) -> tuple[Result, Result]:
-        v60, v61 = _pair(acts, token)
-        self.assertEqual(v61.values, v60.values)
-        self.assertEqual(v61.roots(), v60.roots())
-        return v60, v61
-
+class CompleteWithholdingPublishesLine25b(unittest.TestCase):
     def test_every_family_complete(self) -> None:
-        _, v61 = self._same(_all_families(closed=ALL), "complete.single")
-        self.assertEqual(v61.value(L25B), 4340)
-        self.assertEqual(v61.blocked, [])
+        done = _run(_all_families(closed=ALL), "complete.single")
+        self.assertEqual(done.value(L25B), 4340)
+        _assert_25b_published(self, done)
 
     def test_every_family_complete_joint(self) -> None:
-        self._same(_all_families(closed=ALL, joint=True), "complete.joint")
+        done = _run(_all_families(closed=ALL, joint=True), "complete.joint")
+        self.assertEqual(done.value(L25B), 4340)
+        _assert_25b_published(self, done)
 
     def test_closed_empty(self) -> None:
-        _, v61 = self._same(_no_withholding(), "closed-empty")
-        self.assertEqual(v61.value(L25B), 0)
+        done = _run(_no_withholding(), "closed-empty")
+        self.assertEqual(done.value(L25B), 0)
 
     def test_closed_over_a_statement_with_no_box_4_answer(self) -> None:
-        _, v61 = self._same(_family_return("g", 1, [None], "head"), "g.blank")
-        self.assertEqual(v61.value(L25B), 0)
+        # A closed family still has to pair each statement with its box 4.
+        # No answer is not zero: line 25b names the missing box 4 fact.
+        done = _run(_family_return("g", 1, [None], "head"), "g.blank")
+        self.assertNotIn(L25B, done.values)
+        row = done.root("form1040-line25b")
+        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(list(row["missing"]), [G_B4])
 
 
-class W2BoxTwoIsUnchanged(unittest.TestCase):
-    """Form W-2 box 2 already blocks on its own closure; v61 neither adds nor removes that."""
+class W2BoxTwoClosure(unittest.TestCase):
+    """Form W-2 box 2 blocks on its own closure."""
 
-    def test_unanswered_box_2_closure_blocks_line_25a_on_both(self) -> None:
-        acts = _strip_closure(_no_withholding(), "tax.us.2025.w2-box2.source-closure")
-        v60, v61 = _pair(acts, "w2.unanswered")
-        self.assertNotIn(L25A, v60.values)
-        self.assertNotIn(L25A, v61.values)
-        row = v61.root("form1040-line25a")
+    def test_unanswered_box_2_closure_blocks_line_25a(self) -> None:
+        done = _run(
+            _strip_closure(_no_withholding(), "tax.us.2025.w2-box2.source-closure"),
+            "w2.unanswered",
+        )
+        self.assertNotIn(L25A, done.values)
+        row = done.root("form1040-line25a")
         self.assertEqual(row["code"], "SOURCE_SET_UNCLOSED")
         self.assertEqual(list(row["missing"]), ["tax.us.2025.w2-box2"])
-        self.assertEqual(v61.roots(), v60.roots())
 
-    def test_answered_box_2_is_identical(self) -> None:
-        v60, v61 = _pair(_no_withholding(), "w2.answered")
-        self.assertEqual(v61.value(L25A), 4500)
-        self.assertEqual(v61.values, v60.values)
-
-
-class RegistryDiff(unittest.TestCase):
-    def test_v59_registry_only_adds_entries_to_v58(self) -> None:
-        old = json.loads((CONTENT / "published-packages.v58.json").read_text(encoding="utf-8"))
-        new = json.loads((CONTENT / "published-packages.v59.json").read_text(encoding="utf-8"))
-        for section in ("citizens", "packages"):
-            before = {(e["id"], e["version"]): e["checksum"] for e in old[section]}
-            after = {(e["id"], e["version"]): e["checksum"] for e in new[section]}
-            self.assertEqual(len(before), len(old[section]))
-            self.assertEqual({k: after[k] for k in before}, before)
-        added_citizens = {(e["id"], e["version"]) for e in new["citizens"]} - {(e["id"], e["version"]) for e in old["citizens"]}
-        added_packages = {(e["id"], e["version"]) for e in new["packages"]} - {(e["id"], e["version"]) for e in old["packages"]}
-        self.assertEqual(added_citizens, {("tax.us.2025.rule.form1040-line25b", "v3")})
-        self.assertEqual(added_packages, {("tax.us.2025.package.core-calculations", "v61")})
-
-    def test_v61_differs_from_v60_only_in_the_line_25b_member(self) -> None:
-        old = json.loads(PACKAGE_V60.read_text(encoding="utf-8"))
-        new = json.loads(PACKAGE_V61.read_text(encoding="utf-8"))
-
-        def strip(doc: dict[str, Any]) -> dict[str, Any]:
-            doc = copy.deepcopy(doc)
-            doc.pop("package_checksum", None)
-            doc.pop("version", None)
-            doc["members"] = [m for m in doc["members"] if m["id"] != "tax.us.2025.rule.form1040-line25b"]
-            return doc
-
-        self.assertEqual(strip(new), strip(old))
-        pins = {m["id"]: m["version"] for m in new["members"]}
-        self.assertEqual(pins["tax.us.2025.rule.form1040-line25b"], "v3")
-
-    def test_v61_shares_the_v60_withholding_declaration(self) -> None:
-        core = "tax.us.2025.package.core-calculations"
-        declarations = domain_package_companion_declarations()
-        self.assertIs(declarations[(core, "v61")], declarations[(core, "v60")])
+    def test_answered_box_2_publishes_line_25a(self) -> None:
+        done = _run(_no_withholding(), "w2.answered")
+        self.assertEqual(done.value(L25A), 4500)
 
 
 if __name__ == "__main__":

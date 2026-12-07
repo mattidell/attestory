@@ -1,7 +1,6 @@
 """Track 14 ordinary relationship input through content and ActLog recovery."""
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,12 +18,11 @@ from packages.tax.sli_relationship_recording import (
     current_claim_applicability,
     introduce_borrowing_reference_durably, record_submission_durably,
 )
-from tests.core_v1 import content_path
+from tests import core_v1
 from tests.support import act, demo_entity, demo_evidence
 
 
-ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
+CONTENT = core_v1.CONTENT
 STATEMENT_TYPE = "tax.us.2025.f1098e.box1-student-loan-interest"
 
 
@@ -61,8 +59,8 @@ class OrdinaryRelationshipRecording(unittest.TestCase):
         schemas = DerivationSchemas()
         install_domain_scoped_supersession(schemas.registry)
         log = ActLog(Path(raw.name) / "workspace", schemas.registry)
-        fact_bundle = json.loads(content_path("sli-relationship-source.bundle.json").read_text("utf-8"))
-        form_bundle = json.loads((CONTENT / "f1098e.bundle.json").read_text("utf-8"))
+        fact_bundle = core_v1.load_content("sli-relationship-source.bundle.json")
+        form_bundle = core_v1.load_content("f1098e.bundle.json")
         log.append(act(0, "bundle-adoption", {"bundle": form_bundle}), expected_revision=0)
         log.append(act(1, "bundle-adoption", {"bundle": fact_bundle}), expected_revision=1)
         borrowing_ref = "demo.track14.borrowing.autumn"
@@ -248,8 +246,7 @@ class OrdinaryRelationshipRecording(unittest.TestCase):
                 "evidence_id": "demo.evidence.track14.submission.uncertain",
                 "actor": "demo.user.filer", "at": "2026-09-29T12:01:00Z",
                 "borrowing_ref": refs["borrowing"], "schooling_fact_id": refs["school"],
-                "statement_fact_id": None, "financing_response": "yes",
-                "inclusion_response": "cannot-tell",
+                "financing_response": "yes", "inclusion_response": "cannot-tell",
             }, registry)
             self.assertEqual(set(result["claims"]), {"financing"})
             state = project(log.read().acts, registry)

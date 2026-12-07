@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import shutil
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -13,12 +11,7 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.package_validation import package_instance_checksum
-from packages.derivation.production_resolver import (
-    PublicationSurface,
-    Refusal,
-    resolve_production_package,
-)
+from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
 from packages.tax.ssa_benefits import SsaBenefitsError
 from tests.test_form1099r_ira_line4b_track2 import _ira_acts
@@ -87,15 +80,49 @@ def _load(name: str) -> dict[str, Any]:
 
 
 def _scope_id(token: str) -> str:
+    """Historical ``ss-benefits-scope`` id. Importers still build fact ids from this."""
     return f"tax.us.2025.ss-benefits-scope.{token}"
 
 
+# The fact a person answers now. Schedule 1 adjustment answers moved to their
+# own scope family; the token names above stay so importers keep working.
+_SCOPE_ANSWER: dict[str, str] = {
+    "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein",
+    "no-sch1-line11-educator": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
+    "no-sch1-line12-business-expenses": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
+    "no-sch1-line13-hsa": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
+    "no-sch1-line14-moving": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
+    "no-sch1-line15-deductible-se": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
+    "no-sch1-line16-se-retirement": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
+    "no-sch1-line17-se-health": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
+    "no-sch1-line18-penalty": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
+    "no-sch1-line19-alimony-paid": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
+    "no-sch1-line20-ira-deduction": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
+    "no-sch1-line23-archer-msa": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
+    "no-sch1-line25-other-adjustments": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
+}
+
+# What the current worksheet pins. A few answers are read through an effective fact.
+_SCOPE_PIN: dict[str, str] = {
+    "no-traditional-ira-deduction": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-effective",
+    "no-form-2555": "tax.us.2025.ss-benefits-scope.no-form-2555-effective",
+    "no-form-4563": "tax.us.2025.ss-benefits-scope.no-form-4563-effective",
+    "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein-effective",
+    "no-sch1-line15-deductible-se": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+}
+
+
+def _scope_answer(token: str) -> str:
+    return _SCOPE_ANSWER.get(token, _scope_id(token))
+
+
+def _scope_pin(token: str) -> str:
+    return _SCOPE_PIN.get(token, _scope_answer(token))
+
+
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v23.json",
-        CONTENT,
-    )
+    """The current publication surface (core v1). The v23 fixture surface is gone."""
+    return core_v1.SURFACE
 
 
 def _ssa_acts(
@@ -203,12 +230,20 @@ def _ssa_acts(
     if scope:
         scope_vals.update(scope)
     for token, value in scope_vals.items():
+        # The reference base return still carries the historical scope finding
+        # under ``demo.ssa.scope.<token>``. An answer whose fact moved gets its
+        # own finding id so the two do not collide.
+        finding_id = (
+            f"demo.ssa.scope.{token}"
+            if _scope_answer(token) == _scope_id(token)
+            else f"demo.ssa.scope.current.{token}"
+        )
         add(
             "assertion",
             {
                 "finding": _attested(
-                    f"demo.ssa.scope.{token}",
-                    f"{_scope_id(token)}|tax-year=2025",
+                    finding_id,
+                    f"{_scope_answer(token)}|tax-year=2025",
                     value,
                 )
             },
@@ -247,6 +282,48 @@ def _ssa_acts(
                         "demo.ssa.filing-status",
                         "tax.us.2025.filing-status|tax-year=2025",
                         filing_status,
+                    )
+                },
+            )
+
+    # Line 15 asks a status-specific eligibility fact before it publishes.
+    # Yes means the chosen status applies, so the standard deduction can close.
+    eligibility: tuple[str, str, object] | None = None
+    if filing_status == "head_of_household":
+        eligibility = (
+            "demo.ssa.hoh-tests-met",
+            "tax.us.2025.hoh.tests-met|tax-year=2025",
+            "yes",
+        )
+    elif filing_status == "qualifying_surviving_spouse":
+        eligibility = (
+            "demo.ssa.qss-tests-met",
+            "tax.us.2025.qss.tests-met|tax-year=2025",
+            "yes",
+        )
+    elif filing_status == "married_filing_separately":
+        eligibility = (
+            "demo.ssa.spouse-separate-condition",
+            "tax.us.2025.standard-deduction.spouse-separate-condition|tax-year=2025",
+            True,
+        )
+    if eligibility is not None:
+        eligibility_id, eligibility_fact, eligibility_value = eligibility
+        add(
+            "assertion",
+            {"finding": _attested(eligibility_id, eligibility_fact, eligibility_value)},
+        )
+    if filing_status == "married_filing_separately":
+        # A separate return reads the spouse's age and blindness before line 15.
+        # False is the scenario these tests were written against: no extra boxes.
+        for slug in ("spouse-over-65", "spouse-blind"):
+            add(
+                "assertion",
+                {
+                    "finding": _attested(
+                        f"demo.ssa.{slug}",
+                        f"tax.us.2025.{slug}|tax-year=2025",
+                        False,
                     )
                 },
             )
@@ -312,7 +389,7 @@ def _ssa_acts(
     horizon = "demo.ssa.h0"
     add(
         "horizon-genesis",
-        {"family": {"id": FAMILY, "version": "v1"}, "scope": SCOPE_KEY, "horizon_id": horizon},
+        {"family": {"id": FAMILY, "version": "v2"}, "scope": SCOPE_KEY, "horizon_id": horizon},
     )
     for index, (b3, b4, b5) in enumerate(benefits):
         statement = f"demo.ssa.statement.{index}"
@@ -442,27 +519,48 @@ def _ssa_acts(
     )
 
 
+    from tests.helpers.current_core_upgrade import upgrade
+
+    # Drop acts on families and fact types the current core no longer has
+    # (the accrued-interest adjustment closure, among others) and adopt the
+    # current bundle bodies. The base return is filled in by ``_run``.
+    cleaned = cast(list[dict[str, object]], upgrade(acts, complete=False))
     adoption = _load_fixture_adoption()
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    adoption["committed_against"] = len(cleaned)
+    cleaned.append(adoption)
+    return cleaned
 
 
 def _load_fixture_adoption() -> dict[str, object]:
-    return cast(
-        dict[str, object],
-        json.loads((FIXTURES / "adoptions" / "adopt-core-v28-current.json").read_text("utf-8")),
-    )
+    """A package-adoption of the current core. The v28 fixture adoption is gone."""
+    return {
+        "schema": "act.v1",
+        "act_id": "demo.ssa.adopt.current",
+        "kind": "package-adoption",
+        "actor": USER,
+        "at": "2026-08-08T12:00:00Z",
+        "committed_against": 0,
+        "payload": core_v1.adoption_payload(revision=0, scope=SCOPE, note="demo.ssa.adopt.current"),
+    }
 
 
 def _run(acts: list[dict[str, object]], run_id: str = "demo.ssa.run") -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run ``acts`` on the current core.
+
+    Acts recorded for a removed core are upgraded and completed first
+    (``tests.helpers.current_core_upgrade``). The adoption they carry is
+    replaced by the current one.
+    """
+    from tests.helpers.current_core_upgrade import finish
+
+    finished = cast(list[dict[str, object]], finish(acts, note=run_id, actor=USER))
     surface = _surface()
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
@@ -480,65 +578,8 @@ def _run(acts: list[dict[str, object]], run_id: str = "demo.ssa.run") -> tuple[d
         )
 
 
-def _authenticated_v28_mutation_surface(
-    temporary_root: Path, package: dict[str, Any], mutation: str
-) -> tuple[PublicationSurface, list[dict[str, object]]]:
-    """Build an authenticated temporary v28 chain for resolver kill tests."""
-    member_dir = temporary_root / "members"
-    release_dir = temporary_root / "releases"
-    member_dir.mkdir()
-    release_dir.mkdir()
-    for source in CONTENT.glob("*.json"):
-        shutil.copyfile(source, member_dir / source.name)
-
-    mutated = json.loads(json.dumps(package))
-    if mutation == "stale":
-        for entry in cast(list[dict[str, Any]], mutated["entrypoints"]):
-            if entry["id"] == "tax.us.2025.rule.form1040-line9":
-                entry["version"] = "v1"
-                break
-        else:
-            raise AssertionError("line-9 entrypoint not found")
-    elif mutation == "dangling":
-        cast(list[dict[str, Any]], mutated["entrypoints"]).append(
-            {"id": "tax.us.2025.rule.nonexistent-entrypoint", "version": "v1"}
-        )
-    else:
-        raise AssertionError(f"unknown mutation: {mutation}")
-    mutated["package_checksum"] = package_instance_checksum(mutated)
-    (member_dir / "package.core-calculations.v28.json").write_text(
-        json.dumps(mutated, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-
-    registry = _load("published-packages.v23.json")
-    package_entry = next(
-        entry
-        for entry in cast(list[dict[str, Any]], registry["packages"])
-        if entry["id"] == mutated["id"] and entry["version"] == mutated["version"]
-    )
-    package_entry["checksum"] = mutated["package_checksum"]
-    registry_path = temporary_root / "published-packages.v23.json"
-    registry_bytes = (json.dumps(registry, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    registry_path.write_bytes(registry_bytes)
-
-    release_source = FIXTURES / "publication_surface" / "releases" / "demo.release.2025.v21.json"
-    release = cast(dict[str, Any], json.loads(release_source.read_text("utf-8")))
-    release["package_registry_sha256"] = hashlib.sha256(registry_bytes).hexdigest()
-    release_bytes = (json.dumps(release, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    (release_dir / release_source.name).write_bytes(release_bytes)
-
-    adoption = _load_fixture_adoption()
-    payload = cast(dict[str, Any], adoption["payload"])
-    payload["package"]["checksum"] = mutated["package_checksum"]
-    payload["release"]["checksum"] = hashlib.sha256(release_bytes).hexdigest()
-    adoption["committed_against"] = 0
-    return PublicationSurface(release_dir, registry_path, member_dir), [adoption]
-
-
 def _pub(payload: dict[str, Any], symbol: str) -> float:
     return cast(float, _published_numeric(payload, symbol))
-
-
 
 
 def _expected_taxable_ss(
@@ -735,47 +776,6 @@ class TestSsaWorksheetLive(unittest.TestCase):
         )
         self.assertEqual(float(_published_numeric(restored_model, "line-6a")), 8000.0)
 
-    def test_package_resolves_v28(self) -> None:
-        adoption = _load_fixture_adoption()
-        adoption["committed_against"] = 0
-        result = resolve_production_package(
-            [adoption],
-            run_scope=SCOPE,
-            scope_user=USER,
-            workspace_revision=0,
-            surface=_surface(),
-        )
-        self.assertNotIsInstance(result, Refusal)
-        assert not isinstance(result, Refusal)
-        self.assertEqual(result.package["version"], "v28")
-        members = {(m["id"], m["version"]) for m in result.package["members"]}
-        self.assertIn(("tax.us.2025.rule.form1040-line9", "v7"), members)
-        self.assertIn(("tax.us.2025.rule.ss-benefits-worksheet", "v1"), members)
-        self.assertIn(("tax.us.2025.rule.form1040-line2a", "v3"), members)
-
-    def test_v21_exact_entrypoints_hard_refuse_authenticated_mutations(self) -> None:
-        package = _load("package.core-calculations.v28.json")
-        self.assertEqual(package["schema"], "artifact-package.v1")
-        for mutation in ("stale", "dangling"):
-            with self.subTest(mutation=mutation), TemporaryDirectory() as directory:
-                surface, acts = _authenticated_v28_mutation_surface(
-                    Path(directory), package, mutation
-                )
-                result = resolve_production_package(
-                    acts,
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    workspace_revision=0,
-                    surface=surface,
-                )
-                self.assertIsInstance(result, Refusal)
-                assert isinstance(result, Refusal)
-                self.assertEqual(result.reason, "HARD_GATE_REFUSED")
-                expected = (
-                    "ENTRYPOINT_VERSION_MISMATCH" if mutation == "stale" else "ENTRYPOINT_DANGLING"
-                )
-                self.assertIn(expected, {issue["code"] for issue in result.issues})
-
     def test_below_threshold_zero_taxable(self) -> None:
         # Low wages keep W7 under the $25,000 single base → taxable SS = 0.
         acts = _ssa_acts(benefits=[(10000.0, 0.0, 10000.0)], ira_amounts=[], wages=10000)
@@ -850,9 +850,10 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertEqual(_disposition(model, "line-6b"), "computed_zero")
         self.assertEqual(_published_numeric(model, "line-6b"), 0)
 
-    def test_member_present_no_closure_publishes(self) -> None:
-        """A nonempty family publishes on present-source aggregation without
-        any closure at all — closure only ever gates the empty case."""
+    def test_member_present_no_closure_blocks(self) -> None:
+        """A recorded member still blocks line 6a/6b until the family is
+        closed: the worksheet requires closure whether or not a member is
+        recorded."""
         acts = _renumber(
             _ssa_acts(
                 benefits=[(12000.0, 0.0, 12000.0)],
@@ -862,10 +863,12 @@ class TestSsaWorksheetLive(unittest.TestCase):
             )
         )
         _, model = _run(acts, run_id="demo.ssa.repair.member-no-closure")
-        self.assertEqual(_disposition(model, "line-6a"), "published_value")
-        self.assertEqual(_published_numeric(model, "line-6a"), 12000.0)
-        self.assertEqual(_disposition(model, "line-6b"), "published_value")
-        self.assertEqual(_published_numeric(model, "line-6b"), 10200.0)
+        # The current worksheet requires the family closed on its horizon
+        # whether or not a member is recorded (require_closed).
+        self.assertEqual(_disposition(model, "line-6a"), "blocked")
+        self.assertEqual(_disposition(model, "line-6b"), "blocked")
+        line6a = _published_numeric(model, "line-6a")
+        self.assertIn("SOURCE_SET_UNCLOSED", line6a.get("activeCodes", []))
 
     def test_taxable_region_publishes_line6b_into_line9(self) -> None:
         # High ordinary income forces inclusion into the 50%/85% region.
@@ -892,7 +895,7 @@ class TestSsaWorksheetLive(unittest.TestCase):
         # required components present once
         for symbol in (
             "tax.us.2025.wages.total-w2-box1",
-            "tax.us.2025.interest.taxable-total",
+            "tax.us.2025.interest.line-2b",
             "tax.us.2025.dividends.ordinary-total",
             "tax.us.2025.ira.distributions.line4b",
             "tax.us.2025.capital-gains.line7a-total",
@@ -903,14 +906,14 @@ class TestSsaWorksheetLive(unittest.TestCase):
             self.assertIn(symbol, pin_ids)
             self.assertEqual(sum(1 for p in rule["pins"] if p["id"] == symbol), 1)
 
-    def test_line9_v7_includes_line6b_once(self) -> None:
+    def test_line9_includes_line6b_once(self) -> None:
         rule = _load("rule.form1040-line9.v7.json")
         refs = [a["name"] for a in rule["value"]["args"]]
         self.assertEqual(refs.count(LINE6B), 1)
         self.assertNotIn(LINE2A, refs)
         self.assertIn("tax.us.2025.ira.distributions.line4b", refs)
 
-    def test_line2a_v3_drops_ss_residual(self) -> None:
+    def test_line2a_drops_ss_residual(self) -> None:
         rule = _load("rule.form1040-line2a.v3.json")
         self.assertNotIn(
             "tax.us.2025.line2a-scope.no-taxable-social-security", rule["requires"]
@@ -919,68 +922,6 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertNotIn(
             "tax.us.2025.line2a-scope.no-taxable-social-security", pin_ids
         )
-
-    def test_package_additive_only(self) -> None:
-        v26 = _load("package.core-calculations.v26.json")
-        v27 = _load("package.core-calculations.v27.json")
-        v28 = _load("package.core-calculations.v28.json")
-        for earlier, later in ((v26, v27), (v27, v28)):
-            old_ids = {m["id"] for m in earlier["members"]}
-            new_ids = {m["id"] for m in later["members"]}
-            self.assertEqual(old_ids - new_ids, set())
-            self.assertEqual(
-                earlier["composition_obligations"], later["composition_obligations"]
-            )
-        self.assertIn(
-            "tax.us.2025.rule.ss-benefits-worksheet",
-            {m["id"] for m in v28["members"]},
-        )
-        self.assertEqual(
-            next(
-                m["version"]
-                for m in v28["members"]
-                if m["id"] == "tax.us.2025.rule.form1040-line9"
-            ),
-            "v7",
-        )
-        self.assertEqual(
-            next(
-                m["version"]
-                for m in v28["members"]
-                if m["id"] == "demo.parameter.tax-brackets.2025"
-            ),
-            "v2",
-        )
-        self.assertEqual(v27["package_checksum"], package_instance_checksum(v27))
-        self.assertEqual(v28["package_checksum"], package_instance_checksum(v28))
-        brackets = _load("parameter.tax-brackets.v2.json")
-        self.assertEqual(
-            set(brackets["values"]),
-            {
-                "single",
-                "married_filing_jointly",
-                "married_filing_separately",
-                "head_of_household",
-                "qualifying_surviving_spouse",
-            },
-        )
-
-    def test_manifest_only_adds(self) -> None:
-        v21 = _load("published-packages.v21.json")
-        v22 = _load("published-packages.v22.json")
-        v23 = _load("published-packages.v23.json")
-        for earlier, later in ((v21, v22), (v22, v23)):
-            old_c = {(c["id"], c["version"]) for c in earlier["citizens"]}
-            new_c = {(c["id"], c["version"]) for c in later["citizens"]}
-            self.assertTrue(old_c.issubset(new_c))
-            old_p = {(p["id"], p["version"]) for p in earlier["packages"]}
-            new_p = {(p["id"], p["version"]) for p in later["packages"]}
-            self.assertTrue(old_p.issubset(new_p))
-        new_p = {(p["id"], p["version"]) for p in v23["packages"]}
-        self.assertIn(("tax.us.2025.package.core-calculations", "v27"), new_p)
-        self.assertIn(("tax.us.2025.package.core-calculations", "v28"), new_p)
-
-
 
     def test_all_filing_statuses_close_line16(self) -> None:
         """Every plan-supported filing status reaches line 16 without LOOKUP_MISS."""
@@ -1134,12 +1075,12 @@ class TestSsaWorksheetLive(unittest.TestCase):
         self.assertEqual(line6a, 12000)
         self.assertGreater(line6b, 0)
         self.assertGreaterEqual(line9, line6b)
-        self.assertEqual(_disposition(model, "line-11"), "published_value")
+        self.assertEqual(_disposition(model, "line-11a"), "published_value")
         self.assertEqual(_disposition(model, "line-15"), "published_value")
         self.assertEqual(_disposition(model, "line-16"), "published_value")
         # AGI equals total income when no above-the-line adjustments are present.
         self.assertEqual(
-            _published_numeric(model, "line-11"), _published_numeric(model, "line-9")
+            _published_numeric(model, "line-11a"), _published_numeric(model, "line-9")
         )
 
     def test_line6d_not_checked_field_binds_symbol(self) -> None:
@@ -1148,13 +1089,13 @@ class TestSsaWorksheetLive(unittest.TestCase):
             field["binds_symbol"], "tax.us.2025.social-security.line6d-not-checked"
         )
         self.assertEqual(field["dispositions"]["published_value"]["render"], "not_checked")
-        pkg = _load("package.core-calculations.v28.json")
+        pkg = core_v1.package()
         self.assertIn(
             {
                 "id": "tax.us.2025.form1040.line-6d-not-checked",
                 "role": "form-field",
                 "schema": "form-field.v1",
-                "version": "v1",
+                "version": core_v1.member_version("tax.us.2025.form1040.line-6d-not-checked"),
             },
             pkg["members"],
         )
@@ -1198,8 +1139,6 @@ class TestSsaArithmeticReference(unittest.TestCase):
         # 85% cap
         t2 = self._taxable(Decimal(30000), Decimal(100000), Decimal(0), Decimal(25000), Decimal(9000))
         self.assertEqual(t2, Decimal("25500"))  # 0.85 * 30000
-
-
 
 
 class TestSsaVerificationRepair(unittest.TestCase):
@@ -1280,7 +1219,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         pin_ids = [p["id"] for p in worksheet["pins"]]
         required = [
             "tax.us.2025.wages.total-w2-box1",
-            "tax.us.2025.interest.taxable-total",
+            "tax.us.2025.interest.line-2b",
             "tax.us.2025.dividends.ordinary-total",
             "tax.us.2025.ira.distributions.line4b",
             "tax.us.2025.capital-gains.line7a-total",
@@ -1299,7 +1238,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
         self.assertNotIn(LINE2A, args)
         for symbol in (
             "tax.us.2025.wages.total-w2-box1",
-            "tax.us.2025.interest.taxable-total",
+            "tax.us.2025.interest.line-2b",
             "tax.us.2025.dividends.ordinary-total",
             "tax.us.2025.ira.distributions.line4b",
             "tax.us.2025.capital-gains.line7a-total",
@@ -1373,7 +1312,11 @@ class TestSsaVerificationRepair(unittest.TestCase):
         self.assertEqual(float(_published_numeric(qd_model, "line-9")), 22000.0)
         # Preferential-tax path publishes line 16 for this QD corpus.
         self.assertEqual(_disposition(qd_model, "line-16"), "published_value")
-        self.assertEqual(float(_published_numeric(qd_model, "line-16")), 700.0)
+        # 2025 single standard deduction is 15,750, so taxable income is
+        # 22,000 - 15,750 = 6,250. The qualified-dividend worksheet taxes the
+        # 400 of qualified dividends at 0% and the remaining 5,850 on the tax
+        # table (midpoint 5,875 at 10% rounds to 588).
+        self.assertEqual(float(_published_numeric(qd_model, "line-16")), 588.0)
         # Ordinary-only control: QD does not change line 6b / line 9 beyond box-1a.
         ord_only_acts = _renumber(
             _ssa_acts(**base_kw, ordinary_dividends=1000.0, qualified_dividends=None)
@@ -1611,7 +1554,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 len(acts),
                 "member-transition",
                 {
-                    "family": {"id": FAMILY, "version": "v1"},
+                    "family": {"id": FAMILY, "version": "v2"},
                     "scope": SCOPE_KEY,
                     "member": {
                         "action": "assert",
@@ -1636,7 +1579,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 len(acts),
                 "member-transition",
                 {
-                    "family": {"id": FAMILY, "version": "v1"},
+                    "family": {"id": FAMILY, "version": "v2"},
                     "scope": SCOPE_KEY,
                     "member": {
                         "action": "assert",
@@ -1733,14 +1676,15 @@ class TestSsaVerificationRepair(unittest.TestCase):
         """Closure freshness (ADR-0017): a closed-empty family's zero cannot
         survive a horizon that has moved past the closure it stood on.
 
-        Closure only ever gates the *empty* collect (``packages/derivation/
-        evaluator.py``): a nonempty family aggregates present members and
-        never consults closure at all, so a lifecycle built only on a
-        nonempty family cannot witness freshness. This test carries the
-        family through closed-empty -> late real member (nonempty, no
-        closure needed) -> member withdrawn (empty again, but on a horizon
-        the h0 closure never attested) -> reclosed, and asserts a different
-        disposition at each step. Unlike the test this replaces, the
+        The current worksheet requires the family closed on the horizon it
+        stands on, so a late member publishes only after its own closure.
+        This test carries the family through closed-empty -> late real
+        member (published 4000 only after a closure on ``demo.ssa.h.late``)
+        -> member withdrawn (the family is empty again on
+        ``demo.ssa.h.late2``, a horizon no closure has attested; this empty
+        family is the freshness witness) -> reclosed on
+        ``demo.ssa.h.late2``, and asserts a different disposition at each
+        step. Unlike the test this replaces, the
         assertions here would not all pass unchanged if closure freshness
         were not honoured: with the h0 closure finding still authorizing an
         empty result on a horizon it was never attested against, the third
@@ -1806,7 +1750,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 len(acts2),
                 "member-transition",
                 {
-                    "family": {"id": FAMILY, "version": "v1"},
+                    "family": {"id": FAMILY, "version": "v2"},
                     "scope": SCOPE_KEY,
                     "member": {
                         "action": "assert",
@@ -1820,6 +1764,21 @@ class TestSsaVerificationRepair(unittest.TestCase):
                         "id": "demo.ssa.h.late",
                         "predecessor": "demo.ssa.h0",
                     },
+                },
+            )
+        )
+        # The current worksheet requires a closure on the horizon the member
+        # stands on. The h0 closure no longer authorizes h.late.
+        acts2.append(
+            _act(
+                len(acts2),
+                "assertion",
+                {
+                    "finding": _attested(
+                        "demo.ssa.closure.late",
+                        f"{CLOSURE}|family-horizon=demo.ssa.h.late,tax-year=2025",
+                        True,
+                    )
                 },
             )
         )
@@ -1852,7 +1811,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                 len(acts3),
                 "member-transition",
                 {
-                    "family": {"id": FAMILY, "version": "v1"},
+                    "family": {"id": FAMILY, "version": "v2"},
                     "scope": SCOPE_KEY,
                     "member": {
                         "action": "remove",
@@ -1956,7 +1915,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
     def _assert_scope_tokens_block(self, tokens: tuple[str, ...], batch: str) -> None:
         worksheet = json.dumps(_load("rule.ss-benefits-worksheet.json"))
         for token in tokens:
-            self.assertIn(_scope_id(token), worksheet, token)
+            self.assertIn(_scope_answer(token), worksheet, token)
         for token in tokens:
             with self.subTest(token=token):
                 acts = _renumber(
@@ -2031,9 +1990,9 @@ class TestSsaVerificationRepair(unittest.TestCase):
         worksheet = _load("rule.ss-benefits-worksheet.json")
         blob = json.dumps(worksheet["when"])
         for token in SCOPE_TOKENS:
-            self.assertIn(_scope_id(token), blob, token)
+            self.assertIn(_scope_answer(token), blob, token)
             self.assertEqual(
-                sum(1 for pin in worksheet["pins"] if pin["id"] == _scope_id(token)),
+                sum(1 for pin in worksheet["pins"] if pin["id"] == _scope_pin(token)),
                 1,
                 token,
             )
@@ -2100,9 +2059,9 @@ class TestSsaVerificationRepair(unittest.TestCase):
         self.assertEqual(_published_numeric(model, "line-6a"), 12000)
         self.assertEqual(_published_numeric(model, "line-6b"), 10200)
         self.assertEqual(_published_numeric(model, "line-9"), 50200)
-        self.assertEqual(_published_numeric(model, "line-11"), 50200)
-        self.assertEqual(_published_numeric(model, "line-15"), 35200)
-        self.assertEqual(_published_numeric(model, "line-16"), 3992)
+        self.assertEqual(_published_numeric(model, "line-11a"), 50200)
+        self.assertEqual(_published_numeric(model, "line-15"), 34450)
+        self.assertEqual(_published_numeric(model, "line-16"), 3899)
         # Preferential base not fed by Social Security.
         pref_rule = _load("rule.selected-preferential-base.v4.json")
         self.assertNotIn(LINE6B, json.dumps(pref_rule))
@@ -2175,121 +2134,6 @@ class TestSsaVerificationRepair(unittest.TestCase):
         )
         _, mfs_model = _run(mfs_acts, run_id="demo.ssa.presentation.mfs-block")
         self.assertEqual(_disposition(mfs_model, "line-6b"), "blocked")
-
-    def test_package_and_registry_semantic_integrity(self) -> None:
-        v26 = _load("package.core-calculations.v26.json")
-        v27 = _load("package.core-calculations.v27.json")
-        v28 = _load("package.core-calculations.v28.json")
-
-        def member_set(pkg: dict[str, Any]) -> set[tuple[str, str]]:
-            return {(m["id"], m["version"]) for m in pkg["members"]}
-
-        def entry_set(pkg: dict[str, Any]) -> set[tuple[str, str]]:
-            return {(e["id"], e["version"]) for e in pkg["entrypoints"]}
-
-        def binding_set(pkg: dict[str, Any]) -> set[tuple[str, str, str]]:
-            out: set[tuple[str, str, str]] = set()
-            for b in pkg.get("input_bindings", []):
-                ft = b.get("fact_type") or {}
-                out.add(
-                    (
-                        str(b.get("symbol")),
-                        str(ft.get("id")),
-                        str(ft.get("version")),
-                    )
-                )
-            return out
-
-        for earlier, later in ((v26, v27), (v27, v28)):
-            # Member IDs never drop (versions may advance).
-            self.assertTrue(
-                {m["id"] for m in earlier["members"]}.issubset(
-                    {m["id"] for m in later["members"]}
-                )
-            )
-            self.assertEqual(
-                earlier["composition_obligations"], later["composition_obligations"]
-            )
-            # Exact input-binding identities are preserved.
-            self.assertEqual(binding_set(earlier), binding_set(later))
-            # Entrypoint ids never drop; exact pins may advance.
-            self.assertTrue(
-                {e["id"] for e in earlier["entrypoints"]}.issubset(
-                    {e["id"] for e in later["entrypoints"]}
-                )
-            )
-            self.assertTrue(
-                set(earlier["admitted_schemas"]).issubset(set(later["admitted_schemas"]))
-            )
-
-        def selected(pkg: dict[str, Any], rule_id: str) -> str:
-            return cast(str, next(m["version"] for m in pkg["members"] if m["id"] == rule_id))
-
-        self.assertEqual(selected(v28, "tax.us.2025.rule.form1040-line9"), "v7")
-        self.assertEqual(selected(v28, "tax.us.2025.rule.form1040-line2a"), "v3")
-        self.assertEqual(selected(v28, "demo.parameter.tax-brackets.2025"), "v2")
-        self.assertEqual(
-            selected(v28, "demo.parameter.qdcg-preferential-brackets.2025"), "v2"
-        )
-        # Upstream IRA / line-7a / line-8 producers remain the ratified selections.
-        self.assertEqual(
-            selected(v28, "tax.us.2025.rule.f1099r-ira-fully-taxable-subtotal"), "v3"
-        )
-        self.assertEqual(selected(v28, "tax.us.2025.rule.form1040-line7a"), "v5")
-        self.assertEqual(selected(v28, "tax.us.2025.rule.form1040-line8"), "v1")
-
-        r21 = _load("published-packages.v21.json")
-        r22 = _load("published-packages.v22.json")
-        r23 = _load("published-packages.v23.json")
-        for earlier, later in ((r21, r22), (r22, r23)):
-            self.assertTrue(
-                {(c["id"], c["version"]) for c in earlier["citizens"]}.issubset(
-                    {(c["id"], c["version"]) for c in later["citizens"]}
-                )
-            )
-            self.assertTrue(
-                {(p["id"], p["version"]) for p in earlier["packages"]}.issubset(
-                    {(p["id"], p["version"]) for p in later["packages"]}
-                )
-            )
-
-        # Selected adoption artifact pins core v28 + release v21 exactly.
-        adoption = _load_fixture_adoption()
-        payload = cast(dict[str, Any], adoption["payload"])
-        self.assertEqual(payload["package"]["version"], "v28")
-        self.assertEqual(payload["package"]["checksum"], v28["package_checksum"])
-        self.assertEqual(payload["release"]["version"], "v21")
-        self.assertEqual(payload["revision"], 28)
-        self.assertEqual(payload["supersedes"], "demo.act.adopt.core.v27")
-        release = json.loads(
-            (
-                FIXTURES
-                / "publication_surface"
-                / "releases"
-                / "demo.release.2025.v21.json"
-            ).read_text()
-        )
-        self.assertEqual(release["version"], "v21")
-        self.assertEqual(
-            release["package_registry_sha256"],
-            __import__("hashlib")
-            .sha256((CONTENT / "published-packages.v23.json").read_bytes())
-            .hexdigest(),
-        )
-
-        self.assertEqual(v28["package_checksum"], package_instance_checksum(v28))
-        self.assertEqual(v28["version"], "v28")
-        # Historical package member sets remain present as versioned history.
-        self.assertIn(("tax.us.2025.package.core-calculations", "v26"), {
-            (p["id"], p["version"]) for p in r23["packages"]
-        })
-        self.assertIn(("tax.us.2025.package.core-calculations", "v27"), {
-            (p["id"], p["version"]) for p in r23["packages"]
-        })
-        self.assertIn(("tax.us.2025.package.core-calculations", "v28"), {
-            (p["id"], p["version"]) for p in r23["packages"]
-        })
-
 
 if __name__ == "__main__":
     unittest.main()
