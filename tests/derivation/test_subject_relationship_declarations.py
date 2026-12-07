@@ -150,7 +150,7 @@ def _codes(result: Any) -> list[str]:
 
 
 class RuleArtifactV11Schema(unittest.TestCase):
-    """Schema-level shape: subject required; joined/direction paired; direction closed."""
+    """Schema-level shape: subject is optional; joined and direction are paired; direction is closed."""
 
     def _base(self) -> dict[str, Any]:
         return _v11_rule(
@@ -161,11 +161,10 @@ class RuleArtifactV11Schema(unittest.TestCase):
     def test_worked_shape_validates(self) -> None:
         DerivationSchemas().validate_declared(self._base())
 
-    def test_missing_subject_is_rejected(self) -> None:
+    def test_subject_is_optional(self) -> None:
         rule = self._base()
-        del rule["subject"]
-        with self.assertRaises(SchemaValidationError):
-            DerivationSchemas().validate_declared(rule)
+        rule.pop("subject")
+        DerivationSchemas().validate_declared(rule)
 
     def test_joined_without_direction_is_rejected(self) -> None:
         rule = self._base()
@@ -186,7 +185,7 @@ class RuleArtifactV11Schema(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             DerivationSchemas().validate_declared(rule)
 
-    def test_v11_rejected_as_member_of_v31_accepted_on_v32(self) -> None:
+    def test_a_subject_rule_is_a_member_of_the_current_package_schema(self) -> None:
         rule = self._base()
         parts = [
             (rule, "computation"),
@@ -196,12 +195,8 @@ class RuleArtifactV11Schema(unittest.TestCase):
             {"id": rule["id"], "version": rule["version"]},
             {"id": STATEMENT, "version": "v1"},
         ]
-        v31_result, _pkg = _validate(parts, schema="artifact-package.v1", entrypoints=entrypoints)
-        self.assertFalse(v31_result.ok)
-        self.assertIn(PACKAGE_SCHEMA_INVALID, _codes(v31_result))
-
-        v32_result, _pkg = _validate(parts, schema="artifact-package.v1", entrypoints=entrypoints)
-        self.assertTrue(v32_result.ok, v32_result.issues)
+        result, _pkg = _validate(parts, schema="artifact-package.v1", entrypoints=entrypoints)
+        self.assertTrue(result.ok, result.issues)
 
 
 class PinResolution(unittest.TestCase):
@@ -363,8 +358,12 @@ class LinkCoverageRelationshipRequirement(unittest.TestCase):
         rule["subject"] = {"id": BOX1, "version": "v1"}
         if joined is not None:
             rule["joined"] = joined
+        else:
+            rule.pop("joined", None)
         if direction is not None:
             rule["direction"] = direction
+        else:
+            rule.pop("direction", None)
         return rule
 
     def _parts(self, rule: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:

@@ -248,7 +248,7 @@ class OrdinaryRelationshipRecording(unittest.TestCase):
                 "evidence_id": "demo.evidence.track14.submission.uncertain",
                 "actor": "demo.user.filer", "at": "2026-09-29T12:01:00Z",
                 "borrowing_ref": refs["borrowing"], "schooling_fact_id": refs["school"],
-                "statement_fact_id": "", "financing_response": "yes",
+                "statement_fact_id": None, "financing_response": "yes",
                 "inclusion_response": "cannot-tell",
             }, registry)
             self.assertEqual(set(result["claims"]), {"financing"})

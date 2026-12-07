@@ -1,6 +1,6 @@
 Run: tax.us.2025.run.closure-backed-zero-1099int (saturated)
 Published:
-  - tax.us.2025.interest.b1-subtotal = 0  [finding:derived:d42720a0eafd9096f5c8979c]
+  - tax.us.2025.interest.b1-subtotal = 0  [finding:derived:93204ee4cc7889da0e74f4e8]
 Blocked:
   - none
 Explanations:

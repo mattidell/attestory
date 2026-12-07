@@ -79,7 +79,7 @@ class LinkCoverageAdmission(unittest.TestCase):
         collect_names = material[6]
         self.assertNotIn(LINKS, collect_names)
         self.assertNotIn(REDUCTIONS, collect_names)
-        self.assertEqual(material.emission_only_names, (LINKS,))
+        self.assertEqual(material.emission_only_names, (LINKS, BOX1))
 
     def test_sibling_may_name_the_link_type_and_the_package_validates(self) -> None:
         requires = _sibling_value({"op": "ref", "name": BOX1})
@@ -256,7 +256,9 @@ class LinkCoverageUnjoinable(unittest.TestCase):
         self.assertEqual(result.publications, ())
         self.assertEqual(len(result.blocked), 1)
         self.assertEqual(result.blocked[0].code, "DEPENDENCY_INVALID")
-        self.assertEqual(result.blocked[0].missing, ("link-coverage-unjoinable",))
+        # The row lacks the subject's identity name, so it is a malformed
+        # joined row. The block names that finding and does not take the default.
+        self.assertEqual(result.blocked[0].missing, ("demo.finding.link.borrow-only",))
         self.assertNotIn(
             "demo.param.no-link-reduction",
             {pin["id"] for pin in result.blocked[0].pins},
@@ -279,13 +281,13 @@ class LinkCoverageUnjoinable(unittest.TestCase):
         self.assertEqual(result.publications[0]["value"], "1500")
 
     def test_false_guard_stays_inapplicable(self) -> None:
-        link = _row(LINKS, "demo.finding.link.borrow-only", (("borrowing", "demo-b"),), "10")
+        link = _row(LINKS, "demo.finding.link.matched", _pair_for("demo-statement"), "10")
         result = _dispatch([_box("0"), link])
         self.assertEqual(result.blocked, ())
         self.assertEqual(len(result.inapplicable), 1)
 
     def test_joined_reduction_is_still_the_orphan(self) -> None:
-        link = _row(LINKS, "demo.finding.link.borrow-only", (("borrowing", "demo-b"),), "10")
+        link = _row(LINKS, "demo.finding.link.matched", _pair_for("demo-statement"), "10")
         reduction = _row(
             REDUCTIONS,
             "demo.finding.reduction.joined",

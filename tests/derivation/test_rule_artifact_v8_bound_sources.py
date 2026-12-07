@@ -22,9 +22,6 @@ EXAMPLES = (
     / "examples"
 )
 
-V7_CHECKSUM = "c1596110d0ce378746329f8332ab1010c49e36d42fd4144ada70eafd957c7697"
-
-
 def _example(name: str) -> dict[str, Any]:
     loaded: dict[str, Any] = json.loads((EXAMPLES / name).read_text("utf-8"))
     return loaded
@@ -57,18 +54,6 @@ class RuleArtifactV8Schema(unittest.TestCase):
         rule["value"] = {"op": "bound_sources"}
         with self.assertRaises(SchemaValidationError):
             self.registry.validate("rule-artifact.v1", rule)
-
-    def test_v7_still_rejects_bound_sources(self) -> None:
-        rule = _example("rule-artifact.v8.bound-sources.json")
-        rule["schema"] = "rule-artifact.v1"
-        with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v1", rule)
-
-    def test_v7_manifest_entry_unchanged_and_v8_published(self) -> None:
-        manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))
-        self.assertIn("rule-artifact.v8.schema.json", manifest)
-        self.assertEqual(manifest["rule-artifact.v7.schema.json"], V7_CHECKSUM)
-
 
 if __name__ == "__main__":
     unittest.main()

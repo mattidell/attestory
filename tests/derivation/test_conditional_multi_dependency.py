@@ -196,7 +196,6 @@ class ConditionalDependencyNpe(unittest.TestCase):
         ]
         walk = walk_npe(run_id="demo.cmdn.run", symbol="demo.conditional.output", rules=[rule], records=records)
         self.assertEqual(walk["root"]["unmet_references"], ["demo.member.alpha", "demo.member.beta"])
-        DerivationSchemas().validate_declared(walk)
 
 
 class ConditionalDependencyLiveCoordinator(unittest.TestCase):

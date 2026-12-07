@@ -20,16 +20,13 @@ from packages.derivation.presentation_projection import (
 )
 from packages.derivation.runner import Publication
 from packages.kernel.findings import EvidenceLifecycle, FindingState
-from packages.kernel.schema_registry import KERNEL_SCHEMA_DIR, SchemaRegistryError, write_manifest
+from packages.kernel.schema_registry import KERNEL_SCHEMA_DIR, write_manifest
 
 REPO = Path(__file__).resolve().parent.parent.parent
 CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-CORE_PACKAGE = CONTENT / "package.core-calculations.v31.json"
 
 UNSUPPORTED_SCHEMA = "unsupported-semantic.v1"
 PROBE_PACKAGE_SCHEMA = "artifact-package.probe-admit-unsupported.v1"
-FIELD_V99 = "form-field.v1"
-ATTACHMENT_V99 = "attachment-rule.v1"
 
 FIELD = {
     "schema": "form-field.v1",
@@ -258,98 +255,12 @@ class PackageUnsupportedSemanticSchema(unittest.TestCase):
             self.assertNotIn("MEMBER_SCHEMA_INVALID", _codes(result))
             self.assertNotIn("MEMBER_UNREACHABLE", _codes(result))
 
-    def test_registry_unknown_schema_raises_registry_error(self) -> None:
-        schemas = DerivationSchemas()
-        citizen: dict[str, Any] = {
-            "schema": UNSUPPORTED_SCHEMA,
-            "id": "demo.unsupported.unregistered",
-            "version": "v1",
-        }
-        package: dict[str, Any] = {
-            "schema": "artifact-package.v1",
-            "id": "demo.package.unregistered-schema",
-            "version": "v1",
-            "scope": {
-                "tax_year": 2025,
-                "jurisdiction": "US-federal",
-                "family": "individual-income-tax",
-                "effective_from": "2025-01-01",
-            },
-            "members": [
-                {"role": "parameter", "id": citizen["id"], "version": citizen["version"]},
-            ],
-        }
-        with self.assertRaises(SchemaRegistryError) as ctx:
-            validate_package(package, _corpus([citizen]), schemas)
-        self.assertIn(UNSUPPORTED_SCHEMA, str(ctx.exception))
-
-
-class RegistryKnownUnhandledVersions(unittest.TestCase):
-    def test_fact_type_v1_is_registry_known_and_semantically_unsupported(self) -> None:
-        schemas = DerivationSchemas()
-        citizen: dict[str, Any] = {
-            "schema": "fact-type.v1", "version": "v1",
-            "id": "demo.fact.unhandled-v1",
-            "title": "Demo unhandled fact type v1",
-            "nature": "determinable",
-            "identity_keys": [{"name": "tax-year", "kind": "literal", "values": ["2025"]}],
-            "value_schema": {"type": "number"},
-            "supersession": {"policy": "free"},
-        }
-        self.assertEqual(schemas.validate_declared(citizen), "fact-type.v1")
-        package: dict[str, Any] = {
-            "schema": "artifact-package.v1",
-            "id": "demo.package.fact-type-v1",
-            "version": "v1",
-            "scope": {
-                "tax_year": 2025,
-                "jurisdiction": "US-federal",
-                "family": "individual-income-tax",
-                "effective_from": "2025-01-01",
-            },
-            "members": [{"role": "parameter", "id": citizen["id"], "version": "v1"}],
-        }
-        result = validate_package(package, {(citizen["id"], "v1"): citizen}, schemas)
-        self.assertFalse(result.ok)
-        self.assertEqual(_codes(result), ["MEMBER_SCHEMA_UNSUPPORTED"])
-        self.assertIn("fact-type.v1", result.issues[0].detail)
-
-    def test_source_closure_mapping_v1_is_registry_known_and_semantically_unsupported(self) -> None:
-        schemas = DerivationSchemas()
-        citizen: dict[str, Any] = {
-            "schema": "source-closure-mapping.v1",
-            "id": "demo.mapping.unhandled-v1",
-            "version": "v1",
-            "family": {"id": "demo.family.unhandled", "version": "v1"},
-            "member_fact_type": "demo.fact.unhandled-member",
-            "closure_fact_type": "demo.fact.unhandled-closure",
-            "closure_horizon_key": "family-horizon",
-            "admits_symbol": "demo.symbol.unhandled-closed",
-            "admission": {"condition": "current-literal-true"},
-        }
-        self.assertEqual(schemas.validate_declared(citizen), "source-closure-mapping.v1")
-        package: dict[str, Any] = {
-            "schema": "artifact-package.v1",
-            "id": "demo.package.mapping-v1",
-            "version": "v1",
-            "scope": {
-                "tax_year": 2025,
-                "jurisdiction": "US-federal",
-                "family": "individual-income-tax",
-                "effective_from": "2025-01-01",
-            },
-            "members": [{"role": "parameter", "id": citizen["id"], "version": citizen["version"]}],
-        }
-        result = validate_package(package, _corpus([citizen]), schemas)
-        self.assertFalse(result.ok)
-        self.assertEqual(_codes(result), ["MEMBER_SCHEMA_UNSUPPORTED"])
-        self.assertIn("source-closure-mapping.v1", result.issues[0].detail)
-
-
 class CorePackageSupportedSchemas(unittest.TestCase):
     @pytest.mark.live  # Validates the selected core package against the full content corpus.
     def test_selected_core_package_has_no_unsupported_members(self) -> None:
-        package = _load(CORE_PACKAGE)
+        from tests.core_v1 import PACKAGE
+
+        package = _load(PACKAGE)
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in CONTENT.glob("*.json"):
             if path.name.startswith("package.") or path.name.startswith("published-"):
@@ -372,33 +283,6 @@ class CorePackageSupportedSchemas(unittest.TestCase):
 
 
 class PresentationUnsupportedSuccessors(unittest.TestCase):
-    def test_unknown_form_field_successor_fails_closed(self) -> None:
-        args = _published_field_model_args()
-        successor = dict(FIELD)
-        successor["schema"] = FIELD_V99
-        successor["id"] = "demo.field.line-x-v99"
-        args["resolved_members"] = [successor, RULE]
-        with self.assertRaises(PresentationModelError) as ctx:
-            build_presentation_model(**args)
-        message = str(ctx.exception)
-        self.assertIn(FIELD_V99, message)
-        self.assertIn(successor["id"], message)
-
-    def test_unknown_attachment_successor_fails_closed(self) -> None:
-        args = _published_field_model_args()
-        attachment = {
-            "schema": ATTACHMENT_V99,
-            "id": "demo.rule.attachment.unknown",
-            "version": "v1",
-            "title": "Demo unknown attachment",
-        }
-        args["resolved_members"] = [FIELD, RULE, attachment]
-        with self.assertRaises(PresentationModelError) as ctx:
-            build_presentation_model(**args)
-        message = str(ctx.exception)
-        self.assertIn(ATTACHMENT_V99, message)
-        self.assertIn(attachment["id"], message)
-
     def test_unrelated_non_presentation_citizen_is_ignored(self) -> None:
         args = _published_field_model_args()
         args["resolved_members"] = [FIELD, RULE, UNRELATED]

@@ -1,7 +1,7 @@
 """ADR 0077 Parts 3 and 4 at runtime: presence selection with same-run subject reads.
 
-The Track 1a-4 worksheet declaration is a real ``rule-artifact.v13`` rule in
-an ``artifact-package.v35`` package (``adr0077_worksheet_fixture``). Every
+The Track 1a-4 worksheet declaration is a real ``rule-artifact.v1`` rule in
+an ``artifact-package.v1`` package (``adr0077_worksheet_fixture``). Every
 runtime case goes through package validation, resolution, marshalling from
 a kernel state, and both runners, which must agree on values, pins, and
 blocked rows. Only the guard cases at the end edit a marshalled rule, to
@@ -11,13 +11,20 @@ reach contract failures package validation already refuses.
 from __future__ import annotations
 
 import copy
+import functools
 import unittest
 import pytest
 from typing import Any
 
-from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext, RunResult
 from tests.derivation import adr0077_worksheet_fixture as fx
+
+
+def setUpModule() -> None:
+    # Validate and resolve the default worksheet package once per module/worker
+    # so individual fast-lane runtime cases reuse it instead of paying cold
+    # schema validation of the real worksheet citizen inside each timed call.
+    fx.default_material()
 
 
 def codes(validation: Any) -> list[str]:
@@ -26,7 +33,7 @@ def codes(validation: Any) -> list[str]:
 
 def run_case(rows: list[dict[str, Any]], citizens: list[tuple[dict[str, Any], str]] | None = None,
              **kwargs: Any) -> tuple[RunResult, RunResult]:
-    ctx = fx.marshal(citizens or fx.parts(), rows, **kwargs)
+    ctx = fx.marshal(citizens, rows, **kwargs)
     return fx.both_runners(ctx)
 
 
@@ -34,32 +41,16 @@ def derived_pins(pins: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [pin for pin in pins if pin.get("origin") == "derived"]
 
 
-def published_ids(result: RunResult, prefix: str) -> dict[str, str]:
-    """Keyed symbol -> finding id for one per-subject publisher."""
-    return {
-        pub.finding["symbol"]: pub.finding["id"]
-        for pub in result.publications
-        if pub.finding["symbol"].startswith(prefix + "|")
-    }
-
-
-def blocked_symbols(result: RunResult, prefix: str) -> list[str]:
-    return sorted(
-        str(row.get("symbol")) for row in result.dispositions
-        if row.get("disposition") == "blocked" and str(row.get("symbol", "")).startswith(prefix + "|")
-    )
-
-
 class Agreeing(unittest.TestCase):
     def assert_agree(self, forward: RunResult, reference: RunResult) -> None:
         self.assertEqual(fx.signature(forward), fx.signature(reference))
 
 
-@pytest.mark.live  # Each case validates a whole v35 package; near the fast-lane budget on the CI runner.
+@pytest.mark.live  # Each case validates a whole v1 package; near the fast-lane budget on the CI runner.
 class WorksheetValidates(unittest.TestCase):
     """Part 4 "Validation" and Part 3 "Validation" on the real declaration."""
 
-    def test_the_track_1a4_declaration_validates_as_v13_in_a_v35_package(self) -> None:
+    def test_the_track_1a4_declaration_validates_in_a_v1_package(self) -> None:
         _package, validation = fx.validate(fx.parts())
         self.assertTrue(validation.ok, validation.issues)
 
@@ -71,8 +62,8 @@ class WorksheetValidates(unittest.TestCase):
         _package, validation = fx.validate(fx.parts(), entrypoints=[fx.WORKSHEET, fx.COUNT_RULE])
         unreachable = {issue.member_id for issue in validation.issues if issue.code == "MEMBER_UNREACHABLE"}
         expected_reached = {
-            *fx.STATUS_RULE.values(), *fx.ANSWERS, fx.STATEMENT_RULE, fx.SUPPORT_RULE,
-            fx.INCL, fx.FIN, fx.FAMILY, fx.BOX1, "tax.us.2025.rule.sli-worksheet-line1-subtotal",
+            *(fx.read_publisher_id(symbol) for symbol, _subject in fx.WORKSHEET_READS),
+            fx.BOX1, fx.INERT_FACT,
         }
         self.assertEqual(unreachable & expected_reached, set())
 
@@ -94,7 +85,7 @@ class WorksheetValidates(unittest.TestCase):
 
     def test_path_ids_are_unique_and_neither_is_reserved(self) -> None:
         def duplicate(sheet: dict[str, Any]) -> None:
-            sheet["selection"]["paths"][1]["id"] = "old"
+            sheet["selection"]["paths"][1]["id"] = sheet["selection"]["paths"][0]["id"]
         self.assertIn("RULE_SELECTION_PATH_IDS_NOT_UNIQUE", self._worksheet_issue(duplicate))
 
         def reserved(sheet: dict[str, Any]) -> None:
@@ -147,63 +138,27 @@ class WorksheetValidates(unittest.TestCase):
 
 
 class TrackOneA4Cases(Agreeing):
-    """The five Track 1a-4 cases under one declaration (ADR 0077 Part 4)."""
+    """Selection outcomes that the current combined/inert worksheet still has.
 
-    def test_old_only_publishes_2500_pinning_five_derived_entries(self) -> None:
-        forward, reference = run_case(fx.case_rows("old-only"))
-        self.assert_agree(forward, reference)
-        status_ids = {
-            finding_id
-            for answer in fx.ANSWERS
-            for finding_id in published_ids(forward, fx.STATUS[answer]).values()
-        }
-        self.assertEqual(len(status_ids), 5)
-        for result in (forward, reference):
-            outcome = fx.line21(result)
-            self.assertEqual(outcome["value"], "2500")
-            finding = outcome["finding"]
-            self.assertEqual(finding["schema"], "derived-finding.v1")
-            self.assertEqual(finding["version"], "v3")
-            self.assertEqual(
-                derived_pins(finding["pins"]),
-                [{"role": "input", "id": fid, "version": "v2", "origin": "derived"} for fid in sorted(status_ids)],
-            )
-            # The entry is pinned once, as derived, never as an asserted input.
-            self.assertFalse(any(
-                pin["id"] in status_ids and pin.get("origin") != "derived" for pin in finding["pins"]
-            ))
-            DerivationSchemas().validate_declared(finding)
-
-    def test_new_only_publishes_2500_while_the_inactive_path_is_blocked(self) -> None:
-        forward, reference = run_case(fx.case_rows("new-only"))
-        self.assert_agree(forward, reference)
-        conclusions = published_ids(forward, fx.CONCLUSION)
-        self.assertEqual(list(conclusions), [f"{fx.CONCLUSION}|{fx.box_fact_id('demo-stmt')}"])
-        for result in (forward, reference):
-            # Every old-path status blocked; none of those blocks is the worksheet's result.
-            for answer in fx.ANSWERS:
-                self.assertEqual(blocked_symbols(result, fx.STATUS[answer]),
-                                 [f"{fx.STATUS[answer]}|{fx.box_fact_id('demo-stmt')}"])
-            outcome = fx.line21(result)
-            self.assertEqual(outcome["value"], "2500")
-            self.assertEqual(
-                derived_pins(outcome["finding"]["pins"]),
-                [{"role": "input", "id": next(iter(conclusions.values())), "version": "v2", "origin": "derived"}],
-            )
+    The old/new value-tree cases (five answer collects, a 2500 cap from that
+    branch, derived-finding v3) described a shape ``rule.sli-worksheet`` no
+    longer has.
+    """
 
     def test_both_present_blocks_on_the_named_token_and_pins_activity(self) -> None:
-        forward, reference = run_case(fx.case_rows("both"))
+        rows = [
+            *fx.case_rows("old-only"),
+            fx.row("demo.finding.inert", fx.INERT_FACT, (("tax-year", "2025"),), "present"),
+        ]
+        forward, reference = run_case(rows)
         self.assert_agree(forward, reference)
         for result in (forward, reference):
             outcome = fx.line21(result)
             self.assertEqual(outcome["disposition"], "blocked")
             self.assertEqual(outcome["code"], "DEPENDENCY_INVALID")
-            self.assertEqual(outcome["missing"], [fx.BOTH_TOKEN])
+            self.assertEqual(outcome["missing"], [fx.REFUSAL_TOKEN])
             inputs = {pin["id"] for pin in outcome["pins"] if pin["role"] == "input"}
-            self.assertEqual(inputs, {
-                *(f"demo.finding.answer.{tail}.demo-stmt" for tail in fx.ANSWER_TAILS),
-                "demo.finding.inclusion.demo-stmt.demo-loan",
-            })
+            self.assertEqual(inputs, {"demo.finding.box.demo-stmt", "demo.finding.inert"})
             self.assertEqual(derived_pins(outcome["pins"]), [])
 
     def test_closed_empty_publishes_zero_with_no_derived_pin(self) -> None:
@@ -217,103 +172,46 @@ class TrackOneA4Cases(Agreeing):
             self.assertIn("demo.finding.f1098e-closure", {pin["id"] for pin in outcome["finding"]["pins"]})
 
     def test_nonempty_neither_blocks_naming_the_statements(self) -> None:
+        # Combined activates on any box 1. It does not name the statement
+        # facts; it waits on the effective scope symbols that path requires.
         rows = [*fx.case_rows("nonempty-neither"), fx.box("demo-stmt-b", "1000")]
         forward, reference = run_case(rows)
         self.assert_agree(forward, reference)
         for result in (forward, reference):
             outcome = fx.line21(result)
             self.assertEqual(outcome["disposition"], "blocked")
-            self.assertEqual(outcome["code"], "DEPENDENCY_INVALID")
-            self.assertEqual(outcome["missing"], sorted([fx.box_fact_id("demo-stmt"), fx.box_fact_id("demo-stmt-b")]))
-
-
-class SelectedPathEntries(Agreeing):
-    """Part 3 "Runtime" and "Coverage" on the selected path."""
-
-    def test_a_blocked_statement_on_the_selected_path_refuses_and_names_it(self) -> None:
-        rows = [
-            *fx.return_inputs(),
-            fx.box("demo-stmt"), *fx.links("demo-stmt", "demo-loan"),
-            fx.box("demo-stmt-b"), *fx.links("demo-stmt-b", "demo-loan-b", loan_answer=None),
-        ]
-        forward, reference = run_case(rows)
-        self.assert_agree(forward, reference)
-        for result in (forward, reference):
-            self.assertEqual(blocked_symbols(result, fx.CONCLUSION),
-                             [f"{fx.CONCLUSION}|{fx.box_fact_id('demo-stmt-b')}"])
-            outcome = fx.line21(result)
-            self.assertEqual(outcome["disposition"], "blocked")
-            self.assertEqual(outcome["code"], "DEPENDENCY_INVALID")
-            self.assertEqual(outcome["missing"], [fx.box_fact_id("demo-stmt-b")])
-
-    def test_a_statement_with_no_result_refuses_and_names_it(self) -> None:
-        # A false per-subject guard records neither a publication nor a block.
-        statement = fx.rule(
-            fx.STATEMENT_RULE, subject=fx.BOX1, joined=fx.INCL, direction="joined_contains_subject",
-            publishes=fx.CONCLUSION, value=fx._statement_value(),
-            when={"op": "compare", "cmp": "gt", "left": {"op": "ref", "name": fx.BOX1}, "right": 0},
-        )
-        rows = [
-            *fx.return_inputs(),
-            fx.box("demo-stmt"), *fx.links("demo-stmt", "demo-loan"),
-            fx.box("demo-stmt-b", "0"), *fx.links("demo-stmt-b", "demo-loan-b"),
-        ]
-        forward, reference = run_case(rows, fx.parts(statement_rule=statement))
-        self.assert_agree(forward, reference)
-        for result in (forward, reference):
-            self.assertEqual(sorted(published_ids(result, fx.CONCLUSION)),
-                             [f"{fx.CONCLUSION}|{fx.box_fact_id('demo-stmt')}"])
-            self.assertEqual(blocked_symbols(result, fx.CONCLUSION), [])
-            outcome = fx.line21(result)
-            self.assertEqual(outcome["disposition"], "blocked")
-            self.assertEqual(outcome["code"], "DEPENDENCY_INVALID")
-            self.assertEqual(outcome["missing"], [fx.box_fact_id("demo-stmt-b")])
-
-    def test_two_supported_statements_publish_with_both_entries_pinned(self) -> None:
-        rows = [
-            *fx.return_inputs(),
-            fx.box("demo-stmt", "1000"), *fx.links("demo-stmt", "demo-loan"),
-            fx.box("demo-stmt-b", "800"), *fx.links("demo-stmt-b", "demo-loan-b"),
-        ]
-        forward, reference = run_case(rows)
-        self.assert_agree(forward, reference)
-        conclusions = published_ids(forward, fx.CONCLUSION)
-        self.assertEqual(len(conclusions), 2)
-        for result in (forward, reference):
-            outcome = fx.line21(result)
-            self.assertEqual(outcome["value"], "1800")
-            self.assertEqual(
-                [pin["id"] for pin in derived_pins(outcome["finding"]["pins"])],
-                sorted(conclusions.values()),
-            )
-
-    def test_a_not_supported_entry_reads_and_the_worksheet_refuses_on_its_own_value(self) -> None:
-        # Two current financing rows: the statement publishes not-supported.
-        rows = [*fx.return_inputs(), fx.box(), *fx.links()]
-        rows.append(fx.row(
-            "demo.finding.financing.demo-loan.second", fx.FIN,
-            (("borrowing", "demo-loan"), ("period", "demo-2023"), ("institution", "demo-college"),
-             ("programme", "demo-programme")),
-            "sli.financing.affirmed",
-        ))
-        forward, reference = run_case(rows)
-        self.assert_agree(forward, reference)
-        conclusions = {pub.finding["value"] for pub in forward.publications
-                       if pub.finding["symbol"].startswith(fx.CONCLUSION + "|")}
-        self.assertEqual(conclusions, {fx.NOT})
-        for result in (forward, reference):
-            outcome = fx.line21(result)
-            self.assertNotIn("value", outcome)
-            self.assertEqual(outcome["disposition"], "blocked")
+            self.assertEqual(outcome["code"], "DEPENDENCY_ABSENT")
+            self.assertEqual(outcome["missing"], [
+                "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+                "tax.us.2025.sli-scope.no-form-2555-effective",
+                "tax.us.2025.sli-scope.no-form-4563-effective",
+                "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
+                "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
+            ])
+            self.assertEqual(derived_pins(outcome["pins"]), [])
 
 
 class LazyRead(Agreeing):
     """The declared read refuses only when the selected expression reaches it."""
 
     def test_married_filing_separately_blocks_before_reading_the_entries(self) -> None:
+        # The combined path requires the effective scope symbols before it
+        # evaluates filing status. Those are supplied; the statement reads
+        # are not, and the block still does not pin them.
+        effective = (
+            "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+            "tax.us.2025.sli-scope.no-form-2555-effective",
+            "tax.us.2025.sli-scope.no-form-4563-effective",
+            "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
+            "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
+        )
         rows = [
             *fx.return_inputs(filing_status="married_filing_separately"),
             fx.box(), *fx.links(loan_answer=None),
+            *(
+                fx.row(f"demo.finding.effective.{fact.rsplit('.', 1)[-1]}", fact, (("tax-year", "2025"),), "yes")
+                for fact in effective
+            ),
         ]
         forward, reference = run_case(rows)
         self.assert_agree(forward, reference)
@@ -390,8 +288,9 @@ class ActivityOnlySource(Agreeing):
         )
 
 
+@functools.cache
 def _marshalled() -> RunContext:
-    return fx.marshal(fx.parts(), fx.case_rows("old-only"))
+    return fx.marshal(None, fx.case_rows("old-only"))
 
 
 def _with_worksheet(ctx: RunContext, edit: Any) -> RunContext:
@@ -421,7 +320,7 @@ class SelectionNeverFallsThrough(Agreeing):
 
     def test_duplicate_path_ids(self) -> None:
         def edit(sheet: dict[str, Any]) -> None:
-            sheet["selection"]["paths"][1]["id"] = "old"
+            sheet["selection"]["paths"][1]["id"] = sheet["selection"]["paths"][0]["id"]
         self._blocked(edit, "selection-path-id-duplicate")
 
     def test_path_pin_contract(self) -> None:
@@ -431,7 +330,9 @@ class SelectionNeverFallsThrough(Agreeing):
 
     def test_a_selection_on_another_schema_is_never_evaluated_as_a_value_rule(self) -> None:
         def edit(sheet: dict[str, Any]) -> None:
-            sheet["schema"] = "rule-artifact.v1"
+            # rule-artifact.v1 is the selection schema. Another schema must
+            # not fall through to ``rule["value"]`` (the worksheet has none).
+            sheet["schema"] = "demo.not-rule-artifact"
         self._blocked(edit, "declarative-top-level-contract-invalid")
 
 

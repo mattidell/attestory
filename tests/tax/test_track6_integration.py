@@ -1,119 +1,104 @@
-"""Track 6 integration scenarios for the complete 2025 core package.
+"""Lifecycle of the current core: deduction, tax, interest closure, projection.
 
-Each synthetic workspace names the same committed content fixture, proves
-forward/reference parity, and pins the read-only derive CLI report. Together
-they cover standard deduction selection, interest composition closure, and
-the first tax-bracket crossing without any personal source material.
+The scenario fixtures named a removed ``package.core-calculations.json`` and
+their committed CLI reports byte-compared that snapshot. Those comparisons
+are history. The same outcomes run here through ``live_coordinate_run``
+(``tests.test_w2g_gambling._run``). Tax figures are the reference outputs
+for the same returns. Forward/reference parity of an embedded scenario is
+``tests/tax/test_track3_line1a_rule.py``.
 """
 
 from __future__ import annotations
 
-import json
-import subprocess
-import sys
 import unittest
-from pathlib import Path
-from typing import Any, cast
+from decimal import Decimal
 
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.reference_runner import run_reference
-from packages.derivation.runner import run
-from packages.derivation.runners.derive import _context, load_scenario
+from tests import core_v1
+from tests.helpers import current_core_returns as returns
+from tests.helpers.current_core_upgrade import base_return
+from tests.test_form_1099_withholding import _assert
+from tests.test_w2g_gambling import _run
+from tests.tax.test_track2_line2b import itemized_mortgage, record_family_amount
 
-
-SCENARIOS = Path("packages/sample_data/tax/scenarios")
-NAMES = (
-    "single_standard_deduction",
-    "mfj_standard_deduction",
-    "standard_deduction_age_blind",
-    "itemized_deduction_override",
-    "unclosed_interest_composition",
-    "tax_bracket_boundaries",
-    "acm_a1_unpinned_content",
-)
+P = "tax.us.2025."
+STANDARD = "demo.form1040.standard_deduction"
+LINE_12E = P + "deductions.line-12e"
+TAXABLE = P + "income.taxable-income"
+TAX = P + "tax.total-tax"
+INTEREST = P + "interest.taxable-total"
+UNPINNED = "tax.us.2025.unpinned_result"
+UNPINNED_RULE = "tax.us.2025.rule.unpinned-hack"
 
 
-def _publications(result: Any) -> list[dict[str, Any]]:
-    return sorted((publication.finding for publication in result.publications), key=lambda finding: finding["id"])
+def _wages(acts: list[dict[str, object]], amount: float) -> None:
+    prefix = P + "w2.box1-wages|"
+    hits = 0
+    for act in acts:
+        payload = act.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        finding = payload.get("finding")
+        member = payload.get("member")
+        if finding is None and isinstance(member, dict):
+            finding = member.get("finding")
+        if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(prefix):
+            finding["value"] = amount
+            hits += 1
+    if hits != 1:
+        _assert(acts, "demo.track6.wages", P + "w2.box1-wages", (), amount)
 
 
 class Track6IntegrationScenarios(unittest.TestCase):
-    maxDiff = None
+    def test_single_return_matches_the_reference(self) -> None:
+        run = _run(returns.base_return(), "demo.track6.single")
+        self.assertEqual(run.value(STANDARD), Decimal("15750"))
+        self.assertEqual(run.value(TAXABLE), Decimal("34250"))
+        self.assertEqual(run.value(TAX), Decimal("3875"))
+        self.assertNotIn(UNPINNED, run.pubs)
 
-    def _path(self, name: str) -> Path:
-        return SCENARIOS / name / "scenario.json"
+    def test_wages_120000_crosses_a_bracket(self) -> None:
+        # Reference demo/coverage/wages-120000. Taxable income is past the
+        # 22 percent bracket's 103,350 ceiling; the removed fixture's 11,600
+        # ceiling is not the current schedule.
+        acts = returns.base_return()
+        _wages(acts, 120000.0)
+        run = _run(acts, "demo.track6.bracket")
+        self.assertEqual(run.value(TAXABLE), Decimal("104250"))
+        self.assertEqual(run.value(TAX), Decimal("17867"))
 
-    def _cli(self, name: str) -> dict[str, Any]:
-        completed = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "packages.derivation.runners.derive",
-                "--scenario",
-                str(self._path(name)),
-                "--json",
-                "--legacy-tree",
-            ],
-            check=True,
-            text=True,
-            capture_output=True,
+    def test_itemized_mortgage_matches_the_reference(self) -> None:
+        acts = returns.base_return()
+        _wages(acts, 120000.0)
+        acts = itemized_mortgage(acts, 24000.0)
+        run = _run(acts, "demo.track6.itemized")
+        self.assertEqual(run.value(STANDARD), Decimal("15750"))
+        self.assertEqual(run.value(LINE_12E), Decimal("24000"))
+        self.assertEqual(run.value(TAXABLE), Decimal("96000"))
+        self.assertEqual(run.value(TAX), Decimal("16040"))
+
+    def test_age_and_blindness_add_two_boxes(self) -> None:
+        acts = returns.base_return()
+        _assert(acts, "demo.track6.age", P + "taxpayer-over-65", (), True)
+        _assert(acts, "demo.track6.blind", P + "taxpayer-blind", (), True)
+        _assert(acts, "demo.track6.ssn", P + "senior-deduction.taxpayer-valid-ssn", (), "yes")
+        run = _run(acts, "demo.track6.age-blind")
+        self.assertEqual(run.value(STANDARD), Decimal("19750"))
+        self.assertEqual(run.value(TAXABLE), Decimal("24250"))
+        self.assertEqual(run.value(TAX), Decimal("2675"))
+
+    def test_unclosed_interest_blocks_line_2b(self) -> None:
+        acts = record_family_amount(
+            base_return(), "non-form-interest", 10.0, close=False, tag="nf",
         )
-        return cast(dict[str, Any], json.loads(completed.stdout))
+        run = _run(acts, "demo.track6.unclosed")
+        self.assertNotIn(INTEREST, run.pubs)
+        blocked = {str(row["artifact_id"]): str(row["code"]) for row in run.blocked}
+        self.assertEqual(blocked[P + "rule.non-form-interest-subtotal"], "SOURCE_SET_UNCLOSED")
+        self.assertIn(P + "rule.form1040-line2b", blocked)
 
-    def test_all_scenarios_have_forward_reference_parity(self) -> None:
-        schemas = DerivationSchemas()
-        for name in NAMES:
-            with self.subTest(scenario=name):
-                context = _context(load_scenario(self._path(name)))
-                forward = run(context, schemas)
-                reference = run_reference(context, schemas)
-                self.assertEqual(_publications(forward), _publications(reference))
-                self.assertEqual(forward.blocked, reference.blocked)
-                self.assertEqual(forward.stop_reason, reference.stop_reason)
-
-    def test_cli_reports_match_committed_goldens(self) -> None:
-        for name in NAMES:
-            with self.subTest(scenario=name):
-                golden = self._path(name).parent / "expected" / "report.json"
-                self.assertEqual(self._cli(name), json.loads(golden.read_text("utf-8")))
-
-    def test_scenarios_cover_the_declared_lifecycle_outcomes(self) -> None:
-        expected = {
-            "single_standard_deduction": {"tax.us.2025.tax.total-tax": "3968"},
-            "mfj_standard_deduction": {"tax.us.2025.interest.taxable-total": "100", "tax.us.2025.tax.total-tax": "6748"},
-            "standard_deduction_age_blind": {"demo.form1040.standard_deduction": "19000"},
-            "itemized_deduction_override": {"tax.us.2025.deductions.total": "35000"},
-            "tax_bracket_boundaries": {"tax.us.2025.income.taxable-income": "11601", "tax.us.2025.tax.total-tax": "1160"},
-        }
-        for name, symbols in expected.items():
-            with self.subTest(scenario=name):
-                report = self._cli(name)
-                published = {entry["symbol"]: entry["value"] for entry in report["published"]}
-                for symbol, value in symbols.items():
-                    self.assertEqual(published[symbol], value)
-
-        unclosed = self._cli("unclosed_interest_composition")
-        blocked = {entry["artifact_id"]: entry["code"] for entry in unclosed["blocked"]}
-        self.assertEqual(blocked["tax.us.2025.rule.non-form-interest-subtotal"], "SOURCE_SET_UNCLOSED")
-        for rule_id in (
-            "tax.us.2025.rule.form1040-line2b",
-            "tax.us.2025.rule.form1040-line9",
-            "tax.us.2025.rule.form1040-line11",
-            "tax.us.2025.rule.form1040-line15",
-            "tax.us.2025.rule.form1040-line16",
-        ):
-            self.assertEqual(blocked[rule_id], "DEPENDENCY_ABSENT")
-
-    def test_acm_a1_projects_only_adopted_members(self) -> None:
-        # Exclusive execution projection (ADR-0027 decision 7 / PMR-1): a
-        # co-located rule that is not a package member must not reach any
-        # execution surface. The scenario adopts the core package while a
-        # sibling unpinned rule publishes tax.us.2025.unpinned_result; that
-        # symbol must be absent from the report. Committed-golden equality is
-        # asserted by test_cli_reports_match_committed_goldens (NAMES).
-        report = self._cli("acm_a1_unpinned_content")
-        published_symbols = {entry["symbol"] for entry in report["published"]}
-        self.assertNotIn("tax.us.2025.unpinned_result", published_symbols)
+    def test_an_unpinned_rule_is_not_a_package_member(self) -> None:
+        members = {member["id"] for member in core_v1.package()["members"]}
+        self.assertNotIn(UNPINNED_RULE, members)
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@
           "version": "v1"
         }
       ],
-      "finding_id": "finding:derived:d42720a0eafd9096f5c8979c",
+      "finding_id": "finding:derived:93204ee4cc7889da0e74f4e8",
       "kind": "derived",
       "produced_by": {
         "id": "tax.us.2025.rule.f1099int-b1-subtotal",
@@ -89,7 +89,7 @@
   },
   "published": [
     {
-      "finding_id": "finding:derived:d42720a0eafd9096f5c8979c",
+      "finding_id": "finding:derived:93204ee4cc7889da0e74f4e8",
       "symbol": "tax.us.2025.interest.b1-subtotal",
       "value": "0"
     }

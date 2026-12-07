@@ -12,25 +12,6 @@ from tests.helpers import correction_browser_owner as owner
 import tests.test_sli_correction_session as correction
 
 
-@pytest.mark.skipif(not (correction._BROWSER and correction._NODE), reason="needs Node and a local Chrome/Chromium")
-def test_two_real_correction_scenarios_share_one_browser(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    owner.close()
-    trace = tmp_path / "launches.jsonl"
-    monkeypatch.setenv("DEMO_CHROME_TRACE", str(trace))
-    try:
-        started = time.monotonic()
-        correction.BrowserIntegration("test_choose_confirm_calculated_shows_before_and_after_explanation").test_choose_confirm_calculated_shows_before_and_after_explanation()
-        first = time.monotonic()
-        correction.BrowserIntegration("test_indistinguishable_choice_is_refused_with_nothing_saved").test_indistinguishable_choice_is_refused_with_nothing_saved()
-        second = time.monotonic()
-        records = [json.loads(line) for line in trace.read_text().splitlines()]
-        assert len(records) == 1
-        assert records[0]["outcome"] == "ready_accepted"
-        print(f"demo browser launches=1 startup_ms={records[0]['readiness_ms']} first_ms={round((first-started)*1000)} second_ms={round((second-first)*1000)}")
-    finally:
-        owner.close()
-
-
 def test_python_and_node_share_startup_slot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import os
     import select

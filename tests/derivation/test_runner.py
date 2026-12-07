@@ -155,9 +155,14 @@ class PinsProvenance(RunnerFixture):
         self.assertIn("operation-semantics", roles)  # round canon
         self.assertIn("adoption", roles)
         self.assertIn("governance", roles)
-        # Every pin is role-bearing (no bare id bags).
+        # Every pin is role-bearing (no bare id bags). Input pins carry origin;
+        # every other role must not.
         for pin in wages_pub.finding["pins"]:
-            self.assertEqual(set(pin), {"role", "id", "version"})
+            if pin["role"] == "input":
+                self.assertEqual(set(pin), {"role", "id", "version", "origin"})
+                self.assertIn(pin["origin"], {"assertion", "declared_default", "derived"})
+            else:
+                self.assertEqual(set(pin), {"role", "id", "version"})
 
     def test_collected_source_findings_are_pinned(self) -> None:
         result = run(self.context(), self.schemas)
@@ -214,7 +219,13 @@ class RecordIntegration(RunnerFixture):
             self.assertEqual(stream.open_runs(), {})  # started + completed pair
             standing = stream.standings()["run.1"]
             assert standing.closing is not None
-            symbols = {p["symbol"] for p in standing.closing["published"]}
+            # Published symbols live on dispositions; the record has no
+            # top-level published array.
+            symbols = {
+                row["symbol"]
+                for row in standing.closing["dispositions"]
+                if row["disposition"] == "published"
+            }
             self.assertEqual(symbols, {"demo.form1040.line1a", "demo.form1040.line16"})
             self.assertEqual(len(result.publications), 2)
 

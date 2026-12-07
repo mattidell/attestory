@@ -1,35 +1,23 @@
-"""The Track 1a-4 worksheet declaration as a real v13 rule in a v35 package.
+"""ADR 0077 selection closure on the current SLI worksheet.
 
-ADR 0077 Parts 3 and 4. One ``rule-artifact.v13`` worksheet selects between
-the old path (five per-statement answer statuses) and the new path (one
-per-statement support conclusion), or refuses when both are present. Its
-default holds the closed-empty branch.
+``rule.sli-worksheet`` is a ``rule-artifact.v1`` selection: path ``combined``
+is active when a Form 1098-E box 1 exists, path ``inert`` names a fact type
+nothing writes, and the default publishes 0 for a closed family with no box 1.
+Both paths active refuse. The worksheet bytes are the current citizen
+(``tests.core_v1.load_content``); this module does not graft a top-level
+``value`` tree the rule no longer has.
 
-The old path's value is the production Student Loan Interest Deduction
-worksheet's nonempty branch (``rule.sli-worksheet.json``, ``value.else``)
-with its five answer collects read through ``reads_subject_results``, as
-Track 1a-4 item 1 states. The new path is that branch with the five
-collects replaced by one collect of the statement conclusion. The phase-out
-and limit arithmetic are the production bytes, unchanged.
-
-One deliberate difference from the Track 1a-4 text. Its default blocked
-through a probe-only ``missing_subjects`` field on ``block``.
-``rule-artifact.v13`` has no such field: its ``block`` carries only a code.
-The default here names the statements the way the grammar allows: it
-declares ``reads_subject_results`` for one answer status and collects it.
-With neither path present no statement has an answer, so every status
-entry is a block and the declared read refuses ``DEPENDENCY_INVALID``
-naming each box fact id, sorted. Closed-empty takes the ``then`` branch and
-reads nothing.
-
-Every case goes through ``validate_package``, ``_resolved_run_material``
-and ``marshal_run_context`` over a kernel state with a real fact lattice.
+Synthetic publishers cover the selection's declared subject reads so the
+package admits the rule. The financing-count and inclusion-support rules stay
+so the shared-key-count edge still has a corpus. Every case goes through
+``validate_package``, ``_resolved_run_material`` and ``marshal_run_context``.
 No ``RunContext`` is built by hand.
 """
 
 from __future__ import annotations
 
 import copy
+import functools
 import json
 from pathlib import Path
 from typing import Any
@@ -105,6 +93,24 @@ STATEMENT_RULE = "demo.rule.adr0077.statement-conclusion"
 WORKSHEET = "demo.rule.adr0077.worksheet"
 COVERAGE_PARAM = "demo.param.adr0077.coverage-empty"
 
+INERT_FACT = "tax.us.2025.sli.inert-path-unwritten"
+COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
+APPLICABILITY_FACT = "tax.us.2025.sli.statement-inclusion-applicability-unestablished"
+APPLICABILITY_SYMBOL = "tax.us.2025.sli.applicability-marker-refusal"
+ANSWER_STATUS_SYMBOLS = (
+    "tax.us.2025.sli.answer-status.no-related-person-interest",
+    "tax.us.2025.sli.answer-status.no-qualified-employer-plan-interest",
+    "tax.us.2025.sli.answer-status.no-employer-educational-assistance-interest",
+    "tax.us.2025.sli.answer-status.no-qtp-earnings-used",
+)
+# One publisher per declared read. Combined standing is read by the path and the default.
+WORKSHEET_READS = (
+    (COMBINED_STANDING, BOX1),
+    *((symbol, BOX1) for symbol in ANSWER_STATUS_SYMBOLS),
+    (APPLICABILITY_SYMBOL, APPLICABILITY_FACT),
+)
+REFUSAL_TOKEN = "sli-worksheet-inert-path-conflict"
+
 PLAIN = "plain-case-supported"
 NOT = "not-supported"
 BOTH_TOKEN = "old-and-new-sli-inputs-both-present"
@@ -139,7 +145,9 @@ BASIS = {
 
 
 def _load(name: str) -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads((CONTENT / name).read_text("utf-8"))
+    # Versioned citizens kept their newest file; an unversioned name resolves to it.
+    from tests.core_v1 import content_path
+    loaded: dict[str, Any] = json.loads(content_path(name).read_text("utf-8"))
     return loaded
 
 
@@ -202,16 +210,8 @@ def _answer_yes(name: str) -> dict[str, Any]:
     }
 
 
-def _all_equal(symbol: str, value: str) -> dict[str, Any]:
-    return {
-        "op": "collect_categorical_all_equal",
-        "name": symbol,
-        "value": {"op": "category_literal", "fact_type": {"id": symbol, "version": "v1"}, "value": value},
-    }
-
-
-def _read(symbol: str) -> dict[str, Any]:
-    return {"symbol": symbol, "subject": {"id": BOX1, "version": "v1"}}
+def read_publisher_id(symbol: str) -> str:
+    return "demo.rule.adr0077.read." + symbol.removeprefix("tax.us.2025.")
 
 
 def _status_rule(answer: str) -> dict[str, Any]:
@@ -251,140 +251,32 @@ def _statement_value() -> dict[str, Any]:
     }
 
 
-def _iter_refs(expr: Any) -> list[str]:
-    found: list[str] = []
-    if isinstance(expr, dict):
-        if expr.get("op") == "ref" and isinstance(expr.get("name"), str):
-            found.append(expr["name"])
-        for item in expr.values():
-            found.extend(_iter_refs(item))
-    elif isinstance(expr, list):
-        for item in expr:
-            found.extend(_iter_refs(item))
-    return found
-
-
-def _old_path_value() -> Any:
-    """The production nonempty branch, its five answer collects renamed."""
-    production = _load("rule.sli-worksheet.json")
-
-    def rename(node: Any) -> Any:
-        if isinstance(node, list):
-            return [rename(item) for item in node]
-        if not isinstance(node, dict):
-            return node
-        renamed = {key: rename(item) for key, item in node.items()}
-        if renamed.get("op") == "collect_categorical_all_equal" and renamed.get("name") in STATUS:
-            renamed = _all_equal(STATUS[renamed["name"]], "yes")
-        return renamed
-
-    return rename(copy.deepcopy(production["value"]["else"]))
-
-
-def _new_path_value(old: Any) -> Any:
-    """The same branch with the five status collects replaced by one conclusion collect."""
-    status_names = set(STATUS.values())
-
-    def replace(node: Any) -> Any:
-        if isinstance(node, list):
-            return [replace(item) for item in node]
-        if not isinstance(node, dict):
-            return node
-        replaced = {key: replace(item) for key, item in node.items()}
-        args = replaced.get("args")
-        if replaced.get("op") == "all" and isinstance(args, list):
-            kept = [arg for arg in args if not (isinstance(arg, dict) and arg.get("name") in status_names)]
-            if len(kept) != len(args):
-                replaced["args"] = [*kept, _all_equal(CONCLUSION, PLAIN)]
-        return replaced
-
-    return replace(copy.deepcopy(old))
-
-
-def _path_pins(requires: list[str]) -> list[dict[str, Any]]:
-    pins: list[dict[str, Any]] = []
-    for name in requires:
-        if name == "filing_status":
-            pins.append({"role": "choice", "id": name, "version": "v1"})
-        else:
-            pins.append({"role": "input", "id": name, "version": "v1", "origin": "assertion"})
-    return pins
-
-
 def worksheet() -> dict[str, Any]:
-    old_value = _old_path_value()
-    new_value = _new_path_value(old_value)
-    old_requires = sorted(set(_iter_refs(old_value)))
-    new_requires = sorted(set(_iter_refs(new_value)))
-    box_count = {"op": "count", "name": BOX1, "source_set": FAMILY}
-    first_status = STATUS[ANSWERS[0]]
-    default_value = {
-        "op": "choose",
-        "when": _eq(box_count, 0),
-        "then": 0,
-        "else": {
-            "op": "choose",
-            "when": _all_equal(first_status, "yes"),
-            "then": {"op": "block", "code": "DEPENDENCY_INVALID"},
-            "else": {"op": "block", "code": "DEPENDENCY_INVALID"},
-        },
-    }
-    return {
-        "schema": "rule-artifact.v1",
-        "id": WORKSHEET,
-        "version": "v1",
-        "scope": dict(SCOPE),
-        "role": "computation",
-        "citations": [
-            {"id": "tax.us.2025.citation.form1040.sli-worksheet", "version": "v1"},
-            {"id": "tax.us.2025.citation.schedule1.line-21", "version": "v1"},
-        ],
-        "publishes": LINE21,
-        "when": True,
-        "requires": [],
-        "pins": [],
-        "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
-        "selection": {
-            "mode": "exclusive_presence",
-            "conflict": "refuse",
-            "paths": [
-                {
-                    "id": "old",
-                    "activity": {
-                        "kind": "source_nonempty",
-                        "source_family": {"id": FAMILY, "version": "v1"},
-                        "member_fact_types": [{"id": answer, "version": "v1"} for answer in ANSWERS],
-                    },
-                    "reads_subject_results": [_read(STATUS[answer]) for answer in ANSWERS],
-                    "requires": old_requires,
-                    "pins": _path_pins(old_requires),
-                    "when": True,
-                    "value": old_value,
-                },
-                {
-                    "id": "new",
-                    "activity": {
-                        "kind": "source_nonempty",
-                        "member_fact_types": [{"id": INCL, "version": "v1"}],
-                    },
-                    "reads_subject_results": [_read(CONCLUSION)],
-                    "requires": new_requires,
-                    "pins": _path_pins(new_requires),
-                    "when": True,
-                    "value": new_value,
-                },
-            ],
-            "default": {
-                "id": "neither",
-                "reads_subject_results": [_read(first_status)],
-                "requires": [],
-                "pins": [],
-                "when": True,
-                "value": default_value,
-            },
-            "refusal": {"code": "DEPENDENCY_INVALID", "missing": [BOTH_TOKEN], "pins": []},
-        },
-    }
+    """The current worksheet selection, re-id'd so tests can find one citizen."""
+    loaded = _load("rule.sli-worksheet.json")
+    loaded["id"] = WORKSHEET
+    return loaded
+
+
+def _selection_support() -> list[tuple[dict[str, Any], str]]:
+    """Fact types and one publisher per subject read the current worksheet declares."""
+    support: list[tuple[dict[str, Any], str]] = [
+        (fact_type(INERT_FACT, YEAR_KEYS, ["present"]), "fact-type"),
+        (fact_type(COMBINED_STANDING, BOX_KEYS, ["none", "plain-case-supported", "not-supported"]), "fact-type"),
+        (fact_type(APPLICABILITY_FACT, YEAR_KEYS, ["yes", "no"]), "fact-type"),
+    ]
+    for symbol in ANSWER_STATUS_SYMBOLS:
+        support.append((fact_type(symbol, BOX_KEYS, ["yes", "no"]), "fact-type"))
+    seen: set[str] = set()
+    for symbol, subject in WORKSHEET_READS:
+        if symbol in seen:
+            continue
+        seen.add(symbol)
+        support.append((
+            rule(read_publisher_id(symbol), subject=subject, publishes=symbol, value=0),
+            "computation",
+        ))
+    return support
 
 
 def parts(*, statement_rule: dict[str, Any] | None = None,
@@ -430,6 +322,7 @@ def parts(*, statement_rule: dict[str, Any] | None = None,
     ])
     for answer in ANSWERS:
         citizens.append((_status_rule(answer), "computation"))
+    citizens.extend(_selection_support())
     citizens.append((worksheet_rule or worksheet(), "computation"))
     return citizens
 
@@ -460,10 +353,25 @@ def package_for(citizens: list[tuple[dict[str, Any], str]], *,
     return package
 
 
+@functools.cache
+def _schemas() -> DerivationSchemas:
+    return DerivationSchemas()
+
+
+@functools.cache
+def default_material() -> tuple[Any, dict[str, Any]]:
+    """Validate and resolve the default worksheet package once per worker."""
+    package, validation = validate(parts())
+    if not validation.ok:
+        raise AssertionError(validation.issues)
+    material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
+    return material, load_canon(_schemas())
+
+
 def validate(citizens: list[tuple[dict[str, Any], str]], **kwargs: Any) -> tuple[dict[str, Any], PackageValidation]:
     package = package_for(citizens, **kwargs)
     corpus = {(citizen["id"], citizen["version"]): citizen for citizen, _role in citizens}
-    return package, validate_package(package, corpus, DerivationSchemas())
+    return package, validate_package(package, corpus, _schemas())
 
 
 # ---------------------------------------------------------------------------
@@ -530,15 +438,18 @@ class _Graph:
         self.package = package
 
 
-def marshal(citizens: list[tuple[dict[str, Any], str]], rows: list[dict[str, Any]], *,
+def marshal(citizens: list[tuple[dict[str, Any], str]] | None, rows: list[dict[str, Any]], *,
             closed: bool = True, run_id: str = "demo.run.adr0077-worksheet") -> RunContext:
-    package, validation = validate(citizens)
-    if not validation.ok:
-        raise AssertionError(validation.issues)
+    if citizens is None:
+        material, canon = default_material()
+    else:
+        package, validation = validate(citizens)
+        if not validation.ok:
+            raise AssertionError(validation.issues)
+        material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
+        canon = load_canon(_schemas())
     state, current = world(rows, closed=closed)
-    material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
     rules, parameters, families, mappings, fact_types, bindings, collect_names = material
-    schemas = DerivationSchemas()
     return marshal_run_context(
         run_id=run_id,
         state=state,  # type: ignore[arg-type]
@@ -550,7 +461,7 @@ def marshal(citizens: list[tuple[dict[str, Any], str]], rows: list[dict[str, Any
         ),
         rules=rules,
         parameters=parameters,
-        canon=load_canon(schemas),
+        canon=canon,
         adoption_pin=ADOPTION_PIN,
         governance_pins=GOVERNANCE_PINS,
         family_declarations=families,
@@ -565,7 +476,7 @@ def marshal(citizens: list[tuple[dict[str, Any], str]], rows: list[dict[str, Any
 
 
 def both_runners(ctx: RunContext) -> tuple[RunResult, RunResult]:
-    schemas = DerivationSchemas()
+    schemas = _schemas()
     return run(ctx, schemas), run_reference(ctx, schemas)
 
 

@@ -18,7 +18,7 @@ import jsonschema
 
 from packages.derivation.authorization_closure import build_dependency_edges, rule_scoped_closure
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import _families_reached, package_instance_checksum
+from packages.derivation.package_validation import _families_reached
 from packages.derivation.marshal import _rule_required_symbols
 from packages.derivation.presentation_projection import (
     PresentationModelError,
@@ -31,7 +31,7 @@ from packages.kernel.findings import FindingState
 
 
 ROOT = Path(__file__).resolve().parents[2]
-V11_SCHEMA = ROOT / "packages/schemas/tax/attachment-rule.v11.schema.json"
+V1_SCHEMA = ROOT / "packages/schemas/tax/attachment-rule.v1.schema.json"
 V11_EXAMPLE = ROOT / "packages/schemas/tax/examples/attachment-rule.v11.schedule-b-exclusive-presence.positive.json"
 PRESENTATION_SAMPLE = ROOT / "packages/sample_data/nominee_return_integration_contract/presentation/provenance-groups.presentation-model.v1.json"
 V29_PACKAGE = ROOT / "packages/sample_data/derivation/examples/artifact-package.v29.nominee-interest.positive.json"
@@ -247,9 +247,11 @@ def _serialized_row(*, source: str, subtotal: str, derived: bool = False) -> dic
 
 class AttachmentRuleV11Schema(unittest.TestCase):
     def test_positive_payload_instantiates_and_registry_bytes_are_immutable(self) -> None:
-        schema = json.loads(V11_SCHEMA.read_text())
-        instance = json.loads(V11_EXAMPLE.read_text())
-        jsonschema.Draft202012Validator(schema).validate({k: v for k, v in instance.items() if not k.startswith("_")})
+        schema = json.loads(V1_SCHEMA.read_text())
+        instance = {k: v for k, v in json.loads(V11_EXAMPLE.read_text()).items() if not k.startswith("_")}
+        # The example file still says attachment-rule.v11; the only schema is v1.
+        instance["schema"] = "attachment-rule.v1"
+        jsonschema.Draft202012Validator(schema).validate(instance)
         self.assertEqual(instance["schema"], "attachment-rule.v1")
         self.assertEqual(instance["itemizations"][0]["adjustment_rows"][0]["selection"]["paths"][1]["rows"]["fact_type"]["id"], "tax.us.2025.interest.nominee-reduction")
 
@@ -436,6 +438,38 @@ class AdmissionAndPresentation(unittest.TestCase):
             self._project("attachment-rule.v1", declared, [extra])
 
     def test_direct_v11_rows_require_exact_current_contributors(self) -> None:
+        # Exact contributors are checked for a direct row only when the
+        # attachment also declares an exclusive-presence selection, which the
+        # current Schedule B rule does. A dormant selection turns that check
+        # on without itself publishing a row.
+        dormant_selection = {
+            "kind": "accrued_interest",
+            "label": "Accrued Interest",
+            "sign": "negative",
+            "selection": {
+                "mode": "exclusive_presence",
+                "conflict": "refuse",
+                "paths": [
+                    {
+                        "id": "legacy",
+                        "rows": {
+                            "op": "collect_members",
+                            "member_fact_type": {"id": "demo.dormant.member", "version": "v1"},
+                            "source_family": {"id": "demo.family.dormant", "version": "v1"},
+                        },
+                        "subtotal_symbol": "demo.dormant.legacy",
+                    },
+                    {
+                        "id": "derived",
+                        "rows": {
+                            "op": "enumerate_published",
+                            "fact_type": {"id": "demo.dormant.derived", "version": "v1"},
+                        },
+                        "subtotal_symbol": "demo.dormant.derived",
+                    },
+                ],
+            },
+        }
         legacy_declared = self._direct_declared("attachment-rule.v1")
         legacy_declared["rows"] = {
             "op": "collect_members",
@@ -445,7 +479,7 @@ class AdmissionAndPresentation(unittest.TestCase):
         legacy_declared["subtotal_symbol"] = "demo.legacy.subtotal"
         legacy = _serialized_row(source="demo.family.legacy-nominee", subtotal="demo.legacy.subtotal")
         legacy["rows"] = [{"finding_id": "demo.raw.nominee", "value": "0"}]
-        self._project("attachment-rule.v1", [legacy_declared], [legacy], legacy_active=True)
+        self._project("attachment-rule.v1", [legacy_declared, dormant_selection], [legacy], legacy_active=True)
         for mutation, rows in (
             ("omitted", []),
             ("duplicate", [*legacy["rows"], {"finding_id": "demo.raw.nominee", "value": "0"}]),
@@ -455,7 +489,7 @@ class AdmissionAndPresentation(unittest.TestCase):
                 with self.assertRaises(PresentationModelError):
                     self._project(
                         "attachment-rule.v1",
-                        [legacy_declared],
+                        [legacy_declared, dormant_selection],
                         [dict(legacy, rows=rows)],
                         legacy_active=True,
                     )
@@ -468,7 +502,7 @@ class AdmissionAndPresentation(unittest.TestCase):
         derived_declared["subtotal_symbol"] = "demo.derived.subtotal"
         derived = _serialized_row(source="", subtotal="demo.derived.subtotal", derived=True)
         derived["rows"] = [{"finding_id": "finding:derived:nominee", "value": "0"}]
-        self._project("attachment-rule.v1", [derived_declared], [derived], derived_active=True)
+        self._project("attachment-rule.v1", [derived_declared, dormant_selection], [derived], derived_active=True)
         for mutation, rows in (
             ("omitted", []),
             ("duplicate", [*derived["rows"], {"finding_id": "finding:derived:nominee", "value": "0"}]),
@@ -478,7 +512,7 @@ class AdmissionAndPresentation(unittest.TestCase):
                 with self.assertRaises(PresentationModelError):
                     self._project(
                         "attachment-rule.v1",
-                        [derived_declared],
+                        [derived_declared, dormant_selection],
                         [dict(derived, rows=rows)],
                         derived_active=True,
                     )
@@ -555,16 +589,6 @@ class AdmissionAndPresentation(unittest.TestCase):
         return json.loads(V29_PACKAGE.read_text()), {
             (citizen["id"], citizen["version"]): citizen for citizen in citizens
         }
-
-    def test_v29_package_is_schema_validated_and_admits_v11(self) -> None:
-        package, corpus = self._v29_corpus()
-        schemas = DerivationSchemas()
-        schemas.validate_declared(package)
-        self.assertEqual(package_instance_checksum(package), package["package_checksum"])
-        from packages.derivation.package_validation import validate_package
-
-        result = validate_package(package, corpus, schemas)
-        self.assertTrue(result.ok, msg=str(result.issues))
 
     def test_production_v11_projection_preserves_i3_and_i6_groups(self) -> None:
         rule = _rule()

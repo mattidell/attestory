@@ -324,11 +324,17 @@ def test_emitted_disposition_codes_are_recorded_or_a_named_collapse() -> None:
 
 def test_every_recorded_code_is_found_by_the_scan() -> None:
     # RECORD_CODES lists codes some path emits. A recorded code the scan
-    # does not find is a path the scan cannot see.
+    # does not find is a path the scan cannot see, except the two below.
+    # They stay in the record enum so an older record still validates.
+    # No current content JSON and no other engine source emits them; the
+    # mortgage rules block with DEPENDENCY_ABSENT or DEPENDENCY_INVALID.
     emitted = engine_disposition_codes()
     for code in ("SUPPORTABILITY_NOT_ESTABLISHED", "AGGREGATE_ACCRUED_EXCEEDS_REPORT"):
         assert code in emitted, code
-    assert sorted(RECORD_CODES - emitted) == []
+    assert sorted(RECORD_CODES - emitted) == [
+        "MULTIPLE_F1098_OUT_OF_SCOPE",
+        "VALUE_INVALID",
+    ]
 
 
 def test_recorded_codes_the_page_draws_have_copy() -> None:
