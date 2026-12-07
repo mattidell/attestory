@@ -8,9 +8,10 @@ other modules (the gambling, W-2G and interest tests).
 
 Stage 2A-3: the v61, v62 and v63 regressions compared removed packages and are retired
 (docs/archive/stage-2a3-retired/core-b.md). On the current core (v1) the attachment
-survey still flags exactly ``KNOWN_GAP_ATTACHMENTS_V63``, each pinned live. The bound-line
-survey flags sets it over-approximates; the live cases are in tests/test_collect_closure.py
-and tests/test_closure_live_confirmation.py.
+survey still flags exactly ``KNOWN_GAP_ATTACHMENTS_V63`` (each pinned live), and the
+bound-line survey still flags exactly ``KNOWN_BOUND_LINE_SURVEY_V1`` (disjoint from
+``KNOWN_GAP_LINE_2B``), catching any new unguarded bound-line collect. The live cases
+are in tests/test_collect_closure.py and tests/test_closure_live_confirmation.py.
 """
 
 from __future__ import annotations
@@ -123,6 +124,34 @@ def _flagged_attachments(package: Path) -> set[str]:
     return {e["source_set"] for e in out["inventory"] if e["reaches_attachments_unguarded"]}
 
 
+# Bound-line source sets flagged by the static survey on core v1:
+# - Three sets from HELD_DOWNSTREAM still over-approximated by the static graph
+#   (f1099div.7 is now guarded directly on v1; the other three are confirmed live in
+#   tests/test_closure_live_confirmation.py and tests/test_closure_question_coverage.py).
+# - Six sets added after v63 whose closure/readiness guards live in nested expressions or
+#   downstream rules rather than a top-level require_closed on the collecting rule itself.
+# Pinning the exact set ensures any newly introduced unguarded bound-line collect fails here.
+KNOWN_BOUND_LINE_SURVEY_V1 = {
+    P + s for s in (
+        "f1098e.1",
+        "f1099b.b4",
+        "f1099b.covered-lt",
+        "f1099b.covered-st",
+        "f1099int.b8",
+        "f1099k",
+        "odc.child-roster",
+        "odc.relative-roster",
+        "w2-box2",
+    )
+}
+
+
 def test_current_core_attachment_known_gaps_are_exactly_what_remains() -> None:
     assert _flagged_attachments(PACKAGE) == KNOWN_GAP_ATTACHMENTS_V63
     assert KNOWN_GAP_ATTACHMENTS_V63 < KNOWN_GAP_ATTACHMENTS
+
+
+def test_current_core_bound_line_survey_has_no_new_unguarded_sets() -> None:
+    flagged = _flagged(PACKAGE)
+    assert flagged == KNOWN_BOUND_LINE_SURVEY_V1
+    assert flagged.isdisjoint(KNOWN_GAP_LINE_2B)
