@@ -267,13 +267,21 @@ def observe(core: Any, key: str) -> dict[str, Any]:
     for name in SYMBOLS:
         rows = rows_for(name)
         symbols[name] = base.num(rows[0].get("value")) if len(rows) == 1 else ([base.num(row.get("value")) for row in rows] or None)
+    # Later cores read some recorded answers through an "-effective" finding
+    # (the eic-claimable-derived milestone): the answer rule pins the effective
+    # finding, which pins the recorded answer. Follow that one hop.
+    effective_pins = {
+        str(row.get("id")): row.get("pins") or []
+        for symbol, rows in by_symbol.items() if symbol.split("|", 1)[0].endswith("-effective")
+        for row in rows
+    }
     asked = {}
     for label in ASK:
         rows = rows_for(ANSWER_SYMBOL[label])
         ids = asserted[label]
-        asked[label] = bool(rows) and any(
-            str(pin.get("id") or "") in ids for row in rows for pin in row.get("pins") or []
-        )
+        pins = [pin for row in rows for pin in row.get("pins") or []]
+        pins += [inner for pin in pins for inner in effective_pins.get(str(pin.get("id") or ""), [])]
+        asked[label] = bool(rows) and any(str(pin.get("id") or "") in ids for pin in pins)
     children: dict[str, dict[str, Any]] = {}
     for name in ("eic.child.counts", "eic.child.qualifies"):
         for row in rows_for(name):

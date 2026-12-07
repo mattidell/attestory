@@ -1,10 +1,17 @@
-"""Live coordinator credits for a qualifying child without a valid SSN, on core v102.
+"""Live coordinator credits for a qualifying child without a valid SSN.
 
-Each traced P0 case, plus single, qualifying surviving spouse, married filing
+Core v102 introduced the rule; the cases run on the current core (v1). Each
+traced P0 case, plus single, qualifying surviving spouse, married filing
 jointly, and unmarried head of household, matches a hand credit from the 2025
 table. The run goes through live_coordinate_run. Dropping the SSN test from
 rule.eic-child.counts, or adding it to rule.eic-child.qualifies, changes the
 credit of hoh/nossn/apart/more away from the self-only column.
+
+A head of household with a counted qualifying child who answered no to the
+separated-spouse question is now asked the married-taxpayer question core
+v103 added (Step 3 question 3), so this file's v102 hand does not decide
+those six cases; ``tests/test_eic_separated_married.py`` holds those
+filers to the later hand.
 """
 from __future__ import annotations
 
@@ -37,11 +44,18 @@ def _widened() -> list[str]:
     return found
 
 
-KEYS = [*probe.KEYS, *_widened()]
+# Decided by the married-taxpayer question core v103 added; see the docstring.
+MARRIED_QUESTION_KEYS = {
+    "hoh/ssn/no/more", "hoh/nossn/no/more", "hoh/both/no/lm", "hoh/both/no/ml",
+    "uhoh/ssn/no/more", "uhoh/nossn/no/more",
+}
+ALL_KEYS = [*probe.KEYS, *_widened()]
+assert MARRIED_QUESTION_KEYS <= set(ALL_KEYS)
+KEYS = [key for key in ALL_KEYS if key not in MARRIED_QUESTION_KEYS]
 
 
 def _core() -> Any:
-    return probe.h.Core("v102", "v100", "v100")
+    return probe.h.CURRENT
 
 
 def _run(key: str) -> Any:
