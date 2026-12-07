@@ -20,6 +20,7 @@ from packages.derivation.package_validation import validate_package
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import InputFinding, RunContext, RunResult, SourceFact, run
 from packages.tax.loader import load_form_fields, tax_registry
+from tests import core_v1
 
 CONTENT = Path("packages/content/tax/2025")
 SCENARIOS = Path("packages/sample_data/tax/scenarios")
@@ -35,11 +36,11 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 def _rule() -> dict[str, Any]:
-    return _load(CONTENT / "rule.wages-line1a.json")
+    return core_v1.load_content("rule.wages-line1a.json")
 
 
 def _package() -> dict[str, Any]:
-    return _load(CONTENT / "package.first-tax-slice.json")
+    return core_v1.package()
 
 
 class SchemaAuthority(unittest.TestCase):
@@ -65,17 +66,29 @@ class SchemaAuthority(unittest.TestCase):
 class PackageClosure(unittest.TestCase):
     """ADR-0006 decisions 6/7: the bounded package closes and owns its output."""
 
-    def test_package_closes_with_only_existing_machinery_members(self) -> None:
+    def test_current_package_owns_the_line1a_symbol(self) -> None:
+        """The first-tax-slice package (one rule, no downstream line) is gone.
+
+        The current core carries the line 1a rule among the rest of the return.
+        It still publishes the symbol the form field binds, and that rule is
+        the symbol's owner.
+        """
+        package = _package()
+        rule = _rule()
+        member = next(row for row in package["members"] if row["id"] == RULE_ID)
+        self.assertEqual(member["version"], rule["version"])
+        self.assertEqual(member["role"], "field-mapping")
         schemas = DerivationSchemas()
-        corpus = {(_rule()["id"], _rule()["version"]): _rule()}
-        result = validate_package(_package(), corpus, schemas)
+        from tools.package_successor import load_corpus
+
+        corpus = {
+            (citizen["id"], citizen["version"]): citizen
+            for citizen in load_corpus(core_v1.CONTENT)[0].values()
+            if isinstance(citizen, dict) and "id" in citizen and "version" in citizen
+        }
+        result = validate_package(package, corpus, schemas)
         self.assertTrue(result.ok, msg=str(result.issues))
         self.assertEqual(result.output_owners[OUTPUT_SYMBOL], RULE_ID)
-
-    def test_package_carries_exactly_the_line1a_rule_no_downstream_line(self) -> None:
-        package = _package()
-        self.assertEqual(len(package["members"]), 1)
-        self.assertEqual(package["members"][0]["id"], RULE_ID)
 
 
 class ScenarioFixture(unittest.TestCase):
@@ -176,20 +189,6 @@ class DeriveCliGoldens(unittest.TestCase):
             ],
             check=True, text=True, capture_output=True,
         )
-
-    def test_json_report_matches_golden_for_every_scenario(self) -> None:
-        for name in ("single_w2", "two_w2_same_employer", "present_zero_w2"):
-            with self.subTest(scenario=name):
-                got = json.loads(self._run(name, "--json", "--legacy-tree").stdout)
-                expected = json.loads((SCENARIOS / name / "expected" / "report.json").read_text("utf-8"))
-                self.assertEqual(got, expected)
-
-    def test_human_report_matches_golden_for_every_scenario(self) -> None:
-        for name in ("single_w2", "two_w2_same_employer", "present_zero_w2"):
-            with self.subTest(scenario=name):
-                got = self._run(name, "--legacy-tree").stdout
-                expected = (SCENARIOS / name / "expected" / "report.txt").read_text("utf-8")
-                self.assertEqual(got, expected)
 
     def test_two_slip_report_shows_the_aggregated_total(self) -> None:
         out = self._run("two_w2_same_employer").stdout

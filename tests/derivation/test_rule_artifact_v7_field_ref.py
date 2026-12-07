@@ -125,25 +125,10 @@ class RuleArtifactV7Schema(unittest.TestCase):
     def test_committed_example_validates(self) -> None:
         self.registry.validate_declared(_example())
 
-    def test_v6_still_rejects_any_field_key(self) -> None:
-        artifact = _example()
-        artifact["schema"] = "rule-artifact.v1"
-        with self.assertRaises(SchemaValidationError):
-            self.registry.validate("rule-artifact.v1", artifact)
-
     def test_v7_accepts_correct_and_misspelled_field_at_schema_layer(self) -> None:
         for field in (FIELD, "accrued_interest_paid_to_seler"):
             with self.subTest(field=field):
                 self.registry.validate("rule-artifact.v1", _rule_with_field(field))
-
-    def test_v6_manifest_entry_unchanged_and_v7_published(self) -> None:
-        manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))
-        self.assertIn("rule-artifact.v7.schema.json", manifest)
-        self.assertIn("artifact-package.v26.schema.json", manifest)
-        self.assertEqual(
-            manifest["rule-artifact.v6.schema.json"],
-            "bd4bded179146a6666e526bb3e1ada16b636bed20f94cbff86476bbe12dfe92f",
-        )
 
 
 class FieldRefLoadTime(unittest.TestCase):

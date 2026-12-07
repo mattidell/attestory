@@ -45,9 +45,10 @@ def _completed(run_id: str, record_id: str) -> dict[str, Any]:
         blocked=[],
         dispositions=[
             {"artifact_id": "demo.rule.wages-to-1040-line1a", "disposition": "published",
-             "pins": [{"role": "input", "id": "f.w2box1", "version": "v1"}]},
+             "finding_id": "f.line1a", "act_id": "a.line1a", "symbol": "demo.form1040.line1a",
+             "pins": [{"role": "input", "id": "f.w2box1", "version": "v1", "origin": "assertion"}]},
             {"artifact_id": "demo.rule.tax-table-line16", "disposition": "inapplicable", "guard_result": False,
-             "pins": [{"role": "input", "id": "f.line15", "version": "v1"}]},
+             "pins": [{"role": "input", "id": "f.line15", "version": "v1", "origin": "assertion"}]},
         ],
     )
 

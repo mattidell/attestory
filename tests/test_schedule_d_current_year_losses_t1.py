@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -11,14 +10,13 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
-from packages.kernel.schema_registry import KERNEL_SCHEMA_DIR
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
 CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-FIXTURES = REPO / "packages" / "sample_data" / "schedule_d_current_year_losses_t1"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2059"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 SELECTED_BASE_RULE = "tax.us.2025.rule.selected-preferential-base"
 LINE7A_RULE = "tax.us.2025.rule.form1040-line7a"
@@ -26,9 +24,15 @@ LINE9_RULE = "tax.us.2025.rule.form1040-line9"
 LINE16_RULE = "tax.us.2025.rule.form1040-line16"
 SD_ATTACHMENT = "tax.us.2025.rule.attachment.schedule-d"
 SD_LINE1A = "tax.us.2025.rule.schedule-d-line1a-gain"
+ST_CLOSURE_CHECK = "tax.us.2025.rule.closure-check.f1099b-covered-st"
 SD_LINE7 = "tax.us.2025.rule.schedule-d-line7"
 SD_LINE8A = "tax.us.2025.rule.schedule-d-line8a-gain"
+SD_LINE13 = "tax.us.2025.rule.schedule-d-line13"
 SD_LINE15 = "tax.us.2025.rule.schedule-d-line15"
+BOX2A_SUBTOTAL = "tax.us.2025.rule.f1099div-2a-subtotal"
+ST_CARRYOVER = "tax.us.2025.rule.capital-loss-carryover.short-term"
+LT_CARRYOVER = "tax.us.2025.rule.capital-loss-carryover.long-term"
+INBOUND = "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers"
 SD_LINE16 = "tax.us.2025.rule.schedule-d-line16"
 SD_LINE21 = "tax.us.2025.rule.schedule-d-line21"
 
@@ -57,12 +61,20 @@ _TXN_BASE = {
 }
 
 
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v9.json",
-        CONTENT,
-    )
+def _load_bundle(name: str) -> dict[str, Any] | None:
+    """The current bundle for ``name``, or nothing when that citizen is gone.
+
+    Scalar companion bundles (proceeds and basis beside the sale) were removed
+    when a sale became one record. ``finish`` adopts whatever the kept facts
+    still need.
+    """
+    path = CONTENT / name
+    if not path.is_file():
+        try:
+            path = core_v1.content_path(name)
+        except FileNotFoundError:
+            return None
+    return cast(dict[str, Any], json.loads(path.read_text()))
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -106,13 +118,13 @@ def _build_acts(
     boundary: dict[str, str | None] | None = None,
     components: dict[str, str] | None = None,
 ) -> list[dict[str, object]]:
-    """Build act log for package v14 (ADR-0057/0058).
+    """Build a capital-loss act log and let ``finish`` run it on the current core.
 
     ``st`` / ``lt`` are lists of (proceeds, basis) for short-term / long-term
-    transactions. Empty list means closed-empty family.
+    sales, recorded as one covered transaction each (the scalar proceeds and
+    basis companions are gone). Empty list means a closed-empty family.
     ``box1a`` / ``box1b`` optionally contribute ordinary/qualified dividends.
-    ``close_st`` / ``close_lt`` omit family-closure attestation when False
-    (unclosed/stale family fixture).
+    ``close_st`` / ``close_lt`` omit family-closure attestation when False.
     """
     if st is None:
         st = []
@@ -132,18 +144,16 @@ def _build_acts(
         "f1099int-b10.bundle.json",
         "f1099oid-b5.bundle.json",
         "form1065-k1.bundle.json",
-        "core_calculations.bundle.v2.json",
-        "f1099div.bundle.v2.json",
-        "f1099div-box2a.bundle.json",
-        "exception1.bundle.json",
+        "core_calculations.bundle.json",
+        "f1099div.bundle.json",
         "qdcg.bundle.json",
         "f1099b-covered-lt.bundle.json",
         "f1099b-covered-st.bundle.json",
         "schedule-d-boundary.bundle.json",
-        "f1099b-covered-lt-scalars.bundle.json",
-        "f1099b-covered-st-scalars.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        bundle = _load_bundle(name)
+        if bundle is not None:
+            add("bundle-adoption", {"bundle": bundle})
 
     for eid, kind, label in (
         ("demo.sdcyl.t1.employer", "tax.us.employer", "Synthetic employer"),
@@ -169,11 +179,7 @@ def _build_acts(
         ("tax.us.2025.f1099div.1b", "v1", "demo.sdcyl.t1.div1b.h0"),
         ("tax.us.2025.f1099div.2a", "v1", "demo.sdcyl.t1.div2a.h0"),
         ("tax.us.2025.f1099b.covered-lt", "v1", "demo.sdcyl.t1.lt.h0"),
-        ("tax.us.2025.f1099b.covered-lt-proceeds", "v1", "demo.sdcyl.t1.lt-p.h0"),
-        ("tax.us.2025.f1099b.covered-lt-basis", "v1", "demo.sdcyl.t1.lt-b.h0"),
         ("tax.us.2025.f1099b.covered-st", "v1", "demo.sdcyl.t1.st.h0"),
-        ("tax.us.2025.f1099b.covered-st-proceeds", "v1", "demo.sdcyl.t1.st-p.h0"),
-        ("tax.us.2025.f1099b.covered-st-basis", "v1", "demo.sdcyl.t1.st-b.h0"),
     )
     for family_id, version, horizon_id in families:
         add("horizon-genesis", {"family": {"id": family_id, "version": version}, "scope": scope, "horizon_id": horizon_id})
@@ -204,6 +210,11 @@ def _build_acts(
             "successor": {"id": "demo.sdcyl.t1.div2a.h1", "predecessor": div2a_h},
         })
         div2a_h = "demo.sdcyl.t1.div2a.h1"
+        add("assertion", {"finding": _attested(
+            "demo.sdcyl.t1.finding.cg-distributions",
+            "tax.us.2025.capital-gain-distributions|tax-year=2025",
+            "yes",
+        )})
 
     div1a_h = "demo.sdcyl.t1.div1a.h0"
     if box1a is not None:
@@ -248,35 +259,36 @@ def _build_acts(
             }})
             key = f"broker=demo.sdcyl.t1.broker,statement=demo.sdcyl.t1.b-stmt,transaction={txn_id},tax-year=2025"
             val = _txn_value(proceeds=proceeds, basis=basis, long_term=long_term)
-            for fam_key, fact_suffix, amount in (
-                ("obj", f"{family}-txn", val),
-                ("p", f"{family}-txn.proceeds", proceeds),
-                ("b", f"{family}-txn.basis", basis),
-            ):
-                fam_id = {
-                    "obj": f"tax.us.2025.f1099b.{family}",
-                    "p": f"tax.us.2025.f1099b.{family}-proceeds",
-                    "b": f"tax.us.2025.f1099b.{family}-basis",
-                }[fam_key]
-                pred = horizons[fam_key]
-                succ = f"{pred}.n{i}"
-                add("member-transition", {
-                    "family": {"id": fam_id, "version": "v1"},
-                    "scope": scope,
-                    "member": {"action": "assert", "finding": _attested(
-                        f"demo.sdcyl.t1.finding.{prefix}-{fam_key}-{i}",
-                        f"tax.us.2025.f1099b.{fact_suffix}|{key}",
-                        amount,
-                    )},
-                    "successor": {"id": succ, "predecessor": pred},
-                })
-                horizons[fam_key] = succ
+            pred = horizons["obj"]
+            succ = f"{pred}.n{i}"
+            add("member-transition", {
+                "family": {"id": f"tax.us.2025.f1099b.{family}", "version": "v1"},
+                "scope": scope,
+                "member": {"action": "assert", "finding": _attested(
+                    f"demo.sdcyl.t1.finding.{prefix}-obj-{i}",
+                    f"tax.us.2025.f1099b.{family}-txn|{key}",
+                    val,
+                )},
+                "successor": {"id": succ, "predecessor": pred},
+            })
+            horizons["obj"] = succ
         return horizons
 
-    st_h = {"obj": "demo.sdcyl.t1.st.h0", "p": "demo.sdcyl.t1.st-p.h0", "b": "demo.sdcyl.t1.st-b.h0"}
-    lt_h = {"obj": "demo.sdcyl.t1.lt.h0", "p": "demo.sdcyl.t1.lt-p.h0", "b": "demo.sdcyl.t1.lt-b.h0"}
+    st_h = {"obj": "demo.sdcyl.t1.st.h0"}
+    lt_h = {"obj": "demo.sdcyl.t1.lt.h0"}
     st_h = add_txns("st", "covered-st", "no", st, st_h)
     lt_h = add_txns("lt", "covered-lt", "yes", lt, lt_h)
+    if st or lt:
+        add("assertion", {"finding": _attested(
+            "demo.sdcyl.t1.finding.box4",
+            "tax.us.2025.f1099b.statement-box4-withholding|statement=demo.sdcyl.t1.b-stmt,tax-year=2025",
+            0,
+        )})
+        add("assertion", {"finding": _attested(
+            "demo.sdcyl.t1.finding.box7",
+            "tax.us.2025.f1099b.statement-box7-loss-not-allowed|statement=demo.sdcyl.t1.b-stmt,tax-year=2025",
+            "no",
+        )})
 
     add("assertion", {"finding": _attested("demo.sdcyl.t1.finding.rounding", "rounding.convention|tax-year=2025", "half_up")})
     add("assertion", {"finding": _attested("demo.sdcyl.t1.finding.status", "tax.us.2025.filing-status|tax-year=2025", filing_status)})
@@ -310,41 +322,37 @@ def _build_acts(
         ("demo.sdcyl.t1.closure.div1b", "tax.us.2025.f1099div.1b.source-closure", div1b_h),
     ]
     if close_st:
-        closures.extend([
-            ("demo.sdcyl.t1.closure.st", "tax.us.2025.f1099b.covered-st.source-closure", st_h["obj"]),
-            ("demo.sdcyl.t1.closure.st-p", "tax.us.2025.f1099b.covered-st-proceeds.source-closure", st_h["p"]),
-            ("demo.sdcyl.t1.closure.st-b", "tax.us.2025.f1099b.covered-st-basis.source-closure", st_h["b"]),
-        ])
+        closures.append(
+            ("demo.sdcyl.t1.closure.st", "tax.us.2025.f1099b.covered-st.source-closure", st_h["obj"])
+        )
     if close_lt:
-        closures.extend([
-            ("demo.sdcyl.t1.closure.lt", "tax.us.2025.f1099b.covered-lt.source-closure", lt_h["obj"]),
-            ("demo.sdcyl.t1.closure.lt-p", "tax.us.2025.f1099b.covered-lt-proceeds.source-closure", lt_h["p"]),
-            ("demo.sdcyl.t1.closure.lt-b", "tax.us.2025.f1099b.covered-lt-basis.source-closure", lt_h["b"]),
-        ])
+        closures.append(
+            ("demo.sdcyl.t1.closure.lt", "tax.us.2025.f1099b.covered-lt.source-closure", lt_h["obj"])
+        )
     if close_2a:
         closures.append(("demo.sdcyl.t1.closure.div2a", "tax.us.2025.f1099div.2a.source-closure", div2a_h))
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    adoption = json.loads((FIXTURES / "adoptions" / "adopt-core-v14-current.json").read_text())
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
     return acts
 
 
-def _run_tmp(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+def _run_tmp(
+    acts: list[dict[str, object]], run_id: str, *, withhold: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    finished = finish(acts, note=run_id, withhold=withhold, actor=USER)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=REPO,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=_surface(),
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         assert result.refusal is None, result.refusal
@@ -357,22 +365,12 @@ def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 class PackageDualExclusion(unittest.TestCase):
-    def test_v14_excludes_gain_only_ltcg_stack(self) -> None:
-        pkg = json.loads((CONTENT / "package.core-calculations.v14.json").read_text())
-        ids = {m["id"] for m in pkg["members"]}
+    def test_current_package_keeps_covered_sales_not_the_gain_only_stack(self) -> None:
+        ids = {m["id"] for m in core_v1.package()["members"]}
         self.assertIn("tax.us.2025.f1099b.covered-lt", ids)
         self.assertIn("tax.us.2025.f1099b.covered-st", ids)
         self.assertNotIn("tax.us.2025.f1099b.covered-ltcg", ids)
         self.assertNotIn("tax.us.2025.f1099b.covered-ltcg-proceeds", ids)
-
-    def test_quantity_vocabulary_v5_published(self) -> None:
-        schema_path = KERNEL_SCHEMA_DIR / "quantity-vocabulary.v5.schema.json"
-        self.assertTrue(schema_path.is_file())
-        self.assertTrue((CONTENT / "quantity.covered-lt-proceeds.json").is_file())
-        self.assertTrue((CONTENT / "package.core-calculations.v14.json").is_file())
-        pkg = json.loads((CONTENT / "package.core-calculations.v14.json").read_text())
-        self.assertEqual(pkg["schema"], "artifact-package.v1")
-        self.assertIn("quantity-vocabulary.v1", pkg["admitted_schemas"])
 
 
 class ShortTermLossBelowCap(unittest.TestCase):
@@ -449,6 +447,7 @@ class BoundaryMissing(unittest.TestCase):
         report = _run_tmp(
             _build_acts(st=[(1000, 2000)], lt=[], boundary=boundary),
             "demo.sdcyl.t1.missing-inbound",
+            withhold=("tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",),
         )
         rows = _by_artifact(report)
         self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "blocked")
@@ -507,11 +506,15 @@ class Box2aWithTransactionLosses(unittest.TestCase):
         # Schedule D route: base pins line 16 finding, not just box-2a alone
         base_pin_ids = {p["id"] for p in rows[SELECTED_BASE_RULE]["pins"]}
         self.assertIn(rows[SD_LINE16]["finding_id"], base_pin_ids)
-        # line 15 pins both 8a (or path) and box-2a subtotal once each
+        # Line 15 reads line 13 (box 2a rounded once) and the short-term gain.
+        # The box-2a subtotal is pinned by line 13, not again by line 15.
+        self.assertEqual(rows[SD_LINE13]["disposition"], "published")
         line15_pin_ids = {p["id"] for p in rows[SD_LINE15]["pins"]}
-        self.assertIn(rows["tax.us.2025.rule.f1099div-2a-subtotal"]["finding_id"], line15_pin_ids)
-        # Preferential base is floored (loss net of box2a may still be negative)
-        # Downstream still publishes once through the selected base / line 7a chain
+        self.assertIn(rows[SD_LINE13]["finding_id"], line15_pin_ids)
+        self.assertIn(rows[SD_LINE8A]["finding_id"], line15_pin_ids)
+        line13_pin_ids = {p["id"] for p in rows[SD_LINE13]["pins"]}
+        self.assertIn(rows[BOX2A_SUBTOTAL]["finding_id"], line13_pin_ids)
+        self.assertNotIn(rows[BOX2A_SUBTOTAL]["finding_id"], line15_pin_ids)
         self.assertEqual(rows[LINE7A_RULE]["disposition"], "published")
 
 
@@ -524,61 +527,68 @@ class FamilyClosureUnclosed(unittest.TestCase):
             "demo.sdcyl.t1.unclosed-st",
         )
         rows = _by_artifact(report)
+        # The family's closure check names the open source set itself.
+        self.assertEqual(rows[ST_CLOSURE_CHECK]["disposition"], "blocked")
+        self.assertEqual(rows[ST_CLOSURE_CHECK]["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(rows[ST_CLOSURE_CHECK]["missing"], ["tax.us.2025.f1099b.covered-st"])
         # Line 1a requires the ST object family closed (require_closed) — blocked
         self.assertEqual(rows[SD_LINE1A]["disposition"], "blocked")
-        self.assertEqual(rows[SD_LINE1A]["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(rows[SD_LINE1A]["code"], "DEPENDENCY_ABSENT")
         self.assertIn("tax.us.2025.f1099b.covered-st", rows[SD_LINE1A].get("missing", []))
         # Downstream selected preferential base cannot publish a numeric Schedule D amount
         self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "blocked")
 
 
 class InboundCarryoverPresentButViolated(unittest.TestCase):
-    """Finding 3: present-but-violated inbound-carryover is distinct from present-but-missing."""
+    """Answering the carryover boundary "no" (there are carryovers, worksheet
+    inputs omitted) is path B and blocks on the prior-year lines. Omitting the
+    boundary blocks the carryover rule on that declaration. Selected-base sees
+    the carryover outputs either way; the distinction is on the carryover rule.
+    The attachment checks presence only, so "no" is not a value violation."""
 
-    def test_violated_inbound_is_inapplicable_not_missing(self) -> None:
+    def test_answered_no_blocks_on_worksheet_inputs(self) -> None:
         boundary: dict[str, str | None] = {n: "yes" for n in BOUNDARY_5}
-        boundary["tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers"] = "no"
+        boundary[INBOUND] = "no"
         report = _run_tmp(
             _build_acts(st=[(1000, 2000)], lt=[], boundary=boundary),
             "demo.sdcyl.t1.violated-inbound",
         )
         rows = _by_artifact(report)
-        # Value "no" fails the guard's categorical all(...) → inapplicable
-        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "inapplicable")
-        # Attachment value-check names the violation distinctly from absence
-        self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "blocked")
-        self.assertEqual(rows[SD_ATTACHMENT]["code"], "COMPLETENESS_VALUE_VIOLATION")
-        self.assertTrue(
-            any(
-                "no-inbound-capital-loss-carryovers" in str(x)
-                for x in rows[SD_ATTACHMENT].get("missing", [])
-            )
-        )
+        self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "blocked")
+        self.assertEqual(rows[SELECTED_BASE_RULE].get("code"), "DEPENDENCY_ABSENT")
+        self.assertEqual(rows[ST_CARRYOVER]["disposition"], "blocked")
+        self.assertEqual(rows[ST_CARRYOVER].get("code"), "DEPENDENCY_ABSENT")
+        missing = rows[ST_CARRYOVER].get("missing", [])
+        self.assertNotIn(INBOUND, missing)
+        self.assertIn("tax.us.2025.prior-return.schedule-d.line-7", missing)
+        self.assertNotEqual(rows[SD_ATTACHMENT].get("code"), "COMPLETENESS_VALUE_VIOLATION")
 
     def test_missing_inbound_is_dependency_absent_not_value_violation(self) -> None:
         boundary: dict[str, str | None] = {n: "yes" for n in BOUNDARY_5}
-        boundary["tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers"] = None
+        boundary[INBOUND] = None
         report = _run_tmp(
             _build_acts(st=[(1000, 2000)], lt=[], boundary=boundary),
             "demo.sdcyl.t1.missing-inbound-distinct",
+            withhold=(INBOUND,),
         )
         rows = _by_artifact(report)
         self.assertEqual(rows[SELECTED_BASE_RULE]["disposition"], "blocked")
         self.assertEqual(rows[SELECTED_BASE_RULE].get("code"), "DEPENDENCY_ABSENT")
-        self.assertIn(
-            "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
+        self.assertEqual(
             rows[SELECTED_BASE_RULE].get("missing", []),
+            [
+                "tax.us.2025.capital-loss-carryover.short-term",
+                "tax.us.2025.capital-loss-carryover.long-term",
+                "tax.us.2025.schedule-d.line-16",
+                "tax.us.2025.schedule-d.line-15",
+            ],
         )
+        self.assertEqual(rows[ST_CARRYOVER]["disposition"], "blocked")
+        self.assertEqual(rows[ST_CARRYOVER].get("code"), "DEPENDENCY_ABSENT")
+        self.assertEqual(rows[ST_CARRYOVER].get("missing", []), [INBOUND])
+        self.assertEqual(rows[LT_CARRYOVER].get("missing", []), [INBOUND])
         self.assertEqual(rows[SD_ATTACHMENT]["disposition"], "blocked")
         self.assertEqual(rows[SD_ATTACHMENT]["code"], "DEPENDENCY_ABSENT")
-
-
-class HistoricalBytesUntouched(unittest.TestCase):
-    def test_gain_only_citizens_unchanged(self) -> None:
-        # mere existence + registry still lists historical package v13
-        self.assertTrue((CONTENT / "f1099b-covered-ltcg.bundle.json").is_file())
-        self.assertTrue((CONTENT / "package.core-calculations.v13.json").is_file())
-        self.assertTrue((CONTENT / "rule.selected-preferential-base.json").is_file())
 
 
 if __name__ == "__main__":

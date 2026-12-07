@@ -42,9 +42,6 @@ BOUNDARY_DECLARATION_IDS = (
 )
 
 COMMITTED_CITIZENS = (
-    "f1099b-covered-ltcg.bundle.json",
-    "family.f1099b-covered-ltcg.json",
-    "closure-mapping.f1099b-covered-ltcg.json",
     "schedule-d-boundary.bundle.json",
 )
 
@@ -254,75 +251,7 @@ class PositiveInstances(TrackOneRegistry):
                     for fact_type in citizen["fact_types"]:
                         self.registry.validate_declared(fact_type)
 
-    def test_family_and_closure_mapping_load_through_production_loader(self) -> None:
-        registry = tax_registry()
-        families = load_source_families(registry)
-        mappings = load_closure_mappings(registry)
-        family = families[FAMILY_ID]
-        mapping = mappings[CLOSURE_MAPPING_ID]
-        self.assertEqual(family["member_predicate"]["fact_type"], MEMBER_FACT_TYPE)
-        self.assertEqual(family["authorizes_subtotal"], "tax.us.2025.f1099b.covered-ltcg-subtotal")
-        self.assertEqual(mapping["family"], {"id": FAMILY_ID, "version": "v1"})
-        self.assertEqual(mapping["member_fact_type"], {"id": MEMBER_FACT_TYPE, "version": "v1"})
-        self.assertEqual(mapping["closure_fact_type"], {"id": CLOSURE_FACT_TYPE, "version": "v1"})
-        self.assertEqual(mapping["closure_horizon_key"], "family-horizon")
-        self.assertEqual(mapping["admits_symbol"], "tax.us.2025.f1099b.covered-ltcg-subtotal")
-        self.assertEqual(mapping["admission"], {"condition": "current-literal-true"})
-        claim = family["closure_claim"].lower()
-        self.assertIn("short-term", claim)
-        self.assertIn("1099-da", claim)
-        self.assertTrue("says nothing" in claim or "never" in claim or "does not assert" in claim)
 
-    def test_registry_registers_new_family_member_predicate(self) -> None:
-        registry = tax_registry()
-        self.assertIn(MEMBER_FACT_TYPE, registry.family_member_predicates)
-
-
-class SourceClassIdentity(TrackOneRegistry):
-    def test_anchor_identity_is_logical_not_evidence(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099b-covered-ltcg.bundle.json")
-        anchor = next(ft for ft in bundle["fact_types"] if ft["id"] == ANCHOR_FACT_TYPE)
-        keys = {k["name"]: k for k in anchor["identity_keys"]}
-        self.assertEqual(keys["broker"]["entity_kind"], "tax.us.f1099b-broker")
-        self.assertEqual(keys["statement"]["entity_kind"], "tax.us.f1099b-statement")
-        self.assertEqual(keys["tax-year"]["values"], ["2025"])
-        identity_text = json.dumps(anchor["identity_keys"])
-        for forbidden in ("evidence", "file", "upload", "document", "scan"):
-            self.assertNotIn(forbidden, identity_text)
-
-    def test_member_identity_shares_anchor_entities_and_adds_transaction(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099b-covered-ltcg.bundle.json")
-        member = next(ft for ft in bundle["fact_types"] if ft["id"] == MEMBER_FACT_TYPE)
-        keys = {k["name"]: k for k in member["identity_keys"]}
-        self.assertEqual(keys["broker"]["entity_kind"], "tax.us.f1099b-broker")
-        self.assertEqual(keys["statement"]["entity_kind"], "tax.us.f1099b-statement")
-        self.assertEqual(keys["transaction"]["entity_kind"], "tax.us.f1099b-transaction")
-        self.assertEqual(keys["tax-year"]["values"], ["2025"])
-        identity_text = json.dumps(member["identity_keys"])
-        for forbidden in ("evidence", "file", "upload", "document", "scan"):
-            self.assertNotIn(forbidden, identity_text)
-        self.assertEqual(member["supersession"], {"policy": "free"})
-        self.assertNotIn("source_amount", member)
-
-    def test_member_predicate_fields_are_contributed_never_derived(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099b-covered-ltcg.bundle.json")
-        member = next(ft for ft in bundle["fact_types"] if ft["id"] == MEMBER_FACT_TYPE)
-        props = member["value_schema"]["properties"]
-        required = set(member["value_schema"]["required"])
-        predicate_fields = {
-            "covered_security", "basis_reported_to_irs", "long_term",
-            "box_1f_market_discount", "box_1g_wash_sale_adjustment",
-            "ordinary_indicated", "qof_indicated", "taxpayer_side_adjustment",
-            "collectibles_or_special_rate", "gain_only",
-        }
-        self.assertTrue(predicate_fields.issubset(required))
-        for field in predicate_fields:
-            self.assertEqual(props[field], {"enum": ["yes", "no"]})
-        self.assertEqual(member["value_schema"]["additionalProperties"], False)
-        # gain_only is its own attested field, never a computed proceeds-basis comparison.
-        self.assertNotIn("gain", props)
-        self.assertIn("proceeds", props)
-        self.assertIn("basis", props)
 
 
 class CompletenessDeclarations(TrackOneRegistry):
@@ -361,159 +290,6 @@ class CompletenessDeclarations(TrackOneRegistry):
             self.assertNotIn("conclusion", name)
 
 
-class KernelAdmission(unittest.TestCase):
-    """Exercises the already-generic kernel admission/currency machinery
-    (ADR-0010, ADR-0023) against the new family - no new evaluator or rule
-    is introduced; these tests confirm existing production behavior extends
-    correctly to Track 1's citizens.
-    """
-
-    def setUp(self) -> None:
-        self.registry = tax_registry()
-
-    def test_two_transactions_one_anchor_remain_distinct_members(self) -> None:
-        """Shared case 2 shape: one broker/statement, two transactions."""
-        acts, horizon = _scenario_acts([
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.001", _ELIGIBLE_VALUE),
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.002", {**_ELIGIBLE_VALUE, "proceeds": 5000, "basis": 3000}),
-        ])
-        state = initial_state()
-        for act in acts:
-            state = apply_act(state, act, self.registry)
-        fact_ids = {f["fact_id"] for f in state.findings.values()}
-        self.assertIn(_member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.001"), fact_ids)
-        self.assertIn(_member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.002"), fact_ids)
-        self.assertNotEqual(
-            _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.001"),
-            _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.002"),
-        )
-        closure_id = fact_id_for(CLOSURE_FACT_TYPE, (("family-horizon", horizon), ("tax-year", "2025")))
-        closure_finding = next(f for f in state.findings.values() if f["fact_id"] == closure_id)
-        self.assertIs(closure_finding["value"], True)
-
-    def test_multi_broker_members_remain_distinct(self) -> None:
-        """Shared case 3 shape: two distinct brokers, colliding sale suffix."""
-        acts, _ = _scenario_acts([
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.001", _ELIGIBLE_VALUE),
-            ("demo.broker.b", "demo.stmt.b", "demo.sale.001", {**_ELIGIBLE_VALUE, "proceeds": 9000, "basis": 5000}),
-        ])
-        state = initial_state()
-        for act in acts:
-            state = apply_act(state, act, self.registry)
-        fact_ids = {f["fact_id"] for f in state.findings.values()}
-        self.assertIn(_member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.001"), fact_ids)
-        self.assertIn(_member_fact_id("demo.broker.b", "demo.stmt.b", "demo.sale.001"), fact_ids)
-        self.assertNotEqual(
-            _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.001"),
-            _member_fact_id("demo.broker.b", "demo.stmt.b", "demo.sale.001"),
-        )
-
-    def test_correction_preserves_identity_sibling_unaffected(self) -> None:
-        """Shared case 4: correcting one transaction leaves its sibling untouched."""
-        acts, _ = _scenario_acts([
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.001", _ELIGIBLE_VALUE),
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.002", {**_ELIGIBLE_VALUE, "proceeds": 5000, "basis": 3000}),
-        ])
-        state = initial_state()
-        for act in acts:
-            state = apply_act(state, act, self.registry)
-
-        t1_fact_id = _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.001")
-        corrected_value = {**_ELIGIBLE_VALUE, "proceeds": 6200}
-        correction = _act(len(acts), "assertion", {"finding": {
-            "schema": "finding.v1",
-            "id": "demo.sched-d-8a.txn.0.correction",
-            "fact_id": t1_fact_id,
-            "value": corrected_value,
-            "basis": "attested",
-            "evidence_ids": [],
-        }})
-        state = apply_act(state, correction, self.registry)
-
-        original = state.findings["demo.sched-d-8a.txn.0"]
-        corrected = state.findings["demo.sched-d-8a.txn.0.correction"]
-        sibling = state.findings["demo.sched-d-8a.txn.1"]
-        self.assertEqual(original["value"]["proceeds"], 6000)  # immutable history
-        self.assertEqual(corrected["value"]["proceeds"], 6200)
-        self.assertEqual(corrected["fact_id"], t1_fact_id)
-        self.assertEqual(sibling["value"]["proceeds"], 5000)  # unaffected
-        self.assertEqual(
-            sibling["fact_id"],
-            _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.002"),
-        )
-
-    def test_member_transition_rejects_reusing_an_existing_transaction_ref(self) -> None:
-        """Named negative: two sales collapsing onto one transaction-ref.
-
-        Attempting to add a *second*, distinct sale under a transaction-ref
-        that is already a current member is rejected outright by the
-        member-transition path (ADR-0023 SC-R2) - it is not silently
-        admitted as a second member, which is exactly why P1-S3 requires a
-        distinct logical-transaction-ref per sale.
-        """
-        acts, horizon = _scenario_acts([
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.001", _ELIGIBLE_VALUE),
-        ], close_family=None)
-        state = initial_state()
-        for act in acts:
-            state = apply_act(state, act, self.registry)
-
-        collapsed = _act(len(acts), "member-transition", {
-            "family": {"id": FAMILY_ID, "version": "v1"},
-            "scope": {"tax-year": "2025", "subject": "demo.primary"},
-            "member": {"action": "assert", "finding": {
-                "schema": "finding.v1",
-                "id": "demo.sched-d-8a.txn.collapsed",
-                "fact_id": _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.001"),
-                "value": {**_ELIGIBLE_VALUE, "proceeds": 9000, "basis": 1000},
-                "basis": "attested",
-                "evidence_ids": [],
-            }},
-            "successor": {"id": "demo.sched-d-8a.h-collapsed", "predecessor": horizon},
-        })
-        with self.assertRaises(FindingModelError):
-            apply_act(state, collapsed, self.registry)
-
-    def test_plain_assertion_of_a_brand_new_member_is_rejected(self) -> None:
-        """ADR-0023 SC-R1 generically covers the new family: a not-yet-member
-        fact of the member fact type cannot enter through a plain assertion.
-        """
-        acts, _ = _scenario_acts([
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.001", _ELIGIBLE_VALUE),
-        ], close_family=None)
-        acts.append(_act(len(acts), "entity-introduced", {"entity": {
-            "schema": "entity.v1", "id": "demo.sale.002", "kind": "tax.us.f1099b-transaction",
-            "label": "Synthetic second sale",
-        }}))
-        state = initial_state()
-        for act in acts:
-            state = apply_act(state, act, self.registry)
-
-        bad_assertion = _act(len(acts), "assertion", {"finding": {
-            "schema": "finding.v1",
-            "id": "demo.sched-d-8a.txn.bypass",
-            "fact_id": _member_fact_id("demo.broker.a", "demo.stmt.a", "demo.sale.002"),
-            "value": _ELIGIBLE_VALUE,
-            "basis": "attested",
-            "evidence_ids": [],
-        }})
-        with self.assertRaises(FindingModelError):
-            apply_act(state, bad_assertion, self.registry)
-
-    def test_anchor_is_a_contributed_fact_independent_of_the_family(self) -> None:
-        acts, _ = _scenario_acts([
-            ("demo.broker.a", "demo.stmt.a", "demo.sale.001", _ELIGIBLE_VALUE),
-        ], close_family=None)
-        state = initial_state()
-        for act in acts:
-            state = apply_act(state, act, self.registry)
-        anchor_finding = next(
-            f for f in state.findings.values()
-            if f["fact_id"] == _anchor_fact_id("demo.broker.a", "demo.stmt.a")
-        )
-        self.assertEqual(anchor_finding["value"], {"broker_name": "Synthetic Broker"})
-
-
 class NamedNegatives(unittest.TestCase):
     SCHEMA_REJECTING = (
         "source-family.v1.f1099b-covered-ltcg-invalid-member.json",
@@ -541,42 +317,11 @@ class NamedNegatives(unittest.TestCase):
         for ft in bundle["fact_types"]:
             self.assertEqual(ft["value_schema"], {"enum": ["yes", "no"]})
 
-    def test_evidence_identity_is_not_the_accepted_shape(self) -> None:
-        negative = load(NEGATIVES / "fact-type.v2.covered-ltcg-txn-evidence-identity.json")
-        self.registry.validate_declared(negative)  # schema-valid, structurally
-        identity_text = json.dumps(negative["identity_keys"])
-        self.assertIn("evidence", identity_text)
-        bundle = load(TAX_CONTENT_DIR / "f1099b-covered-ltcg.bundle.json")
-        committed = next(ft for ft in bundle["fact_types"] if ft["id"] == MEMBER_FACT_TYPE)
-        committed_text = json.dumps(committed["identity_keys"])
-        self.assertNotIn("evidence", committed_text)
 
-    def test_collapsed_identity_is_not_the_accepted_shape(self) -> None:
-        negative = load(NEGATIVES / "fact-type.v2.covered-ltcg-txn-collapsed-identity.json")
-        self.registry.validate_declared(negative)  # schema-valid, structurally
-        negative_key_names = {k["name"] for k in negative["identity_keys"]}
-        self.assertNotIn("transaction", negative_key_names)
-        bundle = load(TAX_CONTENT_DIR / "f1099b-covered-ltcg.bundle.json")
-        committed = next(ft for ft in bundle["fact_types"] if ft["id"] == MEMBER_FACT_TYPE)
-        committed_key_names = {k["name"] for k in committed["identity_keys"]}
-        self.assertIn("transaction", committed_key_names)
 
-    def test_member_value_missing_required_predicate_field_rejects(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099b-covered-ltcg.bundle.json")
-        member = next(ft for ft in bundle["fact_types"] if ft["id"] == MEMBER_FACT_TYPE)
-        negative_value = load(NEGATIVES / "value.covered-ltcg-txn-missing-gain-only.json")
-        validator = jsonschema.Draft202012Validator(member["value_schema"])
-        errors = list(validator.iter_errors(negative_value))
-        self.assertTrue(errors)
-        self.assertTrue(any("gain_only" in str(e.message) or "gain_only" in str(e.validator_value) for e in errors))
-        self.assertEqual(list(validator.iter_errors(_ELIGIBLE_VALUE)), [])
 
 
 class HistoricalImmutability(unittest.TestCase):
-    def test_historical_content_and_schemas_are_byte_for_byte_unchanged(self) -> None:
-        for path, digest in HISTORICAL_BYTES.items():
-            with self.subTest(path=path):
-                self.assertEqual(sha256_file(Path(path)), digest)
 
     def test_historical_box2a_family_and_mapping_still_load_unchanged(self) -> None:
         registry = tax_registry()

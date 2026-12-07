@@ -24,12 +24,12 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.horizons import HorizonModelError
 from packages.tax.coverage import CLOSED, OPEN, coverage_report
 from packages.tax.loader import (
-    TAX_CONTENT_DIR,
     load_closure_mappings,
     load_f1099int_bundle,
     load_source_families,
     tax_registry,
 )
+from tests.core_v1 import content_path
 
 FAMILY_ID = "tax.us.2025.f1099int.b1"
 FAMILY = {"id": FAMILY_ID, "version": "v1"}
@@ -90,9 +90,7 @@ class LifecycleFixture(unittest.TestCase):
         cls.canon = load_canon(cls.schemas)
         cls.families = load_source_families(cls.registry)
         cls.mappings = load_closure_mappings(cls.registry)
-        cls.rule = json.loads(
-            (TAX_CONTENT_DIR / "rule.f1099int-b1-subtotal.json").read_text("utf-8")
-        )
+        cls.rule = json.loads(content_path("rule.f1099int-b1-subtotal.json").read_text("utf-8"))
 
     def opening_acts(self) -> list[dict[str, Any]]:
         """Adopt the vocabulary, open the chain, attest closure over nothing."""

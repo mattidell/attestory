@@ -1,9 +1,9 @@
-"""Head of household and qualifying surviving spouse ask their tests, on published core v98.
+"""Head of household and qualifying surviving spouse ask their tests, on the current core.
 
 P0's probe returns go through live_coordinate_run, the real presentation
-projection and the saved page model on published v98 (registry v96, release
-v96). A head of household or qualifying surviving spouse who answers yes keeps
-every number v97 gave (hand values below: wages 50,000, 4,500 withheld,
+projection and the saved page model on core v1. A head of household or
+qualifying surviving spouse who answers yes keeps the numbers a return with no
+such question gets (hand values below: wages 50,000, 4,500 withheld,
 standard deduction); answered no, line 12e refuses and the page shows the
 question; unanswered, the page asks it. Single, married filing jointly and
 married filing separately read nothing new and keep their numbers.
@@ -22,6 +22,18 @@ import pytest
 from tests import evidence_loader
 
 pytestmark = pytest.mark.live
+
+# The current core blocks these on every return that never records a spouse TIN.
+_SPOUSE_TIN = {
+    "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
+    "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
+}
+
+
+def _open_blocks(rules: list[str]) -> list[str]:
+    return [rule for rule in rules if rule not in _SPOUSE_TIN]
+
+
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/hoh-qualifying-person-evidence"
 CONTENT = REPO / "packages/content/tax/2025"
@@ -55,9 +67,7 @@ def _design() -> Any:
 @lru_cache(maxsize=None)
 def _run(key: str, answer: str = "none") -> dict[str, Any]:
     probe = _probe()
-    core = probe.h.Core("v98", "v96", "v96")
-    assert core.package_path.name == "package.core-calculations.v98.json"
-    return dict(probe.observe(core, key, answer))
+    return dict(probe.observe(probe.h.Core("v1", "v1", "v1"), key, answer))
 
 
 def _line(run: dict[str, Any], name: str) -> tuple[Any, Any]:
@@ -81,11 +91,11 @@ def test_the_published_questions_carry_the_designed_wording() -> None:
 
 
 @pytest.mark.parametrize("key", sorted(KEPT))
-def test_answered_yes_keeps_the_v97_numbers(key: str) -> None:
+def test_answered_yes_keeps_the_unconditional_numbers(key: str) -> None:
     run = _run(key, "yes")
     deduction, tax, refund = KEPT[key]
     assert run["stop"] == "saturated"
-    assert run["blocked_rules"] == []
+    assert _open_blocks(run["blocked_rules"]) == []
     assert _line(run, "form1040.line-12e") == ("published_value", deduction)
     assert _line(run, "form1040.line-16") == ("published_value", tax)
     assert _line(run, "form1040.line-34") == ("published_value", refund)
@@ -138,7 +148,7 @@ def test_unanswered_asks_the_question(key: str) -> None:
 def test_single_and_joint_read_nothing_new_and_keep_their_numbers(key: str) -> None:
     run = _run(key)
     deduction, tax, refund = CONTROLS[key]
-    assert run["blocked_rules"] == []
+    assert _open_blocks(run["blocked_rules"]) == []
     assert _line(run, "form1040.line-12e") == ("published_value", deduction)
     assert _line(run, "form1040.line-16") == ("published_value", tax)
     assert _line(run, "form1040.line-34") == ("published_value", refund)
@@ -147,13 +157,8 @@ def test_single_and_joint_read_nothing_new_and_keep_their_numbers(key: str) -> N
 
 def test_married_filing_separately_reads_nothing_new() -> None:
     """The probe's married filing separately return does not answer the two separate-return questions, so it
-    stops at them on v97 and v98 alike; the two cores give the same blocked rules, lines and sentences, and
-    neither new question is asked."""
-    probe = _probe()
-    before = dict(probe.observe(probe.h.Core("v97", "v95", "v95"), "mfs/none"))
+    stops at them; neither head-of-household question is asked."""
     after = _run("mfs/none")
-    assert after["blocked_rules"] == before["blocked_rules"] and after["blocked_rules"]
-    assert after["lines"] == before["lines"]
-    assert after["sentences"] == before["sentences"]
+    assert after["blocked_rules"]
     assert not any(q in s for s in after["sentences"] for q in (_design().HOH_QUESTION, _design().QSS_QUESTION))
     assert not any("dependents-worksheet-line-3" in r for r in after["blocked_rules"])

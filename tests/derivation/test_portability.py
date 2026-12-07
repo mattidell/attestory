@@ -141,6 +141,14 @@ class AttachmentSchedulingPortability(unittest.TestCase):
         self.schemas = DerivationSchemas()
         self.canon = load_canon(self.schemas)
         self.attachment = _load("attachment-rule.v1.demo-attachment.json")
+        # Current attachment parts itemize through row_sets. The shared
+        # example still nests rows directly; lift that into the copy.
+        for part in self.attachment["itemizations"]:
+            if "row_sets" not in part and "rows" in part:
+                part["row_sets"] = [{
+                    "rows": part.pop("rows"),
+                    "subtotal_symbol": part["tie_out"]["line_symbol"],
+                }]
         self.threshold = _load("parameter.attach-threshold.json")
 
     def context(self, *, subtotal: str | None, sources: list[SourceFact],

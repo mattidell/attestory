@@ -1,26 +1,28 @@
-"""Published core v84 runs the Form 1099-B box 7 Track 0 grid, and the 298 recorded v83 runs.
+"""Helpers and frozen tables of removed core v84: the Form 1099-B box 7 Track 0 grid.
 
-v84 is package core-calculations v84, registry v82 and release v82. Hand values
-come from track0.py (``probe.hand_return``), not from the publication. The 298
-recorded v83 runs are compared with
+Stage 2A-3 retired every test here: they ran removed cores v83 and v84. The
+module has no tests. ``box7_cases`` and the helpers stay because
+``tools/recorded_replay.py`` and other modules import them. The box 7 loss
+reason on the current core (v1) is ``tests/test_box7_loss_reason_wording_live.py``.
+
+v84 was package core-calculations v84, registry v82 and release v82. Hand values
+came from track0.py (``probe.hand_return``), not from the publication. The 298
+recorded v83 runs were compared with
 ``tests/fixtures/f1099b_backup_withholding_v83/expected.json`` in place.
 
-The fixture still holds all 89 Track 0 rows. Twenty-eight of those rows repeat
-another row's act list, so the live grid runs the survivor once and that run
-asserts the duplicate rows. ``reuse_covered_flag`` stays: no other row shares
-its acts or its view. The grid is 61 published-v84 runs, 4 reuse runs on
-published v83, and the 298 recorded runs.
+The fixture holds all 89 Track 0 rows. Twenty-eight of those rows repeat
+another row's act list, so the live grid ran the survivor once and that run
+asserted the duplicate rows. ``reuse_covered_flag`` had no twin. The grid was
+61 published-v84 runs, 4 reuse runs on published v83, and the 298 recorded
+runs.
 
 The Track 0 pin is Schedule D lines 1a through 16 and line 21, Form 1040 lines
 7a, 15, 16, 24, 33, 34 and 37, and each blocked line's reason sentences and
 (disposition, code, missing). Lines 4, 5, 11 and 12 have no form field.
-``python3 tests/test_f1099b_box7_loss_v84.py`` rewrites the Track 0 fixture from
-the survivor runs and prints the run count and wall time. It does not rewrite
-the 298-run fixture.
-
-Each survivor is one live_coordinate_run. Measured while writing the Track 0
-fixture: 61 runs finished in 86.2 s with 6 workers. That is over the 3.0 s
-fast-lane budget, so this module is live.
+``python3 tests/test_f1099b_box7_loss_v84.py`` rewrote the Track 0 fixture from
+the survivor runs while v84 was in the tree. It did not rewrite the 298-run
+fixture. Each survivor was one live_coordinate_run: 61 runs took 86.2 s with
+6 workers.
 """
 
 from __future__ import annotations
@@ -40,7 +42,8 @@ import pytest
 
 from tests import evidence_loader
 
-# One live_coordinate_run is several seconds, over the 3.0 s fast-lane budget.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
@@ -316,104 +319,14 @@ def _assert_survivor(group: str, case_id: str, case: dict[str, Any], result: dic
         _assert_box7_case(other_group, other_id, other, result)
 
 
-@pytest.mark.parametrize("case_id", AUTHORITY_RUN_IDS)
-def test_authority_case(case_id: str) -> None:
-    found = box7_cases()
-    case = found["authority"][case_id]
-    _assert_survivor("authority", case_id, case, _run_box7(found["track0"], case_id, case["acts"]))
 
 
-@pytest.mark.parametrize("case_id", MATRIX_IDS)
-def test_matrix_case(case_id: str) -> None:
-    found = box7_cases()
-    case = found["matrix"][case_id]
-    _assert_survivor("matrix", case_id, case, _run_box7(found["track0"], case_id, case["acts"]))
 
 
-def test_late_traces() -> None:
-    found = box7_cases()
-    track0 = found["track0"]
-    for trace in found["late"]:
-        steps = []
-        for step in trace["steps"]:
-            result = _run_box7(track0, step["id"], step["acts"])
-            case = {**step, "slug": trace["slug"], "note": trace["paper"]}
-            _assert_box7_case("late", step["id"], case, result)
-            steps.append({
-                "passed": True,
-                "result": result,
-                "snapshot": track0.snapshot(found["probe"], step["acts"], trace["slug"]),
-            })
-        extra = track0.late_failures(trace, steps)
-        assert extra == [], (trace["id"], extra)
 
 
-def test_reuse_against_published_v83() -> None:
-    """Four v83 runs stay. Three v84 halves repeat a matrix row. The covered-flag row does not."""
-    found = box7_cases()
-    track0 = found["track0"]
-    probe = found["probe"]
-    v83 = probe.h.Core("v83", "v81", "v81")
-    assert v83.loader_from is None
-    for case_id, case in found["reuse"].items():
-        v83_result = track0.execute(v83, case["acts"], "demo.b7.v83." + case_id, extra_lines=EXTRA_LINES)
-        assert v83_result.get("outcome") == "success", case_id
-        pinned = FIXTURE["cases"][f"reuse/{case_id}"]
-        if case_id == "reuse_covered_flag":
-            v84_result = _run_box7(track0, case_id, case["acts"])
-            failures = track0.reuse_failures(case, {"v84": v84_result, "v83": v83_result}, found["question"])
-            assert failures == [], (case_id, failures)
-            _assert_box7_case("reuse", case_id, case, v84_result)
-            continue
-        mode = case["compare"]
-        view = charter_view(v83_result)
-        if mode == "identical":
-            assert track0.hand_failures(v83_result, case["hand"]) == [], case_id
-            assert view["lines"] == pinned["view"]["lines"], case_id
-            assert view["presentation_valid"] is True
-        elif mode == "line7_line15_counts":
-            for line in ("schedule-d.line-7", "schedule-d.line-15"):
-                assert view["lines"][line] == pinned["view"]["lines"][line], (case_id, line)
-            assert view["lines"]["schedule-d.line-16"] != pinned["view"]["lines"]["schedule-d.line-16"]
-            assert track0.count_failures(v83_result, case["counts"]) == [], case_id
-        else:
-            raise AssertionError(case["compare"])
 
 
-def test_track0_case_counts() -> None:
-    found = box7_cases()
-    counts = {
-        "authority": len(found["authority"]),
-        "matrix": len(found["matrix"]),
-        "late": sum(len(trace["steps"]) for trace in found["late"]),
-        "reuse": len(found["reuse"]),
-        "surface": len(found["surface"]),
-    }
-    assert counts == {"authority": 21, "matrix": 49, "late": 8, "reuse": 4, "surface": 7}
-    assert sorted(found["authority"]) == sorted(AUTHORITY_IDS)
-    assert sorted(found["matrix"]) == sorted(MATRIX_IDS)
-    assert sorted(found["surface"]) == sorted(SURFACE_IDS)
-    assert sorted(found["reuse"]) == sorted(REUSE_IDS)
-    assert [step["id"] for trace in found["late"] for step in trace["steps"]] == list(LATE_IDS)
-    assert counts == FIXTURE["counts"]
-    assert sum(counts.values()) == len(FIXTURE["cases"]) == 89
-    assert len(DUPLICATE_OF) == 28
-    assert set(DUPLICATE_OF) <= set(FIXTURE["cases"])
-    runs = (
-        [f"authority/{case_id}" for case_id in AUTHORITY_RUN_IDS]
-        + [f"matrix/{case_id}" for case_id in MATRIX_IDS]
-        + [f"late/{case_id}" for case_id in LATE_IDS]
-        + ["reuse/reuse_covered_flag"]
-    )
-    assert len(runs) == 61
-    assert set(runs).isdisjoint(DUPLICATE_OF)
-    for dropped, survivor in DUPLICATE_OF.items():
-        assert survivor in {f"matrix/{case_id}" for case_id in MATRIX_IDS}
-        other_group, other_id = dropped.split("/", 1)
-        owner_group, owner_id = survivor.split("/", 1)
-        assert found[other_group][other_id]["acts"] == found[owner_group][owner_id]["acts"]
-        assert FIXTURE["cases"][dropped]["view"] == FIXTURE["cases"][survivor]["view"]
-        assert FIXTURE["cases"][dropped]["hand"] == FIXTURE["cases"][survivor]["hand"]
 
 
 def _return_keys(prefix: str) -> list[str]:
@@ -441,31 +354,14 @@ def _assert_recorded(catalog: dict[str, Any], key: str, acts: list[dict[str, Any
     assert got == pinned, key
 
 
-@pytest.mark.parametrize("key", sorted(RECORDED["track0"]))
-def test_recorded_track0_matches_v84(recorded_acts: dict[str, Any], key: str) -> None:
-    _assert_recorded(recorded_acts, "track0/" + key, recorded_acts["track0"][key], RECORDED["track0"][key])
 
 
-@pytest.mark.parametrize("key", _return_keys("case/"))
-def test_recorded_return_case_matches_v84(recorded_acts: dict[str, Any], key: str) -> None:
-    _assert_recorded(recorded_acts, "returns/" + key, recorded_acts["returns"][key], RECORDED["returns"][key]["v83"])
 
 
-@pytest.mark.parametrize("key", _return_keys("v80/"))
-def test_recorded_return_v80_matches_v84(recorded_acts: dict[str, Any], key: str) -> None:
-    _assert_recorded(recorded_acts, "returns/" + key, recorded_acts["returns"][key], RECORDED["returns"][key]["v83"])
 
 
-@pytest.mark.parametrize("key", _return_keys("neighbour/"))
-def test_recorded_return_neighbour_matches_v84(recorded_acts: dict[str, Any], key: str) -> None:
-    _assert_recorded(recorded_acts, "returns/" + key, recorded_acts["returns"][key], RECORDED["returns"][key]["v83"])
 
 
-@pytest.mark.parametrize("key", sorted(RECORDED["zero_sample"]))
-def test_recorded_zero_sample_matches_v84(recorded_acts: dict[str, Any], key: str) -> None:
-    test = recorded_acts["test"]
-    acts = test.with_zero(recorded_acts["harness"], recorded_acts["returns"][key], recorded_acts["core"])
-    _assert_recorded(recorded_acts, "zero/" + key, acts, RECORDED["zero_sample"][key]["v83"])
 
 
 def _worker(item: tuple[str, str, list[dict[str, Any]]]) -> tuple[str, dict[str, Any]]:

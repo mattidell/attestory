@@ -1,9 +1,7 @@
 """Determined blockers collect through the same reads as ordinary evaluation."""
 
 from dataclasses import replace
-from hashlib import sha256
 from itertools import product
-import json
 from pathlib import Path
 from typing import Any
 
@@ -11,14 +9,9 @@ import pytest
 
 from packages.derivation import evaluator as ev
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import package_instance_checksum
 from packages.derivation.runner import InputFinding, RunContext, SourceFact, _Run, run
 from packages.tax.f1099k_box4 import CORE
-from packages.tax.loader import (
-    covered_flag_refusal_map,
-    domain_package_companion_declarations,
-    retired_sale_companions,
-)
+from tests import core_v1
 from tests import evidence_loader
 from tools.recorded_replay import resolve_core
 
@@ -26,38 +19,6 @@ P0 = (
     Path(__file__).resolve().parents[1]
     / "docs/phases/engine-breadth/milestones/blocked-cause-decided-evidence/census.py"
 )
-
-
-@pytest.mark.parametrize(("previous", "current", "registry_version"), [
-    ("v120", "v121", "v119"),
-    ("v121", "v122", "v120"),
-])
-def test_successor_publication_inherits_admissions(previous: str, current: str, registry_version: str) -> None:
-    base, successor = (resolve_core(version) for version in (previous, current))
-    assert (successor.registry, successor.release_version) == (registry_version, registry_version)
-    old_package, new_package = (json.loads(core.package_path.read_bytes()) for core in (base, successor))
-    checksum = package_instance_checksum(new_package)
-    assert new_package == {**old_package, "version": current, "package_checksum": checksum}
-    old_registry, new_registry = (
-        (core.content / f"published-packages.{core.registry}.json").read_bytes()
-        for core in (base, successor)
-    )
-    registry = json.loads(old_registry)
-    assert json.loads(new_registry) == {
-        **registry,
-        "packages": [*registry["packages"], {"id": CORE[0], "version": current, "checksum": checksum}],
-    }
-    assert json.loads(successor.release_path.read_bytes()) == {
-        **json.loads(base.release_path.read_bytes()),
-        "version": registry_version,
-        "package_registry_sha256": sha256(new_registry).hexdigest(),
-    }
-    new_pin = (CORE[0], current)
-    old_pin = (CORE[0], previous)
-    declarations = domain_package_companion_declarations()
-    assert declarations[new_pin] == declarations[old_pin]
-    assert covered_flag_refusal_map(*new_pin) == covered_flag_refusal_map(*old_pin) is not None
-    assert retired_sale_companions(*new_pin) == retired_sale_companions(*old_pin) != frozenset()
 
 
 def test_p0_controls_match_ordinary_evaluator_on_every_completion(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -247,12 +208,19 @@ def test_repair_causes_are_reached_in_every_completion(
 def test_line10_only_names_causes_reached_in_every_absence_completion(family_closed: bool) -> None:
     p0_path = P0.parent.parent / "line10-both-questions-evidence" / "census.py"
     p0 = evidence_loader.load(p0_path, "line10_expression_control")
-    rule = p0.line10_rule(resolve_core("v122"))
+    rule = p0.line10_rule(resolve_core("v1"))
     statements = rule["selection"]["paths"][0]
     guard = statements["when"]
-    enums = {arm["left"]["name"]: arm["right"]["fact_type"]["version"] for arm in guard["args"][2:]}
-    unemployment = guard["args"][0]["source_set"]
-    closed = {unemployment, p0.FAMILY} if family_closed else {unemployment}
+    enums = {
+        arm["left"]["name"]: arm["right"]["fact_type"]["version"]
+        for arm in guard["args"] if arm.get("op") == "categorical_compare"
+    }
+    # Close every require_closed set except the Form 1099-K family, which
+    # this case leaves open on purpose. The current guard names that family
+    # and the unemployment family's closure, not a single unemployment set.
+    closures = {arm["source_set"] for arm in guard["args"] if arm.get("op") == "require_closed"}
+    assert p0.FAMILY in closures
+    closed = closures if family_closed else closures - {p0.FAMILY}
     reason = statements["value"]["when"]["name"]
     env = replace(
         _EMPTY,
@@ -276,7 +244,6 @@ def test_line10_only_names_causes_reached_in_every_absence_completion(family_clo
 
 
 def _sli_context(*rules: dict[str, Any]) -> RunContext:
-    content = resolve_core("v122").content
     return RunContext(
         run_id="demo.selection.completions",
         rules=list(rules),
@@ -284,10 +251,10 @@ def _sli_context(*rules: dict[str, Any]) -> RunContext:
         canon={},
         inputs=[],
         sources=[],
-        adoption_pin={"id": CORE[0], "version": "v122", "role": "adoption"},
+        adoption_pin={"id": CORE[0], "version": core_v1.PACKAGE_VERSION, "role": "adoption"},
         governance_pins=[],
-        family_declarations=[json.loads((content / "family.f1098e-1.json").read_bytes())],
-        closure_mappings=[json.loads((content / "closure-mapping.f1098e.1.v2.json").read_bytes())],
+        family_declarations=[core_v1.load_content("family.f1098e-1.json")],
+        closure_mappings=[core_v1.load_content("closure-mapping.f1098e.1.v2.json")],
     )
 
 
@@ -322,6 +289,9 @@ def test_selection_completion_does_not_offer_an_unreached_closure(selector_type:
                 "id": "default", "when": SLI_GUARD, "value": 0,
                 "requires": [wait],
                 "pins": [{"id": wait, "version": "v1", "role": "input", "origin": "assertion"}],
+                # The squash tells a subject-reading selection from the
+                # declared line-2b shape by this key, not by a schema version.
+                "reads_subject_results": [],
             },
         },
     }
@@ -402,6 +372,8 @@ def test_default_names_a_closure_only_when_every_path_reaches_it() -> None:
                     "id": "default", "when": SLI_GUARD, "value": 0,
                     "requires": [wait],
                     "pins": [{"id": wait, "version": "v1", "role": "input", "origin": "assertion"}],
+                    # Subject-reading selection (see the sibling test).
+                    "reads_subject_results": [],
                 },
             },
         }
@@ -428,8 +400,7 @@ def test_default_names_a_closure_only_when_every_path_reaches_it() -> None:
 
 
 def test_sli_closure_is_reached_with_or_without_a_statement() -> None:
-    core = resolve_core("v122")
-    sli = json.loads((core.content / "rule.sli-worksheet.v7.json").read_bytes())
+    sli = core_v1.load_content("rule.sli-worksheet.v7.json")
     member = "tax.us.2025.f1098e.box1-student-loan-interest"
     ctx = _sli_context(sli)
     schemas = DerivationSchemas()

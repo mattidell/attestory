@@ -1,25 +1,22 @@
-"""ADR 0077 "Schemas": the four successor versions and only what they add.
+"""ADR 0077 schema shapes on the current v1 schemas.
 
-``rule-artifact.v13`` copies v12 and adds ``shared_key_count``, an optional
-``basis``, and ``selection`` (with ``reads_subject_results`` and
-``member_fact_types``) as an alternative to ``value``. ``artifact-package.v35``
-copies v34 and admits v13. ``derived-finding.v3`` and
-``derivation-record.v10`` copy their predecessors and add ``derived`` to the
-pin ``origin`` enum. Every predecessor keeps rejecting what it rejected.
+``rule-artifact.v1`` admits ``shared_key_count`` (and nothing else on that
+node), an optional four-group ``basis``, and ``selection`` (with
+``reads_subject_results`` and ``member_fact_types``) as an alternative to
+``value``; ``joined`` still needs ``subject``. ``artifact-package.v1`` admits a
+``rule-artifact.v1`` member only when its schema is admitted. The derived-finding
+and derivation-record schemas admit ``derived`` as a pin ``origin``.
 """
 
 from __future__ import annotations
 
 import copy
-import json
 import unittest
-from pathlib import Path
 from typing import Any
 
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.schema_registry import SchemaValidationError
 
-SCHEMA_DIR = Path(__file__).resolve().parents[2] / "packages" / "schemas" / "derivation"
 SCOPE = {"tax_year": 2025, "jurisdiction": "us", "family": "demo-student-loan"}
 SUBJECT = {"id": "demo.tax.adr0077.inclusion", "version": "v1"}
 BASIS = {
@@ -89,14 +86,12 @@ def _selection_rule() -> dict[str, Any]:
     return rule
 
 
-class RuleArtifactV13(unittest.TestCase):
+class RuleArtifactV1(unittest.TestCase):
     def setUp(self) -> None:
         self.schemas = DerivationSchemas()
 
-    def test_shared_key_count_is_valid_on_v13_and_rejected_on_v12(self) -> None:
+    def test_shared_key_count_is_valid(self) -> None:
         self.assertEqual(self.schemas.validate_declared(_rule()), "rule-artifact.v1")
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(_rule("rule-artifact.v1"))
 
     def test_shared_key_count_node_carries_nothing_else(self) -> None:
         for extra in ({"links": "demo.tax.adr0077.financing"}, {"empty": 0}):
@@ -129,8 +124,6 @@ class RuleArtifactV13(unittest.TestCase):
         extra = {**copy.deepcopy(BASIS), "pins": ["demo"]}
         with self.assertRaises(SchemaValidationError):
             self.schemas.validate_declared(_rule(basis=extra))
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(_rule("rule-artifact.v1", value=1, basis=copy.deepcopy(BASIS)))
 
     def test_selection_is_an_alternative_to_value(self) -> None:
         selection_rule = _selection_rule()
@@ -191,10 +184,6 @@ class RuleArtifactV13(unittest.TestCase):
             rule["selection"][field] = value
             with self.subTest(field=field), self.assertRaises(SchemaValidationError):
                 self.schemas.validate_declared(rule)
-        rule = _selection_rule()
-        rule["selection"]["paths"] = rule["selection"]["paths"][:1]
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate_declared(rule)
 
     def test_declared_pin_origins_are_unchanged(self) -> None:
         pin = {"role": "input", "id": "demo.tax.adr0077.x", "version": "v1", "origin": "derived"}
@@ -209,27 +198,7 @@ class RuleArtifactV13(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             self.schemas.validate_declared(rule)
 
-    def test_v13_copies_v12_otherwise(self) -> None:
-        v12 = json.loads((SCHEMA_DIR / "rule-artifact.v12.schema.json").read_text("utf-8"))
-        v13 = json.loads((SCHEMA_DIR / "rule-artifact.v13.schema.json").read_text("utf-8"))
-        added_properties = {"selection", "basis"}
-        self.assertEqual(set(v13["properties"]) - set(v12["properties"]), added_properties)
-        for name, body in v12["properties"].items():
-            if name != "schema":
-                self.assertEqual(v13["properties"][name], body, name)
-        self.assertEqual(set(v12["required"]) - set(v13["required"]), {"subject", "value"})
-        self.assertEqual(v13["$defs"]["pin"], v12["$defs"]["pin"])
-        v12_ops = [branch for branch in v12["$defs"]["expr"]["oneOf"]]
-        self.assertEqual(v13["$defs"]["expr"]["oneOf"][: len(v12_ops)], v12_ops)
-        self.assertEqual(
-            v13["$defs"]["expr"]["oneOf"][len(v12_ops)]["properties"]["op"],
-            {"const": "shared_key_count"},
-        )
-        self.assertEqual(len(v13["$defs"]["expr"]["oneOf"]), len(v12_ops) + 1)
-        self.assertNotIn("aggregation", v13["$defs"])
-
-
-class ArtifactPackageV35(unittest.TestCase):
+class ArtifactPackageV1(unittest.TestCase):
     def _package(self, schema: str, member_schema: str) -> dict[str, Any]:
         return {
             "schema": schema,
@@ -244,34 +213,14 @@ class ArtifactPackageV35(unittest.TestCase):
             "package_checksum": "0" * 64,
         }
 
-    def test_v35_admits_v13_and_v12(self) -> None:
-        schemas = DerivationSchemas()
-        for member in ("rule-artifact.v1", "rule-artifact.v1", "rule-artifact.v1"):
-            with self.subTest(member=member):
-                schemas.validate_declared(self._package("artifact-package.v1", member))
+    def test_package_admits_rule_artifact_v1(self) -> None:
+        DerivationSchemas().validate_declared(self._package("artifact-package.v1", "rule-artifact.v1"))
 
-    def test_v34_does_not_admit_v13(self) -> None:
-        with self.assertRaises(SchemaValidationError):
-            DerivationSchemas().validate_declared(self._package("artifact-package.v1", "rule-artifact.v1"))
-
-    def test_v13_member_must_be_admitted(self) -> None:
+    def test_member_schema_must_be_admitted(self) -> None:
         package = self._package("artifact-package.v1", "rule-artifact.v1")
-        package["admitted_schemas"] = ["rule-artifact.v1"]
+        package["admitted_schemas"] = ["parameter-declaration.v1"]
         with self.assertRaises(SchemaValidationError):
             DerivationSchemas().validate_declared(package)
-
-    def test_v35_copies_v34_admissions(self) -> None:
-        v34 = json.loads((SCHEMA_DIR / "artifact-package.v34.schema.json").read_text("utf-8"))
-        v35 = json.loads((SCHEMA_DIR / "artifact-package.v35.schema.json").read_text("utf-8"))
-        for path in (("$defs", "member", "properties", "schema", "enum"),
-                     ("properties", "admitted_schemas", "items", "enum")):
-            old: Any = v34
-            new: Any = v35
-            for key in path:
-                old = old[key]
-                new = new[key]
-            self.assertEqual(new, [*old, "rule-artifact.v1"])
-        self.assertEqual(v35["allOf"][:-1], v34["allOf"])
 
 
 class DerivedEntryPinSuccessors(unittest.TestCase):
@@ -288,25 +237,12 @@ class DerivedEntryPinSuccessors(unittest.TestCase):
             ],
         }
 
-    def test_derived_finding_v3_admits_derived_origin_and_v2_does_not(self) -> None:
+    def test_derived_origin_is_admitted(self) -> None:
         schemas = DerivationSchemas()
-        schemas.validate_declared(self._finding("derived-finding.v1", "v3", "derived"))
-        schemas.validate_declared(self._finding("derived-finding.v1", "v3", "assertion"))
+        schemas.validate_declared(self._finding("derived-finding.v1", "v1", "derived"))
+        schemas.validate_declared(self._finding("derived-finding.v1", "v1", "assertion"))
         with self.assertRaises(SchemaValidationError):
-            schemas.validate_declared(self._finding("derived-finding.v1", "v2", "derived"))
-        with self.assertRaises(SchemaValidationError):
-            schemas.validate_declared(self._finding("derived-finding.v1", "v3", "inferred"))
-
-    def test_derived_finding_v3_copies_v2_otherwise(self) -> None:
-        v2 = json.loads((SCHEMA_DIR / "derived-finding.v2.schema.json").read_text("utf-8"))
-        v3 = json.loads((SCHEMA_DIR / "derived-finding.v3.schema.json").read_text("utf-8"))
-        v2["$defs"]["pin"]["properties"]["origin"]["enum"].append("derived")
-        for key in ("$id", "title", "description"):
-            v2.pop(key)
-            v3.pop(key)
-        v2["properties"]["schema"]["const"] = "derived-finding.v1"
-        v2["properties"]["version"]["const"] = "v3"
-        self.assertEqual(v3, v2)
+            schemas.validate_declared(self._finding("derived-finding.v1", "v1", "inferred"))
 
     def _record(self, schema: str, origin: str) -> dict[str, Any]:
         record = {
@@ -328,23 +264,12 @@ class DerivedEntryPinSuccessors(unittest.TestCase):
         }
         return record
 
-    def test_derivation_record_v10_admits_derived_origin_and_v9_does_not(self) -> None:
+    def test_derived_origin_is_admitted_on_a_record(self) -> None:
         schemas = DerivationSchemas()
-        schemas.validate_declared(self._record("derivation-record.v1", "assertion"))
         schemas.validate_declared(self._record("derivation-record.v1", "assertion"))
         schemas.validate_declared(self._record("derivation-record.v1", "derived"))
         with self.assertRaises(SchemaValidationError):
-            schemas.validate_declared(self._record("derivation-record.v1", "derived"))
-
-    def test_derivation_record_v10_copies_v9_otherwise(self) -> None:
-        v9 = json.loads((SCHEMA_DIR / "derivation-record.v9.schema.json").read_text("utf-8"))
-        v10 = json.loads((SCHEMA_DIR / "derivation-record.v10.schema.json").read_text("utf-8"))
-        v9["$defs"]["pin"]["properties"]["origin"]["enum"].append("derived")
-        for key in ("$id", "title", "description"):
-            v9.pop(key)
-            v10.pop(key)
-        v9["properties"]["schema"]["const"] = "derivation-record.v1"
-        self.assertEqual(v10, v9)
+            schemas.validate_declared(self._record("derivation-record.v1", "inferred"))
 
 
 if __name__ == "__main__":

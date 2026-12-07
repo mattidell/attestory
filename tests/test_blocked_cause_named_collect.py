@@ -8,9 +8,6 @@ it. The switch is keyed on the adopted core like the v76 later-arm switch.
 
 from __future__ import annotations
 
-import hashlib
-import json
-from pathlib import Path
 from typing import Any
 
 from packages.derivation.evaluator import (
@@ -19,23 +16,6 @@ from packages.derivation.evaluator import (
     collect_unconditional_causes,
     evaluate,
 )
-from packages.derivation.package_validation import package_instance_checksum
-from packages.tax.loader import (
-    covered_flag_refusal_map,
-    domain_package_companion_declarations,
-    retired_sale_companions,
-)
-
-ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-RELEASES = ROOT / "packages" / "sample_data" / "student_loan_worksheet_integration" / "publication_surface" / "releases"
-CORE = "tax.us.2025.package.core-calculations"
-STEM = "demo.release.sli-worksheet-integration.2025"
-
-
-def _read(path: Path) -> dict[str, Any]:
-    body: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return body
 
 
 def _env(symbols: dict[str, Any] | None = None, closed: tuple[str, ...] = ()) -> Environment:
@@ -58,37 +38,6 @@ def _closed(family: str) -> dict[str, Any]:
 
 def _gt0(expr: Any) -> dict[str, Any]:
     return {"op": "compare", "cmp": "gt", "left": expr, "right": 0}
-
-
-# ---------------------------------------------------------------------------
-# The switch and the publication
-# ---------------------------------------------------------------------------
-
-
-def test_core_v118_republishes_v117_members_unchanged() -> None:
-    v117 = _read(CONTENT / "package.core-calculations.v117.json")
-    v118 = _read(CONTENT / "package.core-calculations.v118.json")
-    assert (v118["id"], v118["version"], v118["schema"]) == (CORE, "v118", v117["schema"])
-    assert v118["package_checksum"] == package_instance_checksum(v118)
-    assert list(v118) == list(v117)
-    for key in v117:
-        if key not in ("version", "package_checksum"):
-            assert v118[key] == v117[key], key
-
-
-def test_registry_v116_is_add_only_and_release_v116_moves_only_the_registry() -> None:
-    reg115 = _read(CONTENT / "published-packages.v115.json")
-    reg116 = _read(CONTENT / "published-packages.v116.json")
-    assert reg116["citizens"] == reg115["citizens"]
-    assert reg116["packages"][: len(reg115["packages"])] == reg115["packages"]
-    v118 = _read(CONTENT / "package.core-calculations.v118.json")
-    assert reg116["packages"][len(reg115["packages"]):] == [
-        {"checksum": v118["package_checksum"], "id": CORE, "version": "v118"}
-    ]
-    rel115 = _read(RELEASES / f"{STEM}.v115.json")
-    rel116 = _read(RELEASES / f"{STEM}.v116.json")
-    digest = hashlib.sha256((CONTENT / "published-packages.v116.json").read_bytes()).hexdigest()
-    assert rel116 == {**rel115, "version": "v116", "package_registry_sha256": digest}
 
 
 # ---------------------------------------------------------------------------

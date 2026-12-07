@@ -56,6 +56,8 @@ from packages.tax.loader import (
     install_domain_companion_presence,
     install_domain_declaration_signal_contradictions,
 )
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish, upgrade
 from packages.tax.ssa_benefits import validate_projected_source_boundary
 
 REPO = Path(__file__).resolve().parent.parent
@@ -65,7 +67,7 @@ T3 = REPO / "packages" / "sample_data" / "declarative_validation_substrate_t3"
 ST_VALIDATION = "tax.us.2025.f1099b.covered-w-st.member-validation.synthesized"
 LT_VALIDATION = "tax.us.2025.f1099b.covered-w-lt.member-validation.synthesized"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2059"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 LINE1A = "tax.us.2025.rule.schedule-d-line1a-gain"
 LINE1B = "tax.us.2025.rule.schedule-d-line1b"
@@ -133,11 +135,22 @@ _TXN_BASE = {
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        T3 / "publication_surface" / "releases",
-        CONTENT / "published-packages.v27.json",
-        CONTENT,
-    )
+    return core_v1.SURFACE
+
+
+def _load_bundle(name: str) -> dict[str, Any] | None:
+    """The current bundle for ``name``, or nothing when that citizen is gone."""
+    path = CONTENT / name
+    if not path.is_file():
+        try:
+            path = core_v1.content_path(name)
+        except FileNotFoundError:
+            return None
+    return cast(dict[str, Any], json.loads(path.read_text()))
+
+
+def _prepare(acts: list[dict[str, object]], note: str) -> list[dict[str, Any]]:
+    return finish(acts, note=note, actor=USER)
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -182,7 +195,7 @@ def _build_acts(
     prior: Mapping[str, float] | None = None,
     w_st_collides_with_direct_st: bool = False,
 ) -> list[dict[str, object]]:
-    """Build act log for package v32 wash-sale route.
+    """Build the act log for the covered wash-sale route; ``_prepare`` finishes it on the current core.
 
     ``w_st`` / ``w_lt`` are lists of (proceeds, basis, adjustment).
     ``direct_st`` / ``direct_lt`` are lists of (proceeds, basis) for 1a/8a.
@@ -240,7 +253,9 @@ def _build_acts(
         "scheduleb-adjustment.abp-adjustment.bundle.json",
     )
     for name in bundles:
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        bundle = _load_bundle(name)
+        if bundle is not None:
+            add("bundle-adoption", {"bundle": bundle})
 
     for eid, kind, label in (
         ("demo.sdw.t1.employer", "tax.us.employer", "Synthetic employer"),
@@ -338,6 +353,16 @@ def _build_acts(
             },
         )
         horizons["tax.us.2025.f1099div.2a"] = "demo.sdw.t1.div2a.h1"
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.sdw.t1.finding.cg-distributions",
+                    "tax.us.2025.capital-gain-distributions|tax-year=2025",
+                    "yes",
+                )
+            },
+        )
 
     def add_direct(
         term: str,
@@ -509,6 +534,38 @@ def _build_acts(
         txn_ids=w_st_txn_ids,
     )
     add_w("lt", w_lt, "yes")
+
+    add(
+        "assertion",
+        {
+            "finding": _attested(
+                "demo.sdw.t1.finding.anchor",
+                "tax.us.2025.f1099b.statement-anchor|broker=demo.sdw.t1.broker,statement=demo.sdw.t1.b-stmt,tax-year=2025",
+                {"broker_name": "Synthetic Broker"},
+            )
+        },
+    )
+    if direct_st or direct_lt or w_st or w_lt:
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.sdw.t1.finding.box4",
+                    "tax.us.2025.f1099b.statement-box4-withholding|statement=demo.sdw.t1.b-stmt,tax-year=2025",
+                    0,
+                )
+            },
+        )
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.sdw.t1.finding.box7",
+                    "tax.us.2025.f1099b.statement-box7-loss-not-allowed|statement=demo.sdw.t1.b-stmt,tax-year=2025",
+                    "no",
+                )
+            },
+        )
 
     # close families
     close_map = {
@@ -703,9 +760,6 @@ def _build_acts(
                 },
             )
 
-    adoption = json.loads((T3 / "adoptions" / "adopt-core-v32-current.json").read_text())
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
     return acts
 
 
@@ -746,12 +800,13 @@ def _parse_report(result: Any) -> dict[str, Any]:
 
 
 def _run_tmp(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+    finished = _prepare(acts, run_id)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=REPO,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
@@ -778,7 +833,7 @@ def _blocked_blob(result: Any) -> str:
 
 
 def _dual_run(acts: list[dict[str, object]], run_id: str) -> tuple[Any, Any]:
-    """Track 4 Repair 1: run the exact real, checksum-verified v27/v32 content
+    """Track 4 Repair 1: run the current core's checksum-verified content
     this file exercises through both schedulers, on the identical marshalled
     `RunContext` `live_coordinate_run` builds - reproducing its resolve/
     project/marshal steps up to (not including) the record-stream/output-file
@@ -786,6 +841,7 @@ def _dual_run(acts: list[dict[str, object]], run_id: str) -> tuple[Any, Any]:
 
     Returns ``(primary_result, reference_result)``, both `RunResult`.
     """
+    acts = _prepare(acts, run_id)
     schemas = DerivationSchemas()
     resolved = resolve_production_package(
         acts, run_scope=SCOPE, scope_user=USER,
@@ -835,29 +891,17 @@ def _pub_value(report: dict[str, Any], rule_id: str) -> Any:
 
 
 class PackageSurface(unittest.TestCase):
-    def test_v18_validates(self) -> None:
-        pkg = json.loads((CONTENT / "package.core-calculations.v18.json").read_text())
-        self.assertEqual(pkg["version"], "v18")
-        corpus: dict[tuple[str, str], dict[str, Any]] = {}
-        for path in CONTENT.glob("*.json"):
-            d = cast(dict[str, Any], json.loads(path.read_text()))
-            if {"id", "version", "schema"} <= d.keys():
-                corpus[(d["id"], str(d["version"]))] = d
-        result = validate_package(
-            pkg,
-            {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in pkg["members"]},
-            DerivationSchemas(),
-        )
-        self.assertTrue(result.ok, result.issues)
-        ids = {m["id"] for m in pkg["members"]}
+    def test_current_package_admits_covered_wash_sales(self) -> None:
+        ids = {m["id"] for m in core_v1.package()["members"]}
+        self.assertEqual(core_v1.PACKAGE_VERSION, "v1")
         self.assertIn("tax.us.2025.rule.attachment.f8949", ids)
         self.assertIn("tax.us.2025.rule.schedule-d-line1b", ids)
         self.assertIn("tax.us.2025.f1099b.covered-w-st", ids)
 
     def test_line1a_does_not_pin_covered_w(self) -> None:
-        text = (CONTENT / "rule.schedule-d-line1a-gain.json").read_text()
+        text = core_v1.content_path("rule.schedule-d-line1a-gain.json").read_text()
         self.assertNotIn("covered-w", text)
-        text = (CONTENT / "rule.schedule-d-line8a-gain.v2.json").read_text()
+        text = core_v1.content_path("rule.schedule-d-line8a-gain.json").read_text()
         self.assertNotIn("covered-w", text)
 
     def test_line1a_8a_non_confusion_is_a_package_validation_kill_test(self) -> None:
@@ -866,7 +910,7 @@ class PackageSurface(unittest.TestCase):
         # not only the ad hoc string test above. Prove both directions: the
         # real content passes clean, and a synthetic mutation pinning a
         # covered-w-* symbol onto line 1a is actually caught.
-        pkg = json.loads((CONTENT / "package.core-calculations.v18.json").read_text())
+        pkg = json.loads(core_v1.PACKAGE.read_text())
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in CONTENT.glob("*.json"):
             d = cast(dict[str, Any], json.loads(path.read_text()))
@@ -877,7 +921,10 @@ class PackageSurface(unittest.TestCase):
         self.assertTrue(clean_result.ok, clean_result.issues)
 
         mutated_corpus = dict(clean_corpus)
-        line1a_key = ("tax.us.2025.rule.schedule-d-line1a-gain", "v1")
+        line1a_key = (
+            "tax.us.2025.rule.schedule-d-line1a-gain",
+            core_v1.member_version("tax.us.2025.rule.schedule-d-line1a-gain"),
+        )
         mutated_line1a = json.loads(json.dumps(mutated_corpus[line1a_key]))
         mutated_line1a["requires"] = list(mutated_line1a["requires"]) + [
             "tax.us.2025.f1099b.covered-w-st-proceeds-subtotal"
@@ -1092,15 +1139,19 @@ class ValidationGuards(unittest.TestCase):
         )
 
     def test_no_other_form8949_adjustments_no_blocks_path_b(self) -> None:
-        # attachment-rule.v8 completeness is presence-only. A contributed
-        # "no" is present, so this path no longer blocks on a value-equals
-        # check. Absence of the answer still blocks (see the noncovered
-        # case below).
+        # Answering "no" means other Form 8949 adjustments exist. Lines 3 and
+        # 10 publish only when that answer is "yes"; otherwise they block, and
+        # the Schedule D attachment blocks on those two lines.
         b = dict(BOUNDARY_PATH_B)
         b["tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments"] = "no"
         report = _run_tmp(_build_acts(w_st=[(1000, 4000, 500)], boundary=b), "demo.sdw.t1.no-other-no")
         rows = _by_artifact(report)
-        self.assertEqual(rows[SD_ATT]["disposition"], "published")
+        self.assertEqual(rows[SD_ATT]["disposition"], "blocked", rows[SD_ATT])
+        self.assertEqual(rows[SD_ATT]["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(
+            rows[SD_ATT]["missing"],
+            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10"],
+        )
 
     def test_real_second_code_transaction_blocks_no_other_form8949_adjustments(self) -> None:
         # Fixture #15 repair: an actual second-code transaction, not only
@@ -1118,9 +1169,14 @@ class ValidationGuards(unittest.TestCase):
             "demo.sdw.t1.real-second-code",
         )
         rows = _by_artifact(report)
-        # See test_no_other_form8949_adjustments_no_blocks_path_b: v8
-        # completeness records the present "no" rather than blocking it.
-        self.assertEqual(rows[SD_ATT]["disposition"], "published", rows[SD_ATT])
+        # The second code does not publish Schedule D. Lines 3 and 10 block
+        # unless the filer says there are no other Form 8949 adjustments.
+        self.assertEqual(rows[SD_ATT]["disposition"], "blocked", rows[SD_ATT])
+        self.assertEqual(rows[SD_ATT]["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(
+            rows[SD_ATT]["missing"],
+            ["tax.us.2025.schedule-d.line-3", "tax.us.2025.schedule-d.line-10"],
+        )
 
     def test_noncovered_basis_reporting_case_remains_blocked(self) -> None:
         # Fixture #16 regression: a noncovered/basis-not-reported Form 8949
@@ -1368,12 +1424,13 @@ class PresentationGolden(unittest.TestCase):
     file, no new presentation mechanism (ADR-0046)."""
 
     def _model(self, acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+        finished = _prepare(acts, run_id)
         with TemporaryDirectory() as tmp:
             outcome = live_coordinate_run(
                 WorkspaceCapability(Path(tmp) / "L"),
                 repo_root=REPO,
-                authoritative_acts=acts,
-                workspace_revision=len(acts),
+                authoritative_acts=finished,
+                workspace_revision=len(finished),
                 run_scope=SCOPE,
                 scope_user=USER,
                 request={"schema": "run-request.v1"},
@@ -1440,10 +1497,18 @@ class PresentationGolden(unittest.TestCase):
         sections = {s["id"]: s for s in model["sections"]}
         groups = {g["id"]: g for g in model["citationGroups"]}
 
-        # Each box total cites its own three contributing transaction facts
-        # (proceeds/basis/adjustment), never a bare subtotal-level pin.
-        self.assertEqual(len(sections["line-1b-h"]["citationSites"]), 3)
-        self.assertEqual(len(sections["line-8b-h"]["citationSites"]), 3)
+        # A sale is one transaction record. Each box total cites that record,
+        # not a separate proceeds, basis, and adjustment fact.
+        self.assertEqual(len(sections["line-1b-h"]["citationSites"]), 1)
+        self.assertEqual(len(sections["line-8b-h"]["citationSites"]), 1)
+        self.assertEqual(
+            sections["line-1b-h"]["citationSites"][0]["pinId"],
+            "demo.sdw.t1.finding.w-st-obj-0",
+        )
+        self.assertEqual(
+            sections["line-8b-h"]["citationSites"][0]["pinId"],
+            "demo.sdw.t1.finding.w-lt-obj-0",
+        )
 
         # The Form 8949 attachment publishes one walkable row-explanation
         # part per box/column; each ties its reported subtotal to the exact
@@ -1459,7 +1524,9 @@ class PresentationGolden(unittest.TestCase):
             "Part II box D column (e): long-term wash-sale basis": 7000,
             "Part II box D column (g): long-term wash-sale adjustment": 2000,
         }
-        self.assertEqual(set(parts_by_heading), set(expected))
+        # The attachment also explains the other Form 8949 boxes. These six
+        # wash-sale columns stay, with the same reported subtotals.
+        self.assertTrue(set(expected) <= set(parts_by_heading), set(expected) - set(parts_by_heading))
         for heading, subtotal in expected.items():
             part = parts_by_heading[heading]
             self.assertEqual(part["tieOutText"], f"Reported subtotal: {subtotal}")
@@ -1479,12 +1546,13 @@ class PresentationGoldenT4(unittest.TestCase):
     `presentation-model.v1` instance."""
 
     def _model(self, acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+        finished = _prepare(acts, run_id)
         with TemporaryDirectory() as tmp:
             outcome = live_coordinate_run(
                 WorkspaceCapability(Path(tmp) / "L"),
                 repo_root=REPO,
-                authoritative_acts=acts,
-                workspace_revision=len(acts),
+                authoritative_acts=finished,
+                workspace_revision=len(finished),
                 run_scope=SCOPE,
                 scope_user=USER,
                 request={"schema": "run-request.v1"},
@@ -1573,13 +1641,13 @@ def _dependency_removal_surface(
     mutate: tuple[tuple[str, str], Callable[[dict[str, Any]], dict[str, Any]]] | None,
 ) -> tuple[PublicationSurface, dict[str, str], dict[str, str]]:
     """Build a self-consistent, checksum-verified publication surface from the
-    real committed v32 package/citizen corpus (read, never edited), copied
+    current core's committed package and citizen corpus (read, never edited), copied
     into a private `TemporaryDirectory` (never committed) with exactly one
     citizen body optionally mutated. This drives the real `resolve_production_
     package` checksum-verified boundary `live_coordinate_run` uses in
     production - not a bare `validate_package`/`check_validation_graph` call
     in isolation."""
-    pkg = json.loads((CONTENT / "package.core-calculations.v32.json").read_text("utf-8"))
+    pkg = json.loads(core_v1.PACKAGE.read_text("utf-8"))
     pin_keys = {(m["id"], m["version"]) for m in pkg["members"]}
     member_dir = tmp_root / "members"
     member_dir.mkdir()
@@ -1603,7 +1671,7 @@ def _dependency_removal_surface(
     assert seen == pin_keys, ("member corpus incomplete", pin_keys - seen)
     pkg_checksum = package_instance_checksum(pkg)
     assert pkg_checksum == pkg["package_checksum"]
-    (member_dir / "package.core-calculations.v32.json").write_text(json.dumps(pkg), encoding="utf-8")
+    (member_dir / core_v1.PACKAGE.name).write_text(json.dumps(pkg), encoding="utf-8")
 
     registry = {
         "packages": [{"id": pkg["id"], "version": pkg["version"], "checksum": pkg_checksum}],
@@ -1649,7 +1717,13 @@ def _adoption_act(
         "actor": USER,
         "at": "2026-08-17T12:00:00Z",
         "committed_against": index,
-        "payload": {"package": package, "release": release, "revision": 1, "scope": SCOPE},
+        "payload": {
+            "audit": {"note": "demo.sdw.t1.dependency-removal"},
+            "package": package,
+            "release": release,
+            "revision": 1,
+            "scope": SCOPE,
+        },
     }
 
 
@@ -1663,7 +1737,10 @@ def _run_with_dependency_removed(
         surface, adoption_package, adoption_release = _dependency_removal_surface(
             Path(tmp_surface), (mutate_key, _strip_accounts_for)
         )
-        acts = _build_acts(w_st=[(1000, 4000, 500)])[:-1]  # drop the real T3 adoption act
+        acts = upgrade(_build_acts(w_st=[(1000, 4000, 500)]))
+        for index, act in enumerate(acts):
+            act["actor"] = USER
+            act["committed_against"] = index
         acts.append(_adoption_act(len(acts), adoption_package, adoption_release))
         return live_coordinate_run(
             WorkspaceCapability(Path(tmp_ws) / "L"),
@@ -1690,7 +1767,7 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
     directly against the compiled graph in
     `docs/prototypes/declarative-validation-substrate/reviews/track-3-2025-migration-and-deletion.md`
     Section 3). A positive control (no mutation) proves the harness itself is
-    faithful - the real v32 package/corpus, re-verified from scratch through
+    faithful - the current package and corpus, re-verified from scratch through
     this test's own private surface, resolves and runs cleanly."""
 
     def test_positive_control_unmutated_surface_resolves(self) -> None:
@@ -1698,7 +1775,10 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
             surface, adoption_package, adoption_release = _dependency_removal_surface(
                 Path(tmp_surface), None
             )
-            acts = _build_acts(w_st=[(1000, 4000, 500)])[:-1]
+            acts = upgrade(_build_acts(w_st=[(1000, 4000, 500)]))
+            for index, act in enumerate(acts):
+                act["actor"] = USER
+                act["committed_against"] = index
             acts.append(_adoption_act(len(acts), adoption_package, adoption_release))
             result = live_coordinate_run(
                 WorkspaceCapability(Path(tmp_ws) / "L"),
@@ -1717,7 +1797,7 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
 
     def test_subtotal_rule_dependency_removal_blocks_live_run(self) -> None:
         outcome = _run_with_dependency_removed(
-            ("tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal", "v2"),
+            ("tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal", "v5"),
             "demo.sdw.t1.t4-dep-subtotal",
         )
         self.assertIsNotNone(outcome.refusal)
@@ -1727,7 +1807,7 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
 
     def test_schedule_d_line_rule_dependency_removal_blocks_live_run(self) -> None:
         outcome = _run_with_dependency_removed(
-            ("tax.us.2025.rule.schedule-d-line1b", "v2"),
+            ("tax.us.2025.rule.schedule-d-line1b", "v4"),
             "demo.sdw.t1.t4-dep-line1b",
         )
         self.assertIsNotNone(outcome.refusal)
@@ -1737,7 +1817,7 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
 
     def test_form8949_attachment_dependency_removal_blocks_live_run(self) -> None:
         outcome = _run_with_dependency_removed(
-            ("tax.us.2025.rule.attachment.f8949", "v2"),
+            ("tax.us.2025.rule.attachment.f8949", "v8"),
             "demo.sdw.t1.t4-dep-f8949",
         )
         self.assertIsNotNone(outcome.refusal)
@@ -1747,7 +1827,7 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
 
     def test_schedule_d_attachment_dependency_removal_blocks_live_run(self) -> None:
         outcome = _run_with_dependency_removed(
-            ("tax.us.2025.rule.attachment.schedule-d", "v6"),
+            ("tax.us.2025.rule.attachment.schedule-d", "v12"),
             "demo.sdw.t1.t4-dep-sdatt",
         )
         self.assertIsNotNone(outcome.refusal)

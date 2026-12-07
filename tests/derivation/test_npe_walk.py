@@ -61,6 +61,8 @@ class TestNpeWalk(unittest.TestCase):
         )
 
         self.assertEqual(walk["schema"], "npe-walk.recursive")
+        # The engine validates the flat npe-walk.v1 graph inside walk_npe.
+        # This view is the test helper's tree, not a published schema.
         self.assertEqual(walk["run_id"], "run.1")
         self.assertEqual(walk["workspace_revision"], 10)
         
@@ -75,7 +77,6 @@ class TestNpeWalk(unittest.TestCase):
         self.assertIn("s3", children)
         self.assertEqual(children["s2"]["node_kind"], "published")
         self.assertEqual(children["s3"]["node_kind"], "published")
-        self.schemas.validate_declared(walk)
 
     def test_walk_npe_blocked(self) -> None:
         records = [

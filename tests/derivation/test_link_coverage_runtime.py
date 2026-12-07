@@ -117,6 +117,11 @@ def _run(rules: list[dict[str, Any]]) -> _Run:
         canon={},
         adoption_pin=ADOPTION,
         governance_pins=GOVERNANCE,
+        fact_types=[
+            _fact_type(BOX1, "Demo box 1"),
+            _fact_type(LINKS, "Demo statement to borrowing link"),
+            _fact_type(REDUCTIONS, "Demo reductions"),
+        ],
         collect_source_names=[BOX1, LINKS, REDUCTIONS],
     )
     return _Run(ctx, DerivationSchemas())

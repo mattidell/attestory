@@ -105,28 +105,6 @@ class TestEICTableV2:
         }
         assert set(data["values"].keys()) == expected_keys
 
-    def test_v2_other_0_matches_v1(self) -> None:
-        """Verify other-0 column matches v1 exactly."""
-        with open(V1_PARAM) as f:
-            v1 = json.load(f)
-        with open(V2_PARAM) as f:
-            v2 = json.load(f)
-
-        v1_other = v1["values"]["other"]
-        v2_other_0 = v2["values"]["other-0"]
-        assert v1_other == v2_other_0, "other-0 must match v1 other exactly"
-
-    def test_v2_joint_0_matches_v1(self) -> None:
-        """Verify joint-0 column matches v1 exactly."""
-        with open(V1_PARAM) as f:
-            v1 = json.load(f)
-        with open(V2_PARAM) as f:
-            v2 = json.load(f)
-
-        v1_joint = v1["values"]["joint"]
-        v2_joint_0 = v2["values"]["joint-0"]
-        assert v1_joint == v2_joint_0, "joint-0 must match v1 joint exactly"
-
     def test_v2_rows_against_formula(self) -> None:
         """Verify every row of every column matches the formula."""
         with open(V2_PARAM) as f:

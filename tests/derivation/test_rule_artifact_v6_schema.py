@@ -86,20 +86,5 @@ class RuleArtifactV6Schema(unittest.TestCase):
             )
         )
 
-    def test_v4_schema_bytes_unchanged(self) -> None:
-        # Track 1's ADR-0003 obligation: v4 must remain byte-identical.
-        v4_path = DERIVATION_SCHEMA_DIR / "rule-artifact.v4.schema.json"
-        v4 = json.loads(v4_path.read_text("utf-8"))
-        self.assertEqual(v4["$id"], "derivation/rule-artifact.v4")
-        ops = {branch["properties"]["op"].get("const") or tuple(branch["properties"]["op"].get("enum", [])) for branch in v4["$defs"]["expr"]["oneOf"] if isinstance(branch, dict) and "properties" in branch and "op" in branch["properties"]}
-        self.assertNotIn("multiply", ops)
-        self.assertNotIn("divide", ops)
-
-    def test_v6_manifest_entry_present_and_v4_entry_unchanged(self) -> None:
-        manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))
-        self.assertIn("rule-artifact.v6.schema.json", manifest)
-        self.assertIn("rule-artifact.v4.schema.json", manifest)
-
-
 if __name__ == "__main__":
     unittest.main()

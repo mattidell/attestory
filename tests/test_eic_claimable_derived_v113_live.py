@@ -1,13 +1,12 @@
-"""Core v113: line 12a No answers the earned income credit question (eic-claimable-derived).
+"""Line 12a No answers the earned income credit question (eic-claimable-derived).
 
 Every case is a real ``live_coordinate_run`` (``tools/recorded_replay.saved_output``)
-on committed core v112 and core v113. Synthetic ``demo.*`` returns only.
+on the current core. Synthetic ``demo.*`` returns only.
 
 A recorded credit answer wins, beside line 12a No and beside line 12a Yes.
 Line 12a No alone proves the favorable answer and pins that assertion. A
 recorded Yes proves nothing, and neither answer still asks. A joint return
-does not read the effective answer. Core v112 keeps its own result on every
-case, including the two that v113 now publishes.
+does not read the effective answer.
 """
 
 from __future__ import annotations
@@ -20,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
+from tests.helpers.current_core_upgrade import finish
 from tools import recorded_replay as rr
-from tools.sale_amounts_migration import migrate_recorded_acts
 
 pytestmark = pytest.mark.live
 
@@ -75,12 +74,28 @@ def _acts(name: str) -> tuple[dict[str, Any], ...]:
         harness._add(acts, "assertion", {"finding": harness._attested(
             "demo.claimable.line12a-corrected.current", fact_id, "no")})
         acts = harness.renumber(acts)
-    migrated = migrate_recorded_acts(acts)
-    return tuple(migrated)
+    return tuple(acts)
 
 
-def _run(core: str, name: str, acts: tuple[dict[str, Any], ...]) -> Saved:
-    saved = rr.saved_output(core, list(acts), f"demo.claimable.{name}", capture_publications=True)
+def _withhold(name: str) -> tuple[str, ...]:
+    """Answers this case leaves out on purpose, so completion must not fill them."""
+    _template, explicit, line12a = CASES[name]
+    held: list[str] = []
+    if explicit is None:
+        held.append(EIC)
+    if line12a is None:
+        held.append(LINE12A)
+    return tuple(held)
+
+
+def _run(name: str, acts: tuple[dict[str, Any], ...]) -> Saved:
+    harness = rr._get_harness()
+    run_id = f"demo.claimable.{name}"
+    finished = harness._handover(
+        finish(list(acts), note=run_id, withhold=_withhold(name)),
+        surface=core_v1.SURFACE, reconfirm=True,
+    )
+    saved = rr.saved_output("v1", finished, run_id, capture_publications=True)
     assert saved["outcome"] == "success", saved
     return saved
 
@@ -123,30 +138,23 @@ def _credit_pin(name: str) -> str:
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_saved_return_uses_line_12a_only_as_a_one_way_proof(name: str) -> None:
     acts = _acts(name)
-    before = _run("v112", name, acts)
-    after = _run("v113", name, acts)
+    saved = _run(name, acts)
     _explicit, explicit, line12a = CASES[name]
     proved = name in PROVED
-    if proved:
-        assert _line(before, "line-27a") == ("blocked", None)
-        assert _asks(before)
-        assert _line(after, "line-27a") == ("published_value", 537)
-        assert not _asks(after)
+    if proved or explicit == "yes":
+        assert _line(saved, "line-27a") == ("published_value", 537)
+        assert not _asks(saved)
+    elif explicit == "no":
+        assert _line(saved, "line-27a") == ("computed_zero", 0)
+        assert not _asks(saved)
+    elif name in JOINT:
+        assert _line(saved, "line-27a")[0] == "published_value"
+        assert not _asks(saved)
     else:
-        assert _line(before, "line-27a") == _line(after, "line-27a")
-        assert _asks(before) == _asks(after)
-        if explicit == "yes":
-            assert _line(after, "line-27a") == ("published_value", 537)
-        elif explicit == "no":
-            assert _line(after, "line-27a") == ("computed_zero", 0)
-        elif name in JOINT:
-            assert _line(after, "line-27a")[0] == "published_value"
-            assert not _asks(after)
-        else:
-            assert _line(after, "line-27a") == ("blocked", None)
-            assert _asks(after)
+        assert _line(saved, "line-27a") == ("blocked", None)
+        assert _asks(saved)
 
-    findings = _by_symbol(after)
+    findings = _by_symbol(saved)
     helper = findings[PROOF]
     assert _input_ids(helper) == ([] if line12a is None else [_line12a_pin(name)])
     favorable = proved or (line12a == "no" and name != "line12a-corrected")

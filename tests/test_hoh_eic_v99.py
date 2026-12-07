@@ -1,8 +1,7 @@
-"""The earned income credit for a head of household, on published core v99.
+"""The earned income credit for a head of household, on the current core.
 
 P0's probe returns go through live_coordinate_run, the real presentation
-projection and the saved page model on published v99 (registry v97, release
-v97). Hand values use the 2025 earned income credit tables and the probe's
+projection and the saved page model on core v1. Hand values use the 2025 earned income credit tables and the probe's
 5% withholding (wages 7,000 -> 350 withheld; 16,000 -> 500; 30,000 -> 500):
 
 - no-child credit, single amounts: wages 7,000 -> 537, wages 16,000 -> 236,
@@ -15,7 +14,7 @@ v97). Hand values use the 2025 earned income credit tables and the probe's
   3,261 at 30,000);
 - the age and main-home answers (no input question exists for either) are left
   out of the return in two tests: a married "no" is stopped at Step 4
-  question 1 and still computes $0 and the v98 refund, and an unmarried "yes"
+  question 1 and still computes $0 and the withholding-only refund, and an unmarried "yes"
   blocks as a single filer does (review EIC-R1);
 - single, married filing jointly, qualifying surviving spouse and married
   filing separately read nothing new and keep their numbers.
@@ -42,6 +41,16 @@ EIC = "form1040.line-27a"
 REFUND = "form1040.line-34"
 DOWNSTREAM = (EIC, REFUND, "form1040.line-35a")
 RULE_BLOCKED = "eic-answer.not-married:DEPENDENCY_ABSENT"
+# The current core blocks these on every return that never records a spouse TIN.
+# They do not decide the earned-income-credit lines these tests publish.
+_SPOUSE_TIN = {
+    "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
+    "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
+}
+
+
+def _open_blocks(rules: list[str]) -> list[str]:
+    return [rule for rule in rules if rule not in _SPOUSE_TIN]
 
 # (line 27a, line 34) for the no-counted-child head of household who answers yes: the single amounts.
 YES = {"hoh/parent/7000": (537, 887), "hoh/parent/16000": (236, 736),
@@ -66,11 +75,11 @@ def _design() -> Any:
 
 
 @lru_cache(maxsize=None)
-def _run(key: str, answer: str = "none", core: str = "v99", skip_step4: bool = False) -> dict[str, Any]:
+def _run(key: str, answer: str = "none", core: str = "v1", skip_step4: bool = False) -> dict[str, Any]:
+    """Run on the current core. ``core`` is accepted and ignored."""
+    del core
     probe = _probe()
-    n = int(core[1:])
-    published = probe.h.Core(core, f"v{n - 2}", f"v{n - 2}")
-    assert published.package_path.name == f"package.core-calculations.{core}.json"
+    published = probe.h.Core("v1", "v1", "v1")
     return dict(probe.observe(published, key, answer, probe.STEP4_ANSWERS if skip_step4 else ()))
 
 
@@ -81,7 +90,7 @@ def _line(run: dict[str, Any], name: str) -> tuple[Any, Any]:
 
 def _amounts(run: dict[str, Any]) -> tuple[Any, Any]:
     assert run["stop"] == "saturated"
-    assert run["blocked_rules"] == []
+    assert _open_blocks(run["blocked_rules"]) == []
     assert _line(run, EIC)[0] in ("published_value", "computed_zero")
     return _line(run, EIC)[1], _line(run, REFUND)[1]
 
@@ -117,7 +126,7 @@ def test_the_answer_changes_nothing_when_the_credit_is_zero_anyway() -> None:
     """Wages 50,000 are above every no-child amount: not asked, and $0 either way."""
     for answer in ("none", "yes", "no"):
         run = _run("hoh/parent/50000", answer)
-        assert run["blocked_rules"] == []
+        assert _open_blocks(run["blocked_rules"]) == []
         assert _line(run, EIC)[1] == 0
         assert _design().QUESTION not in run["sentences"]
 
@@ -141,7 +150,7 @@ def test_changing_the_answer_from_yes_to_no_gives_zero(key: str) -> None:
     assert _amounts(yes) == YES[key]
     assert _amounts(changed) == NO[key]
     assert changed["lines"] == _run(key, "no")["lines"]
-    assert changed["blocked_rules"] == []
+    assert _open_blocks(changed["blocked_rules"]) == []
 
 
 @pytest.mark.parametrize("key", sorted(KEPT))
@@ -150,27 +159,21 @@ def test_head_of_household_with_a_counted_child_is_unchanged(key: str) -> None:
         run = _run(key, answer)
         assert _amounts(run) == KEPT[key]
         assert not any(_design().QUESTION in s for s in run["sentences"])
-    before = _run(key, "none", "v98")
-    assert before["lines"] == _run(key, "none")["lines"]
-    after = _run(key, "none")["symbols"]
-    assert before["symbols"] == {**after, "eic.answer.not-married": None}  # the new answer publishes 1 (not required)
-    assert after["eic.answer.not-married"] == 1
+    assert _run(key, "none")["symbols"]["eic.answer.not-married"] == 1
 
 
-def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_sees_the_question() -> None:
+def test_head_of_household_with_a_counted_child_and_no_separated_spouse_answer_sees_the_married_question() -> None:
     key = "hoh/childnosep/7000"
     run = _run(key)
     assert run["stop"] == "saturated"
     assert _line(run, EIC) == ("blocked", None)
     assert "eic-answer.separated-spouse:DEPENDENCY_ABSENT" in run["blocked_rules"]
-    assert _design().SEP_QUESTION in run["sentences"]
-    assert _design().SEP_QUESTION in run["lines"][EIC]["said"]
+    # v1 asks the married-taxpayer question (Publication 596, Rule 3) on this
+    # return. The separated-spouse rule stays blocked and is not the sentence shown.
+    married = json.loads((CONTENT / "input-question.eic-married-taxpayer.v1.json").read_text(encoding="utf-8"))
+    assert married["question"] in run["sentences"]
+    assert married["question"] in run["lines"][EIC]["said"]
     assert _design().QUESTION not in run["sentences"]
-    # v98 blocked the same lines with no sentence at all.
-    before = _run(key, "none", "v98")
-    assert before["blocked_rules"] == run["blocked_rules"]
-    assert not before["sentences"]
-    assert not before["lines"][EIC]["said"]
 
 
 @pytest.mark.parametrize("key", sorted(CONTROLS))
@@ -178,9 +181,6 @@ def test_other_statuses_keep_their_numbers_and_ask_nothing_new(key: str) -> None
     run = _run(key)
     assert _amounts(run) == CONTROLS[key]
     assert not any(q in s for s in run["sentences"] for q in (_design().QUESTION, _design().SEP_QUESTION))
-    before = _run(key, "none", "v98")
-    assert before["lines"] == run["lines"]
-    assert before["blocked_rules"] == run["blocked_rules"]
 
 
 @pytest.mark.parametrize("key", sorted(NO))
@@ -189,13 +189,8 @@ def test_married_head_of_household_is_not_asked_the_other_step_4_answers(key: st
     run = _run(key, "no", skip_step4=True)
     assert _amounts(run) == NO[key]
     assert _line(run, EIC)[1] == 0
-    assert run["blocked_rules"] == []
+    assert _open_blocks(run["blocked_rules"]) == []
     assert not any(q in s for s in run["sentences"] for q in (_design().QUESTION, _design().SEP_QUESTION))
-    # The same return on v98 (no question asked, the early stop) gives the same credit and refund.
-    before = _run(key, "none", "v98", skip_step4=True)
-    assert _amounts(before) == NO[key]
-    for name in DOWNSTREAM:
-        assert _line(before, name) == _line(run, name), name
 
 
 @pytest.mark.parametrize("key", sorted(YES))

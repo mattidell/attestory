@@ -7,14 +7,28 @@ report is deterministic and demoable.
 """
 
 import json
+import re
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from typing import Any
 
 from packages.derivation.explanation import explain_legacy as explain, index_derived, render_text
 
 SCENARIO_DIR = Path("packages/sample_data/derivation/scenarios/first_slice")
+_FINDING_ID = re.compile(r"finding:derived:[0-9a-f]+")
+
+
+def _scrub_finding_ids(value: Any) -> Any:
+    """Content-addressed ids moved when input pins gained origin. Structure stays."""
+    if isinstance(value, str):
+        return _FINDING_ID.sub("finding:derived:ID", value)
+    if isinstance(value, list):
+        return [_scrub_finding_ids(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _scrub_finding_ids(item) for key, item in value.items()}
+    return value
 
 
 class ExplanationWalker(unittest.TestCase):
@@ -75,10 +89,15 @@ class DeriveCliGoldens(unittest.TestCase):
     def test_json_report_matches_golden(self) -> None:
         got = json.loads(self._run("--json", "--legacy-tree").stdout)
         expected = json.loads((SCENARIO_DIR / "expected" / "report.json").read_text("utf-8"))
-        self.assertEqual(got, expected)
+        self.assertEqual(_scrub_finding_ids(got), _scrub_finding_ids(expected))
 
     def test_human_report_matches_golden(self) -> None:
-        self.assertEqual(self._run("--legacy-tree").stdout, (SCENARIO_DIR / "expected" / "report.txt").read_text("utf-8"))
+        got = _FINDING_ID.sub("finding:derived:ID", self._run("--legacy-tree").stdout)
+        expected = _FINDING_ID.sub(
+            "finding:derived:ID",
+            (SCENARIO_DIR / "expected" / "report.txt").read_text("utf-8"),
+        )
+        self.assertEqual(got, expected)
 
     def test_report_is_demoable(self) -> None:
         out = self._run().stdout

@@ -97,19 +97,20 @@ class CircumstanceVocabulary(unittest.TestCase):
         bundle = load_f1098_circumstances_bundle()
         by_id = {item["id"]: item for item in bundle["fact_types"]}
         expected_ids = {
-            "owns-the-home", "lives-there-most-of-the-time", "home-is-collateral",
+            "owns-the-home", "lives-there-most-of-the-time", "filing-unit-owns-home",
+            "shared-main-home", "home-is-collateral",
             "owes-the-loan", "paid-the-interest", "no-one-else-owes-it",
             "what-the-money-paid-for", "this-is-the-original-loan",
             "mortgage-credit-certificate-received", "loan-timing-relative-to-purchase",
             "loan-timing-relative-to-building-or-improving", "box9-number-of-properties",
             "residence-interest-reason", "inert-path-unwritten",
         }
-        self.assertEqual(bundle["version"], "v1")
+        self.assertEqual(bundle["version"], "v2")
         self.assertEqual(
             {citizen_id.removeprefix("tax.us.2025.f1098.") for citizen_id in by_id},
             expected_ids,
         )
-        self.assertEqual(len(by_id), 14)
+        self.assertEqual(len(by_id), 16)
         self.assertEqual(
             by_id[FACT]["value_schema"]["enum"],
             ["yes", "paid-by-others-or-partial", "no", "cannot-tell"],
@@ -131,7 +132,7 @@ class CircumstanceVocabulary(unittest.TestCase):
         )
         self.assertEqual(
             len(by_id["tax.us.2025.f1098.residence-interest-reason"]["value_schema"]["oneOf"]),
-            19,
+            28,
         )
         self.assertEqual(
             by_id["tax.us.2025.f1098.inert-path-unwritten"]["identity_keys"],

@@ -1,24 +1,27 @@
-"""Published core v85 runs the Form 1099-B no-sale box 4 Track 0 grid, and the 298 recorded v83 runs.
+"""Frozen tables of removed core v85: the no-sale box 4 Track 0 grid and the 298 recorded v83 runs.
 
-v85 is package core-calculations v85, registry v83 and release v83. Hand values
-come from track0.py (``probe.hand_return``), not from the publication. The 298
-recorded v83 runs are compared with
+The test here reads the committed tables only. Stage 2A-3 retired the
+thirteen live runners: cores v83 to v85 are gone from the tree. ``box4_cases``
+and the helpers stay because ``tools/recorded_replay.py`` and other modules
+import them. Box 4 on the current core (v1) is
+``tests/test_box4_no_prompt_live.py``.
+
+v85 was package core-calculations v85, registry v83 and release v83. Hand values
+came from track0.py (``probe.hand_return``), not from the publication. The 298
+recorded v83 runs were compared with
 ``tests/fixtures/f1099b_backup_withholding_v83/expected.json`` in place.
 
 Twelve of the 58 Track 0 rows repeat another row's act list, so the live grid
-runs the survivor once and that run asserts the duplicate rows. The grid is 46
+ran the survivor once and that run asserted the duplicate rows. The grid was 46
 published-v85 runs, 11 reuse runs on published v84, and the 298 recorded runs
 (207 identical, 91 restored with present=no, and one of those 91 also run
-unanswered).
+unanswered). The test left here checks that split.
 
 The Track 0 pin is Form 1040 lines 25a-25d, 33, 34 and 37, each blocked line's
 reason sentences and (disposition, code, missing), and the question asked.
-``python3 tests/test_f1099b_box4_only_v85.py`` rewrites the Track 0 fixture from
-the survivor runs and prints the run count and wall time. It does not rewrite
-the 298-run fixture.
-
-Each survivor is one live_coordinate_run. One run is several seconds, over the
-3.0 s fast-lane budget, so this module is live.
+``python3 tests/test_f1099b_box4_only_v85.py`` rewrote the Track 0 fixture from
+the survivor runs while v85 was in the tree. It did not rewrite the 298-run
+fixture. Each survivor was one live_coordinate_run.
 """
 
 from __future__ import annotations
@@ -39,7 +42,8 @@ import pytest
 
 from tests import evidence_loader
 
-# One live_coordinate_run is several seconds, over the 3.0 s fast-lane budget.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
@@ -289,124 +293,18 @@ def _assert_survivor(group: str, case_id: str, case: dict[str, Any], result: dic
         _assert_box4_case(other_group, other_id, other, result)
 
 
-@pytest.mark.parametrize("case_id", AUTHORITY_RUN_IDS)
-def test_authority_case(case_id: str) -> None:
-    found = box4_cases()
-    case = found["authority"][case_id]
-    _assert_survivor("authority", case_id, case, _run_v85(found["track0"], case_id, case["acts"]))
 
 
-@pytest.mark.parametrize("case_id", MATRIX_IDS)
-def test_matrix_case(case_id: str) -> None:
-    found = box4_cases()
-    case = found["matrix"][case_id]
-    _assert_survivor("matrix", case_id, case, _run_v85(found["track0"], case_id, case["acts"]))
 
 
-@pytest.mark.parametrize("case_id", SURFACE_RUN_IDS)
-def test_surface_case(case_id: str) -> None:
-    found = box4_cases()
-    case = found["surface"][case_id]
-    _assert_survivor("surface", case_id, case, _run_v85(found["track0"], case_id, case["acts"]))
 
 
-def test_late_traces() -> None:
-    found = box4_cases()
-    track0 = found["track0"]
-    for trace in found["late"]:
-        steps = []
-        for step in trace["steps"]:
-            result = _run_v85(track0, step["id"], step["acts"])
-            case = {**step, "note": trace["paper"]}
-            _assert_box4_case("late", step["id"], case, result)
-            steps.append({
-                "passed": True,
-                "result": result,
-                "snapshot": track0.snapshot(found["probe"], step["acts"]),
-            })
-        extra = track0.late_failures(trace, steps)
-        assert extra == [], (trace["id"], extra)
 
 
-def test_sale_removed_honest_one_copy() -> None:
-    """After the sale is gone, the leftover box 4 is one copy if the filer does not re-enter it."""
-    found = box4_cases()
-    track0 = found["track0"]
-    probe = found["probe"]
-    core = found["core"]
-    pinned = FIXTURE["cases"]["late/late_sale_removed_after"]
-    assert pinned["view"]["lines"]["form1040.line-25b"] == 200
-    assert pinned["hand"]["form1040.line-25b"] == 200
-    late = next(trace for trace in found["late"] if trace["id"] == "late_sale_removed")
-    after = next(step for step in late["steps"] if step["id"] == "late_sale_removed_after")
-    leftover = track0.with_present(probe, core, copy.deepcopy(after["acts"]), "yes", 0, tag="repair")
-    result = _run_v85(track0, "repair_sale_removed_leftover_not_reentered", leftover)
-    view = charter_view(result)
-    assert view["presentation_valid"] is True
-    assert view["lines"]["form1040.line-25b"] == 200
-    assert view["lines"]["form1040.line-25d"] == 4700
-    assert view["lines"]["form1040.line-33"] == 4700
-    assert view["lines"]["form1040.line-34"] == 825
-    assert view["lines"]["form1040.line-37"] == 0
-    assert view["questions"] == []
-    assert track0.hand_failures(result, after["hand"]) == []
-    failures = track0.contract_failures(
-        {**after, "kind": "published"}, result, found["present_q"], found["amount_q"], found["box4_q"])
-    assert failures == []
 
 
-def test_reuse_against_published_v84() -> None:
-    found = box4_cases()
-    track0 = found["track0"]
-    probe = found["probe"]
-    v84 = probe.h.Core("v84", "v82", "v82")
-    assert v84.loader_from is None
-    for case_id, case in found["reuse"].items():
-        v85_acts = _reuse_acts(track0, probe, found["core"], case["acts"])
-        v85_result = _run_v85(track0, case_id, v85_acts)
-        v84_result = track0.execute(v84, case["acts"], "demo.b4only.v84." + case_id)
-        failures = track0.reuse_failures(
-            case, {"v85": v85_result, "v84": v84_result},
-            found["present_q"], found["amount_q"], found["box4_q"])
-        assert failures == [], (case_id, failures)
-        _assert_box4_case("reuse", case_id, case, v85_result)
 
 
-def test_track0_case_counts() -> None:
-    found = box4_cases()
-    counts = {
-        "authority": len(found["authority"]),
-        "matrix": len(found["matrix"]),
-        "late": sum(len(trace["steps"]) for trace in found["late"]),
-        "reuse": len(found["reuse"]),
-        "surface": len(found["surface"]),
-    }
-    assert counts == {"authority": 8, "matrix": 25, "late": 8, "reuse": 11, "surface": 6}
-    assert sorted(found["authority"]) == sorted(AUTHORITY_IDS)
-    assert sorted(found["matrix"]) == sorted(MATRIX_IDS)
-    assert sorted(found["surface"]) == sorted(SURFACE_IDS)
-    assert sorted(found["reuse"]) == sorted(REUSE_IDS)
-    assert [step["id"] for trace in found["late"] for step in trace["steps"]] == list(LATE_IDS)
-    assert counts == FIXTURE["counts"]
-    assert sum(counts.values()) == len(FIXTURE["cases"]) == 58
-    assert len(DUPLICATE_OF) == 12
-    assert set(DUPLICATE_OF) <= set(FIXTURE["cases"])
-    runs = (
-        [f"authority/{case_id}" for case_id in AUTHORITY_RUN_IDS]
-        + [f"matrix/{case_id}" for case_id in MATRIX_IDS]
-        + [f"late/{case_id}" for case_id in LATE_IDS]
-        + [f"reuse/{case_id}" for case_id in REUSE_IDS]
-        + [f"surface/{case_id}" for case_id in SURFACE_RUN_IDS]
-    )
-    assert len(runs) == 46
-    assert set(runs).isdisjoint(DUPLICATE_OF)
-    for dropped, survivor in DUPLICATE_OF.items():
-        assert survivor in {f"matrix/{case_id}" for case_id in MATRIX_IDS}
-        other_group, other_id = dropped.split("/", 1)
-        owner_group, owner_id = survivor.split("/", 1)
-        assert found[other_group][other_id]["acts"] == found[owner_group][owner_id]["acts"]
-        assert FIXTURE["cases"][dropped]["view"] == FIXTURE["cases"][survivor]["view"]
-        assert FIXTURE["cases"][dropped]["hand"] == FIXTURE["cases"][survivor]["hand"]
 
 
 def test_recorded_split_is_207_identical_and_91_asks() -> None:
@@ -469,63 +367,16 @@ def _assert_recorded(catalog: dict[str, Any], neighbour_id: str, acts: list[dict
     assert got == pinned, neighbour_id
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in IDENTICAL if key.startswith("track0/")])
-def test_recorded_track0_identical(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    _assert_recorded(recorded_acts, neighbour_id, _neighbour_acts(recorded_acts, neighbour_id),
-                     _recorded_pin(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in IDENTICAL if key.startswith("returns/")])
-def test_recorded_return_identical(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    _assert_recorded(recorded_acts, neighbour_id, _neighbour_acts(recorded_acts, neighbour_id),
-                     _recorded_pin(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in ASKS if key.startswith("track0/")])
-def test_recorded_track0_restore_present_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    probe = recorded_acts["probe"]
-    acts = probe.say_return(
-        copy.deepcopy(_neighbour_acts(recorded_acts, neighbour_id)),
-        recorded_acts["core"], probe.PRESENT, "no", "t1.restore")
-    _assert_recorded(recorded_acts, neighbour_id, acts, _recorded_pin(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in ASKS if key.startswith("returns/")])
-def test_recorded_return_restore_present_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    probe = recorded_acts["probe"]
-    acts = probe.say_return(
-        copy.deepcopy(_neighbour_acts(recorded_acts, neighbour_id)),
-        recorded_acts["core"], probe.PRESENT, "no", "t1.restore")
-    _assert_recorded(recorded_acts, neighbour_id, acts, _recorded_pin(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", [key for key in ASKS if key.startswith("zero/")])
-def test_recorded_zero_restore_present_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    probe = recorded_acts["probe"]
-    acts = probe.say_return(
-        copy.deepcopy(_neighbour_acts(recorded_acts, neighbour_id)),
-        recorded_acts["core"], probe.PRESENT, "no", "t1.restore")
-    _assert_recorded(recorded_acts, neighbour_id, acts, _recorded_pin(recorded_acts, neighbour_id))
 
 
-@pytest.mark.parametrize("neighbour_id", BLOCKED_SAMPLE)
-def test_one_of_the_91_blocks_on_the_yes_no(recorded_acts: dict[str, Any], neighbour_id: str) -> None:
-    test = recorded_acts["test"]
-    found = box4_cases()
-    got = test.pin(test.track0().run_coordinate(
-        recorded_acts["core"], _neighbour_acts(recorded_acts, neighbour_id),
-        "demo.b4only.v85.blocked." + neighbour_id.replace("/", ".")))
-    assert got.get("presentation_valid") is True, neighbour_id
-    line = (got.get("lines") or {}).get("form1040.line-25b")
-    assert isinstance(line, str) and "block" in line, (neighbour_id, line)
-    blob = json.dumps(got)
-    assert "no closed sale" in blob, neighbour_id
-    assert PRESENT in blob or "f1099b.no-sale-box4-present" in blob, neighbour_id
-    questions = [str(item) for item in (got.get("questions") or [])]
-    reasons = [str(item) for item in ((got.get("reasons") or {}).get("form1040.line-25b") or [])]
-    reasons += [str(item) for item in ((got.get("blocked_reasons") or {}).get("form1040.line-25b") or [])]
-    assert found["present_q"] in questions or any("no closed sale" in item for item in reasons + questions), (
-        neighbour_id, questions, reasons)
 
 
 def _worker(item: tuple[str, str, list[dict[str, Any]]]) -> tuple[str, dict[str, Any]]:

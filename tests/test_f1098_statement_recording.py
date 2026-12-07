@@ -131,8 +131,13 @@ class F1098StatementRecordingTests(unittest.TestCase):
 
     def test_evidence_records_normalized_answer_and_statement_identity(self) -> None:
         _save(self.log, self.registry, BASE_ANSWERS, "demo.f1098.evidence-shape")
-        saved_evidence = [row["payload"]["evidence"] for row in self.log.read().acts
-                          if row["kind"] == "evidence-submitted"]
+        saved_evidence = [
+            row["payload"]["evidence"] for row in self.log.read().acts
+            if row["kind"] == "evidence-submitted"
+            and isinstance(row.get("payload"), dict)
+            and isinstance(row["payload"].get("evidence"), dict)
+            and row["payload"]["evidence"].get("kind") == "tax.mortgage.f1098-statement-answer"
+        ]
         payment = next(row for row in saved_evidence if row["content"]["question"].endswith("paid-the-interest"))
         self.assertEqual(payment["kind"], "tax.mortgage.f1098-statement-answer")
         self.assertEqual(payment["content"]["submission_id"], "demo.f1098.evidence-shape")

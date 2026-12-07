@@ -28,6 +28,11 @@ class CombinedRegistry(unittest.TestCase):
 
     def test_validates_a_derived_publication_payload(self) -> None:
         payload = json.loads((EXAMPLES / "act-derived-publication.json").read_text("utf-8"))
+        # The shared example's input pin predates origin. v1 requires it on
+        # input pins only; other roles must not carry it.
+        for pin in payload["finding"]["pins"]:
+            if pin.get("role") == "input":
+                pin["origin"] = "assertion"
         self.registry.validate("act-derived-publication.v1", payload)
         self.registry.validate_declared(payload["finding"])
 

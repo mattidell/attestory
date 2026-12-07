@@ -25,7 +25,6 @@ EXAMPLES = (
     / "examples"
 )
 
-V8_CHECKSUM = "0e9acba1857b27ab4ae7a8827d1f36388b2e2e677b80299e886de6c1ca8dd3ca"
 NOMINEE_RULE = "tax.us.2025.rule.interest.nominee-reduction"
 NOMINEE_PREFIX = "tax.us.2025.interest.nominee-reduction"
 GOVERNANCE = [{"role": "governance", "id": "governance.constitution", "version": "v1"}]
@@ -71,11 +70,6 @@ class DerivationRecordV9Schema(unittest.TestCase):
     def assert_rejected(self, instance: dict[str, Any]) -> None:
         with self.assertRaises(SchemaValidationError):
             self.registry.validate(instance["schema"], instance)
-
-    def test_v8_manifest_entry_unchanged_and_v9_published(self) -> None:
-        manifest = json.loads((DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8"))
-        self.assertIn("derivation-record.v9.schema.json", manifest)
-        self.assertEqual(manifest["derivation-record.v8.schema.json"], V8_CHECKSUM)
 
     def test_committed_over_allocation_instance_validates(self) -> None:
         instance = _example("derivation-record.v9.nominee-over-allocation.json")
@@ -197,14 +191,6 @@ class DerivationRecordV9Schema(unittest.TestCase):
         missing_symbol = copy.deepcopy(row)
         del missing_symbol["symbol"]
         self.assert_rejected(_closing(missing_symbol))
-
-    def test_v8_still_rejects_new_code_and_no_groups_form(self) -> None:
-        over = _example("derivation-record.v9.nominee-over-allocation.json")
-        over["schema"] = "derivation-record.v1"
-        self.assert_rejected(over)
-        c0 = _example("derivation-record.v9.nominee-c0.json")
-        c0["schema"] = "derivation-record.v1"
-        self.assert_rejected(c0)
 
 
 if __name__ == "__main__":

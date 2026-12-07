@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,11 +11,7 @@ import pytest
 from packages.derivation.evaluator import AccessLog, Environment, EvalBlocked, evaluate
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.schema_registry import SchemaValidationError
-
-
-REPO = Path(__file__).resolve().parents[2]
-CONTENT = REPO / "packages/content/tax/2025"
-SCHEMAS = REPO / "packages/schemas/derivation"
+from tests.core_v1 import content_path
 
 
 def _first_block(value: Any) -> dict[str, Any]:
@@ -67,7 +61,7 @@ def test_block_without_declared_names_is_unchanged() -> None:
 
 def test_v17_accepts_only_nonempty_unique_declared_names() -> None:
     schemas = DerivationSchemas()
-    rule = json.loads((CONTENT / "rule.schedule-d-line3.v2.json").read_text(encoding="utf-8"))
+    rule = json.loads(content_path("rule.schedule-d-line3.v2.json").read_text(encoding="utf-8"))
     rule["schema"] = "rule-artifact.v1"
     block = _first_block(rule)
     block["missing"] = ["demo.question.alpha", "demo.question.beta"]
@@ -78,25 +72,3 @@ def test_v17_accepts_only_nonempty_unique_declared_names() -> None:
         _first_block(bad)["missing"] = invalid
         with pytest.raises(SchemaValidationError):
             schemas.validate_declared(bad)
-
-
-def test_v16_schema_bytes_and_expression_behavior_are_stable() -> None:
-    schema_path = SCHEMAS / "rule-artifact.v16.schema.json"
-    manifest = json.loads((SCHEMAS / "published.json").read_text(encoding="utf-8"))
-    assert hashlib.sha256(schema_path.read_bytes()).hexdigest() == manifest[schema_path.name]
-
-    rule = json.loads((CONTENT / "rule.f1099b-b4-withholding-subtotal.v2.json").read_text(encoding="utf-8"))
-    assert DerivationSchemas().validate_declared(rule) == "rule-artifact.v1"
-    with pytest.raises(EvalBlocked) as raised:
-        evaluate({"op": "block", "code": "DEPENDENCY_ABSENT"}, _environment(), AccessLog())
-    assert raised.value.missing == []
-
-
-def test_v16_rejects_the_v17_property() -> None:
-    schemas = DerivationSchemas()
-    rule = json.loads((CONTENT / "rule.schedule-d-line3.v2.json").read_text(encoding="utf-8"))
-    rule["schema"] = "rule-artifact.v1"
-    _first_block(rule)["missing"] = ["demo.question.alpha"]
-    with pytest.raises(SchemaValidationError) as raised:
-        schemas.validate_declared(rule)
-    assert raised.value.schema_id == "rule-artifact.v1"

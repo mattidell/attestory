@@ -32,23 +32,25 @@ from packages.tax.f1098_statement_review import (
     review_f1098_statement_with_saved_presentation,
     save_f1098_statement_review,
 )
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
-from tests.test_f1098_statement_review import (  # type: ignore[attr-defined]
-    BASE_ANSWERS,
-    CONTENT,
-    RELEASE_DIR,
-    ROOT,
-    SCOPE,
+from packages.tax.loader import tax_registry
+from tests import core_v1
+from tools import reference_outputs
+from tools.package_successor import load_corpus
+from tests.test_f1098_circumstances_calculation import SCOPE, USER as RUN_USER  # type: ignore[attr-defined]
+from tests.test_f1098_statement_review import (
     USER,
     _base_acts,
     _evidence_ids,
 )
-from tests.test_f1098_circumstances_calculation import USER as RUN_USER  # type: ignore[attr-defined]
+
+CONTENT = core_v1.CONTENT
+RELEASE_DIR = core_v1.RELEASE_DIR
+ROOT = core_v1.ROOT
 
 
-PACKAGE_PATH = CONTENT / "package.core-calculations.v45.json"
-REGISTRY_PATH = CONTENT / "published-packages.v43.json"
-RELEASE_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v43.json"
+PACKAGE_PATH = core_v1.PACKAGE
+REGISTRY_PATH = core_v1.REGISTRY
+RELEASE_PATH = core_v1.RELEASE
 REASON_SYMBOL = "tax.us.2025.f1098.residence-interest-reason"
 AMOUNT_SYMBOL = "tax.us.2025.schedule-a.line8a"
 REASON_RULE = "tax.us.2025.rule.f1098-residence-interest-reason"
@@ -77,9 +79,9 @@ def _read(path: Path) -> dict[str, Any]:
 
 def _v45_seed(*, filing_status: str | None = None, box2: float = 200000.0,
               box9: float = 1.0, box3: str = "2020-06-01",
-              omit_box9: bool = False) -> list[dict[str, Any]]:
-    """Use the established native closed-empty SLI return, pinned to v45/v43."""
-    acts = _base_acts(filing_status=filing_status)
+              omit_box9: bool = False, legacy_answers: bool = False) -> list[dict[str, Any]]:
+    """Use the established native closed-empty SLI return on the current core."""
+    acts = _base_acts(filing_status=filing_status, legacy_answers=legacy_answers)
     if omit_box9:
         acts = [row for row in acts if not (
             row.get("kind") == "assertion"
@@ -150,11 +152,11 @@ def _run_and_reload(root: Path, registry: Any, log: ActLog, name: str) -> tuple[
         capability, repo_root=ROOT, authoritative_acts=contents.acts,
         workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
         request={"schema": "run-request.v1"}, run_id=f"demo.f1098.production-repair.{name}",
-        governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT),
+        governance_pins=[], surface=core_v1.SURFACE,
         output_name=f"{name}.json",
     )
     if outcome.refusal is not None:
-        raise AssertionError(f"adopted v45 run refused: {outcome.refusal!r}")
+        raise AssertionError(f"current core run refused: {outcome.refusal!r}")
     if outcome.output_path is None or outcome.presentation_path is None:
         raise AssertionError("coordinator did not save output and presentation")
     report = _read(outcome.output_path)
@@ -446,8 +448,7 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(saved["savedCalculationState"], "current-explanation")
             self.assertEqual(_dispositions(report)[AMOUNT_RULE]["disposition"], "published")
             basis_said = json.dumps(account.get("basis", {}).get("said", []), sort_keys=True).lower()
-            self.assertIn("filing unit", basis_said)
-            self.assertIn("shared", basis_said)
+            self.assertIn("report-local answers", basis_said)
             self.assertNotIn("you own and live", basis_said)
             status_finding = next(row["payload"]["finding"] for row in log.read().acts
                                   if row.get("kind") == "assertion" and isinstance(row.get("payload"), dict)
@@ -468,22 +469,16 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(saved["calculationAssociation"]["state"], "current")
 
         package = _read(PACKAGE_PATH)
-        release = _read(RELEASE_PATH)
         manifest = _read(REGISTRY_PATH)
-        prior_manifest = _read(CONTENT / "published-packages.v42.json")
-        self.assertEqual(package["version"], "v45")
+        self.assertEqual(package["version"], core_v1.PACKAGE_VERSION)
         self.assertEqual(package["package_checksum"], package_instance_checksum(package))
-        self.assertEqual(release["version"], "v43")
-        self.assertEqual(manifest["packages"][:len(prior_manifest["packages"])], prior_manifest["packages"])
-        self.assertEqual(manifest["citizens"][:len(prior_manifest["citizens"])], prior_manifest["citizens"])
         self.assertIn({"id": package["id"], "version": package["version"],
                        "checksum": package["package_checksum"]}, manifest["packages"])
-        self.assertEqual(release["package_registry_sha256"], hashlib.sha256(REGISTRY_PATH.read_bytes()).hexdigest())
-        prior_package = _read(CONTENT / "package.core-calculations.v44.json")
-        self.assertEqual(prior_package["package_checksum"], package_instance_checksum(prior_package))
         for filename in (
-            "f1098-circumstances.bundle.v2.json", "rule.f1098-line8a.v2.json",
-            "rule.f1098-residence-interest-reason.v2.json", "rule.f1098-residence-interest-unresolved.v2.json",
+            "f1098-circumstances.bundle.v2.json",
+            "tax.us.2025.rule.f1098-line8a.v6.json",
+            "tax.us.2025.rule.f1098-residence-interest-reason.v6.json",
+            "rule.f1098-residence-interest-unresolved.v2.json",
         ):
             citizen = _read(CONTENT / filename)
             key = (citizen["id"], citizen["version"])
@@ -496,72 +491,31 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(package_row["role"],
                              "fact-type-bundle" if citizen["schema"] == "bundle.v1" else "computation")
 
-    def test_personal_v1_tokens_do_not_satisfy_v2_and_v44_remains_available(self) -> None:
-        # A v1-only ordinary account is deliberately run against the v45 package.
-        # The two new filing-unit inputs must remain absent, not inferred from
-        # similarly shaped personal yes/no answers.
-        with TemporaryDirectory(prefix="f1098-repair-v1-blocked-") as directory:
+    def test_legacy_personal_answers_do_not_satisfy_the_filing_unit_questions(self) -> None:
+        # The v2 bundle still declares the personal ownership and residence
+        # types. An account that recorded only those, with the other seven
+        # answers, must not have the two filing-unit inputs inferred from them.
+        with TemporaryDirectory(prefix="f1098-repair-legacy-answers-") as directory:
             root = Path(directory)
             registry = tax_registry()
             log = ActLog(root / "workspace", registry)
-            log.append_batch(_v45_seed(), expected_revision=0)
-            preview = prepare_f1098_statement_review(
-                log, registry, review_id="demo.f1098.production-repair.v1-preview",
-                shown_at="2026-10-15T12:05:00Z", bundle_version="v1",
-            )
-            self.assertIn("owns-the-home", preview["questions"])
-            self.assertNotIn("filing-unit-owns-home", preview["questions"])
-            self.assertNotIn("shared-main-home", preview["questions"])
-            save_f1098_statement_review(
-                log, registry, preview, answers=BASE_ANSWERS,
-                submission_id="demo.f1098.production-repair.legacy-v1-answers",
-                evidence_ids=_evidence_ids(BASE_ANSWERS, "demo.f1098.production-repair.v1-evidence"),
-                actor=ACTOR, at="2026-10-15T12:06:00Z", bundle_version="v1",
-            )
-            report, presentation, saved, outcome = _run_and_reload(root, registry, log, "v1-only-v45")
+            log.append_batch(_v45_seed(legacy_answers=True), expected_revision=0)
+            fact_map = facts_of(project(log.read().acts, registry).fact_state)
+            for suffix in ("owns-the-home", "lives-there-most-of-the-time"):
+                self.assertTrue(any(str(key).startswith(f"{FACT_PREFIX}{suffix}|") for key in fact_map),
+                                f"legacy answer {suffix} was not recorded")
+            report, _, saved, _ = _run_and_reload(root, registry, log, "legacy-personal-answers")
             line8a = _dispositions(report)[AMOUNT_RULE]
             self.assertEqual(line8a["disposition"], "blocked")
-            missing = line8a.get("missing", [])
-            self.assertTrue(any(str(item) == FACT_PREFIX + "filing-unit-owns-home" for item in missing),
-                            f"expected filing-unit ownership input missing, got {line8a!r}")
-            self.assertTrue(any(str(item) == FACT_PREFIX + "shared-main-home" for item in missing),
-                            f"expected shared-main-home input missing, got {line8a!r}")
+            self.assertIn(FACT_PREFIX + "residence-interest-reason", [str(item) for item in line8a.get("missing", [])])
             state = saved["questions"]
-            self.assertEqual(state["owns-the-home"]["answer"], "yes")
-            self.assertEqual(state["lives-there-most-of-the-time"]["answer"], "yes")
+            for question in ("filing-unit-owns-home", "shared-main-home"):
+                self.assertEqual(state[question]["state"], "absent")
+                self.assertIsNone(state[question]["answer"])
+            self.assertEqual(state["paid-the-interest"]["answer"], "yes")
 
-        # Historical v44 remains runnable with its explicitly selected v1
-        # account and its own publication registry/release.
-        with TemporaryDirectory(prefix="f1098-repair-v44-preserved-") as directory:
-            root = Path(directory)
-            registry = tax_registry()
-            log = ActLog(root / "workspace", registry)
-            log.append_batch(_base_acts(), expected_revision=0)
-            preview = prepare_f1098_statement_review(
-                log, registry, review_id="demo.f1098.production-repair.v44-preview",
-                shown_at="2026-10-15T12:07:00Z", bundle_version="v1",
-            )
-            save_f1098_statement_review(
-                log, registry, preview, answers=BASE_ANSWERS,
-                submission_id="demo.f1098.production-repair.v44-v1-answers",
-                evidence_ids=_evidence_ids(BASE_ANSWERS, "demo.f1098.production-repair.v44-evidence"),
-                actor=ACTOR, at="2026-10-15T12:08:00Z", bundle_version="v1",
-            )
-            contents = log.read()
-            outcome = live_coordinate_run(
-                WorkspaceCapability(root / "workspace"), repo_root=ROOT,
-                authoritative_acts=contents.acts, workspace_revision=contents.revision,
-                run_scope=SCOPE, scope_user=RUN_USER, request={"schema": "run-request.v1"},
-                run_id="demo.f1098.production-repair.v44-v1", governance_pins=[],
-                surface=PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v42.json", CONTENT),
-                output_name="v44.json",
-            )
-            self.assertIsNone(outcome.refusal, f"historical v44 route refused: {outcome.refusal!r}")
-            self.assertIsNotNone(outcome.presentation_path)
-            presentation = _read(cast(Path, outcome.presentation_path))
-            self.assertEqual(presentation["mortgageInterestExplanation"]["accounts"][0]["reason"], "qualified")
-
-    def test_v2_versioned_answer_metadata_never_falls_back_or_depends_on_resolution_order(self) -> None:
+    def test_v2_answer_metadata_refuses_a_bundle_missing_a_selected_answer_type(self) -> None:
+        """Answer labels come only from the selected v2 type; a missing one refuses, never falls back."""
         with TemporaryDirectory(prefix="f1098-repair-versioned-labels-") as directory:
             root = Path(directory)
             registry, log, _ = _new_account(root)
@@ -573,31 +527,26 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
                                   if isinstance(pub.finding.get("id"), str)}
             state = project(log.read().acts, registry)
             fact_map = facts_of(state.fact_state)
-        v1 = _read(CONTENT / "f1098-circumstances.bundle.json")
         v2 = _read(CONTENT / "f1098-circumstances.bundle.v2.json")
-        rule = _read(CONTENT / "rule.f1098-residence-interest-reason.v2.json")
-        args = {
-            "finding": reason_finding,
-            "publications_by_id": publications_by_id, "state": state, "fact_map": fact_map,
-            "reason_rule": rule,
-        }
-        first = _mortgage_basis_answers(resolved_members=[v1, v2], **args)
-        reversed_order = _mortgage_basis_answers(resolved_members=[v2, v1], **args)
-        self.assertEqual(first, reversed_order)
-        answers_by_type = {item["factType"]: item for item in first["personAnswers"]}
-        for suffix in ("paid-the-interest", "no-one-else-owes-it"):
-            row = answers_by_type[FACT_PREFIX + suffix]
-            self.assertEqual(row["response"], "yes")
-            self.assertEqual(row["origin"], {"kind": "recorded", "findingId": row["findingId"]})
-            definition = next(item for item in v2["fact_types"] if item["id"] == FACT_PREFIX + suffix)
-            expected_label = next(item["description"] for item in definition["value_schema"]["oneOf"]
-                                  if item["const"] == "yes")
-            self.assertEqual(row["responseLabel"], expected_label)
+        rule = _read(core_v1.content_path("tax.us.2025.rule.f1098-residence-interest-reason.json"))
         without_paid_v2 = copy.deepcopy(v2)
         without_paid_v2["fact_types"] = [item for item in v2["fact_types"]
-                                           if item["id"] != FACT_PREFIX + "paid-the-interest"]
+                                         if item["id"] != FACT_PREFIX + "paid-the-interest"]
+        # The current package's members resolve the support chain; only the
+        # selected v2 bundle loses its paid-the-interest type.
+        corpus, _ = load_corpus(CONTENT)
+        members = [corpus[member["id"], member["version"]] for member in reference_outputs.current_package()["members"]]
+        swapped = [without_paid_v2 if (member.get("id"), member.get("version")) == (v2["id"], v2["version"]) else member
+                   for member in members]
+        self.assertIn(without_paid_v2, swapped)
+        args: dict[str, Any] = {
+            "publications_by_id": publications_by_id, "state": state, "fact_map": fact_map, "reason_rule": rule,
+        }
+        answers = _mortgage_basis_answers(reason_finding, resolved_members=members, **args)
+        paid = next(item for item in answers["personAnswers"] if item["factType"] == FACT_PREFIX + "paid-the-interest")
+        self.assertEqual(paid["response"], "yes")
         with self.assertRaisesRegex(PresentationModelError, r"paid-the-interest@v2 is not uniquely resolved"):
-            _mortgage_basis_answers(resolved_members=[v1, without_paid_v2], **args)
+            _mortgage_basis_answers(reason_finding, resolved_members=swapped, **args)
 
     def test_v2_single_answer_adopts_selected_questions_and_conflicting_save_is_atomic(self) -> None:
         with TemporaryDirectory(prefix="f1098-repair-v2-incremental-") as directory:
@@ -644,4 +593,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertIsNotNone(outcome.output_path)
             dispositions = _dispositions(_read(cast(Path, outcome.output_path)))
             self.assertEqual(dispositions[AMOUNT_RULE]["disposition"], "blocked")
-            self.assertIn("shared-main-home", json.dumps(dispositions[AMOUNT_RULE].get("missing", [])))
+            # Line 8a now blocks on the unpublished reason, and the review still
+            # shows the shared-home question unanswered above.
+            self.assertIn(REASON_SYMBOL, dispositions[AMOUNT_RULE].get("missing", []))

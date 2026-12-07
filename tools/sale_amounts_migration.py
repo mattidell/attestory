@@ -1,8 +1,10 @@
-"""Migrate recorded act lists to the v110 sale-only core with the product's own code.
+"""Migrate recorded act lists onto the current sale-only core.
 
 The migration itself is ``packages.tax.sale_only_adoption``: the same acts a
-live workspace appends when it adopts v110. This module only names the two
-cores the recorded corpus moves between and supplies their member bodies.
+live workspace appends when it adopts the core. Stage 2A left one core (v1),
+which already records each sale amount once. This module names that core and
+supplies its member bodies. A recorded list that still carries a retired
+companion is moved by appending acts, as before.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from typing import Any, cast
 
 from packages.kernel.findings import companion_registry_for_package, project
 from packages.derivation.loader import DerivationSchemas
+from packages.tax.core import CORE_VERSION
 from packages.tax.loader import (
     install_domain_companion_equalities, install_domain_companion_presence,
     install_domain_declaration_signal_contradictions, retired_sale_companions,
@@ -25,8 +28,9 @@ from tools import recorded_replay as replay
 from tools.package_successor import load_corpus
 
 CORE_ID = "tax.us.2025.package.core-calculations"
-LEGACY_VERSION = "v109"
-SALE_ONLY_VERSION = "v110"
+# The removed v109 and v110 pins both resolve to the one current core.
+LEGACY_VERSION = CORE_VERSION
+SALE_ONLY_VERSION = CORE_VERSION
 COMPANIONS = retired_sale_companions(CORE_ID, SALE_ONLY_VERSION)
 MIGRATION_PREFIX = "demo.sale-only-adoption"
 MIGRATION_AT = "2026-11-29T00:00:00Z"
@@ -71,16 +75,16 @@ def act_finding(act: Json) -> Json:
 
 
 def current_retired(acts: replay.Acts) -> list[Json]:
-    """Current findings of a fact type v110 retires, folded under v110's companion maps."""
+    """Current findings of a retired sale fact type, folded under the current core."""
     successor = companion_registry_for_package(registry(), (CORE_ID, SALE_ONLY_VERSION))
     return current_retired_findings(project(tuple(acts), successor), migration_surface().retired_facts)
 
 
 def migrate_recorded_acts(acts: replay.Acts) -> replay.Acts:
-    """The recorded list followed by the acts the product appends to adopt v110.
+    """The recorded list followed by the acts the product appends to adopt the current core.
 
     Nothing recorded is rewritten or dropped. The harness then appends the
-    v110 package adoption, as ``adopt_sale_only_core`` does in one save.
+    current package adoption, as ``adopt_sale_only_core`` does in one save.
     """
     appended = sale_only_migration(
         acts, package=(CORE_ID, SALE_ONLY_VERSION), predecessor=members(LEGACY_VERSION),

@@ -67,6 +67,15 @@ def _coverage() -> dict[str, Any]:
     }
 
 
+def _declared_coverage() -> dict[str, Any]:
+    """``_coverage()`` with the relationship fields v1 package validation requires."""
+    rule = _coverage()
+    rule["subject"] = {"id": BOX1, "version": "v1"}
+    rule["joined"] = {"id": LINKS, "version": "v1"}
+    rule["direction"] = "joined_contains_subject"
+    return rule
+
+
 def _reduction(
     *,
     rule_id: str = REDUCTION_RULE_ID,
@@ -128,12 +137,32 @@ def _citation() -> dict[str, Any]:
 
 def _base_parts() -> list[tuple[dict[str, Any], str]]:
     return [
-        (_coverage(), "computation"),
+        (_declared_coverage(), "computation"),
         (_reduction(), "computation"),
         (_parameter(), "parameter"),
         (_fact_type(LINKS, "Demo statement to borrowing link"), "fact-type"),
+        (_fact_type(BOX1, "Demo box 1"), "fact-type"),
         (_citation(), "citation"),
     ]
+
+
+def _entrypoints(
+    parts: list[tuple[dict[str, Any], str]],
+    entrypoints: list[dict[str, str]] | None,
+) -> list[dict[str, str]]:
+    """The coverage rule, plus the subject fact type when the package has one.
+
+    A subject pin resolves for the relationship check and is not a reachability
+    edge, so the fact type has to be an entrypoint of its own.
+    """
+    points = list(entrypoints or [{"id": COVERAGE_ID, "version": "v2"}])
+    seen = {(item["id"], item["version"]) for item in points}
+    for citizen, _role in parts:
+        key = (citizen["id"], citizen["version"])
+        if citizen["id"] == BOX1 and key not in seen:
+            points.append({"id": citizen["id"], "version": citizen["version"]})
+            seen.add(key)
+    return points
 
 
 def _package(
@@ -159,7 +188,7 @@ def _package(
             for citizen, role in parts
         ],
         "input_bindings": list(bindings or []),
-        "entrypoints": entrypoints or [{"id": COVERAGE_ID, "version": "v2"}],
+        "entrypoints": _entrypoints(parts, entrypoints),
         "composition_obligations": [],
     }
     body["package_checksum"] = package_instance_checksum(body)
@@ -198,11 +227,6 @@ class LinkCoverageSchemaAndPackage(unittest.TestCase):
         result, _package_body = _validate(_base_parts())
         self.assertTrue(result.ok, result.issues)
         self.assertNotIn(NAME_REUSED, _codes(result))
-
-    def test_v30_package_rejects_the_same_rule(self) -> None:
-        result, _package_body = _validate(_base_parts(), schema="artifact-package.v1")
-        self.assertFalse(result.ok)
-        self.assertIn("PACKAGE_SCHEMA_INVALID", _codes(result))
 
     def test_node_in_when_is_rejected_and_is_not_name_reuse(self) -> None:
         parts = _base_parts()
@@ -247,13 +271,14 @@ class LinkCoverageSchemaAndPackage(unittest.TestCase):
         self.assertTrue(any("no-such-reduction" in issue.detail for issue in result.issues))
 
     def test_second_rule_with_different_strings_is_not_an_id_gate(self) -> None:
-        other = _coverage()
+        other = _declared_coverage()
         other["id"] = "demo.rule.other-statement-box"
         other["version"] = "v1"
         other["publishes"] = "demo.tax.other-statement-facing-amount"
         other["value"] = copy.deepcopy(other["value"])
         other["value"]["right"]["links"] = OTHER_LINKS
         other["value"]["right"]["reductions"] = OTHER_REDUCTIONS
+        other["joined"] = {"id": OTHER_LINKS, "version": "v1"}
         parts = _base_parts() + [
             (other, "computation"),
             (
@@ -276,7 +301,7 @@ class LinkCoverageSchemaAndPackage(unittest.TestCase):
         self.assertTrue(result.ok, result.issues)
 
     def test_second_node_repeating_either_string_is_accepted(self) -> None:
-        other = _coverage()
+        other = _declared_coverage()
         other["id"] = "demo.rule.other-statement-box"
         other["version"] = "v1"
         other["publishes"] = "demo.tax.other-statement-facing-amount"
@@ -444,7 +469,7 @@ class LinkCoverageNameConfinement(unittest.TestCase):
         self.assertEqual(with_node[2], [])
         self.assertNotIn(LINKS, with_node[6])
         self.assertNotIn(REDUCTIONS, with_node[6])
-        self.assertEqual(with_node.emission_only_names, (LINKS,))
+        self.assertEqual(with_node.emission_only_names, (LINKS, BOX1))
         self.assertNotIn(LINKS, without[6])
         self.assertNotIn(REDUCTIONS, without[6])
         self.assertEqual(without.emission_only_names, ())
@@ -473,7 +498,7 @@ class LinkCoverageNameConfinement(unittest.TestCase):
         self.assertEqual(families, [])
         self.assertNotIn(LINKS, collect_names)
         self.assertNotIn(REDUCTIONS, collect_names)
-        self.assertEqual(material.emission_only_names, (LINKS,))
+        self.assertEqual(material.emission_only_names, (LINKS, BOX1))
 
         one = _marshal(collect_names, material_bindings, {
             "demo.finding.sibling.1": _finding(

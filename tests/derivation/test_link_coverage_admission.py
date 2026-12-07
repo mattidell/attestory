@@ -79,7 +79,7 @@ class LinkCoverageAdmission(unittest.TestCase):
         collect_names = material[6]
         self.assertNotIn(LINKS, collect_names)
         self.assertNotIn(REDUCTIONS, collect_names)
-        self.assertEqual(material.emission_only_names, (LINKS,))
+        self.assertEqual(material.emission_only_names, (LINKS, BOX1))
 
     def test_sibling_may_name_the_link_type_and_the_package_validates(self) -> None:
         requires = _sibling_value({"op": "ref", "name": BOX1})
