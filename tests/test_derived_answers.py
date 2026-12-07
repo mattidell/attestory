@@ -1,15 +1,17 @@
-"""Core v74: two scope answers the record already proves (derived-answers Track 1).
+"""Two scope answers the record already proves (derived-answers Track 1, core v74).
 
-Form 1098 and the Form 1116 cap are derived. The box 8 answer and the other-dependent
-answer were held: an answered return with that family left open publishes on v73 and
-blocks on the successor. Every case goes through ``live_coordinate_run``. Synthetic
-``demo.*`` data only.
+Form 1098 and the Form 1116 cap are derived: a recorded statement or the box 7 amount
+settles the answer, so the question is not asked. The box 8 answer and the
+other-dependent answer were held at v74; core v111 proves both from the record
+(tests/test_answers_record_proves_v111_live.py). Every case runs through
+``live_coordinate_run`` on the current core (v1); an answer a case drops is withheld
+from the finish. The v73/v74 comparisons and package history were retired in Stage
+2A-3. Synthetic ``demo.*`` data only.
 """
 
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -18,8 +20,7 @@ from typing import Any
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
-from packages.tax.loader import domain_package_companion_declarations
+from tests import core_v1
 from tests import test_input_questions as miq
 from tests import test_other_dependents_credit_track1 as odc
 from tests import test_w2g_gambling as w2g
@@ -30,16 +31,7 @@ from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish
 from tests.test_refund_or_amount_owed_track1 import _load as _release_load
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ccr.CONTENT
-RELEASE_DIR = ccr.RELEASE_DIR
 P = ccr.P
-CORE = P + "package.core-calculations"
-CORES = {
-    "v73": ("package.core-calculations.v73.json", "v73",
-            "demo.release.sli-worksheet-integration.2025.v71.json", "v71", "published-packages.v71.json"),
-    "v74": ("package.core-calculations.v74.json", "v74",
-            "demo.release.sli-worksheet-integration.2025.v72.json", "v72", "published-packages.v72.json"),
-}
 SCOPE = P + "f1098-scope.no-mortgage-statement"
 INT = P + "line2a-scope.no-f1099int-tax-exempt"
 OD = P + "ctc.no-other-dependent"
@@ -54,8 +46,6 @@ EXC = (
 )
 M1 = "Did you receive a Form 1098"
 FTC = "any other reason you must file Form 1116"
-L2A = "tax-exempt interest on a Form 1099-INT"
-CTC = "besides the children you counted"
 OID_Q = "Form 1099-OID"
 EXC_Q = "box 2b, 2c or 2d"
 LINE12E = P + "deductions.line-12e"
@@ -96,6 +86,9 @@ def _odc(answer: str | None) -> list[dict[str, object]]:
     _unemployment_withholding(acts, [])
     _social_security_withholding(acts, [])
     w2g._w2g(acts, [])
+    if answer is None:
+        acts = miq.Dropped(acts)
+        acts.withheld = (OD,)
     return acts
 
 
@@ -145,32 +138,30 @@ def _acts(kind: str) -> list[dict[str, object]]:
     raise KeyError(kind)
 
 
-_CACHE: dict[tuple[str, str], Run] = {}
+_CACHE: dict[str, Run] = {}
 
 
-def go(kind: str, core: str) -> Run:
-    key = (kind, core)
-    if key not in _CACHE:
-        package, version, release, rel_version, registry = CORES[core]
-        surface = PublicationSurface(RELEASE_DIR, CONTENT / registry, CONTENT)
+def go(kind: str) -> Run:
+    """One case on the current core; the answers ``_acts`` dropped are withheld from the finish."""
+    if kind not in _CACHE:
+        acts = _acts(kind)
+        surface = core_v1.SURFACE
         finished = _handover(
-            _finish(copy.deepcopy(_acts(kind)), package_path=CONTENT / package, package_version=version,
-                    release_path=RELEASE_DIR / release, release_version=rel_version,
-                    note=f"demo.t1.{kind}.{core}"),
+            _finish(copy.deepcopy(list(acts)), note=f"demo.t1.{kind}", withhold=tuple(getattr(acts, "withheld", ()))),
             surface=surface, reconfirm=True)
         with TemporaryDirectory() as tmp:
             outcome = live_coordinate_run(
                 WorkspaceCapability(Path(tmp) / "L"), repo_root=ROOT, authoritative_acts=finished,
                 workspace_revision=len(finished), run_scope={"jurisdiction": "us", "year": YEAR},
-                scope_user=ccr.USER, request={"schema": "run-request.v1"}, run_id=f"demo.t1.{kind}.{core}",
+                scope_user=ccr.USER, request={"schema": "run-request.v1"}, run_id=f"demo.t1.{kind}",
                 governance_pins=[], surface=surface, output_name="out.json")
             assert outcome.refusal is None, outcome.refusal
             assert outcome.output_path is not None and outcome.presentation_path is not None
             pubs = {str(item.finding["symbol"]): item.finding for item in outcome.publications or ()}
             report = json.loads(outcome.output_path.read_text(encoding="utf-8"))
             model = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
-        _CACHE[key] = Run(pubs, list(report.get("dispositions", [])), model)
-    return _CACHE[key]
+        _CACHE[kind] = Run(pubs, list(report.get("dispositions", [])), model)
+    return _CACHE[kind]
 
 
 def _asks(run: Run, fragment: str) -> list[str]:
@@ -208,51 +199,11 @@ def _rows(run: Run, token: str) -> list[dict[str, Any]]:
     return [row for row in run.dispositions if str(row.get("artifact_id", "")).endswith("rule." + token)]
 
 
-def _load(name: str) -> dict[str, Any]:
-    doc: dict[str, Any] = json.loads((CONTENT / name).read_text(encoding="utf-8"))
-    return doc
-
-
-def test_v74_adds_the_two_rules_and_leaves_every_earlier_checksum() -> None:
-    old, new = _load("published-packages.v71.json"), _load("published-packages.v72.json")
-
-    def index(doc: dict[str, Any], key: str) -> dict[tuple[str, str], str]:
-        return {(row["id"], row["version"]): row["checksum"] for row in doc[key]}
-
-    old_c, new_c = index(old, "citizens"), index(new, "citizens")
-    old_p, new_p = index(old, "packages"), index(new, "packages")
-    assert old_c.items() <= new_c.items()
-    assert old_p.items() <= new_p.items()
-    assert set(new_c) - set(old_c) == {(P + "rule.form1040-line12e", "v4"), (P + "rule.schedule3-line1-direct-ftc", "v4")}
-    assert set(new_p) - set(old_p) == {(CORE, "v74")}
-    release = json.loads((RELEASE_DIR / CORES["v74"][2]).read_text(encoding="utf-8"))
-    assert release["version"] == "v72"
-    assert release["package_registry_sha256"] == hashlib.sha256((CONTENT / "published-packages.v72.json").read_bytes()).hexdigest()
-
-
-def test_v74_replaces_only_the_two_members_and_shares_the_companion_declaration() -> None:
-    old, new = _load("package.core-calculations.v73.json"), _load("package.core-calculations.v74.json")
-    assert old["input_bindings"] == new["input_bindings"]
-    assert old["schema"] == new["schema"] == "artifact-package.v1"
-
-    def pins(pkg: dict[str, Any]) -> set[tuple[str, str]]:
-        return {(member["id"], member["version"]) for member in pkg["members"]}
-
-    removed, added = pins(old) - pins(new), pins(new) - pins(old)
-    assert removed == {(P + "rule.form1040-line12e", "v3"), (P + "rule.schedule3-line1-direct-ftc", "v3")}
-    assert added == {(P + "rule.form1040-line12e", "v4"), (P + "rule.schedule3-line1-direct-ftc", "v4")}
-    member = next(row for row in new["members"] if row["id"].endswith("schedule3-line1-direct-ftc"))
-    assert member["schema"] == "rule-artifact.v1"
-    line = next(row for row in new["members"] if row["id"].endswith("form1040-line12e"))
-    assert line["schema"] == "rule-artifact.v1" and line["version"] == "v4"
-    held = ("form1040-line2a", "v5"), ("odc-dependent-present", "v2"), ("ctc-sch8812-line-6", "v3"), (
-        "odc-child-marked-conflict", "v2"), ("odc-relative-marked-conflict", "v2")
-    assert not any(row["id"].endswith(name) and row["version"] == version for name, version in held for row in new["members"])
-    assert domain_package_companion_declarations()[(CORE, "v74")] == domain_package_companion_declarations()[(CORE, "v73")]
-    rule = _load("rule.form1040-line12e.v4.json")
+def test_line_12e_and_the_direct_credit_read_the_derived_answers() -> None:
+    rule = core_v1.load_content("rule.form1040-line12e.json")
     assert SCOPE not in rule["requires"]
     assert "f1098.box1-mortgage-interest" in json.dumps(rule["value"])
-    ftc = _load("rule.schedule3-line1-direct-ftc.v4.json")
+    ftc = core_v1.load_content("rule.schedule3-line1-direct-ftc.json")
     sets = []
 
     def walk(node: Any) -> None:
@@ -271,98 +222,77 @@ def test_v74_replaces_only_the_two_members_and_shares_the_companion_declaration(
 
 
 def test_a_recorded_form_1098_publishes_without_the_question_at_the_agreed_amounts() -> None:
-    proved, agreed = go("m1-proved", "v74"), go("m1-agreed", "v74")
+    proved, agreed = go("m1-proved"), go("m1-agreed")
     assert _asks(proved, M1) == []
     assert _dec(proved, LINE12E) == Decimal("40000")
     assert _dec(proved, LINE8A) == Decimal("40000")
     assert _money(proved) == _money(agreed)
-    assert _money(agreed) == _money(go("m1-agreed", "v73"))
 
 
-def test_no_recorded_form_1098_still_asks_the_v73_question() -> None:
-    old, new = go("m1-silent", "v73"), go("m1-silent", "v74")
-    assert miq.blocked(old.model) == miq.blocked(new.model)
-    assert "12e" in _asks(new, M1)
+def test_no_recorded_form_1098_still_asks_the_question() -> None:
+    assert "12e" in _asks(go("m1-silent"), M1)
 
 
-def test_an_open_form_1098_family_blocks_the_same_lines_without_the_question_on_v74() -> None:
-    old, new = go("m1-open", "v73"), go("m1-open", "v74")
-    assert set(miq.blocked(old.model)) == set(miq.blocked(new.model))
-    assert "12e" in _asks(old, M1)
-    assert _asks(new, M1) == []
-    assert _dec(new, LINE12E) is None and _dec(old, LINE12E) is None
-    assert _money(old) == _money(new)
+def test_an_open_form_1098_family_blocks_without_the_question() -> None:
+    run = go("m1-open")
+    assert miq.blocked(run.model)
+    assert _asks(run, M1) == []
+    assert _dec(run, LINE12E) is None
 
 
-def test_a_contradicting_form_1098_answer_publishes_the_statement_on_v74() -> None:
-    contradicted = go("m1-contradict", "v74")
-    assert _money(contradicted) == _money(go("m1-agreed", "v74"))
-    assert not any(row.get("code") == "F1098_SCOPE_CONTRADICTION" for row in contradicted.dispositions)
-    v73 = go("m1-contradict", "v73")
-    assert any(row.get("code") == "F1098_SCOPE_CONTRADICTION" for row in _rows(v73, "form1040-line12e"))
-    assert _dec(v73, LINE12E) is None
+def test_a_contradicting_form_1098_answer_blocks_line_12e_on_the_contradiction() -> None:
+    # The filer's current answer wins over the record (the effective answer reads
+    # nothing else), so line 12e sees "no statement" beside a recorded statement.
+    contradicted = go("m1-contradict")
+    row, = _rows(contradicted, "form1040-line12e")
+    assert (row["disposition"], row.get("code")) == ("blocked", "F1098_SCOPE_CONTRADICTION")
+    assert _dec(contradicted, LINE12E) is None
+    assert _dec(contradicted, LINE8A) == Decimal("40000")
 
 
 def test_a_joint_return_with_one_form_1098_publishes_line_12e() -> None:
-    run = go("m1-joint", "v74")
+    run = go("m1-joint")
     assert _asks(run, M1) == []
     assert _dec(run, LINE12E) == Decimal("40000")
     assert _dec(run, LINE8A) == Decimal("40000")
 
 
-def test_the_base_return_publishes_the_v73_amounts() -> None:
-    assert _money(go("base", "v74")) == _money(go("base", "v73"))
-    assert _dec(go("base", "v74"), LINE12E) == Decimal("15750")
+def test_the_base_return_publishes_the_standard_deduction() -> None:
+    assert _dec(go("base"), LINE12E) == Decimal("15750")
 
 
-def test_box_7_of_30_still_asks_and_the_answered_return_matches_v73() -> None:
-    unanswered = go("ftc-30", "v74")
-    assert miq.blocked(unanswered.model) == miq.blocked(go("ftc-30", "v73").model)
+def test_box_7_of_30_still_asks_and_the_answered_return_takes_the_credit() -> None:
+    unanswered = go("ftc-30")
     assert _asks(unanswered, FTC)
     assert any(F1116 in row.get("missing", []) for row in _rows(unanswered, "schedule3-line1-direct-ftc"))
-    assert _money(go("ftc-30-yes", "v74")) == _money(go("ftc-30-yes", "v73"))
-    assert _dec(go("ftc-30-yes", "v74"), CREDIT) == Decimal("30")
+    assert _dec(go("ftc-30-yes"), CREDIT) == Decimal("30")
 
 
 def test_box_7_of_400_is_not_asked_and_matches_the_answered_return() -> None:
-    proved, answered = go("ftc-400", "v74"), go("ftc-400-yes", "v73")
+    proved, answered = go("ftc-400"), go("ftc-400-yes")
     assert _asks(proved, FTC) == []
     assert any(row.get("disposition") == "inapplicable" for row in _rows(proved, "schedule3-line1-direct-ftc"))
     assert _dec(proved, CREDIT) is None
     assert _money(proved) == _money(answered)
-    assert _money(go("ftc-400-yes", "v74")) == _money(answered)
 
 
 def test_the_joint_caps_are_500_and_700() -> None:
-    under = go("ftc-joint-500", "v74")
-    assert miq.blocked(under.model) == miq.blocked(go("ftc-joint-500", "v73").model)
+    under = go("ftc-joint-500")
     assert _asks(under, FTC)
     assert _dec(under, LINE12E) == Decimal("31500")
-    over = go("ftc-joint-700", "v74")
+    over = go("ftc-joint-700")
     assert _asks(over, FTC) == []
     assert any(row.get("disposition") == "inapplicable" for row in _rows(over, "schedule3-line1-direct-ftc"))
     assert _dec(over, CREDIT) is None
     assert _dec(over, LINE12E) == Decimal("31500")
-    assert _money(over) == _money(go("ftc-joint-700-yes", "v73"))
+    assert _money(over) == _money(go("ftc-joint-700-yes"))
 
 
-def test_the_held_proofs_still_ask_on_v74() -> None:
-    for kind, fragment in (("l2a-proved", L2A), ("ctc-proved", CTC)):
-        old, new = go(kind, "v73"), go(kind, "v74")
-        assert miq.blocked(old.model) == miq.blocked(new.model)
-        assert _asks(new, fragment)
-
-
-def test_v73_keeps_both_contradiction_blocks_and_v74_keeps_the_other_dependent_one() -> None:
-    child = go("ctc-contradict", "v73")
-    assert any(row.get("code") == "DEPENDENCY_INVALID" for row in _rows(child, "odc-child-marked-conflict"))
-    same = go("ctc-contradict", "v74")
-    assert miq.blocked(child.model) == miq.blocked(same.model)
+def test_a_contradicting_other_dependent_answer_blocks_the_child_conflict() -> None:
+    same = go("ctc-contradict")
     assert any(row.get("code") == "DEPENDENCY_INVALID" for row in _rows(same, "odc-child-marked-conflict"))
 
 
-def test_oid_and_exception_1_are_unchanged_on_v74() -> None:
+def test_oid_and_exception_1_still_ask() -> None:
     for kind, fragment in (("oid-silent", OID_Q), ("oid-box1", OID_Q), ("exc-silent", EXC_Q), ("exc-box2a", EXC_Q)):
-        old, new = go(kind, "v73"), go(kind, "v74")
-        assert miq.blocked(old.model) == miq.blocked(new.model)
-        assert _asks(new, fragment)
+        assert _asks(go(kind), fragment), kind
