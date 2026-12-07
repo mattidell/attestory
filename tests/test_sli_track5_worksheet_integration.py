@@ -1,28 +1,12 @@
-"""Track 5: Schedule 1 line 21 follows the per-statement support results.
+"""Schedule 1 line 21 through the current worksheet and saved workspace.
 
-The 2025 Student Loan Interest Deduction Worksheet becomes an ADR 0077 Part 4
-presence selection (``tax.us.2025.rule.sli-worksheet`` v3). The yes/no path
-keeps v1's arithmetic over the five older answers, now read per statement with
-coverage, so one statement's yes no longer lets another statement with no
-answer through (the Track 0a fail-open fix). The loan-link path is the same
-arithmetic gated on every current statement's support standing. Both present
-refuses; neither publishes 0 for a closed empty family and refuses otherwise.
-Core calculations v41 carries the worksheet's v4 successor: the loan-link path
-first counts a declared read of the per-marker refusal, so an inclusion whose
-applicability replay could not establish blocks the line even when another
-statement is supported or the inclusion's own box 1 is no longer current.
-
-Every case here starts from a saved workspace with a full synthetic return:
-the relationships are recorded through the real recorder and review flow,
-the log is recovered fresh, and the run goes through package validation and
-marshalling with the replay applicability reading. Forward and reference
-runners must agree.
+Relationships are recorded through the real recorder and review flow. The
+forward and reference runners must agree on the worksheet and its evidence.
 """
 from __future__ import annotations
 
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 
-import hashlib
 import json
 import shutil
 import subprocess
@@ -44,9 +28,8 @@ from packages.derivation.live import (
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas, load_canon, workspace_registry
 from packages.derivation.marshal import marshal_live_run_context
-from packages.derivation.package_validation import package_instance_checksum, validate_package
+from packages.derivation.package_validation import validate_package
 from packages.derivation.presentation_projection import build_presentation_model
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import RunResult, run
 from packages.kernel.act_log import ActLog
@@ -59,9 +42,9 @@ import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track4_support_chain as track4
 from tests.support import act, demo_entity
 from tests import core_v1
+from tests.helpers.current_core_upgrade import upgrade
 
-# Integration by construction: every case builds a full synthetic return in a
-# saved ActLog and runs the whole core calculations package on both runners.
+# The recorded-return cases run the full core on both runners from a saved ActLog.
 pytestmark = pytest.mark.live
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,21 +69,11 @@ ANSWER_TAILS = (
 )
 STATUS = {tail: f"tax.us.2025.sli.answer-status.{tail}" for tail in ANSWER_TAILS}
 STATUS_RULE = {tail: f"tax.us.2025.rule.sli-answer-status-{tail}" for tail in ANSWER_TAILS}
-TRACK5_FILES = (
-    "sli-worksheet-inputs.bundle.json",
-    *(f"rule.sli-answer-status-{tail}.json" for tail in ANSWER_TAILS),
-    "rule.sli-statement-line21-standing.json",
-)
-WORKSHEET_V3 = "rule.sli-worksheet.v3.json"
-V38_PACKAGE = CONTENT / "package.core-calculations.v38.json"
-V40_PACKAGE = CONTENT / "package.core-calculations.v40.json"
-V41_PACKAGE = CONTENT / "package.core-calculations.v41.json"
-V38_REGISTRY = CONTENT / "published-packages.v38.json"
-V39_REGISTRY = CONTENT / "published-packages.v39.json"
-RELEASE_DIR = ROOT / "packages" / "sample_data" / "student_loan_worksheet_integration" / "publication_surface" / "releases"
-V38_RELEASE = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v38.json"
-V39_RELEASE = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v39.json"
-WORKSHEET_V4 = "rule.sli-worksheet.v4.json"
+WORKSHEET_FILE = "rule.sli-worksheet.json"
+V40_PACKAGE = core_v1.PACKAGE  # Compatibility for downstream builders.
+RELEASE_DIR = core_v1.RELEASE_DIR
+COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
+COMBINED_STANDING_FILE = "rule.sli-statement-combined-standing.json"
 MARKER_REFUSAL = "rule.sli-applicability-marker-refusal.json"
 REPLACED = "no-non-qualified-loan-component"
 COMMON = tuple(tail for tail in ANSWER_TAILS if tail != REPLACED)
@@ -140,17 +113,16 @@ def _base_log(wages: float, bundle_version: str, amounts: tuple[tuple[str, float
     log = ActLog(directory, registry)
     rows = _f1098e_acts(statements=[], close=True, wages=wages)
     rows.pop()  # the Track 6 adoption; each case adopts its own package
-    for index, row in enumerate(rows):
-        row = dict(row)
-        row["committed_against"] = index
+    base_acts = upgrade(rows)
+    for index, row in enumerate(base_acts):
         row["act_id"] = f"demo.track5.base.{index:03d}"
-        log.append(row, expected_revision=index)
+    log.append_batch(base_acts, expected_revision=0)
 
     def append(kind: str, payload: dict[str, Any]) -> None:
         revision = log.read().revision
         log.append(act(revision, kind, payload), expected_revision=revision)
 
-    bundle = load_sli_relationship_source_bundle() if bundle_version == "v2" else _load("sli-relationship-source.bundle.json")
+    bundle = load_sli_relationship_source_bundle() if bundle_version == "v2" else track4._relationship_bundle_without_answers()
     append("bundle-adoption", {"bundle": bundle})
     for name, reference in Return.BORROWING.items():
         introduce_borrowing_reference_durably(log, registry, reference_id=reference,
@@ -166,22 +138,16 @@ def _base_log(wages: float, bundle_version: str, amounts: tuple[tuple[str, float
         keys = Return.STATEMENT_KEYS[statement]
         track14._append_source(log, registry, BOX2, keys, False, f"track5-box2-{statement}")
         track14._append_source(log, registry, BOX1, keys, amount, f"track5-box1-{statement}")
-    _adopt(log, V41_PACKAGE, V39_RELEASE)
+    _adopt(log, core_v1.PACKAGE, core_v1.RELEASE)
     _BASES[key] = directory
     return directory
 
 
 def _adopt(log: ActLog, package_path: Path, release_path: Path) -> None:
-    """The person adopts a core calculations version through its release."""
-    package = json.loads(package_path.read_text("utf-8"))
-    release = json.loads(release_path.read_text("utf-8"))
+    """Record the current core adoption in the saved workspace."""
+    del package_path, release_path  # Kept for downstream callers.
     revision = log.read().revision
-    item = act(revision, "package-adoption", {
-        "package": {"id": package["id"], "version": package["version"], "checksum": package["package_checksum"]},
-        "release": {"id": release["id"], "version": release["version"],
-                    "checksum": hashlib.sha256(release_path.read_bytes()).hexdigest()},
-        "scope": SCOPE, "revision": 1,
-    })
+    item = act(revision, "package-adoption", core_v1.adoption_payload(revision=revision, scope=SCOPE))
     item["actor"] = USER
     log.append(item, expected_revision=revision)
 
@@ -233,7 +199,7 @@ class Return(track4.Workspace):
 
     def common_answers(self, statement: str = "cedar", *, skip: tuple[str, ...] = (),
                        values: dict[str, str] | None = None) -> None:
-        """The four yes/no answers both paths keep asking."""
+        """Record the four statement answers the worksheet always reads."""
         self._common.add(statement)
         self.old_answers(statement, skip=(REPLACED, *skip), values=values)
 
@@ -351,10 +317,10 @@ def run_live(acts: tuple[dict[str, Any], ...], run_id: str, *, render_page: bool
             WorkspaceCapability(Path(work) / "workspace"), repo_root=ROOT, authoritative_acts=acts,
             workspace_revision=len(acts), run_scope=SCOPE, scope_user=USER,
             request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-            surface=PublicationSurface(RELEASE_DIR, V39_REGISTRY, CONTENT), output_name="track5.json",
+            surface=core_v1.SURFACE, output_name="track5.json",
         )
         if outcome.refusal is not None or outcome.presentation_path is None:
-            raise AssertionError(f"core calculations v41 refused: {outcome.refusal!r}")
+            raise AssertionError(f"current core refused: {outcome.refusal!r}")
         model = json.loads(outcome.presentation_path.read_text("utf-8"))
         page_html = None
         if render_page:
@@ -393,7 +359,7 @@ def values_by_symbol(result: RunResult) -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# Slice 1: the worksheet selection and the yes/no path with coverage
+# Worksheet selection, statement coverage, and provenance
 # ---------------------------------------------------------------------------
 
 
@@ -401,88 +367,37 @@ class WorksheetSelection(unittest.TestCase):
     def _run(self, ws: Return, tag: str) -> Outcome:
         return run_live(ws.acts(), f"demo.run.track5.{tag}")
 
-    def test_v40_validates_and_the_worksheet_is_a_v13_selection(self) -> None:
-        validation = validate_package(json.loads(V40_PACKAGE.read_text("utf-8")), _corpus(), DerivationSchemas())
-        self.assertTrue(validation.ok, [issue.detail for issue in validation.issues])
-        worksheet = _load(WORKSHEET_V3)
-        self.assertEqual((worksheet["schema"], worksheet["version"]), ("rule-artifact.v1", "v3"))
-        paths = {path["id"]: path for path in worksheet["selection"]["paths"]}
-        self.assertEqual(set(paths), {"yes-no-answers", "loan-links"})
-        self.assertEqual(worksheet["selection"]["refusal"]["missing"], [BOTH_TOKEN])
-        # Only the replaced answer selects the old path (owner decision 2).
-        self.assertEqual([pin["id"] for pin in paths["yes-no-answers"]["activity"]["member_fact_types"]],
-                         [f"tax.us.2025.f1098e.{REPLACED}"])
-        new_members = {pin["id"] for pin in paths["loan-links"]["activity"]["member_fact_types"]}
-        self.assertEqual(new_members, {
-            "tax.us.2025.sli.statement-inclusion-relationship",
-            "tax.us.2025.sli.statement-inclusion-unresolved",
-            "tax.us.2025.sli.statement-inclusion-denied",
-            "tax.us.2025.sli.statement-inclusion-withdrawn",
-            "tax.us.2025.sli.statement-inclusion-scope-unresolved",
-            "tax.us.2025.sli.statement-inclusion-applicability-unestablished",
+    def test_current_worksheet_reads_combined_standing_per_statement(self) -> None:
+        worksheet = _load(WORKSHEET_FILE)
+        self.assertEqual(worksheet["version"], core_v1.member_version(WORKSHEET))
+        combined = next(path for path in worksheet["selection"]["paths"] if path["id"] == "combined")
+        reads = {read["symbol"] for read in combined["reads_subject_results"]}
+        self.assertEqual(reads, {
+            COMBINED_STANDING, *(STATUS[tail] for tail in COMMON), _load(MARKER_REFUSAL)["publishes"],
         })
-        # Both paths read the four retained answers per statement with coverage.
-        reads = {path_id: {read["symbol"] for read in path["reads_subject_results"]} for path_id, path in paths.items()}
-        self.assertEqual(reads["yes-no-answers"], set(STATUS.values()))
-        self.assertEqual(reads["loan-links"], {STANDING, *(STATUS[tail] for tail in COMMON)})
 
-    def test_the_worksheet_arithmetic_is_v1_byte_for_byte(self) -> None:
-        v1 = _load("rule.sli-worksheet.json")
-        paths = {path["id"]: path for path in _load(WORKSHEET_V3)["selection"]["paths"]}
-
-        def normalise(node: Any) -> Any:
-            if isinstance(node, list):
-                return [normalise(item) for item in node]
-            if not isinstance(node, dict):
-                return node
-            if node.get("op") == "collect_categorical_all_equal":
-                return {"collect-yes": str(node["name"]).rsplit(".", 1)[-1]}
-            return {key: normalise(item) for key, item in node.items()}
-
-        expected = normalise(v1["value"]["else"])
-        self.assertEqual(normalise(paths["yes-no-answers"]["value"]), expected)
-        # The loan-link path: only the replaced answer leaves the universal
-        # check, and the standing check refuses right after it.
-        new = normalise(paths["loan-links"]["value"])
-        universal = new["value"]["else"]
-        standing_check = universal["else"]
-        self.assertEqual(standing_check["when"], {"op": "not", "value": {"collect-yes": "statement-line21-standing"}})
-        self.assertEqual(standing_check["then"], {"op": "block", "code": "DEPENDENCY_INVALID"})
-        universal["else"] = standing_check["else"]
-        args = expected["value"]["else"]["when"]["value"]["args"]
-        expected["value"]["else"]["when"]["value"]["args"] = [a for a in args if a != {"collect-yes": REPLACED}]
-        self.assertEqual(new, expected)
-
-    def test_old_only_complete_workspaces_keep_their_v38_results(self) -> None:
-        for wages, amount, expected in ((50000, 3000.0, "2500"), (90000, 2000.0, "1334")):
+    def test_complete_older_answers_publish_and_pin_statement_results(self) -> None:
+        for wages, amount, expected in ((50000, 3000.0, 2500), (90000, 2000.0, 1334)):
             with self.subTest(wages=wages):
                 ws = Return(wages=wages, amounts={"cedar": amount})
                 with ws.raw:
                     ws.old_answers("cedar")
-                    acts = ws.acts()
-                    v38 = run_package(acts, json.loads(V38_PACKAGE.read_text("utf-8")), "demo.run.track5.v38")
-                    v40 = self._run(ws, f"old-only-{expected}")
-                    self.assertEqual(v38.value(), int(expected))
-                    self.assertEqual(v40.value(), int(expected))
-                    self.assertEqual(v40.line21["disposition"], "published_value")
-                    before, after = values_by_symbol(v38.forward), values_by_symbol(v40.forward)
-                    self.assertEqual({k: v for k, v in after.items() if k in before}, before)
-                    added = set(after) - set(before)
-                    self.assertTrue(all(name.startswith("tax.us.2025.sli.") for name in added), added)
-                    # The line reads each statement's five statuses, pinned as derived.
-                    finding = v40.line21["act"]["finding"]
+                    outcome = self._run(ws, f"old-only-{expected}")
+                    self.assertEqual(outcome.value(), expected)
+                    self.assertEqual(outcome.line21["disposition"], "published_value")
+                    finding = outcome.line21["act"]["finding"]
                     derived = {pin["id"] for pin in finding["pins"] if pin.get("origin") == "derived"}
-                    self.assertEqual(len(derived), 5)
+                    symbols = (COMBINED_STANDING, *(STATUS[tail] for tail in COMMON))
+                    self.assertEqual(derived, {
+                        track4.published(outcome.forward, symbol)[ws.statement["cedar"]]["id"]
+                        for symbol in symbols
+                    })
 
-    def test_old_only_with_a_statement_missing_an_answer_now_blocks(self) -> None:
-        # The Track 0a fail-open defect: v39 deducts because Cedar's yes stands
-        # in for Birch's missing answer. v3 refuses and names Birch.
+    def test_older_answers_require_coverage_for_each_statement(self) -> None:
         ws = Return(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.old_answers("cedar")
             ws.old_answers("birch", skip=("no-qtp-earnings-used",))
-            v39 = run_package(ws.acts(), json.loads(track4.V39_PACKAGE.read_text("utf-8")), "demo.run.track5.v39-open")
-            self.assertEqual(v39.value(), 2300)
             outcome = self._run(ws, "old-missing")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             row = outcome.worksheet_row()
@@ -492,42 +407,41 @@ class WorksheetSelection(unittest.TestCase):
             # A missing answer is never read as no.
             self.assertNotEqual(row["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
 
-    def test_old_only_with_a_no_keeps_the_violation(self) -> None:
+    def test_older_no_on_common_answer_blocks_deduction(self) -> None:
         ws = Return()
         with ws.raw:
             ws.old_answers("cedar", values={"no-related-person-interest": "no"})
             row = self._run(ws, "old-no").worksheet_row()
             self.assertEqual(row["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
 
-    def test_new_path_plain_case_publishes_2500_from_the_standing_and_four_answers(self) -> None:
+    def test_linked_case_publishes_and_pins_combined_standing_and_four_answers(self) -> None:
         ws = Return()
         with ws.raw:
             ws.plain()
             outcome = self._run(ws, "new-plain")
             self.assertEqual(outcome.value(), 2500)
             self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "none"})
-            standing = track4.published(outcome.forward, STANDING)[ws.statement["cedar"]]
+            combined = track4.published(outcome.forward, COMBINED_STANDING)[ws.statement["cedar"]]
+            self.assertEqual(combined["value"], "none")
             finding = outcome.line21["act"]["finding"]
             derived = {pin["id"] for pin in finding["pins"] if pin.get("origin") == "derived"}
-            self.assertIn(standing["id"], derived)
             commons = {track4.published(outcome.forward, STATUS[tail])[ws.statement["cedar"]]["id"] for tail in COMMON}
-            self.assertEqual(derived, {standing["id"], *commons})
-            # The standing pins the statement's conclusion it relays.
+            self.assertEqual(derived, {combined["id"], *commons})
+            standing = track4.published(outcome.forward, STANDING)[ws.statement["cedar"]]
+            self.assertIn(standing["id"], track4.pin_ids(combined))
             conclusion = track4.published(outcome.forward, track4.CONCLUSION)[ws.statement["cedar"]]
             self.assertIn(conclusion["id"], track4.pin_ids(standing))
-            # The replaced answer was never asked, and its status is not read.
-            self.assertEqual(published(outcome.forward, STATUS[REPLACED]), {})
 
-    def test_the_four_retained_answers_do_not_select_the_old_path(self) -> None:
+    def test_the_four_retained_answers_alone_do_not_establish_support(self) -> None:
         ws = Return()
         with ws.raw:
             ws.common_answers("cedar")
             outcome = self._run(ws, "common-only")
-            # Neither path: the statement needs its loan link.
+            # The four answers do not establish the loan relationship.
             self.assertEqual(outcome.line21["disposition"], "blocked")
             self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "no-loan-link"})
 
-    def test_a_missing_retained_answer_cannot_be_bypassed_on_the_new_path(self) -> None:
+    def test_a_missing_retained_answer_cannot_be_bypassed_by_link_support(self) -> None:
         for tail in COMMON:
             with self.subTest(tail=tail):
                 ws = Return()
@@ -545,7 +459,7 @@ class WorksheetSelection(unittest.TestCase):
                     self.assertEqual(track4.blocks(outcome.forward, STATUS_RULE[tail]),
                                      {ws.statement["cedar"]: ("DEPENDENCY_ABSENT", [f"tax.us.2025.f1098e.{tail}"])})
 
-    def test_a_negative_retained_answer_cannot_be_bypassed_on_the_new_path(self) -> None:
+    def test_a_negative_retained_answer_cannot_be_bypassed_by_link_support(self) -> None:
         for tail in COMMON:
             with self.subTest(tail=tail):
                 ws = Return()
@@ -580,23 +494,25 @@ class WorksheetSelection(unittest.TestCase):
             ws.old_answers("birch", skip=(REPLACED, *[t for t in COMMON if t != "no-related-person-interest"]))
             self.assertEqual(self._run(ws, "second-yes").value(), 2300)
 
-    def test_both_present_blocks_on_the_replaced_answer(self) -> None:
+    def test_affirmative_older_answer_and_supported_link_can_coexist(self) -> None:
         ws = Return()
         with ws.raw:
             ws.plain()
             ws.old_answers("cedar", skip=COMMON)
-            row = self._run(ws, "both").worksheet_row()
-            self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [BOTH_TOKEN]))
+            outcome = self._run(ws, "both-affirmative")
+            self.assertEqual(published(outcome.forward, COMBINED_STANDING), {ws.statement["cedar"]: "none"})
+            self.assertEqual(outcome.value(), 2500)
 
-    def test_a_denied_link_alone_is_the_new_path(self) -> None:
-        # Any statement-keyed link outcome makes the loan-link path present.
+    def test_denied_link_allows_affirmative_older_answer_to_supply_support(self) -> None:
         ws = Return()
         with ws.raw:
             ws.plain()
             ws.old_answers("cedar", skip=COMMON)
             ws.outcome("statement-inclusion", "autumn", "cedar", "no")
-            row = self._run(ws, "both-denied").worksheet_row()
-            self.assertEqual(row["missing"], [BOTH_TOKEN])
+            outcome = self._run(ws, "denied-with-older-answer")
+            self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "no-loan-link"})
+            self.assertEqual(published(outcome.forward, COMBINED_STANDING), {ws.statement["cedar"]: "none"})
+            self.assertEqual(outcome.value(), 2500)
 
     def test_closed_empty_publishes_zero(self) -> None:
         ws = Return(amounts={})
@@ -605,7 +521,7 @@ class WorksheetSelection(unittest.TestCase):
             self.assertEqual(outcome.value(), 0)
             self.assertEqual(outcome.line21["disposition"], "closure_backed_zero")
 
-    def test_nonempty_with_neither_blocks(self) -> None:
+    def test_unanswered_statement_with_no_link_blocks(self) -> None:
         ws = Return()
         with ws.raw:
             outcome = self._run(ws, "neither")
@@ -701,7 +617,7 @@ class LinkLifecycle(unittest.TestCase):
             self.assertEqual(published(outcome.forward, STANDING),
                              {ws.statement["cedar"]: "applicability-unestablished"})
 
-    def test_a_workspace_without_relationship_bundle_v2_blocks(self) -> None:
+    def test_missing_borrowing_answer_vocabulary_blocks(self) -> None:
         ws = Return(bundle_version="v1")
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
@@ -719,19 +635,14 @@ BIRCH = "2025 Form 1098-E from Birch / Birch Servicing"
 def _declared_sentences() -> set[str]:
     """Every sentence the line 21 reasons may show: declared on a citizen, never composed."""
     sentences: set[str] = set()
-    for fact_type in _load("sli-worksheet-inputs.bundle.json")["fact_types"]:
-        sentences.update(entry["description"] for entry in fact_type["value_schema"].get("oneOf", [])
-                         if "description" in entry)
-    for name in (*TRACK5_FILES[1:], WORKSHEET_V3, WORKSHEET_V4, MARKER_REFUSAL):
+    for bundle in ("sli-worksheet-inputs.bundle.json", "sli-combined-standing.bundle.json"):
+        for fact_type in _load(bundle)["fact_types"]:
+            sentences.update(entry["description"] for entry in fact_type["value_schema"].get("oneOf", [])
+                             if "description" in entry)
+    for name in (*(f"rule.sli-answer-status-{tail}.json" for tail in ANSWER_TAILS),
+                 "rule.sli-statement-line21-standing.json", COMBINED_STANDING_FILE, WORKSHEET_FILE, MARKER_REFUSAL):
         sentences.add(_load(name)["wording"])
     return sentences
-
-
-def _inclusion(ws: Return, statement: str, borrowing: str) -> str:
-    """The recorded statement inclusion's fact id."""
-    from packages.tax.sli_relationship_recording import STATEMENT_INCLUSION
-
-    return fact_id_for(STATEMENT_INCLUSION, (*ws.statement_keys[statement], ("borrowing", ws.borrowing[borrowing])))
 
 
 def _marker(ws: Return, statement: str, borrowing: str) -> str:
@@ -753,18 +664,19 @@ class LineReasons(unittest.TestCase):
             self.assertIn(reason["sentence"], declared)
         return line21_text(outcome)
 
-    def test_every_track4_reason_and_the_refusal_token_have_a_sentence(self) -> None:
+    def test_every_blocking_combined_standing_has_a_sentence(self) -> None:
+        standing = next(
+            fact_type for fact_type in _load("sli-combined-standing.bundle.json")["fact_types"]
+            if fact_type["id"] == COMBINED_STANDING
+        )["value_schema"]
+        described = {entry["const"] for entry in standing["oneOf"] if "description" in entry}
+        self.assertEqual(described, set(standing["enum"]) - {"none"})
         bundle = {ft["id"]: ft for ft in _load("sli-worksheet-inputs.bundle.json")["fact_types"]}
-        described = {entry["const"] for entry in bundle[STANDING]["value_schema"]["oneOf"] if "description" in entry}
-        reasons = next(ft for ft in _load("sli-support-chain.bundle.json")["fact_types"]
-                       if ft["id"] == track4.REASON)["value_schema"]["enum"]
-        self.assertEqual(described, {*reasons, BOTH_TOKEN} - {"none"})
-        self.assertEqual(set(bundle[STANDING]["value_schema"]["enum"]), {*reasons, BOTH_TOKEN})
-        for tail in ANSWER_TAILS:
+        for tail in COMMON:
             [entry] = [e for e in bundle[STATUS[tail]]["value_schema"]["oneOf"] if "description" in e]
             self.assertEqual(entry["const"], "no")
 
-    def test_old_path_missing_answers_name_the_statement_and_never_read_as_no(self) -> None:
+    def test_missing_common_answers_name_the_statement_and_never_read_as_no(self) -> None:
         ws = Return(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.old_answers("cedar")
@@ -777,24 +689,25 @@ class LineReasons(unittest.TestCase):
                 "A missing answer is not treated as no.",
             ])
 
-    def test_both_present(self) -> None:
+    def test_older_no_names_the_statement_even_with_a_supported_link(self) -> None:
         ws = Return()
         with ws.raw:
             ws.plain()
-            ws.old_answers("cedar", skip=COMMON)
-            self.assertEqual(self._text(ws, "both"), [
-                f"{CEDAR}: This return records the older answer about a non-qualified loan component together "
-                "with links between statements and loans, and this statement has one of them. The two cannot be "
-                "used together, even when they agree. Remove that older answer or remove the loan links; keep "
-                "the other four yes/no answers.",
+            ws.old_answers("cedar", skip=COMMON, values={REPLACED: "no"})
+            self.assertEqual(self._text(ws, "older-no"), [
+                f"{CEDAR}: You answered no on this statement: the older answer stands. "
+                "This result does not assume why you answered no. Later detail does not replace that answer.",
             ])
 
-    def test_neither_and_a_link_corrected_away(self) -> None:
+    def test_unlinked_statement_and_denied_link_have_named_reasons(self) -> None:
         no_link = (f"{CEDAR}: No student loan is linked to this statement. "
                    "Say which student loan this statement covers.")
         ws = Return()
         with ws.raw:
-            self.assertEqual(self._text(ws, "neither"), [no_link])
+            ws.common_answers()
+            self.assertEqual(self._text(ws, "neither"), [
+                f"{CEDAR}: This statement is missing an answer or a loan link. Nothing is assumed.",
+            ])
             ws.plain()
             ws.outcome("statement-inclusion", "autumn", "cedar", "no")
             self.assertEqual(self._text(ws, "away"), [no_link])
@@ -820,9 +733,7 @@ class LineReasons(unittest.TestCase):
             ws.plain("spring", "spring", "birch")
             ws.retract_source(ws.school["autumn"])
             self.assertEqual(self._text(ws, "stale"), [
-                f"{CEDAR}: No result could be reached for this statement because something its loan link relies "
-                "on changed or was removed, such as the schooling the loan paid for. Check the schooling and the "
-                "loan linked to this statement.",
+                f"{CEDAR}: {_load(COMBINED_STANDING_FILE)['wording']}",
             ])
 
     def test_a_retained_answer_missing_or_no_on_a_second_statement(self) -> None:
@@ -859,17 +770,16 @@ class LineReasons(unittest.TestCase):
                 "question. A missing answer is not treated as no.",
             ])
 
-    def test_a_workspace_that_cannot_record_the_answers_is_told_so(self) -> None:
-        # Not asked to answer: relationship bundle v2 was never adopted here.
+    def test_missing_borrowing_answer_reason_names_the_statement(self) -> None:
+        # The adopted relationship vocabulary does not declare the borrowing answers.
         ws = Return(bundle_version="v1")
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
             ws.common_answers("cedar")
             self.assertEqual(self._text(ws, "bundle-v1"), [
-                f"{CEDAR}: This workspace was set up before the student loan questions were added, so it cannot "
-                "record the answers this statement needs yet. The deduction stays blocked until the workspace is "
-                "updated; nothing is assumed in the meantime.",
+                f"{CEDAR}: The loan on this statement has no answer yet to: did it pay only for school costs? "
+                "Answer that question. A missing answer is not treated as no.",
             ])
 
     def test_a_published_line_carries_no_reasons(self) -> None:
@@ -879,24 +789,22 @@ class LineReasons(unittest.TestCase):
             outcome = run_live(ws.acts(), "demo.run.track5.reasons.published")
             self.assertNotIn("reasons", outcome.line21)
 
-    def test_a_sole_retracted_statement_still_has_a_reason_without_a_current_subject(self) -> None:
+    def test_retracting_the_only_statement_publishes_closed_empty_zero(self) -> None:
         ws = Return()
         with ws.raw:
             ws.plain()
             ws.retract_source(ws.statement["cedar"])
             outcome = run_live(ws.acts(), "demo.run.track5.sole-retracted-statement")
 
-            self.assertEqual(outcome.line21["disposition"], "blocked")
-            self.assertEqual(outcome.worksheet_row()["missing"], [_marker(ws, "cedar", "autumn")])
-            self.assertEqual(line21_text(outcome), [
-                f"{CEDAR}: The statement this link was confirmed against changed or was removed. "
-                "Confirm the link again.",
-            ])
-            # The sentence is the marker refusal's declared wording, and the
-            # reason points at the recorded inclusion that needs confirming.
-            [reason] = outcome.line21["reasons"]
-            self.assertEqual(reason["sentence"], _load(MARKER_REFUSAL)["wording"])
-            self.assertEqual(reason["factId"], _inclusion(ws, "cedar", "autumn"))
+            self.assertEqual(outcome.line21["disposition"], "closure_backed_zero")
+            self.assertEqual(outcome.value(), 0)
+            self.assertNotIn("reasons", outcome.line21)
+            # Replay still records the stale inclusion even on the empty worksheet route.
+            marker_rule = _load(MARKER_REFUSAL)
+            [row] = [row for row in outcome.forward.dispositions if row["artifact_id"] == marker_rule["id"]]
+            self.assertEqual(row["symbol"], f"{marker_rule['publishes']}|{_marker(ws, 'cedar', 'autumn')}")
+            self.assertEqual(row["code"], "DEPENDENCY_INVALID")
+            self.assertIn(ws.claims[("statement-inclusion", "autumn", "cedar")], track4.pin_ids(row))
 
     def test_retracted_statement_names_only_it_and_keeps_the_other_statement_supported(self) -> None:
         ws = Return(amounts={"cedar": 1500.0, "birch": 800.0})
@@ -941,106 +849,6 @@ class LineReasons(unittest.TestCase):
             visible_line = _line_text(rendered.stdout, outcome.section["field"]["label"])
             self.assertIn("Why: 2025 Form 1098-E from Cedar, Cedar Servicing: The statement this link was "
                           "confirmed against changed or was removed. Confirm the link again.", visible_line)
-
-
-class Publication(unittest.TestCase):
-    def test_v40_is_v39_with_the_worksheet_successor_and_its_inputs(self) -> None:
-        v39 = json.loads(track4.V39_PACKAGE.read_text("utf-8"))
-        v40 = json.loads(V40_PACKAGE.read_text("utf-8"))
-        self.assertEqual(v40["package_checksum"], package_instance_checksum(v40))
-        self.assertEqual((v40["schema"], v40["version"]), ("artifact-package.v1", "v40"))
-        before = {(m["id"], m["version"]) for m in v39["members"]}
-        after = {(m["id"], m["version"]) for m in v40["members"]}
-        added = {(_load(name)["id"], _load(name)["version"]) for name in (*TRACK5_FILES, WORKSHEET_V3)}
-        self.assertEqual(after - before, added)
-        self.assertEqual(before - after, {(WORKSHEET, "v1")})
-        # v2, which dropped the four retained answers, was removed unpublished; it stays unpublished.
-        self.assertNotIn((WORKSHEET, "v2"), after)
-
-    def test_registry_v38_appends_only_and_the_release_pins_it(self) -> None:
-        from packages.derivation.package_validation import citizen_checksum
-
-        old = json.loads((CONTENT / "published-packages.v37.json").read_text("utf-8"))
-        new = json.loads(V38_REGISTRY.read_text("utf-8"))
-        for section in ("citizens", "packages"):
-            self.assertEqual(new[section][:len(old[section])], old[section])
-        by_key = {(row["id"], row["version"]): row["checksum"] for row in new["citizens"]}
-        for name in (*TRACK5_FILES, WORKSHEET_V3):
-            citizen = _load(name)
-            self.assertEqual(by_key[(citizen["id"], citizen["version"])], citizen_checksum(citizen))
-        self.assertNotIn((WORKSHEET, "v2"), by_key)
-        v40 = json.loads(V40_PACKAGE.read_text("utf-8"))
-        self.assertEqual(new["packages"][len(old["packages"]):],
-                         [{"checksum": v40["package_checksum"], "id": v40["id"], "version": "v40"}])
-        release = json.loads(V38_RELEASE.read_text("utf-8"))
-        self.assertEqual(release["package_registry_sha256"], hashlib.sha256(V38_REGISTRY.read_bytes()).hexdigest())
-
-    def test_v41_is_v40_with_the_marker_gate(self) -> None:
-        v40 = json.loads(V40_PACKAGE.read_text("utf-8"))
-        v41 = json.loads(V41_PACKAGE.read_text("utf-8"))
-        self.assertEqual(v41["package_checksum"], package_instance_checksum(v41))
-        self.assertEqual((v41["schema"], v41["version"]), ("artifact-package.v1", "v41"))
-        validation = validate_package(v41, _corpus(), DerivationSchemas())
-        self.assertTrue(validation.ok, [issue.detail for issue in validation.issues])
-        for field in ("members", "entrypoints"):
-            before = {(m["id"], m["version"]) for m in v40[field]}
-            after = {(m["id"], m["version"]) for m in v41[field]}
-            self.assertEqual(after - before, {(WORKSHEET, "v4"), ("tax.us.2025.rule.sli-applicability-marker-refusal", "v1")})
-            self.assertEqual(before - after, {(WORKSHEET, "v3")})
-        unchanged = {key for key in v40 if key not in ("version", "members", "entrypoints", "package_checksum")}
-        self.assertEqual({key: v41[key] for key in unchanged}, {key: v40[key] for key in unchanged})
-
-    def test_v4_gates_v3_loan_links_on_the_marker_count_and_nothing_else(self) -> None:
-        v3, v4 = _load(WORKSHEET_V3), _load(WORKSHEET_V4)
-        marker = _load(MARKER_REFUSAL)
-        # The per-marker rule can only block, and says so in declared wording.
-        self.assertEqual((marker["when"], marker["value"]), (True, {"op": "block", "code": "DEPENDENCY_INVALID"}))
-        self.assertEqual(marker["subject"]["id"], "tax.us.2025.sli.statement-inclusion-applicability-unestablished")
-        self.assertEqual(marker["wording"], next(
-            entry["description"] for fact_type in _load("sli-worksheet-inputs.bundle.json")["fact_types"]
-            if fact_type["id"] == STANDING for entry in fact_type["value_schema"]["oneOf"]
-            if entry.get("const") == "applicability-unestablished"))
-        old = {path["id"]: path for path in v3["selection"]["paths"]}
-        new = {path["id"]: path for path in v4["selection"]["paths"]}
-        self.assertEqual(new["yes-no-answers"], old["yes-no-answers"])
-        self.assertEqual(v4["selection"]["default"], v3["selection"]["default"])
-        self.assertEqual(v4["selection"]["refusal"], v3["selection"]["refusal"])
-        gated = new["loan-links"]
-        self.assertEqual(gated["reads_subject_results"], [*old["loan-links"]["reads_subject_results"], {
-            "symbol": marker["publishes"], "subject": marker["subject"]}])
-        self.assertEqual(gated["value"], {
-            "op": "choose",
-            "when": {"op": "compare", "cmp": "eq", "right": 0,
-                     "left": {"op": "count", "name": marker["publishes"], "source_set": "tax.us.2025.f1098e.1"}},
-            "then": old["loan-links"]["value"],
-            "else": {"op": "block", "code": "DEPENDENCY_INVALID"},
-        })
-        self.assertEqual({k: v for k, v in gated.items() if k not in ("value", "reads_subject_results")},
-                         {k: v for k, v in old["loan-links"].items() if k not in ("value", "reads_subject_results")})
-        self.assertEqual({k: v for k, v in v4.items() if k not in ("version", "notes", "selection")},
-                         {k: v for k, v in v3.items() if k not in ("version", "notes", "selection")})
-
-    def test_registry_v39_appends_only_and_the_release_pins_it(self) -> None:
-        from packages.derivation.package_validation import citizen_checksum
-
-        old = json.loads(V38_REGISTRY.read_text("utf-8"))
-        new = json.loads(V39_REGISTRY.read_text("utf-8"))
-        for section in ("citizens", "packages"):
-            self.assertEqual(new[section][:len(old[section])], old[section])
-        added = [_load(name) for name in (MARKER_REFUSAL, WORKSHEET_V4)]
-        self.assertEqual(new["citizens"][len(old["citizens"]):], [
-            {"checksum": citizen_checksum(citizen), "id": citizen["id"], "version": citizen["version"]}
-            for citizen in added])
-        v41 = json.loads(V41_PACKAGE.read_text("utf-8"))
-        self.assertEqual(new["packages"][len(old["packages"]):],
-                         [{"checksum": v41["package_checksum"], "id": v41["id"], "version": "v41"}])
-        release = json.loads(V39_RELEASE.read_text("utf-8"))
-        previous = json.loads(V38_RELEASE.read_text("utf-8"))
-        self.assertEqual({k: v for k, v in release.items() if k not in ("version", "package_registry_sha256")},
-                         {k: v for k, v in previous.items() if k not in ("version", "package_registry_sha256")})
-        self.assertEqual(release["version"], "v39")
-        self.assertEqual(release["package_registry_sha256"], hashlib.sha256(V39_REGISTRY.read_bytes()).hexdigest())
-
 
 
 if __name__ == "__main__":

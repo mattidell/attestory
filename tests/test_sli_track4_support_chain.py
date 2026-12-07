@@ -10,7 +10,6 @@ supplies), and run through both runners, which must agree.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import tempfile
 import unittest
@@ -23,7 +22,7 @@ from packages.derivation.live import _resolve_run_authorization, _resolved_run_m
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.marshal import marshal_live_run_context, marshal_run_context
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum, validate_package
-from packages.derivation.production_resolver import PublicationSurface, Refusal, resolve_production_package
+from packages.derivation.production_resolver import Refusal, resolve_production_package
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import RunResult, run
 from packages.kernel.act_log import ActLog
@@ -33,7 +32,6 @@ from packages.kernel.findings import project
 from packages.tax.loader import install_domain_scoped_supersession, load_sli_relationship_source_bundle
 from packages.tax.sli_relationship_recording import current_claim_applicability, introduce_borrowing_reference_durably
 import tests.test_sli_relationship_recording as track14
-import tests.test_sli_track17_relationship_applicability as track17
 from tests.support import act, demo_entity
 from tests import core_v1
 
@@ -71,13 +69,7 @@ INCLUSION_RULE_FILES = (
     "rule.sli-inclusion-support-reason.json",
     "rule.sli-inclusion-support.json",
 )
-PACKAGE_ID = "tax.us.2025.package.core-calculations"
-V39_PACKAGE = CONTENT / "package.core-calculations.v39.json"
-V38_PACKAGE = CONTENT / "package.core-calculations.v38.json"
-V37_REGISTRY = CONTENT / "published-packages.v37.json"
-V36_REGISTRY = CONTENT / "published-packages.v36.json"
-RELEASE_DIR = ROOT / "packages" / "sample_data" / "student_loan_support_chain" / "publication_surface" / "releases"
-V37_RELEASE = RELEASE_DIR / "demo.release.sli-support-chain.2025.v37.json"
+PACKAGE_ID = core_v1.PACKAGE_ID
 CONCLUSION_RULE = "tax.us.2025.rule.sli-statement-loan-support"
 REASON_RULE = "tax.us.2025.rule.sli-statement-support-reason"
 STATEMENT_RULE_FILES = (
@@ -92,6 +84,16 @@ STATEMENT_RULE_FILES = (
 QUESTIONS = {"loan": "loan-paid-only-school-costs", "enroll": "enrolled-at-least-half-time"}
 
 
+def _relationship_bundle_without_answers() -> dict[str, Any]:
+    """A limited workspace vocabulary that can record links but lacks borrowing answers."""
+    bundle = load_sli_relationship_source_bundle()
+    bundle["version"] = "v1"
+    bundle["fact_types"] = [
+        declaration for declaration in bundle["fact_types"] if declaration["id"] not in {LOAN, ENROLL}
+    ]
+    return bundle
+
+
 def _load(name: str) -> dict[str, Any]:
     return core_v1.load_content(name)
 
@@ -99,6 +101,13 @@ def _load(name: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # A saved workspace built only through the recorder and review flow
 # ---------------------------------------------------------------------------
+
+
+def _current_source_finding(acts: tuple[dict[str, Any], ...], registry: Any, fact_id: str) -> dict[str, Any]:
+    state = project(acts, registry)
+    current = compute_currency(state).current_finding_ids
+    [finding] = [state.findings[fid] for fid in current if state.findings[fid].get("fact_id") == fact_id]
+    return finding
 
 
 class Workspace:
@@ -230,25 +239,18 @@ class Workspace:
 
     def retract_source(self, fact_id: str) -> str:
         """End the current finding of a source under ADR 0073; returns its finding id."""
-        finding_id = str(track17._current_source_finding(self.acts(), self.registry, fact_id)["id"])
+        finding_id = str(_current_source_finding(self.acts(), self.registry, fact_id)["id"])
         revision = self.log.read().revision
         self.log.append(act(revision, "finding-retracted", {"finding_id": finding_id}), expected_revision=revision)
         return finding_id
 
-    def adopt_v39(self) -> None:
-        """The person adopts core calculations v39 through the v37 release."""
-        package = json.loads(V39_PACKAGE.read_text("utf-8"))
-        release = json.loads(V37_RELEASE.read_text("utf-8"))
+    def adopt_current(self) -> None:
         revision = self.log.read().revision
-        item = act(revision, "package-adoption", {
-            "package": {"id": package["id"], "version": package["version"],
-                        "checksum": package["package_checksum"]},
-            "release": {"id": release["id"], "version": release["version"],
-                        "checksum": hashlib.sha256(V37_RELEASE.read_bytes()).hexdigest()},
-            "scope": SCOPE, "revision": 1,
-        })
+        item = act(revision, "package-adoption", core_v1.adoption_payload(revision=revision, scope=SCOPE))
         item["actor"] = USER
         self.log.append(item, expected_revision=revision)
+
+    adopt_v39 = adopt_current  # Compatibility for workspace builders.
 
     def doubt(self, statement: str) -> None:
         """The person names a statement but cannot tell which loan it covers."""
@@ -263,7 +265,8 @@ class Workspace:
 
     def unscoped_rewrite(self, statement: str, amount: float) -> None:
         """A box 1 rewrite written before the ADR 0077 Part 5 step existed."""
-        track14._append_source(track17._pre_step_writer(self.log), self.registry, BOX1,
+        pre_review_log = ActLog(self.log.path.parent, DerivationSchemas().registry, undeclared_test_log=True)
+        track14._append_source(pre_review_log, self.registry, BOX1,
                                self.statement_keys[statement], amount, self._name(f"track4-unscoped-{statement}"))
 
     def reviewed_amount_only(self, statement: str, amount: float) -> None:
@@ -284,7 +287,7 @@ class Workspace:
         return fact_id_for(INCL, self.statement_keys[statement] + (("borrowing", self.borrowing[borrowing]),))
 
     def current_finding(self, fact_type: str, keys: tuple[tuple[str, str], ...]) -> str:
-        return str(track17._current_source_finding(self.acts(), self.registry, fact_id_for(fact_type, keys))["id"])
+        return str(_current_source_finding(self.acts(), self.registry, fact_id_for(fact_type, keys))["id"])
 
 
 # ---------------------------------------------------------------------------
@@ -353,27 +356,34 @@ def run_inclusion_chain(acts: tuple[dict[str, Any], ...], run_id: str) -> tuple[
     return run(context, schemas), run_reference(context, schemas)
 
 
-def run_v39(acts: tuple[dict[str, Any], ...], run_id: str) -> tuple[RunResult, RunResult]:
-    """The adopted v39 graph through release resolution, as the coordinator marshals it."""
+def run_current(
+    acts: tuple[dict[str, Any], ...], run_id: str, *, support_chain_only: bool = False,
+) -> tuple[RunResult, RunResult]:
+    """Resolve the adopted core and marshal the recovered log as the coordinator does."""
     schemas = DerivationSchemas()
     resolved = resolve_production_package(
         acts, run_scope=SCOPE, scope_user=USER, workspace_revision=len(acts),
-        surface=PublicationSurface(RELEASE_DIR, V37_REGISTRY, CONTENT), schemas=schemas,
+        surface=core_v1.SURFACE, schemas=schemas,
     )
     if isinstance(resolved, Refusal):
-        raise AssertionError(f"core calculations v39 refused: {resolved!r}")
-    if (resolved.package["id"], resolved.package["version"]) != (PACKAGE_ID, "v39"):
-        raise AssertionError("resolver did not select core calculations v39")
+        raise AssertionError(f"current core refused: {resolved!r}")
+    if (resolved.package["id"], resolved.package["version"]) != (PACKAGE_ID, core_v1.PACKAGE_VERSION):
+        raise AssertionError("resolver did not select the current core")
     state = project(acts, schemas.registry)
     material = _resolved_run_material(resolved)
     rules, parameters, families, mappings, fact_types, bindings, collect_names = material
+    if support_chain_only:
+        # These workspaces record support-chain facts. Demanding the rest of
+        # the return makes the reference runner revisit unrelated missing inputs.
+        support_ids = {_load(name)["id"] for name in (*INCLUSION_RULE_FILES, *STATEMENT_RULE_FILES)}
+        rules = [rule for rule in rules if rule["id"] in support_ids]
     authorization = _resolve_run_authorization(
         acts, run_scope=SCOPE, scope_user=USER, rules=rules,
         corpus={member["id"]: member for member in resolved.resolved_members}, package=resolved.package,
     )
     context = marshal_live_run_context(
         run_id=run_id, state=state, currency=compute_currency(state), rules=rules, parameters=parameters,
-        canon=load_canon(schemas), adoption_pin={"role": "adoption", "id": PACKAGE_ID, "version": "v39"},
+        canon=load_canon(schemas), adoption_pin={"role": "adoption", "id": PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
         governance_pins=[], family_declarations=families, closure_mappings=mappings, fact_types=fact_types,
         input_bindings=bindings, collect_source_names=collect_names,
         emission_only_source_names=list(material.emission_only_names), authorization=authorization,
@@ -381,6 +391,9 @@ def run_v39(acts: tuple[dict[str, Any], ...], run_id: str) -> tuple[RunResult, R
         claim_applicability=current_claim_applicability(acts, schemas.registry),
     )
     return run(context._context, schemas), run_reference(context._context, schemas)
+
+
+run_v39 = run_current  # Compatibility for callers of the earlier runner.
 
 
 def surface(result: RunResult) -> str:
@@ -452,7 +465,7 @@ class InclusionSupport(unittest.TestCase):
             self.assertIn(link["id"], pin_ids(published(result, SUPPORT)[incl]))
             # The financing link pins the financing and the schooling it names.
             self.assertIn(ws.claims[("financing", "autumn", "autumn")], pin_ids(link))
-            school = str(track17._current_source_finding(ws.acts(), ws.registry, ws.school["autumn"])["id"])
+            school = str(_current_source_finding(ws.acts(), ws.registry, ws.school["autumn"])["id"])
             self.assertIn(school, pin_ids(link))
             self.assertIn(reason["id"], pin_ids(published(result, SUPPORT)[incl]))
 
@@ -569,14 +582,14 @@ class InclusionSupport(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Slice 2: per statement, adopted in core calculations v39
+# Slice 2: per statement on the adopted core
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.live  # Every case recovers a saved workspace and runs both derivation runners through _run.
 class StatementSupport(unittest.TestCase):
     def _run(self, ws: Workspace, tag: str) -> RunResult:
-        forward, reference = run_v39(ws.acts(), f"demo.run.track4.{tag}")
+        forward, reference = run_current(ws.acts(), f"demo.run.track4.{tag}", support_chain_only=True)
         self.assertEqual(surface(forward), surface(reference))
         return forward
 
@@ -586,7 +599,7 @@ class StatementSupport(unittest.TestCase):
 
     def _workspace(self) -> Workspace:
         ws = Workspace()
-        ws.adopt_v39()
+        ws.adopt_current()
         return ws
 
     @pytest.mark.live  # Recovers a recorded workspace and runs both derivation runners.
@@ -709,7 +722,7 @@ class StatementSupport(unittest.TestCase):
             ws.retract_source(ws.school["autumn"])
             result = self._run(ws, "statement-stale-schooling")
             # Track 0f item 1: the chain blocks rather than publishing a result.
-            incl = track17._current_source_finding(ws.acts(), ws.registry, ws.inclusion_fact_id("autumn", "cedar"))
+            incl = _current_source_finding(ws.acts(), ws.registry, ws.inclusion_fact_id("autumn", "cedar"))
             self.assertNotIn(ws.statement["cedar"], published(result, CONCLUSION))
             self.assertEqual(blocks(result, CONCLUSION_RULE),
                              {ws.statement["cedar"]: ("DEPENDENCY_INVALID", [incl["id"]])})
@@ -729,17 +742,13 @@ class StatementSupport(unittest.TestCase):
             self.assertNotIn(ws.inclusion_fact_id("autumn", "cedar"), published(result, INCL_REASON))
             self.assertEqual(self._statement(ws, result, "birch"), ("plain-case-supported", "none"))
 
-    def test_without_relationship_bundle_v2_a_claimed_statement_is_not_supported(self) -> None:
-        # A v1-only workspace cannot record the two answers or any link outcome.
-        v1 = _load("sli-relationship-source.bundle.json")
-        ws = Workspace(relationship_bundle=v1)
-        ws.adopt_v39()
+    def test_claimed_statement_without_recordable_borrowing_answers_is_unsupported(self) -> None:
+        ws = Workspace(relationship_bundle=_relationship_bundle_without_answers())
+        ws.adopt_current()
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
-            ws.link("financing", "autumn", "spring")
-            ws.outcome("financing", "autumn", "spring", "withdrawn")
-            result = self._run(ws, "statement-v1-only")
+            result = self._run(ws, "statement-no-borrowing-answers")
             self.assertEqual(self._statement(ws, result), ("not-supported", "loan-cost-answer-missing"))
 
 
@@ -752,13 +761,13 @@ class ApplicabilityMarker(unittest.TestCase):
         return (published(result, CONCLUSION)[fact_id]["value"], published(result, REASON)[fact_id]["value"])
 
     def _run(self, ws: Workspace, tag: str) -> RunResult:
-        forward, reference = run_v39(ws.acts(), f"demo.run.track4.{tag}")
+        forward, reference = run_current(ws.acts(), f"demo.run.track4.{tag}", support_chain_only=True)
         self.assertEqual(surface(forward), surface(reference))
         return forward
 
     def test_sole_omitted_link(self) -> None:
         ws = Workspace()
-        ws.adopt_v39()
+        ws.adopt_current()
         with ws.raw:
             ws.plain()
             ws.plain("spring", "spring", "birch")
@@ -778,7 +787,7 @@ class ApplicabilityMarker(unittest.TestCase):
 
     def test_owners_mixed_case(self) -> None:
         ws = Workspace()
-        ws.adopt_v39()
+        ws.adopt_current()
         with ws.raw:
             ws.plain()
             a = ws.claims[("statement-inclusion", "autumn", "cedar")]
@@ -799,86 +808,18 @@ class ApplicabilityMarker(unittest.TestCase):
 
 
 class Publication(unittest.TestCase):
-    def test_v39_and_registry_v37_add_only_new_entries(self) -> None:
-        v38 = json.loads(V38_PACKAGE.read_text("utf-8"))
-        v39 = json.loads(V39_PACKAGE.read_text("utf-8"))
-        self.assertEqual(v39["package_checksum"], package_instance_checksum(v39))
-        self.assertEqual((v39["schema"], v39["version"]), ("artifact-package.v1", "v39"))
-        self.assertLessEqual({(m["id"], m["version"]) for m in v38["members"]},
-                             {(m["id"], m["version"]) for m in v39["members"]})
-        added = {(m["id"], m["version"]) for m in v39["members"]} - {(m["id"], m["version"]) for m in v38["members"]}
-        new_rules = {(_load(name)["id"], "v1") for name in (*INCLUSION_RULE_FILES, *STATEMENT_RULE_FILES)}
-        self.assertEqual(added, new_rules | {
-            ("tax.us.2025.sli-relationship-source", "v2"), ("tax.us.2025.sli-support-chain", "v1"),
-            ("tax.us.2025.parameter.sli-statement-support-no-inclusion", "v1")})
-        old = json.loads(V36_REGISTRY.read_text("utf-8"))
-        new = json.loads(V37_REGISTRY.read_text("utf-8"))
-        for section in ("citizens", "packages"):
-            self.assertEqual(new[section][:len(old[section])], old[section])
-        by_key = {(row["id"], row["version"]): row["checksum"] for row in new["citizens"]}
+    def test_current_core_registers_the_support_chain(self) -> None:
+        package = core_v1.package()
+        self.assertEqual(package["package_checksum"], package_instance_checksum(package))
+        members = {(row["id"], row["version"]) for row in package["members"]}
+        registry = _load(core_v1.REGISTRY.name)
+        checksums = {(row["id"], row["version"]): row["checksum"] for row in registry["citizens"]}
         for name in (*INCLUSION_RULE_FILES, *STATEMENT_RULE_FILES, SUPPORT_BUNDLE, *SLICE_PARAMETERS,
-                     "sli-relationship-source.bundle.v2.json"):
+                     "sli-relationship-source.bundle.json"):
             citizen = _load(name)
-            self.assertEqual(by_key[(citizen["id"], citizen["version"])], citizen_checksum(citizen))
-        release = json.loads(V37_RELEASE.read_text("utf-8"))
-        self.assertEqual(release["package_registry_sha256"], hashlib.sha256(V37_REGISTRY.read_bytes()).hexdigest())
-
-    @pytest.mark.live  # Validates v38 and v39 and runs both packages over one saved workspace.
-    def test_existing_package_results_are_unchanged(self) -> None:
-        """v38's every result is in v39 unchanged, run over the same saved workspace."""
-        ws = Workspace()
-        with ws.raw:
-            ws.plain()
-            ws.plain("spring", "spring", "birch")
-            acts = ws.acts()
-            corpus: dict[tuple[str, str], dict[str, Any]] = {}
-            for path in CONTENT.glob("*.json"):
-                body = json.loads(path.read_text("utf-8"))
-                if isinstance(body, dict) and isinstance(body.get("id"), str) and isinstance(body.get("version"), str):
-                    corpus[(body["id"], body["version"])] = body
-            results = {}
-            for path in (V38_PACKAGE, V39_PACKAGE):
-                package = json.loads(path.read_text("utf-8"))
-                validation = validate_package(package, corpus, DerivationSchemas())
-                self.assertTrue(validation.ok, [issue.detail for issue in validation.issues])
-                results[package["version"]] = _run_graph(acts, package, list(validation.resolved_members))
-            new_rules = {_load(name)["id"] for name in (*INCLUSION_RULE_FILES, *STATEMENT_RULE_FILES)}
-            v38_rows, v39_rows = (_rows(results[version]) for version in ("v38", "v39"))
-            self.assertTrue(v38_rows)
-            self.assertLessEqual(v38_rows, v39_rows)
-            for row in v39_rows - v38_rows:
-                kind, body = json.loads(row)
-                owner = body.get("artifact_id") if kind != "publication" else str(body["symbol"]).partition("|")[0]
-                self.assertTrue(owner in new_rules or str(owner).startswith("tax.us.2025.sli."), row)
-
-
-def _run_graph(acts: tuple[dict[str, Any], ...], package: dict[str, Any], members: list[Any]) -> RunResult:
-    """One package over one recovered state, with a shared adoption pin."""
-    schemas = DerivationSchemas()
-    state = project(acts, schemas.registry)
-    material = _resolved_run_material(_Graph(members, package))
-    rules, parameters, families, mappings, fact_types, bindings, collect_names = material
-    context = marshal_run_context(
-        run_id="demo.run.track4.compare", state=state, currency=compute_currency(state), rules=rules,
-        parameters=parameters, canon=load_canon(schemas),
-        adoption_pin={"role": "adoption", "id": "demo.package.track4-compare", "version": "v1"},
-        governance_pins=[], family_declarations=families, closure_mappings=mappings, fact_types=fact_types,
-        input_bindings=bindings, collect_source_names=collect_names,
-        emission_only_source_names=list(material.emission_only_names),
-        parameter_index=material.parameter_index,
-        claim_applicability=current_claim_applicability(acts, schemas.registry),
-    )
-    forward, reference = run(context, schemas), run_reference(context, schemas)
-    if surface(forward) != surface(reference):
-        raise AssertionError("runners disagree")
-    return forward
-
-
-def _rows(result: RunResult) -> set[str]:
-    rows = {json.dumps(["publication", pub.finding], sort_keys=True) for pub in result.publications}
-    rows |= {json.dumps(["blocked", row], sort_keys=True) for row in result.blocked}
-    rows |= {json.dumps(["disposition", row], sort_keys=True) for row in result.dispositions}
-    return rows
+            key = (citizen["id"], citizen["version"])
+            self.assertIn(key, members)
+            self.assertEqual(checksums[key], citizen_checksum(citizen))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,6 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests.test_form1099g_box1_schedule1_line7 import _attested, _corpus, _disposition, _published_numeric
-from tests.test_form1099r_ira_line4b_track2 import _ira_acts
 from tests.test_ssa1099_benefits_line6_track2 import _report_item, _ssa_acts
 from tests import core_v1
 from tests.helpers.current_core_returns import _F1098_COMPANIONS
@@ -48,10 +47,8 @@ AUTHORITY = (
     "no-mortgage-interest-credit",
 )
 
-# Repair round 3 finding 2: the seven Schedule A boundary categories' own
-# mandatory absence-declaration facts (schedule-a-boundary.bundle.json,
-# edited in place to add them) and the two QBI/Schedule-1-A absence-
-# declaration facts (qbi-schedule1a-scope.bundle.json, new this round).
+# Mandatory absence declarations for the seven Schedule A boundary categories,
+# QBI (line 13a), and Schedule 1-A Parts II-IV (line 13b).
 SCHEDULE_A_BOUNDARY_CATEGORIES = (
     "no-medical",
     "no-salt",
@@ -247,13 +244,8 @@ def _f1098_acts(
             {"finding": _attested("demo.f1098.itemized-assertion", f"{ITEMIZED_ASSERTION}|tax-year=2025", itemized_assertion)},
         )
 
-    # Repair round 3 finding 2: the seven Schedule A boundary categories and
-    # the two QBI/Schedule-1-A categories are now mandatory taxpayer
-    # declarations (never optional_default) - attachment.schedule-a.json's
-    # completeness.required_answers blocks required-and-incomplete unless
-    # every one of the seven is genuinely declared "yes", and rule.
-    # form1040-line13a/13b.json each block DEPENDENCY_ABSENT unless their own
-    # fact is asserted "yes".
+    # Mandatory absence declarations for Schedule A boundaries (required for
+    # attachment completeness) and QBI / Schedule 1-A (required for lines 13a/13b).
     if assert_boundary_declarations:
         declared = dict.fromkeys(SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS, "yes")
         if boundary_declarations:
@@ -298,7 +290,12 @@ def _qualified_f1098_acts(
 ) -> list[dict[str, object]]:
     """Add the current statement-keyed circumstances to the shared raw builder."""
     acts = _f1098_acts(interest=interest, second_statement_interest=second_statement_interest, **kwargs)
-    if interest is None:
+    statements = [
+        statement
+        for statement, amount in (("a", interest), ("b", second_statement_interest))
+        if amount is not None
+    ]
+    if not statements:
         return acts
     adoption = acts.pop()
     bundle = _load("f1098-circumstances.bundle.json")
@@ -308,7 +305,6 @@ def _qualified_f1098_acts(
         "payload": {"bundle": bundle},
     })
     declared = {row["id"] for row in bundle["fact_types"]}
-    statements = ("a",) if second_statement_interest is None else ("a", "b")
     for statement in statements:
         for name, value in _F1098_COMPANIONS:
             fact_type = f"tax.us.2025.f1098.{name}"
@@ -324,6 +320,7 @@ def _qualified_f1098_acts(
                 "actor": USER, "at": "2026-08-09T13:00:00Z", "committed_against": len(acts),
                 "payload": {"finding": finding},
             })
+    adoption["committed_against"] = len(acts)
     acts.append(adoption)
     return acts
 
@@ -454,8 +451,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(row["disposition"], "published")
 
     def test_no_f1098_statement_uses_legacy_itemized_assertion(self) -> None:
-        """count == 0: out of this milestone; the legacy raw-assertion path
-        is unaffected and remains usable."""
+        """A closed-empty family leaves the generic itemized assertion available."""
         acts = _qualified_f1098_acts(interest=None, itemized_assertion=20000.0, scope_flag_value=True)
         report, model = _run(acts, "demo.f1098.t2.no-statement")
         self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
@@ -524,8 +520,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
     def test_corrected_statement_recomputes_line12e(self) -> None:
         """A correction to the same statement changes the deduction."""
         acts = _qualified_f1098_acts(interest=15000.0)
-        # Insert a correction assertion for the same statement identity right
-        # before the closure/adoption tail.
+        # Correct the same statement after closure and before adoption.
         adoption = acts.pop()
         fact_id = _member_fact_id(
             "tax.us.2025.f1098.box1-mortgage-interest", "demo.f1098.lender.a", "demo.f1098.stmt.a"
@@ -550,16 +545,12 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         row = _by_artifact(report)[LINE8A_RULE]
         self.assertEqual(row["disposition"], "published")
 
-    def test_line16_recomputes_exactly_from_line15(self) -> None:
+    def test_line16_publishes_for_itemized_return(self) -> None:
         acts = _qualified_f1098_acts(interest=20000.0)
         report, model = _run(acts, "demo.f1098.t2.line16")
         self.assertEqual(_disposition(model, "line-16"), "published_value")
         line15 = _published_numeric(model, "line-15")
         self.assertGreater(float(line15), 0.0)
-        # line-16 is a monotonic function of taxable income (line-15); this
-        # exercises the real downstream tax computation the review's finding
-        # 1 repro showed cascading into a hard block, not merely that line-15
-        # itself is present.
         self.assertGreaterEqual(float(_published_numeric(model, "line-16")), 0.0)
         self.assertLess(float(_published_numeric(model, "line-16")), float(line15))
 
@@ -627,13 +618,9 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(line8a_row["disposition"], "published")
 
     def test_schedule_a_boundary_missing_declaration_blocks_attachment(self) -> None:
-        """Repair round 3 finding 2: the seven Schedule A boundary rules
-        previously published "absent" unconditionally, consuming no
-        taxpayer declaration whatsoever. One category (no-charitable) left
-        undeclared here must make the whole Schedule A attachment
-        required-and-incomplete - never silently required-and-complete -
-        even though the Form 1098 mortgage-interest figure itself is fully
-        authorized and exceeds the standard deduction."""
+        """Omitting the Schedule A boundary absence declarations blocks the
+        attachment as incomplete even when mortgage interest exceeds the
+        standard deduction."""
         acts = _qualified_f1098_acts(interest=20000.0, boundary_declarations={}, assert_boundary_declarations=False)
         report, model = _run(acts, "demo.f1098.t2.boundary-missing")
 
@@ -706,11 +693,8 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(rows[ATTACHMENT_ID]["disposition"], "published")
 
     def test_qbi_schedule1a_missing_declaration_blocks_line13a_line13b(self) -> None:
-        """Repair round 3 finding 2: rule.form1040-line13a/13b.json
-        previously gated on mere presence of filing_status (true for every
-        return in existence). Omitting the new QBI/Schedule-1-A absence
-        declarations must block DEPENDENCY_ABSENT, not silently publish
-        zero."""
+        """Omitting the QBI and Schedule 1-A absence declarations blocks
+        lines 13a and 13b with DEPENDENCY_ABSENT instead of publishing zero."""
         acts = _qualified_f1098_acts(interest=20000.0, assert_qbi_schedule1a_declarations=False)
         report, model = _run(acts, "demo.f1098.t2.qbi-missing")
 
@@ -729,9 +713,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(_disposition(model, "line-13b"), "blocked")
 
     def test_citations_explanations_and_presentation(self) -> None:
-        """Track 2 review finding 5, following
-        ``tests/test_ssa1099_benefits_line6_track2.py``'s
-        ``test_citations_explanations_and_presentation`` as the pattern."""
+        """Citations, walkable pins, and Schedule A attachment appear on presentation."""
         acts = _qualified_f1098_acts(interest=20000.0)
         report, model = _run(acts, "demo.f1098.t2.citations")
         section_ids = {s["id"] for s in model["sections"]}
@@ -743,7 +725,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         for name, cites in (
             ("rule.form1040-line12e.json", ("tax.us.2025.citation.form1040.line-12e",)),
             ("rule.form1040-line14.json", ("tax.us.2025.citation.form1040.line-14",)),
-            ("rule.form1040-line15.v2.json", ("tax.us.2025.citation.form1040.line-15",)),
+            ("rule.form1040-line15.json", ("tax.us.2025.citation.form1040.line-15",)),
             ("attachment.schedule-a.json", ("tax.us.2025.citation.attachment.schedule-a",)),
         ):
             blob = json.dumps(_load(name))

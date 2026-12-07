@@ -151,3 +151,65 @@ them.
 | tests/test_other_dependents_credit_track1.py::PackageChain::test_v56_is_listed_with_registry_v54_and_release_v54 | Renamed; the v56 adoption file is gone. | ``test_current_package_is_listed_in_the_registry``. |
 | tests/test_other_dependents_credit_track1.py::ChildAndRelativeCases::test_v55_child_tax_credit_only_return_gets_the_v55_result_on_v56 | Renamed; compared removed cores v55 and v56. | ``test_child_tax_credit_only_return_publishes_line_19``. |
 | tests/test_other_dependents_credit_track1.py::CreditUnchangedForChildrenOnly::test_child_tax_credit_case_is_unchanged_on_v56 | Renamed; compared removed cores v55 and v56. | ``test_child_tax_credit_case_publishes_line_19``. |
+
+## Exact-version authority
+
+The 26 tests in `tests/derivation/test_exact_version_authority.py` already
+exercise current schemas with synthetic packages. The two citizen versions
+are deliberate inputs to the exact-pin assertions. The module documents this
+and keeps its builders available to the other derivation tests.
+
+## Retired tests in the continuation
+
+| Test | Reason and current coverage |
+| --- | --- |
+| `tests/test_sli_track4_support_chain.py::Publication::test_existing_package_results_are_unchanged` | Compared two removed cores. The statement scenarios resolve the current package and compare both runners on its support-chain rules. `test_current_core_registers_the_support_chain` verifies its registered citizens. |
+| `tests/test_sli_track5_worksheet_integration.py::WorksheetSelection::test_the_worksheet_arithmetic_is_v1_byte_for_byte` | Compared old worksheet expression trees. The current worksheet is covered by the capped and phased-out deduction cases, on both older answers and recorded loan links. |
+| `tests/test_sli_track5_worksheet_integration.py::Publication::test_v40_is_v39_with_the_worksheet_successor_and_its_inputs` | Compared membership between removed cores. `test_current_worksheet_reads_combined_standing_per_statement` verifies the live worksheet's dependencies. |
+| `tests/test_sli_track5_worksheet_integration.py::Publication::test_registry_v38_appends_only_and_the_release_pins_it` | Compared removed registries and release pins. The live worksheet runner resolves the current registry and release. |
+| `tests/test_sli_track5_worksheet_integration.py::Publication::test_v41_is_v40_with_the_marker_gate` | Compared member and entrypoint deltas between removed cores. Current applicability and retracted-statement cases exercise the marker gate. |
+| `tests/test_sli_track5_worksheet_integration.py::Publication::test_v4_gates_v3_loan_links_on_the_marker_count_and_nothing_else` | Compared two removed worksheet bodies. The current worksheet must read the marker rule, and the cases with a retracted statement show the marker blocks even beside a supported statement. |
+| `tests/test_sli_track5_worksheet_integration.py::Publication::test_registry_v39_appends_only_and_the_release_pins_it` | Compared versions of the removed registries and releases. Live worksheet runs resolve the current release. |
+| `tests/test_refund_or_amount_owed_track2.py::BottomLine::test_v51_run_is_unaffected` | Asserted pre-bottom-line coverage on a removed core. Current-case tests assert publication and missing-answer behavior on the bottom-line rules. |
+
+## Updated assertions in the continuation
+
+| Case | Previous expectation | Current expectation and evidence |
+| --- | --- | --- |
+| Form 1098 single standard deduction and equality boundary | $15,000 | $15,750 under the 2025 standard deduction parameter, confirmed by `demo/coverage/mortgage-8400`. |
+| Form 1098 received over a closed family, with the receipt answer omitted | Blocked on the scope answer | $20,000 on line 12e. The recorded statement establishes receipt and the qualified acquisition-debt interest exceeds $15,750. The reference `demo/coverage/mortgage-24000` corroborates the itemized mortgage route, and the test leaves the scope answer absent. |
+| Form 1099-K two supported statements | Blocked as outside the single-statement route | $1,280 on Schedule 1 from $880 plus $400 gross. `demo/coverage/f1099k-two-statements` confirms the sum of supported box 1a amounts for a pair of $880 statements. |
+| Form 1099-K loss with box 4 withholding | Blocked as unsupported | $880 of gross payments at the top of Schedule 1 and $50 withholding on Form 1040 line 25b. Both values match `demo/coverage/f1099k-box4-50`. |
+| Student-loan worksheet, affirmative older answer alongside a supported loan link | Blocked as competing paths | $2,500, the 2025 cap on $3,000 of eligible interest at $50,000 of wages. The current combined standing accepts the two affirmative findings. `demo/coverage/student-loan-2500` confirms the cap route. |
+| Student-loan worksheet, affirmative older answer with a denied link | Blocked as competing paths | $2,500 on the same amount and wages. The combined worksheet treats that link as unlinked and reads the affirmative statement answer. The fixture keeps the denial and verifies both standings. |
+| Student-loan worksheet after retracting the only statement in a closed family | Blocked with an applicability reason | Closure-backed zero. The current worksheet declares a zero on its default path when the closed family has no current box 1. The case checks that replay still pins the stale inclusion in the marker refusal, and the sibling-statement case still requires the marker to block line 21. |
+
+Form 1098 cases record the current statement-level circumstances explicitly.
+The completion helper withholds the receipt answer, the Schedule A boundaries
+and the QBI and Schedule 1-A declarations when the case leaves them out.
+The Schedule 1-A test names the Parts II–IV declaration. Schedule A's
+completeness check names the current line 16 absence declaration. Two unlinked
+mortgage statements stop with `DEPENDENCY_INVALID` on the current line 8a rule.
+
+The Form 1099-K two-statement cases check one reason per statement. The
+mixed case withholds the Schedule 1 subtotal. The late-member case tests
+stale closure on the live family. The refund suite withholds each missing
+answer after switching to the current lines 29–31 declaration and reads the
+current payment chain. Its existing numeric expectations match
+`demo/coverage/wages-50000` and the scenario arithmetic. Capital-gain
+distribution tests now read the blocked preferential base, which names
+the rejected Exception 1 criterion, and line 7b
+still declines to publish. The correction test verifies the later C4 finding
+in the conclusion's direct pins.
+
+The constrained student-loan workspace supplies its own limited vocabulary.
+The support-chain case records one live financing link so the missing
+borrowing answer determines the result. The mixed-scope cases cover
+withdrawals and independent statements. The worksheet names the missing
+borrowing answer in the statement's reason.
+An unlinked statement with neither route uses the combined standing's
+missing-input wording, and an explicit denial keeps the no-link reason.
+When stale schooling blocks the support chain, line 21 shows the combined
+standing rule's declared wording for the affected statement.
+The refund dependent case records the current EIC age, residence, and
+claimability answers so the dependent's zero reaches lines 34 and 37.
