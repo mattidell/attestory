@@ -1,0 +1,1 @@
+{"schema":"operation-semantics.v1","operation":"round","version":"v1","spec":{"modes":["half_up"],"stages":[{"name":"final","applies":"demo whole-dollar line"}],"tie_break":"away_from_zero"}}

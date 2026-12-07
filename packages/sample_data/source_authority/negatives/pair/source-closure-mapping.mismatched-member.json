@@ -3,8 +3,9 @@
   "id": "tax.us.2025.closure-mapping.w2-box1",
   "version": "v1",
   "family": { "id": "tax.us.2025.family.w2-box1", "version": "v1" },
-  "member_fact_type": "tax.us.2025.w2.box2-federal-withholding",
-  "closure_fact_type": "tax.us.2025.w2.source-closure",
+  "member_fact_type": { "id": "tax.us.2025.w2.box2-federal-withholding", "version": "v1" },
+  "closure_fact_type": { "id": "tax.us.2025.w2.source-closure", "version": "v1" },
+  "closure_question": "Have you recorded box 1 of every Form W-2 you received for 2025?",
   "closure_horizon_key": "family-horizon",
   "admits_symbol": "tax.us.2025.wages.total-w2-box1",
   "admission": { "condition": "current-literal-true" }

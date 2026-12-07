@@ -64,9 +64,9 @@ class TrackOneSchemaContracts(unittest.TestCase):
 
     def test_registry_immutability_catches_each_new_family(self) -> None:
         cases = (
-            (KERNEL_SCHEMA_DIR, "fact-type.v2.schema.json"),
-            (DERIVATION_SCHEMA_DIR, "rule-artifact.v2.schema.json"),
-            (TAX_SCHEMA_DIR, "form-field.v2.schema.json"),
+            (KERNEL_SCHEMA_DIR, "fact-type.v1.schema.json"),
+            (DERIVATION_SCHEMA_DIR, "rule-artifact.v1.schema.json"),
+            (TAX_SCHEMA_DIR, "form-field.v1.schema.json"),
         )
         for source, filename in cases:
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as tmp:
