@@ -263,11 +263,20 @@ def _no_withholding() -> list[dict[str, object]]:
     return acts
 
 
+_SPOUSE_ONLY_BLOCKED = {
+    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
+    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
+}
+
+
 def _assert_25b_published(test: unittest.TestCase, result: Result) -> None:
-    """Line 25b published. Other rules may still be blocked; this is the withholding result."""
+    """Line 25b published and no rule is blocked apart from the single-return spouse rules."""
     test.assertIn(L25B, result.values)
-    blocked_ids = {str(row["artifact_id"]) for row in result.blocked}
-    test.assertFalse(any(item.endswith("rule.form1040-line25b") for item in blocked_ids))
+    unexpected = {
+        (str(row["artifact_id"]).removeprefix("tax.us.2025."), str(row["code"]))
+        for row in result.blocked
+    } - _SPOUSE_ONLY_BLOCKED
+    test.assertEqual(unexpected, set())
 
 
 def _assert_blocked_at_25b(test: unittest.TestCase, result: Result, source_set: str) -> None:

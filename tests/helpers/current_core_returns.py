@@ -278,15 +278,15 @@ def _states(acts: Sequence[Mapping[str, Any]], fact_type: str) -> bool:
 def state_taxpayer_facts(
     acts: list[dict[str, object]], *, core: str | None = None,
 ) -> list[dict[str, object]]:
-    """On v88, record the taxpayer's age and blindness as false when the list leaves them unstated.
+    """Record the taxpayer's age and blindness as false when opted in and unstated.
 
-    Decision 6. Those two bindings are required on core v88, so a return that
-    does not state them blocks. Earlier cores, and a caller that omits
-    ``core``, get ``acts`` back unchanged. A fact the list already states is
-    left as recorded. Does not state the spouse's facts or the separate-return
-    condition.
+    On core v1 these two bindings are required, so a return that does not state
+    them blocks. Callers that omit ``core`` get ``acts`` back unchanged; passing
+    ``core="v1"`` (or the legacy opt-in ``"v88"``) states any missing fact as
+    ``False``. A fact the list already states is left as recorded. Does not
+    state the spouse's facts or the separate-return condition.
     """
-    if core != "v88":
+    if core not in ("v1", "v88"):
         return acts
     missing = [
         (fact, tag)
@@ -310,7 +310,7 @@ def base_return(*, core: str | None = None) -> list[dict[str, object]]:
     Single filer, wages 50,000 and 4,500 withheld on one W-2, standard deduction, no
     dependents; every closure and absence answer the current core asks is given, so a run
     publishes the bottom line (Form 1040 line 34) with no blocked rule.
-    ``core="v88"`` also states the taxpayer's two facts false (Decision 6).
+    ``core="v1"`` (or legacy ``"v88"``) also states the taxpayer's two facts false.
     Callers that omit ``core`` get the same act list as before.
     Asserts: ``test_base_return_publishes_with_nothing_blocked``.
     """

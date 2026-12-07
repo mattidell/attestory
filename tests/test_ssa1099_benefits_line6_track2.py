@@ -524,7 +524,7 @@ def _ssa_acts(
     # Drop acts on families and fact types the current core no longer has
     # (the accrued-interest adjustment closure, among others) and adopt the
     # current bundle bodies. The base return is filled in by ``_run``.
-    cleaned = cast(list[dict[str, object]], upgrade(acts, complete=False))
+    cleaned = cast(list[dict[str, object]], upgrade(acts, complete=False, inject_bundles=True))
     adoption = _load_fixture_adoption()
     adoption["committed_against"] = len(cleaned)
     cleaned.append(adoption)

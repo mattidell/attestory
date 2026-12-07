@@ -260,11 +260,47 @@ def test_unclosed_family_blocks_and_the_lines_behind_wait(family: str) -> None:
         assert not result.has(line), (family, line)
 
 
+_SPOUSE_ONLY_BLOCKED = {
+    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
+    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
+}
+# The synthetic 1099-DIV, 1099-R and SSA-1099 statements in _case record only
+# the target income box and leave federal tax withheld unstated, so line 25b
+# and its downstream payment lines stay blocked on those three cases.
+_WITHHOLDING_DOWNSTREAM_BLOCKED = {
+    ("rule.form1040-line25b", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line25d", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line33", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line34", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line35a", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line36", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line37", "DEPENDENCY_ABSENT"),
+    ("rule.form1040-line38", "DEPENDENCY_ABSENT"),
+}
+_WITHHOLDING_UNSTATED_FAMILIES = {
+    P + "f1099div.2a",
+    P + "f1099r.ira-fully-taxable",
+    P + "ssa1099.benefits",
+}
+
+
+def _unexpected_blocked(result: Result, family: str) -> set[tuple[str, str]]:
+    allowed = set(_SPOUSE_ONLY_BLOCKED)
+    if family in _WITHHOLDING_UNSTATED_FAMILIES:
+        allowed |= _WITHHOLDING_DOWNSTREAM_BLOCKED
+    return {
+        (str(row["artifact_id"]).removeprefix(P), str(row["code"]))
+        for row in result.blocked
+    } - allowed
+
+
 @pytest.mark.parametrize("family", sorted(GAPS))
 def test_answering_the_closure_publishes_the_recorded_amount(family: str) -> None:
     _, lines = GAPS[family]
     result = _case(family, True, "v1")
     base = _base_result("v1")
+    assert result.unclosed() == [], result.unclosed()
+    assert _unexpected_blocked(result, family) == set(), _unexpected_blocked(result, family)
     for line, expected in lines.items():
         assert result.has(line), (family, line)
         assert result.value(line) == expected, (family, line, result.value(line))

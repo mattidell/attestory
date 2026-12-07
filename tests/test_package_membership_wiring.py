@@ -102,7 +102,7 @@ def _t2_acts() -> list[dict[str, object]]:
     workspace adopts and the rule package it separately adopts are
     independent axes."""
     acts = _f1098e_acts(statements=[], close=True, wages=90000)
-    acts.pop()  # drop the v33 Track-6 adoption
+    acts.pop()  # drop the current-core adoption
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))

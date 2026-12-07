@@ -385,8 +385,8 @@ def run_v56(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, dict[
 
     withhold = _withheld(acts)
     prepared = _clear_tie_breaker(_drop_repeat_genesis(list(acts)))
-    finished = _finish(prepared, package_path=PACKAGE_V56, package_version="v56",
-                       release_path=RELEASE_V54, release_version="v54", note=run_id,
+    finished = _finish(prepared, package_path=PACKAGE_V56, package_version=core_v1.PACKAGE_VERSION,
+                       release_path=RELEASE_V54, release_version=core_v1.RELEASE_VERSION, note=run_id,
                        withhold=withhold)
     return _run_surface(finished, SURFACE_V56, run_id)
 
@@ -397,7 +397,7 @@ def _expect(row: dict[str, Any] | None) -> dict[str, Any]:
 
 
 class PackageChain(unittest.TestCase):
-    def test_v56_validates_against_the_corpus(self) -> None:
+    def test_current_package_validates_against_the_corpus(self) -> None:
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in CONTENT.glob("*.json"):
             body = json.loads(path.read_text(encoding="utf-8"))
@@ -419,7 +419,7 @@ class PackageChain(unittest.TestCase):
         release = json.loads(RELEASE_V54.read_text(encoding="utf-8"))
         self.assertEqual(release["package_registry_sha256"], hashlib.sha256(REGISTRY_V54.read_bytes()).hexdigest())
 
-    def test_static_required_versus_read_passes_on_v56(self) -> None:
+    def test_static_required_versus_read_passes_on_current_package(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(ROOT / "tools/required_versus_read.py"), "static"],
             cwd=str(ROOT), capture_output=True, text=True, check=False)
@@ -427,7 +427,7 @@ class PackageChain(unittest.TestCase):
 
 
 class ComputedRows(unittest.TestCase):
-    """Every computed row of the other-dependent case table, on v56."""
+    """Every computed row of the other-dependent case table, on core v1."""
 
     def test_each_computed_row_matches_schedule_8812(self) -> None:
         table = _load_case_table()
@@ -462,11 +462,18 @@ STATUSES = ("single", JOINT_STATUS, "married_filing_separately", "head_of_househ
 ONE_ODC = {"demo-child-1": odc_child()}
 
 
+_SPOUSE_ONLY_BLOCKED = {
+    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
+    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
+}
+
+
 class ChildAndRelativeCases(unittest.TestCase):
     def test_child_tax_credit_only_return_publishes_line_19(self) -> None:
         """Two children marked no for the other-dependent credit, with no TIN answer.
 
-        Line 19 is the child tax credit: 2,200 each, 4,400. The credit rule is not blocked.
+        Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked apart
+        from the single-return spouse identification rules.
         """
         kids = {
             "demo-child-1": without(ctc_child(), C_TIN),
@@ -475,7 +482,11 @@ class ChildAndRelativeCases(unittest.TestCase):
         self.assertEqual(kids["demo-child-1"][C_BOX], "no")
         acts = _complete(build(wages=75000.0, children=kids, return_answers={OD: "yes"}))
         pubs, blocked = run_v56(acts, "ctc-only-on-v1")
-        self.assertIsNone(blocked_by(blocked, "tax.us.2025.rule.ctc-form1040-line19"))
+        unexpected = {
+            (str(row["artifact_id"]).removeprefix("tax.us.2025."), str(row["code"]))
+            for row in blocked
+        } - _SPOUSE_ONLY_BLOCKED
+        self.assertEqual(unexpected, set())
         self.assertEqual(int(value(pubs, LINE19)), 4400)
         self.assertEqual(int(value(pubs, COUNT_CTC)), 2)
 
