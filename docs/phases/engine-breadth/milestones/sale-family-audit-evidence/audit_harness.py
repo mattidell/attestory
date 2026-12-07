@@ -15,6 +15,11 @@ would add them to ``packages/tax/loader.py``.
 It reuses only plain act-building functions from ``tests/`` (``_add``,
 ``_introduce``, ``_attested``, ``_finish``, ``_handover``), which read and
 write the act list they are given and nothing else.
+
+Since Stage 2A the tree has one core, v1 (``CURRENT``). The harness reads
+current content through ``tests/core_v1.py``, and its ``_finish`` runs a list
+on v1 and leaves out the retired scalar sale companions. The v81 and v82
+wording above, and in the comments below, describes the audit as it was run.
 """
 
 from __future__ import annotations
@@ -39,6 +44,7 @@ from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
 from packages.derivation.production_resolver import PublicationSurface  # noqa: E402
 from packages.kernel.facts import fact_id_for  # noqa: E402
 from packages.tax import loader  # noqa: E402
+from tests import core_v1  # noqa: E402
 from tests.helpers import current_core_returns as ccr  # noqa: E402
 from tests.test_form_1099_k_income import _handover  # noqa: E402
 from tests.test_form_1099_withholding import YEAR, _add, _close, _introduce  # noqa: E402
@@ -80,7 +86,10 @@ class Core:
         return PublicationSurface(self.releases, self.content / f"published-packages.{self.registry}.json", self.content)
 
 
-V81 = Core("v81", "v79", "v79")
+# Stage 2A left one core; its registry and release are v1 too.
+CURRENT = Core("v1", "v1", "v1")
+# The audit's evidence probes still import the published core by this name.
+V81 = CURRENT
 
 
 @contextlib.contextmanager
@@ -146,21 +155,58 @@ TERMS = ("st", "lt")
 KINDS = ("proceeds", "basis", "adjustment")
 
 
+# Filenames the v81 harness adopted. The sale families now live in vocabulary
+# members. The amounts-check bundle was retired with the scalar companions.
+_CURRENT_NAMES = {
+    "f1099b-noncovered-st.bundle.json": "f1099b.noncovered-st.vocabulary.json",
+    "f1099b-noncovered-lt.bundle.json": "f1099b.noncovered-lt.vocabulary.json",
+    "f8949-no1099b-st.bundle.json": "f8949.no1099b-st.vocabulary.json",
+    "f8949-no1099b-lt.bundle.json": "f8949.no1099b-lt.vocabulary.json",
+    "f1099b-code-b-st.bundle.json": "f1099b.code-b-st.vocabulary.json",
+    "f1099b-code-b-lt.bundle.json": "f1099b.code-b-lt.vocabulary.json",
+    "f1099b-noncovered-amounts-check.bundle.json": "",
+}
+
+
 def _read(name: str) -> dict[str, Any]:
-    return json.loads((CONTENT / name).read_text(encoding="utf-8"))
+    """The current body of a harness bundle name.
+
+    ``content_path`` resolves a file the tree still has, including a newer
+    version of the same stem. A renamed sale vocabulary is named in
+    ``_CURRENT_NAMES``. A retired bundle raises ``FileNotFoundError``.
+    """
+    current = _CURRENT_NAMES.get(name, name)
+    if not current:
+        raise FileNotFoundError(name)
+    return core_v1.load_content(current)
+
+
+def _try_read(name: str) -> dict[str, Any] | None:
+    try:
+        return _read(name)
+    except FileNotFoundError:
+        return None
 
 
 def _bundle_facts() -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for name in ("schedule-d-boundary.bundle.json", *OPEN_BUNDLES):
-        for fact in _read(name)["fact_types"]:
+        body = _try_read(name)
+        if body is None:
+            continue
+        for fact in body["fact_types"]:
             out[fact["id"]] = fact
     return out
 
 
 FACTS = _bundle_facts()
-BUNDLE_OF = {fact: name for name in ("schedule-d-boundary.bundle.json", *OPEN_BUNDLES)
-             for fact in (f["id"] for f in _read(name)["fact_types"])}
+BUNDLE_OF: dict[str, str] = {}
+for _bundle_name in ("schedule-d-boundary.bundle.json", *OPEN_BUNDLES):
+    _bundle_body = _try_read(_bundle_name)
+    if _bundle_body is None:
+        continue
+    for _fact in _bundle_body["fact_types"]:
+        BUNDLE_OF[_fact["id"]] = _bundle_name
 
 # Each sale kind: family stem, member stem, family version, the scalar kinds it has,
 # whether its closure is per family (covered) or grouped (the answer named).
@@ -183,6 +229,14 @@ def family_id(kind: str, term: str, scalar: str | None = None) -> str:
     return stem if scalar is None else f"{stem}-{scalar}"
 
 
+def family_version(kind: str, term: str) -> str:
+    """The current package's version of this sale family, when it still has one."""
+    try:
+        return core_v1.member_version(family_id(kind, term))
+    except KeyError:
+        return str(SALE_KINDS[kind]["version"])
+
+
 def member_fact(kind: str, term: str, scalar: str | None = None) -> str:
     stem = P + SALE_KINDS[kind]["member"].format(t=term)
     return stem if scalar is None else f"{stem}.{scalar}"
@@ -197,7 +251,9 @@ def _adopted(acts: Acts) -> set[str]:
 
 
 def adopt(acts: Acts, name: str) -> None:
-    body = _read(name)
+    body = _try_read(name)
+    if body is None:
+        return
     if not {f["id"] for f in body["fact_types"]} & _adopted(acts):
         _add(acts, "bundle-adoption", {"bundle": body})
 
@@ -247,7 +303,7 @@ def opened() -> Acts:
             for scalar in (None, *SALE_KINDS[kind]["kinds"]):
                 fam = family_id(kind, term, scalar)
                 _add(acts, "horizon-genesis", {
-                    "family": {"id": fam, "version": SALE_KINDS[kind]["version"]},
+                    "family": {"id": fam, "version": family_version(kind, term)},
                     "scope": {"tax-year": YEAR, "subject": "demo.primary"},
                     "horizon_id": f"demo.sfa.{fam.removeprefix(P)}.h0",
                 })
@@ -284,7 +340,7 @@ def _member(acts: Acts, kind: str, term: str, scalar: str | None, value: object,
     head = horizons(acts, fam)[-1]
     successor = f"demo.sfa.{tag}.{fam.removeprefix(P)}.h{len(horizons(acts, fam))}"
     _add(acts, "member-transition", {
-        "family": {"id": fam, "version": SALE_KINDS[kind]["version"]},
+        "family": {"id": fam, "version": family_version(kind, term)},
         "scope": {"tax-year": YEAR, "subject": "demo.primary"},
         "member": {"action": "assert", "finding": _attested(
             f"demo.sfa.{tag}.{fam.removeprefix(P)}.member{len(horizons(acts, fam))}",

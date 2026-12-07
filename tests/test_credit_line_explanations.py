@@ -10,11 +10,6 @@ v63 publishes. Synthetic ``demo.*`` data only.
 
 from __future__ import annotations
 
-import pytest
-
-pytest.skip('Stage 2A-2: runs on a core-calculations version or content file the squash removed; retarget onto core v1 in Stage 2A-3', allow_module_level=True)
-
-
 import copy
 import functools
 import hashlib
@@ -71,7 +66,9 @@ FIELDS: dict[str, tuple[str, str]] = {
 }
 # Descriptions that were incomplete and are corrected in the successor (the review's R1 and N2).
 DESCRIPTION_REWRITTEN = {P + "form1040.line-19", P + "form.sch8812.line-14", P + "form1040.line-28"}
-LINE27A_TEXTS = json.loads((CONTENT / "form1040.line-27a.form-field.json").read_text(encoding="utf-8"))["dispositions"]
+from tests import core_v1
+
+LINE27A_TEXTS = core_v1.load_content("form1040.line-27a.form-field.json")["dispositions"]
 SYMBOL_19 = P + "ctc.form1040-line19"
 SYMBOL_28 = P + "ctc.form1040-line28"
 
