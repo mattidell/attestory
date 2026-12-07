@@ -38,3 +38,11 @@ now target that sale, including the missing box 1g amount and the conflicting
 box 1g flag. The collision fixture records sale objects and lets the
 current rules derive the proceeds and basis. The mixed collision and missing
 age scenario leaves the age answer out of completion.
+
+## Statement selection, unsupported neighbors, succession, and gambling
+
+- `test_t8_statement_selection_live.py` completes the current return after recording the report and sale through each API. The selected statement assertions still compare both entry paths.
+- `test_t9_unsupported_neighbor_live.py` uses a synthetic bond-premium source amount. The current core no longer registers the historical box 11 source type. The test still verifies that the amount is admitted, explicitly reported as untranslated, and leaves supported totals unchanged. It checks that removing the bundle adoption rejects the amount.
+- `test_fact_type_succession_schedule1_track1.py` renames `test_empty_route_contract_is_byte_identical_except_the_retarget` to `test_worksheet_uses_current_dependencies_only_on_the_nonempty_route` and `test_published_v31_package_validates` to `test_current_package_validates`. It checks all 13 predecessor migrations using synthetic legacy declarations with the current migration and retains the no-RRB control. The stale reference rejection sets a matching categorical literal so the validator checks that dependency.
+- `test_gambling_losses.py` retires `test_a_filer_who_says_they_have_losses_is_no_longer_refused`, the four `V66ReturnsWithoutGamblingAreUnchanged` comparisons, and the four historical publication checks in `Packages` covering the change set, old registry delta, preservation of removed files, and the committed historical release. Current standard deduction, itemization, closure, and admission cases remain.
+- The gambling tests rename the cases for no losses, smaller losses, other line 16 amounts, adoption requirements, and the guarded collection to describe their current assertions. `test_the_companion_declaration_for_v67_matches_v66` becomes `test_current_companion_declaration_admits_gambling_loss`. A losses-only itemizer now publishes Schedule A, and the current single filer can have two unrelated spouse-credit rows blocked. The unanswered-losses case retains an open family.
