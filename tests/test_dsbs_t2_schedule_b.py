@@ -4,12 +4,11 @@ the tie-out invariant, Part III completeness), entering exclusively through
 ``live_coordinate_run`` from an authoritative act log (never a ``RunContext``
 shortcut) - the charter's mandatory verification shape.
 
-The package under test is ``tax.us.2025.package.core-calculations`` v5
-(tools/generate_dsbs_t2_schedule_b_content.py), adopted via
-``packages/sample_data/frrs_t3/adoptions/adopt-core-v5-current.json`` at
-scope year 2054 - a distinct synthetic scope from the v4 goldens in
-tests/test_dsbs_t2_coordinator.py, so both packages stay independently
-exercisable.
+The package under test is the current core (v1). Each act list is
+finished onto it by ``tests/helpers/current_core_upgrade.finish`` for tax
+year 2025. The finish completes the return from the reference base return;
+a Part III answer the scenario leaves out is withheld, so the base return
+never supplies it.
 
 Every fixture keeps taxable interest at a closure-backed zero (no 1099-INT
 box-1 member is ever asserted); the $1,500 threshold is crossed through
@@ -33,7 +32,6 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas, load_canon
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.runner import (
     InputFinding,
     RunContext,
@@ -42,28 +40,20 @@ from packages.derivation.runner import (
 )
 from packages.derivation.runner import ITEMIZATION_TIE_OUT_VIOLATION
 from packages.derivation.source_authority import ClosureFindingRecord
+from packages.tax.loader import load_closure_mappings, load_source_families
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
-CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "frrs_t3"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2054"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 ATTACHMENT_RULE = "tax.us.2025.rule.attachment.schedule-b"
 LINE_3B_RULE = "tax.us.2025.rule.form1040-line3b"
 FOREIGN_ACCOUNT_SYMBOL = "tax.us.2025.scheduleb.foreign-account"
 FOREIGN_TRUST_SYMBOL = "tax.us.2025.scheduleb.foreign-trust"
 COUNTRY_SYMBOL = "tax.us.2025.scheduleb.7b-country"
-
-
-def _act(name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((T3 / "adoptions" / name).read_text("utf-8")))
-
-
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        T3 / "publication_surface" / "releases", CONTENT / "published-packages.json", CONTENT
-    )
+DIVIDEND_1A_SUBTOTAL = "tax.us.2025.dividends.1a-subtotal"
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -92,7 +82,7 @@ def _schedule_b_acts(
     foreign_trust: str | None = None,
     country: str | None = None,
 ) -> list[dict[str, object]]:
-    """A complete synthetic live record for the v5 package.
+    """A synthetic live record; ``_run`` finishes it onto the current core.
 
     ``box1a`` is the single demo statement's ordinary-dividend box amount
     (``None`` means no member is recorded). ``box1_interest``/
@@ -117,7 +107,7 @@ def _schedule_b_acts(
         "f1099div.bundle.json",
         "scheduleb.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t2.schb.employer", "kind": "tax.us.employer", "label": "Synthetic employer"}})
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t2.schb.w2", "kind": "tax.us.w2-slip", "label": "Synthetic W-2 slip"}})
@@ -204,21 +194,34 @@ def _schedule_b_acts(
         closures.append(("demo.dsbs.t2.schb.closure.div1a", "tax.us.2025.f1099div.1a.source-closure", div1a_horizon))
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
-
-    adoption = _act("adopt-core-v5-current.json")
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
     return acts
 
 
+def _asserted_types(acts: list[dict[str, object]]) -> set[str]:
+    return {
+        str(finding["fact_id"]).split("|", 1)[0]
+        for act in acts
+        if isinstance(payload := act.get("payload"), dict)
+        and isinstance(finding := payload.get("finding"), dict)
+    }
+
+
 def _run(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+    asserted = _asserted_types(acts)
+    withhold = tuple(
+        symbol for symbol in (FOREIGN_ACCOUNT_SYMBOL, FOREIGN_TRUST_SYMBOL, COUNTRY_SYMBOL)
+        if symbol not in asserted
+    )
+    acts = finish(acts, note=run_id, withhold=withhold, actor=USER)
+    for symbol in withhold:
+        assert symbol not in _asserted_types(acts), symbol
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         result = live_coordinate_run(
             WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
             workspace_revision=len(acts), run_scope=SCOPE, scope_user=USER,
             request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-            surface=_surface(), output_name="out.json",
+            surface=core_v1.SURFACE, output_name="out.json",
         )
         assert result.refusal is None, result.refusal
         assert result.output_path is not None
@@ -235,16 +238,16 @@ class AttachmentCannotPropagateToALine(unittest.TestCase):
     verified against committed content, not just asserted."""
 
     def test_no_sibling_rule_names_the_attachment_symbol_anywhere(self) -> None:
-        attachment_symbol = json.loads((CONTENT / "rule.attachment.schedule-b.json").read_text())["publishes"]
+        attachment_symbol = core_v1.load_content("rule.attachment.schedule-b.json")["publishes"]
         siblings = (
             "rule.form1040-line2b.json",
             "rule.form1040-line3a.json",
             "rule.form1040-line3b.json",
-            "rule.form1040-line9.v2.json",
+            "rule.form1040-line9.json",
         )
         for name in siblings:
             with self.subTest(name=name):
-                text = (CONTENT / name).read_text()
+                text = core_v1.content_path(name).read_text()
                 self.assertNotIn(attachment_symbol, text)
 
 
@@ -332,13 +335,13 @@ class RequiredAndComplete(unittest.TestCase):
 
 
 class PartIInterestTieOutWithConcurrentNonBox1Interest(unittest.TestCase):
-    """Regression for F1 (2026-07-19 independent review): Part I's tie-out
-    target must be the box-1 subtotal alone (tax.us.2025.interest.b1-
-    subtotal), never line 2b's four-family taxable-interest total. Every
-    other Track 2 golden holds box-3/OID/non-form interest at a closure-
-    backed zero, so this is the only test where line 2b's value and the
-    box-1 subtotal genuinely diverge - exactly the input combination that
-    silently misfired before the fix."""
+    """Regression for F1 (2026-07-19 independent review): Part I's rows and
+    its tie-out target must cover the same interest. Every other golden
+    holds box-3/OID/non-form interest at a closure-backed zero, so this is
+    the only test where line 2b's value and the box-1 subtotal genuinely
+    diverge - exactly the input combination that silently misfired before
+    the fix. On the current core Part I itemizes every interest family it
+    composes (box 1 and box 3 among them) and ties out to that total."""
 
     def test_concurrent_box1_and_box3_interest_does_not_spuriously_tie_out_violate(self) -> None:
         report = _run(
@@ -354,13 +357,11 @@ class PartIInterestTieOutWithConcurrentNonBox1Interest(unittest.TestCase):
         row = rows[ATTACHMENT_RULE]
         self.assertEqual(row["disposition"], "published")
         self.assertNotEqual(row.get("code"), ITEMIZATION_TIE_OUT_VIOLATION)
-        # Part I's row pins the box-1 finding only, never the box-3 one -
-        # the itemization's own scope is honestly box-1-only, and its
-        # tie-out target must agree with that scope, not with line 2b's
-        # wider composition.
+        # Part I's rows pin both interest findings, the same families its
+        # tie-out target composes.
         pin_ids = {p["id"] for p in row["pins"]}
         self.assertIn("demo.dsbs.t2.schb.finding.int-box1", pin_ids)
-        self.assertNotIn("demo.dsbs.t2.schb.finding.int-box3", pin_ids)
+        self.assertIn("demo.dsbs.t2.schb.finding.int-box3", pin_ids)
 
 
 class RequiredAndIncomplete(unittest.TestCase):
@@ -420,6 +421,73 @@ class RequiredAndIncomplete(unittest.TestCase):
         self.assertEqual(row["missing"], ["tax.us.2025.dividends.ordinary-total"])
 
 
+def _walk(node: Any) -> Any:
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from _walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _walk(value)
+
+
+def _schedule_b_context(
+    *, run_id: str, dividend_line_value: str, dividend_rows: list[SourceFact],
+    foreign_account: str = "no", country: str | None = None,
+) -> tuple[RunContext, dict[str, Any]]:
+    """The current Schedule B attachment alone, with every family it itemizes
+    declared and closed, and every subtotal it reads supplied.
+
+    Every interest subtotal and adjustment is zero; the box 1a subtotal and
+    the ordinary-dividend total carry ``dividend_line_value``. Part II's
+    tie-out target is the box 1a subtotal.
+    """
+    attachment = core_v1.load_content("rule.attachment.schedule-b.json")
+    threshold = core_v1.load_content("parameter.schedule-b-threshold.json")
+    itemized = attachment["itemizations"]
+    family_ids = sorted({
+        node["source_family"]["id"] for node in _walk(itemized) if isinstance(node.get("source_family"), dict)
+    })
+    subtotals = sorted({node["subtotal_symbol"] for node in _walk(itemized) if "subtotal_symbol" in node})
+    families = load_source_families()
+    mappings = [
+        mapping for mapping in load_closure_mappings().values()
+        if isinstance(mapping.get("family"), dict) and mapping["family"]["id"] in family_ids
+    ]
+    assert sorted(mapping["family"]["id"] for mapping in mappings) == family_ids
+    inputs = [
+        InputFinding(symbol, dividend_line_value if symbol == DIVIDEND_1A_SUBTOTAL else "0", f"demo.subtotal.{index}", "input")
+        for index, symbol in enumerate(subtotals)
+    ]
+    inputs += [
+        InputFinding("tax.us.2025.interest.taxable-total", "0", "demo.int.zero", "input"),
+        InputFinding("tax.us.2025.interest.positive-total", "0", "demo.int.positive", "input"),
+        InputFinding("tax.us.2025.dividends.ordinary-total", dividend_line_value, "demo.div3b", "input"),
+        InputFinding(FOREIGN_ACCOUNT_SYMBOL, foreign_account, "demo.fa", "input"),
+        InputFinding(FOREIGN_TRUST_SYMBOL, "no", "demo.ft", "input"),
+    ]
+    if country is not None:
+        inputs.append(InputFinding(COUNTRY_SYMBOL, country, "demo.country", "input"))
+    context = RunContext(
+        run_id=run_id,
+        rules=[attachment],
+        parameters={"tax.us.2025.parameter.schedule-b-threshold": threshold},
+        canon=load_canon(DerivationSchemas()),
+        inputs=inputs,
+        sources=dividend_rows,
+        adoption_pin={"role": "adoption", "id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
+        governance_pins=[],
+        family_declarations=[families[family_id] for family_id in family_ids],
+        closure_mappings=mappings,
+        closure_findings=[
+            ClosureFindingRecord(f"demo.closure.{index}", mapping["closure_fact_type"]["id"], f"demo.h{index}", True)
+            for index, mapping in enumerate(mappings)
+        ],
+        current_horizons={mapping["family"]["id"]: f"demo.h{index}" for index, mapping in enumerate(mappings)},
+    )
+    return context, attachment
+
+
 class WholeFormValueContent(unittest.TestCase):
     """Supplementary coverage over the same committed attachment citizen, at
     the RunContext/evaluator level (not a substitute for the
@@ -430,63 +498,36 @@ class WholeFormValueContent(unittest.TestCase):
 
     def setUp(self) -> None:
         self.schemas = DerivationSchemas()
-        self.canon = load_canon(self.schemas)
-        self.family_1a = json.loads((CONTENT / "family.f1099div-1a.json").read_text())
-        self.mapping_1a = json.loads((CONTENT / "closure-mapping.f1099div-1a.json").read_text())
-        self.attachment = json.loads((CONTENT / "rule.attachment.schedule-b.json").read_text())
-        self.threshold = json.loads((CONTENT / "parameter.schedule-b-threshold.json").read_text())
 
-    def _context(self, *, foreign_account: str, country: str | None) -> RunContext:
-        inputs = [
-            InputFinding("tax.us.2025.interest.taxable-total", "0", "demo.int.zero", "input"),
-            # Part I's tie-out target is the box-1 subtotal alone (F1 fix,
-            # 2026-07-19), not the requirement conditional's taxable-total
-            # input above - both must be supplied since attempt_attachment
-            # reads them for two different purposes (threshold vs. tie-out).
-            InputFinding("tax.us.2025.interest.b1-subtotal", "0", "demo.int.b1.zero", "input"),
-            InputFinding("tax.us.2025.dividends.ordinary-total", "2000", "demo.div3b", "input"),
-            InputFinding(FOREIGN_ACCOUNT_SYMBOL, foreign_account, "demo.fa", "input"),
-            InputFinding(FOREIGN_TRUST_SYMBOL, "no", "demo.ft", "input"),
-        ]
-        if country is not None:
-            inputs.append(InputFinding(COUNTRY_SYMBOL, country, "demo.country", "input"))
-        return RunContext(
-            run_id="demo.dsbs.t2.schb.value-content",
-            rules=[self.attachment],
-            parameters={"tax.us.2025.parameter.schedule-b-threshold": self.threshold},
-            canon=self.canon,
-            inputs=inputs,
-            sources=[SourceFact("tax.us.2025.f1099div.box1a-ordinary", "2000", "demo.row.box1a")],
-            adoption_pin={"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v5"},
-            governance_pins=[],
-            family_declarations=[self.family_1a],
-            closure_mappings=[self.mapping_1a],
-            closure_findings=[ClosureFindingRecord("demo.closure.1a", "tax.us.2025.f1099div.1a.source-closure", "demo.h1a", True)],
-            current_horizons={self.family_1a["id"]: "demo.h1a"},
+    def _content(self, *, foreign_account: str, country: str | None) -> dict[str, Any]:
+        ctx, attachment = _schedule_b_context(
+            run_id="demo.dsbs.t2.schb.value-content", dividend_line_value="2000",
+            dividend_rows=[SourceFact("tax.us.2025.f1099div.box1a-ordinary", "2000", "demo.row.box1a")],
+            foreign_account=foreign_account, country=country,
         )
+        result = run(ctx, self.schemas)
+        pub = next(p for p in result.publications if p.finding["symbol"] == attachment["publishes"])
+        return cast(dict[str, Any], pub.finding["value"])
 
     def test_both_no_whole_form_content(self) -> None:
-        ctx = self._context(foreign_account="no", country=None)
-        result = run(ctx, self.schemas)
-        pub = next(p for p in result.publications if p.finding["symbol"] == self.attachment["publishes"])
-        content = pub.finding["value"]
+        content = self._content(foreign_account="no", country=None)
         self.assertTrue(content["required"])
         self.assertEqual(content["answers"][FOREIGN_ACCOUNT_SYMBOL], "no")
         self.assertEqual(content["answers"][FOREIGN_TRUST_SYMBOL], "no")
         self.assertNotIn(COUNTRY_SYMBOL, content["answers"])
         self.assertEqual(content["named_obligations"], [])
         parts = {p["part_id"]: p for p in content["itemizations"]}
-        self.assertEqual(parts["part-i-interest"]["rows"], [])
-        self.assertEqual(parts["part-i-interest"]["row_sum"], "0")
-        self.assertEqual(parts["part-ii-ordinary-dividends"]["rows"], [{"finding_id": "demo.row.box1a", "value": "2000"}])
-        self.assertEqual(parts["part-ii-ordinary-dividends"]["row_sum"], "2000")
-        self.assertEqual(parts["part-ii-ordinary-dividends"]["tie_out"], {"line_symbol": "tax.us.2025.dividends.ordinary-total", "line_value": "2000"})
+        interest = parts["part-i-interest"]
+        self.assertTrue(all(row_set["rows"] == [] for row_set in interest["row_sets"]))
+        self.assertEqual(interest["part_sum"], "0")
+        dividends = parts["part-ii-ordinary-dividends"]
+        row_set, = dividends["row_sets"]
+        self.assertEqual(row_set["rows"], [{"finding_id": "demo.row.box1a", "value": "2000"}])
+        self.assertEqual(row_set["row_sum"], "2000")
+        self.assertEqual(dividends["tie_out"], {"line_symbol": DIVIDEND_1A_SUBTOTAL, "line_value": "2000"})
 
     def test_yes_branch_names_fincen_obligation_never_produces_it(self) -> None:
-        ctx = self._context(foreign_account="yes", country="gb")
-        result = run(ctx, self.schemas)
-        pub = next(p for p in result.publications if p.finding["symbol"] == self.attachment["publishes"])
-        content = pub.finding["value"]
+        content = self._content(foreign_account="yes", country="gb")
         self.assertEqual(content["answers"][COUNTRY_SYMBOL], "gb")
         self.assertEqual(content["named_obligations"], [{
             "code": "FINCEN_114_NAMED",
@@ -511,71 +552,47 @@ class TieOutInvariant(unittest.TestCase):
 
     def setUp(self) -> None:
         self.schemas = DerivationSchemas()
-        self.canon = load_canon(self.schemas)
-        self.family_1a = json.loads((CONTENT / "family.f1099div-1a.json").read_text())
-        self.mapping_1a = json.loads((CONTENT / "closure-mapping.f1099div-1a.json").read_text())
-        self.attachment = json.loads((CONTENT / "rule.attachment.schedule-b.json").read_text())
-        self.threshold = json.loads((CONTENT / "parameter.schedule-b-threshold.json").read_text())
 
-    def _context(self, *, dividend_line_value: str, dividend_rows: list[SourceFact]) -> RunContext:
-        return RunContext(
-            run_id="demo.dsbs.t2.schb.tieout",
-            rules=[self.attachment],
-            parameters={"tax.us.2025.parameter.schedule-b-threshold": self.threshold},
-            canon=self.canon,
-            inputs=[
-                InputFinding("tax.us.2025.interest.taxable-total", "0", "demo.int.zero", "input"),
-                InputFinding("tax.us.2025.interest.b1-subtotal", "0", "demo.int.b1.zero", "input"),
-                InputFinding("tax.us.2025.dividends.ordinary-total", dividend_line_value, "demo.div3b", "input"),
-                InputFinding(FOREIGN_ACCOUNT_SYMBOL, "no", "demo.fa", "input"),
-                InputFinding(FOREIGN_TRUST_SYMBOL, "no", "demo.ft", "input"),
-            ],
-            sources=dividend_rows,
-            adoption_pin={"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v5"},
-            governance_pins=[],
-            family_declarations=[self.family_1a],
-            closure_mappings=[self.mapping_1a],
-            closure_findings=[ClosureFindingRecord("demo.closure.1a", "tax.us.2025.f1099div.1a.source-closure", "demo.h1a", True)],
-            current_horizons={self.family_1a["id"]: "demo.h1a"},
+    def _result(self, *, dividend_line_value: str, dividend_rows: list[SourceFact]) -> tuple[Any, dict[str, Any]]:
+        ctx, attachment = _schedule_b_context(
+            run_id="demo.dsbs.t2.schb.tieout", dividend_line_value=dividend_line_value, dividend_rows=dividend_rows,
         )
+        return run(ctx, self.schemas), attachment
 
     def test_stale_row_set_a_row_superseded_after_subtotal_but_before_tie_out(self) -> None:
         # The published line value (2000, over the $1,500 threshold) reflects
         # a row that has since been superseded to a different value (1600) -
         # the row set is stale relative to the line it was summed into.
-        ctx = self._context(
+        result, attachment = self._result(
             dividend_line_value="2000",
             dividend_rows=[SourceFact("tax.us.2025.f1099div.box1a-ordinary", "1600", "demo.row.superseded")],
         )
-        result = run(ctx, self.schemas)
         rows = {row["artifact_id"]: row for row in result.dispositions}
-        row = rows[self.attachment["id"]]
+        row = rows[attachment["id"]]
         self.assertEqual(row["disposition"], "blocked")
         self.assertEqual(row["code"], ITEMIZATION_TIE_OUT_VIOLATION)
-        self.assertFalse(any(p.finding["symbol"] == self.attachment["publishes"] for p in result.publications))
+        self.assertFalse(any(p.finding["symbol"] == attachment["publishes"] for p in result.publications))
 
     def test_stale_line_the_published_line_value_superseded_independent_of_the_itemization(self) -> None:
         # The rows sum honestly to 2500 (over threshold), but the line
         # symbol carries a value (3000) from a supersession the itemization
         # never saw - the line is the stale side this time.
-        ctx = self._context(
+        result, attachment = self._result(
             dividend_line_value="3000",
             dividend_rows=[SourceFact("tax.us.2025.f1099div.box1a-ordinary", "2500", "demo.row.current")],
         )
-        result = run(ctx, self.schemas)
         rows = {row["artifact_id"]: row for row in result.dispositions}
-        row = rows[self.attachment["id"]]
+        row = rows[attachment["id"]]
         self.assertEqual(row["disposition"], "blocked")
         self.assertEqual(row["code"], ITEMIZATION_TIE_OUT_VIOLATION)
 
     def test_tying_rows_publish_clean(self) -> None:
-        ctx = self._context(
+        result, attachment = self._result(
             dividend_line_value="2500",
             dividend_rows=[SourceFact("tax.us.2025.f1099div.box1a-ordinary", "2500", "demo.row.clean")],
         )
-        result = run(ctx, self.schemas)
         rows = {row["artifact_id"]: row for row in result.dispositions}
-        self.assertEqual(rows[self.attachment["id"]]["disposition"], "published")
+        self.assertEqual(rows[attachment["id"]]["disposition"], "published")
 
 
 if __name__ == "__main__":

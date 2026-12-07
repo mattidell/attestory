@@ -4,28 +4,30 @@ declaration and the CAPITAL_GAIN_DISTRIBUTION_RECORDED signal.
 
 Track 2 re-homes the signal from historical recorded-boxes field "2a" to a
 current non-null successor box-2a family member
-(tax.us.2025.f1099div.box2a-capital-gain-distribution). Residual historical
-recorded content must not masquerade as the signal.
+(tax.us.2025.f1099div.box2a-capital-gain-distribution). Residual recorded
+content must not masquerade as the signal. On the current core the
+recorded-boxes fact type (box 7 bundle) records only boxes 3 and 5, so the
+residual is a recorded box 3 amount.
 """
 
 from __future__ import annotations
 
-import json
 import unittest
 from typing import Any
 
 from packages.kernel.contribution import ContributionError, apply_contribution_batch
 from packages.kernel.findings import FindingModelError, project
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from packages.tax.loader import tax_registry
+from tests import core_v1
 
 CG_DIST = "tax.us.2025.capital-gain-distributions"
 BOX2A = "tax.us.2025.f1099div.box2a-capital-gain-distribution"
-RECORDED_BOXES_V1 = "tax.us.2025.f1099div.recorded-boxes"
+RECORDED_BOXES = "tax.us.2025.f1099div.recorded-boxes"
 PAYER = "demo.dsbs.t3.payer.alpha"
 STATEMENT = "demo.dsbs.t3.stmt.alpha-1"
 DECLARATION_FACT_ID = f"{CG_DIST}|tax-year=2025"
 BOX2A_FACT_ID = f"{BOX2A}|payer={PAYER},statement={STATEMENT},tax-year=2025"
-RECORDED_BOXES_FACT_ID = f"{RECORDED_BOXES_V1}|payer={PAYER},statement={STATEMENT},tax-year=2025"
+RECORDED_BOXES_FACT_ID = f"{RECORDED_BOXES}|payer={PAYER},statement={STATEMENT},tax-year=2025"
 FAMILY_2A = {"id": "tax.us.2025.f1099div.2a", "version": "v1"}
 SCOPE = {"tax-year": "2025"}
 H0 = "demo.dsbs.t3.box2a.h0"
@@ -76,9 +78,9 @@ class InterlockFixture(unittest.TestCase):
 
     def setUp(self) -> None:
         self.registry = tax_registry()
-        qdcg_bundle = json.loads((TAX_CONTENT_DIR / "qdcg.bundle.json").read_text("utf-8"))
-        box2a_bundle = json.loads((TAX_CONTENT_DIR / "f1099div-box2a.bundle.json").read_text("utf-8"))
-        family = json.loads((TAX_CONTENT_DIR / "family.f1099div-2a.json").read_text("utf-8"))
+        qdcg_bundle = core_v1.load_content("qdcg.bundle.json")
+        box2a_bundle = core_v1.load_content("f1099div-box2a.bundle.json")
+        family = core_v1.load_content("family.f1099div-2a.json")
         self.base: tuple[dict[str, Any], ...] = (
             _act(0, "bundle-adoption", {"bundle": qdcg_bundle}),
             _act(1, "bundle-adoption", {"bundle": box2a_bundle}),
@@ -127,23 +129,19 @@ class SignalFirstOrder(InterlockFixture):
             project((*self.base, signal, decl), self.registry)
 
 
-class HistoricalResidualDoesNotSignal(InterlockFixture):
-    def test_historical_recorded_boxes_with_2a_does_not_raise_successor_signal(self) -> None:
-        """Null/residual historical content may not masquerade as the signal."""
-        hist_bundle = json.loads((TAX_CONTENT_DIR / "f1099div.bundle.json").read_text("utf-8"))
-        base = (
-            *self.base[:1],
-            _act(1, "bundle-adoption", {"bundle": hist_bundle}),
-            *self.base[2:],
-        )
-        decl = _declaration_act(5, "demo.dsbs.t3.finding.decl", "no")
-        residual = _act(6, "assertion", {"finding": _finding(
+class RecordedResidualDoesNotSignal(InterlockFixture):
+    def test_recorded_boxes_residual_does_not_raise_the_box2a_signal(self) -> None:
+        """Residual recorded content may not masquerade as the signal."""
+        recorded_bundle = core_v1.load_content("f1099div-box7.bundle.json")
+        adoption = _act(5, "bundle-adoption", {"bundle": recorded_bundle})
+        decl = _declaration_act(6, "demo.dsbs.t3.finding.decl", "no")
+        residual = _act(7, "assertion", {"finding": _finding(
             "demo.dsbs.t3.finding.recorded",
             RECORDED_BOXES_FACT_ID,
-            {"2a": 125.5, "3": None, "5": None, "7": None, "12": None},
+            {"3": 125.5, "5": None},
         )})
-        # Must admit: historical residual is not the successor signal feed.
-        state = project((*base, decl, residual), self.registry)
+        # Must admit: recorded residual is not the successor signal feed.
+        state = project((*self.base, adoption, decl, residual), self.registry)
         self.assertIn("demo.dsbs.t3.finding.decl", state.findings)
         self.assertIn("demo.dsbs.t3.finding.recorded", state.findings)
 

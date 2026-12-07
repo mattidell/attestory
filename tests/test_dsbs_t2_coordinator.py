@@ -4,12 +4,11 @@ through ``live_coordinate_run`` from an authoritative act log (never a
 ``RunContext`` shortcut) - the charter's mandatory verification shape,
 per the Track 0a review-chain lesson.
 
-The package under test is ``tax.us.2025.package.core-calculations`` v4
-(tools/generate_dsbs_t2_content.py), adopted via
-``packages/sample_data/frrs_t3/adoptions/adopt-core-v4-current.json`` at
-scope year 2053 - a distinct synthetic scope from the v3 goldens in
-tests/test_frrs_t4_w2_live_integration.py, so both packages stay
-independently exercisable.
+The package under test is the current core (v1). Each act list is
+finished onto it by ``tests/helpers/current_core_upgrade.finish``, which
+adopts the core for tax year 2025 and completes the return from the
+reference base return. The finish never closes a family the scenario
+opened, so the open-family case still leaves box 1b open.
 """
 
 from __future__ import annotations
@@ -25,23 +24,12 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.runner import InputFinding, RunContext, SourceFact, run
 from packages.derivation.source_authority import ClosureFindingRecord
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
-CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "frrs_t3"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2053"}
-
-
-def _act(name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((T3 / "adoptions" / name).read_text("utf-8")))
-
-
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        T3 / "publication_surface" / "releases", CONTENT / "published-packages.json", CONTENT
-    )
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -67,7 +55,7 @@ def _dsbs_t2_acts(
     close_1a: bool = True,
     close_1b: bool = True,
 ) -> list[dict[str, object]]:
-    """A complete synthetic live record for the v4 package.
+    """A synthetic live record; ``_run`` finishes it onto the current core.
 
     ``box1a``/``box1b`` are the single demo statement's box amounts (``None``
     means no member is recorded for that box). ``close_1a``/``close_1b``
@@ -87,7 +75,7 @@ def _dsbs_t2_acts(
         "core_calculations.bundle.v2.json",
         "f1099div.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t2.employer", "kind": "tax.us.employer", "label": "Synthetic employer"}})
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t2.w2", "kind": "tax.us.w2-slip", "label": "Synthetic W-2 slip"}})
@@ -150,21 +138,18 @@ def _dsbs_t2_acts(
         closures.append(("demo.dsbs.t2.closure.div1b", "tax.us.2025.f1099div.1b.source-closure", div1b_horizon))
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
-
-    adoption = _act("adopt-core-v4-current.json")
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
     return acts
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+    acts = finish(acts, note=run_id, actor=USER)
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         result = live_coordinate_run(
             WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
             workspace_revision=len(acts), run_scope=SCOPE, scope_user=USER,
             request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-            surface=_surface(), output_name="out.json",
+            surface=core_v1.SURFACE, output_name="out.json",
         )
         assert result.refusal is None, result.refusal
         assert result.output_path is not None
@@ -187,6 +172,14 @@ SUBTOTAL_1A_RULE = "tax.us.2025.rule.f1099div-1a-subtotal"
 SUBTOTAL_1B_RULE = "tax.us.2025.rule.f1099div-1b-subtotal"
 SUBTOTAL_1B_SYMBOL = "tax.us.2025.dividends.1b-subtotal"
 LINE_9_RULE = "tax.us.2025.rule.form1040-line9"
+OTHER_LINE9_INPUTS = (
+    "tax.us.2025.wages.total-w2-box1",
+    "tax.us.2025.interest.line-2b",
+    "tax.us.2025.capital-gains.line7a-total",
+    "tax.us.2025.income.additional-income",
+    "tax.us.2025.ira.distributions.line4b",
+    "tax.us.2025.social-security.line6b",
+)
 
 
 class Lines3a3bPublication(unittest.TestCase):
@@ -232,20 +225,17 @@ class Lines3a3bPublication(unittest.TestCase):
         # box1a present and closed; box1b's family is left open (no closure
         # asserted) - per-box closure independence: 3a blocks, 3b publishes.
         # The subtotal rule (which evaluates `collect` directly against the
-        # source set) reports SOURCE_SET_UNCLOSED; the composing line rule's
-        # `requires` gates its own evaluation on the subtotal symbol, so it
-        # never reaches its own `require_closed` when and instead reports
-        # DEPENDENCY_ABSENT - the same established two-tier pattern already
-        # committed for line 2b's interest composition (see
-        # packages/sample_data/tax/scenarios/unclosed_interest_composition/
-        # expected/report.json: line2b DEPENDENCY_ABSENT, its blocked
-        # subtotal rule SOURCE_SET_UNCLOSED).
+        # source set) reports SOURCE_SET_UNCLOSED; the composing line rule
+        # reports DEPENDENCY_ABSENT and names both what it lacks: the
+        # subtotal its `requires` gates on, and the open family its
+        # `require_closed` when reads - the same two-tier pattern as line
+        # 2b's interest composition.
         report = _run(_dsbs_t2_acts(box1a=120, box1b=None, close_1b=False), "demo.dsbs.t2.open1b")
         rows = _by_artifact(report)
         self.assertEqual(rows[LINE_3B_RULE]["disposition"], "published")
         self.assertEqual(rows[LINE_3A_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE_3A_RULE]["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(rows[LINE_3A_RULE]["missing"], [SUBTOTAL_1B_SYMBOL])
+        self.assertEqual(rows[LINE_3A_RULE]["missing"], [SUBTOTAL_1B_SYMBOL, "tax.us.2025.f1099div.1b"])
         self.assertEqual(rows[SUBTOTAL_1B_RULE]["code"], "SOURCE_SET_UNCLOSED")
 
 
@@ -274,15 +264,15 @@ class Line3a3bAndLine9Values(unittest.TestCase):
     def setUp(self) -> None:
         self.schemas = DerivationSchemas()
         self.canon = load_canon(self.schemas)
-        self.family_1a = json.loads((CONTENT / "family.f1099div-1a.json").read_text())
-        self.family_1b = json.loads((CONTENT / "family.f1099div-1b.json").read_text())
-        self.mapping_1a = json.loads((CONTENT / "closure-mapping.f1099div-1a.json").read_text())
-        self.mapping_1b = json.loads((CONTENT / "closure-mapping.f1099div-1b.json").read_text())
-        self.subtotal_1a = json.loads((CONTENT / "rule.f1099div-1a-subtotal.json").read_text())
-        self.subtotal_1b = json.loads((CONTENT / "rule.f1099div-1b-subtotal.json").read_text())
-        self.line3a = json.loads((CONTENT / "rule.form1040-line3a.json").read_text())
-        self.line3b = json.loads((CONTENT / "rule.form1040-line3b.json").read_text())
-        self.line9 = json.loads((CONTENT / "rule.form1040-line9.v2.json").read_text())
+        self.family_1a = core_v1.load_content("family.f1099div-1a.json")
+        self.family_1b = core_v1.load_content("family.f1099div-1b.json")
+        self.mapping_1a = core_v1.load_content("closure-mapping.f1099div-1a.json")
+        self.mapping_1b = core_v1.load_content("closure-mapping.f1099div-1b.json")
+        self.subtotal_1a = core_v1.load_content("rule.f1099div-1a-subtotal.json")
+        self.subtotal_1b = core_v1.load_content("rule.f1099div-1b-subtotal.json")
+        self.line3a = core_v1.load_content("rule.form1040-line3a.json")
+        self.line3b = core_v1.load_content("rule.form1040-line3b.json")
+        self.line9 = core_v1.load_content("rule.form1040-line9.json")
 
     def _context(self, sources: list[SourceFact]) -> RunContext:
         return RunContext(
@@ -292,11 +282,14 @@ class Line3a3bAndLine9Values(unittest.TestCase):
             canon=self.canon,
             inputs=[
                 InputFinding("rounding.convention", "half_up", "demo.round", "input"),
-                InputFinding("tax.us.2025.wages.total-w2-box1", "0", "demo.wages", "input"),
-                InputFinding("tax.us.2025.interest.taxable-total", "0", "demo.int", "input"),
+                # Line 9's other lines are zero, so its value is line 3b alone.
+                *(
+                    InputFinding(symbol, "0", f"demo.zero.{index}", "input")
+                    for index, symbol in enumerate(OTHER_LINE9_INPUTS)
+                ),
             ],
             sources=sources,
-            adoption_pin={"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v4"},
+            adoption_pin={"role": "adoption", "id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
             governance_pins=[],
             family_declarations=[self.family_1a, self.family_1b],
             closure_mappings=[self.mapping_1a, self.mapping_1b],
