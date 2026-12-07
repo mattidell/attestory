@@ -172,4 +172,3 @@ class SuccessorInputTests(unittest.TestCase):
                 with self.assertRaisesRegex(SuccessorError, "already exists"):
                     invoke(root / "candidate")
             self.assertEqual([path.read_bytes() for path in paths], originals)
-

@@ -3,18 +3,17 @@
 Shared by the blocked-names-question and preferential-base-reason evidence
 probes (question-filter milestone, Decision 1).
 
-From presentation-model.v3 onward the saved model says which reasons are
-questions. ``resolved.questionRefs[]`` lists each question group a blocked line
-asks, and each entry's ``reasonIndices`` names the positions in
-``resolved.reasons`` that carry the group's question sentence. The projection
-writes these indices (``_closure_question_reasons`` and
-``_finalize_question_references`` in
-``packages/derivation/presentation_projection.py``) and its validator rejects
-an index whose sentence differs from the group's question. A reason is a
-question here when an index points at it, whatever its punctuation.
+From presentation-model.v1 onward (post-Stage 2A squash of presentation-model.v3
+to v1) the saved model says which reasons are questions. ``resolved.questionRefs[]``
+lists each question group a blocked line asks, and each entry's ``reasonIndices``
+names the positions in ``resolved.reasons`` that carry the group's question sentence.
+The projection writes these indices (``_closure_question_reasons`` and
+``_finalize_question_references`` in ``packages/derivation/presentation_projection.py``)
+and its validator rejects an index whose sentence differs from the group's question.
+A reason is a question here when an index points at it, whatever its punctuation.
 
-Models older than v3 carry no question links. For those, and only those, a
-reason counts as a question when its sentence contains a question mark.
+Unversioned or non-standard models carry no question links. For those, and only
+those, a reason counts as a question when its sentence contains a question mark.
 
 A link marks only the questions the projection can tie to one answer
 target. Some reasons ask for an answer by design without a link: a roster
@@ -30,11 +29,11 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
-FIRST_LINKED_VERSION = 3
+FIRST_LINKED_VERSION = 1
 
 
 def links_questions(schema: Any) -> bool:
-    """True when a model of this schema marks its questions by link (v3 onward)."""
+    """True when a model of this schema marks its questions by link (v1 onward)."""
     match = re.fullmatch(r"presentation-model\.v(\d+)", str(schema))
     return match is not None and int(match.group(1)) >= FIRST_LINKED_VERSION
 

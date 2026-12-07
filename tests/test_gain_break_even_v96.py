@@ -1,6 +1,4 @@
-"""Gains and exact break-even sales reach Form 8949 and Schedule D, on the current core.
-
-Written for published core v96; Stage 2A-3 runs it on the current core (v1).
+"""Gains and exact break-even sales reach Form 8949 and Schedule D, on core v1.
 
 A 27-return subset of the gain-break-even P0 returns (docs/phases/engine-breadth/
 milestones/gain-break-even-evidence) runs through the real live_coordinate_run and
@@ -56,7 +54,7 @@ PAGE_LINES = tuple(f"schedule-d.line-{n}" for n in ("1a", "1b", "2", "3", "6", "
                                                    "15", "16")) + ("form1040.line-7a", "form1040.line-15",
                                                                    "form1040.line-16")
 PUBLISHED_OK = ("published_value", "computed_zero", "closure_backed_zero")
-# Rules added after v96 that read the spouse's TIN: blocked on a single filer's
+# Spouse-TIN rules on core v1: blocked on a single filer's
 # return (it has no spouse) and read by no watched line.
 SPOUSE_TIN_BLOCKS = [["ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"],
                      ["odc.spouse-tin-effective", "DEPENDENCY_ABSENT"]]

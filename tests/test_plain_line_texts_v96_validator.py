@@ -1,9 +1,8 @@
-"""The nominee-return successor graph on the current core package.
+"""The nominee-return successor graph on core v1.
 
-The v95 and v96 packages are gone. The check still requires the current
-core to carry one successor set: interest composition v4, line 2b rule v8,
-line 2b field v7, and the Schedule B attachment rule v7. A package that
-moves the field off that set is rejected.
+Checks that core v1 carries one coherent successor set: interest composition v4,
+line 2b rule v8, line 2b field v7, and the Schedule B attachment rule v7. A
+package that moves the field off that set is rejected.
 
 Measured reason for the live marker: loading the corpus and validating the
 package sits above the fast-lane budget.
