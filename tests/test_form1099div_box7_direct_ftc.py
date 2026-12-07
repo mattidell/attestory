@@ -719,17 +719,10 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertIn(_disp(model, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
     def test_p7_mfs_shares_300_threshold_expression_single_filer_live_gate(self) -> None:
-        # P7, narrowed (repair Finding 2): this test proves two *distinct*
-        # things and does not conflate them.
-        #
-        # 1. The published threshold expression's MFJ/$600 vs everyone-else/
-        #    $300 branch literally covers MFS — MFS is not a separate,
-        #    unimplemented branch; it falls into the same else-branch single
-        #    does.
-        # 2. The non-MFJ *live* gate is only actually exercised end-to-end
-        #    for single, because live MFS end-to-end evidence is out of
-        #    bounds here (see test_n_mfs_live_run_currently_raises below and
-        #    the milestone's "Supported class" note).
+        # P7: verifies both the published threshold expression (MFJ/$600 vs
+        # non-MFJ/$300 else-branch) and the single-filer live gate at $300/$301.
+        # MFS end-to-end live coverage is exercised in
+        # test_p7_mfs_live_run_applies_300_threshold below.
         rule = _load("rule.schedule3-line1-direct-ftc.json")
         blob = json.dumps(rule)
         self.assertIn("married_filing_jointly", blob)

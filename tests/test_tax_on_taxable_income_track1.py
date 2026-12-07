@@ -25,12 +25,6 @@ from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
 RELEASE_DIR = core_v1.RELEASE_DIR
-PACKAGE_V50 = core_v1.PACKAGE
-PACKAGE_V49 = core_v1.PACKAGE
-REGISTRY_V48 = core_v1.REGISTRY
-REGISTRY_V47 = core_v1.REGISTRY
-RELEASE_V48 = core_v1.RELEASE
-RELEASE_V47 = core_v1.RELEASE
 SURFACE_V50 = core_v1.SURFACE
 
 def _line(number: int) -> str:

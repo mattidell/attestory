@@ -1,5 +1,5 @@
 """Track 1: the 2025 enhanced deduction for seniors, proved through the real
-coordinator on core-calculations v51.
+coordinator on core-calculations v1.
 
 Reuses the tax-on-taxable-income P0 probe's act-log builder (via
 ``tests.test_tax_on_taxable_income_track1``'s own dynamic loader) for the

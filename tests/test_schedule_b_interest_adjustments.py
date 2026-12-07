@@ -331,6 +331,7 @@ class AdjustmentLifecycleCases(unittest.TestCase):
 
     @pytest.mark.xfail(
         strict=True,
+        raises=AssertionError,
         reason=(
             "Real content regression in rule.form1040-line2b.v8.json (commit a43c00982): "
             "selection branches set when=true, dropping the positive >= adjustments guard "
@@ -347,6 +348,7 @@ class AdjustmentLifecycleCases(unittest.TestCase):
         _, model = _run(_adjustment_acts(values={"nominee": [100]}), "demo.sbia.malformed")
         malformed = copy.deepcopy(model)
         _section(malformed, "line-2b")["resolved"]["value"] = "rejected-adjustment-value"
+        self.assertEqual(_section(malformed, "line-9"), _section(model, "line-9"))
         self.assertEqual(_section(malformed, "line-9")["resolved"]["disposition"], "published_value")
 
     def test_presentation_on_v1_is_live_deterministic(self) -> None:

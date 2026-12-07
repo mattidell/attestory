@@ -302,14 +302,34 @@ class ReleaseRegistrySubstitutions(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             members = Path(tmp) / "content"
             shutil.copytree(CONTENT, members)
+            # Mutate one member body's bytes (a rule) without touching the registry.
+            # The target is an explicit, named computation member of core v1
+            # rather than an arbitrary file on disk.
+            target_id = "tax.us.2025.rule.form1040-line2b"
+            target_version = core_v1.member_version(target_id)
+            package = json.loads((members / core_v1.PACKAGE.name).read_text())
+            assert any(
+                m.get("id") == target_id
+                and str(m.get("version", "v1")) == target_version
+                and m.get("role") == "computation"
+                for m in package["members"]
+            ), f"named target {(target_id, target_version)} is not a computation member of core v1"
             target = members / core_v1.content_path("rule.form1040-line2b.json").name
             assert target.is_file(), f"named target file missing: {target}"
             body = json.loads(target.read_text())
+            assert (body.get("id"), str(body.get("version", "v1"))) == (target_id, target_version), (
+                "named target file's declared (id, version) does not match "
+                f"expected ({target_id!r}, {target_version!r}); found "
+                f"({body.get('id')!r}, {body.get('version')!r})"
+            )
             body["_tamper"] = "changed bytes"
             target.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
             r = self._clean_current(_surface(member_dir=members, registry=members / core_v1.REGISTRY.name))
         self.assertIsInstance(r, Refusal)
         assert isinstance(r, Refusal)
+        # Decision 2 must reject the substituted bytes before the Decision-3
+        # hard validator is reached; accepting HARD_GATE_REFUSED here would
+        # mask a member-admission failure.
         self.assertEqual(r.reason, "MEMBER_ABSENT_OR_MISMATCH")
 
     def test_changed_package_bytes_under_honest_registry_refuses(self) -> None:
@@ -418,10 +438,10 @@ class HardGateRefusesUnrepairedPackage(unittest.TestCase):
         self.assertIsInstance(r, Refusal)
         assert isinstance(r, Refusal)
         self.assertEqual(r.reason, "HARD_GATE_REFUSED")
-        self.assertGreater(len(r.issues), 0)
+        self.assertEqual(len(r.issues), 2)
         self.assertFalse(hasattr(r, "resolved_members"))
         codes = {i["code"] for i in r.issues}
-        self.assertIn("MEMBER_UNREACHABLE", codes)
+        self.assertEqual(codes, {"ENTRYPOINT_DANGLING", "MEMBER_UNREACHABLE"})
 
 
 class F1EvaluatorClosure(unittest.TestCase):

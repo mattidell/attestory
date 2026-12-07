@@ -1,6 +1,6 @@
 """Track 1: 2025 earned income credit with qualifying children.
 
-Proved through the real coordinator on core-calculations v54. Every figure
+Proved through the real coordinator on core-calculations v1. Every figure
 comes from the printed 2025 EIC Table and parameter.eic-table-2025.v2.json.
 """
 

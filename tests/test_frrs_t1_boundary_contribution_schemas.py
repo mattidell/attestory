@@ -88,13 +88,10 @@ class TrackOneFrrsSchemaContracts(unittest.TestCase):
             path.relative_to(ROOT).as_posix(): path.read_bytes()
             for path in ROOT.rglob("*.json")
         }
-        manifest_key = "examples/fixture-provenance-manifest.v1.json"
-        self.assertEqual(
-            {k: v for k, v in committed.items() if k != manifest_key},
-            {k: v for k, v in rendered.items() if k != manifest_key},
-        )
+        self.assertEqual(committed, rendered)
 
-        manifest = json.loads(rendered[manifest_key].decode("utf-8"))
+        manifest_key = "examples/fixture-provenance-manifest.v1.json"
+        manifest = json.loads(committed[manifest_key].decode("utf-8"))
         tracked = {
             item["path"]: item["sha256"]
             for item in manifest["artifacts"]

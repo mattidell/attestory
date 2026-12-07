@@ -79,7 +79,7 @@ def _attested_finding(finding_id: str, fact_id: str, value: object) -> dict[str,
     }
 
 
-def _v3_authoritative_acts(*, with_w2_member: bool = True) -> list[dict[str, object]]:
+def _v1_authoritative_acts(*, with_w2_member: bool = True) -> list[dict[str, object]]:
     """A complete synthetic live record on core v1: facts, horizons, closures, adoption."""
     base = [
         act for act in base_return()
@@ -120,6 +120,10 @@ def _v3_authoritative_acts(*, with_w2_member: bool = True) -> list[dict[str, obj
     finished = _finish(base, note="demo.frrs.t4.v1")
     finished[-1]["payload"]["scope"] = {"jurisdiction": "us", "year": "2052"}  # type: ignore[index]
     return finished
+
+
+# Compatibility alias for pre-merge importers (removed once core-b merges).
+_v3_authoritative_acts = _v1_authoritative_acts
 
 
 class CoreV1Publication(unittest.TestCase):
@@ -220,11 +224,11 @@ class LiveCoordinator(unittest.TestCase):
                 ],
             )
 
-    def test_v3_live_path_publishes_all_covered_lines_from_recorded_facts(self) -> None:
-        acts = _v3_authoritative_acts()
+    def test_v1_live_path_publishes_all_covered_lines_from_recorded_facts(self) -> None:
+        acts = _v1_authoritative_acts()
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            result = live_coordinate_run(WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts, workspace_revision=len(acts), run_scope={"jurisdiction": "us", "year": "2052"}, scope_user=USER, request={"schema": "run-request.v1"}, run_id="demo.t4c.v3", governance_pins=[], surface=_surface(), output_name="v3.json")
+            result = live_coordinate_run(WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts, workspace_revision=len(acts), run_scope={"jurisdiction": "us", "year": "2052"}, scope_user=USER, request={"schema": "run-request.v1"}, run_id="demo.t4c.v1", governance_pins=[], surface=_surface(), output_name="v1.json")
             self.assertIsNone(result.refusal)
             assert result.output_path is not None
             report = json.loads(result.output_path.read_text())
@@ -250,9 +254,9 @@ class LiveCoordinator(unittest.TestCase):
             records = (root / "L" / "records" / "derivation_records.jsonl").read_text().splitlines()
             self.assertEqual([json.loads(line)["phase"] for line in records], ["started", "completed"])
 
-    def test_v3_without_rounding_preserves_the_named_dependency_block(self) -> None:
+    def test_v1_without_rounding_preserves_the_named_dependency_block(self) -> None:
         acts = [
-            act for act in _v3_authoritative_acts()
+            act for act in _v1_authoritative_acts()
             if not (
                 act["kind"] == "assertion"
                 and act["payload"]["finding"]["fact_id"] == "rounding.convention|tax-year=2025"  # type: ignore[index]
@@ -269,8 +273,8 @@ class LiveCoordinator(unittest.TestCase):
             self.assertEqual(wage_disposition["code"], "DEPENDENCY_ABSENT")
             self.assertEqual(wage_disposition["missing"], ["rounding.convention"])
 
-    def test_v3_empty_w2_family_publishes_through_its_recorded_closure(self) -> None:
-        acts = _v3_authoritative_acts(with_w2_member=False)
+    def test_v1_empty_w2_family_publishes_through_its_recorded_closure(self) -> None:
+        acts = _v1_authoritative_acts(with_w2_member=False)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             result = live_coordinate_run(WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts, workspace_revision=len(acts), run_scope={"jurisdiction": "us", "year": "2052"}, scope_user=USER, request={"schema": "run-request.v1"}, run_id="demo.t4c.empty-w2", governance_pins=[], surface=_surface(), output_name="empty-w2.json")

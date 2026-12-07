@@ -75,7 +75,7 @@ class TestF1098MortgageInterestRule(unittest.TestCase):
         env = self._env([])
         self.assertFalse(evaluate(self.rule_when, env, AccessLog()))
 
-    def test_out_of_scope_authority_is_false(self) -> None:
+    def test_disqualified_reason_zeros_and_unhandled_reason_blocks(self) -> None:
         disqualified = self._env(["15000.0"], reasons=["not-collateral"])
         self.assertTrue(evaluate(self.rule_when, disqualified, AccessLog()))
         self.assertEqual(evaluate(self.rule_value, disqualified, AccessLog()), Decimal("0"))

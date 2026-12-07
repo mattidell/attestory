@@ -2,7 +2,7 @@
   "artifacts": [
     {
       "path": "examples/act-assertion.v2.json",
-      "sha256": "411b6c59a75239f439af66222c6d88fd34363591e4c0dce9323852681cdb8746"
+      "sha256": "d9a3a0e16f20952db7ffce3c430742e7a0399385b987c57cab0c58edf45d667a"
     },
     {
       "path": "examples/act-contribution.v1.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "examples/finding.v2.json",
-      "sha256": "9c72a1b47d32da0a0ee5200e7f909a01178326694eeecec1d1f224e5456f18f5"
+      "sha256": "07ce1b1082885e0bb1e49ef2ff8e5ffd78753479cf211416cb3bc82f2b46806a"
     },
     {
       "path": "examples/release-registry.v1.json",
@@ -50,7 +50,7 @@
     },
     {
       "path": "negatives/act-contribution.v1.bad-schema.json",
-      "sha256": "c434294bdf52dcf380b3bcfdfb2878b0a0c0a0b0ce544fcb261bf84d3051e42d"
+      "sha256": "5d0536e48481e56f854e6b9df3c465937adb0a7534ee3f30d82634a571c545aa"
     },
     {
       "path": "negatives/act-member-transition.v2.bad-scope.json",
@@ -74,7 +74,7 @@
     },
     {
       "path": "negatives/finding.v2.bad-basis.json",
-      "sha256": "5a471d5316460405b2dc0366cfe9cedceab3f7bf69758db7d643ce4557ac6397"
+      "sha256": "f2ba3ae3b919d769a8fb282ced22c548446daffc9760be170f4ac0a1309f5341"
     },
     {
       "path": "negatives/fixture-provenance-manifest.v1.missing-attestation.json",
@@ -100,7 +100,7 @@
     "reserved_value_domain": "demo identifiers and small integers"
   },
   "generator": {
-    "digest": "7bfe0ecf1c335e2ff03349adaf31ef595c87fa81a6b3ee2a203558072cc53f0c",
+    "digest": "ba7070c46e28b430a32db1ee77383df68b4a6820bc57efdd2263a08fd145ef97",
     "id": "tools.generate_frrs_t1_fixtures",
     "version": "v1"
   },

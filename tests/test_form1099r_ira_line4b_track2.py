@@ -255,7 +255,8 @@ class Track2Content(unittest.TestCase):
 
     @pytest.mark.live
     def test_unclosed_family_blocks_whether_present_or_empty(self) -> None:
-        # On v4 (require_closed guard), both present+open and empty+open block SOURCE_SET_UNCLOSED.
+        # On core v1 (rule.f1099r-ira-fully-taxable-subtotal.v4 require_closed guard),
+        # both present+open and empty+open block SOURCE_SET_UNCLOSED.
         for amounts, run_id in (([1200.0], "demo.ira.r1.present-open"), ([], "demo.ira.r1.empty-open")):
             with self.subTest(amounts=amounts):
                 report, model = _run(_ira_acts(amounts, close=False), run_id)
