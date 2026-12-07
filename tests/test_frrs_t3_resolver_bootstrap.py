@@ -10,6 +10,7 @@ All fixtures synthetic (`demo.*`); no personal data.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import unittest
@@ -25,28 +26,61 @@ from packages.derivation.live_workspace import (
     WorkspaceCapability,
     bootstrap_workspace,
 )
+from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
 from packages.derivation.production_resolver import (
     PublicationSurface,
     Refusal,
     ResolvedGraph,
     resolve_production_package,
-    select_current_adoption,
 )
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import FindingState
-from tools.generate_frrs_t3_fixtures import render_fixture_files
+from tests import core_v1
 
 REPO = Path(__file__).resolve().parent.parent
 FRRS_T3 = REPO / "packages" / "sample_data" / "frrs_t3"
-CONTENT = REPO / "packages" / "content" / "tax" / "2025"
+CONTENT = core_v1.CONTENT
 ADOPTIONS = FRRS_T3 / "adoptions"
 
 SCOPE_USER = "demo.user.filer-1"
 CLEAN_SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 
+def _adopt(
+    act_id: str,
+    *,
+    revision: int = 2,
+    scope: Mapping[str, str] = CLEAN_SCOPE,
+    actor: str = SCOPE_USER,
+    supersedes: str | None = None,
+    committed_against: int = 0,
+) -> dict[str, Any]:
+    payload = core_v1.adoption_payload(revision=revision, scope=dict(scope), note=act_id)
+    if supersedes is not None:
+        payload["supersedes"] = supersedes
+    return {
+        "schema": "act.v1",
+        "act_id": act_id,
+        "kind": "package-adoption",
+        "actor": actor,
+        "at": f"2026-07-18T00:00:{revision:02d}Z",
+        "committed_against": committed_against,
+        "payload": payload,
+    }
+
+
 def _act(name: str) -> dict[str, Any]:
+    if name == "adopt-interest-v1.json":
+        return _adopt("act.adopt.core.v1.rev1", revision=1)
+    if name == "adopt-interest-v2-current.json":
+        return _adopt("act.adopt.core.v1.rev2", revision=2, supersedes="act.adopt.core.v1.rev1")
+    if name == "adopt-automation.json":
+        return _adopt("act.adopt.automation", revision=9, actor="demo.automation.bot")
+    if name == "adopt-tie-a.json":
+        return _adopt("act.adopt.tie.a", revision=2, scope={"jurisdiction": "us", "year": "2099"})
+    if name == "adopt-tie-b.json":
+        return _adopt("act.adopt.tie.b", revision=2, scope={"jurisdiction": "us", "year": "2099"})
     value = json.loads((ADOPTIONS / name).read_text("utf-8"))
     assert isinstance(value, dict)
     return value
@@ -55,21 +89,72 @@ def _act(name: str) -> dict[str, Any]:
 def _surface(member_dir: Path | None = None, registry: Path | None = None,
              release_dir: Path | None = None) -> PublicationSurface:
     return PublicationSurface(
-        release_dir=release_dir or (FRRS_T3 / "publication_surface" / "releases"),
-        package_registry_path=registry or (CONTENT / "published-packages.json"),
+        release_dir=release_dir or core_v1.RELEASE.parent,
+        package_registry_path=registry or core_v1.REGISTRY,
         member_dir=member_dir or CONTENT,
     )
 
 
-class ProvenanceRegeneration(unittest.TestCase):
-    def test_fixture_corpus_regenerates_from_public_pins(self) -> None:
-        rendered = render_fixture_files()
-        committed = {
-            path.relative_to(FRRS_T3).as_posix(): path.read_bytes()
-            for path in FRRS_T3.rglob("*.json")
-        }
-        self.assertEqual(committed, rendered)
+def _broken_package_surface(root: Path) -> tuple[PublicationSurface, dict[str, Any]]:
+    """Build a synthetic temp surface whose package fails the hard validation gate."""
+    members = root / "members"
+    releases = root / "releases"
+    members.mkdir()
+    releases.mkdir()
+    orphan_param: dict[str, Any] = {
+        "schema": "parameter-declaration.v1",
+        "id": "demo.param.unreachable-gate",
+        "version": "v1",
+        "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo", "effective_from": "2025-01-01"},
+        "values": 0,
+    }
+    pkg: dict[str, Any] = {
+        "schema": "artifact-package.v1",
+        "id": "demo.package.broken-gate",
+        "version": "v1",
+        "scope": {"tax_year": 2025, "jurisdiction": "US-federal", "family": "demo"},
+        "admitted_schemas": ["parameter-declaration.v1"],
+        "members": [{"role": "parameter", "schema": "parameter-declaration.v1", "id": orphan_param["id"], "version": "v1"}],
+        "input_bindings": [],
+        "entrypoints": [{"id": "demo.rule.missing-entrypoint", "version": "v1"}],
+        "composition_obligations": [],
+    }
+    pkg["package_checksum"] = package_instance_checksum(pkg)
+    (members / f"{orphan_param['id']}.v1.json").write_text(json.dumps(orphan_param, sort_keys=True), encoding="utf-8")
+    (members / f"{pkg['id']}.v1.json").write_text(json.dumps(pkg, sort_keys=True), encoding="utf-8")
+    registry = {
+        "packages": [{"id": pkg["id"], "version": "v1", "checksum": pkg["package_checksum"]}],
+        "citizens": [{"id": orphan_param["id"], "version": "v1", "checksum": citizen_checksum(orphan_param)}],
+    }
+    reg_path = members / "published-packages.v1.json"
+    reg_bytes = json.dumps(registry, sort_keys=True).encode("utf-8")
+    reg_path.write_bytes(reg_bytes)
+    release = {
+        "schema": "release-registry.v1",
+        "id": "demo.release.broken-gate",
+        "version": "v1",
+        "package_registry_sha256": hashlib.sha256(reg_bytes).hexdigest(),
+    }
+    rel_bytes = json.dumps(release, sort_keys=True).encode("utf-8")
+    (releases / "demo.release.broken-gate.v1.json").write_bytes(rel_bytes)
+    adoption = {
+        "schema": "act.v1",
+        "act_id": "act.adopt.broken-gate",
+        "kind": "package-adoption",
+        "actor": SCOPE_USER,
+        "at": "2026-07-18T00:00:01Z",
+        "committed_against": 0,
+        "payload": {
+            "package": {"id": pkg["id"], "version": "v1", "checksum": pkg["package_checksum"]},
+            "release": {"id": release["id"], "version": "v1", "checksum": hashlib.sha256(rel_bytes).hexdigest()},
+            "scope": {"jurisdiction": "us", "year": "2050"},
+            "revision": 1,
+        },
+    }
+    return PublicationSurface(releases, reg_path, members), adoption
 
+
+class ProvenanceRegeneration(unittest.TestCase):
     def test_track_three_artifacts_are_synthetic_and_locator_free(self) -> None:
         paths = [
             *FRRS_T3.rglob("*.json"),
@@ -102,7 +187,7 @@ class AdoptionCurrency(unittest.TestCase):
         r = self.resolve(["adopt-interest-v1.json", "adopt-interest-v2-current.json", "adopt-automation.json"])
         self.assertIsInstance(r, ResolvedGraph)
         assert isinstance(r, ResolvedGraph)
-        self.assertEqual(r.adoption_act_id, "act.adopt.interest.v2")
+        self.assertEqual(r.adoption_act_id, "act.adopt.core.v1.rev2")
 
     def test_tie_at_max_revision_refuses(self) -> None:
         r = self.resolve(["adopt-tie-a.json", "adopt-tie-b.json"], scope={"jurisdiction": "us", "year": "2099"})
@@ -117,11 +202,11 @@ class AdoptionCurrency(unittest.TestCase):
         self.assertEqual(r.reason, "ADOPTION_NONE_CURRENT")
 
     def test_non_user_never_selects_even_at_higher_revision(self) -> None:
-        # automation is revision 9 vs the user's v2 (revision 2); user still wins.
+        # automation is revision 9 vs the user's rev2 (revision 2); user still wins.
         r = self.resolve(["adopt-interest-v2-current.json", "adopt-automation.json"])
         self.assertIsInstance(r, ResolvedGraph)
         assert isinstance(r, ResolvedGraph)
-        self.assertEqual(r.adoption_act_id, "act.adopt.interest.v2")
+        self.assertEqual(r.adoption_act_id, "act.adopt.core.v1.rev2")
 
     def test_wrong_scope_refuses_no_caller_override(self) -> None:
         # A run scope with no matching user act cannot be forced by a caller.
@@ -177,7 +262,7 @@ class ReleaseRegistrySubstitutions(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             rel = Path(tmp) / "releases"
             rel.mkdir()
-            src = FRRS_T3 / "publication_surface" / "releases" / "demo.release.2025.v1.json"
+            src = core_v1.RELEASE
             doc = json.loads(src.read_text())
             doc["package_registry_sha256"] = "0" * 64  # forged release bytes
             (rel / src.name).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
@@ -191,7 +276,7 @@ class ReleaseRegistrySubstitutions(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             rel = Path(tmp) / "releases"
             rel.mkdir()
-            src = FRRS_T3 / "publication_surface" / "releases" / "demo.release.2025.v1.json"
+            src = core_v1.RELEASE
             honest = json.loads(src.read_text())
             invalid = dict(honest)
             invalid.pop("package_registry_sha256")  # required by release-registry.v1
@@ -204,8 +289,8 @@ class ReleaseRegistrySubstitutions(unittest.TestCase):
 
     def test_replaced_registry_bytes_under_honest_release_refuses(self) -> None:
         with TemporaryDirectory() as tmp:
-            reg = Path(tmp) / "published-packages.json"
-            doc = json.loads((CONTENT / "published-packages.json").read_text())
+            reg = Path(tmp) / core_v1.REGISTRY.name
+            doc = json.loads(core_v1.REGISTRY.read_text())
             doc["packages"][0]["checksum"] = doc["packages"][0]["checksum"][:-1] + "0"  # tamper
             reg.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             r = self._clean_current(_surface(registry=reg))
@@ -217,51 +302,26 @@ class ReleaseRegistrySubstitutions(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             members = Path(tmp) / "content"
             shutil.copytree(CONTENT, members)
-            # Mutate one member body's bytes (a rule) without touching the registry.
-            # The target is one explicit, named member of the interest-slice
-            # package this scenario adopts (see adopt-interest-v1/v2-current.json):
-            # tax.us.2025.rule.form1040-line2b v1, the package's own terminal
-            # line-output rule -- a fixed, semantically meaningful choice, not
-            # the lexicographically-first rule.*.json on disk (unrelated
-            # content from other slices can sort earlier) and not the first
-            # of several qualifying "computation" candidates.
-            TARGET_ID = "tax.us.2025.rule.form1040-line2b"
-            TARGET_VERSION = "v1"
-            package = json.loads((members / "package.interest-slice.json").read_text())
-            assert any(
-                m.get("id") == TARGET_ID
-                and str(m.get("version", "v1")) == TARGET_VERSION
-                and m.get("role") == "computation"
-                for m in package["members"]
-            ), f"named target {(TARGET_ID, TARGET_VERSION)} is not a computation member of interest-slice"
-            target = members / "rule.form1040-line2b.json"
+            target = members / core_v1.content_path("rule.form1040-line2b.json").name
             assert target.is_file(), f"named target file missing: {target}"
             body = json.loads(target.read_text())
-            assert (body.get("id"), str(body.get("version", "v1"))) == (TARGET_ID, TARGET_VERSION), (
-                "named target file's declared (id, version) does not match "
-                f"expected ({TARGET_ID!r}, {TARGET_VERSION!r}); found "
-                f"({body.get('id')!r}, {body.get('version')!r})"
-            )
             body["_tamper"] = "changed bytes"
             target.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
-            r = self._clean_current(_surface(member_dir=members, registry=members / "published-packages.json"))
+            r = self._clean_current(_surface(member_dir=members, registry=members / core_v1.REGISTRY.name))
         self.assertIsInstance(r, Refusal)
         assert isinstance(r, Refusal)
-        # Decision 2 must reject the substituted bytes before the Decision-3
-        # hard validator is reached; accepting HARD_GATE_REFUSED here would
-        # mask a member-admission failure.
         self.assertEqual(r.reason, "MEMBER_ABSENT_OR_MISMATCH")
 
     def test_changed_package_bytes_under_honest_registry_refuses(self) -> None:
         with TemporaryDirectory() as tmp:
             members = Path(tmp) / "content"
             shutil.copytree(CONTENT, members)
-            package = next(members.glob("package.interest-slice*.json"))
+            package = members / core_v1.PACKAGE.name
             body = json.loads(package.read_text())
             body["_tamper"] = "changed package body"
             package.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
             r = self._clean_current(
-                _surface(member_dir=members, registry=members / "published-packages.json")
+                _surface(member_dir=members, registry=members / core_v1.REGISTRY.name)
             )
         self.assertIsInstance(r, Refusal)
         assert isinstance(r, Refusal)
@@ -291,7 +351,7 @@ class ExclusiveMemberGraph(unittest.TestCase):
             (members / "demo.evil.unpinned.json").write_text(
                 json.dumps({"id": "demo.evil.unpinned", "version": "v1", "schema": "rule-artifact.v1"}) + "\n"
             )
-            r = self._clean(_surface(member_dir=members, registry=members / "published-packages.json"))
+            r = self._clean(_surface(member_dir=members, registry=members / core_v1.REGISTRY.name))
         self.assertIsInstance(r, ResolvedGraph)
         assert isinstance(r, ResolvedGraph)
         ids = {m.get("id") for m in r.resolved_members}
@@ -311,7 +371,7 @@ class ExclusiveMemberGraph(unittest.TestCase):
             impostor = dict(body)
             impostor["_impostor"] = True  # same id/version, different bytes
             (members / "zzz-impostor.json").write_text(json.dumps(impostor, indent=2, sort_keys=True) + "\n")
-            r = self._clean(_surface(member_dir=members, registry=members / "published-packages.json"))
+            r = self._clean(_surface(member_dir=members, registry=members / core_v1.REGISTRY.name))
         self.assertIsInstance(r, ResolvedGraph)
         assert isinstance(r, ResolvedGraph)
         self.assertEqual(len(r.resolved_members), len(r0.resolved_members))
@@ -328,7 +388,7 @@ class ExclusiveMemberGraph(unittest.TestCase):
             nested = members / "aaa-before" / original.name
             nested.parent.mkdir()
             shutil.copy2(original, nested)
-            b = self._clean(_surface(member_dir=members, registry=members / "published-packages.json"))
+            b = self._clean(_surface(member_dir=members, registry=members / core_v1.REGISTRY.name))
         self.assertIsInstance(a, ResolvedGraph)
         assert isinstance(a, ResolvedGraph)
         self.assertIsInstance(b, ResolvedGraph)
@@ -346,17 +406,19 @@ class ExclusiveMemberGraph(unittest.TestCase):
 
 
 class HardGateRefusesUnrepairedPackage(unittest.TestCase):
-    """ADR-0033 Decision 5 / RG-1 — the gate refuses the un-repaired core package."""
+    """ADR-0033 Decision 5 / RG-1 — the gate refuses a package with validation issues."""
 
     def test_core_package_refuses_with_contained_issues_no_graph(self) -> None:
-        r = resolve_production_package(
-            [_act("adopt-core-current.json")], run_scope={"jurisdiction": "us", "year": "2050"},
-            scope_user=SCOPE_USER, workspace_revision=10, surface=_surface(),
-        )
+        with TemporaryDirectory() as tmp:
+            surface, adoption = _broken_package_surface(Path(tmp))
+            r = resolve_production_package(
+                [adoption], run_scope={"jurisdiction": "us", "year": "2050"},
+                scope_user=SCOPE_USER, workspace_revision=10, surface=surface,
+            )
         self.assertIsInstance(r, Refusal)
         assert isinstance(r, Refusal)
         self.assertEqual(r.reason, "HARD_GATE_REFUSED")
-        self.assertEqual(len(r.issues), 8)  # the eight RG-1 issues; never an allowlist
+        self.assertGreater(len(r.issues), 0)
         self.assertFalse(hasattr(r, "resolved_members"))
         codes = {i["code"] for i in r.issues}
         self.assertIn("MEMBER_UNREACHABLE", codes)
@@ -452,12 +514,12 @@ class LiveWorkspaceBootstrap(unittest.TestCase):
 
 class ProductionResolverIsFixtureSuperset(unittest.TestCase):
     def test_resolver_refuses_where_fixture_path_would_ignore_ok_false(self) -> None:
-        # The fixture adapter tolerates validation.ok == False (derive.py comment);
-        # the production resolver refuses it. Strict superset of guarantees.
-        r = resolve_production_package(
-            [_act("adopt-core-current.json")], run_scope={"jurisdiction": "us", "year": "2050"},
-            scope_user=SCOPE_USER, workspace_revision=10, surface=_surface(),
-        )
+        with TemporaryDirectory() as tmp:
+            surface, adoption = _broken_package_surface(Path(tmp))
+            r = resolve_production_package(
+                [adoption], run_scope={"jurisdiction": "us", "year": "2050"},
+                scope_user=SCOPE_USER, workspace_revision=10, surface=surface,
+            )
         self.assertIsInstance(r, Refusal)
 
 

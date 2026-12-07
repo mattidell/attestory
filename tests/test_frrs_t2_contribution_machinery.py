@@ -515,14 +515,21 @@ class TestE142ContributionDependency(ContributionMachineryFixture):
                 "jurisdiction": "US-federal",
                 "family": "demo",
             },
+            "admitted_schemas": ["parameter-declaration.v1"],
             "members": [
                 {
                     "role": "parameter",
+                    "schema": "parameter-declaration.v1",
                     "id": "demo.contribution.as-dep",
                     "version": "v1",
                 }
             ],
+            "input_bindings": [],
+            "entrypoints": [{"id": "demo.contribution.as-dep", "version": "v1"}],
+            "composition_obligations": [],
         }
+        from packages.derivation.package_validation import package_instance_checksum
+        package["package_checksum"] = package_instance_checksum(package)
         corpus: dict[tuple[str, str], dict[str, Any]] = {
             ("demo.contribution.as-dep", "v1"): {
                 "schema": "contribution.v1",
