@@ -1716,21 +1716,26 @@ class CorrectionSessionServer(AbstractContextManager["CorrectionSessionServer"])
             target=self._http.serve_forever, name="synthetic-correction-loopback", daemon=True)
         self._thread.start()
         self.url = f"http://127.0.0.1:{self._http.server_address[1]}{route}/index.html"
+        self._close_lock = Lock()
+        self._stopped = False
         self._closed = False
 
     def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        try:
-            self._http.shutdown()
-        finally:
-            self._http.server_close()
-        self._thread.join(timeout=3)
-        if self._thread.is_alive():
-            raise CorrectionSessionError("correction-server-teardown-failed")
-        if not self._http.join_active_requests(timeout=60.0):
-            raise CorrectionSessionError("correction-server-teardown-failed")
+        with self._close_lock:
+            if self._closed:
+                return
+            if not self._stopped:
+                self._stopped = True
+                try:
+                    self._http.shutdown()
+                finally:
+                    self._http.server_close()
+            self._thread.join(timeout=3)
+            if self._thread.is_alive():
+                raise CorrectionSessionError("correction-server-teardown-failed")
+            if not self._http.join_active_requests(timeout=60.0):
+                raise CorrectionSessionError("correction-server-teardown-failed")
+            self._closed = True
 
     def __exit__(self, _type: Any, _value: Any, _traceback: Any) -> None:
         self.close()

@@ -1387,21 +1387,26 @@ class EntryLoopServer(AbstractContextManager["EntryLoopServer"]):
             f"http://127.0.0.1:{self._http.server_address[1]}"
             f"{route}/index.html"
         )
+        self._close_lock = Lock()
+        self._stopped = False
         self._closed = False
 
     def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        try:
-            self._http.shutdown()
-        finally:
-            self._http.server_close()
-        self._thread.join(timeout=3)
-        if self._thread.is_alive():
-            raise EntryLoopError("entry-server-teardown-failed")
-        if not self._http.join_active_requests(timeout=60.0):
-            raise EntryLoopError("entry-server-teardown-failed")
+        with self._close_lock:
+            if self._closed:
+                return
+            if not self._stopped:
+                self._stopped = True
+                try:
+                    self._http.shutdown()
+                finally:
+                    self._http.server_close()
+            self._thread.join(timeout=3)
+            if self._thread.is_alive():
+                raise EntryLoopError("entry-server-teardown-failed")
+            if not self._http.join_active_requests(timeout=60.0):
+                raise EntryLoopError("entry-server-teardown-failed")
+            self._closed = True
 
     def __exit__(self, _type: Any, _value: Any, _traceback: Any) -> None:
         self.close()
