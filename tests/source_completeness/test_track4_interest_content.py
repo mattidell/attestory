@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 from packages.derivation.loader import DerivationSchemas, load_canon
-from packages.derivation.package_validation import validate_package
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import InputFinding, RunContext, RunResult, SourceFact, run
 from packages.derivation.source_authority import (
@@ -26,6 +25,8 @@ from packages.derivation.source_authority import (
 )
 from packages.kernel.schema_registry import SchemaRegistry, SchemaValidationError
 from packages.tax import statements
+from tests import core_v1
+from tools.package_successor import load_corpus
 from packages.tax.loader import (
     TAX_CONTENT_DIR,
     load_closure_mappings,
@@ -42,7 +43,6 @@ BOX1_FACT_TYPE = "tax.us.2025.f1099int.box1-interest"
 CLOSURE_FACT_TYPE = "tax.us.2025.f1099int.b1.source-closure"
 FAMILY_ID = "tax.us.2025.f1099int.b1"
 RULE_ID = "tax.us.2025.rule.f1099int-b1-subtotal"
-PACKAGE_ID = "tax.us.2025.package.interest-slice"
 SUBTOTAL_SYMBOL = "tax.us.2025.interest.b1-subtotal"
 
 
@@ -126,7 +126,7 @@ class FamilyAndMapping(unittest.TestCase):
         self.assertEqual(family["authorizes_subtotal"], SUBTOTAL_SYMBOL)
 
     def test_rule_collects_the_family_and_publishes_its_subtotal(self) -> None:
-        rule = _load(TAX_CONTENT_DIR / "rule.f1099int-b1-subtotal.json")
+        rule = core_v1.load_content("rule.f1099int-b1-subtotal.json")
         families = load_source_families()
         mappings = list(load_closure_mappings().values())
         audit_collect_authority([rule], mappings, list(families.values()))
@@ -134,7 +134,7 @@ class FamilyAndMapping(unittest.TestCase):
         self.assertEqual(rule["role"], "computation")
 
     def test_a_broadened_rule_fails_the_authority_audit(self) -> None:
-        rule = _load(TAX_CONTENT_DIR / "rule.f1099int-b1-subtotal.json")
+        rule = core_v1.load_content("rule.f1099int-b1-subtotal.json")
         rule["publishes"] = "tax.us.2025.interest.total-taxable"
         with self.assertRaisesRegex(SourceAuthorityError, "authorizes only"):
             audit_collect_authority(
@@ -205,24 +205,17 @@ class StatementMechanics(unittest.TestCase):
 
 
 class PackageClosure(unittest.TestCase):
-    def test_interest_package_closes_and_owns_its_symbol(self) -> None:
-        schemas = DerivationSchemas()
-        package = _load(TAX_CONTENT_DIR / "package.interest-slice.json")
-        corpus = {}
-        for member in package["members"]:
-            suffix = member["id"].replace("tax.us.2025.", "")
-            if suffix.endswith(".vocabulary"):
-                suffix = suffix.replace(".vocabulary", ".bundle")
-            elif suffix in {"f1099int.b1", "f1099int.b3", "f1099oid.b1", "non-form-interest"}:
-                suffix = "family." + suffix.replace(".", "-")
-            elif suffix == "form1040.line-2b":
-                suffix = suffix + ".form-field"
-            filename = f"{suffix}.json"
-            corpus[(member["id"], member["version"])] = _load(TAX_CONTENT_DIR / filename)
-
-        result = validate_package(package, corpus, schemas)
-        self.assertTrue(result.ok, msg=str(result.issues))
-        self.assertEqual(result.output_owners[SUBTOTAL_SYMBOL], RULE_ID)
+    def test_the_core_package_owns_the_b1_subtotal_through_its_rule(self) -> None:
+        # The interest-slice package is gone; the core package pins the rule.
+        # Validating the whole core takes tens of seconds and every live run
+        # does it, so this checks the ownership claim: exactly one member
+        # publishes the B1 subtotal, and it is the rule.
+        corpus, _ = load_corpus(core_v1.CONTENT)
+        owners = [
+            member["id"] for member in core_v1.package()["members"]
+            if corpus[(member["id"], member["version"])].get("publishes") == SUBTOTAL_SYMBOL
+        ]
+        self.assertEqual(owners, [RULE_ID])
 
 
 class ScenarioRuns(unittest.TestCase):

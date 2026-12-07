@@ -6,35 +6,29 @@ namespace) — entering exclusively through ``live_coordinate_run`` from an
 authoritative act log (never a ``RunContext`` shortcut), per the Track
 0a/2/3 review-chain discipline.
 
-The package under test is ``tax.us.2025.package.core-calculations`` v6
-(tools/generate_dsbs_t3_content.py), adopted via
-``packages/sample_data/frrs_t3/adoptions/adopt-core-v6-current.json`` at
-scope year 2055 — the same package and scope Track 3's QDCG goldens
-(tests/test_dsbs_t3_line16_coordinator.py) already exercise. Two prior
-tracks proved the Schedule B attachment (tests/test_dsbs_t2_schedule_b.py,
-v5) and the QDCG worksheet successor (tests/test_dsbs_t3_line16_coordinator.
-py, v6) each *separately*; neither composes them with W-2 + 1099-INT +
-1099-DIV facts and the Part III / declared-absence declarations together in
-one authoritative act log under the actual v6 pin. That composition is this
-file's entire job.
+The package under test is the current core (v1). Each act list is
+finished onto it by ``tests/helpers/current_core_upgrade.finish`` for tax
+year 2025; a declaration or Part III answer the scenario leaves out is
+withheld, so the base return never supplies it. Two prior tracks proved the
+Schedule B attachment (tests/test_dsbs_t2_schedule_b.py) and line 16 with
+qualified dividends (tests/test_dsbs_t3_line16_coordinator.py) each
+*separately*; neither composes them with W-2 + 1099-INT + 1099-DIV facts and
+the Part III / capital-gain declarations together in one authoritative act
+log. That composition is this file's entire job.
 
 Deliverable 1 (confirming goldens, not new content): ``ClosureAndLineNine
-Confirmation`` below re-derives, specifically under the v6 pin, that the
-1099-DIV closure mappings honestly close and that line-9 v2 absorbs 3b into
-total income. The closure-admission mechanism's general shape — literal-
+Confirmation`` below re-derives that the 1099-DIV closure mappings honestly
+close and that line 9 absorbs 3b into total income. The closure-admission mechanism's general shape — literal-
 current-true is the only empty-set authority; false/absent/displaced/
 truthy-non-boolean/duplicate all fail closed — is already proven directly
 against ``resolve_closure_admissions`` by
 tests/test_frrs_t4_w2_live_integration.py::W2Closure over the w2 mapping;
 the dividend closure mappings are structurally identical in shape (charter
-"Scope reconciliation" item 1: ``source-closure-mapping.v2`` schema,
+"Scope reconciliation" item 1: ``source-closure-mapping`` schema,
 ``family-horizon``-keyed, literal-true-only admission locus), so that proof
-already covers the mechanism generically. What is not yet proven is that
-the two committed dividend mappings actually exercise that mechanism
-correctly when driven live, and that v6 (not v4, where
-tests/test_dsbs_t2_coordinator.py first proved line-9 v2's dividend
-absorption) still pins the identical behavior — that is what this class
-adds.
+already covers the mechanism generically. What this class adds is that
+the two committed dividend mappings exercise that mechanism correctly when
+driven live.
 """
 
 from __future__ import annotations
@@ -47,13 +41,12 @@ from typing import Any, cast
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
-CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "frrs_t3"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2055"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 LINE_3A_RULE = "tax.us.2025.rule.form1040-line3a"
 LINE_3B_RULE = "tax.us.2025.rule.form1040-line3b"
@@ -68,14 +61,7 @@ FOREIGN_TRUST_SYMBOL = "tax.us.2025.scheduleb.foreign-trust"
 COUNTRY_SYMBOL = "tax.us.2025.scheduleb.7b-country"
 CG_DIST_SYMBOL = "tax.us.2025.capital-gain-distributions"
 SCHED_D_SYMBOL = "tax.us.2025.schedule-d-required"
-
-
-def _act(name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((T3 / "adoptions" / name).read_text("utf-8")))
-
-
-def _surface() -> PublicationSurface:
-    return PublicationSurface(T3 / "publication_surface" / "releases", CONTENT / "published-packages.json", CONTENT)
+SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -94,7 +80,7 @@ def _attested_finding(finding_id: str, fact_id: str, value: object) -> dict[str,
     return {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": value, "basis": "attested", "evidence_ids": []}
 
 
-def _v6_dividend_acts(
+def _dividend_acts(
     *,
     wages: float | None = 90000,
     box1a: float | None = 600,
@@ -107,12 +93,14 @@ def _v6_dividend_acts(
     cg_dist: str | None = "no",
     sched_d: str | None = "no",
 ) -> list[dict[str, object]]:
-    """A complete synthetic v6 live record: W-2 + 1099-INT (closure-backed
-    zero throughout, never a member) + 1099-DIV + every declaration
-    Schedule B / the QDCG worksheet can consume, so one run can be checked
-    against both simultaneously — the composition neither
-    tests/test_dsbs_t2_schedule_b.py (v5, no QDCG) nor
-    tests/test_dsbs_t3_line16_coordinator.py (v6, no Schedule B attachment)
+    """A synthetic live record, finished onto the current core: W-2 + 1099-INT (closure-backed
+    zero throughout, never a member) + 1099-DIV + the Part III answers Schedule
+    B reads and the capital-gain-distributions declaration line 16 reads (the
+    ``schedule-d-required`` declaration is still recorded, but line 16 reads
+    the Exception 1 conclusion instead), so one run can be checked against
+    both simultaneously — the composition neither
+    tests/test_dsbs_t2_schedule_b.py (no line 16) nor
+    tests/test_dsbs_t3_line16_coordinator.py (no Schedule B attachment)
     exercises.
     """
     acts: list[dict[str, object]] = []
@@ -121,15 +109,15 @@ def _v6_dividend_acts(
         acts.append(_live_act(len(acts), kind, payload))
 
     for name in (
-        "w2.bundle.v3.json",
+        "w2.bundle.json",
         "f1099int.bundle.json",
         "interest_composition.bundle.json",
-        "core_calculations.bundle.v2.json",
+        "core_calculations.bundle.json",
         "f1099div.bundle.json",
         "scheduleb.bundle.json",
         "qdcg.bundle.json",
     ):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text())})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t4.employer", "kind": "tax.us.employer", "label": "Synthetic employer"}})
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.dsbs.t4.w2", "kind": "tax.us.w2-slip", "label": "Synthetic W-2 slip"}})
@@ -218,10 +206,20 @@ def _v6_dividend_acts(
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    adoption = _act("adopt-core-v6-current.json")
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    withhold = tuple(
+        symbol for symbol, value in (
+            (FOREIGN_ACCOUNT_SYMBOL, foreign_account), (FOREIGN_TRUST_SYMBOL, foreign_trust),
+            (COUNTRY_SYMBOL, country), (CG_DIST_SYMBOL, cg_dist), (SCHED_D_SYMBOL, sched_d),
+        )
+        if value is None
+    )
+    finished = finish(acts, note="demo.dsbs.t4", withhold=withhold, actor=USER)
+    for symbol in withhold:
+        assert not any(
+            str(act["payload"].get("finding", {}).get("fact_id", "")).startswith(symbol + "|")
+            for act in finished
+        ), symbol
+    return finished
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
@@ -231,7 +229,7 @@ def _run(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
             WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
             workspace_revision=len(acts), run_scope=SCOPE, scope_user=USER,
             request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-            surface=_surface(), output_name="out.json",
+            surface=core_v1.SURFACE, output_name="out.json",
         )
         assert result.refusal is None, result.refusal
         assert result.output_path is not None
@@ -243,12 +241,12 @@ def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 class ClosureAndLineNineConfirmation(unittest.TestCase):
-    """Deliverable 1: under the v6 pin specifically, the 1099-DIV closure
-    mappings honestly close and line-9 v2 absorbs 3b."""
+    """Deliverable 1: the 1099-DIV closure mappings honestly close and line
+    9 absorbs 3b."""
 
     def test_closed_empty_both_boxes_publish_honest_zero_pinning_closure(self) -> None:
         report = _run(
-            _v6_dividend_acts(box1a=None, box1b=None),
+            _dividend_acts(box1a=None, box1b=None),
             "demo.dsbs.t4.closure.empty",
         )
         rows = _by_artifact(report)
@@ -272,7 +270,7 @@ class ClosureAndLineNineConfirmation(unittest.TestCase):
         # directly with SOURCE_SET_UNCLOSED — line 3a's box1a sibling is
         # wholly unaffected (per-box closure independence).
         report = _run(
-            _v6_dividend_acts(box1a=120, box1b=80, close_1b=False),
+            _dividend_acts(box1a=120, box1b=80, close_1b=False),
             "demo.dsbs.t4.closure.open",
         )
         rows = _by_artifact(report)
@@ -282,9 +280,9 @@ class ClosureAndLineNineConfirmation(unittest.TestCase):
         self.assertEqual(rows[LINE_3A_RULE]["code"], "SOURCE_SET_UNCLOSED")
         self.assertEqual(rows[LINE_3A_RULE]["missing"], ["tax.us.2025.f1099div.1b"])
 
-    def test_line9_v2_pins_ordinary_dividends_into_total_income_under_v6(self) -> None:
+    def test_line9_pins_ordinary_dividends_into_total_income(self) -> None:
         report = _run(
-            _v6_dividend_acts(box1a=120, box1b=80),
+            _dividend_acts(box1a=120, box1b=80),
             "demo.dsbs.t4.line9",
         )
         rows = _by_artifact(report)
@@ -302,7 +300,7 @@ class ScheduleBRequiredWithQdcgWorksheet(unittest.TestCase):
 
     def test_schedule_b_publishes_required_and_line16_publishes_worksheet(self) -> None:
         report = _run(
-            _v6_dividend_acts(
+            _dividend_acts(
                 box1a=2000, box1b=600,
                 foreign_account="no", foreign_trust="no",
                 cg_dist="no", sched_d="no",
@@ -322,7 +320,10 @@ class ScheduleBRequiredWithQdcgWorksheet(unittest.TestCase):
         self.assertEqual(line16["disposition"], "published")
         line16_pins = {p["id"] for p in line16["pins"]}
         self.assertIn("demo.dsbs.t4.finding.cg-dist", line16_pins)
-        self.assertIn("demo.dsbs.t4.finding.sched-d", line16_pins)
+        # Schedule D's requirement reaches line 16 as the Exception 1
+        # conclusion; the taxpayer schedule-d-required answer is not read.
+        self.assertIn(rows[SCHED_D_CONCLUSION_RULE]["finding_id"], line16_pins)
+        self.assertNotIn("demo.dsbs.t4.finding.sched-d", line16_pins)
         self.assertIn(rows[LINE_3A_RULE]["finding_id"], line16_pins)
 
 
@@ -337,7 +338,7 @@ class ScheduleBNotRequiredWithQdcgWorksheet(unittest.TestCase):
 
     def test_schedule_b_inapplicable_and_line16_publishes_ordinary_path(self) -> None:
         report = _run(
-            _v6_dividend_acts(
+            _dividend_acts(
                 box1a=None, box1b=None,
                 foreign_account="no", foreign_trust="no",
                 cg_dist=None, sched_d=None,

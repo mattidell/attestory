@@ -228,8 +228,13 @@ def answers_for(status: str, t_age: bool | None, t_blind: bool | None,
     return found
 
 
-def execute(core: Any, acts: Acts, run_id: str) -> dict[str, Any]:
-    """probe.execute, plus the blocked-field sentences the surface table needs."""
+def execute(core: Any, acts: Acts, run_id: str, withhold: tuple[str, ...] = ()) -> dict[str, Any]:
+    """probe.execute, plus the blocked-field sentences the surface table needs.
+
+    ``withhold`` names return-level answers the case leaves unanswered on
+    purpose. Since Stage 2A the finish completes a list from a base return
+    that answers them; a withheld answer is never copied.
+    """
     pr = probe()
     h = pr.harness()
     surface = core.surface()
@@ -238,7 +243,7 @@ def execute(core: Any, acts: Acts, run_id: str) -> dict[str, Any]:
             finished = h._handover(
                 h._finish(pr.readopt(acts, core), package_path=core.package_path,
                           package_version=core.version, release_path=core.release_path,
-                          release_version=core.release_version, note=run_id),
+                          release_version=core.release_version, note=run_id, withhold=withhold),
                 surface=surface, reconfirm=True)
             with tempfile.TemporaryDirectory() as tmp:
                 outcome = h.live_coordinate_run(
