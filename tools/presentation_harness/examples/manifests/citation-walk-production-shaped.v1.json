@@ -25,18 +25,18 @@
     { "id": "line-3a-published", "check": "dom-text-present", "params": { "selector": "#line-3a .line-value", "expected_text": "600" } },
     { "id": "line-3b-published", "check": "dom-text-present", "params": { "selector": "#line-3b .line-value", "expected_text": "2000" } },
     { "id": "line-9-published", "check": "dom-text-present", "params": { "selector": "#line-9 .line-value", "expected_text": "93234" } },
-    { "id": "line-11-published", "check": "dom-text-present", "params": { "selector": "#line-11 .line-value", "expected_text": "93234" } },
-    { "id": "line-12-published", "check": "dom-text-present", "params": { "selector": "#line-12 .line-value", "expected_text": "15000" } },
-    { "id": "line-15-published", "check": "dom-text-present", "params": { "selector": "#line-15 .line-value", "expected_text": "78234" } },
-    { "id": "line-16-published", "check": "dom-text-present", "params": { "selector": "#line-16 .line-value", "expected_text": "12222" } },
+    { "id": "line-11-published", "check": "dom-text-present", "params": { "selector": "#line-11a .line-value", "expected_text": "93234" } },
+    { "id": "line-12-published", "check": "dom-text-present", "params": { "selector": "#line-12e .line-value", "expected_text": "15750" } },
+    { "id": "line-15-published", "check": "dom-text-present", "params": { "selector": "#line-15 .line-value", "expected_text": "77484" } },
+    { "id": "line-16-published", "check": "dom-text-present", "params": { "selector": "#line-16 .line-value", "expected_text": "11917" } },
     { "id": "line-16-badge-contrast", "check": "computed-style-contrast", "params": { "selector": "#line-16 .badge" } },
 
     { "id": "interest-source-a-label", "check": "dom-text-present", "params": { "selector": "#line-2b-src-0 .citation-label", "expected_text": "1099-INT box 1 — Synthetic First Bank" } },
     { "id": "interest-source-b-label", "check": "dom-text-present", "params": { "selector": "#line-2b-src-1 .citation-label", "expected_text": "1099-INT box 1 — Synthetic Second Credit Union" } },
-    { "id": "schedule-b-reuse-backlink", "check": "dom-text-present", "params": { "selector": "#line-2b-src-0-detail", "expected_text": "also cited in Part I: Interest (box-1 / 1099-INT family)" } },
-    { "id": "citation-keyboard-focus-reachable", "check": "keyboard-focus-reachable", "params": { "selector": "#line-11-src-0", "tab_presses": 2 } },
+    { "id": "schedule-b-reuse-backlink", "check": "dom-text-present", "params": { "selector": "#line-2b-src-0-detail", "expected_text": "also cited in Part I: Taxable Interest" } },
+    { "id": "citation-keyboard-focus-reachable", "check": "keyboard-focus-reachable", "params": { "selector": "#line-eic-a-1-src-0", "tab_presses": 2 } },
 
-    { "id": "schedule-b-part-i-heading", "check": "dom-text-present", "params": { "selector": "#tax\\.us\\.2025\\.rule\\.attachment\\.schedule-b", "expected_text": "Part I: Interest (box-1 / 1099-INT family)" } },
+    { "id": "schedule-b-part-i-heading", "check": "dom-text-present", "params": { "selector": "#tax\\.us\\.2025\\.rule\\.attachment\\.schedule-b", "expected_text": "Part I: Taxable Interest" } },
     { "id": "schedule-b-part-ii-heading", "check": "dom-text-present", "params": { "selector": "#tax\\.us\\.2025\\.rule\\.attachment\\.schedule-b", "expected_text": "Part II: Ordinary Dividends (box-1a / 1099-DIV family)" } }
   ],
   "tamper_cases": [

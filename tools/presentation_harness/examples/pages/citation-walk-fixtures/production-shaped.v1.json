@@ -118,10 +118,14 @@
     "demo.presentation-l2.finding.box1a": "1099-DIV \u2014 Synthetic dividend payer",
     "demo.presentation-l2.finding.box1b": "1099-DIV \u2014 Synthetic dividend payer",
     "demo.presentation-l2.finding.cg-dist": "Whether the taxpayer has capital-gain distributions to declare for 2025",
+    "demo.presentation-l2.finding.div-box4": "Federal income tax withheld in box 4 of one logical Form 1099-DIV statement instance furnished by a payer for 2025; same payer/statement/tax-year identity as box 1a, box 2a, box 7, and box 12 on the same statement, but a separate fact and a separate family. Nonnegative source amount only.",
     "demo.presentation-l2.finding.int1": "1099-INT box 1 \u2014 Synthetic First Bank",
+    "demo.presentation-l2.finding.int1-box4": "Federal income tax withheld in box 4 of one logical Form 1099-INT statement instance furnished by a payer for 2025; same payer/statement/tax-year identity as box 1, box 3, box 8, and box 10 on the same statement, but a separate fact and a separate family. Nonnegative source amount only.",
     "demo.presentation-l2.finding.int2": "1099-INT box 1 \u2014 Synthetic Second Credit Union",
+    "demo.presentation-l2.finding.int2-box4": "Federal income tax withheld in box 4 of one logical Form 1099-INT statement instance furnished by a payer for 2025; same payer/statement/tax-year identity as box 1, box 3, box 8, and box 10 on the same statement, but a separate fact and a separate family. Nonnegative source amount only.",
     "demo.presentation-l2.finding.rounding": "How amounts were rounded for 2025 federal income tax",
     "demo.presentation-l2.finding.status": "Filing status for tax year 2025",
+    "demo.presentation-l2.finding.w2-box2": "Federal income tax withheld in box 2 of one W-2 slip",
     "demo.presentation-l2.finding.wages": "W-2 \u2014 Synthetic employer, box 1",
     "demo.probe.direct-ftc-scope.no-line17-schedule2-additional": "Direct foreign-tax-credit scope component: Form 1040 line 17 / Schedule 2 additional tax affecting line 18 is absent for the bounded class.",
     "demo.probe.direct-ftc-scope.no-sch3-line2": "Direct foreign-tax-credit scope component: Schedule 3 Part I line 2 credit is absent for the bounded class.",
@@ -145,6 +149,7 @@
     "demo.probe.sched1-scope.no-line25-other-adjustments": "Schedule 1 line 25 other adjustments is not present for tax year 2025.",
     "demo.sdd.can-be-claimed": "Taxpayer assertion: someone else can claim the taxpayer, or the spouse on a joint return, as a dependent for 2025 -- governs the whole return's Form 1040 line 12e under the Standard Deduction Worksheet for Dependents.",
     "demo.sdd.parts-ii-iv": "Taxpayer assertion: the return claims no deduction for qualified tips, qualified overtime compensation or qualified passenger vehicle loan interest (Schedule 1-A Parts II-IV).",
+    "demo.sfa.answer.cov.nsb4": "Whether the filer received a 2025 Form 1099-B or substitute statement that shows federal income tax withheld in box 4 and reports no closed sale, other than a statement whose box 4 you already entered, with or without a sale.",
     "demo.sfa.answer.form8949": "whether the return has no Form 8949 transactions or adjustments.",
     "demo.ssa.line2a.no-amt-form-6251": "Whether Form 6251 needs none of your tax-exempt interest",
     "demo.ssa.line2a.no-child-income-election": "Whether you made no election to report a child's tax-exempt interest on your return",
@@ -183,11 +188,18 @@
     "tax.us.2025.citation.form1040.line-20": "Other nonrefundable credits from Schedule 3",
     "tax.us.2025.citation.form1040.line-22": "Tax after nonrefundable credits",
     "tax.us.2025.citation.form1040.line-24": "Total tax",
+    "tax.us.2025.citation.form1040.line-25a": "Federal income tax withheld from Form(s) W-2",
+    "tax.us.2025.citation.form1040.line-25b": "Federal income tax withheld from Form(s) 1099",
     "tax.us.2025.citation.form1040.line-25c": "Federal income tax withheld from other forms",
+    "tax.us.2025.citation.form1040.line-25d": "Total federal income tax withheld",
     "tax.us.2025.citation.form1040.line-26": "2025 estimated tax payments",
     "tax.us.2025.citation.form1040.line-2a": "Tax-exempt interest",
     "tax.us.2025.citation.form1040.line-2b": "Taxable interest",
     "tax.us.2025.citation.form1040.line-32": "Total other payments and refundable credits",
+    "tax.us.2025.citation.form1040.line-33": "Total payments",
+    "tax.us.2025.citation.form1040.line-34": "Overpayment",
+    "tax.us.2025.citation.form1040.line-35a": "Refund",
+    "tax.us.2025.citation.form1040.line-37": "Amount you owe",
     "tax.us.2025.citation.form1040.line-38": "Estimated tax penalty",
     "tax.us.2025.citation.form1040.line-3a": "Qualified dividends",
     "tax.us.2025.citation.form1040.line-3b": "Ordinary dividends",
@@ -7044,7 +7056,26 @@
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Federal income tax withheld from Form(s) W-2",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-25a-src-0"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) W-2",
+          "pinId": "demo.presentation-l2.finding.w2-box2",
+          "pinVersion": "v1",
+          "siteId": "line-25a-src-1"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) W-2",
+          "pinId": "demo.presentation-l2.finding.wages",
+          "pinVersion": "v1",
+          "siteId": "line-25a-src-2"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line25a",
         "citation": {
@@ -7093,20 +7124,143 @@
       },
       "id": "line-25a",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0."
-          }
-        ]
+        "act": {
+          "finding": {
+            "id": "finding:derived:61a671d48bf1829f979e9e63",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-25a",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line25a",
+                "role": "computation",
+                "version": "v3"
+              },
+              {
+                "id": "demo.presentation-l2.closure.w2",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.w2-box2",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.wages",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.roaot1.closure.demo.odc.complete.w2box2",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.w2",
+                "role": "package",
+                "version": "v4"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.w2-box2",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.w2",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.w2-box2",
+                "role": "package",
+                "version": "v1"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line25a",
+            "value": "0",
+            "version": "v1"
+          },
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "computed_zero",
+        "value": 0
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.box1a",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-0"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.div-box4",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-1"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.int1",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-2"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.int1-box4",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-3"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.int2",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-4"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.int2-box4",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-5"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-6"
+        },
+        {
+          "context": "Federal income tax withheld from Form(s) 1099",
+          "pinId": "demo.sfa.answer.cov.nsb4",
+          "pinVersion": "v1",
+          "siteId": "line-25b-src-7"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line25b",
         "citation": {
@@ -7155,16 +7309,366 @@
       },
       "id": "line-25b",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
-          }
-        ]
+        "act": {
+          "finding": {
+            "id": "finding:derived:2001dd0621e4db149eb67940",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-25b",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line25b",
+                "role": "computation",
+                "version": "v11"
+              },
+              {
+                "id": "demo.fk.ssa.reconfirm",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.fw.g.closure.box4",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.fw.ssa.closure.box6",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.ira.closure",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.closure.div1a",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.closure.int-b1",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.box1a",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.div-box4",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.int1",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.int1-box4",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.int2",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.int2-box4",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.roaot1.closure.demo.roaot1.f1099div-b4.268",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.roaot1.closure.demo.roaot1.f1099int-b4.265",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.roaot1.closure.demo.roaot1.f1099r-b4.271",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "demo.ug.closure.box1",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "f1099k.box4.closure.0382ee23510461d24b3df5b3",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:1437dd65c90620aa59155e96",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:180066e95ba3d7e270610f91",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:209bfc803029a90947bc3228",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:2282431beb8e2b6d5a91367a",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:2288a8ca211c7168412140d2",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:260e46a7bce9e7a991e19f3b",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:313234b9cf5311fc1c894591",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:3fe84df2c160a50e97b064c5",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:4811d1211cab2f4bc97e77c5",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:4cbed204ed3656d30f8006e5",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:5fdc9614142567794a6a3763",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:6ae1f230062319a65137b044",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:6c7d689c26d174d05505f8f7",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:756df8a63810f8a7d5a95c93",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:9b4db5b92843e9a07d2b8d6f",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:a39a7ddad353955baa6a0f19",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:c21357dd32fff3c39546553f",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:c99fbc3363f2a235e5beb6f2",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099div-1a",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099div-b4",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099g-1",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099g-b4",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099int-b1",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099int-b4",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099k-b4",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099r-box4",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.f1099r-ira-fully-taxable",
+                "role": "package",
+                "version": "v3"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.ssa1099-b6",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.closure-mapping.ssa1099-benefits",
+                "role": "package",
+                "version": "v3"
+              },
+              {
+                "id": "tax.us.2025.f1099div.1a",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099div.b4",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099g.1",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099g.b4",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099int.b1",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099int.b4",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099k.b4",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099r.box4",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.f1099r.ira-fully-taxable",
+                "role": "package",
+                "version": "v2"
+              },
+              {
+                "id": "tax.us.2025.ssa1099.b6",
+                "role": "package",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.ssa1099.benefits",
+                "role": "package",
+                "version": "v2"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line25b",
+            "value": "0",
+            "version": "v1"
+          },
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "computed_zero",
+        "value": 0
       }
     },
     {
@@ -7273,7 +7777,68 @@
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.box1a",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-0"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.div-box4",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-1"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.int1",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-2"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.int1-box4",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-3"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.int2",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-4"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.int2-box4",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-5"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-6"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.w2-box2",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-7"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.presentation-l2.finding.wages",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-8"
+        },
+        {
+          "context": "Total federal income tax withheld",
+          "pinId": "demo.sfa.answer.cov.nsb4",
+          "pinVersion": "v1",
+          "siteId": "line-25d-src-9"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line25d",
         "citation": {
@@ -7322,19 +7887,64 @@
       },
       "id": "line-25d",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0."
+        "act": {
+          "finding": {
+            "id": "finding:derived:c2aa48d8088f24150a40d8b3",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-25d",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line25d",
+                "role": "computation",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:2001dd0621e4db149eb67940",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:61a671d48bf1829f979e9e63",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:7cec35957b7fece9984ec17a",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line25d",
+            "value": "0",
+            "version": "v1"
           },
-          {
-            "sentence": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
-          }
-        ]
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "computed_zero",
+        "value": 0
       }
     },
     {
@@ -9025,7 +9635,416 @@
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Total payments",
+          "pinId": "demo.ccr.taxpayer-age",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-0"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ccr.taxpayer-blind",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-1"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.cgd.t2.finding.c1",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-2"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.cgd.t2.finding.c2",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-3"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.cgd.t2.finding.c3",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-4"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.cgd.t2.finding.c4",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-5"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.no-other-dependent",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-6"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.no-other-refundable-credits",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-7"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.no-puerto-rico-or-4563-exclusion",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-8"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.no-unsupported-situations",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-9"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.box1a",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-10"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.box1b",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-11"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.cg-dist",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-12"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.div-box4",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-13"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.int1",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-14"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.int1-box4",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-15"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.int2",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-16"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.int2-box4",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-17"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-18"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.status",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-19"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.w2-box2",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-20"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.presentation-l2.finding.wages",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-21"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.direct-ftc-scope.no-line17-schedule2-additional",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-22"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line2",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-23"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line3",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-24"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line4",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-25"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line5",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-26"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line6",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-27"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.f1098.no-mortgage-statement",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-28"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.qbi-no-deduction-declared",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-29"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line11-educator",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-30"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line12-business-expenses",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-31"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line13-hsa",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-32"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line14-moving",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-33"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line15-deductible-se",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-34"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line16-se-retirement",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-35"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line17-se-health",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-36"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line18-penalty",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-37"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line19-alimony-paid",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-38"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line20-ira-deduction",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-39"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line23-archer-msa",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-40"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.probe.sched1-scope.no-line25-other-adjustments",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-41"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.sdd.can-be-claimed",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-42"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.sdd.parts-ii-iv",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-43"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.sfa.answer.cov.nsb4",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-44"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.sfa.answer.form8949",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-45"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-amt-form-6251",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-46"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-child-income-election",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-47"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-credit-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-48"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-deduction-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-49"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-f1099int-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-50"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-f1099oid-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-51"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-premium-adjustment",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-52"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.line2a.no-unreported-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-53"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.scope.no-form-2555",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-54"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ssa.scope.no-rrb-or-foreign-social-benefit",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-55"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.t2.estimated",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-56"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-f1099g-box2-state-refund",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-57"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-f1099g-other-payment-classes",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-58"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-sch1-line1-taxable-refunds",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-59"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-sch1-line2a-alimony",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-60"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-sch1-line3-business",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-61"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-sch1-line4-other-gains",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-62"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-sch1-line5-rental",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-63"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-sch1-line6-farm",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-64"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.scope.no-unemployment-repayment",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-65"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.ug.sd-boundary.no-inbound-capital-loss-carryovers",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-66"
+        },
+        {
+          "context": "Total payments",
+          "pinId": "demo.w2g.scope.other-income",
+          "pinVersion": "v1",
+          "siteId": "line-33-src-67"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line33",
         "citation": {
@@ -9073,23 +10092,483 @@
       },
       "id": "line-33",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0."
+        "act": {
+          "finding": {
+            "id": "finding:derived:9d0c2e6854d5144e6f7ffb86",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-33",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line33",
+                "role": "computation",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:22d5d77203bfbaf41f96ad8a",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:c2aa48d8088f24150a40d8b3",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:ca5d7eb3b1d114e274182b3e",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line33",
+            "value": "0",
+            "version": "v1"
           },
-          {
-            "sentence": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
-          }
-        ]
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "computed_zero",
+        "value": 0
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ccr.taxpayer-age",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-0"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ccr.taxpayer-blind",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-1"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.cgd.t2.finding.c1",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-2"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.cgd.t2.finding.c2",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-3"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.cgd.t2.finding.c3",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-4"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.cgd.t2.finding.c4",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-5"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.no-other-dependent",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-6"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.no-other-refundable-credits",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-7"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.no-puerto-rico-or-4563-exclusion",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-8"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.no-unsupported-situations",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-9"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.box1a",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-10"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.box1b",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-11"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.cg-dist",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-12"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.div-box4",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-13"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.int1",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-14"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.int1-box4",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-15"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.int2",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-16"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.int2-box4",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-17"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-18"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.status",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-19"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.w2-box2",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-20"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.presentation-l2.finding.wages",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-21"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.direct-ftc-scope.no-line17-schedule2-additional",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-22"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line2",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-23"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line3",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-24"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line4",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-25"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line5",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-26"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line6",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-27"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.f1098.no-mortgage-statement",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-28"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.qbi-no-deduction-declared",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-29"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line11-educator",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-30"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line12-business-expenses",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-31"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line13-hsa",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-32"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line14-moving",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-33"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line15-deductible-se",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-34"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line16-se-retirement",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-35"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line17-se-health",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-36"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line18-penalty",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-37"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line19-alimony-paid",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-38"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line20-ira-deduction",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-39"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line23-archer-msa",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-40"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.probe.sched1-scope.no-line25-other-adjustments",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-41"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.sdd.can-be-claimed",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-42"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.sdd.parts-ii-iv",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-43"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.sfa.answer.cov.nsb4",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-44"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.sfa.answer.form8949",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-45"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-amt-form-6251",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-46"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-child-income-election",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-47"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-credit-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-48"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-deduction-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-49"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-f1099int-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-50"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-f1099oid-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-51"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-premium-adjustment",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-52"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.line2a.no-unreported-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-53"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.scope.no-form-2555",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-54"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ssa.scope.no-rrb-or-foreign-social-benefit",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-55"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.t2.estimated",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-56"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.t2.no21",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-57"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-f1099g-box2-state-refund",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-58"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-f1099g-other-payment-classes",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-59"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-sch1-line1-taxable-refunds",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-60"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-sch1-line2a-alimony",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-61"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-sch1-line3-business",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-62"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-sch1-line4-other-gains",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-63"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-sch1-line5-rental",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-64"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-sch1-line6-farm",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-65"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.scope.no-unemployment-repayment",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-66"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.ug.sd-boundary.no-inbound-capital-loss-carryovers",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-67"
+        },
+        {
+          "context": "Overpayment",
+          "pinId": "demo.w2g.scope.other-income",
+          "pinVersion": "v1",
+          "siteId": "line-34-src-68"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line34-overpaid",
         "citation": {
@@ -9137,23 +10616,477 @@
       },
       "id": "line-34",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0."
+        "act": {
+          "finding": {
+            "id": "finding:derived:bbe9af2afcb1af2ad7140d9d",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-34",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line34",
+                "role": "computation",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:966dc501393d023182ccbc29",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:9d0c2e6854d5144e6f7ffb86",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line34-overpaid",
+            "value": "0",
+            "version": "v1"
           },
-          {
-            "sentence": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
-          }
-        ]
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "computed_zero",
+        "value": 0
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Refund",
+          "pinId": "demo.ccr.taxpayer-age",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-0"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ccr.taxpayer-blind",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-1"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.cgd.t2.finding.c1",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-2"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.cgd.t2.finding.c2",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-3"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.cgd.t2.finding.c3",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-4"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.cgd.t2.finding.c4",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-5"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.no-other-dependent",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-6"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.no-other-refundable-credits",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-7"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.no-puerto-rico-or-4563-exclusion",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-8"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.no-unsupported-situations",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-9"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.box1a",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-10"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.box1b",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-11"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.cg-dist",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-12"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.div-box4",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-13"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.int1",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-14"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.int1-box4",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-15"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.int2",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-16"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.int2-box4",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-17"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-18"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.status",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-19"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.w2-box2",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-20"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.presentation-l2.finding.wages",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-21"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.direct-ftc-scope.no-line17-schedule2-additional",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-22"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line2",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-23"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line3",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-24"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line4",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-25"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line5",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-26"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line6",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-27"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.f1098.no-mortgage-statement",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-28"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.qbi-no-deduction-declared",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-29"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line11-educator",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-30"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line12-business-expenses",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-31"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line13-hsa",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-32"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line14-moving",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-33"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line15-deductible-se",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-34"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line16-se-retirement",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-35"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line17-se-health",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-36"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line18-penalty",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-37"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line19-alimony-paid",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-38"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line20-ira-deduction",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-39"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line23-archer-msa",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-40"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.probe.sched1-scope.no-line25-other-adjustments",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-41"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.sdd.can-be-claimed",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-42"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.sdd.parts-ii-iv",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-43"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.sfa.answer.cov.nsb4",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-44"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.sfa.answer.form8949",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-45"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-amt-form-6251",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-46"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-child-income-election",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-47"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-credit-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-48"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-deduction-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-49"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-f1099int-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-50"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-f1099oid-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-51"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-premium-adjustment",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-52"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.line2a.no-unreported-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-53"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.scope.no-form-2555",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-54"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ssa.scope.no-rrb-or-foreign-social-benefit",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-55"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.t2.estimated",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-56"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.t2.no21",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-57"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-f1099g-box2-state-refund",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-58"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-f1099g-other-payment-classes",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-59"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-sch1-line1-taxable-refunds",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-60"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-sch1-line2a-alimony",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-61"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-sch1-line3-business",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-62"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-sch1-line4-other-gains",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-63"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-sch1-line5-rental",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-64"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-sch1-line6-farm",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-65"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.scope.no-unemployment-repayment",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-66"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.ug.sd-boundary.no-inbound-capital-loss-carryovers",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-67"
+        },
+        {
+          "context": "Refund",
+          "pinId": "demo.w2g.scope.other-income",
+          "pinVersion": "v1",
+          "siteId": "line-35a-src-68"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line35a-refunded",
         "citation": {
@@ -9201,23 +11134,477 @@
       },
       "id": "line-35a",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0."
+        "act": {
+          "finding": {
+            "id": "finding:derived:fc98fd386942592cdd1c08f8",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-35a",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line35a",
+                "role": "computation",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:33fe33762b6fa90e27f2533f",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:bbe9af2afcb1af2ad7140d9d",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line35a-refunded",
+            "value": "0",
+            "version": "v1"
           },
-          {
-            "sentence": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
-          }
-        ]
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "computed_zero",
+        "value": 0
       }
     },
     {
-      "citationSites": [],
+      "citationSites": [
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ccr.taxpayer-age",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-0"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ccr.taxpayer-blind",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-1"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.cgd.t2.finding.c1",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-2"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.cgd.t2.finding.c2",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-3"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.cgd.t2.finding.c3",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-4"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.cgd.t2.finding.c4",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-5"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.no-other-dependent",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-6"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.no-other-refundable-credits",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-7"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.no-puerto-rico-or-4563-exclusion",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-8"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.no-unsupported-situations",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-9"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.box1a",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-10"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.box1b",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-11"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.cg-dist",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-12"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.div-box4",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-13"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.int1",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-14"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.int1-box4",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-15"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.int2",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-16"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.int2-box4",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-17"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.rounding",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-18"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.status",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-19"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.w2-box2",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-20"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.presentation-l2.finding.wages",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-21"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.direct-ftc-scope.no-line17-schedule2-additional",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-22"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line2",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-23"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line3",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-24"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line4",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-25"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line5",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-26"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.direct-ftc-scope.no-sch3-line6",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-27"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.f1098.no-mortgage-statement",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-28"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.qbi-no-deduction-declared",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-29"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line11-educator",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-30"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line12-business-expenses",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-31"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line13-hsa",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-32"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line14-moving",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-33"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line15-deductible-se",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-34"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line16-se-retirement",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-35"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line17-se-health",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-36"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line18-penalty",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-37"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line19-alimony-paid",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-38"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line20-ira-deduction",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-39"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line23-archer-msa",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-40"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.probe.sched1-scope.no-line25-other-adjustments",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-41"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.sdd.can-be-claimed",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-42"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.sdd.parts-ii-iv",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-43"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.sfa.answer.cov.nsb4",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-44"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.sfa.answer.form8949",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-45"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-amt-form-6251",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-46"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-child-income-election",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-47"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-credit-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-48"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-deduction-using-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-49"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-f1099int-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-50"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-f1099oid-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-51"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-premium-adjustment",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-52"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.line2a.no-unreported-tax-exempt",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-53"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.scope.no-form-2555",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-54"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ssa.scope.no-rrb-or-foreign-social-benefit",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-55"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.t2.estimated",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-56"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.t2.no21",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-57"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-f1099g-box2-state-refund",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-58"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-f1099g-other-payment-classes",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-59"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-sch1-line1-taxable-refunds",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-60"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-sch1-line2a-alimony",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-61"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-sch1-line3-business",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-62"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-sch1-line4-other-gains",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-63"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-sch1-line5-rental",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-64"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-sch1-line6-farm",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-65"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.scope.no-unemployment-repayment",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-66"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.ug.sd-boundary.no-inbound-capital-loss-carryovers",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-67"
+        },
+        {
+          "context": "Amount you owe",
+          "pinId": "demo.w2g.scope.other-income",
+          "pinVersion": "v1",
+          "siteId": "line-37-src-68"
+        }
+      ],
       "field": {
         "binds_symbol": "tax.us.2025.payments.line37-amount-owed",
         "citation": {
@@ -9265,19 +11652,58 @@
       },
       "id": "line-37",
       "resolved": {
-        "act": null,
-        "activeCodes": [
-          "DEPENDENCY_ABSENT"
-        ],
-        "disposition": "blocked",
-        "reasons": [
-          {
-            "sentence": "Enter the federal income tax withheld in box 2 of each Form W-2 you or your spouse received for 2025. If box 2 is blank, enter $0."
+        "act": {
+          "finding": {
+            "id": "finding:derived:137b76ef789de72a0ed46bec",
+            "pins": [
+              {
+                "id": "tax.us.2025.package.core-calculations",
+                "role": "adoption",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.citation.form1040.line-37",
+                "role": "citation",
+                "version": "v1"
+              },
+              {
+                "id": "tax.us.2025.rule.form1040-line37",
+                "role": "computation",
+                "version": "v1"
+              },
+              {
+                "id": "demo.presentation-l2.finding.rounding",
+                "origin": "assertion",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:966dc501393d023182ccbc29",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "finding:derived:9d0c2e6854d5144e6f7ffb86",
+                "origin": "declared_default",
+                "role": "input",
+                "version": "v1"
+              },
+              {
+                "id": "round",
+                "role": "operation-semantics",
+                "version": "v1"
+              }
+            ],
+            "schema": "derived-finding.v1",
+            "symbol": "tax.us.2025.payments.line37-amount-owed",
+            "value": "11917",
+            "version": "v1"
           },
-          {
-            "sentence": "Enter the federal income tax withheld in box 4 of each Form 1099-INT you or your spouse received for 2025. If box 4 is blank, enter $0."
-          }
-        ]
+          "run_id": "demo.presentation-l2.production-shaped"
+        },
+        "disposition": "published_value",
+        "value": 11917
       }
     },
     {

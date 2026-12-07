@@ -2,7 +2,7 @@
 
 Synthetic in-repo fixtures only. Proves the production rules:
 
-- two separate rule-artifact.v7 citizens, each dispatched via
+- two separate rule-artifact.v1 citizens, each dispatched via
   ``evaluate_pairing_scoped_rule``, not one rule appending twice;
 - both gated on an ADR-0070 supportability verdict of True for the same
   pairing (Seam 3 producer may still be landing; this consumes the
@@ -67,7 +67,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONTENT = REPO_ROOT / "packages" / "content" / "tax" / "2025"
 FIXTURES = REPO_ROOT / "packages" / "sample_data" / "pairing_consequences"
 ASSOC_FIXTURES = REPO_ROOT / "packages" / "sample_data" / "identity_association"
-INCUMBENT_BUNDLE = CONTENT / "scheduleb-adjustment.accrued-interest.bundle.json"
 
 ADOPTION_PIN = {
     "role": "adoption",
@@ -557,7 +556,7 @@ class TestDeclaredExpressionControlsExecution(unittest.TestCase):
     ``dispatch_consequence_on_run`` (called from real ``_Run.attempt`` via
     ``run()``) publishes -- not silently keep publishing the old hardcoded
     number. This exercises the real production dispatch path
-    (``TestRunnerWiring``'s own pattern: a loaded ``rule-artifact.v7``
+    (``TestRunnerWiring``'s own pattern: a loaded ``rule-artifact.v1``
     content citizen run through ``run(ctx, schemas)``), not a second,
     hand-rolled evaluator.
     """
@@ -601,7 +600,7 @@ class TestDeclaredExpressionControlsExecution(unittest.TestCase):
         self.assertEqual(computation_pin["version"], "v2")
 
     def registry_validate_or_skip(self, schemas: DerivationSchemas, rule: dict[str, Any]) -> None:
-        # The rule-artifact.v7 schema constrains the closed op vocabulary,
+        # The rule-artifact.v1 schema constrains the closed op vocabulary,
         # not specific op combinations; a "multiply" value is exactly as
         # schema-valid as the incumbent "ref" value.  Validate here so a
         # future schema change that would reject this shape fails loudly

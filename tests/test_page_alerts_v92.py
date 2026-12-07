@@ -1,4 +1,4 @@
-"""Published core v92 draws line 6c and cites the Schedule 1 top entry.
+"""Published core v1 draws line 6c and cites the Schedule 1 top entry.
 
 Measured reason: five distinct act lists and the SSA-1099 guard each call
 the live coordinate run, and three saved pages are drawn in headless Chrome.
@@ -300,7 +300,7 @@ def _dump(page: Path, profile: Path) -> str:
     return done.stdout
 
 
-def test_line_6c_and_the_top_entry_on_published_v92() -> None:
+def test_line_6c_and_the_top_entry_on_core_v1() -> None:
     """Each distinct act list once, through the projection and the saved page.
 
     The wage return draws the zero sentence. Published Form 1099-K content

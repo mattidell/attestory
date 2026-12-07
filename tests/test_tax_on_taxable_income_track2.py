@@ -1,6 +1,6 @@
-"""Track 2: saved core v50 presentations and the explanation walk.
+"""Track 2: saved core v1 presentations and the explanation walk.
 
-The goldens are the presentation models ``live_coordinate_run`` writes.
+The presentations are the models ``live_coordinate_run`` writes.
 The walk uses that run's publications and the existing explanation walker.
 """
 
@@ -16,8 +16,6 @@ import unittest
 
 import pytest
 
-pytestmark = pytest.mark.live  # Full core v1 live_coordinate_run exceeds the 3s fast-lane budget.
-
 from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.explanation import ExplanationNode, explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
@@ -27,6 +25,8 @@ from packages.derivation.records import RECORD_STREAM_FILENAME
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish as _finish_v1
 import tests.test_tax_on_taxable_income_track1 as track1
+
+pytestmark = pytest.mark.live  # Full core v1 live_coordinate_run exceeds the 3s fast-lane budget.
 
 ROOT = Path(__file__).resolve().parents[1]
 PRESENTATION = ROOT / "packages" / "sample_data" / "tax_on_taxable_income" / "presentation"
@@ -172,7 +172,7 @@ def _assert_no_machine_path(model: dict[str, Any]) -> None:
 
 
 class TaxOnTaxableIncomeTrack2Tests(unittest.TestCase):
-    def test_p1_presentation_golden_structural_equality(self) -> None:
+    def test_p1_presentation_validates_and_matches_tax_numbers(self) -> None:
         _raw, model, _pubs, _records_out = _present(_acts_p1(), RUN_P1)
         projected = project_presentation_v1(model)
         validate_presentation_model(projected)
@@ -183,7 +183,7 @@ class TaxOnTaxableIncomeTrack2Tests(unittest.TestCase):
         self.assertTrue(section.get("citationSites") or model.get("citationGroups"))
         _assert_no_machine_path(model)
 
-    def test_p2_presentation_golden_structural_equality(self) -> None:
+    def test_p2_presentation_validates_and_matches_tax_numbers(self) -> None:
         _raw, model, _pubs, _records_out = _present(_acts_p2(), RUN_P2)
         projected = project_presentation_v1(model)
         validate_presentation_model(projected)
@@ -219,7 +219,7 @@ class TaxOnTaxableIncomeTrack2Tests(unittest.TestCase):
         self.assertIn(track1.LINE12_CITE, _ids(nodes, "citation"))
         self.assertEqual([item for item in _ids(nodes, "parameter") if item.startswith("demo.")], [])
 
-    def test_p5_fresh_reload_reproduces_p1(self) -> None:
+    def test_p5_fresh_run_is_deterministic_and_adopts_core_v1(self) -> None:
         acts = _acts_p1()
         _raw, model, _pubs, records = _present(acts, RUN_P1)
         _raw2, model2, _pubs2, _records2 = _present(acts, RUN_P1)

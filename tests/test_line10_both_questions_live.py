@@ -53,7 +53,6 @@ def _adopt_v1(acts: rr.Acts, note: str) -> rr.Acts:
 
 @cache
 def _starts() -> dict[str, rr.Acts]:
-    from tests.helpers.current_core_returns import state_taxpayer_facts
     from tests.test_f1099k_personal_item_sale_track1 import Q5
     from tests.test_form_1099_k_income import _splice_many
 
@@ -64,7 +63,6 @@ def _starts() -> dict[str, rr.Acts]:
     h = rr._get_harness()
     base: rr.Acts = h.answer(h.opened(), **h.honest(set()))
     base = h.say(base, P + "f1099b.no-sale-box4-present", "no", "demo.l10bq.no-b")
-    base = list(state_taxpayer_facts(base, core="v88"))
     absence = [
         n for n in census.line10_rule(core)["selection"]["default"]["requires"]
         if n not in census.NOT_ABSENCE
@@ -186,9 +184,22 @@ def test_line10_asks_both_questions_with_open_1099k_family(state: str) -> None:
 
 def test_empty_start_names_both_closures_in_declaration_order() -> None:
     saved = _saved(CORE, EMPTY)
-    missing = _missing(saved)
-    assert missing[0] == P + "schedule1.line7-unemployment"
-    assert missing[-2:] == [UNEMPLOYMENT, FAMILY]
+    assert _missing(saved) == [
+        P + "schedule1.line7-unemployment",
+        P + "schedule1.line8b-gambling",
+        P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+        P + "schedule1-part1-scope.no-sch1-line2a-alimony",
+        ABSENCE,
+        P + "schedule1-part1-scope.no-sch1-line4-other-gains",
+        P + "schedule1-part1-scope.no-sch1-line5-rental",
+        P + "schedule1-part1-scope.no-sch1-line6-farm",
+        P + "w2g-scope.no-sch1-other-income-except-w2g",
+        P + "schedule1-part1-scope.no-unemployment-repayment",
+        P + "schedule1-part1-scope.no-f1099g-box2-state-refund",
+        P + "schedule1-part1-scope.no-f1099g-other-payment-classes",
+        UNEMPLOYMENT,
+        FAMILY,
+    ]
     assert {ABSENCE, UNEMPLOYMENT + ".source-closure", K_QUESTION} <= _questions(saved)
     assert sum(group["answerTarget"]["factTypeId"] == K_QUESTION
                for group in saved["model"]["questionGroups"]) == 1
@@ -260,16 +271,39 @@ def test_covered_wash_sale_keeps_the_original_subtotal_and_admission_codes() -> 
         *(P + f"rule.f1099b-covered-w-st-{column}-subtotal" for column in ("proceeds", "basis", "adjustment")),
         P + "rule.f1099b.covered-w-st-txn.admission-check",
     ]
+    expected_missing = [
+        P + "f1099b.covered-w-st.member-validation",
+        P + "f1099b.covered-w-st",
+    ]
     for rule in rules:
-        missing = _missing(saved, rule)
-        assert missing[-1] == P + "f1099b.covered-w-st", (rule, missing)
-        assert len(missing) >= 2, (rule, missing)
+        assert _missing(saved, rule) == expected_missing, rule
 
 
 def test_student_loan_closure_is_a_new_page_question_with_one_card() -> None:
     saved = _saved(CORE, STUDENT_LOAN)
     rule = P + "rule.sli-worksheet"
-    assert _missing(saved, rule)[-1] == P + "f1098e.1"
+    assert _missing(saved, rule) == [
+        "filing_status",
+        P + "income.total-income",
+        P + "schedule1-adjustments-scope.no-line11-educator",
+        P + "schedule1-adjustments-scope.no-line12-business-expenses",
+        P + "schedule1-adjustments-scope.no-line13-hsa",
+        P + "schedule1-adjustments-scope.no-line14-moving",
+        P + "schedule1-adjustments-scope.no-line15-deductible-se-effective",
+        P + "schedule1-adjustments-scope.no-line16-se-retirement",
+        P + "schedule1-adjustments-scope.no-line17-se-health",
+        P + "schedule1-adjustments-scope.no-line18-penalty",
+        P + "schedule1-adjustments-scope.no-line19-alimony-paid",
+        P + "schedule1-adjustments-scope.no-line20-ira-deduction",
+        P + "schedule1-adjustments-scope.no-line23-archer-msa",
+        P + "schedule1-adjustments-scope.no-line25-other-adjustments",
+        P + "sli-scope.legally-obligated-for-interest",
+        P + "sli-scope.no-form-2555-effective",
+        P + "sli-scope.no-form-4563-effective",
+        P + "sli-scope.no-puerto-rico-or-samoa-income-effective",
+        P + "sli-scope.not-claimed-as-dependent-effective",
+        P + "f1098e.1",
+    ]
     groups = saved["model"]["questionGroups"]
     assert sum(group["answerTarget"]["factTypeId"] == SLI_QUESTION for group in groups) == 1
     assert SLI_QUESTION in _questions(saved, "line-11a")

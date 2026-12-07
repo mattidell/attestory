@@ -192,6 +192,10 @@ def canonical_acts() -> list[dict[str, object]]:
     add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.foreign-trust", "tax.us.2025.scheduleb.foreign-trust|tax-year=2025", "no")})
     add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.cg-dist", "tax.us.2025.capital-gain-distributions|tax-year=2025", "no")})
     add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.sched-d", "tax.us.2025.schedule-d-required|tax-year=2025", "no")})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.w2-box2", "tax.us.2025.w2.box2-withholding|employer=demo.presentation-l2.employer,w2-slip=demo.presentation-l2.w2,tax-year=2025", 0)})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.int1-box4", "tax.us.2025.f1099int.box4-withholding|payer=demo.presentation-l2.bank1,statement=demo.presentation-l2.stmt1,tax-year=2025", 0)})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.int2-box4", "tax.us.2025.f1099int.box4-withholding|payer=demo.presentation-l2.bank2,statement=demo.presentation-l2.stmt2,tax-year=2025", 0)})
+    add("assertion", {"finding": _attested_finding("demo.presentation-l2.finding.div-box4", "tax.us.2025.f1099div.box4-withholding|payer=demo.presentation-l2.payer,statement=demo.presentation-l2.divstmt,tax-year=2025", 0)})
 
     closures = (
         ("demo.presentation-l2.closure.w2", "tax.us.2025.w2.source-closure", "demo.presentation-l2.w2.h1"),

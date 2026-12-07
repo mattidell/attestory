@@ -9,10 +9,8 @@ never at every resolved rule.
 These tests enter exclusively through ``live_coordinate_run`` from an
 authoritative act log -- never a preconstructed ``RunContext.authorization``
 shortcut, since Integration's coverage alone would bypass
-this exact path. All bodies are synthetic (mirrors
-``tests/test_frrs_t4_w2_live_integration.py``'s v3 fixture, package
-``tax.us.2025.package.core-calculations`` v3, single rule-schema entrypoint
-``tax.us.2025.rule.form1040-line16``).
+this exact path. All bodies are synthetic on canonical core ``v1``
+(package ``tax.us.2025.package.core-calculations`` ``v1``).
 """
 
 from __future__ import annotations
@@ -73,13 +71,13 @@ def _live_act(index: int, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _v3_authoritative_acts() -> list[dict[str, Any]]:
+def _v1_authoritative_acts() -> list[dict[str, Any]]:
     return _finish_v1(base_return(), note="demo.auth.core-v1", actor=USER)
 
 
 @cache
-def _v3_universe() -> str:
-    """The real production digest for the v3 package's single rule root.
+def _v1_universe() -> str:
+    """The real production digest for the core v1 package's rule entrypoints.
 
     Independently recomputed (not copy-pasted from production) by asking
     ``resolve_production_package`` -- the same resolver ``live_coordinate_
@@ -93,7 +91,7 @@ def _v3_universe() -> str:
     ``authorization_closure.py``, and duplicating it here would just test
     a second implementation of the same thing).
     """
-    acts = _v3_authoritative_acts()
+    acts = _v1_authoritative_acts()
     graph = resolve_production_package(
         acts, run_scope=RUN_SCOPE, scope_user=USER, workspace_revision=len(acts), surface=_surface(),
     )
@@ -162,11 +160,11 @@ def _append_and_reread(acts: list[dict[str, Any]], workspace_dir: Path) -> tuple
 
 
 def _acts_with(*extra: Callable[[int], dict[str, Any]]) -> list[dict[str, Any]]:
-    """The v3 fixture's complete authoritative log, plus extra acts appended
+    """The core v1 fixture's complete authoritative log, plus extra acts appended
     after the adoption act (position is irrelevant to the fold; only the
     supplied ``committed_against`` ordering among authorization acts
     matters, and the caller supplies that via ``index``)."""
-    acts = _v3_authoritative_acts()
+    acts = _v1_authoritative_acts()
     for factory in extra:
         acts.append(factory(len(acts)))
     return acts
@@ -187,7 +185,7 @@ class LiveAuthorizationCorrectAndWrongTaxpayer(unittest.TestCase):
             return result, report
 
     def test_correct_taxpayer_and_year_admits_and_publishes(self) -> None:
-        universe = _v3_universe()
+        universe = _v1_universe()
         acts = _acts_with(
             lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=USER, tax_year=SCOPE_YEAR, universe_id=universe),
         )
@@ -203,7 +201,7 @@ class LiveAuthorizationCorrectAndWrongTaxpayer(unittest.TestCase):
         """A grant naming a wrong
         taxpayer must never be resolved by picking that same taxpayer out
         of the grant itself."""
-        universe = _v3_universe()
+        universe = _v1_universe()
         acts = _acts_with(
             lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=WRONG_SUBJECT, tax_year=SCOPE_YEAR, universe_id=universe),
         )
@@ -217,7 +215,7 @@ class LiveAuthorizationCorrectAndWrongTaxpayer(unittest.TestCase):
         self.assertIn("tax.us.2025.tax.total-tax", published)
 
     def test_wrong_year_is_a_distinct_mismatch_from_wrong_taxpayer(self) -> None:
-        universe = _v3_universe()
+        universe = _v1_universe()
         acts = _acts_with(
             lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=USER, tax_year="2099", universe_id=universe),
         )
@@ -254,7 +252,7 @@ class DurableRunOutputCarriesAuthorization(unittest.TestCase):
             return result, report, presentation
 
     def test_durable_run_output_carries_current_status_and_grant_identity(self) -> None:
-        universe = _v3_universe()
+        universe = _v1_universe()
         acts = _acts_with(
             lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=USER, tax_year=SCOPE_YEAR, universe_id=universe),
         )
@@ -278,7 +276,7 @@ class DurableRunOutputCarriesAuthorization(unittest.TestCase):
         reader must be able to tell from the durable file alone that this
         run's authorization is not current, and which grant it was
         resolved against."""
-        universe = _v3_universe()
+        universe = _v1_universe()
         acts = _acts_with(
             lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=USER, tax_year=SCOPE_YEAR, universe_id=universe),
             lambda i: _end_act(i, grant_id="demo.auth.g1", ending="suspend"),
@@ -307,7 +305,7 @@ class LiveAuthorizationSuspendWithdraw(unittest.TestCase):
             return result, report
 
     def test_suspension_and_withdrawal_change_currentness_not_tax_arithmetic(self) -> None:
-        universe = _v3_universe()
+        universe = _v1_universe()
         admitted, admitted_report = self._run(
             _acts_with(lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=USER, tax_year=SCOPE_YEAR, universe_id=universe)),
             "demo.auth.suspend.baseline",
@@ -357,7 +355,7 @@ class LiveAuthorizationAbsentIsExplicitAndNonCurrent(unittest.TestCase):
         supply currentness. The calculation still proceeds -- tax arithmetic
         is unaffected, the same suspend/withdraw invariant this milestone
         already established -- but ``current`` must be False, not True."""
-        acts = _v3_authoritative_acts()
+        acts = _v1_authoritative_acts()
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             result = live_coordinate_run(
@@ -670,7 +668,7 @@ class ScopeDeclarationProducerFoldAndLiveResolutionAgree(unittest.TestCase):
     boundary: a producer citizen appended to and reread from a real
     ``ActLog``; the fold (``authorization.project``/
     ``resolve_for_composition``); and live resolution
-    (``live_coordinate_run``) against the real v3 fixture.
+    (``live_coordinate_run``) against the real core v1 fixture.
     """
 
     def test_scope_declaration_validates_against_its_published_schema(self) -> None:
@@ -728,7 +726,7 @@ class ScopeDeclarationProducerFoldAndLiveResolutionAgree(unittest.TestCase):
         entrypoint must not be able to shrink the reauthorization boundary
         away from what this run actually executes and publishes -- runtime
         unions rather
-        than replaces. The declared rule id here is not in the v3 package's
+        than replaces. The declared rule id here is not in the core v1 package's
         corpus at all, so it contributes nothing to the digest; the live
         boundary must still equal the no-declaration boundary exactly, and
         the run must still admit and publish.
@@ -736,7 +734,7 @@ class ScopeDeclarationProducerFoldAndLiveResolutionAgree(unittest.TestCase):
         Both act sequences are
         appended to and reread from a real ``ActLog`` before being fed to
         ``live_coordinate_run`` -- not hand-built and injected directly."""
-        universe = _v3_universe()
+        universe = _v1_universe()
         acts_no_scope = _acts_with(
             lambda i: _grant_act(i, grant_id="demo.auth.g1", subject_id=USER, tax_year=SCOPE_YEAR, universe_id=universe),
         )
@@ -781,12 +779,12 @@ class ScopeDeclarationProducerFoldAndLiveResolutionAgree(unittest.TestCase):
 
 
 @pytest.mark.live
-class ProductionResolverStillResolvesTheV3Package(unittest.TestCase):
+class ProductionResolverStillResolvesTheV1Package(unittest.TestCase):
     """A sanity check that the fixture used above is a real,
     independently resolvable package (not itself a test artifact)."""
 
-    def test_v3_resolves(self) -> None:
-        acts = _v3_authoritative_acts()
+    def test_v1_resolves(self) -> None:
+        acts = _v1_authoritative_acts()
         graph = resolve_production_package(
             acts, run_scope=RUN_SCOPE, scope_user=USER, workspace_revision=len(acts), surface=_surface(),
         )
