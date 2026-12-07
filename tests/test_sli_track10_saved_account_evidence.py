@@ -47,6 +47,22 @@ def _track8() -> Any:
     return module
 
 
+def _horizon_ids(acts: list[dict[str, Any]]) -> set[str]:
+    """Family-horizon citizen IDs introduced by horizon acts in ``acts``."""
+    ids: set[str] = set()
+    for entry in acts:
+        payload = entry.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        if "horizon_id" in payload:
+            ids.add(str(payload["horizon_id"]))
+        for key in ("horizon", "successor"):
+            sub = payload.get(key)
+            if isinstance(sub, dict) and "id" in sub:
+                ids.add(str(sub["id"]))
+    return ids
+
+
 def _save(name: str, acts: list[dict[str, Any]], surface: Any,
           selected_producers: tuple[str, ...] = (),
           experiment_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -721,8 +737,10 @@ class SavedAccountEvidence(unittest.TestCase):
                             if pin.get("role") == "input"))
         self.assertFalse(saved["complete"])
         self.assertTrue(saved["unresolved_support"])
+        horizons = _horizon_ids(corrected)
         self.assertTrue(all(
             str(item["owner"].get("symbol", "")).endswith(".member-validation")
+            and item["pin"]["id"] in horizons
             for item in saved["unresolved_support"]
         ))
         self.assertTrue(
@@ -753,10 +771,14 @@ class SavedAccountEvidence(unittest.TestCase):
         # experimental carrier currently does not serialize those target
         # citizen types, so it retains them as unresolved.
         self.assertFalse(saved_after["complete"])
+        horizons = _horizon_ids(corrected)
         unresolved = {(item["owner"]["type"], item["owner"].get("symbol"), item["pin"]["id"])
                       for item in saved_after["unresolved_support"] if "pin" in item}
         self.assertTrue(unresolved)
-        self.assertTrue(all(str(symbol or "").endswith(".member-validation") for _kind, symbol, _pin in unresolved))
+        self.assertTrue(all(
+            str(symbol or "").endswith(".member-validation") and pin_id in horizons
+            for _kind, symbol, pin_id in unresolved
+        ))
         self.assertTrue(
             {
                 ("publication", "tax.us.2025.f1099b.covered-w-lt.member-validation"),

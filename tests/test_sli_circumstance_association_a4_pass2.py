@@ -2576,7 +2576,7 @@ def _p3b_execute(
 
 
 def _scenario_reduction() -> dict[str, Any]:
-    """Validated v10 reduction. Refs the link; does not require it."""
+    """Validated v1 reduction. Refs the link; does not require it."""
     return {
         "schema": "rule-artifact.v1",
         "id": P3B_LINK_RULE,
@@ -2968,9 +2968,9 @@ class ReductionShapedRules(unittest.TestCase):
 class UnresolvedLinkBlocksTheStatement(unittest.TestCase):
     """A recorded link whose reduction never became a number blocks that statement.
 
-    The coverage and reduction rules are validated v10 citizens. The run is
+    The coverage and reduction rules are validated v1 citizens. The run is
     still hand-assembled: the test calls per-subject dispatch itself. The
-    status rule remains the v6 probe and is not in the validated package.
+    status rule remains the probe and is not in the validated package.
     """
 
     def setUp(self) -> None:
@@ -3641,7 +3641,7 @@ _P4_DUPLICATE_LINK = "demo.finding.link.p3-inst-duplicate"
 
 
 def _p4_completed_record(run: _Run) -> dict[str, Any]:
-    """The live closing record. v9 omits the v1 published and blocked lists."""
+    """The live closing record (omits the legacy published and blocked lists)."""
     from packages.derivation.records import closing_record
 
     record = closing_record(
