@@ -21,7 +21,8 @@ child. ``age-no`` fails the credit's age test for the no-SSN child.
 A question counts as asked when the answer publication pins that fact.
 Supplied answers stay on the return either way.
 
-Run: python3 probe.py [--core v101 | --core-json core.json] [--only KEY] [--out FILE]
+Run: python3 probe.py [--core v1 | --core-json core.json] [--only KEY] [--out FILE]
+The default core is the current one (v1, the audit harness's ``CURRENT``).
 Nothing in packages/ or tests/ is edited.
 """
 from __future__ import annotations
@@ -298,6 +299,10 @@ def observe(core: Any, key: str) -> dict[str, Any]:
         str(row.get("artifact_id")).removeprefix(P + "rule.") + ":" + str(row.get("code"))
         for row in report.get("dispositions") or [] if row.get("disposition") == "blocked"
     })
+    blocked_missing = sorted({
+        str(name) for row in report.get("dispositions") or [] if row.get("disposition") == "blocked"
+        for name in row.get("missing") or []
+    })
     credit = lines.get("form1040.line-27a", {})
     return {
         "stop": report.get("stop_reason"),
@@ -309,6 +314,7 @@ def observe(core: Any, key: str) -> dict[str, Any]:
         "children": children,
         "rules": rules,
         "blocked_rules": blocked,
+        "blocked_missing": blocked_missing,
     }
 
 
@@ -332,13 +338,13 @@ def _attach(found: dict[str, dict[str, Any]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--core", default="v101")
+    parser.add_argument("--core", default=h.CURRENT.version)
     parser.add_argument("--core-json")
     parser.add_argument("--only", action="append")
     parser.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)))
     parser.add_argument("--out")
     args = parser.parse_args()
-    core = base.core_from(args)
+    core = h.CURRENT if args.core == h.CURRENT.version and not args.core_json else base.core_from(args)
     todo = args.only or list(KEYS)
     unknown = [key for key in todo if key not in KEYS and key.split("/")[0] not in STATUS]
     if unknown:

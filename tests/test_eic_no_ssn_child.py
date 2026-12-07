@@ -11,7 +11,10 @@ A head of household with a counted qualifying child who answered no to the
 separated-spouse question is now asked the married-taxpayer question core
 v103 added (Step 3 question 3), so this file's v102 hand does not decide
 those six cases; ``tests/test_eic_separated_married.py`` holds those
-filers to the later hand.
+filers to the later hand. That matrix has at most one child, so the two
+mixed-roster cases keep their own check here: the roster still counts one
+qualifying child in distinct table columns before the credit waits on the
+married-taxpayer question.
 """
 from __future__ import annotations
 
@@ -63,6 +66,26 @@ def _run(key: str) -> Any:
     row = probe.observe(_core(), key)
     assert "error" not in row and "refusal" not in row, row.get("error") or row.get("refusal")
     return row
+
+
+MARRIED_TAXPAYER = "tax.us.2025.eic.married-taxpayer"
+
+
+@pytest.mark.parametrize(("key", "column", "table_key"), [
+    ("hoh/both/no/lm", 0, "other-0"),
+    ("hoh/both/no/ml", 1, "other-1"),
+])
+def test_mixed_roster_counts_its_child_then_asks_the_married_question(key: str, column: int, table_key: str) -> None:
+    """The SSN child lived with the filer less (lm) or more (ml) than half the year, the
+    no-SSN child the other way: one qualifying child either way, in the self-only or
+    one-child column. Separated-spouse no then waits on the married-taxpayer answer."""
+    row = _run(key)
+    assert row["symbols"]["eic.qualifying-child-present"] == 1
+    assert row["symbols"]["eic.column-count"] == column
+    assert row["symbols"]["eic.table-key"] == table_key
+    assert row["credit"] is None and row["credit_disposition"] == "blocked"
+    assert "eic-answer.married-taxpayer:DEPENDENCY_ABSENT" in row["blocked_rules"]
+    assert MARRIED_TAXPAYER in row["blocked_missing"]
 
 
 @pytest.mark.parametrize("key", KEYS)
