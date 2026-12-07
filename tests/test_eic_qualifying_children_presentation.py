@@ -4,8 +4,8 @@ Pattern: ``tests/test_earned_income_credit_presentation.py``. Each case runs
 ``live_coordinate_run`` on the current core (v1; the track was built on core
 v54), validates the presentation model it writes and checks the
 hand-computed lines. The committed v54 goldens are kept
-(``tests/test_dtb_presentation.py`` checks their checksums). The walk uses
-that run's publications and the existing explanation walker.
+(``tests/test_dtb_presentation.py`` reads them). The walk uses that run's
+publications and the existing explanation walker.
 """
 
 from __future__ import annotations
@@ -48,23 +48,6 @@ from tests.test_refund_or_amount_owed_track2 import (
     _add_box2_only,
 )
 
-PRESENTATION = (
-    ROOT
-    / "packages"
-    / "sample_data"
-    / "eic_qualifying_children"
-    / "presentation"
-)
-HOH_GOLDEN = (
-    PRESENTATION
-    / "hoh-two-children-refund.presentation-model.v1.json"
-)
-JOINT_GOLDEN = (
-    PRESENTATION
-    / "joint-three-children-one-qualifies.presentation-model.v1.json"
-)
-HOH_EXACT = HOH_GOLDEN.with_name(HOH_GOLDEN.name.replace(".presentation-model.v1.json", ".exact-pins.presentation-model.v1.json"))
-JOINT_EXACT = JOINT_GOLDEN.with_name(JOINT_GOLDEN.name.replace(".presentation-model.v1.json", ".exact-pins.presentation-model.v1.json"))
 RUN_HOH = "demo.eic.presentation.hoh-two-children-refund"
 RUN_JOINT = "demo.eic.presentation.joint-three-children-one-qualifies"
 
