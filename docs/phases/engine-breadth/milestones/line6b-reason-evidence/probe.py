@@ -1,4 +1,4 @@
-"""P0: read line 6b's actual live-run presentation sentences on core v91.
+"""P0: read line 6b's actual live-run presentation sentences on core v1.
 
 Run: python3 <this-file> [--smoke]
 Synthetic demo.* lists only. Sibling harnesses are loaded by unique names.
@@ -77,7 +77,7 @@ def root_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Only line 6b's blocked producer walk, not unrelated return diagnostics."""
     symbols = producer_symbols()
     wanted = {P + "social-security.line6b"}
-    found = []
+    found: list[dict[str, Any]] = []
     while True:
         added = [r for r in rows if r not in found and symbols.get(r.get("artifact_id", "")) in wanted]
         if not added:
@@ -101,6 +101,9 @@ def base(status: str, *, benefits: bool = True, closed: bool = True,
     }
     if answered:
         answers.update(dict.fromkeys(scopes(), "yes"))
+    else:
+        for fact in scopes():
+            acts = h.strip(acts, fact)
     for fact, value in answers.items():
         acts = h.say(acts, fact, value, "l6b." + fact.removeprefix(P))
     if benefits:
@@ -130,12 +133,12 @@ def base(status: str, *, benefits: bool = True, closed: bool = True,
                     break
     elif not closed:
         acts = h.strip(acts, P + "ssa1099.source-closure")
-    return h.renumber(acts)
+    return list(h.renumber(acts))
 
 
 def cases() -> list[dict[str, Any]]:
     h = harness()
-    rows = []
+    rows: list[dict[str, Any]] = []
     for status in STATUSES:
         stem = status.replace("married_filing_", "")
         acts = base(status)
@@ -145,13 +148,15 @@ def cases() -> list[dict[str, Any]]:
                 changed = h.strip(copy.deepcopy(acts), fact) if answer is None else h.say(
                     copy.deepcopy(acts), fact, answer, "l6b.vary")
                 rows.append({"id": stem + "." + fact.removeprefix(P) + "." + (answer or "unanswered"),
-                             "status": status, "vary": fact, "answer": answer, "acts": changed})
+                             "status": status, "vary": fact, "answer": answer, "acts": changed,
+                             "withhold": (fact,) if answer is None else ()})
         for answer in ("no", None):
             fact = P + "mfs-lived-apart-all-year"
             changed = h.strip(copy.deepcopy(acts), fact) if answer is None else h.say(
                 copy.deepcopy(acts), fact, answer, "l6b.living")
             rows.append({"id": stem + ".living." + (answer or "unanswered"),
-                         "status": status, "vary": fact, "answer": answer, "acts": changed})
+                         "status": status, "vary": fact, "answer": answer, "acts": changed,
+                         "withhold": (fact,) if answer is None else ()})
         for tag, kw in (
             ("ssa-open", {"closed": False}),
             ("no-benefits", {"benefits": False}),
@@ -159,7 +164,8 @@ def cases() -> list[dict[str, Any]]:
             ("original-incomplete", {"answered": False}),
         ):
             rows.append({"id": stem + "." + tag, "status": status, "vary": tag,
-                         "answer": None, "acts": base(status, **kw)})
+                         "answer": None, "acts": base(status, **kw),
+                         "withhold": tuple(scopes()) if tag == "original-incomplete" else ()})
         election = h.say(copy.deepcopy(acts), P + "ss-benefits-scope.no-lump-sum-election", "no", "l6b.elected")
         for act in election:
             finding = act.get("payload", {}).get("finding", {})
@@ -171,22 +177,31 @@ def cases() -> list[dict[str, Any]]:
         for fact in scopes():
             missing_all = h.strip(missing_all, fact)
         rows.append({"id": stem + ".all-scopes-unanswered", "status": status,
-                     "vary": "all-scopes", "answer": None, "acts": missing_all})
+                     "vary": "all-scopes", "answer": None, "acts": missing_all,
+                     "withhold": tuple(scopes())})
         rows.append({"id": stem + ".conditional-scopes-unanswered", "status": status,
                      "vary": "conditional-scopes", "answer": None,
-                     "acts": h.say(missing_all, P + "ss-benefits-scope.no-rrb-or-foreign-social-benefit", "yes", "l6b.ordinary")})
+                     "acts": h.say(missing_all, P + "ss-benefits-scope.no-rrb-or-foreign-social-benefit", "yes", "l6b.ordinary"),
+                     "withhold": tuple(f for f in scopes() if f != P + "ss-benefits-scope.no-rrb-or-foreign-social-benefit")})
     return rows
 
 
-def run(acts: list[dict[str, Any]], run_id: str, core: Any = None, *, reconfirm: bool = True) -> dict[str, Any]:
+def run(
+    acts: list[dict[str, Any]],
+    run_id: str,
+    core: Any = None,
+    *,
+    reconfirm: bool = True,
+    withhold: tuple[str, ...] = (),
+) -> dict[str, Any]:
     h = harness()
-    core = core or h.V81 (v1)
+    core = core or h.V81
     surface = core.surface()
     with h.loader_entries(core):
         finished = h._handover(h._finish(
             acts, package_path=core.package_path, package_version=core.version,
             release_path=core.release_path, release_version=core.release_version,
-            note=run_id), surface=surface, reconfirm=reconfirm)
+            note=run_id, withhold=withhold), surface=surface, reconfirm=reconfirm)
         with tempfile.TemporaryDirectory() as tmp:
             outcome = h.live_coordinate_run(
                 h.WorkspaceCapability(Path(tmp) / "L"), repo_root=REPO,
@@ -227,12 +242,13 @@ def view(result: dict[str, Any]) -> dict[str, Any]:
 def worker(row: dict[str, Any]) -> dict[str, Any]:
     try:
         result = view(run(row["acts"], "demo.l6b.p0." + row["id"],
-                          reconfirm=row["vary"] not in {"ssa-open", "no-benefits-open"}))
+                          reconfirm=row["vary"] not in {"ssa-open", "no-benefits-open"},
+                          withhold=tuple(row.get("withhold", ()))))
     except Exception as exc:
         # A source that fails actual admission is a reachability finding.
         message = re.sub(r"/(?:Users|private|tmp|var)/\S+", "<path>", str(exc))
         result = {"outcome": "error", "error": type(exc).__name__, "message": message[:600]}
-    return {**{k: v for k, v in row.items() if k != "acts"}, **result}
+    return {**{k: v for k, v in row.items() if k not in {"acts", "withhold"}}, **result}
 
 
 def write_json(path: Path, body: Any) -> None:
@@ -272,7 +288,7 @@ def main() -> None:
         results = list(merged.values())
         elapsed += previous["wall_time_s"]
     write_json(HERE / ("smoke-output.json" if args.smoke else "probe-output.json"),
-               {"core": "v91", "workers": workers, "wall_time_s": elapsed, "cases": results})
+               {"core": "v1", "workers": workers, "wall_time_s": elapsed, "cases": results})
 
 
 if __name__ == "__main__":

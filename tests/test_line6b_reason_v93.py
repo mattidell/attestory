@@ -80,7 +80,7 @@ def _evidence() -> Any:
     evidence_loader.load(MILESTONES / "question-wording-evidence/probe.py", "l6b_p0_qw")
     evidence_loader.load(EVIDENCE / "probe.py", "l6b_t0_probe")
     evidence_loader.load(EVIDENCE / "prototype.py", "l6b_t0_proto")
-    return evidence_loader.load(EVIDENCE / "track0.py", "l6b_t1_v93_track0")
+    return evidence_loader.load(EVIDENCE / "track0.py", "l6b_t1_v1_track0")
 
 
 def _content_questions() -> dict[str, str]:
@@ -218,7 +218,7 @@ def test_required_cases_once(case: str, tmp_path: Path) -> None:
         assert _questions(line6b) == []
     elif case == "mfs-no-benefits":
         refund = _field(model, "form1040.line-34")["resolved"]
-        # The v92 computing neighbour also refunds 625 (Track 1 matrix).
+        # Hand-checked computing neighbour refunds 625.
         assert (refund["disposition"], refund["value"]) == ("published_value", 625)
         _blocked(_field(model, "form1040.line-6d"), {questions[LIVING]})
     elif case == "mfs-pair":
