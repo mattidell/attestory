@@ -24,6 +24,7 @@ from packages.tax.loader import (
     domain_companion_value_domains,
     tax_registry,
 )
+from tests import core_v1
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,7 +58,7 @@ REUSED_FILING_STATUS = "tax.us.2025.filing-status"
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:

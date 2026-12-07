@@ -1,34 +1,24 @@
 """Track 3: the Student Loan Interest Deduction Worksheet rule citizen.
 
-Exercises ``tax.us.2025.rule.sli-worksheet`` (rule-artifact.v6, publishing
+Exercises ``tax.us.2025.rule.sli-worksheet`` (``rule-artifact.v1``, publishing
 ``tax.us.2025.schedule1.line21-sli-deduction``) directly through the saturation
 runner's own ``RunContext``/``run`` entry point (``packages.derivation.runner``),
 the same lightweight, non-kernel harness ``tests/derivation/test_runner.py``
-uses -- mirroring Track 2's fact/projection-level idiom one layer up, at the
-rule-evaluation layer, since this track's job is proving the worksheet's own
-arithmetic (particularly that ``multiply``/``divide`` compose correctly
-through a real MAGI phaseout), not the full kernel act-log/live_coordinate_run
-production surface Track 6 is chartered to build.
-
-See ``docs/phases/engine-breadth/milestones/f1098e-student-loan-interest-agi.md``
-T0-4 (worksheet), T0-9 (substrate sequencing) for the settled design this
-rule implements.
+uses -- proving the worksheet's own arithmetic (particularly that
+``multiply``/``divide`` compose correctly through a real MAGI phaseout) and its
+blocking/legal-zero dispositions on the current v1 worksheet selection.
 """
 
 from __future__ import annotations
 
-import json
 import unittest
-from pathlib import Path
 from typing import Any, cast
 
 from packages.derivation.evaluator import BLOCK_ABSENT, BLOCK_CLOSURE
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.runner import InputFinding, RunContext, SourceFact, run
 from packages.derivation.source_authority import ClosureFindingRecord
-
-ROOT = Path(__file__).resolve().parent.parent
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
+from tests import core_v1
 
 RULE_FILE = "rule.sli-worksheet.json"
 SUBTOTAL_RULE_FILE = "rule.sli-worksheet-line1-subtotal.json"
@@ -38,6 +28,29 @@ FAMILY = "tax.us.2025.f1098e.1"
 BOX1 = "tax.us.2025.f1098e.box1-student-loan-interest"
 CLOSURE_TYPE = "tax.us.2025.f1098e.1.source-closure"
 LINE21 = "tax.us.2025.schedule1.line21-sli-deduction"
+COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
+NON_QUALIFIED = "tax.us.2025.f1098e.no-non-qualified-loan-component"
+
+ANSWER_STATUS_RULES = (
+    "rule.sli-answer-status-no-related-person-interest.json",
+    "rule.sli-answer-status-no-qualified-employer-plan-interest.json",
+    "rule.sli-answer-status-no-employer-educational-assistance-interest.json",
+    "rule.sli-answer-status-no-qtp-earnings-used.json",
+)
+APPLICABILITY_REFUSAL_RULE = "rule.sli-applicability-marker-refusal.json"
+
+EFFECTIVE_SYMBOLS: dict[str, str] = {
+    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se":
+        "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+    "tax.us.2025.sli-scope.no-form-2555":
+        "tax.us.2025.sli-scope.no-form-2555-effective",
+    "tax.us.2025.sli-scope.no-form-4563":
+        "tax.us.2025.sli-scope.no-form-4563-effective",
+    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income":
+        "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
+    "tax.us.2025.sli-scope.not-claimed-as-dependent":
+        "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
+}
 
 UNIVERSAL_FILER = [
     "tax.us.2025.sli-scope.no-form-2555",
@@ -71,7 +84,45 @@ GOV_PINS = [{"role": "governance", "id": "governance.constitution", "version": "
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
+
+
+def _combined_standing_rule(scope: dict[str, Any]) -> dict[str, Any]:
+    """Synthetic subject-scoped publisher of ``statement-combined-standing`` for Track 3."""
+    return {
+        "schema": "rule-artifact.v1",
+        "id": "demo.rule.sli-track3.statement-combined-standing",
+        "version": "v1",
+        "scope": dict(scope),
+        "subject": {"id": BOX1, "version": "v1"},
+        "joined": {"id": NON_QUALIFIED, "version": "v1"},
+        "direction": "joined_contains_subject",
+        "role": "computation",
+        "requires": [NON_QUALIFIED],
+        "pins": [],
+        "when": True,
+        "value": {
+            "op": "choose",
+            "when": {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {"op": "ref", "name": NON_QUALIFIED},
+                "right": {"op": "category_literal", "fact_type": {"id": NON_QUALIFIED, "version": "v1"}, "value": "yes"},
+            },
+            "then": {
+                "op": "category_literal",
+                "fact_type": {"id": COMBINED_STANDING, "version": "v1"},
+                "value": "none",
+            },
+            "else": {
+                "op": "category_literal",
+                "fact_type": {"id": COMBINED_STANDING, "version": "v1"},
+                "value": "not-supported",
+            },
+        },
+        "publishes": COMBINED_STANDING,
+        "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
+    }
 
 
 def _closure_authority(*, closed: bool) -> dict[str, Any]:
@@ -108,22 +159,16 @@ def _yes_inputs(components: list[str], *, offset: int = 0, answers: dict[str, st
 
 
 def _split_witness_inputs(inputs: list[InputFinding]) -> tuple[list[InputFinding], list[SourceFact]]:
-    """Route the five per-statement universal witnesses to ``sources``.
+    """Route per-statement witnesses to ``sources`` and effective scope symbols.
 
-    Track 6b repair: ``rule.sli-worksheet.json`` now reads these five
-    (``UNIVERSAL_STATEMENT``) via the new ``collect_categorical_all_equal``
-    op over ``env.sources``, never a single unkeyed ``ref`` over
-    ``env.symbols`` (production marshals them the same way, registering
-    them as collect source names -- see ``packages/derivation/live.py``).
-    This harness still builds every test scenario the same way it always
-    has, via ``InputFinding`` lists keyed by component id; this helper is
-    the one place that translates a witness ``InputFinding`` into the
-    ``SourceFact`` the rule now actually reads, so every existing call
-    site and test method is unchanged and the computed worksheet dollar
-    values stay byte-identical for every single-statement input.
+    The current v1 ``rule.sli-worksheet`` reads per-statement universal answers
+    through subject-scoped answer-status rules over ``sources`` (keyed on the
+    statement's identity keys), and reads five broad-answer-covered scope facts
+    through their ``-effective`` symbols.
     """
     kept: list[InputFinding] = []
     witness_sources: list[SourceFact] = []
+    stmt_keys = (("lender", "demo.sli.lender.0"), ("statement", "demo.sli.stmt.0"), ("tax-year", "2025"))
     for finding in inputs:
         if finding.symbol in UNIVERSAL_STATEMENT:
             fact_id = (
@@ -136,6 +181,16 @@ def _split_witness_inputs(inputs: list[InputFinding]) -> tuple[list[InputFinding
                     value=finding.value,
                     finding_id=finding.finding_id,
                     fact_id=fact_id,
+                    keys=stmt_keys,
+                )
+            )
+        elif finding.symbol in EFFECTIVE_SYMBOLS:
+            kept.append(
+                InputFinding(
+                    EFFECTIVE_SYMBOLS[finding.symbol],
+                    finding.value,
+                    finding.finding_id,
+                    finding.role,
                 )
             )
         else:
@@ -144,14 +199,28 @@ def _split_witness_inputs(inputs: list[InputFinding]) -> tuple[list[InputFinding
 
 
 class SliWorksheetRunnerFixture(unittest.TestCase):
-    def setUp(self) -> None:
-        self.schemas = DerivationSchemas()
-        self.canon = load_canon(self.schemas)
-        self.rule = _load(RULE_FILE)
-        self.subtotal_rule = _load(SUBTOTAL_RULE_FILE)
-        self.schemas.validate_declared(self.rule)
-        self.schemas.validate_declared(self.subtotal_rule)
-        self.parameters = {
+    schemas: DerivationSchemas
+    canon: dict[str, Any]
+    rule: dict[str, Any]
+    subtotal_rule: dict[str, Any]
+    helper_rules: list[dict[str, Any]]
+    parameters: dict[str, dict[str, Any]]
+    fact_types: list[dict[str, Any]]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = DerivationSchemas()
+        cls.canon = load_canon(cls.schemas)
+        cls.rule = _load(RULE_FILE)
+        cls.subtotal_rule = _load(SUBTOTAL_RULE_FILE)
+        cls.schemas.validate_declared(cls.rule)
+        cls.schemas.validate_declared(cls.subtotal_rule)
+        cls.helper_rules = [
+            *(_load(name) for name in ANSWER_STATUS_RULES),
+            _load(APPLICABILITY_REFUSAL_RULE),
+            _combined_standing_rule(cls.rule["scope"]),
+        ]
+        cls.parameters = {
             p["id"]: p
             for p in [
                 _load("parameter.sli-interest-cap.json"),
@@ -159,6 +228,29 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
                 _load("parameter.sli-magi-phase-range.json"),
             ]
         }
+        cls.fact_types = [
+            {
+                "schema": "fact-type.v1",
+                "id": COMBINED_STANDING,
+                "version": "v1",
+                "title": COMBINED_STANDING,
+                "nature": "determinable",
+                "identity_keys": [
+                    {"name": "lender", "kind": "literal", "values": ["placeholder"]},
+                    {"name": "statement", "kind": "literal", "values": ["placeholder"]},
+                    {"name": "tax-year", "kind": "literal", "values": ["2025"]},
+                ],
+                "value_schema": {"type": "string", "enum": ["none", "plain-case-supported", "not-supported"]},
+                "supersession": {"policy": "free"},
+            }
+        ]
+        for bundle_name in (
+            "core_calculations.bundle.json",
+            "f1098e.bundle.json",
+            "sli-scope.bundle.json",
+            "schedule1-adjustments-scope.bundle.json",
+        ):
+            cls.fact_types.extend(_load(bundle_name)["fact_types"])
 
     def base_inputs(self, *, filing_status: str = "single", total_income: str = "50000") -> list[InputFinding]:
         return [
@@ -170,25 +262,28 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
     def context(self, **overrides: Any) -> RunContext:
         base: dict[str, Any] = dict(
             run_id="run.sli.1",
-            rules=[self.rule, self.subtotal_rule],
+            rules=[self.rule, self.subtotal_rule, *self.helper_rules],
             parameters=self.parameters,
             canon=self.canon,
             inputs=self.base_inputs(),
             sources=[],
+            fact_types=self.fact_types,
             adoption_pin=ADOPTION_PIN,
             governance_pins=GOV_PINS,
-            # Production marshals the "filing_status" choice symbol against the
-            # tax.us.2025.filing-status fact type via an input binding
-            # (packages.derivation.marshal); this direct-RunContext harness
-            # supplies the same binding explicitly so the rule's MFS
-            # categorical_compare's domain-match check sees the real fact
-            # type identity rather than the bare symbol name.
             input_bindings=[
                 {
                     "symbol": "filing_status",
                     "fact_type": {"id": "tax.us.2025.filing-status", "version": "v1"},
                     "mode": "required",
-                }
+                },
+                *(
+                    {
+                        "symbol": eff,
+                        "fact_type": {"id": raw, "version": "v1"},
+                        "mode": "required",
+                    }
+                    for raw, eff in EFFECTIVE_SYMBOLS.items()
+                ),
             ],
         )
         base.update(overrides)
@@ -199,7 +294,8 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
 
     def box1_source(self, amount: str, *, index: int = 0) -> SourceFact:
         fact_id = f"{BOX1}|lender=demo.sli.lender.{index},statement=demo.sli.stmt.{index},tax-year=2025"
-        return SourceFact(name=BOX1, value=amount, finding_id=f"f.sli.box1.{index}", fact_id=fact_id)
+        keys = (("lender", f"demo.sli.lender.{index}"), ("statement", f"demo.sli.stmt.{index}"), ("tax-year", "2025"))
+        return SourceFact(name=BOX1, value=amount, finding_id=f"f.sli.box1.{index}", fact_id=fact_id, keys=keys)
 
     def published_line21(self, result: Any) -> str | None:
         for pub in result.publications:
@@ -223,6 +319,7 @@ class ClosedEmptyFamily(SliWorksheetRunnerFixture):
 
     def test_unclosed_family_blocks_on_closure(self) -> None:
         ctx = self.context(
+            inputs=self.base_inputs(total_income="50000") + _yes_inputs(ALL_CONDITIONAL),
             sources=[self.box1_source("1000")],
             **_closure_authority(closed=False),
         )
@@ -343,7 +440,7 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         self.assertIsNotNone(blocked)
         assert blocked is not None
         self.assertEqual(blocked["code"], BLOCK_ABSENT)
-        self.assertIn("tax.us.2025.sli-scope.no-form-2555", blocked["missing"])
+        self.assertIn("tax.us.2025.sli-scope.no-form-2555-effective", blocked["missing"])
 
 
 class LegalZeroComputation(SliWorksheetRunnerFixture):
