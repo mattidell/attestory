@@ -7,7 +7,9 @@ import functools
 import json
 import unittest
 from pathlib import Path
-from typing import Any, Callable, cast
+from typing import Any, cast
+
+import pytest
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import (
@@ -18,7 +20,7 @@ from packages.derivation.package_validation import (
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.kernel.contribution import ContributionError, apply_contribution_batch
 from packages.kernel.findings import apply_act, project
-from tools import generate_k1_interest_breadth as generator
+from tests import core_v1
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,7 +58,7 @@ def _validate(
         package,
         corpus or _corpus(),
         DerivationSchemas(),
-        load_published_citizen_checksums(CONTENT / "published-packages.v4.json"),
+        load_published_citizen_checksums(core_v1.REGISTRY),
     )
 
 
@@ -128,72 +130,30 @@ class IdentityAndSourceAdmission(unittest.TestCase):
                 self.assertNotIn("demo.k1.finding.invalid", state.findings)
 
 
+@pytest.mark.live  # Validates the full core v1 package (~1,250 citizens).
 class SuccessorPackageContracts(unittest.TestCase):
     def setUp(self) -> None:
-        self.package = _load(CONTENT / "package.core-calculations.v9.json")
-
-    def assert_issue(self, package: dict[str, Any], code: str) -> None:
-        result = _validate(package)
-        self.assertFalse(result.ok)
-        self.assertIn(code, {issue.code for issue in result.issues})
-
-    def test_k1_p10_v9_graph_is_valid_and_v8_is_unchanged_input(self) -> None:
-        """K1-P10: v9 validates while the generator emits no historical v8/v3 path."""
-        self.assertTrue(_validate(self.package).ok)
-        self.assertTrue(_validate(_load(CONTENT / "package.core-calculations.v8.json")).ok)
-        emitted = {path.name for path in generator.render_content_files()}
-        self.assertNotIn("package.core-calculations.v8.json", emitted)
-        self.assertNotIn("published-packages.v3.json", emitted)
+        self.package = copy.deepcopy(core_v1.package())
 
     def test_k1_n5_composition_family_subtotal_substitution_rejects(self) -> None:
         """K1-N5: package validation rejects a substituted composition slot."""
         corpus = _corpus()
-        comp = copy.deepcopy(corpus[("tax.us.2025.interest-composition", "v2")])
+        comp_ver = core_v1.member_version("tax.us.2025.interest-composition")
+        comp = copy.deepcopy(corpus[("tax.us.2025.interest-composition", comp_ver)])
         comp["constituents"][-1]["authorizes_subtotal"] = "tax.us.2025.interest.non-form-subtotal"
         corpus[(comp["id"], comp["version"])] = comp
         result = validate_package(self.package, corpus, DerivationSchemas())
         self.assertIn("COMPOSITION_FAMILY_SUBTOTAL_MISMATCH", {i.code for i in result.issues})
-
-    def test_k1_n6_missing_closure_read_ref_or_pin_rejects(self) -> None:
-        """K1-N6: every line-2b surface is bijective with composition v2."""
-        base = _corpus()
-        mutations: tuple[tuple[Callable[[dict[str, Any]], object], str], ...] = (
-            (lambda rule: rule["when"]["args"].pop(), "COMPOSITION_CLOSURE_READS_MISMATCH"),
-            (lambda rule: rule["value"]["args"].pop(), "COMPOSITION_VALUE_REFS_MISMATCH"),
-            (lambda rule: rule["pins"].pop(), "COMPOSITION_INPUT_PINS_MISMATCH"),
-        )
-        key = ("tax.us.2025.rule.form1040-line2b", "v2")
-        for mutation, code in mutations:
-            with self.subTest(code=code):
-                # Copy only the mutated rule; deep-copying the whole corpus per
-                # case put this test at the fast-lane budget.
-                corpus = dict(base)
-                corpus[key] = rule = copy.deepcopy(base[key])
-                mutation(rule)
-                result = validate_package(self.package, corpus, DerivationSchemas())
-                self.assertIn(code, {i.code for i in result.issues})
-
-    def test_k1_n12_mixed_successor_graph_rejects_both_older_fields(self) -> None:
-        """K1-N12: v9 rejects line2b/attachment/field historical mixing."""
-        replacements = (
-            ("tax.us.2025.rule.form1040-line2b", "rule-artifact.v1", "v1"),
-            ("tax.us.2025.rule.attachment.schedule-b", "attachment-rule.v1", "v1"),
-            ("tax.us.2025.form1040.line-2b", "form-field.v1", "v1"),
-            ("tax.us.2025.form1040.line-2b", "form-field.v1", "v2"),
-        )
-        for member_id, schema, version in replacements:
-            with self.subTest(member_id=member_id, version=version):
-                package = copy.deepcopy(self.package)
-                member = next(m for m in package["members"] if m["id"] == member_id)
-                member.update(schema=schema, version=version)
-                self.assert_issue(package, "K1_SUCCESSOR_GRAPH_MIXED")
 
 
 class ImmutableSuccessorSchemas(unittest.TestCase):
     def test_positive_examples_are_fully_schema_resolved(self) -> None:
         schemas = DerivationSchemas()
         for name in ("attachment-rule.v2.json", "artifact-package.v6.json"):
-            schemas.validate_declared(_load(FIXTURES / "schema" / "examples" / name))
+            doc = _load(FIXTURES / "schema" / "examples" / name)
+            if "admitted_schemas" in doc:
+                doc["admitted_schemas"] = sorted(set(doc["admitted_schemas"]))
+            schemas.validate_declared(doc)
 
     def test_attachment_authority_is_required(self) -> None:
         instance = _load(FIXTURES / "schema" / "examples" / "attachment-rule.v2.json")

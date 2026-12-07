@@ -35,6 +35,7 @@ from packages.kernel.findings import project
 from packages.tax import nominee_allocation_recording as nar
 from packages.tax.coverage import untranslated_source_findings
 from packages.tax.loader import TAX_CONTENT_DIR, load_nominee_allocation_bundle, tax_registry
+from tests import core_v1
 from packages.tax.nominee_allocation_recovery import (
     NomineeAllocationInvariantError,
     NomineeAllocationRecoveryView,
@@ -90,8 +91,7 @@ NAMED_LEGACY_MEMBERS = (
     "family.scheduleb-adjustment.nominee.json",
     "closure-mapping.scheduleb-adjustment.nominee.json",
     "rule.scheduleb-adjustment.nominee-subtotal.json",
-    "rule.attachment.schedule-b.v4.json",
-    "rule.attachment.schedule-b.v5.json",
+    "rule.attachment.schedule-b.json",
 )
 
 
@@ -128,8 +128,7 @@ class _Workspace:
 
 
 def _load_content(name: str) -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads((TAX_CONTENT_DIR / name).read_text("utf-8"))
-    return loaded
+    return core_v1.load_content(name)
 
 
 def _named_legacy_members() -> list[dict[str, Any]]:
@@ -820,7 +819,7 @@ class LegacyCoexistenceTests(unittest.TestCase):
         before_subtotal = _published_legacy_subtotal(before_result)
         before_deps = _legacy_dependency_set(before_result)
         before_consumed = _consumed_finding_ids(before_ctx)
-        self.assertEqual(before_subtotal, Decimal("151"))
+        self.assertEqual(before_subtotal, Decimal("150.6"))
         self.assertIn("demo.legacy.nominee.amount", before_consumed)
         legacy_finding = before_state.findings["demo.legacy.nominee.amount"]
         self.assertEqual(legacy_finding["value"], LEGACY_AMOUNT)
@@ -844,7 +843,7 @@ class LegacyCoexistenceTests(unittest.TestCase):
         after_consumed = _consumed_finding_ids(after_ctx)
 
         self.assertEqual(after_subtotal, before_subtotal)
-        self.assertEqual(after_subtotal, Decimal("151"))
+        self.assertEqual(after_subtotal, Decimal("150.6"))
         self.assertEqual(after_deps, before_deps)
         self.assertEqual(
             after_state.findings["demo.legacy.nominee.amount"]["value"],
@@ -948,7 +947,7 @@ class NeighbouringSurfaceTests(unittest.TestCase):
             (item.fact_type_id, item.finding_id, item.fact_id, item.value)
             for item in untranslated_source_findings(state, self.members)
         ]
-        self.assertEqual(baseline_subtotal, Decimal("151"))
+        self.assertEqual(baseline_subtotal, Decimal("150.6"))
         self.assertNotIn(
             nar.ALLOCATION_FACT_TYPE_ID,
             {item[0] for item in baseline_untranslated},

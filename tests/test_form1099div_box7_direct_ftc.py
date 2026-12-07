@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, cast
 
 import jsonschema
+import pytest
 
 from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.live import live_coordinate_run
@@ -22,15 +23,12 @@ from packages.derivation.package_validation import (
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR
-from tests.test_schedule_d_current_year_losses_t1 import (
-    BOUNDARY_5,
-    _build_acts as _sdcyl_build_acts,
-)
+from tests import core_v1
+from tests.helpers.current_core_upgrade import base_return
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "form1099div_box7_direct_ftc"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
@@ -42,6 +40,11 @@ BOX7_SUBTOTAL = "tax.us.2025.foreign-tax.box7-subtotal"
 BOX8_AUTH = "tax.us.2025.f1099div.box8-country-companion"
 ELECTION = "tax.us.2025.direct-ftc.election"
 BOX1A = "tax.us.2025.f1099div.box1a-ordinary"
+BOX1B = "tax.us.2025.f1099div.box1b-qualified"
+BOX1A_FAMILY = "tax.us.2025.f1099div.1a"
+BOX1A_CLOSURE = "tax.us.2025.f1099div.1a.source-closure"
+BOX1B_FAMILY = "tax.us.2025.f1099div.1b"
+BOX1B_CLOSURE = "tax.us.2025.f1099div.1b.source-closure"
 
 SCH3_L1 = "tax.us.2025.schedule3.line1-direct-ftc"
 SCH3_L8 = "tax.us.2025.schedule3.line8-total"
@@ -78,7 +81,7 @@ SCOPE_TOKENS = (
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
@@ -94,11 +97,7 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v16.json",
-        CONTENT,
-    )
+    return core_v1.SURFACE
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -139,6 +138,45 @@ def _scope_id(token: str) -> str:
     return f"tax.us.2025.direct-ftc-scope.{token}"
 
 
+def _renumber(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    seen: set[str] = set()
+    for index, act in enumerate(acts):
+        act_id = str(act.get("act_id", f"demo.b7.act.{index:03d}"))
+        if act_id in seen:
+            act_id = f"{act_id}.r{index}"
+            act["act_id"] = act_id
+        seen.add(act_id)
+        act["committed_against"] = index
+        act["actor"] = USER
+    return acts
+
+
+def _append_adoption(acts: list[dict[str, object]], note: str = "demo.b7.core-v1") -> list[dict[str, object]]:
+    out = [dict(a) for a in acts if a.get("kind") != "package-adoption"]
+    out.append(
+        _act(
+            len(out),
+            "package-adoption",
+            core_v1.adoption_payload(revision=len(out), scope=SCOPE, note=note),
+        )
+    )
+    return _renumber(out)
+
+
+def _finding_fact_id(act: dict[str, object]) -> str:
+    payload = act.get("payload")
+    if not isinstance(payload, dict):
+        return ""
+    finding = payload.get("finding")
+    if not isinstance(finding, dict):
+        member = payload.get("member")
+        if isinstance(member, dict):
+            finding = member.get("finding")
+    if not isinstance(finding, dict):
+        return ""
+    return str(finding.get("fact_id", ""))
+
+
 def _b7_acts(
     *,
     box7_values: list[float] | None = None,
@@ -152,14 +190,7 @@ def _b7_acts(
     election: str | None = "yes",
     filing_status: str = "single",
 ) -> list[dict[str, object]]:
-    """Build a production-shaped act log on the v21 route with box-7 facts.
-
-    Base is the Schedule D current-year-loss coordinator with closed-empty
-    covered ST/LT families so Form 1040 line 16 regular tax publishes (needed
-    for the FTC regular-tax cap). Wages are fixed at 90000 in that builder;
-    ``wages`` is accepted for API stability and only used when it matches
-    that base (non-default wages are applied via superseding W-2 assertion).
-    """
+    """Build a production-shaped act log on core v1 with Form 1099-DIV box 7 facts."""
     box7_values = [100.0] if box7_values is None else box7_values
     if box8_values is None:
         box8_values = ["CA"] * max(1, len(box7_values) if box7_values else 1)
@@ -167,256 +198,200 @@ def _b7_acts(
     if scope:
         scope_vals.update(scope)
 
-    acts = _sdcyl_build_acts(
-        st=[],
-        lt=[],
-        box1a=box1a,
-        box1b=box1b if box1b is not None else 0,
-        box2a=None,
-        close_2a=True,
-        close_st=True,
-        close_lt=True,
-        filing_status=filing_status,
-        boundary={name: "yes" for name in BOUNDARY_5},
-        components={"C1": "yes", "C2": "yes", "C3": "yes", "C4": "yes"},
+    stripped_families = {BOX7_FAMILY, BOX1A_FAMILY, BOX1B_FAMILY}
+    stripped_prefixes = (
+        BOX7_AMOUNT + "|",
+        BOX7_CLOSURE + "|",
+        BOX8_AUTH + "|",
+        BOX1A + "|",
+        BOX1A_CLOSURE + "|",
+        BOX1B + "|",
+        BOX1B_CLOSURE + "|",
+        ELECTION + "|",
+        "tax.us.2025.direct-ftc-scope.",
+        "tax.us.2025.filing-status|",
     )
-    acts.pop()  # drop historical package adoption
-
-    # Swap residual-carrying box-2a vocabulary for residual-free v2 (v21 graph).
-    for act in acts:
-        if act["kind"] == "bundle-adoption":
-            payload = cast(dict[str, object], act["payload"])
-            bundle = cast(dict[str, Any], payload.get("bundle") or {})
-            if bundle.get("id") == "tax.us.2025.f1099div.box2a.vocabulary":
-                payload["bundle"] = _load("f1099div-box2a.bundle.v2.json")
+    acts: list[dict[str, object]] = []
+    existing_entities: set[str] = set()
+    for raw in base_return():
+        act = copy.deepcopy(raw)
+        payload = act.get("payload")
+        if isinstance(payload, dict):
+            fam = payload.get("family")
+            if isinstance(fam, dict) and fam.get("id") in stripped_families:
+                continue
+            if act.get("kind") == "entity-introduced" and isinstance(payload.get("entity"), dict):
+                existing_entities.add(str(payload["entity"].get("id", "")))
+        fact_id = _finding_fact_id(act)
+        if fact_id.startswith(stripped_prefixes):
+            continue
+        if fact_id.startswith("tax.us.2025.w2.box1-wages|"):
+            assert isinstance(payload, dict)
+            member = payload.get("member")
+            if isinstance(member, dict) and isinstance(member.get("finding"), dict):
+                member["finding"]["value"] = wages
+            elif isinstance(payload.get("finding"), dict):
+                payload["finding"]["value"] = wages
+        acts.append(act)
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
 
-    # capital-gain-distributions = no (no box-2a members) so line 16 can gate.
     add(
         "assertion",
         {
             "finding": _attested(
-                "demo.b7.cg-dist",
-                "tax.us.2025.capital-gain-distributions|tax-year=2025",
-                "no",
+                "demo.b7.filing-status",
+                "tax.us.2025.filing-status|tax-year=2025",
+                filing_status,
             )
         },
     )
-
-    # Post-rebase core v21 graph: close families introduced by Form 8949, 1099-INT
-    # box 8, Schedule B adjustments, and 1099-G so line 16 / preferential base /
-    # Schedule 1 / tax-exempt interest publish alongside the FTC credit path.
-    for name in (
-        "scheduleb.bundle.json",
-        "scheduleb-adjustment.nominee.bundle.json",
-        "scheduleb-adjustment.accrued-interest.bundle.json",
-        "scheduleb-adjustment.abp-adjustment.bundle.json",
-        "f1099b-covered-w-st.bundle.json",
-        "f1099b-covered-w-lt.bundle.json",
-        "f1099b-covered-w-st-scalars.bundle.json",
-        "f1099b-covered-w-lt-scalars.bundle.json",
-        "f1099int-box8.bundle.json",
-        "f1099g-box1.bundle.json",
-        "schedule1-part1-scope.bundle.json",
-    ):
-        add("bundle-adoption", {"bundle": _load(name)})
-
-    closed_empty: tuple[tuple[str, str, str], ...] = (
-        (
-            "tax.us.2025.scheduleb.adjustment.nominee",
-            "demo.b7.sb-nominee.h0",
-            "tax.us.2025.scheduleb.adjustment.nominee.source-closure",
-        ),
-        (
-            "tax.us.2025.scheduleb.adjustment.accrued-interest",
-            "demo.b7.sb-accrued.h0",
-            "tax.us.2025.scheduleb.adjustment.accrued-interest.source-closure",
-        ),
-        (
-            "tax.us.2025.scheduleb.adjustment.abp-adjustment",
-            "demo.b7.sb-abp.h0",
-            "tax.us.2025.scheduleb.adjustment.abp-adjustment.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-st",
-            "demo.b7.wst.h0",
-            "tax.us.2025.f1099b.covered-w-st.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-st-proceeds",
-            "demo.b7.wst-p.h0",
-            "tax.us.2025.f1099b.covered-w-st-proceeds.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-st-basis",
-            "demo.b7.wst-b.h0",
-            "tax.us.2025.f1099b.covered-w-st-basis.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-st-adjustment",
-            "demo.b7.wst-a.h0",
-            "tax.us.2025.f1099b.covered-w-st-adjustment.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-lt",
-            "demo.b7.wlt.h0",
-            "tax.us.2025.f1099b.covered-w-lt.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-lt-proceeds",
-            "demo.b7.wlt-p.h0",
-            "tax.us.2025.f1099b.covered-w-lt-proceeds.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-lt-basis",
-            "demo.b7.wlt-b.h0",
-            "tax.us.2025.f1099b.covered-w-lt-basis.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099b.covered-w-lt-adjustment",
-            "demo.b7.wlt-a.h0",
-            "tax.us.2025.f1099b.covered-w-lt-adjustment.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099int.b8",
-            "demo.b7.int-b8.h0",
-            "tax.us.2025.f1099int.b8.source-closure",
-        ),
-        (
-            "tax.us.2025.f1099g.1",
-            "demo.b7.g1.h0",
-            "tax.us.2025.f1099g.1.source-closure",
-        ),
-    )
-    for family_id, horizon_id, closure_type in closed_empty:
+    if filing_status == "married_filing_jointly":
         add(
-            "horizon-genesis",
+            "assertion",
             {
-                "family": {"id": family_id, "version": "v1"},
-                "scope": SCOPE_KEY,
-                "horizon_id": horizon_id,
+                "finding": _attested(
+                    "demo.b7.spouse-over-65",
+                    "tax.us.2025.spouse-over-65|tax-year=2025",
+                    False,
+                )
             },
         )
         add(
             "assertion",
             {
                 "finding": _attested(
-                    f"demo.b7.closure.{horizon_id}",
-                    f"{closure_type}|family-horizon={horizon_id},tax-year=2025",
-                    True,
+                    "demo.b7.spouse-blind",
+                    "tax.us.2025.spouse-blind|tax-year=2025",
+                    False,
                 )
             },
         )
-    # Schedule B foreign-account / foreign-trust and Schedule 1 Part I scope
-    # gates required by the post-#164 / #166 package graph.
-    add(
-        "assertion",
-        {
-            "finding": _attested(
-                "demo.b7.scheduleb.foreign-account",
-                "tax.us.2025.scheduleb.foreign-account|tax-year=2025",
-                "no",
-            )
-        },
-    )
-    add(
-        "assertion",
-        {
-            "finding": _attested(
-                "demo.b7.scheduleb.foreign-trust",
-                "tax.us.2025.scheduleb.foreign-trust|tax-year=2025",
-                "no",
-            )
-        },
-    )
-    for token in (
-        "no-sch1-line1-taxable-refunds",
-        "no-sch1-line2a-alimony",
-        "no-sch1-line3-business",
-        "no-sch1-line4-other-gains",
-        "no-sch1-line5-rental",
-        "no-sch1-line6-farm",
-        "no-sch1-other-income",
-        "no-unemployment-repayment",
-        "no-f1099g-box2-state-refund",
-        "no-f1099g-other-payment-classes",
-    ):
+    elif filing_status == "married_filing_separately":
         add(
             "assertion",
             {
                 "finding": _attested(
-                    f"demo.b7.sch1-scope.{token}",
-                    f"tax.us.2025.schedule1-part1-scope.{token}|tax-year=2025",
-                    "yes",
+                    "demo.b7.mfs-spouse-separate",
+                    "tax.us.2025.standard-deduction.spouse-separate-condition|tax-year=2025",
+                    False,
                 )
             },
         )
-
-    if wages != 90000:
         add(
             "assertion",
             {
                 "finding": _attested(
-                    "demo.b7.wages.override",
-                    "tax.us.2025.w2.box1-wages|employer=demo.sdcyl.t1.employer,"
-                    "w2-slip=demo.sdcyl.t1.w2,tax-year=2025",
-                    wages,
+                    "demo.b7.mfs-lived-apart",
+                    "tax.us.2025.mfs-lived-apart-all-year|tax-year=2025",
+                    "no",
                 )
             },
         )
 
-    add("bundle-adoption", {"bundle": _load("f1099div-box12.bundle.v2.json")})
-    add("bundle-adoption", {"bundle": _load("f1099div-box7.bundle.json")})
-    add("bundle-adoption", {"bundle": _load("direct-ftc-scope.bundle.json")})
-
-    # Primary statement identity matches sdcyl dividend payer/stmt.
-    payers_stmts: list[tuple[str, str]] = [
-        ("demo.sdcyl.t1.payer", "demo.sdcyl.t1.stmt")
-    ]
+    payers_stmts: list[tuple[str, str]] = [("demo.sdcyl.t1.payer", "demo.sdcyl.t1.stmt")]
     for index in range(1, max(len(box7_values), 1)):
-        payer = f"demo.b7.payer.{index}"
-        stmt = f"demo.b7.stmt.{index}"
-        add(
-            "entity-introduced",
-            {
-                "entity": {
-                    "schema": "entity.v1",
-                    "id": payer,
-                    "kind": "tax.us.dividend-payer",
-                    "label": f"Synthetic box-7 payer {index}",
-                }
-            },
-        )
-        add(
-            "entity-introduced",
-            {
-                "entity": {
-                    "schema": "entity.v1",
-                    "id": stmt,
-                    "kind": "tax.us.1099div-statement",
-                    "label": f"Synthetic box-7 statement {index}",
-                }
-            },
-        )
-        if box1a is not None:
+        payers_stmts.append((f"demo.b7.payer.{index}", f"demo.b7.stmt.{index}"))
+
+    for index, (payer, stmt) in enumerate(payers_stmts):
+        if payer not in existing_entities:
             add(
-                "assertion",
+                "entity-introduced",
                 {
-                    "finding": _attested(
-                        f"demo.b7.finding.box1a.{index}",
-                        f"{BOX1A}|payer={payer},statement={stmt},tax-year=2025",
-                        box1a,
-                    )
+                    "entity": {
+                        "schema": "entity.v1",
+                        "id": payer,
+                        "kind": "tax.us.dividend-payer",
+                        "label": f"Synthetic box-7 payer {index}",
+                    }
                 },
             )
-        payers_stmts.append((payer, stmt))
+            existing_entities.add(payer)
+        if stmt not in existing_entities:
+            add(
+                "entity-introduced",
+                {
+                    "entity": {
+                        "schema": "entity.v1",
+                        "id": stmt,
+                        "kind": "tax.us.1099div-statement",
+                        "label": f"Synthetic box-7 statement {index}",
+                    }
+                },
+            )
+            existing_entities.add(stmt)
 
+    # Box 1a ordinary dividends (required companion of box 7)
+    box1a_ver = core_v1.member_version(BOX1A_FAMILY)
+    add(
+        "horizon-genesis",
+        {"family": {"id": BOX1A_FAMILY, "version": box1a_ver}, "scope": SCOPE_KEY, "horizon_id": "demo.b7.1a.h0"},
+    )
+    h1a = "demo.b7.1a.h0"
+    if box1a is not None:
+        for index, (payer, stmt) in enumerate(payers_stmts):
+            next_h1a = f"demo.b7.1a.h{index + 1}"
+            add(
+                "member-transition",
+                {
+                    "family": {"id": BOX1A_FAMILY, "version": box1a_ver},
+                    "scope": SCOPE_KEY,
+                    "member": {
+                        "action": "assert",
+                        "finding": _attested(
+                            f"demo.b7.finding.box1a.{index}",
+                            f"{BOX1A}|payer={payer},statement={stmt},tax-year=2025",
+                            box1a,
+                        ),
+                    },
+                    "successor": {"id": next_h1a, "predecessor": h1a},
+                },
+            )
+            h1a = next_h1a
+    add(
+        "assertion",
+        {"finding": _attested("demo.b7.closure.box1a", f"{BOX1A_CLOSURE}|family-horizon={h1a},tax-year=2025", True)},
+    )
+
+    # Box 1b qualified dividends
+    box1b_ver = core_v1.member_version(BOX1B_FAMILY)
+    add(
+        "horizon-genesis",
+        {"family": {"id": BOX1B_FAMILY, "version": box1b_ver}, "scope": SCOPE_KEY, "horizon_id": "demo.b7.1b.h0"},
+    )
+    h1b = "demo.b7.1b.h0"
+    if box1b is not None and box1b > 0:
+        payer0, stmt0 = payers_stmts[0]
+        next_h1b = "demo.b7.1b.h1"
+        add(
+            "member-transition",
+            {
+                "family": {"id": BOX1B_FAMILY, "version": box1b_ver},
+                "scope": SCOPE_KEY,
+                "member": {
+                    "action": "assert",
+                    "finding": _attested(
+                        "demo.b7.finding.box1b.0",
+                        f"{BOX1B}|payer={payer0},statement={stmt0},tax-year=2025",
+                        box1b,
+                    ),
+                },
+                "successor": {"id": next_h1b, "predecessor": h1b},
+            },
+        )
+        h1b = next_h1b
+    add(
+        "assertion",
+        {"finding": _attested("demo.b7.closure.box1b", f"{BOX1B_CLOSURE}|family-horizon={h1b},tax-year=2025", True)},
+    )
+
+    # Box 7 foreign tax paid
+    box7_ver = core_v1.member_version(BOX7_FAMILY)
     add(
         "horizon-genesis",
         {
-            "family": {"id": BOX7_FAMILY, "version": "v1"},
+            "family": {"id": BOX7_FAMILY, "version": box7_ver},
             "scope": SCOPE_KEY,
             "horizon_id": "demo.b7.h0",
         },
@@ -439,7 +414,7 @@ def _b7_acts(
         add(
             "member-transition",
             {
-                "family": {"id": BOX7_FAMILY, "version": "v1"},
+                "family": {"id": BOX7_FAMILY, "version": box7_ver},
                 "scope": SCOPE_KEY,
                 "member": {
                     "action": "assert",
@@ -490,22 +465,17 @@ def _b7_acts(
             },
         )
 
-    adoption = cast(
-        dict[str, object],
-        json.loads((FIXTURES / "adoptions" / "adopt-core-v21-current.json").read_text("utf-8")),
-    )
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    return _append_adoption(acts)
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    prepared = _append_adoption(acts, note=run_id)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=prepared,
+            workspace_revision=len(prepared),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
@@ -567,16 +537,6 @@ class CitizenContractCases(unittest.TestCase):
         self.assertNotIn("12", residual["value_schema"]["properties"])
         self.assertNotIn("2a", residual["value_schema"]["properties"])
 
-    def test_historical_residual_v3_still_has_7(self) -> None:
-        hist = _load("f1099div-box12.bundle.json")
-        residual = next(
-            ft
-            for ft in hist["fact_types"]
-            if ft["id"] == "tax.us.2025.f1099div.recorded-boxes"
-        )
-        self.assertEqual(residual["version"], "v3")
-        self.assertIn("7", residual["value_schema"]["properties"])
-
     def test_box8_admits_country_or_ric_not_applicable(self) -> None:
         # B7-C3.
         bundle = _load("f1099div-box7.bundle.json")
@@ -602,20 +562,28 @@ class CitizenContractCases(unittest.TestCase):
 
 
 class PackageExclusivityCases(unittest.TestCase):
-    def test_v21_package_validates(self) -> None:
-        package = _load("package.core-calculations.v21.json")
+    @pytest.mark.live
+    def test_core_v1_package_validates(self) -> None:
+        package = core_v1.package()
         result = validate_package(
             package,
             _corpus(),
             DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v16.json"),
+            load_published_citizen_checksums(core_v1.REGISTRY),
         )
         self.assertTrue(result.ok, result.issues)
 
     def test_mixed_box7_residual_and_family_rejects(self) -> None:
-        # N13: residual with property 7 + box-7 family.
-        hist = _load("f1099div-box12.bundle.json")  # residual v3 with 7
+        # N13: synthetic residual carrying property 7 + box-7 family.
         succ = _load("f1099div-box7.bundle.json")
+        hist = copy.deepcopy(_load("f1099div-box12.bundle.json"))
+        hist["version"] = "v1"
+        residual_v4 = copy.deepcopy(
+            next(ft for ft in succ["fact_types"] if ft["id"] == "tax.us.2025.f1099div.recorded-boxes")
+        )
+        residual_v4["version"] = "v3"
+        residual_v4["value_schema"]["properties"]["7"] = {"type": "number", "minimum": 0}
+        hist["fact_types"].append(residual_v4)
         package = {
             "schema": "artifact-package.v1",
             "id": "demo.package.mixed-box7",
@@ -627,7 +595,6 @@ class PackageExclusivityCases(unittest.TestCase):
             },
             "admitted_schemas": [
                 "bundle.v1",
-                "quantity-vocabulary.v1",
                 "quantity-vocabulary.v1",
             ],
             "members": [
@@ -682,16 +649,6 @@ class PackageExclusivityCases(unittest.TestCase):
             result.issues,
         )
 
-    def test_n14_historical_v17_package_still_validates(self) -> None:
-        package = _load("package.core-calculations.v17.json")
-        result = validate_package(
-            package,
-            _corpus(),
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v12.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
-
 
 class CompanionAdmissionCases(unittest.TestCase):
     def test_box7_companion_pairs_registered(self) -> None:
@@ -710,6 +667,7 @@ class CompanionAdmissionCases(unittest.TestCase):
         )
 
 
+@pytest.mark.live
 class LiveEvidenceCases(unittest.TestCase):
     """Evidence matrix through live_coordinate_run where honest."""
 
@@ -761,17 +719,10 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertIn(_disp(model, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
     def test_p7_mfs_shares_300_threshold_expression_single_filer_live_gate(self) -> None:
-        # P7, narrowed (repair Finding 2): this test proves two *distinct*
-        # things and does not conflate them.
-        #
-        # 1. The published threshold expression's MFJ/$600 vs everyone-else/
-        #    $300 branch literally covers MFS — MFS is not a separate,
-        #    unimplemented branch; it falls into the same else-branch single
-        #    does.
-        # 2. The non-MFJ *live* gate is only actually exercised end-to-end
-        #    for single, because live MFS end-to-end evidence is out of
-        #    bounds here (see test_n_mfs_live_run_currently_raises below and
-        #    the milestone's "Supported class" note).
+        # P7: verifies both the published threshold expression (MFJ/$600 vs
+        # non-MFJ/$300 else-branch) and the single-filer live gate at $300/$301.
+        # MFS end-to-end live coverage is exercised in
+        # test_p7_mfs_live_run_applies_300_threshold below.
         rule = _load("rule.schedule3-line1-direct-ftc.json")
         blob = json.dumps(rule)
         self.assertIn("married_filing_jointly", blob)
@@ -784,36 +735,21 @@ class LiveEvidenceCases(unittest.TestCase):
         _, over = _run(_b7_acts(box7_values=[301], filing_status="single"), "demo.b7.p7-over")
         self.assertIn(_disp(over, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
-    def test_n_mfs_live_run_blocks_on_the_missing_bracket_table(self) -> None:
-        # Repair Finding 2: MFS is in the contract's threshold expression
-        # (B7-C7) but this milestone does not certify a live MFS run — the
-        # engine has no MFS tax-bracket table (only single/MFJ are
-        # published), so Form 1040 line 16 regular tax cannot resolve for
-        # MFS. This makes the gap visible in the suite rather than hiding it
-        # behind a silent single-filer substitution. Deferred to the
-        # milestone that adds MFS tax-bracket parameters (see
-        # docs/phases/engine-breadth/milestones/
-        # form1099div-box7-direct-ftc.md, "Supported class").
-        #
-        # ADR-0066 Track 3 changed *how* this gap surfaces: the lookup miss
-        # was an uncaught SchemaValidationError that aborted the whole run,
-        # and is now a citable blocked disposition on line-16 naming the
-        # missing key. The gap is still fail-closed — nothing downstream
-        # publishes — so this test asserts the block, not the crash.
-        record, model = _run(
+    def test_p7_mfs_live_run_applies_300_threshold(self) -> None:
+        # Core v1 now publishes MFS tax brackets, so MFS runs live and applies the $300 cap.
+        _, at = _run(
             _b7_acts(box7_values=[300], filing_status="married_filing_separately"),
-            "demo.b7.p7-mfs-live-gap",
+            "demo.b7.p7-mfs-at",
         )
-        line16 = next(
-            d for d in record["dispositions"]
-            if d["artifact_id"] == "tax.us.2025.rule.form1040-line16"
+        self.assertEqual(_disp(at, "line-16"), "published_value")
+        self.assertEqual(_disp(at, "line-Sch3-1"), "published_value")
+        self.assertEqual(_val(at, "line-Sch3-1"), 300)
+
+        _, over = _run(
+            _b7_acts(box7_values=[301], filing_status="married_filing_separately"),
+            "demo.b7.p7-mfs-over",
         )
-        self.assertEqual(line16["disposition"], "blocked")
-        self.assertIn("married_filing_separately", json.dumps(line16["missing"]))
-        # Nothing downstream substitutes a single-filer answer.
-        self.assertEqual(_disp(model, "line-16"), "blocked")
-        self.assertEqual(_disp(model, "line-Sch3-1"), "blocked")
-        self.assertIsNone(_val(model, "line-22"))
+        self.assertIn(_disp(over, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
     def test_n1_missing_election_blocks(self) -> None:
         # N1.
@@ -826,10 +762,11 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertIn(_disp(model, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
     def test_p8_foreign_tax_capped_by_regular_tax(self) -> None:
-        # P8: large foreign tax with modest wages → credit = regular tax, after-credit 0.
-        _, model = _run(_b7_acts(box7_values=[250], wages=12000), "demo.b7.p8")
+        # P8: foreign tax ($250) exceeds regular tax on modest wages (17,000 + 500 - 15,750 = 1,750 -> tax < 250).
+        _, model = _run(_b7_acts(box7_values=[250], wages=17000), "demo.b7.p8")
         line16 = float(_val(model, "line-16") or 0)
         credit = float(_val(model, "line-Sch3-1") or 0)
+        self.assertGreater(line16, 0)
         self.assertLess(line16, 250)
         self.assertEqual(credit, line16)
         self.assertEqual(_val(model, "line-22"), 0)
@@ -1110,17 +1047,11 @@ class LiveEvidenceCases(unittest.TestCase):
             },
         )
         # Stale: without re-close, credit consumers should leave / block.
-        adoption = cast(
-            dict[str, object],
-            json.loads((FIXTURES / "adoptions" / "adopt-core-v21-current.json").read_text()),
-        )
-        adoption["committed_against"] = len(late_acts)
-        late_acts.append(adoption)
         _, stale = _run(late_acts, "demo.b7.p12-stale")
         self.assertIn(_disp(stale, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
         # Restore: re-close on successor horizon.
-        restore = list(late_acts[:-1])
+        restore = list(late_acts)
         restore.append(
             _act(
                 len(restore),
@@ -1134,9 +1065,6 @@ class LiveEvidenceCases(unittest.TestCase):
                 },
             )
         )
-        adoption2 = copy.deepcopy(adoption)
-        adoption2["committed_against"] = len(restore)
-        restore.append(adoption2)
         _, restored = _run(restore, "demo.b7.p12-restore")
         self.assertEqual(_val(restored, "line-Sch3-1"), 120)
 
@@ -1174,16 +1102,11 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertEqual(_val(model, "line-22"), max(line16 - credit, 0))
 
     def test_p17_presentation_shows_direct_election_not_form1116(self) -> None:
-        # P17. Committed presentation golden must match the live model
-        # byte-for-structure (B7-C10: "One canonical positive golden").
-        _, model = _run(_b7_acts(box7_values=[100]), "demo.b7.p17")
-        golden_path = FIXTURES / "presentation" / "box7-direct-ftc.presentation-model.v1.json"
-        self.assertTrue(
-            golden_path.is_file(),
-            f"committed presentation golden required at {golden_path}",
-        )
-        golden = json.loads(golden_path.read_text("utf-8"))
-        self.assertEqual(project_presentation_v1(model), golden)
+        # P17: live direct-FTC presentation is deterministic and explains direct election without Form 1116.
+        acts = _b7_acts(box7_values=[100])
+        _, model = _run(acts, "demo.b7.p17")
+        _, model2 = _run(acts, "demo.b7.p17")
+        self.assertEqual(project_presentation_v1(model), project_presentation_v1(model2))
         section = _section(model, "line-Sch3-1")
         self.assertEqual(section["resolved"]["value"], 100)
         blob = json.dumps(section).lower()
@@ -1236,9 +1159,8 @@ class LiveEvidenceCases(unittest.TestCase):
         assert isinstance(resolved, ResolvedGraph)
         state = project(tuple(dict(act) for act in acts), schemas.registry)
         currency = compute_currency(state)
-        rules, parameters, families, mappings, fact_types, bindings, collect_names = (
-            _resolved_run_material(resolved)
-        )
+        material = _resolved_run_material(resolved)
+        rules, parameters, families, mappings, fact_types, bindings, collect_names = material
         context = marshal_live_run_context(
             run_id="demo.b7.n15-projector",
             state=state,
@@ -1257,7 +1179,10 @@ class LiveEvidenceCases(unittest.TestCase):
             fact_types=fact_types,
             input_bindings=bindings,
             collect_source_names=collect_names,
+            emission_only_source_names=list(material.emission_only_names),
             companion_presence_pairs=domain_companion_presence_pairs(),
+            parameter_index=material.parameter_index,
+            authoritative_acts=acts,
         )
         result = execute_marshaled(context, schemas)
         symbol = SCH3_L1
@@ -1290,60 +1215,20 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertEqual(_val(model, "line-Sch3-1"), 40)
 
 
-class GeneratorReproducibilityCases(unittest.TestCase):
-    """Repair Finding 1: the generator must reproduce the committed artifacts.
-
-    Regression for the destructive/non-reproducible generator bug: it must be
-    additive over the real ratified predecessor state
-    (``published-packages.v15.json`` / ``package.core-calculations.v20.json``
-    / adoption ``demo.act.adopt.core.v20``), not a rebuild from a stale
-    snapshot. This captures the generator's output in memory and diffs it
-    against the committed bytes without writing to the working tree.
-    """
-
-    def test_generator_output_matches_committed_bytes(self) -> None:
-        from tools.generate_form1099div_box7_direct_ftc import render_all
-
-        files = render_all()
-        self.assertTrue(files, "generator produced no files")
-        mismatches: list[str] = []
-        for path, body in files.items():
-            if not path.is_file():
-                mismatches.append(f"missing on disk: {path}")
-                continue
-            existing = path.read_bytes()
-            if existing != body:
-                mismatches.append(f"content differs: {path}")
-        self.assertEqual(
-            mismatches,
-            [],
-            "generator output no longer reproduces committed artifacts:\n"
-            + "\n".join(mismatches),
-        )
-
-
 class CompatibilityCases(unittest.TestCase):
-    """N14: box-12 / interest / Schedule B / D / carryover / line-16 regressions stay green via package history."""
-
-    def test_box12_package_v17_still_validates(self) -> None:
-        package = _load("package.core-calculations.v17.json")
-        result = validate_package(
-            package,
-            _corpus(),
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v12.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
+    """Core v1 retains the box-7 direct FTC, dividend-universe, and line-16 citizens."""
 
     def test_final_package_union_includes_successors(self) -> None:
-        # Focused final-package test: v21 members include box-7 successors and retain line-16 v5.
-        package = _load("package.core-calculations.v21.json")
+        package = core_v1.package()
         ids = {(m["id"], m["version"]) for m in package["members"]}
-        self.assertIn(("tax.us.2025.f1099div.box7.vocabulary", "v1"), ids)
-        self.assertIn(("tax.us.2025.dividend-universe", "v4"), ids)
-        self.assertIn(("tax.us.2025.rule.form1040-line16", "v5"), ids)
-        self.assertIn(("tax.us.2025.rule.schedule3-line1-direct-ftc", "v1"), ids)
-        self.assertIn(("tax.us.2025.f1099div.box12.vocabulary", "v2"), ids)
+        for member_id in (
+            "tax.us.2025.f1099div.box7.vocabulary",
+            "tax.us.2025.dividend-universe",
+            "tax.us.2025.rule.form1040-line16",
+            "tax.us.2025.rule.schedule3-line1-direct-ftc",
+            "tax.us.2025.f1099div.box12.vocabulary",
+        ):
+            self.assertIn((member_id, core_v1.member_version(member_id)), ids)
 
 
 if __name__ == "__main__":

@@ -90,13 +90,14 @@ class TrackOneFrrsSchemaContracts(unittest.TestCase):
         }
         self.assertEqual(committed, rendered)
 
-        manifest = load(EXAMPLES / "fixture-provenance-manifest.v1.json")
+        manifest_key = "examples/fixture-provenance-manifest.v1.json"
+        manifest = json.loads(committed[manifest_key].decode("utf-8"))
         tracked = {
             item["path"]: item["sha256"]
             for item in manifest["artifacts"]
         }
         self.assertEqual(len(tracked), len(manifest["artifacts"]))
-        expected_paths = set(committed) - {"examples/fixture-provenance-manifest.v1.json"}
+        expected_paths = set(committed) - {manifest_key}
         self.assertEqual(set(tracked), expected_paths)
         for path, contents in committed.items():
             if path in tracked:

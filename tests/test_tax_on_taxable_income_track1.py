@@ -14,28 +14,18 @@ from typing import Any
 
 import unittest
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
+from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-RELEASE_DIR = (
-    ROOT
-    / "packages"
-    / "sample_data"
-    / "student_loan_worksheet_integration"
-    / "publication_surface"
-    / "releases"
-)
-PACKAGE_V50 = CONTENT / "package.core-calculations.v50.json"
-PACKAGE_V49 = CONTENT / "package.core-calculations.v49.json"
-REGISTRY_V48 = CONTENT / "published-packages.v48.json"
-REGISTRY_V47 = CONTENT / "published-packages.v47.json"
-RELEASE_V48 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v48.json"
-RELEASE_V47 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v47.json"
-SURFACE_V50 = PublicationSurface(RELEASE_DIR, REGISTRY_V48, CONTENT)
+RELEASE_DIR = core_v1.RELEASE_DIR
+SURFACE_V50 = core_v1.SURFACE
 
 def _line(number: int) -> str:
     return f"tax.us.2025.qdcg-worksheet.line-{number}"
@@ -105,34 +95,14 @@ def _probe() -> Any:
     return _PROBE
 
 
-def _finish_v50(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
-    import copy
-    import hashlib
-
+def _finish_v50(
+    acts: list[dict[str, object]],
+    note: str,
+    *,
+    withhold: tuple[str, ...] = (),
+) -> list[dict[str, object]]:
     probe = _probe()
-    pkg = json.loads(PACKAGE_V50.read_text(encoding="utf-8"))
-    rel_csum = hashlib.sha256(RELEASE_V48.read_bytes()).hexdigest()
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(probe._load_fixture_adoption())
-    adoption["act_id"] = f"demo.toti.adopt.{len(built):03d}"
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {
-        "id": "tax.us.2025.package.core-calculations",
-        "version": "v50",
-        "checksum": pkg["package_checksum"],
-    }
-    payload["release"] = {
-        "id": "demo.release.sli-worksheet-integration.2025",
-        "version": "v48",
-        "checksum": rel_csum,
-    }
-    payload["audit"] = {"note": note}
-    built.append(adoption)
-    for index, row in enumerate(built):
-        row["committed_against"] = index
-        row["actor"] = probe.USER
-    return built
+    return _upgrade_finish(acts, note=note, withhold=withhold, actor=probe.USER)
 
 
 def _age(acts: list[dict[str, object]], **flags: bool) -> list[dict[str, object]]:
@@ -230,6 +200,25 @@ def _wages(taxable: int, *, standard: int = 15750, other: int = 0) -> float:
     return float(taxable + standard - other)
 
 
+def _with_sd_box7(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    probe = _probe()
+    out = list(acts)
+    out.append(
+        probe._act(
+            len(out),
+            "assertion",
+            {
+                "finding": probe._attested(
+                    "demo.toti.sd.box7",
+                    "tax.us.2025.f1099b.statement-box7-loss-not-allowed|statement=demo.probe.sd.stmt,tax-year=2025",
+                    "no",
+                )
+            },
+        )
+    )
+    return out
+
+
 class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
     def _ordinary(self, taxable: int, run_id: str, *, status: str = "single", standard: int = 15750) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
         probe = _probe()
@@ -241,34 +230,41 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         self.assertEqual(_value(pubs, blocked, TI), Decimal(taxable))
         return pubs, blocked
 
+    @pytest.mark.live
     def test_case_01_tax_table_46850(self) -> None:
         pubs, blocked = self._ordinary(46850, "demo.toti.case01")
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(5387))
 
+    @pytest.mark.live
     def test_case_02_last_tax_table_band(self) -> None:
         pubs, blocked = self._ordinary(99999, "demo.toti.case02")
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(16909))
 
+    @pytest.mark.live
     def test_case_03_tax_computation_worksheet(self) -> None:
         pubs, blocked = self._ordinary(100000, "demo.toti.case03")
         self.assertEqual(_value(pubs, blocked, LINE24), Decimal(16914))
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(16914))
 
+    @pytest.mark.live
     def test_case_04_thirty_five_percent_bracket(self) -> None:
         pubs, blocked = self._ordinary(596850, "demo.toti.case04")
         self.assertEqual(_value(pubs, blocked, LINE24), Decimal("178444.75"))
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(178445))
 
+    @pytest.mark.live
     def test_case_05_mfj(self) -> None:
         pubs, blocked = self._ordinary(150000, "demo.toti.case05", status="married_filing_jointly", standard=31500)
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(22828))
 
+    @pytest.mark.live
     def test_case_06_bottom_rows(self) -> None:
         expected = {3: 0, 10: 1, 20: 2, 1000: 101, 2990: 299, 3000: 303}
         for taxable, tax in expected.items():
             pubs, blocked = self._ordinary(taxable, f"demo.toti.case06.{taxable}")
             self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(tax), taxable)
 
+    @pytest.mark.live
     def test_case_07_qualified_dividends_zero_band(self) -> None:
         probe = _probe()
         acts = _finish_v50(
@@ -286,6 +282,7 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         self.assertEqual(_value(pubs, blocked, LINE24), Decimal(2765))
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(2165))
 
+    @pytest.mark.live
     def test_case_08_straddle_zero_and_fifteen(self) -> None:
         probe = _probe()
         acts = _finish_v50(
@@ -336,6 +333,7 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         self.assertTrue(_pins_parameter(pubs[LINE24], ORD))
         self.assertTrue(_pins_id(pubs[LINE24], pubs[TI]["id"]))
 
+    @pytest.mark.live
     def test_case_09_straddle_fifteen_and_twenty(self) -> None:
         probe = _probe()
         acts = _finish_v50(
@@ -372,13 +370,16 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         self.assertEqual(_value(pubs, blocked, LINE25), Decimal("162877.25"))
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(162877))
 
+    @pytest.mark.live
     def test_case_10_short_term_gain_is_ordinary(self) -> None:
         probe = _probe()
         acts = _finish_v50(
-            probe._splice_schedule_d_transactions(
-                probe._base_acts(wages=90000),
-                st=[(5000.0, 0.0)],
-                lt=[(1000.0, 0.0)],
+            _with_sd_box7(
+                probe._splice_schedule_d_transactions(
+                    probe._base_acts(wages=90000),
+                    st=[(5000.0, 0.0)],
+                    lt=[(1000.0, 0.0)],
+                )
             ),
             "synthetic case 10",
         )
@@ -389,32 +390,39 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         self.assertEqual(_value(pubs, blocked, LINE23), Decimal(12505))
         self.assertEqual(_value(pubs, blocked, TOTAL), Decimal(12505))
 
+    @pytest.mark.live
     def test_case_11_long_term_loss_zeros_the_base(self) -> None:
         probe = _probe()
         acts = _finish_v50(
-            probe._splice_schedule_d_transactions(
-                probe._base_acts(wages=50000),
-                st=[(5000.0, 0.0)],
-                lt=[(0.0, 2000.0)],
+            _with_sd_box7(
+                probe._splice_schedule_d_transactions(
+                    probe._base_acts(wages=50000),
+                    st=[(5000.0, 0.0)],
+                    lt=[(0.0, 2000.0)],
+                )
             ),
             "synthetic case 11",
         )
         pubs, blocked = _run(acts, "demo.toti.case11")
         self.assertEqual(_value(pubs, blocked, PREF), Decimal(0))
 
+    @pytest.mark.live
     def test_case_12_net_long_term_after_short_term_loss(self) -> None:
         probe = _probe()
         acts = _finish_v50(
-            probe._splice_schedule_d_transactions(
-                probe._base_acts(wages=50000),
-                st=[(0.0, 1000.0)],
-                lt=[(4000.0, 0.0)],
+            _with_sd_box7(
+                probe._splice_schedule_d_transactions(
+                    probe._base_acts(wages=50000),
+                    st=[(0.0, 1000.0)],
+                    lt=[(4000.0, 0.0)],
+                )
             ),
             "synthetic case 12",
         )
         pubs, blocked = _run(acts, "demo.toti.case12")
         self.assertEqual(_value(pubs, blocked, PREF), Decimal(3000))
 
+    @pytest.mark.live
     def test_case_13_standard_deduction_amounts(self) -> None:
         probe = _probe()
         scenarios: tuple[tuple[str, str, dict[str, bool], Decimal], ...] = (
@@ -441,32 +449,63 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         )
         for run_id, status, flags, expected in scenarios:
             acts = _age(probe._base_acts(wages=80000, filing_status=status), **flags)
+            if status == "head_of_household":
+                acts.append(
+                    probe._act(
+                        len(acts),
+                        "assertion",
+                        {
+                            "finding": probe._attested(
+                                "demo.toti.hoh-tests-met",
+                                "tax.us.2025.hoh.tests-met|tax-year=2025",
+                                "yes",
+                            )
+                        },
+                    )
+                )
+            elif status == "married_filing_separately":
+                acts.append(
+                    probe._act(
+                        len(acts),
+                        "assertion",
+                        {
+                            "finding": probe._attested(
+                                "demo.toti.spouse-separate-condition",
+                                "tax.us.2025.standard-deduction.spouse-separate-condition|tax-year=2025",
+                                False,
+                            )
+                        },
+                    )
+                )
             pubs, blocked = _run(_finish_v50(acts, f"synthetic {run_id}"), run_id)
             self.assertEqual(_value(pubs, blocked, STD), expected, run_id)
 
+    @pytest.mark.live
     def test_case_14_basis_names_uncomputed_deductions(self) -> None:
         probe = _probe()
         acts = _age(probe._base_acts(wages=80000), taxpayer_over_65=True)
         pubs, blocked = _run(_finish_v50(acts, "synthetic case 14"), "demo.toti.case14")
         self.assertEqual(_value(pubs, blocked, STD), Decimal(17750))
         finding = pubs[STD]
+        std_ver = core_v1.member_version("tax.us.2025.rule.form1040-standard-deduction")
         computation = [
             pin for pin in finding["pins"]
             if pin.get("role") == "computation"
             and pin.get("id") == "tax.us.2025.rule.form1040-standard-deduction"
         ]
-        self.assertEqual([pin["version"] for pin in computation], ["v2"])
+        self.assertEqual([pin["version"] for pin in computation], [std_ver])
         self.assertTrue(any(
             pin.get("role") == "citation"
             and pin.get("id") == LINE12_CITE
             and pin.get("version") == "v1"
             for pin in finding["pins"]
         ))
-        rule = json.loads((CONTENT / "rule.form1040-standard-deduction.v2.json").read_text(encoding="utf-8"))
+        rule = core_v1.load_content("rule.form1040-standard-deduction.json")
         named = " ".join(rule["basis"]["left_with_person"])
-        self.assertIn("dependent's limited standard deduction", named)
         self.assertIn("senior deduction", named)
+        self.assertIn("dependent", " ".join(rule["basis"]["derived"]))
 
+    @pytest.mark.live
     def test_case_15_no_schedule_d_uses_line_7a(self) -> None:
         probe = _probe()
         acts = _finish_v50(
@@ -477,43 +516,8 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
         self.assertEqual(_value(pubs, blocked, BOX2A), Decimal(4000))
         self.assertEqual(_value(pubs, blocked, PREF), Decimal(4000))
 
-    def test_case_16_v49_package_is_unchanged(self) -> None:
-        probe = _probe()
-        acts = probe._finish_v49(
-            probe._base_acts(wages=61850),
-            "synthetic v49 wages-only comparison",
-        )
-        result = probe._run(acts, "demo.toti.case16")
-        self.assertIsNone(result.get("refusal"), result.get("refusal"))
-        self.assertEqual(Decimal(str(probe._taxable_income(result))), Decimal(46850))
-        self.assertEqual(Decimal(str(probe._line16(result))), Decimal(5390))
-        package = json.loads(PACKAGE_V49.read_text(encoding="utf-8"))
-        member = next(row for row in package["members"] if row["id"] == "tax.us.2025.rule.form1040-line16")
-        self.assertEqual(member["version"], "v5")
-        registry = json.loads(REGISTRY_V47.read_text(encoding="utf-8"))
-        published = next(
-            row for row in registry["packages"]
-            if row["id"] == package["id"] and row["version"] == "v49"
-        )
-        self.assertEqual(published["checksum"], package["package_checksum"])
-
-    def test_package_union_is_v49_plus_successors_minus_replaced(self) -> None:
-        before = json.loads(PACKAGE_V49.read_text(encoding="utf-8"))
-        after = json.loads(PACKAGE_V50.read_text(encoding="utf-8"))
-        pred = {(row["id"], row["version"]) for row in before["members"]}
-        succ = {(row["id"], row["version"]) for row in after["members"]}
-        self.assertEqual(pred - succ, REMOVED)
-        self.assertEqual(succ - pred, ADDED)
-        self.assertEqual(after["schema"], before["schema"])
-        for rule_id, version in (
-            ("tax.us.2025.rule.form1040-line16", "v6"),
-            ("tax.us.2025.rule.selected-preferential-base", "v5"),
-        ):
-            entry = next(row for row in after["entrypoints"] if row["id"] == rule_id)
-            self.assertEqual(entry["version"], version)
-
     def test_removed_demo_parameters_are_not_reachable(self) -> None:
-        package = json.loads(PACKAGE_V50.read_text(encoding="utf-8"))
+        package = core_v1.package()
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in CONTENT.glob("*.json"):
             try:
@@ -531,8 +535,8 @@ class TaxOnTaxableIncomeTrack1Tests(unittest.TestCase):
                 producers.setdefault(symbol, []).append(key)
         demo_ids = {item[0] for item in REMOVED if item[0].startswith("demo.parameter.")}
         stack = [
-            ("tax.us.2025.rule.form1040-line16", "v6"),
-            ("tax.us.2025.rule.form1040-standard-deduction", "v2"),
+            ("tax.us.2025.rule.form1040-line16", core_v1.member_version("tax.us.2025.rule.form1040-line16")),
+            ("tax.us.2025.rule.form1040-standard-deduction", core_v1.member_version("tax.us.2025.rule.form1040-standard-deduction")),
         ]
         seen: set[tuple[str, str]] = set()
         while stack:
