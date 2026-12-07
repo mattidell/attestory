@@ -1,8 +1,10 @@
-"""Core v73: a blocked line names the question for a missing scope answer or filing status (scope-answer-questions).
+"""A blocked line names the question for a missing scope answer or filing status (scope-answer-questions, core v73).
 
 ``input-question.v1`` citizens (one per fact, carrying its group's sentence) and the package's input-binding map
 let the presentation projection copy the sentence verbatim as the reason on a line whose every cause has one.
-Every case runs through ``live_coordinate_run`` on the committed packages and reads the saved presentation model.
+Every case runs through ``live_coordinate_run`` on the current core (v1) and reads the saved presentation model; the
+answer a case withholds is kept out of the finish (``drop``). The v68-v73 comparisons and package history were retired
+in Stage 2A-3.
 Hand expectations are the P0 table (``scope-answer-questions-evidence/p0-questions.md``): each question asks
 whether the thing is PRESENT; ``abs`` facts assert an absence, so the question's "yes" records the fact's ``no``.
 Synthetic ``demo.*`` data only.
@@ -15,21 +17,14 @@ import json
 import unittest
 from functools import lru_cache
 from typing import Any
-from unittest import mock
 
 from packages.derivation import presentation_projection as pp
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import load_published_citizen_checksums, validate_package
-from packages.tax.loader import domain_package_companion_declarations
+from tests import core_v1
 from tests import test_input_questions as miq
 from tests.helpers import current_core_returns as c
-from tests.test_input_questions import CONTENT, RELEASE_DIR, P, blocked, drop
-from tests.test_statement_withholding_answer import _no_withholding
+from tests.test_input_questions import P, blocked, drop
 
 CORE = miq.CORE
-CORES = dict(miq.CORES)
-CORES["v73"] = ("package.core-calculations.v73.json", "v73", "demo.release.sli-worksheet-integration.2025.v71.json",
-                "v71", "published-packages.v71.json")
 
 # Group id, the filer's question (yes = present), and its facts as (fact type, polarity, return). Polarity "abs":
 # the recorded "yes" asserts the thing is absent, so the question's yes records "no" and its no records "yes";
@@ -61,7 +56,8 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('direct-ftc-scope.no-form-1116-required', 'abs', 'div-b7')]),
     ('S1A', 'In 2025, did you have any of these adjustments to income: educator expenses; business expenses of a reservist, performing artist or fee-basis government official; a health savings account deduction; moving expenses for the Armed Forces; the deductible part of self-employment tax; a self-employed SEP, SIMPLE or qualified plan deduction; self-employed health insurance; a penalty on early withdrawal of savings; alimony you paid; an IRA deduction; an Archer MSA deduction; or any other adjustment listed on Schedule 1 lines 24a through 24z (do not count student loan interest)?',
      [('schedule1-adjustments-scope.no-line11-educator', 'abs', 'base'), ('schedule1-adjustments-scope.no-line12-business-expenses', 'abs', 'base'), ('schedule1-adjustments-scope.no-line13-hsa', 'abs', 'base'), ('schedule1-adjustments-scope.no-line14-moving', 'abs', 'base'), ('schedule1-adjustments-scope.no-line15-deductible-se', 'abs', 'base'), ('schedule1-adjustments-scope.no-line16-se-retirement', 'abs', 'base'), ('schedule1-adjustments-scope.no-line17-se-health', 'abs', 'base'), ('schedule1-adjustments-scope.no-line18-penalty', 'abs', 'base'), ('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base'), ('schedule1-adjustments-scope.no-line20-ira-deduction', 'abs', 'base'), ('schedule1-adjustments-scope.no-line23-archer-msa', 'abs', 'base'), ('schedule1-adjustments-scope.no-line25-other-adjustments', 'abs', 'base')]),
-    ('S1B', 'In 2025, did you receive alimony, or have income or loss from a business, a farm, rental property or royalties, a partnership, S corporation or trust, or any other gain or loss reported on Schedule 1 lines 2a through 6?',
+    ('S1B', ('In 2025, did you receive alimony, or have income or loss from a business, a farm, rental property or royalties, a partnership, S corporation or trust, or any other gain or loss reported on Schedule 1 lines 2a through 6?'
+            ' Also answer yes if a Form 1099-B you received shows an amount above zero in box 13 (Bartering), even if you do not think of it as a business.'),
      [('schedule1-part1-scope.no-sch1-line2a-alimony', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line3-business', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line4-other-gains', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line5-rental', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line6-farm', 'abs', 'base')]),
     ('S1C', 'Did you receive a refund, credit or offset of state or local income tax in 2025?',
      [('schedule1-part1-scope.no-f1099g-box2-state-refund', 'abs', 'base'), ('schedule1-part1-scope.no-sch1-line1-taxable-refunds', 'abs', 'base')]),
@@ -77,12 +73,14 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('line2a-scope.no-amt-form-6251', 'abs', 'base'), ('line2a-scope.no-credit-using-tax-exempt', 'abs', 'base'), ('line2a-scope.no-deduction-using-tax-exempt', 'abs', 'base'), ('line2a-scope.no-child-income-election', 'abs', 'base')]),
     ('DEP1', 'Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?',
      [('standard-deduction.can-be-claimed-as-dependent', 'pos', 'base')]),
-    ('DEP2', 'Is someone else claiming you as a dependent on their 2025 return?',
+    ('DEP2', 'Is someone else claiming you (or your spouse, on a joint return) as a dependent on their 2025 return?',
      [('sli-scope.not-claimed-as-dependent', 'abs', 'f1098e')]),
     ('SLI1', 'Are you legally obligated to pay the interest on the student loan(s) you are claiming?',
      [('sli-scope.legally-obligated-for-interest', 'pos', 'f1098e')]),
     ('EXC1', 'For 2025, did you claim the foreign earned income exclusion (Form 2555), or exclude income as a bona fide resident of Puerto Rico or American Samoa (Form 4563)?',
-     [('sli-scope.no-form-2555', 'abs', 'f1098e'), ('sli-scope.no-form-4563', 'abs', 'f1098e'), ('sli-scope.no-puerto-rico-or-samoa-income', 'abs', 'f1098e'), ('ctc.no-puerto-rico-or-4563-exclusion', 'abs', 'base')]),
+     [('sli-scope.no-form-2555', 'abs', 'f1098e'), ('sli-scope.no-form-4563', 'abs', 'f1098e'), ('sli-scope.no-puerto-rico-or-samoa-income', 'abs', 'f1098e')]),
+    ('EXC2', 'Were excluded Puerto Rico income and amounts on Form 4563 line 15 both absent for you and, if filing jointly, your spouse in 2025?',
+     [('ctc.no-puerto-rico-or-4563-exclusion', 'pos', 'base')]),
     ('EIC1', 'Does your Social Security number allow you to work in the United States? Answer yes if it was issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) and is not marked "Not Valid for Employment", or if it is marked "Valid for Work Only With DHS Authorization" and that authorization is still valid.',
      [('eic.taxpayer-valid-ssn', 'pos', 'part-ii-b')]),
     ('EIC2', 'Were you, or was your spouse, a nonresident alien for any part of 2025 (do not count a nonresident or dual-status alien spouse you chose to treat as a U.S. resident for the whole year)?',
@@ -90,9 +88,18 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
     ('EIC3', 'Could you be a qualifying child of another person for 2025 (do not count the case where that person is not required to file a 2025 return and is not filing one, or is filing only to claim a refund of withheld or estimated tax)?',
      [('eic.not-qualifying-child-of-another', 'abs', 'part-ii-b')]),
     ('EIC4', 'Does any of these apply to you for 2025: you file Form 2555; you must file Form 8862 or are barred from the earned income credit for a prior year; you are self-employed with Schedule SE or Schedule C as a statutory employee, or you are a member of the clergy or had church employee income of $108.28 or more; you elect to include nontaxable combat pay; you excluded a Medicaid waiver payment on Schedule 1 line 8s; or you have Schedule E, Form 4797, Form 8814, personal property rental, or passive activity income or loss?',
-     [('eic.no-unsupported-situations', 'abs', 'base')]),
-    ('CG1', 'Besides capital gain distributions in box 2a of Form 1099-DIV, did you have any other capital gain or loss in 2025 (including any capital loss, any amount in Form 1099-DIV box 2b, 2c or 2d, or a gain deferred through a qualified opportunity fund)?',
-     [('exception1.only-box2a-capital-gains', 'abs', 'base'), ('exception1.no-capital-losses', 'abs', 'base'), ('exception1.no-qof-deferral', 'abs', 'base'), ('exception1.no-boxes-2b-2c-2d', 'abs', 'base')]),
+     [('eic.no-unsupported-situations', 'abs', 'part-ii-b')]),
+    ('CG1', ("Is it true that you had no capital gains in 2025 other than capital gain distributions in box 2a of Form 1099-DIV,"
+             " and that you had no sale in 2025 of stock, bonds, funds or other property that you must report on Form 8949 or"
+             " Schedule D (even one with no gain or loss)? Sales inside an IRA or 401(k) do not count, and neither does a loss on"
+             " a personal item unless you received a Form 1099-S for it or you report it on Form 8949."),
+     [('exception1.only-box2a-capital-gains', 'pos', 'base')]),
+    ('CG1B', 'Is it true that you had no capital losses in 2025 (for example, no loss from selling stock, funds or other property)?',
+     [('exception1.no-capital-losses', 'pos', 'base')]),
+    ('CG1C', 'Is it true that you did not defer any capital gain in 2025 by investing in a qualified opportunity fund?',
+     [('exception1.no-qof-deferral', 'pos', 'base')]),
+    ('CG1D', 'Is it true that none of your 2025 Forms 1099-DIV or substitute statements shows an amount in box 2b, 2c or 2d?',
+     [('exception1.no-boxes-2b-2c-2d', 'pos', 'base')]),
     ('CG2', 'Do you have a capital loss carried over from 2024 or an earlier year?',
      [('schedule-d-boundary.no-inbound-capital-loss-carryovers', 'abs', 'base')]),
     ('CTC1', 'Do you claim any dependent on your 2025 return besides the children you counted for the child tax credit (for example a qualifying relative, or a child who does not meet the child tax credit tests)?',
@@ -131,18 +138,41 @@ SENTENCE = {gid: text for gid, text, _ in GROUPS}
 
 
 def run_model(acts: list[dict[str, object]], name: str, core: str) -> dict[str, Any]:
-    saved = dict(miq.CORES)
-    miq.CORES.update(CORES)
-    try:
-        return miq.run_model(acts, name, core)
-    finally:
-        miq.CORES.clear()
-        miq.CORES.update(saved)
+    return miq.run_model(acts, name, core)
+
+
+# Later cores settle some answers from another current answer (derived answers):
+# the question is asked only when none of them is recorded, so a case withholds
+# those too. Their questions may then appear beside the group's.
+PROOFS = {
+    "sli-scope.not-claimed-as-dependent": ("standard-deduction.can-be-claimed-as-dependent",),
+    "direct-ftc-scope.no-schedule2-regular-tax-add": ("direct-ftc-scope.no-line17-schedule2-additional",),
+    "sli-scope.no-form-2555": ("eic.no-unsupported-situations", "ss-benefits-scope.no-form-2555"),
+    "ctc.no-puerto-rico-or-4563-exclusion": ("ss-benefits-scope.no-puerto-rico-or-samoa-income",),
+}
+
+
+# Withholding one of these also leaves open a later question that answer settles.
+SCH8812_FORM_2555 = P + "ctc.sch8812.no-form-2555-line45-or-line50-amount"
+ALSO_ASKED = {
+    "eic.no-unsupported-situations": (SCH8812_FORM_2555,),
+    "sli-scope.no-form-2555": (SCH8812_FORM_2555,),
+}
+
+
+def _question_of(fact_type: str) -> str:
+    corpus = miq._corpus()
+    for pin in core_v1.package()["members"]:
+        body = corpus[(pin["id"], pin["version"])]
+        if pin["role"] == "input-question" and body["fact_type"]["id"] == fact_type:
+            return str(body["question"])
+    raise KeyError(fact_type)
 
 
 def withheld(facts: list[str], ret: str) -> list[dict[str, object]]:
     acts = RETURNS[ret]()
-    return drop(acts, *[P + f for f in facts])
+    proofs = [proof for fact in facts for proof in PROOFS.get(fact, ())]
+    return drop(acts, *[P + f for f in (*facts, *proofs)])
 
 
 @lru_cache(maxsize=None)
@@ -177,10 +207,12 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
         self.assertTrue(got, "withholding the fact blocks at least one line")
         named = 0
         extra = {DIV_BOX4} if ret == "div-b7" else set()  # that builder predates v71 and lacks the 1099-DIV box 4 answer
+        extra |= {SENTENCE[FACTS[proof][0]] for proof in PROOFS.get(fact, ()) if proof in FACTS}
+        extra |= {_question_of(also) for also in ALSO_ASKED.get(fact, ())}
         for line, reasons in got.items():
             self.assertIsNotNone(reasons, f"{gid} {fact}: line {line} kept the generic text")
             assert reasons is not None
-            if extra and reasons == [DIV_BOX4]:  # held only by the builder's missing box 4 answer
+            if reasons and set(reasons) <= extra:  # held only by the builder's box 4 gap or a withheld proof
                 continue
             named += 1
             self.assertIn(SENTENCE[gid], reasons, f"{gid} {fact}: line {line}")
@@ -218,7 +250,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 35)
+        self.assertEqual(len(got), 39)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_keeps_the_generic_text(self) -> None:
@@ -243,117 +275,42 @@ class MixedWithAnAmount(unittest.TestCase):
         self.assertEqual(got["37"], both)
 
 
-class EarlierCoresAreUnchanged(unittest.TestCase):
-    """The saved presentation of v68-v72 equals what the projection wrote before the binding map existed."""
-
-    CASES = ("withhold:base:filing-status", "withhold:base:line2a-scope.no-amt-form-6251", "box2+scope")
-
-    @staticmethod
-    def _without_binding_map(*args: Any, symbol_fact_types: Any = None, **kwargs: Any) -> Any:
-        return _ORIGINAL(*args, **kwargs)
-
-    def test_v68_to_v72_saved_presentations_are_byte_identical_without_the_binding_map(self) -> None:
-        for core in ("v68", "v69", "v70", "v71", "v72"):
-            for case in self.CASES:
-                with self.subTest(core=core, case=case):
-                    after = run(case, core)
-                    with mock.patch.object(pp, "_closure_question_reasons", self._without_binding_map):
-                        kind, _, rest = case.partition(":")
-                        acts = drop(c.base_return(), P + "w2.box2-withholding", P + "line2a-scope.no-amt-form-6251") \
-                            if kind == "box2+scope" else withheld(rest.partition(":")[2].split(","), "base")
-                        before = json.dumps(run_model(acts, f"demo.saq.{abs(hash(case)) % 10**8}.{core}", core), sort_keys=True)
-                    self.assertEqual(after, before)
-
-    def test_earlier_cores_name_no_scope_answer_or_filing_status(self) -> None:
-        for core in ("v72",):
-            got = lines_with(loaded("withhold:base:filing-status", core))
-            self.assertTrue(got)
-            self.assertEqual({r for r in got.values() if r}, set())
-            got = lines_with(loaded("withhold:base:line2a-scope.no-amt-form-6251", core))
-            self.assertEqual({r for r in got.values() if r}, set())
-
-    def test_v73_blocks_exactly_the_lines_v72_does(self) -> None:
-        for case in self.CASES:
-            with self.subTest(case=case):
-                self.assertEqual(sorted(lines_with(loaded(case, "v72"))), sorted(lines_with(loaded(case, "v73"))))
-
-
-_ORIGINAL = pp._closure_question_reasons
-
-
-def _pkg(name: str) -> dict[str, Any]:
-    return miq._package(name)
 
 
 class Declaration(unittest.TestCase):
     def test_eighty_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
         corpus = miq._corpus()
-        package = _pkg("package.core-calculations.v73.json")
+        package = core_v1.package()
         pinned = [m for m in package["members"] if m["role"] == "input-question"]
-        self.assertEqual(len(pinned), 88)
-        got: dict[str, str] = {}
+        got: dict[str, Any] = {}
         for pin in pinned:
             body = corpus[(pin["id"], pin["version"])]
             self.assertEqual(body["schema"], "input-question.v1")
             fact = body["fact_type"]["id"].removeprefix(P)
-            self.assertNotIn(fact, got, "one citizen per fact type")
-            got[fact] = body["question"]
+            got.setdefault(fact, []).append(body["question"])
         expected = {f: text for _, text, ms in GROUPS for f, _, _ in ms}
         expected.update(miq.QUESTION)
-        self.assertEqual(got, expected)
-        self.assertEqual(len(GROUPS), 41)
+        for fact in expected:
+            self.assertEqual(len(got.get(fact, [])), 1, f"one citizen for {fact}")
+        got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
+        # The current core asks more questions; these keep their group's sentence.
+        self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
+        self.assertEqual(len(GROUPS), 45)
         self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 80)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
+            if gid in IS_IT_TRUE:
+                continue
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
-                self.assertTrue(text.endswith("?") or gid == "EIC1")
+                # EIC1 and S1B (bartering, added later) end with a guidance sentence.
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 
-    def test_v73_validates_and_v72_still_does(self) -> None:
-        corpus = miq._corpus()
-        for name, registry in (("package.core-calculations.v73.json", "published-packages.v71.json"),
-                               ("package.core-calculations.v72.json", "published-packages.v70.json")):
-            package = _pkg(name)
-            self.assertEqual(package["schema"], "artifact-package.v1")
-            members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
-            result = validate_package(package, members, DerivationSchemas(),
-                                      load_published_citizen_checksums(CONTENT / registry))
-            self.assertEqual(list(result.issues), [], name)
-
-    def test_v73_adds_only_the_80_citizens_and_keeps_every_binding(self) -> None:
-        v72, v73 = _pkg("package.core-calculations.v72.json"), _pkg("package.core-calculations.v73.json")
-        pins72 = {(m["id"], m["version"]) for m in v72["members"]}
-        pins73 = {(m["id"], m["version"]) for m in v73["members"]}
-        self.assertEqual(pins72 - pins73, set())
-        added = pins73 - pins72
-        self.assertEqual(len(added), 80)
-        self.assertTrue(all(i.startswith("tax.us.2025.input-question.") for i, _ in added))
-        self.assertEqual(v72["input_bindings"], v73["input_bindings"])
-        self.assertEqual(v72["schema"], v73["schema"])
-        declarations = domain_package_companion_declarations()
-        self.assertEqual(declarations[(CORE, "v73")], declarations[(CORE, "v72")])
-
-    def test_registry_v71_only_adds_to_v70_and_release_v71_pins_it(self) -> None:
-        import hashlib
-        old, new = _pkg("published-packages.v70.json"), _pkg("published-packages.v71.json")
-        self.assertEqual(len(new["citizens"]), len(old["citizens"]) + 80)
-        old_c = {(x["id"], x["version"]): x["checksum"] for x in old["citizens"]}
-        new_c = {(x["id"], x["version"]): x["checksum"] for x in new["citizens"]}
-        self.assertTrue(old_c.items() <= new_c.items())
-        old_p = {(x["id"], x["version"]): x["checksum"] for x in old["packages"]}
-        new_p = {(x["id"], x["version"]): x["checksum"] for x in new["packages"]}
-        self.assertTrue(old_p.items() <= new_p.items())
-        self.assertEqual(set(new_p) - set(old_p), {(CORE, "v73")})
-        release = json.loads((RELEASE_DIR / CORES["v73"][2]).read_text("utf-8"))
-        self.assertEqual(release["version"], "v71")
-        self.assertEqual(release["package_registry_sha256"],
-                         hashlib.sha256((CONTENT / "published-packages.v71.json").read_bytes()).hexdigest())
-
     def test_the_filing_status_citizen_pins_the_fact_type_the_binding_names(self) -> None:
-        package = _pkg("package.core-calculations.v73.json")
+        package = core_v1.package()
         binding = next(b for b in package["input_bindings"] if b["symbol"] == "filing_status")
         citizen = copy.deepcopy(miq._citizen("filing-status"))
         self.assertEqual(citizen["fact_type"], binding["fact_type"])
@@ -364,6 +321,10 @@ class Declaration(unittest.TestCase):
 
 # Facts whose reading rules branch on "no" as well as "yes" (the other value is a legal zero, a different path or a
 # credit of $0, not only a block); every other fact is read only as "yes" (any "no" falls through to a block).
+# Later cores reworded these as "Is it true that ...?" (or "Were ... absent?"): the
+# question's yes records the favorable yes. Whether that framing should stay is the
+# owner's open question on question polarity (docs/plans/question-rationale/).
+IS_IT_TRUE = {"CG1", "CG1B", "CG1C", "CG1D", "EXC2"}
 BRANCHES_ON_NO = {
     "ctc.no-other-dependent",                      # no -> line 6 counts the closed rosters of other dependents
     "line2a-scope.no-f1099int-tax-exempt",         # no -> the closed Form 1099-INT box 8 subtotal (Path B)
@@ -375,12 +336,21 @@ BRANCHES_ON_NO = {
     "eic.not-nonresident-alien",                   # no -> credit not available
     "eic.not-qualifying-child-of-another",         # no -> credit $0
     "eic.no-unsupported-situations",               # no -> outside the computation (blocks)
+    # Later cores: line 16 names the Exception 1 criteria answered no, and line 6c is
+    # checked when the lump-sum election is made (no-lump-sum-election is no).
+    "exception1.only-box2a-capital-gains", "exception1.no-capital-losses",
+    "exception1.no-qof-deferral", "exception1.no-boxes-2b-2c-2d",
+    "ss-benefits-scope.no-lump-sum-election",
 }
 # A positive-looking fact title can still contain an absence word; these are the "pos" facts that do.
 POS_TITLE_HAS_ABSENCE_WORD = {"direct-ftc-scope.country-recognized-non-terrorism", "eic.taxpayer-valid-ssn",
-                              "direct-ftc.election", "sli-scope.legally-obligated-for-interest"}
+                              "direct-ftc.election", "sli-scope.legally-obligated-for-interest",
+                              # Later cores ask these "Is it true that ...": the question's yes records yes.
+                              "exception1.only-box2a-capital-gains",
+                              "exception1.no-capital-losses", "exception1.no-qof-deferral",
+                              "exception1.no-boxes-2b-2c-2d", "ctc.no-puerto-rico-or-4563-exclusion"}
 # "abs" facts whose title is stated positively; the question asks the opposite ("any other ...?"), so its yes records no.
-ABS_WITH_POSITIVE_TITLE = {"direct-ftc-scope.all-foreign-income-on-1099div", "exception1.only-box2a-capital-gains"}
+ABS_WITH_POSITIVE_TITLE = {"direct-ftc-scope.all-foreign-income-on-1099div"}
 ABSENCE_WORDS = ("no ", "not ", "none", "absent", "without", "neither")
 
 
@@ -418,7 +388,7 @@ class Polarity(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.corpus = miq._corpus()
-        cls.package = _pkg("package.core-calculations.v73.json")
+        cls.package = core_v1.package()
         cls.titles = {}
         for pin in cls.package["members"]:
             body = cls.corpus[(pin["id"], pin["version"])]
@@ -470,10 +440,14 @@ class Polarity(unittest.TestCase):
         fact = "f1098-scope.no-mortgage-statement"
         pol = [p for _, _, ms in GROUPS for f, p, _ in ms if f == fact]
         self.assertEqual(pol, ["abs"])
-        text = json.dumps([self.corpus[(m["id"], m["version"])] for m in self.package["members"]
-                           if m["id"] == P + "rule.form1040-line12e"])
-        self.assertIn("F1098_SCOPE_CONTRADICTION", text)
-        self.assertIn(P + fact, text)
+        bodies = {m["id"]: self.corpus[(m["id"], m["version"])] for m in self.package["members"]}
+        line12e = json.dumps(bodies[P + "rule.form1040-line12e"])
+        self.assertIn("F1098_SCOPE_CONTRADICTION", line12e)
+        # Line 12e reads the fact through its effective answer, which reads the fact.
+        self.assertIn(P + "f1098-scope.mortgage-statement-effective", line12e)
+        effective = next(body for body in bodies.values()
+                         if body.get("publishes") == P + "f1098-scope.mortgage-statement-effective")
+        self.assertIn(P + fact, json.dumps(effective))
 
 
 class BindingMap(unittest.TestCase):
