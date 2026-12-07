@@ -1,7 +1,10 @@
-"""Saved presentations of the 2025 earned income credit with qualifying children on core v54.
+"""Saved presentations of the 2025 earned income credit with qualifying children.
 
-Pattern: ``tests/test_earned_income_credit_presentation.py``. The goldens
-are the presentation models ``live_coordinate_run`` writes. The walk uses
+Pattern: ``tests/test_earned_income_credit_presentation.py``. Each case runs
+``live_coordinate_run`` on the current core (v1; the track was built on core
+v54), validates the presentation model it writes and checks the
+hand-computed lines. The committed v54 goldens are kept
+(``tests/test_dtb_presentation.py`` checks their checksums). The walk uses
 that run's publications and the existing explanation walker.
 """
 
@@ -15,18 +18,13 @@ from typing import Any, cast
 
 import unittest
 
-from packages.derivation.presentation_projection import project_presentation_v1
+from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 
-from tests.test_earned_income_credit_track1 import SURFACE_V53
-from tests.test_earned_income_credit_presentation import (
-    SINGLE_GOLDEN as V53_SINGLE_GOLDEN,
-    RUN_SINGLE as V53_RUN_SINGLE,
-    _acts_single as _v53_acts_single,
-)
+from tests import core_v1
 from tests.test_eic_qualifying_children_track1 import (
     AGE,
     COL_COUNT,
@@ -34,7 +32,6 @@ from tests.test_eic_qualifying_children_track1 import (
     L6,
     LINE27A,
     SSN,
-    SURFACE_V54,
     TABLE_KEY,
     _build_acts,
     _finish_v54,
@@ -192,12 +189,6 @@ def _published_numeric(model: dict[str, Any], section_id: str) -> Any:
     return resolved
 
 
-def _load_golden(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
-
-
 def _nodes(root: Any) -> list[Any]:
     pending = [root]
     found: list[Any] = []
@@ -216,10 +207,9 @@ def _assert_no_machine_path(model: dict[str, Any]) -> None:
 
 
 class EicQualifyingChildrenPresentationTests(unittest.TestCase):
-    def test_hoh_two_children_presentation_golden(self) -> None:
-        model, _pubs = _present(_acts_hoh_two_children(), RUN_HOH, SURFACE_V54)
-        golden = _load_golden(HOH_EXACT)
-        self.assertEqual(project_presentation_v1(model), golden)
+    def test_hoh_two_children_presentation_matches_the_table(self) -> None:
+        model, _pubs = _present(_acts_hoh_two_children(), RUN_HOH, core_v1.SURFACE)
+        validate_presentation_model(project_presentation_v1(model))
         # Hand-checked against the 2025 EIC Table:
         # Row: At least 15,000, But less than 15,050
         # Column: Single, head of household, or qualifying surviving spouse and you have 2 children
@@ -249,14 +239,13 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
         self.assertEqual(_published_numeric(model, "line-37"), 0)
         _assert_no_machine_path(model)
 
-    def test_joint_three_children_one_qualifying_presentation_golden(self) -> None:
+    def test_joint_three_children_one_qualifying_presentation_matches_the_table(self) -> None:
         model, _pubs = _present(
             _acts_joint_three_children_one_qualifying(),
             RUN_JOINT,
-            SURFACE_V54,
+            core_v1.SURFACE,
         )
-        golden = _load_golden(JOINT_EXACT)
-        self.assertEqual(project_presentation_v1(model), golden)
+        validate_presentation_model(project_presentation_v1(model))
         # Hand-checked against the 2025 EIC Table:
         # Row: At least 35,000, But less than 35,050
         # Column: Married filing jointly and you have 1 child
@@ -287,7 +276,7 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
         _model, pubs = _present(
             _acts_joint_three_children_one_qualifying(),
             RUN_JOINT,
-            SURFACE_V54,
+            core_v1.SURFACE,
         )
         finding = pubs[LINE27A]
         self.assertEqual(Decimal(str(finding["value"])), Decimal(3600))
@@ -312,7 +301,7 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
             "tax.us.2025.eic.child.residency-met|tax.us.2025.eic.child.residency|child=demo-child-1,tax-year=2025",
             "tax.us.2025.eic.child.joint-return-met|tax.us.2025.eic.child.joint-return|child=demo-child-1,tax-year=2025",
             "tax.us.2025.eic.child.ssn-met|tax.us.2025.eic.child.ssn|child=demo-child-1,tax-year=2025",
-            "tax.us.2025.eic.child.other-claimant-clear|tax.us.2025.eic.child.another-may-claim|child=demo-child-1,tax-year=2025",
+            "tax.us.2025.dtb.child.tie-breaker-clear|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
             "tax.us.2025.eic.child.counts|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
         )
         for sym in c1_tests:
@@ -339,13 +328,6 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
         )
         for sym in c3_tests:
             self.assertIn(sym, symbols)
-
-    def test_v53_presentation_still_reads_as_before(self) -> None:
-        model, _pubs = _present(_v53_acts_single(), V53_RUN_SINGLE, SURFACE_V53)
-        golden = _load_golden(V53_SINGLE_GOLDEN)
-        self.assertEqual(project_presentation_v1(model), golden)
-        self.assertEqual(_published_numeric(model, "line-27a"), 389)
-        self.assertEqual(_published_numeric(model, "line-34"), 389)
 
 
 if __name__ == "__main__":

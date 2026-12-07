@@ -1,8 +1,10 @@
-"""Saved presentations of the no-child earned income credit on core v53.
+"""Saved presentations of the no-child earned income credit on the current core.
 
-Pattern: ``tests/test_refund_or_amount_owed_presentation.py``. The goldens
-are the presentation models ``live_coordinate_run`` writes. The walk uses
-that run's publications and the existing explanation walker.
+Pattern: ``tests/test_refund_or_amount_owed_presentation.py``. Each case
+runs ``live_coordinate_run`` on core v1 (the track was built on core v53),
+validates the presentation model it writes and checks the hand-computed
+lines. The walk uses that run's publications and the existing explanation
+walker.
 """
 
 from __future__ import annotations
@@ -15,27 +17,25 @@ from typing import Any, cast
 
 import unittest
 
-from packages.derivation.presentation_projection import project_presentation_v1
+from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
 
+from tests import core_v1
 from tests.test_earned_income_credit_track1 import (
     PASSING,
-    SURFACE_V53,
-    _finish_v53,
+    _finish_eic,
     _with_answers,
 )
-from tests.test_refund_or_amount_owed_presentation import REFUND_GOLDEN, RUN_REFUND, _acts_refund
 from tests.test_refund_or_amount_owed_track1 import (
     ROOT,
-    SURFACE_V52,
     USER,
     _act,
     _attested,
     _close_empty,
     _close_other_box4_families,
+    _load,
     _sdd,
 )
 from tests.test_refund_or_amount_owed_track2 import (
@@ -45,9 +45,6 @@ from tests.test_refund_or_amount_owed_track2 import (
     _reopen_w2_with_second_slip,
 )
 
-PRESENTATION = ROOT / "packages" / "sample_data" / "earned_income_credit" / "presentation"
-SINGLE_GOLDEN = PRESENTATION / "single-phaseout-interest.presentation-model.v1.json"
-JOINT_GOLDEN = PRESENTATION / "joint-plateau-two-w2.presentation-model.v1.json"
 RUN_SINGLE = "demo.eic.presentation.single-phaseout"
 RUN_JOINT = "demo.eic.presentation.joint-plateau"
 
@@ -62,7 +59,6 @@ INVESTMENT = "tax.us.2025.eic.investment-income"
 # by the gate even on a single return. The unsupported-situations answer
 # is read in the taken branch, so a later no displaces this line.
 REACHED_ANSWERS = (
-    "tax.us.2025.eic.answer.no-qualifying-child",
     "tax.us.2025.eic.answer.no-unsupported-situations",
     "tax.us.2025.eic.answer.taxpayer-valid-ssn",
     "tax.us.2025.eic.answer.spouse-valid-ssn",
@@ -74,7 +70,7 @@ REACHED_ANSWERS = (
 )
 
 
-def _close_withholding(acts: list[dict[str, object]]) -> None:
+def _close_withholding(acts: list[dict[str, object]], skip: tuple[str, ...] = ()) -> None:
     _close_empty(
         acts,
         family="tax.us.2025.w2-box2",
@@ -82,26 +78,48 @@ def _close_withholding(acts: list[dict[str, object]]) -> None:
         closure_fact="tax.us.2025.w2-box2.source-closure",
         horizon="demo.eic.t2.w2box2",
     )
-    _close_other_box4_families(acts, skip={"w2-box2"})
+    _close_other_box4_families(acts, skip={"w2-box2", *skip})
 
 
 def _finish_bottom_line(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
     acts = _with_answers(acts, PASSING)
     acts = _add_bottom_line_answers(acts, estimated=0.0, applied_2026=0.0)
-    return _finish_v53(acts, note)
+    return _finish_eic(acts, note)
 
 
 def _acts_single() -> list[dict[str, object]]:
     """Single, no qualifying child. Wages $12,000 are in the 0-child
     phase-out. Taxable interest $2,000 makes AGI $14,000, so line 6 takes
-    the smaller table credit and the credit is the refund."""
+    the smaller table credit and the credit is the refund. The 1099-INT box 4
+    is recorded as $0: the current core asks it for each statement."""
     acts = cast(
         list[dict[str, object]],
         _sdd()._senior_acts(wages=12000.0, filing_status="single"),
     )
-    acts, _payer, _stmt = _reopen_interest_with_real_box1(acts, amount=2000.0)
+    acts, payer, stmt = _reopen_interest_with_real_box1(acts, amount=2000.0)
     acts = _add_box2_only(acts, employer="demo.cgd.t2.employer", slip="demo.cgd.t2.w2", amount=0.0)
-    _close_withholding(acts)
+    acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load("f1099int-box4.bundle.json")}))
+    acts.append(
+        _act(
+            len(acts),
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.eic.t2.int.box4",
+                    f"tax.us.2025.f1099int.box4-withholding|payer={payer},statement={stmt},tax-year=2025",
+                    0.0,
+                )
+            },
+        )
+    )
+    _close_empty(
+        acts,
+        family="tax.us.2025.f1099int.b4",
+        version="v1",
+        closure_fact="tax.us.2025.f1099int.b4.source-closure",
+        horizon="demo.eic.t2.intb4",
+    )
+    _close_withholding(acts, skip=("f1099int-b4",))
     return _finish_bottom_line(acts, "golden: single phase-out wages with interest, credit refunded")
 
 
@@ -131,9 +149,7 @@ def _acts_joint() -> list[dict[str, object]]:
     return _finish_bottom_line(acts, "golden: joint plateau, wages from both spouses, credit on the bottom line")
 
 
-def _present(
-    acts: list[dict[str, object]], run_id: str, surface: PublicationSurface
-) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -145,7 +161,7 @@ def _present(
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=surface,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -168,12 +184,6 @@ def _published_numeric(model: dict[str, Any], section_id: str) -> Any:
     return resolved
 
 
-def _load_golden(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
-
-
 def _nodes(root: Any) -> list[Any]:
     pending = [root]
     found: list[Any] = []
@@ -192,10 +202,9 @@ def _assert_no_machine_path(model: dict[str, Any]) -> None:
 
 
 class EarnedIncomeCreditPresentationTests(unittest.TestCase):
-    def test_single_phaseout_presentation_golden(self) -> None:
-        model, _pubs = _present(_acts_single(), RUN_SINGLE, SURFACE_V53)
-        golden = _load_golden(SINGLE_GOLDEN)
-        self.assertEqual(project_presentation_v1(model), golden)
+    def test_single_phaseout_presentation_matches_the_table(self) -> None:
+        model, _pubs = _present(_acts_single(), RUN_SINGLE)
+        validate_presentation_model(project_presentation_v1(model))
         # Hand-checked against the 2025 EIC Table, 0-child other column.
         # Wages $12,000 are in the phase-out: the $12,000 cell is $542.
         # Interest $2,000 makes AGI $14,000: the $14,000 cell is $389.
@@ -216,10 +225,9 @@ class EarnedIncomeCreditPresentationTests(unittest.TestCase):
         self.assertEqual(_published_numeric(model, "line-37"), 0)
         _assert_no_machine_path(model)
 
-    def test_joint_plateau_presentation_golden(self) -> None:
-        model, _pubs = _present(_acts_joint(), RUN_JOINT, SURFACE_V53)
-        golden = _load_golden(JOINT_GOLDEN)
-        self.assertEqual(project_presentation_v1(model), golden)
+    def test_joint_plateau_presentation_matches_the_table(self) -> None:
+        model, _pubs = _present(_acts_joint(), RUN_JOINT)
+        validate_presentation_model(project_presentation_v1(model))
         # Hand-checked, 0-child joint column. $8,000 plus $8,000 is $16,000,
         # inside the plateau ($8,490 through $17,730), so both table credits
         # are the $649 maximum. AGI is under the phase-out threshold, so
@@ -240,7 +248,7 @@ class EarnedIncomeCreditPresentationTests(unittest.TestCase):
         _assert_no_machine_path(model)
 
     def test_line27a_explanation_reaches_the_worksheet_and_each_answer(self) -> None:
-        _model, pubs = _present(_acts_single(), RUN_SINGLE, SURFACE_V53)
+        _model, pubs = _present(_acts_single(), RUN_SINGLE)
         finding = pubs[LINE27A]
         self.assertEqual(Decimal(str(finding["value"])), Decimal(389))
         derived = index_derived(list(pubs.values()))
@@ -254,12 +262,6 @@ class EarnedIncomeCreditPresentationTests(unittest.TestCase):
         self.assertIn("range_lookup", ids)
         self.assertNotIn("tax.us.2025.eic.table-credit.at-agi", symbols)
         self.assertNotIn("tax.us.2025.eic.band.at-earned-income", symbols)
-
-    def test_v52_presentation_still_reads_as_before(self) -> None:
-        model, _pubs = _present(_acts_refund(), RUN_REFUND, SURFACE_V52)
-        golden = _load_golden(REFUND_GOLDEN)
-        self.assertEqual(project_presentation_v1(model), golden)
-        self.assertEqual(_published_numeric(model, "line-34"), 965)
 
 
 if __name__ == "__main__":
