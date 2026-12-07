@@ -58,8 +58,10 @@ def _horizon_ids(acts: list[dict[str, Any]]) -> set[str]:
             ids.add(str(payload["horizon_id"]))
         for key in ("horizon", "successor"):
             sub = payload.get(key)
-            if isinstance(sub, dict) and "id" in sub:
-                ids.add(str(sub["id"]))
+            if isinstance(sub, dict):
+                for field in ("id", "horizon_id"):
+                    if field in sub:
+                        ids.add(str(sub[field]))
     return ids
 
 
@@ -772,8 +774,10 @@ class SavedAccountEvidence(unittest.TestCase):
         # citizen types, so it retains them as unresolved.
         self.assertFalse(saved_after["complete"])
         horizons = _horizon_ids(corrected)
+        self.assertTrue(saved_after["unresolved_support"])
+        self.assertTrue(all("pin" in item for item in saved_after["unresolved_support"]))
         unresolved = {(item["owner"]["type"], item["owner"].get("symbol"), item["pin"]["id"])
-                      for item in saved_after["unresolved_support"] if "pin" in item}
+                      for item in saved_after["unresolved_support"]}
         self.assertTrue(unresolved)
         self.assertTrue(all(
             str(symbol or "").endswith(".member-validation") and pin_id in horizons
