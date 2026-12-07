@@ -1,27 +1,67 @@
-"""Saved graph survives recovery and browser navigation is lazy and bounded."""
+"""Saved graph survives recovery and browser navigation is lazy and bounded.
+
+Every model here is a saved presentation of a complete return run on core v1;
+the committed explanation-sharing samples predate the squash and no longer
+validate against the published presentation schema.
+"""
 from __future__ import annotations
 
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 import copy
+import functools
 import json
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from tempfile import TemporaryDirectory
 import pytest
 from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
+from tests import core_v1
+from tests.helpers.current_core_returns import base_return
+from tests.helpers.current_core_upgrade import finish
 from tests.test_sli_line21_explanation_page import BROWSER
+from tests.test_withholding_closure import _drop_repeat_genesis
+from tools import recorded_replay as rr
 
 ROOT = Path(__file__).resolve().parents[1]
-HISTORICAL_SAMPLE = ROOT / 'packages/sample_data/derivation/explanation_sharing/presentation-model.v2.json'
-SAMPLE = ROOT / 'packages/sample_data/derivation/explanation_sharing/presentation-model.exact-pins.v2.json'
 PAGE = ROOT / 'packages/presentation/pages/citation-walk.v1.html'
+SCOPE = {'jurisdiction': 'us', 'year': '2025'}
+USER = 'demo.user.filer-1'
+WAGES_FINDING = 'demo.cgd.t2.finding.wages'
+WAGES = 50000
+
+
+@functools.lru_cache(maxsize=1)
+def _saved_model() -> str:
+    """The saved presentation of the current-core base return (wages 50,000), as JSON text."""
+    run = rr.saved_output(core_v1.PACKAGE_VERSION, _drop_repeat_genesis(base_return()), 'demo.explanation-sharing.base')
+    assert run['outcome'] == 'success', run
+    return json.dumps(run['model'])
+
+
+def _model() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(_saved_model()))
+
+
+def _blocked_run(tmp_path: Path) -> tuple[list[dict[str, Any]], Any]:
+    """Capital-gain distributions with exception 1's last component unanswered: line 7a blocks."""
+    from packages.derivation.live import live_coordinate_run
+    from tests.test_capital_gain_distributions_line7a_t2_coordinator import _cgd_t2_acts
+    c4 = 'tax.us.2025.exception1.no-boxes-2b-2c-2d'
+    # Left out on purpose: completion would answer it and the line would publish.
+    acts = finish(_cgd_t2_acts(components={'C1': 'yes', 'C2': 'yes', 'C3': 'yes', 'C4': None}, box1b=0, cg_dist='yes'),
+                  note='demo.cgd.t3.missing-authority', withhold=(c4,), actor=USER)
+    outcome = live_coordinate_run(WorkspaceCapability(tmp_path / 'L'), repo_root=ROOT,
+        authoritative_acts=acts, workspace_revision=len(acts), run_scope=SCOPE,
+        scope_user=USER, request={'schema': 'run-request.v1'}, run_id='demo.cgd.t3.missing-authority',
+        governance_pins=[], surface=core_v1.SURFACE, output_name='out.json')
+    return acts, outcome
 
 
 def test_saved_graph_recovery_and_bad_reference_refusal(tmp_path: Path) -> None:
-    model = json.loads(SAMPLE.read_text())
+    model = _model()
     path = tmp_path / 'model.json'
     path.write_text(json.dumps(model))
     validate_presentation_model(json.loads(path.read_text()))
@@ -58,7 +98,7 @@ def test_saved_graph_recovery_and_bad_reference_refusal(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(BROWSER is None, reason='headless Chromium unavailable')
 def test_actual_saved_graph_browser_reuse_and_contained_refusal() -> None:
-    model = json.loads(SAMPLE.read_text())
+    model = _model()
     def render(data: dict[str, Any], script: str) -> str:
         assert BROWSER is not None
         page = PAGE.read_text().replace('__MODEL_JSON__', json.dumps(data).replace('</', '<\\/'))
@@ -93,7 +133,7 @@ def test_actual_saved_graph_browser_reuse_and_contained_refusal() -> None:
     const caption = item && item.querySelector("span");
     const audit = item && item.querySelector("details.audit-ids");
     const sourceReached = Boolean(
-      caption && caption.textContent.includes("Recorded input: 30000") &&
+      caption && caption.textContent.includes("Recorded input: 50000") &&
       !caption.textContent.includes("demo.cgd.t2.finding.wages") &&
       audit && audit.textContent.includes("demo.cgd.t2.finding.wages")
     );
@@ -120,13 +160,7 @@ def test_actual_saved_graph_browser_reuse_and_contained_refusal() -> None:
 
 @pytest.mark.live
 def test_real_blocked_saved_model_retains_actual_disposition_dependencies(tmp_path: Path) -> None:
-    from packages.derivation.live import live_coordinate_run
-    from tools.generate_capital_gain_distributions_line7a_t3_presentation_goldens import canonical_acts, _surface, SCOPE, USER
-    acts = canonical_acts(components={'C1':'yes','C2':'yes','C3':'yes','C4':None})
-    outcome = live_coordinate_run(WorkspaceCapability(tmp_path / 'L'), repo_root=ROOT,
-        authoritative_acts=acts, workspace_revision=len(acts), run_scope=SCOPE,
-        scope_user=USER, request={'schema':'run-request.v1'}, run_id='demo.cgd.t3.missing-authority',
-        governance_pins=[], surface=_surface(), output_name='out.json')
+    acts, outcome = _blocked_run(tmp_path)
     assert outcome.refusal is None and outcome.presentation_path is not None and outcome.output_path is not None
     model = json.loads(outcome.presentation_path.read_text())
     report = json.loads(outcome.output_path.read_text())
@@ -144,7 +178,7 @@ def test_real_blocked_saved_model_retains_actual_disposition_dependencies(tmp_pa
     from packages.derivation.explanation import walk_npe
     schemas = DerivationSchemas()
     records = list(RecordStream(tmp_path / 'L' / 'records', schemas).read().records)
-    resolved = resolve_production_package(acts, run_scope=SCOPE, scope_user=USER, workspace_revision=len(acts), surface=_surface(), schemas=schemas)
+    resolved = resolve_production_package(acts, run_scope=SCOPE, scope_user=USER, workspace_revision=len(acts), surface=core_v1.SURFACE, schemas=schemas)
     assert isinstance(resolved, ResolvedGraph)
     rules = [member for member in resolved.resolved_members if 'publishes' in member and 'requires' in member]
     pubs = {str(p.finding['id']): p.finding for p in (outcome.publications or ())}
@@ -205,7 +239,7 @@ def _assert_browser_refusal(model: dict[str, Any], section_id: str, tmp_path: Pa
 @pytest.mark.skipif(BROWSER is None, reason='headless Chromium unavailable')
 @pytest.mark.parametrize('mutation', ['kind', 'payload'])
 def test_published_provenance_mutation_refused(mutation: str, tmp_path: Path) -> None:
-    model = json.loads(SAMPLE.read_text())
+    model = _model()
     index = model['sectionRoots']['line-27a']['root']
     start = model['explanationGraph']['roots'][index]['target']
     bad = _provenance_mutation(model, start, mutation)
@@ -217,13 +251,7 @@ def test_published_provenance_mutation_refused(mutation: str, tmp_path: Path) ->
 @pytest.mark.skipif(BROWSER is None, reason='headless Chromium unavailable')
 @pytest.mark.parametrize('mutation', ['kind', 'payload'])
 def test_blocked_provenance_mutation_refused(mutation: str, tmp_path: Path) -> None:
-    from packages.derivation.live import live_coordinate_run
-    from tools.generate_capital_gain_distributions_line7a_t3_presentation_goldens import canonical_acts, _surface, SCOPE, USER
-    acts = canonical_acts(components={'C1':'yes','C2':'yes','C3':'yes','C4':None})
-    outcome = live_coordinate_run(WorkspaceCapability(tmp_path / 'L'), repo_root=ROOT,
-        authoritative_acts=acts, workspace_revision=len(acts), run_scope=SCOPE,
-        scope_user=USER, request={'schema':'run-request.v1'}, run_id='demo.cgd.t3.missing-authority',
-        governance_pins=[], surface=_surface(), output_name='out.json')
+    _acts, outcome = _blocked_run(tmp_path)
     assert outcome.refusal is None and outcome.presentation_path is not None
     model = json.loads(outcome.presentation_path.read_text())
     stack = [model['sectionRoots']['line-15']['root']]
@@ -247,8 +275,12 @@ def test_blocked_provenance_mutation_refused(mutation: str, tmp_path: Path) -> N
     _assert_rejected_by_saved_loader(bad, tmp_path)
 
 
-def test_historical_mismatched_v2_is_unchanged_and_refused() -> None:
-    import hashlib
-    assert hashlib.sha256(HISTORICAL_SAMPLE.read_bytes()).hexdigest() == 'cdeab129beca7a5c7e347249c3116e8e5b8d38991529d4f13b68809f430163ca'
+def test_mismatched_pin_version_in_a_saved_graph_is_refused() -> None:
+    model = _model()
+    validate_presentation_model(copy.deepcopy(model))
+    bad = copy.deepcopy(model)
+    nodes = bad['explanationGraph']['nodes']
+    edge = next(e for node in nodes.values() for e in node['edges'] if nodes[e['target']]['kind'] == 'derived')
+    edge['pin']['version'] = 'v999'
     with pytest.raises(PresentationModelError, match='invalid shared explanation'):
-        validate_presentation_model(json.loads(HISTORICAL_SAMPLE.read_text()))
+        validate_presentation_model(bad)
