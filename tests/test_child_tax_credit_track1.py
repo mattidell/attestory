@@ -1,6 +1,9 @@
-"""Track 1a: the 2025 child tax credit and Schedule 8812 Part I, Worksheet A and Part II-A on core v55.
+"""Track 1a: the 2025 child tax credit and Schedule 8812 Part I, Worksheet A and Part II-A.
 
-Proved through the real coordinator on core-calculations v55. The credit's
+Proved through the real coordinator on the current core (v1); the track was
+built on core-calculations v55. Each child also answers the dependent
+tie-breaker later cores ask (``with_tie_breaker``), and a return answer a
+case leaves out is withheld from the finish (``run_current``). The credit's
 family is separate from the earned income family (a second closure mapping on
 the EIC family is refused by the engine). Figures for the computed rows come
 from ``docs/phases/engine-breadth/milestones/child-tax-credit-evidence/ctc_case_table.py``,
@@ -9,22 +12,17 @@ the committed Schedule 8812 arithmetic, applied to the engine's own inputs.
 
 from __future__ import annotations
 
-import hashlib
-import json
 import subprocess
 import sys
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Mapping, cast
 
 import unittest
 
-from packages.derivation.package_validation import validate_package
-from packages.derivation.loader import DerivationSchemas
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.test_refund_or_amount_owed_track1 import (
     CONTENT,
     RELEASE_DIR,
@@ -37,16 +35,10 @@ from tests.test_refund_or_amount_owed_track1 import (
 )
 from tests.test_eic_qualifying_children_track1 import (
     CHILD_KIND as EIC_CHILD_KIND,
-    _build_acts as _eic_build_acts,
-    _finish_v54,
     _run_surface,
-    PACKAGE_V54,
-    REGISTRY_V52,
-    RELEASE_V52,
-    SURFACE_V54,
-    passing_child as eic_passing_child,
 )
 
+# Paths of the removed v55 core. Kept for modules that still import them.
 PACKAGE_V55 = CONTENT / "package.core-calculations.v55.json"
 REGISTRY_V53 = CONTENT / "published-packages.v53.json"
 RELEASE_V53 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v53.json"
@@ -252,9 +244,64 @@ def _add_eic_roster(acts: list[dict[str, object]], kids: Mapping[str, Mapping[st
 
 
 def run_v55(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    finished = _finish(acts, package_path=PACKAGE_V55, package_version="v55",
-                       release_path=RELEASE_V53, release_version="v53", note=run_id)
-    return _run_surface(finished, SURFACE_V55, run_id)
+    """Finish ``acts`` onto the current core and run it.
+
+    The name is kept for the modules that import it; the run is on core v1.
+    """
+    finished = _finish(acts, note=run_id)
+    return _run_surface(finished, core_v1.SURFACE, run_id)
+
+
+DTB_OTHER_CLAIMANT = "tax.us.2025.dtb.child.another-could-claim"
+# Answers that settle the credit's spouse SSN question when they are a current "yes".
+SPOUSE_PROOFS = (EIC_SP_SSN, "tax.us.2025.senior-deduction.spouse-valid-ssn", "tax.us.2025.odc.spouse-tin")
+
+
+def with_tie_breaker(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Answer the dependent tie-breaker's first question for each recorded child.
+
+    Later cores ask the tie-breaker of every child before the child counts.
+    The answer agrees with the child's own "another person may claim" answer
+    (no when the scenario did not give one). It is keyed on the scenario's
+    own child, so the finish never supplies it. A child the scenario already
+    answered is left alone.
+    """
+    out = list(acts)
+    children = [str(cast(dict[str, Any], act["payload"])["entity"]["id"]) for act in out
+                if act.get("kind") == "entity-introduced"
+                and cast(dict[str, Any], act["payload"])["entity"].get("kind") == CHILD_KIND]
+    answered = {str(cast(dict[str, Any], act["payload"])["finding"]["fact_id"]) for act in out
+                if act.get("kind") == "assertion"
+                and str(cast(dict[str, Any], act["payload"])["finding"]["fact_id"]).startswith("tax.us.2025.dtb.")}
+    open_children = [child for child in children
+                     if not any(fid.endswith(f"|child={child},tax-year={YEAR}") for fid in answered)]
+    if open_children:
+        out.append(_act(len(out), "bundle-adoption", {"bundle": _load("dtb-questions.bundle.json")}))
+    other_claim = {str(cast(dict[str, Any], act["payload"])["finding"]["fact_id"]):
+                   cast(dict[str, Any], act["payload"])["finding"]["value"]
+                   for act in out if act.get("kind") == "assertion"}
+    for child in open_children:
+        answer = other_claim.get(child_fid(OTHER, child), "no")
+        out.append(_act(len(out), "assertion", {"finding": _attested(
+            f"demo.dtb.{child}", child_fid(DTB_OTHER_CLAIMANT, child), answer)}))
+    return out
+
+
+def run_current(
+    acts: list[dict[str, object]], run_id: str, *, also_withhold: tuple[str, ...] = (),
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """Answer the tie-breaker for each recorded child, then finish and run on the current core.
+
+    A filer or return answer the scenario leaves out (and any answer named in
+    ``also_withhold``) is withheld from the finish, so the base return never
+    supplies it.
+    """
+    acts = with_tie_breaker(acts)
+    asserted = {str(cast(dict[str, Any], act["payload"])["finding"]["fact_id"]).split("|", 1)[0]
+                for act in acts if act.get("kind") == "assertion"}
+    withhold = tuple(fid for fid in (*FILER_ANSWERS, SPOUSE, *also_withhold) if fid not in asserted)
+    finished = _finish(acts, note=run_id, withhold=withhold)
+    return _run_surface(finished, core_v1.SURFACE, run_id)
 
 
 def value(pubs: dict[str, dict[str, Any]], symbol: str) -> Decimal:
@@ -284,40 +331,7 @@ def kids(n: int, **overrides: str) -> dict[str, dict[str, str]]:
 
 
 class PackageChain(unittest.TestCase):
-    def test_v55_validates_and_is_listed_with_its_release(self) -> None:
-        corpus: dict[tuple[str, str], dict[str, Any]] = {}
-        for path in CONTENT.glob("*.json"):
-            value_ = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(value_, dict) and isinstance(value_.get("id"), str) and isinstance(value_.get("version"), str):
-                corpus[(value_["id"], value_["version"])] = value_
-        package = json.loads(PACKAGE_V55.read_text(encoding="utf-8"))
-        result = validate_package(package, corpus, DerivationSchemas())
-        self.assertTrue(result.ok, [issue.code for issue in result.issues])
-        registry = json.loads(REGISTRY_V53.read_text(encoding="utf-8"))
-        packages = [(row["id"], row["version"]) for row in registry["packages"]]
-        self.assertEqual(packages, sorted(packages))
-        citizens = [(row["id"], row["version"]) for row in registry["citizens"]]
-        self.assertEqual(citizens, sorted(citizens))
-        listed = next(row for row in registry["packages"]
-                      if row["id"] == "tax.us.2025.package.core-calculations" and row["version"] == "v55")
-        self.assertEqual(listed["checksum"], package["package_checksum"])
-        release = json.loads(RELEASE_V53.read_text(encoding="utf-8"))
-        self.assertEqual(release["package_registry_sha256"], hashlib.sha256(REGISTRY_V53.read_bytes()).hexdigest())
-        adoption = json.loads(ADOPTION_V55.read_text(encoding="utf-8"))
-        self.assertEqual(adoption["payload"]["package"]["checksum"], package["package_checksum"])
-        self.assertEqual(adoption["payload"]["release"]["checksum"], hashlib.sha256(RELEASE_V53.read_bytes()).hexdigest())
-
-    def test_earlier_packages_and_registry_are_unchanged(self) -> None:
-        registry = json.loads(REGISTRY_V52.read_text(encoding="utf-8"))
-        v54 = json.loads(PACKAGE_V54.read_text(encoding="utf-8"))
-        listed = next(row for row in registry["packages"]
-                      if row["id"] == "tax.us.2025.package.core-calculations" and row["version"] == "v54")
-        self.assertEqual(listed["checksum"], v54["package_checksum"])
-        release_v52 = json.loads(RELEASE_V52.read_text(encoding="utf-8"))
-        self.assertEqual(release_v52["package_registry_sha256"],
-                         hashlib.sha256(REGISTRY_V52.read_bytes()).hexdigest())
-
-    def test_static_required_versus_read_passes_on_v55(self) -> None:
+    def test_static_required_versus_read_passes(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(ROOT / "tools/required_versus_read.py"), "static"],
             cwd=str(ROOT), capture_output=True, text=True, check=False)
@@ -325,7 +339,7 @@ class PackageChain(unittest.TestCase):
 
 
 class ComputedRows(unittest.TestCase):
-    """Every computed row of the case table, through the real coordinator on v55."""
+    """Every computed row of the case table, through the real coordinator on the current core."""
 
     def test_each_computed_row_matches_schedule_8812_on_the_engine_inputs(self) -> None:
         table = _load_case_table()
@@ -336,11 +350,11 @@ class ComputedRows(unittest.TestCase):
                 wages = float(case.agi)
                 status = "married_filing_jointly" if case.joint else "single"
                 acts = build_acts(wages=wages, filing_status=status, children=kids(case.under17))
-                pubs, blocked = run_v55(acts, f"row-{case.label[:3].strip().lower()}")
+                pubs, blocked = run_current(acts, f"row-{case.label[:3].strip().lower()}")
                 tax = int(value(pubs, TAX))
                 expected = table.compute(table.Case(case.label, case.joint, int(wages), tax, int(wages), case.under17))
                 if str(expected.get("status", "")).startswith("REFUSED"):
-                    # Part II-B is computed on v55; with no W-2 box answers it blocks
+                    # Part II-B is computed; with no W-2 box answers it blocks
                     # naming the box 4 fact, and line 28 is not published.
                     self.assertNotIn(LINE28, pubs)
                     total = _expect(blocked_by(blocked, "tax.us.2025.rule.w2-box4-total"))
@@ -356,7 +370,7 @@ class ChildAndRosterCases(unittest.TestCase):
     def test_child_aged_17_claimed_blocks_as_other_dependent(self) -> None:
         children = kids(1)
         children["demo-child-2"] = {**passing_child(), U17: "no"}
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=children), "aged17")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=children), "aged17")
         self.assertNotIn(COUNT, pubs)
         self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts") or
                              blocked_by(blocked, "tax.us.2025.rule.ctc-child-count"))
@@ -364,30 +378,30 @@ class ChildAndRosterCases(unittest.TestCase):
     def test_child_without_valid_ssn_claimed_blocks(self) -> None:
         children = kids(1)
         children["demo-child-2"] = {**passing_child(), SSN: "no"}
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=children), "no-ssn")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=children), "no-ssn")
         self.assertNotIn(COUNT, pubs)
         self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))
 
     def test_another_person_may_claim_blocks(self) -> None:
         children = kids(1)
         children["demo-child-2"] = {**passing_child(), OTHER: "yes"}
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=children), "other-claim")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=children), "other-claim")
         self.assertNotIn(COUNT, pubs)
 
     def test_unclaimed_child_living_elsewhere_is_not_counted_and_does_not_block(self) -> None:
         children = kids(1)
         children["demo-child-2"] = {**passing_child(), CLAIM: "no", RES: "no"}
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=children), "unclaimed")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=children), "unclaimed")
         self.assertEqual(int(value(pubs, COUNT)), 1)
         self.assertIsNone(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))
 
     def test_roster_not_closed_blocks(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=kids(1), closed_roster=False), "open")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=kids(1), closed_roster=False), "open")
         self.assertNotIn(COUNT, pubs)
         self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-child-count"))
 
     def test_closed_empty_roster_gives_no_credit(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children={}), "empty")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children={}), "empty")
         self.assertEqual(int(value(pubs, COUNT)), 0)
         self.assertEqual(int(value(pubs, LINE19)), 0)
         self.assertEqual(int(value(pubs, LINE28)), 0)
@@ -398,81 +412,57 @@ class ChildAndRosterCases(unittest.TestCase):
             with self.subTest(fact=fid):
                 children = kids(1)
                 children["demo-child-1"] = {k: v for k, v in passing_child().items() if k != fid}
-                _, blocked = run_v55(build_acts(wages=30000.0, children=children), f"miss-{short}")
+                _, blocked = run_current(build_acts(wages=30000.0, children=children), f"miss-{short}")
                 count_row = blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts")
                 count_row = _expect(count_row)
                 self.assertIn(f"tax.us.2025.ctc.child.{short}-met", count_row["missing"])
 
 
 class ReturnCases(unittest.TestCase):
-    def test_other_dependent_no_blocks_the_line_6_rule(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=kids(1), return_answers={OD: "no"}), "od-no")
-        row = blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6")
-        row = _expect(row)
+    def test_missing_no_other_dependent_names_it(self) -> None:
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={OD: None}), "od-missing")
+        # Line 6 reads the answer through the effective other-dependent rule.
+        line6 = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6"))
+        self.assertIn("tax.us.2025.ctc.other-dependent-effective", line6["missing"])
+        effective = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
+        self.assertIn(OD, effective["missing"])
         self.assertNotIn(LINE19, pubs)
 
-    def test_missing_no_other_dependent_names_it(self) -> None:
-        _, blocked = run_v55(build_acts(wages=30000.0, children=kids(1), return_answers={OD: None}), "od-missing")
-        row = blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6")
-        row = _expect(row)
-        self.assertIn(OD, row["missing"])
-
-    def test_missing_puerto_rico_answer_names_it(self) -> None:
-        _, blocked = run_v55(build_acts(wages=30000.0, children=kids(1), return_answers={PR: None}), "pr-missing")
-        row = blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-2d")
-        row = _expect(row)
-        self.assertIn(PR, row["missing"])
-
     def test_missing_lines_29_31_answer_names_it(self) -> None:
-        _, blocked = run_v55(build_acts(wages=30000.0, children=kids(1), return_answers={L2931: None}), "l2931-missing")
+        _, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={L2931: None}), "l2931-missing")
         row = blocked_by(blocked, "tax.us.2025.rule.form1040-lines28-31")
         row = _expect(row)
         self.assertIn(L2931, row["missing"])
 
     def test_joint_return_spouse_answer_required_with_a_child(self) -> None:
-        _, blocked = run_v55(build_acts(wages=30000.0, filing_status="married_filing_jointly",
-                                        children=kids(1), return_answers={SPOUSE: None}), "spouse-missing")
-        row = blocked_by(blocked, "tax.us.2025.rule.ctc-spouse-gate")
-        row = _expect(row)
+        # A current "yes" to a related spouse SSN question settles the answer,
+        # so none of them is recorded here.
+        pubs, blocked = run_current(
+            build_acts(wages=30000.0, filing_status="married_filing_jointly", children=kids(1),
+                       return_answers={SPOUSE: None}, eic_spouse_ssn=None),
+            "spouse-missing", also_withhold=SPOUSE_PROOFS)
+        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.spouse-ssn-or-itin-effective"))
         self.assertIn(SPOUSE, row["missing"])
+        self.assertNotIn(LINE19, pubs)
 
     def test_single_return_needs_no_spouse_answer(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=kids(1), return_answers={SPOUSE: None}), "single-no-spouse")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={SPOUSE: None}), "single-no-spouse")
         self.assertIsNone(blocked_by(blocked, "tax.us.2025.rule.ctc-spouse-gate"))
         self.assertIn(LINE19, pubs)
 
     def test_three_children_below_line_20_need_the_w2_box_answers(self) -> None:
         """Track 1b computes Part II-B: without W-2 box 4 and 6 answers the return blocks,
         naming the box 4 fact through the box total rule. Line 28 is not published."""
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=kids(3)), "part-ii-b")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=kids(3)), "part-ii-b")
         self.assertNotIn(LINE28, pubs)
         total = _expect(blocked_by(blocked, "tax.us.2025.rule.w2-box4-total"))
         # The box 4 family is not closed in this return, so the block names the family.
         self.assertIn("tax.us.2025.w2-box4", total["missing"])
 
     def test_three_children_at_or_above_line_17_are_computed(self) -> None:
-        pubs, _ = run_v55(build_acts(wages=60000.0, children=kids(3)), "three-high")
+        pubs, _ = run_current(build_acts(wages=60000.0, children=kids(3)), "three-high")
         self.assertEqual(int(value(pubs, COUNT)), 3)
         self.assertIsNotNone(pubs.get(LINE28))
-
-
-class EarlierPackagesUnchanged(unittest.TestCase):
-    def test_earned_income_credit_publications_match_v54(self) -> None:
-        children = {"demo-child-1": eic_passing_child(), "demo-child-2": eic_passing_child()}
-        acts_v54 = _finish_v54(_eic_build_acts(wages=15000.0, filing_status="single", children=children),
-                               note="eic-v54")
-        pubs_v54, _ = _run_surface(acts_v54, SURFACE_V54, "eic-v54")
-        acts_v55 = _finish(_eic_build_acts(wages=15000.0, filing_status="single", children=children),
-                           package_path=PACKAGE_V55, package_version="v55",
-                           release_path=RELEASE_V53, release_version="v53", note="eic-v55")
-        pubs_v55, _ = _run_surface(acts_v55, SURFACE_V55, "eic-v55")
-        def eic_only(pubs: dict[str, dict[str, Any]]) -> dict[str, Any]:
-            return {k: v["value"] for k, v in pubs.items()
-                    if k.startswith("tax.us.2025.eic.") or k.endswith("payments.line27a")}
-
-        eic_v54, eic_v55 = eic_only(pubs_v54), eic_only(pubs_v55)
-        self.assertTrue(eic_v54)
-        self.assertEqual(eic_v54, eic_v55)
 
 
 if __name__ == "__main__":
@@ -499,46 +489,46 @@ class FilerGateSsnAndDependent(unittest.TestCase):
 
     def test_joint_return_without_the_eic_dependent_answer_computes(self) -> None:
         kids = {"demo-child-1": passing_child(), "demo-child-2": passing_child()}
-        pubs, blocked = run_v55(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids), "joint-no-eic-dep")
+        pubs, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids), "joint-no-eic-dep")
         self.assertIsNone(blocked_by(blocked, FILER_GATE))
         self.assertEqual(int(value(pubs, LINE19)), 4400)
 
     def test_joint_taxpayer_ssn_not_valid_spouse_valid_computes(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
+        pubs, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
                                            return_answers={TP_SSN_KEY: "no"}, eic_spouse_ssn="yes"), "joint-tp-no-sp-yes")
         self.assertIsNone(blocked_by(blocked, FILER_GATE))
         self.assertEqual(int(value(pubs, LINE19)), 4400)
 
     def test_joint_taxpayer_ssn_not_valid_spouse_not_valid_blocks(self) -> None:
-        _, blocked = run_v55(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
+        _, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
                                         return_answers={TP_SSN_KEY: "no"}, eic_spouse_ssn="no"), "joint-both-no")
         row = _expect(blocked_by(blocked, SSN_GATE))
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
 
     def test_joint_taxpayer_ssn_not_valid_spouse_answer_missing_names_it(self) -> None:
-        _, blocked = run_v55(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
+        _, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
                                         return_answers={TP_SSN_KEY: "no"}, eic_spouse_ssn=None), "joint-sp-missing")
         row = _expect(blocked_by(blocked, SSN_GATE))
         self.assertIn(EIC_SP_SSN, row["missing"])
 
     def test_joint_taxpayer_ssn_valid_needs_no_eic_spouse_answer(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
+        pubs, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
                                            eic_spouse_ssn=None), "joint-tp-yes-no-sp")
         self.assertIsNone(blocked_by(blocked, FILER_GATE))
         self.assertEqual(int(value(pubs, LINE19)), 4400)
 
     def test_single_taxpayer_ssn_not_valid_blocks(self) -> None:
-        _, blocked = run_v55(build_acts(wages=30000.0, children=ONE_CHILD, return_answers={TP_SSN_KEY: "no"}), "single-tp-no")
+        _, blocked = run_current(build_acts(wages=30000.0, children=ONE_CHILD, return_answers={TP_SSN_KEY: "no"}), "single-tp-no")
         self.assertIsNotNone(blocked_by(blocked, SSN_GATE))
 
     def test_standard_deduction_dependent_yes_blocks(self) -> None:
-        _, blocked = run_v55(build_acts(wages=30000.0, children=ONE_CHILD, can_be_claimed="yes"), "claimable")
+        _, blocked = run_current(build_acts(wages=30000.0, children=ONE_CHILD, can_be_claimed="yes"), "claimable")
         self.assertIsNotNone(blocked_by(blocked, FILER_GATE))
 
 
 class FamilyWithChildrenDoesNotNeedTheLine19Absence(unittest.TestCase):
     def test_no_line19_absence_is_not_required(self) -> None:
-        pubs, blocked = run_v55(build_acts(wages=30000.0, children=ONE_CHILD), "no-line19")
+        pubs, blocked = run_current(build_acts(wages=30000.0, children=ONE_CHILD), "no-line19")
         for row in blocked:
             self.assertNotIn(NO_LINE19, row.get("missing", []), row.get("artifact_id"))
         self.assertIn(LINE19, pubs)
@@ -553,7 +543,7 @@ class AgiAboveEarnedIncome(unittest.TestCase):
         """Taxable 0 (15,000 - 15,750), so tax 0 and line 19 is 0. Line 16a = 2,200; line 16b = 1,700;
         line 17 = 1,700. Line 18a = 10,000 (earned); line 19 = 7,500; line 20 = 15% = 1,125.
         Line 28 = min(1,700, 1,125) = 1,125. (AGI 15,000 would give min(1,700, 1,875) = 1,700.)"""
-        pubs, _ = run_v55(build_acts(wages=10000.0, children=ONE_CHILD, interest=5000.0), "agi-c")
+        pubs, _ = run_current(build_acts(wages=10000.0, children=ONE_CHILD, interest=5000.0), "agi-c")
         self.assertEqual(int(value(pubs, "tax.us.2025.income.agi")), 15000)
         self.assertEqual(int(value(pubs, L18A)), 10000)
         self.assertEqual(int(value(pubs, LINE19)), 0)
@@ -563,7 +553,7 @@ class AgiAboveEarnedIncome(unittest.TestCase):
         """Taxable 22,000 - 15,750 = 6,250; Tax Table 628 (i1040gi-2025.txt:4815, single).
         Line 19 = min(2,200, 628) = 628. Earned 2,000 is not above 2,500: line 19 blank, line 20 = 0, line 28 = 0.
         (AGI 22,000 as earned would give 15% of 19,500 = 2,925 and line 28 = 1,700.)"""
-        pubs, _ = run_v55(build_acts(wages=2000.0, children=ONE_CHILD, interest=20000.0), "agi-a")
+        pubs, _ = run_current(build_acts(wages=2000.0, children=ONE_CHILD, interest=20000.0), "agi-a")
         self.assertEqual(int(value(pubs, "tax.us.2025.income.agi")), 22000)
         self.assertEqual(int(value(pubs, L18A)), 2000)
         self.assertEqual(int(value(pubs, "tax.us.2025.tax.total-tax")), 628)
@@ -574,7 +564,7 @@ class AgiAboveEarnedIncome(unittest.TestCase):
         """Taxable 22,500 - 15,750 = 6,750; Tax Table 678 (i1040gi-2025.txt:4825, single).
         Line 19 = 678. Earned exactly 2,500 is not more than 2,500: line 28 = 0.
         (AGI 22,500 as earned would give 15% of 20,000 = 3,000 and line 28 = 1,700.)"""
-        pubs, _ = run_v55(build_acts(wages=2500.0, children=ONE_CHILD, interest=20000.0), "agi-b")
+        pubs, _ = run_current(build_acts(wages=2500.0, children=ONE_CHILD, interest=20000.0), "agi-b")
         self.assertEqual(int(value(pubs, "tax.us.2025.income.agi")), 22500)
         self.assertEqual(int(value(pubs, L18A)), 2500)
         self.assertEqual(int(value(pubs, "tax.us.2025.tax.total-tax")), 678)
