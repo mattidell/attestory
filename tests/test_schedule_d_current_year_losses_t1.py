@@ -24,6 +24,7 @@ LINE9_RULE = "tax.us.2025.rule.form1040-line9"
 LINE16_RULE = "tax.us.2025.rule.form1040-line16"
 SD_ATTACHMENT = "tax.us.2025.rule.attachment.schedule-d"
 SD_LINE1A = "tax.us.2025.rule.schedule-d-line1a-gain"
+ST_CLOSURE_CHECK = "tax.us.2025.rule.closure-check.f1099b-covered-st"
 SD_LINE7 = "tax.us.2025.rule.schedule-d-line7"
 SD_LINE8A = "tax.us.2025.rule.schedule-d-line8a-gain"
 SD_LINE13 = "tax.us.2025.rule.schedule-d-line13"
@@ -526,6 +527,10 @@ class FamilyClosureUnclosed(unittest.TestCase):
             "demo.sdcyl.t1.unclosed-st",
         )
         rows = _by_artifact(report)
+        # The family's closure check names the open source set itself.
+        self.assertEqual(rows[ST_CLOSURE_CHECK]["disposition"], "blocked")
+        self.assertEqual(rows[ST_CLOSURE_CHECK]["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(rows[ST_CLOSURE_CHECK]["missing"], ["tax.us.2025.f1099b.covered-st"])
         # Line 1a requires the ST object family closed (require_closed) — blocked
         self.assertEqual(rows[SD_LINE1A]["disposition"], "blocked")
         self.assertEqual(rows[SD_LINE1A]["code"], "DEPENDENCY_ABSENT")
