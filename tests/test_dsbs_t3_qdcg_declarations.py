@@ -19,6 +19,7 @@ from typing import Any, cast
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from tests import core_v1
 
 CONTENT = TAX_CONTENT_DIR
 BUNDLE_FILE = "qdcg.bundle.json"
@@ -58,16 +59,21 @@ class DeclaredAbsenceBundleCitizens(unittest.TestCase):
                     {"name": "tax-year", "kind": "literal", "values": ["2025"]}
                 ])
 
-    def test_committed_line16_v2_names_both_fact_types_as_bundle_members_only(self) -> None:
+    def test_line16_reads_the_bundle_declared_capital_gain_declaration(self) -> None:
         """Bundle-adoption, not bare members (Track 2 precedent): a bare
-        fact-type.v2 member passes package validation but the live kernel
-        fact registry only admits fact types reached via bundle-adoption."""
+        fact-type member passes package validation but the live kernel
+        fact registry only admits fact types reached via bundle-adoption.
+        The current line 16 reads the capital-gain-distributions declaration;
+        Schedule D's requirement reaches it as the Exception 1 conclusion."""
         bundle = load(BUNDLE_FILE)
         bundle_ids = {ft["id"] for ft in bundle["fact_types"]}
-        rule = load("rule.form1040-line16.v2.json")
+        rule = core_v1.load_content("rule.form1040-line16.json")
         self.assertIn(CG_DIST, bundle_ids)
         self.assertIn(SCHED_D, bundle_ids)
         self.assertEqual(rule["schema"], "rule-artifact.v1")
+        text = json.dumps(rule)
+        self.assertIn(f'"{CG_DIST}"', text)
+        self.assertIn(f'"{SCHED_D}.conclusion"', text)
 
 
 def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any]:

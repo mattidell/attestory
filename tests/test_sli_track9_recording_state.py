@@ -8,9 +8,7 @@ borrower into its identity.
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -195,7 +193,7 @@ class UnresolvedAccountRecovery(unittest.TestCase):
     def test_account_reference_reaches_neutral_consumer_and_writer_records_disposition(self) -> None:
         """Exercise one neutral account output through package admission and recovery.
 
-        The temporary v12 rule reads one declared status field from the account
+        The temporary v1 rule reads one declared status field from the account
         subject. Both runners compute it and the durable run records its exact
         source pin. The standard saved presentation does not copy this unbound
         neutral publication's value; no real-world join or tax consequence is
@@ -204,13 +202,9 @@ class UnresolvedAccountRecovery(unittest.TestCase):
         repo_root = Path(__file__).resolve().parent.parent
         output_root = repo_root / "temp" / "track9"
         output_root.mkdir(parents=True, exist_ok=True)
-        harness = repo_root / "tools" / "presentation_harness" / "examples" / "generate_track6b_saved_presentations.py"
-        spec = importlib.util.spec_from_file_location("track9_disposable_reader", harness)
-        self.assertIsNotNone(spec)
-        assert spec is not None and spec.loader is not None
-        generator = cast(Any, importlib.util.module_from_spec(spec))
-        sys.modules[spec.name] = generator
-        spec.loader.exec_module(generator)
+        from tests.test_sli_track8_relationship_evidence import _track6b_generator
+
+        generator = _track6b_generator()
 
         original_members = generator._package_members
         original_seal = generator._seal_disposable_reader_package
@@ -315,19 +309,11 @@ class UnresolvedAccountRecovery(unittest.TestCase):
         """Record the two attempted field-binding routes for this subject rule."""
         repo_root = Path(__file__).resolve().parent.parent
         output_root = repo_root / "temp" / "track9" / "field-binding-attempts"
-        harness = repo_root / "tools" / "presentation_harness" / "examples" / "generate_track6b_saved_presentations.py"
-
-        def build_generator(name: str) -> Any:
-            spec = importlib.util.spec_from_file_location(name, harness)
-            assert spec is not None and spec.loader is not None
-            module = cast(Any, importlib.util.module_from_spec(spec))
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-            return module
+        from tests.test_sli_track8_relationship_evidence import _track6b_generator
 
         for binding_kind in ("suffixed", "base"):
             with self.subTest(binding_kind=binding_kind):
-                generator = build_generator(f"track9_field_binding_{binding_kind}")
+                generator = _track6b_generator()
                 original_members = generator._package_members
                 original_seal = generator._seal_disposable_reader_package
                 account_bundle = {

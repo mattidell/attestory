@@ -1,6 +1,6 @@
 """The cf-loss-limit hand-value function equals the Schedule D instruction arithmetic.
 
-The expected values pinned by tests/test_cf_loss_limit_v96.py come from
+The expected values pinned by tests/test_cf_loss_limit.py come from
 hand.py, so they must not themselves be engine output. These synthetic cases
 restate the 2025 Schedule D instructions (loss limit 3,000, or 1,500 married
 filing separately; the Capital Loss Carryover Worksheet) as literal numbers.

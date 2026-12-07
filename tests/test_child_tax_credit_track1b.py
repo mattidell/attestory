@@ -1,6 +1,7 @@
-"""Track 1b: Schedule 8812 Part II-B (lines 21-27) on core v55, with W-2 boxes 4 and 6.
+"""Track 1b: Schedule 8812 Part II-B (lines 21-27), with W-2 boxes 4 and 6.
 
-Proved through the real coordinator (`live_coordinate_run`, via the Track 1a run helper).
+Proved through the real coordinator (`live_coordinate_run`, via the Track 1a run
+helper ``run_current``) on the current core (v1); the track was built on core v55.
 Each expected figure is hand-computed
 from Schedule 8812 (2025) and stated beside its assertion. The three-child
 and four-child cases use the EIC's printed table value for 3 children, single,
@@ -30,7 +31,7 @@ from tests.test_child_tax_credit_track1 import (  # noqa: E402
     TAX,
     build_acts as build_ctc_acts,
     passing_child,
-    run_v55,
+    run_current,
     value,
 )
 
@@ -72,7 +73,7 @@ def build(
     slips: list[tuple[str, str, float, float]] | None = None,
     base_box: tuple[float | None, float | None] = (0.0, 0.0),
 ) -> list[dict[str, object]]:
-    """A v55 return with ``children`` counted children, the EIC roster for the same
+    """A return with ``children`` counted children, the EIC roster for the same
     children, and W-2 box 4 and 6 answers.
 
     ``base_box`` is the base slip's (box 4, box 6); ``None`` leaves that box unanswered.
@@ -135,7 +136,7 @@ class PartIIBComputed(unittest.TestCase):
         Line 25 = max(1,148 - 6,761, 0) = 0. Line 26 = max(1,875, 0) = 1,875. Line 27 = min(5,100, 1,875) = 1,875.
         Form 1040 line 19 = 0 (tax 0); line 28 = 1,875."""
         acts = build(wages=15000.0, children=3, base_box=(930.0, 218.0))
-        pubs, blocked = run_v55(acts, "b-smaller")
+        pubs, blocked = run_current(acts, "b-smaller")
         self.assertEqual(value(pubs, L21), 1148)
         self.assertEqual(value(pubs, L23), 1148)
         self.assertEqual(value(pubs, L24), 6761)
@@ -149,7 +150,7 @@ class PartIIBComputed(unittest.TestCase):
         Hand: line 21 = 9,000; line 23 = 9,000; line 24 = 6,761; line 25 = 2,239;
         line 26 = max(1,875, 2,239) = 2,239; line 27 = min(5,100, 2,239) = 2,239."""
         acts = build(wages=15000.0, children=3, base_box=(9000.0, 0.0))
-        pubs, _ = run_v55(acts, "b-larger")
+        pubs, _ = run_current(acts, "b-larger")
         self.assertEqual(value(pubs, L21), 9000)
         self.assertEqual(value(pubs, L25), 2239)
         self.assertEqual(value(pubs, L26), 2239)
@@ -161,7 +162,7 @@ class PartIIBComputed(unittest.TestCase):
         Line 21 = 1,148; line 27 = 1,875, the same as the one-slip case."""
         acts = build(wages=9000.0, children=3, base_box=(558.0, 131.0))
         acts = _second_slip(acts, employer="demo.1b.slipB.employer", slip="demo.1b.slipB.w2", wages=6000.0, box4=372.0, box6=87.0)
-        pubs, _ = run_v55(acts, "b-two-slips")
+        pubs, _ = run_current(acts, "b-two-slips")
         self.assertEqual(value(pubs, L21), 1148)
         self.assertEqual(value(pubs, L27), 1875)
 
@@ -169,7 +170,7 @@ class PartIIBComputed(unittest.TestCase):
         """Box 4 and box 6 both 0 (a valid answer). Line 21 = 0; line 25 = max(0 - 6,761, 0) = 0;
         line 26 = 1,875; line 27 = 1,875."""
         acts = build(wages=15000.0, children=3, base_box=(0.0, 0.0))
-        pubs, _ = run_v55(acts, "b-zero")
+        pubs, _ = run_current(acts, "b-zero")
         self.assertEqual(value(pubs, L21), 0)
         self.assertEqual(value(pubs, L27), 1875)
 
@@ -178,7 +179,7 @@ class PartIIBComputed(unittest.TestCase):
         box 4 or box 6 is asked and the credit is line 17 or line 20.
         Hand: line 20 = 1,875; line 17 = min(4,400 - 0, 3,400) = 3,400; line 27 = min(3,400, 1,875) = 1,875."""
         acts = build(wages=15000.0, children=2, base_box=(None, None))
-        pubs, blocked = run_v55(acts, "b-two")
+        pubs, blocked = run_current(acts, "b-two")
         self.assertEqual(value(pubs, L27), 1875)
         self.assertEqual(_blocked_missing(blocked, BOX4), [])
         self.assertEqual(_blocked_missing(blocked, BOX6), [])
@@ -188,7 +189,7 @@ class PartIIBComputed(unittest.TestCase):
         so Part II-B is skipped (f1040s8 lines 61-64). Line 27 = line 17 = min(16a, 5,100) with 16a =
         6,600 - tax. No box answer is asked."""
         acts = build(wages=60000.0, children=3, base_box=(None, None))
-        pubs, blocked = run_v55(acts, "b-high")
+        pubs, blocked = run_current(acts, "b-high")
         tax = int(value(pubs, TAX))
         self.assertEqual(value(pubs, L27), min(6600 - tax, 5100))
         self.assertEqual(_blocked_missing(blocked, BOX4), [])
@@ -197,13 +198,13 @@ class PartIIBComputed(unittest.TestCase):
 class PartIIBBlocks(unittest.TestCase):
     def test_missing_box_4_blocks_and_names_the_box_fact(self) -> None:
         acts = build(wages=15000.0, children=3, base_box=(None, 218.0))
-        pubs, blocked = run_v55(acts, "b-miss4")
+        pubs, blocked = run_current(acts, "b-miss4")
         self.assertNotIn(L27, pubs)
         self.assertIn(BOX4, _expect(_find(blocked, BOX4_ROW))["missing"])
 
     def test_missing_box_6_blocks_and_names_the_box_fact(self) -> None:
         acts = build(wages=15000.0, children=3, base_box=(930.0, None))
-        pubs, blocked = run_v55(acts, "b-miss6")
+        pubs, blocked = run_current(acts, "b-miss6")
         self.assertNotIn(L27, pubs)
         self.assertIn(BOX6, _expect(_find(blocked, BOX6_ROW))["missing"])
 

@@ -1,4 +1,9 @@
-"""Track 1 Dividends and Schedule B Slice: schema citizens (ADR-0035/0036)."""
+"""Track 1 Dividends and Schedule B Slice: schema citizens (ADR-0035/0036).
+
+On the current core (v1): content is read through ``tests/core_v1.py``. The
+dividend universe has five composable boxes (1a, 1b, 2a, 12, 7) and records
+only boxes 3 and 5; the recorded-boxes fact type lives in the box 7 bundle.
+"""
 
 import json
 import unittest
@@ -10,17 +15,25 @@ import jsonschema
 from packages.derivation.loader import DERIVATION_SCHEMA_DIR
 from packages.kernel.schema_registry import KERNEL_SCHEMA_DIR, SchemaRegistry, SchemaValidationError
 from packages.tax.loader import (
-    TAX_CONTENT_DIR,
     TAX_SCHEMA_DIR,
     load_closure_mappings,
     load_form_fields,
     load_source_families,
 )
+from tests import core_v1
 
 ROOT = Path("packages/sample_data/dsbs_t1")
 EXAMPLES = ROOT / "examples"
 NEGATIVES = ROOT / "negatives"
 
+DIVIDEND_FACT_TYPES = {
+    "tax.us.2025.f1099div.box1a-ordinary",
+    "tax.us.2025.f1099div.box1b-qualified",
+    "tax.us.2025.f1099div.1a.source-closure",
+    "tax.us.2025.f1099div.1b.source-closure",
+}
+RECORDED_BOXES = "tax.us.2025.f1099div.recorded-boxes"
+COMPOSABLE_BOXES = ("1a", "1b", "2a", "12", "7")
 DIV_CONTENT = (
     "f1099div.bundle.json",
     "family.f1099div-1a.json",
@@ -50,22 +63,25 @@ class DividendStatementAndFamilyCitizens(TrackOneRegistry):
     def test_every_committed_dividend_citizen_is_a_published_schema_instance(self) -> None:
         for name in DIV_CONTENT:
             with self.subTest(name=name):
-                self.registry.validate_declared(load(TAX_CONTENT_DIR / name))
+                self.registry.validate_declared(core_v1.load_content(name))
 
     def test_bundle_fact_types_validate_individually(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099div.bundle.json")
-        self.assertEqual(len(bundle["fact_types"]), 5)
+        bundle = core_v1.load_content("f1099div.bundle.json")
+        self.assertEqual({ft["id"] for ft in bundle["fact_types"]}, DIVIDEND_FACT_TYPES)
         for fact_type in bundle["fact_types"]:
             with self.subTest(fact_type=fact_type["id"]):
                 self.registry.validate_declared(fact_type)
 
     def test_statement_identity_follows_the_adr_0015_pattern(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099div.bundle.json")
-        by_id = {ft["id"]: ft for ft in bundle["fact_types"]}
+        by_id = {
+            ft["id"]: ft
+            for name in ("f1099div.bundle.json", "f1099div-box7.bundle.json")
+            for ft in core_v1.load_content(name)["fact_types"]
+        }
         for fact_id in (
             "tax.us.2025.f1099div.box1a-ordinary",
             "tax.us.2025.f1099div.box1b-qualified",
-            "tax.us.2025.f1099div.recorded-boxes",
+            RECORDED_BOXES,
         ):
             with self.subTest(fact_id=fact_id):
                 keys = {k["name"]: k for k in by_id[fact_id]["identity_keys"]}
@@ -88,28 +104,27 @@ class DividendStatementAndFamilyCitizens(TrackOneRegistry):
         self.assertEqual(len(set(subtotals.values())), 2)
 
     def test_recorded_boxes_value_schema_admits_declared_absence_only(self) -> None:
-        bundle = load(TAX_CONTENT_DIR / "f1099div.bundle.json")
-        recorded = next(
-            ft for ft in bundle["fact_types"] if ft["id"] == "tax.us.2025.f1099div.recorded-boxes"
-        )
+        bundle = core_v1.load_content("f1099div-box7.bundle.json")
+        recorded = next(ft for ft in bundle["fact_types"] if ft["id"] == RECORDED_BOXES)
         validator = jsonschema.Draft202012Validator(recorded["value_schema"])
-        declared_all_absent = {"2a": None, "3": None, "5": None, "7": None, "12": None}
+        declared_all_absent = {"3": None, "5": None}
         self.assertEqual(list(validator.iter_errors(declared_all_absent)), [])
-        box_2a_present = {"2a": 125.5, "3": None, "5": None, "7": None, "12": None}
-        self.assertEqual(list(validator.iter_errors(box_2a_present)), [])
+        box_3_present = {"3": 125.5, "5": None}
+        self.assertEqual(list(validator.iter_errors(box_3_present)), [])
         with self.subTest(negative="undeclared box"):
             self.assertTrue(list(validator.iter_errors({**declared_all_absent, "9": 10})))
         with self.subTest(negative="missing declared box is never assumed absent"):
-            self.assertTrue(list(validator.iter_errors({"2a": None, "3": None, "5": None, "7": None})))
-        with self.subTest(negative="composable box smuggled into the recorded surface"):
-            self.assertTrue(list(validator.iter_errors({**declared_all_absent, "1a": 100})))
+            self.assertTrue(list(validator.iter_errors({"3": None})))
+        for box in COMPOSABLE_BOXES:
+            with self.subTest(negative="composable box smuggled into the recorded surface", box=box):
+                self.assertTrue(list(validator.iter_errors({**declared_all_absent, box: 100})))
 
 
 class DividendUniverseCitizen(TrackOneRegistry):
     """ADR-0035 decision 3: the declared dividend universe."""
 
     def test_committed_universe_and_example_are_schema_instances(self) -> None:
-        for path in (TAX_CONTENT_DIR / "dividend-universe.json", EXAMPLES / "dividend-universe.v1.json"):
+        for path in (core_v1.content_path("dividend-universe.json"), EXAMPLES / "dividend-universe.v1.json"):
             with self.subTest(path=path.name):
                 self.registry.validate_declared(load(path))
 
@@ -133,18 +148,21 @@ class DividendUniverseCitizen(TrackOneRegistry):
             self.registry.validate_declared(universe)
 
     def test_committed_universe_pins_resolve_to_committed_citizens(self) -> None:
-        universe = load(TAX_CONTENT_DIR / "dividend-universe.json")
+        universe = core_v1.load_content("dividend-universe.json")
         families = load_source_families()
         bound = {entry["box"]: entry["family"]["id"] for entry in universe["composable_boxes"]}
-        self.assertEqual(bound, {"1a": "tax.us.2025.f1099div.1a", "1b": "tax.us.2025.f1099div.1b"})
+        self.assertEqual(bound, {box: f"tax.us.2025.f1099div.{box}" for box in COMPOSABLE_BOXES})
         for family_id in bound.values():
             self.assertIn(family_id, families)
-        bundle = load(TAX_CONTENT_DIR / "f1099div.bundle.json")
-        fact_ids = {ft["id"] for ft in bundle["fact_types"]}
-        self.assertIn(universe["recorded_boxes_fact_type"]["id"], fact_ids)
+        self.assertEqual(sorted(universe["recorded_non_composable_boxes"]), ["3", "5"])
+        bundle = core_v1.load_content("f1099div-box7.bundle.json")
+        versions = {ft["id"]: ft["version"] for ft in bundle["fact_types"]}
+        pin = universe["recorded_boxes_fact_type"]
+        self.assertEqual(versions.get(pin["id"]), pin["version"])
         self.assertEqual(
             universe["capital_gain_signal"],
-            {"box": "2a", "signal": "CAPITAL_GAIN_DISTRIBUTION_RECORDED"},
+            {"box": "2a", "signal": "CAPITAL_GAIN_DISTRIBUTION_RECORDED",
+             "source": "current_successor_family_member"},
         )
 
 
@@ -162,15 +180,14 @@ class AttachmentCitizenSurface(TrackOneRegistry):
         generic = load(EXAMPLES / "attachment-rule.v1.json")
         stub = load(EXAMPLES / "attachment-rule.v1.schedule-d-stub.json")
         self.assertEqual(set(generic), set(stub))
-        schema_keys = set(self.registry.get("attachment-rule.v1")["properties"])
-        self.assertEqual(set(generic), schema_keys)
-        for key in schema_keys:
-            self.assertNotIn("schedule", key)
-            self.assertNotIn("part-iii", key)
-
-    def test_completeness_value_read_before_presence_is_unrepresentable(self) -> None:
-        with self.assertRaises(SchemaValidationError):
-            self.registry.validate_declared(load(NEGATIVES / "attachment-rule.v1.value-before-presence.json"))
+        # attachment-rule.v1 is a union of layouts; both examples use the
+        # required-answer layout, and no layout has a schedule-specific key.
+        layouts = self.registry.get("attachment-rule.v1")["$defs"]
+        self.assertEqual(set(generic), set(layouts["required_equals_parts"]["properties"]))
+        for layout in ("required_equals_parts", "exclusive_adjustment_rows", "conditional_parts", "derived_rows"):
+            for key in layouts[layout]["properties"]:
+                self.assertNotIn("schedule", key)
+                self.assertNotIn("part-iii", key)
 
     def test_row_outside_the_declared_family_is_unrepresentable(self) -> None:
         with self.assertRaises(SchemaValidationError):
@@ -178,7 +195,7 @@ class AttachmentCitizenSurface(TrackOneRegistry):
 
     def test_rows_come_only_from_collect_members(self) -> None:
         attachment = load(EXAMPLES / "attachment-rule.v1.json")
-        attachment["itemizations"][0]["rows"] = [
+        attachment["itemizations"][0]["row_sets"][0]["rows"] = [
             {"finding_id": "demo.finding.literal-row", "value": "250.00"}
         ]
         with self.assertRaises(SchemaValidationError):
@@ -221,26 +238,20 @@ class ReconciledVocabularies(TrackOneRegistry):
                 with self.assertRaises(SchemaValidationError):
                     self.registry.validate_declared(load(NEGATIVES / name))
 
-    def test_form_field_v3_carries_the_emitted_code_and_line_2b_v6_rides_it(self) -> None:
+    def test_line_2b_form_field_carries_the_emitted_code(self) -> None:
         line_2b = load_form_fields()["tax.us.2025.form1040.line-2b"]
         self.assertEqual(line_2b["schema"], "form-field.v1")
-        # Core v96 (plain line texts) loads the v7 successor; only drawn texts differ.
-        self.assertEqual(line_2b["version"], "v7")
+        self.assertEqual(line_2b["version"], core_v1.member_version("tax.us.2025.form1040.line-2b"))
         codes = line_2b["dispositions"]["blocked"]["codes"]
         self.assertIn("SOURCE_SET_UNCLOSED", codes)
         self.assertNotIn("SOURCE_SET_OPEN", codes)
-
-        # Compatibility assertion for pre-Schedule-B v4 form field
-        v4_field = load(EXAMPLES.parent.parent.parent / "content/tax/2025/form1040.line-2b.form-field.v4.json")
-        self.assertEqual(v4_field["schema"], "form-field.v1")
-        self.assertEqual(v4_field["version"], "v4")
 
     def test_the_runner_emission_is_the_reconciled_code(self) -> None:
         from packages.derivation.evaluator import BLOCK_CLOSURE
 
         self.assertEqual(BLOCK_CLOSURE, "SOURCE_SET_UNCLOSED")
         record_enum = self.registry.get("derivation-record.v1")["$defs"]["disposition"]["properties"]["code"]["enum"]
-        walk_enum = self.registry.get("npe-walk.v1")["$defs"]["node"]["properties"]["code"]["enum"]
+        walk_enum = self.registry.get("npe-walk.v1")["properties"]["nodes"]["additionalProperties"]["properties"]["code"]["enum"]
         for enum in (record_enum, walk_enum):
             self.assertIn(BLOCK_CLOSURE, enum)
             self.assertIn("ITEMIZATION_TIE_OUT_VIOLATION", enum)
@@ -304,7 +315,11 @@ def _demo_attachment() -> dict[str, Any]:
 
 
 class AdmissionGuards(unittest.TestCase):
-    """ADR-0035 runtime universe guard and ADR-0036 presence-encoding guard."""
+    """ADR-0035 runtime universe guard and ADR-0036 presence-encoding guard.
+
+    The collect-target half of the ADR-0035 guard (``COLLECT_TARGET_NOT_FAMILY``)
+    was off for the v125 package schema and is gone from the current core.
+    """
 
     def setUp(self) -> None:
         from packages.derivation.loader import DerivationSchemas
@@ -360,20 +375,6 @@ class AdmissionGuards(unittest.TestCase):
         result = self._validate(self._members())
         self.assertTrue(result.ok, msg=str(result.issues))
 
-    def test_collect_against_an_undeclared_source_set_is_rejected(self) -> None:
-        members = [m for m in self._members() if m["schema"] != "source-family.v1"]
-        result = self._validate(members)
-        self.assertIn("COLLECT_TARGET_NOT_FAMILY", self._codes(result))
-
-    def test_collect_of_a_non_member_fact_type_is_rejected(self) -> None:
-        members = self._members()
-        members = [
-            _demo_collect_rule(name="demo.fact.answer-first") if m["schema"] == "rule-artifact.v1" else m
-            for m in members
-        ]
-        result = self._validate(members)
-        self.assertIn("COLLECT_TARGET_NOT_FAMILY", self._codes(result))
-
     def test_rule_consuming_recorded_non_composable_content_is_rejected(self) -> None:
         members = self._members()
         recorded_id = _demo_universe()["recorded_boxes_fact_type"]["id"]
@@ -406,18 +407,6 @@ class AdmissionGuards(unittest.TestCase):
         members = [m for m in self._members() if m["id"] != "demo.fact.answer-second"]
         result = self._validate(members)
         self.assertIn("ATTACHMENT_ANSWER_FACT_TYPE_ABSENT", self._codes(result))
-
-    def test_published_pre_adr_0035_package_generations_stay_exempt(self) -> None:
-        # The collect-target half binds artifact-package.v3 onward; the
-        # committed v1/v2 instances keep their recorded issue surfaces.
-        from packages.derivation.package_validation import validate_package
-
-        members = [m for m in self._members() if m["schema"] in {"fact-type.v1", "rule-artifact.v1"}]
-        package = self._package(members)
-        package["schema"] = "artifact-package.v1"
-        corpus = {(m["id"], m["version"]): m for m in members}
-        result = validate_package(package, corpus, self.schemas)
-        self.assertNotIn("COLLECT_TARGET_NOT_FAMILY", self._codes(result))
 
 
 if __name__ == "__main__":

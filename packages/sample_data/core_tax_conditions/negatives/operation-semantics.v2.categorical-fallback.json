@@ -1,1 +1,0 @@
-{"schema":"operation-semantics.v1","operation":"categorical_compare","version":"v1","spec":{"operators":["eq","ne"],"domain_mismatch":"false"}}

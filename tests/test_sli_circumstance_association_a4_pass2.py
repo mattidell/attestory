@@ -2576,7 +2576,7 @@ def _p3b_execute(
 
 
 def _scenario_reduction() -> dict[str, Any]:
-    """Validated v10 reduction. Refs the link; does not require it."""
+    """Validated v1 reduction. Refs the link; does not require it."""
     return {
         "schema": "rule-artifact.v1",
         "id": P3B_LINK_RULE,
@@ -2605,13 +2605,19 @@ def _scenario_reduction() -> dict[str, Any]:
 
 def _coverage_rules() -> list[dict[str, Any]]:
     status = next(rule for rule in _p3_rules() if rule["id"] == T2_STATUS_RULE)
-    return [status, _scenario_reduction(), _coverage()]
+    coverage = {
+        **_coverage(),
+        "subject": {"id": BOX1, "version": "v1"},
+        "joined": {"id": STATEMENT_BORROWING, "version": "v1"},
+        "direction": "joined_contains_subject",
+    }
+    return [status, _scenario_reduction(), coverage]
 
 
 def _status_surface_bundle() -> dict[str, Any]:
     """Puts schooling status on the fact surface without a second coverage name.
 
-    The bundle also names the link type, so the coverage edge reaches it.
+    The bundle also names the link and subject types, so the coverage edges reach them.
     """
     return {
         "schema": "bundle.v1",
@@ -2619,6 +2625,7 @@ def _status_surface_bundle() -> dict[str, Any]:
         "version": "v1",
         "label": "Demo statement links",
         "fact_types": [
+            {"schema": "fact-type.v1", "id": BOX1, "version": "v1"},
             {"schema": "fact-type.v1", "id": STATEMENT_BORROWING, "version": "v1"},
             {"schema": "fact-type.v1", "id": STATUS, "version": "v1"},
         ],
@@ -2660,6 +2667,22 @@ def _coverage_execute(
         withdrawn_fact_ids=frozenset(withdrawn),
     )
     currency = compute_currency(state)
+    lattice = _t2_lattice()
+    coverage_fact_types = [
+        {**ft, "identity_keys": lattice[ft["id"]]["identity_keys"]}
+        if ft["id"] in lattice else ft
+        for ft in _p3_fact_types()
+    ]
+    coverage_fact_types.append({
+        "schema": "fact-type.v1",
+        "id": BOX1,
+        "version": "v1",
+        "title": "Demo Form 1098-E box 1",
+        "nature": "determinable",
+        "identity_keys": lattice[BOX1]["identity_keys"],
+        "value_schema": {"type": "number", "minimum": 0},
+        "supersession": {"policy": "free"},
+    })
     ctx = marshal_run_context(
         run_id="demo.sli-a4-pass2-p3b-coverage",
         state=state,
@@ -2672,7 +2695,7 @@ def _coverage_execute(
         canon={},
         adoption_pin=ADOPTION_PIN,
         governance_pins=GOVERNANCE_PINS,
-        fact_types=_p3_fact_types(),
+        fact_types=coverage_fact_types,
         input_bindings=[{
             "symbol": ENROLMENT,
             "fact_type": {"id": ENROLMENT, "version": "v1"},
@@ -2945,9 +2968,9 @@ class ReductionShapedRules(unittest.TestCase):
 class UnresolvedLinkBlocksTheStatement(unittest.TestCase):
     """A recorded link whose reduction never became a number blocks that statement.
 
-    The coverage and reduction rules are validated v10 citizens. The run is
+    The coverage and reduction rules are validated v1 citizens. The run is
     still hand-assembled: the test calls per-subject dispatch itself. The
-    status rule remains the v6 probe and is not in the validated package.
+    status rule remains the probe and is not in the validated package.
     """
 
     def setUp(self) -> None:
@@ -3618,7 +3641,7 @@ _P4_DUPLICATE_LINK = "demo.finding.link.p3-inst-duplicate"
 
 
 def _p4_completed_record(run: _Run) -> dict[str, Any]:
-    """The live closing record. v9 omits the v1 published and blocked lists."""
+    """The live closing record (omits the legacy published and blocked lists)."""
     from packages.derivation.records import closing_record
 
     record = closing_record(

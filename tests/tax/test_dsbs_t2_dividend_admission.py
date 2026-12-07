@@ -16,13 +16,13 @@ admission surface the live coordinator's ``project()`` call uses.
 
 from __future__ import annotations
 
-import json
 import unittest
 from typing import Any
 
 from packages.kernel.contribution import ContributionError, apply_contribution_batch
 from packages.kernel.findings import FindingModelError, project
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from packages.tax.loader import tax_registry
+from tests import core_v1
 
 BOX1A = "tax.us.2025.f1099div.box1a-ordinary"
 BOX1B = "tax.us.2025.f1099div.box1b-qualified"
@@ -83,7 +83,7 @@ class DividendAdmissionFixture(unittest.TestCase):
 
     def setUp(self) -> None:
         self.registry = tax_registry()
-        bundle = json.loads((TAX_CONTENT_DIR / "f1099div.bundle.json").read_text("utf-8"))
+        bundle = core_v1.load_content("f1099div.bundle.json")
         self.base: tuple[dict[str, Any], ...] = (
             _act(0, "bundle-adoption", {"bundle": bundle}),
             _act(
