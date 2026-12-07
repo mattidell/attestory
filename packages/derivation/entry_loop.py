@@ -27,7 +27,8 @@ from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from secrets import token_urlsafe
-from threading import Lock, Thread
+from threading import Lock, Thread, current_thread
+from time import monotonic
 from typing import Any, Mapping, Sequence
 from urllib.parse import urlsplit
 
@@ -1210,7 +1211,31 @@ class _EntryHTTPServer(ThreadingHTTPServer):
         self.runtime = runtime
         self.static_root = static_root.resolve(strict=True)
         self.route = route.rstrip("/")
+        self._active_handlers: set[Thread] = set()
+        self._active_handlers_lock = Lock()
         super().__init__(("127.0.0.1", 0), _EntryRequestHandler)
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        worker = current_thread()
+        with self._active_handlers_lock:
+            self._active_handlers.add(worker)
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            with self._active_handlers_lock:
+                self._active_handlers.discard(worker)
+
+    def join_active_requests(self, timeout: float = 60.0) -> None:
+        deadline = monotonic() + timeout
+        while True:
+            with self._active_handlers_lock:
+                pending = [t for t in self._active_handlers if t.is_alive()]
+            if not pending:
+                return
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                return
+            pending[0].join(timeout=remaining)
 
 
 class _EntryRequestHandler(BaseHTTPRequestHandler):
@@ -1361,6 +1386,7 @@ class EntryLoopServer(AbstractContextManager["EntryLoopServer"]):
         self._thread.join(timeout=3)
         if self._thread.is_alive():
             raise EntryLoopError("entry-server-teardown-failed")
+        self._http.join_active_requests(timeout=60.0)
 
     def __exit__(self, _type: Any, _value: Any, _traceback: Any) -> None:
         self.close()
