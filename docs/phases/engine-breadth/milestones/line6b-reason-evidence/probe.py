@@ -22,6 +22,8 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
 sys.path.insert(0, str(REPO))
+from tests.core_v1 import PACKAGE, content_path  # noqa: E402
+
 CONTENT = REPO / "packages/content/tax/2025"
 P = "tax.us.2025."
 RULE = P + "rule.ss-benefits-worksheet"
@@ -44,15 +46,17 @@ def harness() -> Any:
 
 
 def scopes() -> list[str]:
-    rule = json.loads((CONTENT / "rule.ss-benefits-worksheet.v4.json").read_text())
-    return [m["name"] for m in rule["when"]["args"][1]["members"]] + [
+    rule = json.loads(content_path("rule.ss-benefits-worksheet.json").read_text())
+    # The worksheet reads some scope answers through an "-effective" rule; the
+    # filer answers the question's own fact, so name that one.
+    return [m["name"].removesuffix("-effective") for m in rule["when"]["args"][1]["members"]] + [
         P + "ss-benefits-scope.no-rrb-or-foreign-social-benefit"
     ]
 
 
 @lru_cache(maxsize=1)
 def producer_symbols() -> dict[str, str]:
-    package = json.loads((CONTENT / "package.core-calculations.v91.json").read_text())
+    package = json.loads(PACKAGE.read_text())
     result = {}
     for member in package["members"]:
         if member["role"] != "computation":
@@ -176,7 +180,7 @@ def cases() -> list[dict[str, Any]]:
 
 def run(acts: list[dict[str, Any]], run_id: str, core: Any = None, *, reconfirm: bool = True) -> dict[str, Any]:
     h = harness()
-    core = core or h.Core("v91", "v89", "v89")
+    core = core or h.V81 (v1)
     surface = core.surface()
     with h.loader_entries(core):
         finished = h._handover(h._finish(
