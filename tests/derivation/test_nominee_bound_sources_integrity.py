@@ -15,6 +15,7 @@ from packages.derivation.authorization_closure import (
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.tax.nominee_consequences import RULE_ID
+from tests import core_v1
 
 CONTENT = Path(__file__).resolve().parents[2] / "packages" / "content" / "tax" / "2025"
 EXAMPLES = (
@@ -154,7 +155,7 @@ class BoundSourcesIntegrity(unittest.TestCase):
         A pin is a provenance claim. Inventing CITATION_ID when the adopted
         citizen declares nothing would assert an authority the run never read,
         so the coordinator refuses instead of papering over a content defect.
-        The adopted v1 rule and v36 package are unchanged and still declare it.
+        The adopted rule and the current package still declare it.
         """
         from packages.tax.nominee_consequences import NomineeCitationError, _citation_pin
 
@@ -184,15 +185,15 @@ class BoundSourcesIntegrity(unittest.TestCase):
             with self.assertRaises(NomineeCitationError):
                 _citation_pin(broken)
 
-    def test_kill_4_authorization_closure_on_the_real_v36_package(self) -> None:
-        """Kill 4 computed on the concrete v36, not a synthetic four-citizen corpus.
+    def test_kill_4_authorization_closure_on_the_current_package(self) -> None:
+        """Kill 4 computed on the current core package, not a synthetic four-citizen corpus.
 
         The companion test above proves the edge exists in isolation; this one
         proves it survives the real member graph, which is what the plan's kill 4
         actually claims (Track 1 review, non-blocking 2).
         """
         content = Path(__file__).resolve().parents[2] / "packages" / "content" / "tax" / "2025"
-        package = json.loads((content / "package.core-calculations.v36.json").read_text("utf-8"))
+        package = core_v1.package()
         corpus: dict[str, dict[str, Any]] = {}
         for path in sorted(content.glob("*.json")):
             value = json.loads(path.read_text("utf-8"))

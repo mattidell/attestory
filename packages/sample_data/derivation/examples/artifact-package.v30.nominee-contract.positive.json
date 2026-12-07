@@ -12,7 +12,6 @@
     "citation.v1",
     "quantity-vocabulary.v1",
     "rule-artifact.v1",
-    "rule-artifact.v1",
     "source-family.v1"
   ],
   "members": [
@@ -85,5 +84,5 @@
     }
   ],
   "composition_obligations": [],
-  "package_checksum": "e1ed05ce17f7fda3b8251216d351a4cc4b6678a9b76ae3fc335127fd22fd7f0e"
+  "package_checksum": "9848b63b3d5c7e536c07eda34b0ff9af2fe86039d149d0ace150d4f8d3468ead"
 }

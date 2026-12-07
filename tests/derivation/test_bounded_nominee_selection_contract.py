@@ -1,9 +1,11 @@
-"""Executable v9 bounded nominee-selection contract evidence.
+"""Executable bounded nominee-selection contract evidence.
 
-This is a contract-unit test surface, not production v37 coverage.  The
-fixtures deliberately exercise the adopted rule-artifact.v9 selection and its
+This is a contract-unit test surface, not production core coverage. The
+fixtures deliberately exercise the rule-artifact selection shape (introduced
+as rule-artifact.v9, now the one squashed ``rule-artifact.v1``) and its
 distinct aggregate producer directly through schema validation, package
-closure, and the real saturation runner.
+closure, and the real saturation runner. The example file names keep the
+pre-squash version numbers they were written under.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from packages.derivation.authorization_closure import rule_scoped_closure
-from packages.derivation.loader import DERIVATION_SCHEMA_DIR, DerivationSchemas
+from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import (
     package_instance_checksum,
     validate_package,
@@ -698,7 +700,7 @@ class BoundedNomineeContractValidation(unittest.TestCase):
             self.schemas,
         )
 
-    def test_positive_schemas_manifest_package_and_corpus_validate(self) -> None:
+    def test_positive_schemas_package_and_corpus_validate(self) -> None:
         self.schemas.validate_declared(self.line)
         self.schemas.validate_declared(self.aggregate)
         self.schemas.validate_declared(self.package)
@@ -707,26 +709,6 @@ class BoundedNomineeContractValidation(unittest.TestCase):
         )
         result = self._result()
         self.assertTrue(result.ok, result.issues)
-
-        manifest = json.loads(
-            (DERIVATION_SCHEMA_DIR / "published.json").read_text("utf-8")
-        )
-        self.assertEqual(
-            manifest["artifact-package.v29.schema.json"],
-            "840d306a55ba66574f51134b54200c3cc3bbb5bd914553f1380850f51def6b8a",
-        )
-        self.assertEqual(
-            manifest["rule-artifact.v8.schema.json"],
-            "67c3e075d1d0f806dfabcb2dd7afde1603e70d6fc87a55c128b1aeecdd5bba17",
-        )
-        self.assertIn("artifact-package.v30.schema.json", manifest)
-        self.assertIn("rule-artifact.v9.schema.json", manifest)
-
-    def test_predecessor_schemas_reject_the_additive_v9_shapes(self) -> None:
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate("rule-artifact.v1", self.line)
-        with self.assertRaises(SchemaValidationError):
-            self.schemas.validate("artifact-package.v1", self.package)
 
     def test_missing_aggregate_producer_is_rejected(self) -> None:
         package = copy.deepcopy(self.package)
