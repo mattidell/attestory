@@ -3,7 +3,7 @@
 Form 1098 and the Form 1116 cap are derived: a recorded statement or the box 7 amount
 settles the answer, so the question is not asked. The box 8 answer and the
 other-dependent answer were held at v74; core v111 proves both from the record
-(tests/test_answers_record_proves_v111_live.py). Every case runs through
+(tests/test_answers_record_proves_live.py). Every case runs through
 ``live_coordinate_run`` on the current core (v1); an answer a case drops is withheld
 from the finish. The v73/v74 comparisons and package history were retired in Stage
 2A-3. Synthetic ``demo.*`` data only.
