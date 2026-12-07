@@ -30,19 +30,15 @@ from __future__ import annotations
 import copy
 import functools
 import json
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
-from unittest import mock
 
 import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from tests import core_v1
-from tests import test_collect_closure as cc
 from tests import test_derived_answers as derived
 from tests import test_form_1099_withholding as fw
 from tests import test_other_dependents_credit_track1 as odc
@@ -69,46 +65,6 @@ SCHEDULE2_PART_II = P + "schedule2-partii-scope.no-line21-additional-taxes"
 SCH8812_MAGI = (P + "rule.ctc-sch8812-line-2d", P + "rule.ctc-sch8812-line-3")
 
 Acts = list[dict[str, Any]]
-
-
-@functools.cache
-def _package_index() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """The index ``ccr._record_members`` reads, built from the current package.
-
-    ``tests.test_collect_closure._package_index`` still reads a removed core.
-    A current closure mapping may name its families in a ``families`` list.
-    """
-    package = core_v1.package()
-    corpus: dict[tuple[str, str], dict[str, Any]] = {}
-    for path in core_v1.CONTENT.glob("*.json"):
-        body = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(body, dict) and "id" in body and "version" in body:
-            corpus[(body["id"], body["version"])] = body
-    members = [corpus[(m["id"], m["version"])] for m in package["members"]]
-    families = {m["id"]: m for m in members if str(m.get("schema", "")).startswith("source-family")}
-    mappings: dict[str, Any] = {}
-    for member in members:
-        if not str(member.get("schema", "")).startswith("source-closure-mapping"):
-            continue
-        named = ([member["family"]] if isinstance(member.get("family"), dict)
-                 else [row["family"] for row in member.get("families") or ()])
-        for family in named:
-            mappings.setdefault(family["id"], member)
-    fact_types: dict[str, Any] = {}
-    bundles: dict[str, Any] = {}
-    for row in package["members"]:
-        if row["role"] == "fact-type-bundle":
-            bundle = corpus[(row["id"], row["version"])]
-            for fact_type in bundle["fact_types"]:
-                fact_types[fact_type["id"]] = fact_type
-                bundles[fact_type["id"]] = bundle
-    return families, mappings, fact_types, bundles
-
-
-@contextmanager
-def _current_index() -> Iterator[None]:
-    with mock.patch.object(cc, "_package_index", _package_index):
-        yield
 
 
 def _drop(acts: Acts, facts: set[str]) -> Acts:
@@ -150,42 +106,39 @@ def _all_template() -> tuple[dict[str, Any], ...]:
     """Single, wages 50,000; SSA-1099 benefits 12,000; Form 1099-DIV foreign tax 40; Form 1098-E 800."""
     acts: Acts = derived._return()
     fw._social_security(acts, [12000.0], witness=None)
-    with _current_index():
-        acts = ccr._record_members(acts, fw.SSA_B6_FAMILY, [0.0], tag="bapb6",
-                                   entities={"statement": "demo.fw.ssa.stmt.0"})
-        acts = ccr.add_foreign_tax_1099div(acts, [40.0])
-        acts = ccr._record_members(acts, P + "f1099div.b4", [0.0], tag="bapb4",
-                                   entities={"payer": "demo.ccr.b70.payer", "statement": "demo.ccr.b70.statement"})
-        acts = ccr.add_student_loan_interest_1098e(acts, [800.0])
+    acts = ccr._record_members(acts, fw.SSA_B6_FAMILY, [0.0], tag="bapb6",
+                               entities={"statement": "demo.fw.ssa.stmt.0"})
+    acts = ccr.add_foreign_tax_1099div(acts, [40.0])
+    acts = ccr._record_members(acts, P + "f1099div.b4", [0.0], tag="bapb4",
+                               entities={"payer": "demo.ccr.b70.payer", "statement": "demo.ccr.b70.statement"})
+    acts = ccr.add_student_loan_interest_1098e(acts, [800.0])
     return tuple(acts)
 
 
 @functools.cache
 def _part_ii_b_template() -> tuple[dict[str, Any], ...]:
     """Single, wages 15,000, three counted children: Schedule 8812 Part II-B."""
-    with _current_index():
-        return tuple(ccr.part_ii_b_return(box4=300.0, box6=200.0))
+    return tuple(ccr.part_ii_b_return(box4=300.0, box6=200.0))
 
 
 @functools.cache
 def _territorial_template(kind: str) -> tuple[dict[str, Any], ...]:
     """Joint. ``ctc``: wages 30,000 and one counted child. ``odc``: wages 7,000 and a parent."""
     eic = {P + "eic.age-25-under-65": "yes", P + "eic.main-home-in-us": "yes"}
-    with _current_index():
-        if kind == "ctc":
-            child = "demo-bap-child-1"
-            acts = odc.build(wages=30000.0, filing_status="married_filing_jointly",
-                             children={child: odc.ctc_child()}, return_answers=eic)
-            acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load("dtb-questions.bundle.json")}))
-            for question, value in ccr._TIE_BREAKER_ANSWERS.items():
-                fact_id = f"{P}dtb.child.{question}|child={child},tax-year=2025"
-                acts.append(_act(len(acts), "assertion", {
-                    "finding": _attested(f"demo.bap.dtb.{question}", fact_id, value)}))
-        else:
-            acts = odc.build(wages=7000.0, filing_status="married_filing_jointly",
-                             relatives={"demo-bap-parent-1": odc.relative()},
-                             return_answers={**eic, P + "eic.no-qualifying-child": "yes"})
-        return tuple(odc._complete(acts))
+    if kind == "ctc":
+        child = "demo-bap-child-1"
+        acts = odc.build(wages=30000.0, filing_status="married_filing_jointly",
+                         children={child: odc.ctc_child()}, return_answers=eic)
+        acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load("dtb-questions.bundle.json")}))
+        for question, value in ccr._TIE_BREAKER_ANSWERS.items():
+            fact_id = f"{P}dtb.child.{question}|child={child},tax-year=2025"
+            acts.append(_act(len(acts), "assertion", {
+                "finding": _attested(f"demo.bap.dtb.{question}", fact_id, value)}))
+    else:
+        acts = odc.build(wages=7000.0, filing_status="married_filing_jointly",
+                         relatives={"demo-bap-parent-1": odc.relative()},
+                         return_answers={**eic, P + "eic.no-qualifying-child": "yes"})
+    return tuple(odc._complete(acts))
 
 
 def _run_acts(name: str, acts: Acts, withhold: tuple[str, ...]) -> dict[str, Any]:

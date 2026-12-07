@@ -163,13 +163,3 @@ def _assert_recorded(catalog: dict[str, Any], neighbour_id: str, acts: list[dict
     got = test.pin(test.track0().run_coordinate(
         catalog["core"], acts, "demo.skc.t1.v86.recorded." + neighbour_id.replace("/", ".")))
     assert got == _recorded_pin(neighbour_id), neighbour_id
-
-
-
-
-
-
-
-
-
-

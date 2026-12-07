@@ -43,9 +43,6 @@ def _coverage() -> dict[str, Any]:
         "version": "v2",
         "scope": dict(SCOPE),
         "role": "computation",
-        "subject": {"id": BOX1, "version": "v1"},
-        "joined": {"id": LINKS, "version": "v1"},
-        "direction": "joined_contains_subject",
         "requires": [BOX1],
         "pins": [],
         "when": {
@@ -68,6 +65,15 @@ def _coverage() -> dict[str, Any]:
         "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
         "citations": [{"id": CITATION_ID, "version": "v1"}],
     }
+
+
+def _declared_coverage() -> dict[str, Any]:
+    """``_coverage()`` with the relationship fields v1 package validation requires."""
+    rule = _coverage()
+    rule["subject"] = {"id": BOX1, "version": "v1"}
+    rule["joined"] = {"id": LINKS, "version": "v1"}
+    rule["direction"] = "joined_contains_subject"
+    return rule
 
 
 def _reduction(
@@ -131,7 +137,7 @@ def _citation() -> dict[str, Any]:
 
 def _base_parts() -> list[tuple[dict[str, Any], str]]:
     return [
-        (_coverage(), "computation"),
+        (_declared_coverage(), "computation"),
         (_reduction(), "computation"),
         (_parameter(), "parameter"),
         (_fact_type(LINKS, "Demo statement to borrowing link"), "fact-type"),
@@ -265,7 +271,7 @@ class LinkCoverageSchemaAndPackage(unittest.TestCase):
         self.assertTrue(any("no-such-reduction" in issue.detail for issue in result.issues))
 
     def test_second_rule_with_different_strings_is_not_an_id_gate(self) -> None:
-        other = _coverage()
+        other = _declared_coverage()
         other["id"] = "demo.rule.other-statement-box"
         other["version"] = "v1"
         other["publishes"] = "demo.tax.other-statement-facing-amount"
@@ -295,7 +301,7 @@ class LinkCoverageSchemaAndPackage(unittest.TestCase):
         self.assertTrue(result.ok, result.issues)
 
     def test_second_node_repeating_either_string_is_accepted(self) -> None:
-        other = _coverage()
+        other = _declared_coverage()
         other["id"] = "demo.rule.other-statement-box"
         other["version"] = "v1"
         other["publishes"] = "demo.tax.other-statement-facing-amount"
@@ -451,8 +457,6 @@ class LinkCoverageNameConfinement(unittest.TestCase):
         bare = _coverage()
         bare["value"] = {"op": "ref", "name": BOX1}
         bare["when"] = True
-        for key in ("subject", "joined", "direction"):
-            bare.pop(key, None)
         without = _resolved_run_material(_Graph(
             [bare, _reduction(), _parameter(), _fact_type(LINKS, "Demo statement to borrowing link"), _citation()],
             {"input_bindings": []},
@@ -460,8 +464,6 @@ class LinkCoverageNameConfinement(unittest.TestCase):
         only_when = _coverage()
         only_when["when"] = copy.deepcopy(only_when["value"]["right"])
         only_when["value"] = {"op": "ref", "name": BOX1}
-        for key in ("subject", "joined", "direction"):
-            only_when.pop(key, None)
         when_only = _resolved_run_material(_Graph([only_when], {"input_bindings": []}))
 
         self.assertEqual(with_node[2], [])

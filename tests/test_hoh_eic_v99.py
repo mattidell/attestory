@@ -14,7 +14,7 @@ projection and the saved page model on core v1. Hand values use the 2025 earned 
   3,261 at 30,000);
 - the age and main-home answers (no input question exists for either) are left
   out of the return in two tests: a married "no" is stopped at Step 4
-  question 1 and still computes $0 and the v98 refund, and an unmarried "yes"
+  question 1 and still computes $0 and the withholding-only refund, and an unmarried "yes"
   blocks as a single filer does (review EIC-R1);
 - single, married filing jointly, qualifying surviving spouse and married
   filing separately read nothing new and keep their numbers.

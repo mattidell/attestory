@@ -72,5 +72,3 @@ def test_v17_accepts_only_nonempty_unique_declared_names() -> None:
         _first_block(bad)["missing"] = invalid
         with pytest.raises(SchemaValidationError):
             schemas.validate_declared(bad)
-
-

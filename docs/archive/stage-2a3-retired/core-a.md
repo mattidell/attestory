@@ -73,9 +73,6 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | test_adr0077_schema_versions.py selection with one path | rejected | assertion dropped | The current rule schema allows a selection of one path (`minItems` 1). Closed `mode` and `conflict` stay. |
 | closure_backed_zero_1099int expected report | finding id `finding:derived:d42720a0eafd9096f5c8979c` | `finding:derived:93204ee4cc7889da0e74f4e8` | The subtotal rule's current bytes change the derived finding id. The published value stays 0. |
 | link_coverage emission_only_names | `(LINKS,)` | `(LINKS, BOX1)` | A declared subject is an emission-only source. |
-| link_coverage missing keys, keyless joined row | `link-coverage-keys-unavailable` | the finding id | A joined row with no keys is malformed and the block names it. A keyless reduction stays the sentinel. |
-| link_coverage attempt outside dispatch | `blocked` / `link-coverage-scope-unbound` | `inapplicable`, nothing published | A subject rule is not evaluated on the scalar path. |
-| link_coverage borrow-only joined row | `link-coverage-unjoinable` | `demo.finding.link.borrow-only` | The row lacks the subject's identity name, so it is malformed. It still blocks before the default. |
 | test_sli_relationship_recording.py uncertain inclusion | `statement_fact_id` `""` | `None` | Bundle v2 treats a string as an identified statement. `None` is unidentified, so inclusion still creates no membership. |
 
 ## Continuation (derivation schema copies)
@@ -127,7 +124,6 @@ No tests retired in this slice. Loaded example copies (not the shared JSON) now 
 | tests/tax/test_track6_integration.py::Track6IntegrationScenarios::test_scenarios_cover_the_declared_lifecycle_outcomes | Old figures (standard 19000, tax 3968) from the pre-parameter core. | The v1 scenario tests below. |
 | tests/tax/test_track6_integration.py::Track6IntegrationScenarios::test_acm_a1_projects_only_adopted_members | The fixture CLI on an unpinned rule. | `test_an_unpinned_rule_is_not_a_package_member`. |
 | tests/test_all_questions_at_once.py::test_question_rounds_match_the_prototype | Compared removed cores v75 and v76, including per-field wash-sale questions the current core replaced with one closure question. | `test_later_ref_is_recorded_only_when_a_compared_set_has_a_member` and `test_mixed_closure_row_names_the_family_and_the_later_ref`. |
-| tests/test_chrome_test_resources.py::test_two_real_correction_scenarios_share_one_browser | The saved presentation path is `None` on scenarios that pin a removed core. | `test_python_and_node_share_startup_slot` and the owner/protocol tests. |
 
 ### Expected values
 
