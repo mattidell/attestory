@@ -33,24 +33,35 @@ from packages.tax.f1099k_statement_review import (
     withdraw_f1099k_statement_review_answers,
 )
 from packages.tax.loader import tax_registry
+from packages.tax.f1099k_box4 import BOX4 as CURRENT_BOX4
+from tests.test_form1099g_box1_schedule1_line7 import _act
+from tools.sale_amounts_migration import act_finding
 from tests.test_f1099k_personal_item_sale_track1 import (
     ROOT,
     SCOPE,
     SURFACE,
-    SURFACE_V45,
     TOP_ENTRY_SYMBOL,
     UNRESOLVED_SYMBOL,
     USER,
+    FAMILY_ID,
     _finish_acts,
-    _finish_acts_v45,
     _make_base_acts,
 )
 from tests.test_f1099k_statement_recording import BASE_ANSWERS, PAYER, STMT, _evidence_ids
 
 
+def _open_1099k_base(*, wages: float = 90000.0, unemployment: float | None = None) -> list[dict[str, object]]:
+    acts = _make_base_acts(wages=wages, unemployment=unemployment)
+    acts.append(_act(len(acts), "horizon-genesis", {
+        "family": {"id": FAMILY_ID, "version": "v1"},
+        "scope": {"tax-year": "2025", "subject": "demo.primary"},
+        "horizon_id": "demo.f1099k.initial",
+    }))
+    return _finish_acts(acts)
+
+
 def _seed_workspace(log: ActLog) -> None:
-    seed_acts = _finish_acts(_make_base_acts())
-    log.append_batch(seed_acts, expected_revision=0)
+    log.append_batch(_open_1099k_base(), expected_revision=0)
 
 
 def _run_workspace(
@@ -70,32 +81,6 @@ def _run_workspace(
         run_id=run_id,
         governance_pins=[],
         surface=SURFACE,
-        output_name=f"{run_id}.json",
-    )
-
-
-def _seed_workspace_v45(log: ActLog) -> None:
-    seed_acts = _finish_acts_v45(_make_base_acts())
-    log.append_batch(seed_acts, expected_revision=0)
-
-
-def _run_workspace_v45(
-    capability: WorkspaceCapability,
-    log: ActLog,
-    run_id: str,
-) -> LiveCoordinatorOutcome:
-    contents = log.read()
-    return live_coordinate_run(
-        capability,
-        repo_root=ROOT,
-        authoritative_acts=contents.acts,
-        workspace_revision=contents.revision,
-        run_scope=SCOPE,
-        scope_user=USER,
-        request={"schema": "run-request.v1"},
-        run_id=run_id,
-        governance_pins=[],
-        surface=SURFACE_V45,
         output_name=f"{run_id}.json",
     )
 
@@ -595,8 +580,8 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         unres = review["savedUnresolvedExplanation"]
         self.assertTrue(any("does not reconcile with the item price" in s for s in unres["reasonSentences"]))
 
-    def test_case8_second_statement_multiple_statement_stop(self) -> None:
-        """Case 8: Second statement recorded -> multiple-statement stop."""
+    def test_case8_second_statement_preserves_first_review(self) -> None:
+        """The unanswered second statement blocks the aggregate and leaves the first review available."""
         stmt_keys = self._record_loss_statement()
         # Record second statement from platform B
         record_f1099k_statement_durably(
@@ -625,9 +610,9 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
             shown_at="2026-10-16T12:05:00Z",
             statement_keys=stmt_keys,
         )
-        self.assertEqual(review["savedCalculationState"], "current-unresolved-explanation")
-        unres = review["savedUnresolvedExplanation"]
-        self.assertTrue(any("More than one Form 1099-K statement was received" in s for s in unres["reasonSentences"]))
+        self.assertEqual(review["savedCalculationState"], "current-supported-loss")
+        self.assertEqual(review["savedCalculation"]["box1a"], 880)
+        self.assertFalse(any(p.finding.get("symbol") == TOP_ENTRY_SYMBOL for p in outcome.publications or ()))
 
     def test_case9_statement_recorded_after_no_1099k(self) -> None:
         """Case 9: Statement recorded after 'no Form 1099-K' -> entry unpublished until answered."""
@@ -1064,7 +1049,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         calc = review["savedCalculation"]
         self.assertEqual(calc["status"], "closed-empty-zero")
         self.assertEqual(calc["box1a"], 0.0)
-        self.assertIn("No Form 1099-K statements were received for 2025", calc["sentence"])
+        self.assertIn("No gross payment amount in box 1a of a Form 1099-K for personal items you sold was recorded for 2025.", calc["sentence"])
         # No income warning
         self.assertIsNone(review["savedUnresolvedExplanation"])
 
@@ -1194,12 +1179,13 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         # Create workspace with Box 4 absent
         temp_dir = TemporaryDirectory(prefix="f1099k-nobox4-")
         self.addCleanup(temp_dir.cleanup)
-        nobox4_ws = Path(temp_dir.name)
-        nobox4_log = ActLog(nobox4_ws, self.registry)
-        acts = list(self.log.read().acts)
-        acts_no_box4 = [copy.deepcopy(a) for a in acts if "box4" not in str(a.get("payload", {}).get("finding", {}).get("fact_id", ""))]
-        for idx, act in enumerate(acts_no_box4):
-            act["committed_against"] = idx
+        nobox4_log = ActLog(Path(temp_dir.name), self.registry)
+        acts_no_box4 = [
+            copy.deepcopy(act) for act in self.log.read().acts
+            if not act_finding(act).get("fact_id", "").startswith(CURRENT_BOX4 + "|")
+        ]
+        for index, act in enumerate(acts_no_box4):
+            act["committed_against"] = index
         nobox4_log.append_batch(acts_no_box4, expected_revision=0)
         rev_nobox4 = prepare_f1099k_statement_review(
             nobox4_log,
@@ -1223,35 +1209,6 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         - platform fees: $0, platform sales tax: $0, refund: $0
         - Box 1a: $1,000, Box 4: $0
         """
-        # 1. Discriminating proof on release v45:
-        # Show that the same figures on release v45 gave the gain sentence.
-        temp_dir_v45 = TemporaryDirectory(prefix="f1099k-v45-")
-        self.addCleanup(temp_dir_v45.cleanup)
-        ws_v45 = Path(temp_dir_v45.name)
-        log_v45 = ActLog(ws_v45, self.registry)
-        _seed_workspace_v45(log_v45)
-
-        stmt_res_v45 = record_f1099k_statement_durably(
-            log_v45,
-            self.registry,
-            payer_id=PAYER,
-            statement_ref=STMT,
-            box1a=1000.0,
-            box4=0.0,
-            submission_id="demo.owner.v45.stmt",
-            evidence_id="demo.owner.v45.stmt.ev",
-            actor=USER,
-            at="2026-10-16T12:00:00Z",
-            expected_revision=log_v45.read().revision,
-        )
-        stmt_keys_v45 = cast(dict[str, str], stmt_res_v45["statement_keys"])
-        rev_v45 = prepare_f1099k_statement_review(
-            log_v45,
-            self.registry,
-            review_id="demo.owner.v45.rev",
-            shown_at="2026-10-16T12:01:00Z",
-            statement_keys=stmt_keys_v45,
-        )
         owner_answers = {
             "covers-only-single-item": "yes",
             "acquired-by-purchase": "yes",
@@ -1269,35 +1226,6 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
             "cost-basis-known": "yes",
             "lasting-improvements-or-adjustments": "no",
         }
-        save_f1099k_statement_review(
-            log_v45,
-            self.registry,
-            rev_v45,
-            answers=owner_answers,
-            submission_id="demo.owner.v45.ans",
-            evidence_ids=_evidence_ids(owner_answers, prefix="demo.owner.v45.ev"),
-            actor=USER,
-            at="2026-10-16T12:02:00Z",
-        )
-        outcome_v45 = _run_workspace_v45(self.capability, log_v45, "owner-v45-run")
-        self.assertIsNone(outcome_v45.refusal)
-        assert outcome_v45.presentation_path is not None
-        review_v45 = review_f1099k_statement_with_saved_presentation(
-            log_v45,
-            self.registry,
-            outcome_v45.presentation_path,
-            self.records,
-            review_id="demo.owner.v45.outcome",
-            shown_at="2026-10-16T12:03:00Z",
-            statement_keys=stmt_keys_v45,
-        )
-        self.assertEqual(review_v45["savedCalculationState"], "current-unresolved-explanation")
-        self.assertIsNotNone(review_v45["savedUnresolvedExplanation"])
-        self.assertTrue(any("gain or profit" in s for s in review_v45["savedUnresolvedExplanation"]["reasonSentences"]))
-
-        # 2. Owner regression on release v46:
-        # Use the actual path: Track 2 recording operations, live_coordinate_run on release v46,
-        # the saved presentation, and review reloaded from disk.
         stmt_res = record_f1099k_statement_durably(
             self.log,
             self.registry,
@@ -1305,8 +1233,8 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
             statement_ref=STMT,
             box1a=1000.0,
             box4=0.0,
-            submission_id="demo.owner.v46.stmt",
-            evidence_id="demo.owner.v46.stmt.ev",
+            submission_id="demo.owner.stmt",
+            evidence_id="demo.owner.stmt.ev",
             actor=USER,
             at="2026-10-16T12:00:00Z",
             expected_revision=self.log.read().revision,
@@ -1315,7 +1243,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         rev = prepare_f1099k_statement_review(
             self.log,
             self.registry,
-            review_id="demo.owner.v46.rev",
+            review_id="demo.owner.rev",
             shown_at="2026-10-16T12:01:00Z",
             statement_keys=stmt_keys,
         )
@@ -1324,12 +1252,12 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
             self.registry,
             rev,
             answers=owner_answers,
-            submission_id="demo.owner.v46.ans",
-            evidence_ids=_evidence_ids(owner_answers, prefix="demo.owner.v46.ev"),
+            submission_id="demo.owner.ans",
+            evidence_ids=_evidence_ids(owner_answers, prefix="demo.owner.ev"),
             actor=USER,
             at="2026-10-16T12:02:00Z",
         )
-        outcome = _run_workspace(self.capability, self.log, "owner-v46-run")
+        outcome = _run_workspace(self.capability, self.log, "owner-shipping-run")
         self.assertIsNone(outcome.refusal)
         assert outcome.presentation_path is not None
 
@@ -1338,7 +1266,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
             self.registry,
             outcome.presentation_path,
             self.records,
-            review_id="demo.owner.v46.outcome",
+            review_id="demo.owner.outcome",
             shown_at="2026-10-16T12:03:00Z",
             statement_keys=stmt_keys,
         )
@@ -1384,7 +1312,7 @@ class F1099KStatementReviewLiveDerivationTests(unittest.TestCase):
         - Rerun gives genuine gain stop ($900 vs $850) with its figures.
         - Purchase cost -> $950 with shipping $0 gives supported loss with $1,000 entry.
         """
-        # Setup owner regression workspace on v46
+        # Setup owner regression workspace
         stmt_res = record_f1099k_statement_durably(
             self.log,
             self.registry,
