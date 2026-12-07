@@ -1,10 +1,20 @@
-"""Live coordinator credits for a qualifying child without a valid SSN, on core v102.
+"""Live coordinator credits for a qualifying child without a valid SSN.
 
-Each traced P0 case, plus single, qualifying surviving spouse, married filing
+Core v102 introduced the rule; the cases run on the current core (v1). Each
+traced P0 case, plus single, qualifying surviving spouse, married filing
 jointly, and unmarried head of household, matches a hand credit from the 2025
 table. The run goes through live_coordinate_run. Dropping the SSN test from
 rule.eic-child.counts, or adding it to rule.eic-child.qualifies, changes the
 credit of hoh/nossn/apart/more away from the self-only column.
+
+A head of household with a counted qualifying child who answered no to the
+separated-spouse question is now asked the married-taxpayer question core
+v103 added (Step 3 question 3), so this file's v102 hand does not decide
+those six cases; ``tests/test_eic_separated_married.py`` holds those
+filers to the later hand. That matrix has at most one child, so the two
+mixed-roster cases keep their own check here: the roster still counts one
+qualifying child in distinct table columns before the credit waits on the
+married-taxpayer question.
 """
 from __future__ import annotations
 
@@ -37,11 +47,18 @@ def _widened() -> list[str]:
     return found
 
 
-KEYS = [*probe.KEYS, *_widened()]
+# Decided by the married-taxpayer question core v103 added; see the docstring.
+MARRIED_QUESTION_KEYS = {
+    "hoh/ssn/no/more", "hoh/nossn/no/more", "hoh/both/no/lm", "hoh/both/no/ml",
+    "uhoh/ssn/no/more", "uhoh/nossn/no/more",
+}
+ALL_KEYS = [*probe.KEYS, *_widened()]
+assert MARRIED_QUESTION_KEYS <= set(ALL_KEYS)
+KEYS = [key for key in ALL_KEYS if key not in MARRIED_QUESTION_KEYS]
 
 
 def _core() -> Any:
-    return probe.h.Core("v102", "v100", "v100")
+    return probe.h.CURRENT
 
 
 def _run(key: str) -> Any:
@@ -49,6 +66,26 @@ def _run(key: str) -> Any:
     row = probe.observe(_core(), key)
     assert "error" not in row and "refusal" not in row, row.get("error") or row.get("refusal")
     return row
+
+
+MARRIED_TAXPAYER = "tax.us.2025.eic.married-taxpayer"
+
+
+@pytest.mark.parametrize(("key", "column", "table_key"), [
+    ("hoh/both/no/lm", 0, "other-0"),
+    ("hoh/both/no/ml", 1, "other-1"),
+])
+def test_mixed_roster_counts_its_child_then_asks_the_married_question(key: str, column: int, table_key: str) -> None:
+    """The SSN child lived with the filer less (lm) or more (ml) than half the year, the
+    no-SSN child the other way: one qualifying child either way, in the self-only or
+    one-child column. Separated-spouse no then waits on the married-taxpayer answer."""
+    row = _run(key)
+    assert row["symbols"]["eic.qualifying-child-present"] == 1
+    assert row["symbols"]["eic.column-count"] == column
+    assert row["symbols"]["eic.table-key"] == table_key
+    assert row["credit"] is None and row["credit_disposition"] == "blocked"
+    assert "eic-answer.married-taxpayer:DEPENDENCY_ABSENT" in row["blocked_rules"]
+    assert MARRIED_TAXPAYER in row["blocked_missing"]
 
 
 @pytest.mark.parametrize("key", KEYS)
