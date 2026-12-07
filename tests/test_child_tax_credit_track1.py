@@ -244,15 +244,21 @@ def _add_eic_roster(acts: list[dict[str, object]], kids: Mapping[str, Mapping[st
 
 
 def run_v55(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    """Finish ``acts`` onto the current core and run it.
-
-    The name is kept for the modules that import it; the run is on core v1.
-    """
-    finished = _finish(acts, note=run_id)
-    return _run_surface(finished, core_v1.SURFACE, run_id)
+    """``run_current``: the name is kept for the modules that import it; the run is on core v1."""
+    return run_current(acts, run_id)
 
 
 DTB_OTHER_CLAIMANT = "tax.us.2025.dtb.child.another-could-claim"
+# Other proof that settles the Puerto Rico answer for Schedule 8812 lines 2a and 2c.
+SS_PR_PROOF = "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+
+
+def _without_fact(acts: list[dict[str, object]], fact_type: str) -> list[dict[str, object]]:
+    kept = [act for act in acts if not str(
+        cast(dict[str, Any], act["payload"]).get("finding", {}).get("fact_id", "")).startswith(fact_type + "|")]
+    for index, act in enumerate(kept):
+        act["committed_against"] = index
+    return kept
 # Answers that settle the credit's spouse SSN question when they are a current "yes".
 SPOUSE_PROOFS = (EIC_SP_SSN, "tax.us.2025.senior-deduction.spouse-valid-ssn", "tax.us.2025.odc.spouse-tin")
 
@@ -427,6 +433,27 @@ class ReturnCases(unittest.TestCase):
         effective = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
         self.assertIn(OD, effective["missing"])
         self.assertNotIn(LINE19, pubs)
+
+    def test_missing_puerto_rico_answer_names_it(self) -> None:
+        # Lines 2a and 2c take the Social Security scope answer as other proof
+        # of absence, so it is left out and withheld here too.
+        acts = _without_fact(build_acts(wages=30000.0, children=kids(1), return_answers={PR: None}), SS_PR_PROOF)
+        pubs, blocked = run_current(acts, "pr-missing", also_withhold=(SS_PR_PROOF,))
+        for line in ("2a", "2c"):
+            row = _expect(blocked_by(blocked, f"tax.us.2025.rule.ctc-sch8812-line-{line}"))
+            self.assertIn(PR, row["missing"])
+        self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-2d"))
+        self.assertNotIn(LINE19, pubs)
+
+    def test_missing_puerto_rico_answer_is_settled_by_the_social_security_scope_answer(self) -> None:
+        acts = build_acts(wages=30000.0, children=kids(1), return_answers={PR: None})
+        acts.append(_act(len(acts), "assertion", {"finding": _attested(
+            "demo.ss-pr-proof", f"{SS_PR_PROOF}|tax-year={YEAR}", "yes")}))
+        pubs, blocked = run_current(acts, "pr-proof")
+        for line in ("2a", "2c", "2d"):
+            self.assertIsNone(blocked_by(blocked, f"tax.us.2025.rule.ctc-sch8812-line-{line}"), line)
+        self.assertEqual(int(value(pubs, L2D)), 0)
+        self.assertIn(LINE19, pubs)
 
     def test_missing_lines_29_31_answer_names_it(self) -> None:
         _, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={L2931: None}), "l2931-missing")

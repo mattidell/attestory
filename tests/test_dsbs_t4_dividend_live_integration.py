@@ -94,9 +94,11 @@ def _dividend_acts(
     sched_d: str | None = "no",
 ) -> list[dict[str, object]]:
     """A synthetic live record, finished onto the current core: W-2 + 1099-INT (closure-backed
-    zero throughout, never a member) + 1099-DIV + every declaration
-    Schedule B / the QDCG worksheet can consume, so one run can be checked
-    against both simultaneously — the composition neither
+    zero throughout, never a member) + 1099-DIV + the Part III answers Schedule
+    B reads and the capital-gain-distributions declaration line 16 reads (the
+    ``schedule-d-required`` declaration is still recorded, but line 16 reads
+    the Exception 1 conclusion instead), so one run can be checked against
+    both simultaneously — the composition neither
     tests/test_dsbs_t2_schedule_b.py (no line 16) nor
     tests/test_dsbs_t3_line16_coordinator.py (no Schedule B attachment)
     exercises.

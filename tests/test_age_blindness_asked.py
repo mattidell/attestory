@@ -116,6 +116,11 @@ def _age() -> ModuleType:
     return evidence_loader.load(EVIDENCE / "track0.py", "aba_t1_age_track0")
 
 
+# The age Track 0 judges read the measured run under this key (the core it
+# was written for); here it holds the current core's run.
+JUDGED = "v88"
+
+
 def _current(track: ModuleType) -> Any:
     version = core_v1.PACKAGE_VERSION
     return track.probe().harness().Core(version, version, version)
@@ -148,13 +153,13 @@ def _withheld(specs: list[dict[str, Any]]) -> tuple[str, ...]:
 
 
 def _authority_failures(track: ModuleType, spec: dict[str, Any], result: dict[str, Any]) -> list[str]:
-    measured = {"v88": result}
+    measured = {JUDGED: result}
     if spec.get("open"):
         failures = list(track.judge_open(measured, spec["ask"], {}))
         missing = set(result.get("missing") or [])
         for symbol in spec.get("missing") or []:
             if symbol not in missing:
-                failures.append(f"v88 did not block on {symbol}")
+                failures.append(f"the current core did not block on {symbol}")
         return failures
     bits = spec["bits"]
     dependent = bool(spec.get("dependent"))
@@ -171,7 +176,7 @@ def _authority_failures(track: ModuleType, spec: dict[str, Any], result: dict[st
 
 
 def _matrix_failures(track: ModuleType, spec: dict[str, Any], result: dict[str, Any]) -> list[str]:
-    measured = {"v88": result}
+    measured = {JUDGED: result}
     if spec.get("open"):
         return list(track.judge_open(measured, spec["ask"], {}))
     bits = spec["bits"]
@@ -189,7 +194,7 @@ def _matrix_failures(track: ModuleType, spec: dict[str, Any], result: dict[str, 
 
 
 def _late_failures(track: ModuleType, step: dict[str, Any], result: dict[str, Any]) -> list[str]:
-    measured = {"v88": result}
+    measured = {JUDGED: result}
     if step.get("open"):
         return list(track.judge_open(measured, step["ask"], {}))
     return list(track.judge_answered(measured, step["hand"]))
@@ -290,4 +295,3 @@ def test_authority_matrix_and_late_on_the_current_core(age_track0: ModuleType) -
     wall = time.perf_counter() - started
     print(f"ABA_CASES runs={len(order)} wall_s={wall:.1f} failed={len(failures)}", flush=True)
     assert failures == []
-

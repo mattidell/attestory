@@ -19,8 +19,9 @@ On the current core, whether Schedule D is required is the Exception 1
 conclusion (``rule.schedule-d-required.conclusion``), not the taxpayer's
 ``schedule-d-required`` declaration, which line 16 no longer reads; and a
 capital-gain-distributions "yes" routes line 16 to the Schedule D worksheet
-instead of making it inapplicable. The worksheet arithmetic is guarded by
-the reference outputs, which run the real 2025 brackets.
+instead of making it inapplicable. ``QualifiedDividendArithmetic`` checks the
+worksheet amount against hand values from the 2025 Tax Table; the reference
+outputs have no return with positive qualified dividends.
 """
 
 from __future__ import annotations
@@ -51,6 +52,7 @@ CG_DIST_FACT_ID = f"{CG_DIST_SYMBOL}|tax-year=2025"
 SCHED_D_FACT_ID = f"{SCHED_D_SYMBOL}|tax-year=2025"
 
 SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
+TOTAL_TAX = "tax.us.2025.tax.total-tax"
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -213,6 +215,20 @@ def _run_tmp(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
         return _run(acts, run_id, Path(tmp))
 
 
+def _line16_value(acts: list[dict[str, object]], run_id: str) -> int:
+    """The published line 16 tax (``tax.us.2025.tax.total-tax``) of one live run."""
+    with TemporaryDirectory() as tmp:
+        result = live_coordinate_run(
+            WorkspaceCapability(Path(tmp) / "L"), repo_root=REPO, authoritative_acts=acts,
+            workspace_revision=len(acts), run_scope=SCOPE, scope_user=USER,
+            request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
+            surface=core_v1.SURFACE, output_name="out.json",
+        )
+    assert result.refusal is None, result.refusal
+    value, = (p.finding["value"] for p in result.publications or () if p.finding["symbol"] == TOTAL_TAX)
+    return int(value)
+
+
 def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {row["artifact_id"]: row for row in report["dispositions"]}
 
@@ -239,6 +255,26 @@ class QualifiedPositiveDeclaredNo(unittest.TestCase):
         # finding (Q), pinned as an ordinary input, never the raw box1b
         # source finding directly (line 3a already pins that).
         self.assertIn(rows["tax.us.2025.rule.form1040-line3a"]["finding_id"], pin_ids)
+
+class QualifiedDividendArithmetic(unittest.TestCase):
+    """The same taxable income with and without qualified dividends, from facts on record.
+
+    Hand (2025, single): taxable income is 90,000 + 600 - 15,750 = 74,850.
+    Without qualified dividends line 16 is the Tax Table amount for 74,850
+    (row 74,850-74,900, midpoint 74,875): 1,192.50 + 4,386 + 22% of 26,400
+    = 11,386.50, so 11,387. With 600 qualified, the worksheet taxes 74,250
+    from the Tax Table (midpoint 74,275: 1,192.50 + 4,386 + 22% of 25,800
+    = 11,254.50, so 11,255) and the 600 at 15% (90): 11,345.
+    """
+
+    def test_qualified_dividends_lower_line16_by_the_worksheet_amount(self) -> None:
+        with_qualified = _line16_value(
+            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="no"), "demo.dsbs.t3.value-qualified")
+        without_qualified = _line16_value(
+            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None, sched_d=None), "demo.dsbs.t3.value-ordinary")
+        self.assertEqual(without_qualified, 11387)
+        self.assertEqual(with_qualified, 11345)
+
 
 class QualifiedZeroReduction(unittest.TestCase):
     """Golden class 2: ordinary-bracket result unchanged, neither
