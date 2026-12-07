@@ -6,7 +6,7 @@ calls ``_Run.evaluate_subject_scoped_rule`` in order: the presence marker
 rule (subject: box 1). Synthetic ``demo.*`` identities only. No production
 citizen is imported from content.
 
-The count rule is ``rule-artifact.v10``. Its value is one ``link_coverage``.
+The count rule is ``rule-artifact.v1``. Its value is one ``link_coverage``.
 The bare rule ``requires`` the count symbol, guards ``count == 0``, and
 publishes a categorical token. Packages are accepted by ``validate_package``
 before any dispatch. The bare rule declares no ``optional_default``.
@@ -24,7 +24,6 @@ from packages.derivation.runner import SourceFact, _Run
 from packages.derivation.subject_dispatch import (
     DEPENDENCY_ABSENT,
     DEPENDENCY_INVALID,
-    LINK_COVERAGE_UNJOINABLE,
     SubjectScopedResult,
 )
 from packages.kernel.currency import CurrencyView
@@ -92,8 +91,11 @@ def _rule(
     when: Any = True,
     requires: list[str] | None = None,
     role: str = "computation",
+    subject: str | None = None,
+    joined: str | None = None,
+    direction: str | None = None,
 ) -> dict[str, Any]:
-    return {
+    citizen: dict[str, Any] = {
         "schema": "rule-artifact.v1",
         "id": rule_id,
         "version": "v1",
@@ -107,6 +109,13 @@ def _rule(
         "blocked": {"code": "DEPENDENCY_INVALID", "missing": []},
         "citations": [{"id": _citation()["id"], "version": "v1"}],
     }
+    if subject is not None:
+        citizen["subject"] = {"id": subject, "version": "v1"}
+    if joined is not None:
+        citizen["joined"] = {"id": joined, "version": "v1"}
+    if direction is not None:
+        citizen["direction"] = direction
+    return citizen
 
 
 def _marker(
@@ -128,6 +137,9 @@ def _count() -> dict[str, Any]:
     return _rule(
         rule_id=COUNT_RULE,
         publishes=COUNT,
+        subject=BOX1,
+        joined=LINKS,
+        direction="joined_contains_subject",
         value={
             "op": "link_coverage",
             "links": LINKS,
@@ -163,6 +175,7 @@ def _parts(
         (_count(), "computation"),
         (_bare(), "applicability"),
         (_parameter(), "parameter"),
+        (_fact_type(BOX1, "Demo Form 1098-E box 1"), "fact-type"),
         (_fact_type(LINKS, "Demo statement to borrowing link"), "fact-type"),
         (_token_type(), "fact-type"),
         (_citation(), "citation"),
@@ -235,6 +248,7 @@ def _drive(
         bindings=[],
         entrypoints=[
             {"id": BARE_RULE, "version": "v1"},
+            {"id": BOX1, "version": "v1"},
             {"id": TOKEN_TYPE, "version": "v1"},
         ],
     )
@@ -429,7 +443,7 @@ class BareStatementSelectionProbe(unittest.TestCase):
         assert count is not None
         self.assertEqual(count.publications, ())
         self.assertEqual(count.blocked[0].code, DEPENDENCY_INVALID)
-        self.assertEqual(count.blocked[0].missing, (LINK_COVERAGE_UNJOINABLE,))
+        self.assertEqual(count.blocked[0].missing, (unjoinable.finding_id,))
         self.assertEqual(bare.publications, ())
         self.assertEqual(bare.blocked[0].code, DEPENDENCY_ABSENT)
         self.assertEqual(bare.blocked[0].missing, (COUNT,))
