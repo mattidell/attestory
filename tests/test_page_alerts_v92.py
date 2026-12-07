@@ -103,7 +103,7 @@ def _boxes() -> ModuleType:
 
 
 def _core(probe: ModuleType) -> Any:
-    return cast(Any, probe).l12d.harness().Core("v92", "v90", "v90")
+    return cast(Any, probe).l12d.harness().Core("v1", "v1", "v1")
 
 
 def _facts(acts: list[dict[str, Any]], fact: str) -> list[dict[str, Any]]:
@@ -156,6 +156,7 @@ def _run(
     module = cast(Any, probe)
     harness = module.l12d.harness()
     surface = core.surface()
+    withhold = (LUMP,) if not _facts(acts, LUMP) else ()
     with harness.loader_entries(core):
         finished = harness._handover(
             harness._finish(
@@ -165,6 +166,7 @@ def _run(
                 release_path=core.release_path,
                 release_version=core.release_version,
                 note=run_id,
+                withhold=withhold,
             ),
             surface=surface,
             reconfirm=reconfirm,

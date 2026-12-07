@@ -34,6 +34,8 @@ from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import package_instance_checksum, validate_package
 from packages.derivation.presentation_projection import validate_presentation_model
 from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import upgrade
 from tests.test_f1098e_student_loan_interest_agi_track6 import (
     SCOPE,
     USER,
@@ -42,15 +44,39 @@ from tests.test_f1098e_student_loan_interest_agi_track6 import (
     _member_fact_id,
     _renumber,
 )
-from tests.test_sli_bounded_method_transfer_p1 import (
-    CONTENT,
-    PACKAGE_FILE,
-    REGISTRY_FILE,
-    RELEASE_FILE,
-    TRACK6,
-    DisposableSurface,
-)
 from tools.generate_ssa_no_activity_content import _bytes, _citizen_checksum
+
+CONTENT = core_v1.CONTENT
+PACKAGE_FILE = core_v1.PACKAGE.name
+REGISTRY_FILE = core_v1.REGISTRY.name
+RELEASE_FILE = core_v1.RELEASE.name
+
+
+class DisposableSurface:
+    """A private copy of the canonical core v1 package chain for Track 6b."""
+
+    def __init__(self, root: Path) -> None:
+        self.members = root / "members"
+        self.releases = root / "releases"
+        self.members.mkdir(parents=True)
+        self.releases.mkdir(parents=True)
+        for source in CONTENT.glob("*.json"):
+            shutil.copyfile(source, self.members / source.name)
+        shutil.copyfile(core_v1.RELEASE, self.releases / RELEASE_FILE)
+        self.adoption: dict[str, Any] = {
+            "schema": "act.v1",
+            "act_id": "demo.track6b.adopt.core.v1",
+            "kind": "package-adoption",
+            "actor": USER,
+            "at": "2026-09-27T12:05:00Z",
+            "committed_against": 0,
+            "payload": core_v1.adoption_payload(
+                revision=0, scope=dict(SCOPE), note="demo.track6b.adopt.core.v1",
+            ),
+        }
+        self.surface = PublicationSurface(
+            self.releases, self.members / REGISTRY_FILE, self.members,
+        )
 
 RULE_SCOPE = {"tax_year": 2025, "jurisdiction": "US-federal", "family": "individual-income-tax"}
 BOX1 = "tax.us.2025.f1098e.box1-student-loan-interest"
@@ -308,11 +334,7 @@ def _case_acts(surface: DisposableSurface, name: str) -> list[dict[str, Any]]:
         Statement(lender="demo.lender.reader.s1", stmt="demo.statement.reader.s1", box1=400.0),
         Statement(lender="demo.lender.reader.s2", stmt="demo.statement.reader.s2", box1=700.0),
     ]
-    acts = _f1098e_acts(statements=statement_specs, close=True, wages=50000)
-    # The base helper closes with a v33 adoption; this demonstration adopts
-    # the locally resealed v34 successor exactly once at the end instead.
-    if acts and acts[-1].get("kind") == "package-adoption":
-        acts.pop()
+    acts = upgrade(_f1098e_acts(statements=statement_specs, close=True, wages=50000), complete=True)
     labels = {statement_specs[0].stmt: "S1", statement_specs[1].stmt: "S2"}
     for act in acts:
         payload = act.get("payload")
@@ -351,8 +373,9 @@ def _case_acts(surface: DisposableSurface, name: str) -> list[dict[str, Any]]:
             "payload": {"finding": _attested(f"demo.finding.track6b.claim.{name}", claim_fact_id, value)},
         })
     package_adoption = json.loads(json.dumps(surface.adoption))
-    package_adoption["act_id"] = "demo.track6b.adopt.core.v34"
+    package_adoption["act_id"] = "demo.track6b.adopt.core.v1"
     package_adoption["committed_against"] = len(acts)
+    package_adoption["payload"]["revision"] = len(acts)
     acts.append(package_adoption)
     return _renumber(acts)
 

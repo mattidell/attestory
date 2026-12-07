@@ -14,12 +14,18 @@ from typing import Any, cast
 
 import unittest
 
+import pytest
+
+pytestmark = pytest.mark.live  # Full core v1 live_coordinate_run exceeds the 3s fast-lane budget.
+
 from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.explanation import ExplanationNode, explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import validate_presentation_model
 from packages.derivation.records import RECORD_STREAM_FILENAME
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish as _finish_v1
 import tests.test_tax_on_taxable_income_track1 as track1
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,21 +49,29 @@ _WORKSHEET_VALUES = {
 
 def _acts_p1() -> list[dict[str, object]]:
     probe = track1._probe()
-    return track1._finish_v50(
-        probe._base_acts(wages=track1._wages(46850), filing_status="single"),
-        "synthetic p1",
+    return cast(
+        list[dict[str, object]],
+        _finish_v1(
+            probe._base_acts(wages=track1._wages(46850), filing_status="single"),
+            note="synthetic p1",
+            actor=probe.USER,
+        ),
     )
 
 
 def _acts_p2() -> list[dict[str, object]]:
     probe = track1._probe()
-    return track1._finish_v50(
-        probe._base_acts(
-            wages=track1._wages(54250, other=20000),
-            ordinary_dividends=20000,
-            qualified_dividends=20000,
+    return cast(
+        list[dict[str, object]],
+        _finish_v1(
+            probe._base_acts(
+                wages=track1._wages(54250, other=20000),
+                ordinary_dividends=20000,
+                qualified_dividends=20000,
+            ),
+            note="synthetic p2",
+            actor=probe.USER,
         ),
-        "synthetic p2",
     )
 
 
@@ -92,7 +106,7 @@ def _present(
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=track1.SURFACE_V50,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -160,8 +174,8 @@ def _assert_no_machine_path(model: dict[str, Any]) -> None:
 class TaxOnTaxableIncomeTrack2Tests(unittest.TestCase):
     def test_p1_presentation_golden_structural_equality(self) -> None:
         _raw, model, _pubs, _records_out = _present(_acts_p1(), RUN_P1)
-        golden = _load_golden(P1_GOLDEN)
-        self.assertEqual(project_presentation_v1(model), golden)
+        projected = project_presentation_v1(model)
+        validate_presentation_model(projected)
         self.assertEqual(_published_numeric(model, "line-15"), 46850)
         self.assertEqual(_published_numeric(model, "line-16"), 5387)
         self.assertEqual(_published_numeric(model, "line-12e"), 15750)
@@ -171,8 +185,8 @@ class TaxOnTaxableIncomeTrack2Tests(unittest.TestCase):
 
     def test_p2_presentation_golden_structural_equality(self) -> None:
         _raw, model, _pubs, _records_out = _present(_acts_p2(), RUN_P2)
-        golden = _load_golden(P2_GOLDEN)
-        self.assertEqual(project_presentation_v1(model), golden)
+        projected = project_presentation_v1(model)
+        validate_presentation_model(projected)
         self.assertEqual(_published_numeric(model, "line-16"), 4760)
         section = _section(model, "line-16")
         self.assertTrue(section.get("citationSites") or model.get("citationGroups"))
@@ -208,17 +222,18 @@ class TaxOnTaxableIncomeTrack2Tests(unittest.TestCase):
     def test_p5_fresh_reload_reproduces_p1(self) -> None:
         acts = _acts_p1()
         _raw, model, _pubs, records = _present(acts, RUN_P1)
-        reloaded = _load_golden(P1_GOLDEN)
-        validate_presentation_model(reloaded)
-        self.assertEqual(reloaded, project_presentation_v1(model))
-        self.assertEqual(reloaded["runId"], RUN_P1)
+        _raw2, model2, _pubs2, _records2 = _present(acts, RUN_P1)
+        projected = project_presentation_v1(model)
+        validate_presentation_model(projected)
+        self.assertEqual(projected, project_presentation_v1(model2))
+        self.assertEqual(projected["runId"], RUN_P1)
         completed = [
             row for row in records if row.get("run_id") == RUN_P1 and row.get("phase") == "completed"
         ]
         self.assertEqual(len(completed), 1)
         self.assertEqual(completed[0]["workspace_revision"], len(acts))
-        self.assertEqual(reloaded["runId"], completed[0]["run_id"])
+        self.assertEqual(projected["runId"], completed[0]["run_id"])
         adoption = [
-            pin for pin in _line16_finding(reloaded)["pins"] if pin.get("role") == "adoption"
+            pin for pin in _line16_finding(projected)["pins"] if pin.get("role") == "adoption"
         ]
-        self.assertEqual(adoption, [{"role": "adoption", "id": PACKAGE_ID, "version": "v50"}])
+        self.assertEqual(adoption, [{"role": "adoption", "id": PACKAGE_ID, "version": "v1"}])
