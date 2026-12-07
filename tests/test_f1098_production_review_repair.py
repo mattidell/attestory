@@ -79,9 +79,9 @@ def _read(path: Path) -> dict[str, Any]:
 
 def _v45_seed(*, filing_status: str | None = None, box2: float = 200000.0,
               box9: float = 1.0, box3: str = "2020-06-01",
-              omit_box9: bool = False) -> list[dict[str, Any]]:
+              omit_box9: bool = False, legacy_answers: bool = False) -> list[dict[str, Any]]:
     """Use the established native closed-empty SLI return on the current core."""
-    acts = _base_acts(filing_status=filing_status)
+    acts = _base_acts(filing_status=filing_status, legacy_answers=legacy_answers)
     if omit_box9:
         acts = [row for row in acts if not (
             row.get("kind") == "assertion"
@@ -490,6 +490,29 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(package_row["schema"], citizen["schema"])
             self.assertEqual(package_row["role"],
                              "fact-type-bundle" if citizen["schema"] == "bundle.v1" else "computation")
+
+    def test_legacy_personal_answers_do_not_satisfy_the_filing_unit_questions(self) -> None:
+        # The v2 bundle still declares the personal ownership and residence
+        # types. An account that recorded only those, with the other seven
+        # answers, must not have the two filing-unit inputs inferred from them.
+        with TemporaryDirectory(prefix="f1098-repair-legacy-answers-") as directory:
+            root = Path(directory)
+            registry = tax_registry()
+            log = ActLog(root / "workspace", registry)
+            log.append_batch(_v45_seed(legacy_answers=True), expected_revision=0)
+            fact_map = facts_of(project(log.read().acts, registry).fact_state)
+            for suffix in ("owns-the-home", "lives-there-most-of-the-time"):
+                self.assertTrue(any(str(key).startswith(f"{FACT_PREFIX}{suffix}|") for key in fact_map),
+                                f"legacy answer {suffix} was not recorded")
+            report, _, saved, _ = _run_and_reload(root, registry, log, "legacy-personal-answers")
+            line8a = _dispositions(report)[AMOUNT_RULE]
+            self.assertEqual(line8a["disposition"], "blocked")
+            self.assertIn(FACT_PREFIX + "residence-interest-reason", [str(item) for item in line8a.get("missing", [])])
+            state = saved["questions"]
+            for question in ("filing-unit-owns-home", "shared-main-home"):
+                self.assertEqual(state[question]["state"], "absent")
+                self.assertIsNone(state[question]["answer"])
+            self.assertEqual(state["paid-the-interest"]["answer"], "yes")
 
     def test_v2_answer_metadata_refuses_a_bundle_missing_a_selected_answer_type(self) -> None:
         """Answer labels come only from the selected v2 type; a missing one refuses, never falls back."""

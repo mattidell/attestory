@@ -1,13 +1,12 @@
-"""Core v113: line 12a No answers the earned income credit question (eic-claimable-derived).
+"""Line 12a No answers the earned income credit question (eic-claimable-derived).
 
 Every case is a real ``live_coordinate_run`` (``tools/recorded_replay.saved_output``)
-on committed core v112 and core v113. Synthetic ``demo.*`` returns only.
+on the current core. Synthetic ``demo.*`` returns only.
 
 A recorded credit answer wins, beside line 12a No and beside line 12a Yes.
 Line 12a No alone proves the favorable answer and pins that assertion. A
 recorded Yes proves nothing, and neither answer still asks. A joint return
-does not read the effective answer. Core v112 keeps its own result on every
-case, including the two that v113 now publishes.
+does not read the effective answer.
 """
 
 from __future__ import annotations

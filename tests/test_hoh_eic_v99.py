@@ -1,8 +1,7 @@
-"""The earned income credit for a head of household, on published core v99.
+"""The earned income credit for a head of household, on the current core.
 
 P0's probe returns go through live_coordinate_run, the real presentation
-projection and the saved page model on published v99 (registry v97, release
-v97). Hand values use the 2025 earned income credit tables and the probe's
+projection and the saved page model on core v1. Hand values use the 2025 earned income credit tables and the probe's
 5% withholding (wages 7,000 -> 350 withheld; 16,000 -> 500; 30,000 -> 500):
 
 - no-child credit, single amounts: wages 7,000 -> 537, wages 16,000 -> 236,

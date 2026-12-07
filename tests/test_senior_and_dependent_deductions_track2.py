@@ -1,7 +1,6 @@
 """Track 2: a dependent's standard deduction (Standard Deduction Worksheet
-for Dependents), proved through the real coordinator on core-calculations
-v51 -- extended in place by Track 2 (same v51/registry v49/release v49;
-unmerged, so no v52).
+for Dependents), proved through the real coordinator on the current core
+(core-calculations v1).
 
 Reuses Track 1's own act-log builder and real-coordinator runner
 (``tests.test_senior_and_dependent_deductions_track1``), which itself

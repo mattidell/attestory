@@ -1,8 +1,7 @@
-"""A counted member's missing answer is asked, named by that member, on published core v101 (ADR 0087).
+"""A counted member's missing answer is asked, named by that member, on the current core (ADR 0087).
 
 Track 1's probe returns (``track1_probe.py``) go through live_coordinate_run,
-the real presentation projection and the saved page, on published v100
-(registry v98, release v98) and published v101 (registry v99, release v99).
+the real presentation projection and the saved page, on core v1.
 The returns are the P0 returns: one or two children on the earned income,
 child tax credit and tie-breaker rosters (and one child whose other parent
 could also claim it, so every tie-breaker answer is read), one or two
@@ -126,7 +125,7 @@ def test_two_members_each_missing_an_answer_are_both_asked_by_name(case: str) ->
 
 
 @pytest.mark.parametrize("case", ANSWERED)
-def test_a_return_with_every_answer_given_computes_exactly_as_v100(case: str) -> None:
+def test_a_return_with_every_answer_given_computes_with_no_question_and_no_block(case: str) -> None:
     run = _run(case)
     assert run["stop"] == "saturated"
     assert [rule for rule in run["blocked_rules"] if rule not in {

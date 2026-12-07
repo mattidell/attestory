@@ -46,8 +46,22 @@ not adopt the bundle that declares it.
 | tests/test_sch8812_line2b_v116_live.py::test_saved_predecessor_still_runs_by_pin | Replays a removed predecessor core by pin. | `test_saved_component_and_magi_findings` on v1. |
 | tests/test_senior_and_dependent_deductions_presentation.py::SeniorAndDependentDeductionsPresentationTests::test_v50_presentation_still_reads_as_before | Presentation bytes of the removed v50 core. | The remaining presentation cases on v1. |
 | tests/test_senior_and_dependent_deductions_track2.py::DependentStandardDeductionTrack2Tests::test_non_dependent_v51_matches_v50_every_filing_status | Equivalence of removed cores v50 and v51. | The ordinary line 12e cases on v1. |
-| tests/test_f1098_production_review_repair.py::F1098ProductionReviewRepairTests::test_personal_v1_tokens_do_not_satisfy_v2_and_v44_remains_available | The unversioned v1 circumstance bundle and the v44 surface are gone. | The v2 review cases (`filing-unit-owns-home`, `shared-main-home`). |
+| tests/test_f1098_production_review_repair.py::F1098ProductionReviewRepairTests::test_personal_v1_tokens_do_not_satisfy_v2_and_v44_remains_available | Its second half ran the removed v44 surface, and its first half selected the removed unversioned v1 circumstance bundle. The first half's invariant still holds and is restored as `test_legacy_personal_answers_do_not_satisfy_the_filing_unit_questions` (below). | The restored test, and the v2 review cases (`filing-unit-owns-home`, `shared-main-home`). |
 | tests/test_f1098_production_review_repair.py::F1098ProductionReviewRepairTests::test_v2_versioned_answer_metadata_never_falls_back_or_depends_on_resolution_order | Its order half compared the removed unversioned bundle with v2. | The refusal half is kept as `test_v2_answer_metadata_refuses_a_bundle_missing_a_selected_answer_type`: the current package members with the v2 bundle lacking paid-the-interest refuse with "is not uniquely resolved"; the unmodified members label the answer. Response labels on the saved page: `test_v2_labels_defaults_joint_return_debt_limit_and_append_only_registry`. |
+
+## Restored test
+
+`tests/test_f1098_production_review_repair.py::F1098ProductionReviewRepairTests::test_legacy_personal_answers_do_not_satisfy_the_filing_unit_questions`
+carries the v1-token half of the retired test onto core v1. The v2 circumstance
+bundle still declares the personal `owns-the-home` and
+`lives-there-most-of-the-time` types, so a return that records them (with the
+other seven answers) is still accepted. The test checks that both
+`filing-unit-owns-home` and `shared-main-home` stay absent on the saved page
+(state `absent`, no answer) and that line 8a stays blocked on the unpublished
+`residence-interest-reason`. `_base_acts` and `_v45_seed` gained a
+`legacy_answers` keyword (default off, so every other caller is unchanged) that
+keeps the circumstance bundle adoption and the answers the recorded builders
+assert, under their pre-squash names.
 
 ## Expected values that changed
 
@@ -58,7 +72,30 @@ not adopt the bundle that declares it.
 | Several-missing EIC sentences | age, home, and not-claimable | age and home | The not-claimable question is not asked once line 12a has proved it. The lines still block. |
 | HOH with a counted child and no separated-spouse answer | `design.SEP_QUESTION` | the married-taxpayer question (`input-question.eic-married-taxpayer.v1.json`) | That is the sentence the page shows. The separated-spouse rule is still blocked. The test is renamed `..._sees_the_married_question`; `tests/test_eic_married_one_path_v105.py` covers the married question. |
 | Line 8a missing list after one filing-unit answer | includes `shared-main-home` | `tax.us.2025.f1098.residence-interest-reason` | Line 8a blocks on the unpublished reason. The review still shows shared-main-home unanswered. |
+| Form 1098 circumstance vocabulary (`tests/test_f1098_circumstances_vocabulary.py`): bundle version | `v1` | `v2` | The unversioned v1 bundle is gone; the current bundle is `tax.us.2025.f1098-successor.vocabulary` v2. |
+| Same: fact types in the bundle | 14 | 16 | v2 adds `filing-unit-owns-home` and `shared-main-home` and keeps the personal `owns-the-home` and `lives-there-most-of-the-time`. |
+| Same: `residence-interest-reason` value schema, `oneOf` count | 19 | 28 | v2 publishes nine more reason values. |
 | Qualified account `basis.said` | names the filing unit and the shared home | "report-local answers" readiness sentence | The filing-unit wording is on the person answers, which the same test still checks. The old "you own and live" wording is still absent. |
+
+## Renamed
+
+Names and docstrings that pinned a removed core were reworded. The behaviour is unchanged.
+
+| Was | Now |
+| --- | --- |
+| tests/test_eic_answer_questions_v100.py::test_a_missing_answer_shows_its_question_and_blocks_what_v99_blocked | `..._blocks_the_lines_that_need_it` |
+| tests/test_eic_answer_questions_v100.py::test_an_answered_return_computes_exactly_as_v99 | `test_an_answered_return_computes_the_hand_amounts` |
+| tests/test_eic_child_answers_v101.py::test_a_return_with_every_answer_given_computes_exactly_as_v100 | `..._computes_with_no_question_and_no_block` |
+| tests/test_hoh_qualifying_person_v98.py::test_answered_yes_keeps_the_v97_numbers | `test_answered_yes_keeps_the_unconditional_numbers` |
+| tests/test_f1098_statement_review.py::...::test_actual_v44_live_run_is_associated_only_at_its_recorded_revision | `test_actual_live_run_is_associated_only_at_its_recorded_revision` |
+
+The module docstrings of `tests/test_eic_answer_questions_v100.py`,
+`test_eic_child_answers_v101.py`, `test_eic_claimable_derived_v113_live.py`,
+`test_hoh_eic_v99.py`, `test_hoh_no_worksheet_ceilings_v104.py`,
+`test_hoh_qualifying_person_v98.py` and
+`test_senior_and_dependent_deductions_track2.py` now say they run on the
+current core. The file names stay, because `tests/pending_retarget_2a3.json`
+lists tests by file and name; the orchestrator regenerates that list.
 
 Spouse-TIN effective blocks `ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT` and `odc.spouse-tin-effective:DEPENDENCY_ABSENT` are ignored where a test required an empty blocked-rule list. The current core emits them on a return that never records a spouse TIN. Credit amounts in those tests were not changed.
 
@@ -82,6 +119,11 @@ against them again. The diff was read before committing:
 - Payment lines 25a, 33, 34 and 37 are blocked on the W-2 box 2 question:
   the scenarios record wages and no withholding answer.
 - Pin labels use the current question wording.
+
+In `dependent-66-blind` the scenario records that the filer can be claimed as a
+dependent. `_acts_dependent` now also records `eic.not-claimable-as-dependent`
+as "no", so completion no longer adds "yes". Regenerating the golden gave
+identical bytes: the presentation model carries no section for that answer.
 
 `tests/test_refund_or_amount_owed_presentation.py::test_v51_presentation_still_reads_as_before`
 (another batch, still skipped) compares a v51 run with the joint golden; it

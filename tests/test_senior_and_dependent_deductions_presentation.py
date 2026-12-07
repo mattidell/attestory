@@ -59,6 +59,7 @@ LINE4A = "tax.us.2025.dependents-worksheet.line4a"
 LINE4B = "tax.us.2025.dependents-worksheet.line4b"
 LINE2 = "tax.us.2025.dependents-worksheet.line2"
 LINE1Z = "tax.us.2025.wages.total-w2-box1"
+EIC_NOT_CLAIMABLE = "tax.us.2025.eic.not-claimable-as-dependent"
 
 
 def _acts_joint() -> list[dict[str, object]]:
@@ -78,16 +79,22 @@ def _acts_joint() -> list[dict[str, object]]:
 
 
 def _acts_dependent() -> list[dict[str, object]]:
+    acts = track1._senior_acts(
+        wages=3000,
+        filing_status="single",
+        taxpayer_over_65=True,
+        taxpayer_blind=True,
+        taxpayer_ssn="yes",
+        parts_ii_iv="yes",
+        can_be_claimed="yes",
+    )
+    # The filer can be claimed as a dependent, so the earned income credit's own
+    # "not claimable" answer is "no". Left out, completion would answer "yes".
+    probe = toti._probe()
+    acts.append(probe._act(len(acts), "assertion", {"finding": probe._attested(
+        "demo.sdd.eic-not-claimable", f"{EIC_NOT_CLAIMABLE}|tax-year=2025", "no")}))
     return _upgrade_finish(
-        track1._senior_acts(
-            wages=3000,
-            filing_status="single",
-            taxpayer_over_65=True,
-            taxpayer_blind=True,
-            taxpayer_ssn="yes",
-            parts_ii_iv="yes",
-            can_be_claimed="yes",
-        ),
+        acts,
         note="synthetic golden: single dependent, 66 and blind, wages $3,000",
     )
 

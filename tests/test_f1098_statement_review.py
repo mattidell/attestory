@@ -73,8 +73,14 @@ def _read_current(path: Path) -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(candidate.read_text(encoding="utf-8")))
 
 
-def _base_acts(*, filing_status: str | None = None, second_interest: int | None = None) -> list[dict[str, Any]]:
+def _base_acts(
+    *, filing_status: str | None = None, second_interest: int | None = None, legacy_answers: bool = False,
+) -> list[dict[str, Any]]:
     """The synthetic Form 1098 return, upgraded onto the current core.
+
+    `legacy_answers` keeps the circumstance bundle adoption and every answer
+    the recorded builders assert, including the two personal ones under their
+    pre-squash names; the default drops them so a review save records them.
 
     The circumstance builders still name removed package files. For this call
     they read the current files, then the acts are completed on core v1.
@@ -103,12 +109,12 @@ def _base_acts(*, filing_status: str | None = None, second_interest: int | None 
         if row.get("kind") == "bundle-adoption":
             payload = row.get("payload")
             bundle = payload.get("bundle", {}) if isinstance(payload, dict) else {}
-            if isinstance(bundle, dict) and bundle.get("id") == SUCCESSOR_BUNDLE_ID:
+            if isinstance(bundle, dict) and bundle.get("id") == SUCCESSOR_BUNDLE_ID and not legacy_answers:
                 continue
         payload = row.get("payload")
         finding = payload.get("finding") if isinstance(payload, dict) else None
         fact_id = finding.get("fact_id", "") if isinstance(finding, dict) else ""
-        if row.get("kind") == "assertion" and fact_id.startswith(answer_prefix) and any(
+        if not legacy_answers and row.get("kind") == "assertion" and fact_id.startswith(answer_prefix) and any(
             f"{answer_prefix}{suffix}|" in fact_id for suffix in ANSWER_SUFFIXES + _OLD_ANSWER_SUFFIXES + (
                 "loan-timing-relative-to-purchase", "loan-timing-relative-to-building-or-improving",
             )
@@ -123,7 +129,7 @@ def _base_acts(*, filing_status: str | None = None, second_interest: int | None 
     # tax.us.2025.f1098.vocabulary, which precedes it in the seed.
     finished = [
         row for row in finish(filtered, note="demo.f1098.track4.seed", actor=RUN_USER)
-        if not _adopts(row, SUCCESSOR_BUNDLE_ID)
+        if legacy_answers or not _adopts(row, SUCCESSOR_BUNDLE_ID)
     ]
     for index, row in enumerate(finished):
         row["committed_against"] = index
@@ -492,7 +498,7 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
             self.assertEqual(two["mortgageInterestExplanation"]["accounts"][0]["reason"],
                              "use-unrelated-personal-expense")
 
-    def test_actual_v44_live_run_is_associated_only_at_its_recorded_revision(self) -> None:
+    def test_actual_live_run_is_associated_only_at_its_recorded_revision(self) -> None:
         with TemporaryDirectory(prefix="f1098-live-answer-") as temp:
             registry = tax_registry()
             capability = WorkspaceCapability(Path(temp) / "workspace")

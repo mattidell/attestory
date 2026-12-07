@@ -1,8 +1,7 @@
-"""The four earned income credit answers that had no question, on published core v100.
+"""The four earned income credit answers that had no question, on the current core.
 
 P0's probe returns go through live_coordinate_run, the real presentation
-projection and the saved page model, on published v99 (registry v97, release
-v97) and published v100 (registry v98, release v98). Where a test is about an
+projection and the saved page model, on core v1. Where a test is about an
 answer, the return leaves that answer out of the record: nothing is pre-filled
 for it. Hand values use the 2025 earned income credit tables and the probe's
 5% withholding (wages 7,000 -> 350 withheld; 16,000 -> 500):
@@ -56,7 +55,7 @@ PROVED_BY_LINE_12A = {
     ("notdep", "qss/none/16000"): 236,
     ("notdep", "hoh/parent/7000/yes"): 537,
 }
-# (line 27a, line 34) of a return that answers everything, on v99 and on v100.
+# (line 27a, line 34) of a return that answers everything.
 ANSWERED = {"single/none/7000": (537, 887), "mfj/none/16000": (649, 1149)}
 
 
@@ -110,7 +109,7 @@ def _line(run: dict[str, Any], name: str) -> tuple[Any, Any]:
 
 
 @pytest.mark.parametrize(("name", "key"), CASES)
-def test_a_missing_answer_shows_its_question_and_blocks_what_v99_blocked(name: str, key: str) -> None:
+def test_a_missing_answer_shows_its_question_and_blocks_the_lines_that_need_it(name: str, key: str) -> None:
     run = _run(key, name)
     if (name, key) in PROVED_BY_LINE_12A:
         assert run["stop"] == "saturated"
@@ -140,7 +139,7 @@ def test_several_missing_answers_show_every_question() -> None:
 
 
 @pytest.mark.parametrize("key", sorted(ANSWERED))
-def test_an_answered_return_computes_exactly_as_v99(key: str) -> None:
+def test_an_answered_return_computes_the_hand_amounts(key: str) -> None:
     run = _run(key, "-")
     assert run["stop"] == "saturated" and _open_blocks(run["blocked_rules"]) == []
     assert (_line(run, EIC)[1], _line(run, REFUND)[1]) == ANSWERED[key]

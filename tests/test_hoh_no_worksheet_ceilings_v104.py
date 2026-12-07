@@ -1,4 +1,4 @@
-"""Live ceilings for worksheet lines 6 and 13 on core v104.
+"""Live ceilings for worksheet lines 6 and 13 on the current core.
 
 Each traced return goes through live_coordinate_run. Yes and the three
 other filing statuses publish the 2025 ceiling. A head of household or

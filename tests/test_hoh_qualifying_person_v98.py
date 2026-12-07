@@ -1,9 +1,9 @@
-"""Head of household and qualifying surviving spouse ask their tests, on published core v98.
+"""Head of household and qualifying surviving spouse ask their tests, on the current core.
 
 P0's probe returns go through live_coordinate_run, the real presentation
-projection and the saved page model on published v98 (registry v96, release
-v96). A head of household or qualifying surviving spouse who answers yes keeps
-every number v97 gave (hand values below: wages 50,000, 4,500 withheld,
+projection and the saved page model on core v1. A head of household or
+qualifying surviving spouse who answers yes keeps the numbers a return with no
+such question gets (hand values below: wages 50,000, 4,500 withheld,
 standard deduction); answered no, line 12e refuses and the page shows the
 question; unanswered, the page asks it. Single, married filing jointly and
 married filing separately read nothing new and keep their numbers.
@@ -91,7 +91,7 @@ def test_the_published_questions_carry_the_designed_wording() -> None:
 
 
 @pytest.mark.parametrize("key", sorted(KEPT))
-def test_answered_yes_keeps_the_v97_numbers(key: str) -> None:
+def test_answered_yes_keeps_the_unconditional_numbers(key: str) -> None:
     run = _run(key, "yes")
     deduction, tax, refund = KEPT[key]
     assert run["stop"] == "saturated"
