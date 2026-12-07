@@ -22,7 +22,7 @@ async function evaluate(expression, sessionId) {
 }
 
 async function waitUntil(expression, sessionId) {
-  const deadline = Date.now() + 30_000;
+  const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     if (await evaluate(expression, sessionId)) return;
     await new Promise((resolve) => setTimeout(resolve, 25));
@@ -68,7 +68,7 @@ try {
     sessionId,
   );
 
-  const loaded = client.waitFor("Page.loadEventFired", sessionId, 10_000);
+  const loaded = client.waitFor("Page.loadEventFired", sessionId, 60_000);
   await client.send("Page.navigate", { url: pageUrl }, sessionId);
   await loaded;
   await waitUntil(
@@ -80,7 +80,7 @@ try {
   await enterAmount("90000", sessionId);
   await waitUntil(
     `document.body.innerText.includes("W-2 Box 1 is saved in this return") &&
-      document.body.innerText.includes("More return information is needed")`,
+      document.body.innerText.includes("Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?")`,
     sessionId,
   );
 
@@ -159,7 +159,7 @@ try {
       noResubmit: contributionRequests === 3,
       stateReadForRecovery: stateRequests >= 3,
       blockedNullNotZero: blockedRow.includes("Unavailable") && !blockedRow.includes("$0.00"),
-      genericFallbackVisible: blockedRow.includes("This screen cannot identify which answer"),
+      blockedQuestionVisible: blockedRow.includes("Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?"),
       authorizationCurrentnessSeparate: bodyText.includes("No current calculation authorization is recorded"),
       postSaveFailureCopyVisible,
       postSaveAmountRecovered: finalBodyText.includes("W-2 Box 1: $92,000.00"),

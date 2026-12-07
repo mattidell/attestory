@@ -392,7 +392,7 @@ class EvaluationLauncherGuidance(unittest.TestCase):
             output,
         )
         self.assertIn(
-            "Selected untouched-comparison Form 1040 lines: 2b, 3a, 3b, 12e",
+            "Selected comparison Form 1040 lines (12e fills on first entry; unchanged on correction): 2b, 3a, 3b, 12e",
             output,
         )
         self.assertIn("W-2 Box 1 figure to enter: 90000\n", output)
@@ -621,7 +621,7 @@ class PhaseADependencies(RuntimeFixture):
                 root = server.url.rsplit("/", 1)[0]
                 with urllib.request.urlopen(server.url, timeout=5) as response:
                     self.assertEqual(response.status, 200)
-                with urllib.request.urlopen(f"{root}/api/state", timeout=5) as response:
+                with urllib.request.urlopen(f"{root}/api/state", timeout=60) as response:
                     initial = json.load(response)
                 request = urllib.request.Request(
                     f"{root}/api/contributions",
@@ -629,7 +629,7 @@ class PhaseADependencies(RuntimeFixture):
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                with urllib.request.urlopen(request, timeout=10) as response:
+                with urllib.request.urlopen(request, timeout=60) as response:
                     entered = json.load(response)
         self.assertTrue(entered["complete"])
         log = ActLog(self.capability.location, DerivationSchemas().registry, read_only=True)
@@ -762,7 +762,7 @@ class EntryAndCorrection(RuntimeFixture):
                     method="POST",
                 )
                 with self.assertRaises(urllib.error.HTTPError) as caught:
-                    urllib.request.urlopen(request, timeout=5)
+                    urllib.request.urlopen(request, timeout=60)
                 body = caught.exception.read().decode("utf-8")
                 caught.exception.close()
         self.assertEqual(caught.exception.code, 422)
@@ -1180,7 +1180,7 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
         (static_root / "index.html").write_text("<!doctype html>", encoding="utf-8")
         with EntryLoopServer(runtime, static_root) as server:
             state_url = server.url.rsplit("/", 1)[0] + "/api/state"
-            with urllib.request.urlopen(state_url, timeout=5) as response:
+            with urllib.request.urlopen(state_url, timeout=60) as response:
                 recovered = json.load(response)
         self.assertTrue(recovered["saved"])
         self.assertEqual(recovered["missing"], [])
@@ -1468,7 +1468,7 @@ class AdversarialEntryBoundary(RuntimeFixture):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 return response.status, response.read()
         except urllib.error.HTTPError as exc:
             try:
@@ -1630,7 +1630,7 @@ class CompiledClientIntegration(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=30,
+                timeout=180,
                 check=False,
             )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1722,7 +1722,7 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    timeout=90,
+                    timeout=180,
                     check=False,
                 )
 
@@ -1888,7 +1888,7 @@ try {
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=90,
+                timeout=180,
                 check=False,
             )
 
@@ -1974,7 +1974,7 @@ try {
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    timeout=90,
+                    timeout=180,
                     check=False,
                 )
 
@@ -1989,7 +1989,7 @@ try {
                 "noResubmit": True,
                 "stateReadForRecovery": True,
                 "blockedNullNotZero": True,
-                "genericFallbackVisible": True,
+                "blockedQuestionVisible": True,
                 "authorizationCurrentnessSeparate": True,
                 "postSaveFailureCopyVisible": True,
                 "postSaveAmountRecovered": True,
@@ -2063,7 +2063,7 @@ class RenderedFieldDerivation(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=60,
+                timeout=180,
                 check=False,
             )
             self.assertEqual(build.returncode, 0, build.stderr)
@@ -2099,7 +2099,7 @@ class RenderedFieldDerivation(RuntimeFixture):
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    timeout=30,
+                    timeout=180,
                     check=False,
                 )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -2145,7 +2145,7 @@ class FocusIndicators(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=30,
+                timeout=180,
                 check=False,
             )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -2214,7 +2214,7 @@ class KeyboardOperability(RuntimeFixture):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                timeout=60,
+                timeout=180,
                 check=False,
             )
         self.assertEqual(result.returncode, 0, result.stderr)

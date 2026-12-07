@@ -495,6 +495,7 @@ class UnresolvedForm1099KBlocksLine10(unittest.TestCase):
         for symbol in _STOPPED:
             self.assertNotIn(symbol, v60_pubs, symbol)
         self.assertIn(_LINE25B, v60_pubs)
+        self.assertEqual(v60_pubs[_LINE25B]["value"], "600")
 
     def test_an_omitted_circumstance_answer_blocks_line10_and_keeps_line_25b(self) -> None:
         self._assert_line10_blocks_and_25b_publishes(box4=0.0, omit=Q5, run_id="demo.fk.omit")

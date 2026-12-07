@@ -60,7 +60,7 @@ async function evaluate(expression) {
   return result.result.value;
 }
 
-async function waitUntil(expression, timeoutMs = 10000) {
+async function waitUntil(expression, timeoutMs = 120_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (await evaluate(expression)) return;

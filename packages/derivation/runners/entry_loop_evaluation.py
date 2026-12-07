@@ -100,8 +100,8 @@ def _print_instructions(
         )
         print(f"Selected expected-impact Form 1040 lines: {', '.join(impact_lines)}")
         print(
-            "Selected untouched-comparison Form 1040 lines: "
-            f"{', '.join(comparison_lines)}"
+            "Selected comparison Form 1040 lines (12e fills on first entry; "
+            f"unchanged on correction): {', '.join(comparison_lines)}"
         )
     else:
         raise ValueError("unsupported entry-loop seed profile")

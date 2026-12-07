@@ -23,7 +23,7 @@ from typing import Any
 from unittest import mock
 
 from packages.derivation.loader import DerivationSchemas
-from packages.kernel.act_log import ActLog
+from packages.kernel.act_log import ActLog, ActLogError
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
@@ -38,6 +38,7 @@ from packages.tax.sli_relationship_recording import (
 import packages.tax.sli_relationship_recording as sli_recording
 from packages.tax.sli_relationship_review import (
     _append_statement_source_correction_durably,
+    answer_review_claim,
     apply_statement_correction_review,
     prepare_review,
 )
@@ -535,6 +536,77 @@ class CorrectionEntryEnforcement(unittest.TestCase):
                 _applicability(acts, registry)[refs["inclusion_finding_id"]]["applicability"],
                 "unresolved-applicability",
             )
+
+    def test_no_after_cannot_tell_write_failure_leaves_cannot_tell_current(self) -> None:
+        """Replacing a current cannot-tell outcome with no is atomic on write failure.
+
+        Exercises the ``finding_id not in current_ids`` replacement branch in
+        ``sli_relationship_recording._stage_claim_answer``: a failed write
+        leaves the log bytes and current ``cannot-tell`` outcome untouched and
+        persists nothing of the failed ``no`` answer.
+        """
+        raw, log, registry, refs = _affirmed_inclusion()
+        with raw:
+            uncertain_review = prepare_review(
+                log, registry, review_id="demo.track6.review.cannot-tell-seed",
+                shown_at="2026-10-02T12:10:00Z",
+                borrowing_refs=(refs["borrowing"],),
+                schooling_fact_ids=(refs["school"],),
+                statement_fact_ids=(refs["statement"],),
+            )
+            uncertain = answer_review_claim(
+                log, registry, finding_id=refs["inclusion_finding_id"],
+                review=uncertain_review, borrowing_ref=refs["borrowing"],
+                schooling_fact_id=refs["school"], statement_fact_id=refs["statement"],
+                financing_response="unanswered", inclusion_response="cannot-tell",
+                actor=USER, at="2026-10-02T12:10:01Z",
+                submission_id="demo.track6.submission.cannot-tell-seed",
+                evidence_id="demo.evidence.track6.cannot-tell-seed",
+            )
+            no_review = prepare_review(
+                log, registry, review_id="demo.track6.review.no-after-cannot-tell",
+                shown_at="2026-10-02T12:10:02Z",
+                borrowing_refs=(refs["borrowing"],),
+                schooling_fact_ids=(refs["school"],),
+                statement_fact_ids=(refs["statement"],),
+            )
+            before_bytes = log.path.read_bytes()
+            before_acts = _recovered_acts(log, registry)
+
+            def fail_no_batch(items: Any, expected_revision: int) -> int:
+                raise ActLogError("synthetic no-after-cannot-tell write interruption")
+
+            with mock.patch.object(log, "append_batch", side_effect=fail_no_batch), \
+                    self.assertRaisesRegex(ActLogError, "synthetic no-after-cannot-tell write interruption"):
+                answer_review_claim(
+                    log, registry, finding_id=refs["inclusion_finding_id"],
+                    review=no_review, borrowing_ref=refs["borrowing"],
+                    schooling_fact_id=refs["school"], statement_fact_id=refs["statement"],
+                    financing_response="unanswered", inclusion_response="no",
+                    actor=USER, at="2026-10-02T12:10:03Z",
+                    submission_id="demo.track6.submission.failed-no",
+                    evidence_id="demo.evidence.track6.failed-no",
+                )
+
+            self.assertEqual(log.path.read_bytes(), before_bytes)
+            recovered_acts = _recovered_acts(log, registry)
+            self.assertEqual(recovered_acts, before_acts)
+            state = project(recovered_acts, registry)
+            current_ids = compute_currency(state).current_finding_ids
+            self.assertNotIn(refs["inclusion_finding_id"], current_ids)
+            self.assertIn(uncertain["evidence_id"], state.evidence)
+            self.assertNotIn("demo.evidence.track6.failed-no", state.evidence)
+            unresolved_findings = [
+                fid for fid, row in state.findings.items()
+                if str(row.get("fact_id", "")).startswith(sli_recording.STATEMENT_INCLUSION_UNRESOLVED + "|")
+            ]
+            denied_findings = [
+                fid for fid, row in state.findings.items()
+                if str(row.get("fact_id", "")).startswith(sli_recording.STATEMENT_INCLUSION_DENIED + "|")
+            ]
+            self.assertEqual(len(unresolved_findings), 1)
+            self.assertIn(unresolved_findings[0], current_ids)
+            self.assertEqual(denied_findings, [])
 
 
 def _reviewed_correction(log: ActLog, registry: Any, refs: dict[str, str], *, scope: str,

@@ -128,12 +128,14 @@ def _w2g(
     b1: str = "closed",
     b4: str = "closed",
     other_income: str | None = "yes",
-    losses: bool = True,
+    losses: bool = False,
 ) -> None:
-    """Records Form W-2G statements as (box 1, box 4) pairs and the three v65 answers.
+    """Records Form W-2G statements as (box 1, box 4) pairs and the W-2G answers.
 
-    ``losses`` also opens the gambling losses family and closes it empty ("no gambling
-    losses"), which the current core asks once a W-2G is recorded.
+    ``losses=True`` also opens the gambling losses family and closes it empty
+    ("no gambling losses"), which tests that do not add their own losses can opt
+    into. Callers that add gambling losses (or leave the losses family unanswered)
+    rely on the default ``losses=False``.
 
     ``b1`` / ``b4`` is ``"closed"`` (closure attested after the last member), ``"never"`` (no
     closure) or ``"stale"`` (closed after the first statement, then a later statement is
@@ -262,21 +264,21 @@ def _nothing_else_blocked(run: Run) -> bool:
 
 class W2GWinningsAndWithholding(unittest.TestCase):
     def test_base_return_is_the_hand_baseline(self) -> None:
-        run = _run(_w2g_return([]), "demo.w2g.b")
+        run = _run(_w2g_return([], losses=True), "demo.w2g.b")
         _expect(run, l8b="0", l10="0", l8="0", agi="50000", taxable="34250", l24="3875", l25c="0", l25d="4500", refund="625", owed="0")
         self.assertEqual(run.value(B1_SUBTOTAL), 0)
         self.assertEqual(run.value(B4_SUBTOTAL), 0)
         self.assertTrue(_nothing_else_blocked(run), _blocked_names(run))
 
     def test_case_1_one_w2g_without_withholding(self) -> None:
-        run = _run(_w2g_return([(1200.0, None)]), "demo.w2g.c1")
+        run = _run(_w2g_return([(1200.0, None)], losses=True), "demo.w2g.c1")
         # P0 case 1: tax 4,019 (+144), refund 481 (-144).
         _expect(run, l8b="1200", l10="1200", l8="1200", agi="51200", taxable="35450", l24="4019", l25c="0", l25d="4500", refund="481", owed="0")
         self.assertTrue(_nothing_else_blocked(run), _blocked_names(run))
 
     def test_case_2_a_w2g_with_twenty_four_percent_withheld(self) -> None:
-        base = _run(_w2g_return([]), "demo.w2g.c2.base")
-        run = _run(_w2g_return([(6000.0, 1440.0)]), "demo.w2g.c2")
+        base = _run(_w2g_return([], losses=True), "demo.w2g.c2.base")
+        run = _run(_w2g_return([(6000.0, 1440.0)], losses=True), "demo.w2g.c2")
         # P0 case 2: line 8b +6,000, line 25c +1,440, tax 4,595 (+720), refund 1,345 (+720).
         _expect(run, l8b="6000", l10="6000", l8="6000", agi="56000", taxable="40250", l24="4595", l25c="1440", l25d="5940", refund="1345", owed="0")
         self.assertEqual(run.value(LINE8B) - base.value(LINE8B), 6000)
@@ -286,7 +288,7 @@ class W2GWinningsAndWithholding(unittest.TestCase):
         self.assertTrue(_nothing_else_blocked(run), _blocked_names(run))
 
     def test_case_3_a_joint_return_with_one_w2g_each(self) -> None:
-        acts = _w2g_return([(3000.0, 720.0), (2000.0, None)], wages=80000.0, w2=7000.0, joint=True)
+        acts = _w2g_return([(3000.0, 720.0), (2000.0, None)], wages=80000.0, w2=7000.0, joint=True, losses=True)
         run = _run(acts, "demo.w2g.c3")
         # P0 case 3: 8b 5,000, 25c 720, AGI 85,000, taxable 53,500, tax 5,946, payments 7,720, refund 1,774.
         _expect(run, l8b="5000", l25c="720", agi="85000", taxable="53500", l24="5946", l25d="7720", refund="1774", owed="0")
@@ -297,7 +299,7 @@ class W2GWinningsAndWithholding(unittest.TestCase):
     def test_case_4a_an_unconfirmed_box_1_family_blocks_the_winnings(self) -> None:
         for mode in ("never", "stale"):
             statements = [(6000.0, 1440.0)] if mode == "never" else [(3000.0, 720.0), (3000.0, 720.0)]
-            run = _run(_w2g_return(statements, b1=mode), f"demo.w2g.c4a.{mode}")
+            run = _run(_w2g_return(statements, b1=mode, losses=True), f"demo.w2g.c4a.{mode}")
             roots = _roots(run)
             code, missing = roots[P + "rule.w2g-b1-subtotal"]
             self.assertEqual(code, "SOURCE_SET_UNCLOSED")
@@ -311,7 +313,7 @@ class W2GWinningsAndWithholding(unittest.TestCase):
     def test_case_4b_an_unconfirmed_box_4_family_blocks_the_withholding_only(self) -> None:
         for mode in ("never", "stale"):
             statements = [(6000.0, 1440.0)] if mode == "never" else [(3000.0, 720.0), (3000.0, 720.0)]
-            run = _run(_w2g_return(statements, b4=mode), f"demo.w2g.c4b.{mode}")
+            run = _run(_w2g_return(statements, b4=mode, losses=True), f"demo.w2g.c4b.{mode}")
             roots = _roots(run)
             code, missing = roots[P + "rule.w2g-b4-subtotal"]
             self.assertEqual(code, "SOURCE_SET_UNCLOSED")
@@ -321,37 +323,37 @@ class W2GWinningsAndWithholding(unittest.TestCase):
             _expect(run, l8b="6000", l10="6000", l8="6000", agi="56000", taxable="40250", l24="4595")
 
     def test_case_5a_winnings_with_no_w2g_are_refused_by_the_answer(self) -> None:
-        run = _run(_w2g_return([], other_income="no"), "demo.w2g.c5a")
+        run = _run(_w2g_return([], other_income="no", losses=True), "demo.w2g.c5a")
         self.assertNotIn(LINE10, run.pubs)
         self.assertNotIn(AGI, run.pubs)
         self.assertNotIn(LINE35A, run.pubs)
         self.assertIn("rule.schedule1-line10", run.held_names())
-        # The old answer does not clear it: v65 reads only the new one.
-        old_yes = _w2g_return([], other_income="no")
+        # The old answer does not clear it: current core reads only the current Schedule 1 answer.
+        old_yes = _w2g_return([], other_income="no", losses=True)
         _set_answer(old_yes, OLD_OTHER_INCOME, "yes")
         self.assertNotIn(AGI, _run(old_yes, "demo.w2g.c5a.old-yes").pubs)
 
     def test_the_loss_declaration_is_not_read_when_no_w2g_is_recorded(self) -> None:
-        acts = _w2g_return([])
+        acts = _w2g_return([], losses=True)
         _set_answer(acts, GAMBLING_DECLARED, "no")
         run = _run(acts, "demo.w2g.c5b.empty")
         _expect(run, l8b="0", l10="0", agi="50000", taxable="34250", l24="3875", refund="625")
 
     def test_line_8b_adds_to_line_10_on_the_form_1099k_statement_path(self) -> None:
         # P0's "Track 1 must prove": line 7 + line 8b inside the 1099-K path's `choose` branch.
-        acts = _splice(_w2g_return([(6000.0, 1440.0)]), box4=0.0, omit=None, box4_family=True)
+        acts = _splice(_w2g_return([(6000.0, 1440.0)], losses=True), box4=0.0, omit=None, box4_family=True)
         run = _run(acts, "demo.w2g.k-path")
         _expect(run, l8b="6000", l10="6000", l8="6000", agi="56000", taxable="40250", l24="4595", l25c="1440", refund="1345")
         self.assertTrue(_nothing_else_blocked(run), _blocked_names(run))
         # An unresolved Form 1099-K still blocks line 10, winnings or not.
         unresolved = _run(
-            _splice(_w2g_return([(6000.0, 1440.0)]), box4=0.0, omit=Q5, box4_family=True), "demo.w2g.k-path.unresolved"
+            _splice(_w2g_return([(6000.0, 1440.0)], losses=True), box4=0.0, omit=Q5, box4_family=True), "demo.w2g.k-path.unresolved"
         )
         self.assertNotIn(LINE10, unresolved.pubs)
         self.assertEqual(unresolved.value(LINE8B), 6000)
 
-    def test_v65_blocks_until_the_three_adoption_answers_are_given(self) -> None:
-        # No W-2G family closure and no new Schedule 1 answer: the v64 answer set alone is not enough.
+    def test_unclosed_w2g_families_block_their_subtotals_and_agi(self) -> None:
+        # No W-2G family closures and no Schedule 1 other-income answer: both W-2G subtotals block on unclosed families.
         acts = _v64_return()
         _add(acts, "bundle-adoption", {"bundle": _load("w2g.bundle.json")})
         for family in (B1_FAMILY, B4_FAMILY):
@@ -364,26 +366,26 @@ class W2GWinningsAndWithholding(unittest.TestCase):
 
     def test_r1_a_box_4_amount_without_box_1_is_refused_at_recording(self) -> None:
         with self.assertRaises(FindingModelError) as raised:
-            _run(_w2g_return([(None, 1440.0)]), "demo.w2g.r1.b4only")
+            _run(_w2g_return([(None, 1440.0)], losses=True), "demo.w2g.r1.b4only")
         message = str(raised.exception)
         self.assertIn("companion presence violated", message)
         self.assertIn(BOX1, message)
         # A normal W-2G, with and without box 4, is unchanged.
-        self.assertEqual(_run(_w2g_return([(6000.0, 1440.0)]), "demo.w2g.r1.ok").value(LINE25C), 1440)
-        self.assertEqual(_run(_w2g_return([(1200.0, None)]), "demo.w2g.r1.nob4").value(LINE8B), 1200)
+        self.assertEqual(_run(_w2g_return([(6000.0, 1440.0)], losses=True), "demo.w2g.r1.ok").value(LINE25C), 1440)
+        self.assertEqual(_run(_w2g_return([(1200.0, None)], losses=True), "demo.w2g.r1.nob4").value(LINE8B), 1200)
 
     def test_r2_two_box_1_amounts_of_100_40_keep_their_cents_and_tie_out(self) -> None:
         # The gap core v65 had (the subtotal rounded to 201 and the attachment's tie-out
         # violated) is closed on the current core: the subtotal keeps its cents, line 8b
         # rounds once, and the Schedule 1 attachment is not blocked.
-        run = _run(_w2g_return([(100.40, None), (100.40, None)]), "demo.w2g.r2")
+        run = _run(_w2g_return([(100.40, None), (100.40, None)], losses=True), "demo.w2g.r2")
         self.assertEqual(run.value(B1_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(LINE8B), 201)
         self.assertNotIn("rule.attachment.schedule-1", _blocked_names(run))
         self.assertNotIn(ITEMIZATION_TIE_OUT_VIOLATION, {r.get("code") for r in run.blocked})
 
     def test_the_explanation_walks_from_line_8b_and_line_25c_to_each_statement(self) -> None:
-        run = _run(_w2g_return([(3000.0, 720.0), (2000.0, 240.0)]), "demo.w2g.walk")
+        run = _run(_w2g_return([(3000.0, 720.0), (2000.0, 240.0)], losses=True), "demo.w2g.walk")
         finding_ids, symbols = _walk_ids(run, LINE8B)
         self.assertIn(B1_SUBTOTAL, symbols)
         self.assertTrue({"demo.w2g.box1.0", "demo.w2g.box1.1"} <= finding_ids)
@@ -391,14 +393,14 @@ class W2GWinningsAndWithholding(unittest.TestCase):
         finding_ids, symbols = _walk_ids(run, LINE25C)
         self.assertIn(B4_SUBTOTAL, symbols)
         self.assertTrue({"demo.w2g.box4.0", "demo.w2g.box4.1"} <= finding_ids)
-        # On v65 a box 4 amount is pinned to its same-statement box 1 companion (R1), so the
+        # On the current core a box 4 amount is pinned to its same-statement box 1 companion (R1), so the
         # box 1 finding is on the walk too; the box 4 findings are the amounts line 25c sums.
         self.assertIn("demo.w2g.box1.0", finding_ids)
         self.assertEqual(run.value(LINE25C), 960)
         self.assertEqual(run.value(LINE8B), 5000)
 
     def test_the_schedule_1_attachment_itemizes_line_8b(self) -> None:
-        run = _run(_w2g_return([(6000.0, 1440.0)]), "demo.w2g.attachment")
+        run = _run(_w2g_return([(6000.0, 1440.0)], losses=True), "demo.w2g.attachment")
         disposition = run.pubs[P + "schedule1.disposition"]
         text = json.dumps(disposition, sort_keys=True)
         self.assertIn("line-8b-gambling", text)

@@ -165,13 +165,22 @@ def _spouse_facts(kept: Sequence[Json], asserted: set[str], withhold: tuple[str,
 
 
 def upgrade(
-    acts: Sequence[Mapping[str, Any]], *, complete: bool = True, withhold: tuple[str, ...] = (),
+    acts: Sequence[Mapping[str, Any]],
+    *,
+    complete: bool = True,
+    withhold: tuple[str, ...] = (),
+    inject_bundles: bool | None = None,
 ) -> list[Json]:
     """``acts`` made runnable on the current core (see the module docstring).
 
-    ``withhold`` names fact-type prefixes the completion must not answer: a
-    scenario that leaves such an answer out on purpose (to see the rule that
-    needs it block) passes them.
+    ``withhold`` names fact-type prefixes the completion must not answer
+    (including baseline family members and horizon-keyed closures): a scenario
+    that leaves such an answer out on purpose (to see the rule that needs it
+    block) passes them.
+
+    ``inject_bundles`` controls whether undeclared bundles are auto-adopted;
+    it defaults to ``complete`` so ``complete=False`` admission tests never
+    receive unrequested bundles unless they explicitly opt in.
     """
     bundles = _bundles()
     declared = _bundle_of_type()
@@ -224,19 +233,31 @@ def upgrade(
                 supports.add(str(payload[key].get("id")))
         kept.append(act)
 
-    needed = {
-        declared[_type(str(f.get("fact_id", "")))]
-        for act in kept
-        if isinstance(act.get("payload"), dict) and (f := _finding(act["payload"])) is not None
+    do_inject = complete if inject_bundles is None else inject_bundles
+    declared_by_adopted = {
+        str(fact_type["id"])
+        for bundle_id in adopted
+        for fact_type in bundles[bundle_id].get("fact_types", ())
     }
+    needed: set[str] = set()
+    if do_inject:
+        needed.update(
+            declared[fact_type]
+            for act in kept
+            if isinstance(act.get("payload"), dict)
+            and (f := _finding(act["payload"])) is not None
+            and (fact_type := _type(str(f.get("fact_id", "")))) not in declared_by_adopted
+        )
     filled: list[Json] = []
     if complete and kept:
         filled_horizons: set[str] = set()
+        withheld_horizons: set[str] = set()
         member_entities: set[str] = set()  # entities of the members the completion records
         for act in copy.deepcopy(list(_base())):
             kind, payload = act["kind"], act["payload"]
             if kind == "bundle-adoption":
-                needed.add(payload["bundle"]["id"])
+                if do_inject:
+                    needed.add(payload["bundle"]["id"])
                 continue
             if kind == "entity-introduced":
                 if payload["entity"]["id"] not in entities:
@@ -250,8 +271,15 @@ def upgrade(
             if isinstance(payload.get("family"), dict):
                 if payload["family"]["id"] in opened:
                     continue
-                filled_horizons.update(_horizons_of(payload))
+                act_horizons = _horizons_of(payload)
                 member = _finding(payload)
+                if (
+                    any(h in withheld_horizons for h in act_horizons)
+                    or (member is not None and _type(str(member["fact_id"])).startswith(withhold))
+                ):
+                    withheld_horizons.update(act_horizons)
+                    continue
+                filled_horizons.update(act_horizons)
                 if member is not None:
                     member_entities.update(_entities(str(member["fact_id"])))
                 filled.append(act)
@@ -260,24 +288,30 @@ def upgrade(
             if finding is None:
                 continue
             fact_id = str(finding["fact_id"])
+            if _type(fact_id).startswith(withhold):
+                continue
             horizon = _horizon(fact_id)
             if horizon is not None:
-                if horizon in filled_horizons:
+                if horizon in filled_horizons and horizon not in withheld_horizons:
                     filled.append(act)
                 continue
-            if fact_id in asserted or _type(fact_id).startswith(withhold):
+            if fact_id in asserted:
                 continue
             named = _entities(fact_id)
             if named and not named <= member_entities:
                 continue
             filled.append(act)
         filled.extend(_spouse_facts(kept, asserted, withhold))
-    prefix = [
-        {"schema": "act.v1", "act_id": f"demo.upgrade.bundle.{bundle_id}", "kind": "bundle-adoption",
-         "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
-         "payload": {"bundle": copy.deepcopy(bundles[bundle_id])}}
-        for bundle_id in sorted(needed - adopted)
-    ]
+    prefix = (
+        [
+            {"schema": "act.v1", "act_id": f"demo.upgrade.bundle.{bundle_id}", "kind": "bundle-adoption",
+             "actor": ro.SCOPE_USER, "at": "2026-01-01T00:00:00Z", "committed_against": 0,
+             "payload": {"bundle": copy.deepcopy(bundles[bundle_id])}}
+            for bundle_id in sorted(needed - adopted)
+        ]
+        if do_inject
+        else []
+    )
     out = prefix + kept + filled
     seen: set[str] = set()
     for index, act in enumerate(out):
