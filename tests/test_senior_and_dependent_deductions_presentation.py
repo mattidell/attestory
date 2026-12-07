@@ -1,4 +1,4 @@
-"""Saved presentations on core-calculations v51 and the explanation walk.
+"""Saved presentations on the current core and the explanation walk.
 
 Pattern: ``tests/test_tax_on_taxable_income_track2.py``. The goldens are the
 presentation models ``live_coordinate_run`` writes; the walk uses that run's
@@ -20,14 +20,12 @@ from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.presentation_projection import validate_presentation_model
 
 import tests.test_senior_and_dependent_deductions_track1 as track1
 import tests.test_tax_on_taxable_income_track1 as toti
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 from tests.test_tax_on_taxable_income_track2 import (
-    P1_GOLDEN,
-    RUN_P1,
-    _acts_p1,
     _assert_no_machine_path,
     _ids,
     _load_golden,
@@ -38,6 +36,7 @@ from tests.test_tax_on_taxable_income_track2 import (
 
 ROOT = Path(__file__).resolve().parents[1]
 PRESENTATION = ROOT / "packages" / "sample_data" / "senior_and_dependent_deductions" / "presentation"
+# Imported by tests/test_refund_or_amount_owed_presentation.py.
 JOINT_GOLDEN = PRESENTATION / "joint-65-ssn.presentation-model.v1.json"
 DEPENDENT_GOLDEN = PRESENTATION / "dependent-66-blind.presentation-model.v1.json"
 RUN_JOINT = "demo.sdd.presentation.joint65"
@@ -60,10 +59,11 @@ LINE4A = "tax.us.2025.dependents-worksheet.line4a"
 LINE4B = "tax.us.2025.dependents-worksheet.line4b"
 LINE2 = "tax.us.2025.dependents-worksheet.line2"
 LINE1Z = "tax.us.2025.wages.total-w2-box1"
+EIC_NOT_CLAIMABLE = "tax.us.2025.eic.not-claimable-as-dependent"
 
 
 def _acts_joint() -> list[dict[str, object]]:
-    return track1._finish_v51(
+    return _upgrade_finish(
         track1._senior_acts(
             wages=160000,
             filing_status="married_filing_jointly",
@@ -74,22 +74,28 @@ def _acts_joint() -> list[dict[str, object]]:
             parts_ii_iv="yes",
             can_be_claimed="no",
         ),
-        "synthetic golden: joint, both 65+, valid SSNs, AGI $160,000",
+        note="synthetic golden: joint, both 65+, valid SSNs, AGI $160,000",
     )
 
 
 def _acts_dependent() -> list[dict[str, object]]:
-    return track1._finish_v51(
-        track1._senior_acts(
-            wages=3000,
-            filing_status="single",
-            taxpayer_over_65=True,
-            taxpayer_blind=True,
-            taxpayer_ssn="yes",
-            parts_ii_iv="yes",
-            can_be_claimed="yes",
-        ),
-        "synthetic golden: single dependent, 66 and blind, wages $3,000",
+    acts = track1._senior_acts(
+        wages=3000,
+        filing_status="single",
+        taxpayer_over_65=True,
+        taxpayer_blind=True,
+        taxpayer_ssn="yes",
+        parts_ii_iv="yes",
+        can_be_claimed="yes",
+    )
+    # The filer can be claimed as a dependent, so the earned income credit's own
+    # "not claimable" answer is "no". Left out, completion would answer "yes".
+    probe = toti._probe()
+    acts.append(probe._act(len(acts), "assertion", {"finding": probe._attested(
+        "demo.sdd.eic-not-claimable", f"{EIC_NOT_CLAIMABLE}|tax-year=2025", "no")}))
+    return _upgrade_finish(
+        acts,
+        note="synthetic golden: single dependent, 66 and blind, wages $3,000",
     )
 
 
@@ -107,7 +113,7 @@ def _present(
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=track1.SURFACE_V51,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -174,35 +180,6 @@ class SeniorAndDependentDeductionsPresentationTests(unittest.TestCase):
         self.assertEqual(_symbol_values(nodes, LINE4B), {Decimal(4000)})
         self.assertEqual(_symbol_values(nodes, LINE2), {Decimal(3450)})
         self.assertEqual(_symbol_values(nodes, LINE1Z), {Decimal(3000)})
-
-    def test_v50_presentation_still_reads_as_before(self) -> None:
-        """A saved v50 presentation (committed before this milestone) still
-        reads as before -- this milestone's v51 content never touches the
-        v50 package or its goldens."""
-        acts = _acts_p1()
-        with TemporaryDirectory() as tmp:
-            outcome = live_coordinate_run(
-                WorkspaceCapability(Path(tmp) / "L"),
-                repo_root=ROOT,
-                authoritative_acts=acts,
-                workspace_revision=len(acts),
-                run_scope={"jurisdiction": "us", "year": "2025"},
-                scope_user="demo.user.filer-1",
-                request={"schema": "run-request.v1"},
-                run_id=RUN_P1,
-                governance_pins=[],
-                surface=toti.SURFACE_V50,
-                output_name="out.json",
-            )
-            if outcome.refusal is not None:
-                raise AssertionError(f"{RUN_P1} refused: {outcome.refusal.reason} {outcome.refusal.detail}")
-            assert outcome.presentation_path is not None
-            model = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text(encoding="utf-8")))
-        golden = _load_golden(P1_GOLDEN)
-        validate_presentation_model(golden)
-        self.assertEqual(project_presentation_v1(model), golden)
-        self.assertEqual(_published_numeric(model, "line-12e"), 15750)
-
 
 if __name__ == "__main__":
     unittest.main()

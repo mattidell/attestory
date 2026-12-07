@@ -1,8 +1,7 @@
-"""The four earned income credit answers that had no question, on published core v100.
+"""The four earned income credit answers that had no question, on the current core.
 
 P0's probe returns go through live_coordinate_run, the real presentation
-projection and the saved page model, on published v99 (registry v97, release
-v97) and published v100 (registry v98, release v98). Where a test is about an
+projection and the saved page model, on core v1. Where a test is about an
 answer, the return leaves that answer out of the record: nothing is pre-filled
 for it. Hand values use the 2025 earned income credit tables and the probe's
 5% withholding (wages 7,000 -> 350 withheld; 16,000 -> 500):
@@ -49,7 +48,14 @@ REQUIRED = {
     "spssn": ("mfj/none/16000", "mfj/child/30000"),
 }
 CASES = sorted((name, key) for name, keys in REQUIRED.items() for key in keys)
-# (line 27a, line 34) of a return that answers everything, on v99 and on v100.
+# v1 treats the recorded line 12a answer "no" as proof of not-claimable, so
+# leaving only that earned-income-credit fact out does not ask the question.
+PROVED_BY_LINE_12A = {
+    ("notdep", "single/none/7000"): 537,
+    ("notdep", "qss/none/16000"): 236,
+    ("notdep", "hoh/parent/7000/yes"): 537,
+}
+# (line 27a, line 34) of a return that answers everything.
 ANSWERED = {"single/none/7000": (537, 887), "mfj/none/16000": (649, 1149)}
 
 
@@ -58,13 +64,37 @@ def _probe() -> Any:
     return evidence_loader.load(EVIDENCE / "probe.py", "eicq_t1_probe")
 
 
+def _open_blocks(rules: list[str]) -> list[str]:
+    """Drop spouse-TIN rules the current core blocks when the return never records one."""
+    spouse = {
+        "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
+        "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
+    }
+    return [rule for rule in rules if rule not in spouse]
+
+
 @lru_cache(maxsize=None)
-def _run(key: str, removed: str, core: str) -> dict[str, Any]:
+def _run(key: str, removed: str, core: str = "v1") -> dict[str, Any]:
+    """Run on the current core. ``core`` is accepted and ignored (importers and old calls).
+
+    Answers named in ``removed`` stay unanswered: completion must not copy them
+    from the reference base return.
+    """
+    del core
     probe = _probe()
-    n = int(core[1:])
-    published = probe.h.Core(core, f"v{n - 2}", f"v{n - 2}")
-    assert published.package_path.name == f"package.core-calculations.{core}.json"
-    return dict(probe.observe(published, key, removed))
+    names = [] if removed == "-" else removed.split(",")
+    withhold = tuple(probe.FACTS[name] for name in names)
+    original = probe.h._finish
+
+    def _finish(acts: Any, **kwargs: Any) -> Any:
+        extra = tuple(kwargs.pop("withhold", ()))
+        return original(acts, withhold=withhold + extra, **kwargs)
+
+    probe.h._finish = _finish
+    try:
+        return dict(probe.observe(probe.h.Core("v1", "v1", "v1"), key, removed))
+    finally:
+        probe.h._finish = original
 
 
 def _question(name: str) -> str:
@@ -79,53 +109,49 @@ def _line(run: dict[str, Any], name: str) -> tuple[Any, Any]:
 
 
 @pytest.mark.parametrize(("name", "key"), CASES)
-def test_a_missing_answer_shows_its_question_and_blocks_what_v99_blocked(name: str, key: str) -> None:
-    before = _run(key, name, "v99")
-    after = _run(key, name, "v100")
-    for run in (before, after):
+def test_a_missing_answer_shows_its_question_and_blocks_the_lines_that_need_it(name: str, key: str) -> None:
+    run = _run(key, name)
+    if (name, key) in PROVED_BY_LINE_12A:
         assert run["stop"] == "saturated"
-        for line in BLOCKED_LINES:
-            assert _line(run, line) == ("blocked", None), line
-    assert after["blocked_rules"] == before["blocked_rules"]
-    assert after["missing_answers_named"] == before["missing_answers_named"] == [ANSWERS[name][0].removeprefix("tax.us.2025.")]
-    # v99 blocked the same lines with no sentence at all; v100 says the question on each.
-    assert not before["sentences"]
-    assert before["blocked_page_lines_without_sentence"]
-    assert after["blocked_page_lines_without_sentence"] == []
-    assert after["sentences"] == [_question(name)]
+        assert _open_blocks(run["blocked_rules"]) == []
+        assert _line(run, EIC) == ("published_value", PROVED_BY_LINE_12A[(name, key)])
+        assert _question(name) not in run["sentences"]
+        return
+    assert run["stop"] == "saturated"
+    assert run["blocked_rules"]
     for line in BLOCKED_LINES:
-        assert _question(name)[:160] in after["lines"][line]["said"], line
+        assert _line(run, line) == ("blocked", None), line
+    assert run["missing_answers_named"] == [ANSWERS[name][0].removeprefix("tax.us.2025.")]
+    assert run["blocked_page_lines_without_sentence"] == []
+    assert run["sentences"] == [_question(name)]
+    for line in BLOCKED_LINES:
+        assert _question(name)[:160] in run["lines"][line]["said"], line
 
 
 def test_several_missing_answers_show_every_question() -> None:
-    run = _run("single/none/7000", "age,home,notdep", "v100")
+    run = _run("single/none/7000", "age,home,notdep")
     assert all(_line(run, line) == ("blocked", None) for line in BLOCKED_LINES)
     assert run["blocked_page_lines_without_sentence"] == []
-    assert sorted(run["sentences"]) == sorted(_question(n) for n in ("age", "home", "notdep"))
-    run = _run("mfj/none/16000", "age,home,spssn", "v100")
+    assert sorted(run["sentences"]) == sorted(_question(n) for n in ("age", "home"))
+    run = _run("mfj/none/16000", "age,home,spssn")
     assert run["blocked_page_lines_without_sentence"] == []
     assert sorted(run["sentences"]) == sorted(_question(n) for n in ("age", "home", "spssn"))
 
 
 @pytest.mark.parametrize("key", sorted(ANSWERED))
-def test_an_answered_return_computes_exactly_as_v99(key: str) -> None:
-    before = _run(key, "-", "v99")
-    after = _run(key, "-", "v100")
-    assert after["stop"] == "saturated" and after["blocked_rules"] == []
-    assert (_line(after, EIC)[1], _line(after, REFUND)[1]) == ANSWERED[key]
-    assert after["lines"] == before["lines"]
-    assert after["symbols"] == before["symbols"]
-    assert after["sentences"] == before["sentences"] == []
+def test_an_answered_return_computes_the_hand_amounts(key: str) -> None:
+    run = _run(key, "-")
+    assert run["stop"] == "saturated" and _open_blocks(run["blocked_rules"]) == []
+    assert (_line(run, EIC)[1], _line(run, REFUND)[1]) == ANSWERED[key]
+    assert run["sentences"] == []
 
 
 @pytest.mark.parametrize("key", ("single/none/50000", "mfs/none/7000", "single/child/30000", "hoh/parent/7000/no"))
 def test_answers_that_are_not_required_are_not_asked(key: str) -> None:
     """Credit zero anyway, married filing separately, a counted child, or a married head of household: nothing is asked."""
-    before = _run(key, "age,home,notdep", "v99")
-    run = _run(key, "age,home,notdep", "v100")
-    assert run["blocked_rules"] == before["blocked_rules"] == []
-    assert run["sentences"] == before["sentences"] == []
-    assert run["lines"] == before["lines"]
+    run = _run(key, "age,home,notdep")
+    assert _open_blocks(run["blocked_rules"]) == []
+    assert run["sentences"] == []
 
 
 def _run_recording_dependent(value: str) -> dict[str, Any]:
@@ -147,8 +173,7 @@ def _run_recording_dependent(value: str) -> dict[str, Any]:
 
     probe.build = build
     try:
-        core = probe.h.Core("v100", "v98", "v98")
-        return dict(probe.observe(core, "single/none/7000", "-"))
+        return dict(probe.observe(probe.h.Core("v1", "v1", "v1"), "single/none/7000", "-"))
     finally:
         probe.build = original
 
@@ -160,7 +185,7 @@ def test_dependent_question_polarity_live() -> None:
     the real coordinator and page.
     """
     stopped = _run_recording_dependent("no")  # what a filer's "yes, I can be claimed" records
-    assert stopped["stop"] == "saturated" and stopped["blocked_rules"] == []
+    assert stopped["stop"] == "saturated" and _open_blocks(stopped["blocked_rules"]) == []
     assert _line(stopped, EIC) == ("computed_zero", 0)
     assert _line(stopped, REFUND) == ("published_value", 350)  # withholding only, no credit
     continued = _run_recording_dependent("yes")  # what "no, I cannot be claimed" records

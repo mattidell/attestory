@@ -1,4 +1,4 @@
-"""Live ceilings for worksheet lines 6 and 13 on core v104.
+"""Live ceilings for worksheet lines 6 and 13 on the current core.
 
 Each traced return goes through live_coordinate_run. Yes and the three
 other filing statuses publish the 2025 ceiling. A head of household or
@@ -19,12 +19,11 @@ import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.package_validation import citizen_checksum
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs/phases/engine-breadth/milestones/hoh-no-worksheet-ceilings-evidence"
 REPO = EVIDENCE.parents[4]
 CONTENT = REPO / "packages/content/tax/2025"
-RELEASES = REPO / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
 STEM = "demo.release.sli-worksheet-integration.2025"
 LINE6 = "rule.qdcg-worksheet.line-6.v2.json"
 LINE13 = "rule.qdcg-worksheet.line-13.v2.json"
@@ -46,7 +45,7 @@ CASES = (
 
 def _core() -> Any:
     probe = trace._probe()
-    return trace._core(probe, {"version": "v104"})
+    return probe.h.Core("v1", "v1", "v1")
 
 
 def _line(row: dict[str, Any], name: str) -> dict[str, Any]:
@@ -116,25 +115,43 @@ def _mutant_core(directory: Path, kind: str) -> Any:
         body = json.loads(path.read_text(encoding="utf-8"))
         _mutate(body["value"], kind)
         path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
-    registry_path = content / "published-packages.v102.json"
+    registry_path = content / "published-packages.v1.json"
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     bodies = {json.loads((content / name).read_text(encoding="utf-8"))["id"]: json.loads((content / name).read_text(encoding="utf-8")) for name in (LINE6, LINE13)}
     for citizen in registry["citizens"]:
         body = bodies.get(citizen["id"])
-        if body is not None and citizen["version"] == "v2":
+        if body is not None and citizen["version"] == body.get("version"):
             citizen["checksum"] = citizen_checksum(body)
     raw = json.dumps(registry, indent=2) + "\n"
     registry_path.write_text(raw, encoding="utf-8")
-    release = json.loads((RELEASES / f"{STEM}.v102.json").read_text(encoding="utf-8"))
+    release = json.loads(core_v1.RELEASE.read_text(encoding="utf-8"))
     release["package_registry_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
-    (releases / f"{STEM}.v102.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
+    (releases / f"{STEM}.v1.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
     probe = trace._probe()
-    return probe.h.Core("v104", "v102", "v102", content=content, releases=releases)
+    return probe.h.Core("v1", "v1", "v1", content=content, releases=releases)
 
 
 def _mutant_row(directory: Path, kind: str, key: str, answer: str) -> dict[str, Any]:
     probe = trace._probe()
-    found = trace.observe(probe, _mutant_core(directory, kind), key, answer)
+    core = _mutant_core(directory, kind)
+    # The adoption pins the release bytes. The mutant release is those bytes
+    # with the rewritten registry hash, so the pin has to name that hash.
+    digest = hashlib.sha256((directory / "releases" / f"{STEM}.v1.json").read_bytes()).hexdigest()
+    original = probe.h._finish
+
+    def _finish(acts: Any, **kwargs: Any) -> Any:
+        finished = original(acts, **kwargs)
+        for act in reversed(finished):
+            if act.get("kind") == "package-adoption":
+                act["payload"]["release"]["checksum"] = digest
+                break
+        return finished
+
+    probe.h._finish = _finish
+    try:
+        found = trace.observe(probe, core, key, answer)
+    finally:
+        probe.h._finish = original
     assert isinstance(found, dict)
     row: dict[str, Any] = found
     assert "error" not in row and "refusal" not in row, row.get("error") or row.get("refusal")
