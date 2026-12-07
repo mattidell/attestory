@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stage 1 in execution. Stages 4–7 are provisional plans, design-reviewed when reached.  
+**Status:** Owner-approved direction; Stage 1 done, Stage 2A-3 in execution. Stages 4–7 run next (provisional design reviewed when each is reached), followed by an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -59,6 +59,7 @@ These owner decisions govern every stage below so incoming agents do not have to
 - ADR decisions are not carried over wholesale. Each accepted decision gets a short critique and a disposition (keep in a spec, rewrite, or retire) in a mapping table; only decisions that survive critique enter the specs.
 - Stages may be split into as many PRs as makes sense. Reviews are unlimited: review and repair until a review is clean.
 - Execution pauses before Stage 2B to settle the operative-defaults design with the owner. Product changes are intended there.
+- **2026-12-07 sequence update:** Owner approved moving **Stages 2B and 3 after Stages 4–6 (and optional Stage 7)** so all behavior-preserving code, typing, and CI-speed improvements land against the 2A-1 reference-outputs oracle first, and product/UX changes (questions, findings, facts, standing assumptions) are designed and built once on the fast, typed, split codebase. Pre-1.0 schema flexibility stays open until after Stage 2B. All individual question/default/content findings surfaced during Stage 2A-3 are deferred to that post-4–7 product pass (see Section 5a).
 - Stages 4–7 are provisional; their design is reviewed when each is reached.
 - The foreman orchestrates with sub-agents and merges each PR on a green `verify`.
 
@@ -99,26 +100,26 @@ Measured on the repository prior to Stage 1 so every stage can report concrete d
 ```mermaid
 flowchart TD
     S1["Stage 1: Governance, Living Specs & Lean Agent Workflow"] --> S2A["Stage 2A: Pre-1.0 Schema/Content Squash & Test Retargeting"]
-    S2A --> S2B["Stage 2B: First-Class Standing Assumptions (basis)"]
-    S2B --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
-    S3 --> S4["Stage 4: Baseline Probe & Native Schema Validation (jsonschema-rs)"]
+    S2A --> S4["Stage 4: Baseline Probe & Native Schema Validation (jsonschema-rs)"]
     S4 --> S5["Stage 5: Explicit Test Seams (Retire mock.patch on Hot Internals)"]
     S5 --> S6["Stage 6: Deep Type Refactoring & Monolith Split (kernel + derivation)"]
     S6 --> G{"Decision Gate: Is CI & local speed now fast enough?"}
-    G -->|"Yes — stop here"| Done["Keep 100% Pure CPython + jsonschema-rs"]
+    G -->|"Yes — skip mypyc"| S2B["Stage 2B: First-Class Standing Assumptions (basis) — Owner Design Pause"]
     G -->|"Need more CPU headroom"| S7["Stage 7: Selective mypyc (5-7 Hot Files) & CI Resize"]
+    S7 --> S2B
+    S2B --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
 ```
 
 | Stage | Status | Primary Lever | Expected Effort | Main Payoff |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
-| **2A** | `[ ]` Pending | Pure Pre-1.0 Squash (175→~58 schemas, 115→1 core) & test retargeting (zero tax-behavior change) | 1–1.5 weeks | Cleanest CI before/after delta; slashes grep noise & engine version-branching; tests guard live package |
-| **2B** | `[ ]` Paused for design | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions |
-| **3** | `[ ]` Pending | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before scaling |
-| **4** | `[ ]` Pending | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
+| **2A** | `[~]` In progress | Pure Pre-1.0 Squash (175→~58 schemas, 115→1 core) & test retargeting (zero tax-behavior change) | 1–1.5 weeks | Cleanest CI before/after delta; slashes grep noise & engine version-branching; tests guard live package |
+| **4** | `[ ]` Next | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
 | **5** | `[ ]` Pending | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[ ]` Pending | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
+| **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
+| **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
 
@@ -286,6 +287,20 @@ Re-measure local full `pytest` wall time, CI total CPU, and slowest CI shard wal
    - Keep the `quick` job running **without** `.so` files (pure CPython) to continuously prove compiled and uncompiled execution stay identical.
    - Re-size `.github/workflows/ci.yml` from 4 shards down to 1–2 runners (and drop custom sharding complexity if 1 runner finishes in <3 minutes).
 4. **Tail Check:** Re-profile once more to see if non-Python overhead (especially the ~394s headless-Chrome waits in `test_sli_correction_resumption.py` or remaining repeated live-coordinator loops) is now the dominant wall-time contributor, and scope any small follow-up only if warranted.
+
+---
+
+## 5a. Post-Stage 4–7 / Pre-2B Deferred Product & Content Backlog
+
+Items surfaced during Stage 2A-3 and intentionally deferred until the post-4–7 product design pass (Stage 2B) establishes the unified model for questions, findings, facts, and defaults:
+
+1. **Form 1040 line 2b negative-income overage bug (`rule.form1040-line2b.v8.json`):** Introduced in `a43c00982` (core v38, pre-Stage 2A). All three selection branches (`neither`, `legacy`, `new`) use `"when": true`, dropping the `positive_total >= adjustments_total` guard still documented in `form1040.line-2b.form-field.v7.json`. A `$1,200` nominee adjustment against `$1,000` Box 1 interest publishes `-200` on line 2b and lowers line 9 (`50,000 → 49,800`). Guarded by strict `xfail` in `tests/test_schedule_b_interest_adjustments.py::AdjustmentLifecycleCases::test_overage_never_publishes_negative_line2b`.
+2. **Unused QDCG answer (`schedule-d-required`):** Still declared in the QDCG vocabulary even though no question asks it and line 16 reads Exception 1 instead. Owner call: remove in the post-4–7 pass.
+3. **Asymmetric sale validation:** `record_sale` accepts invalid wash / code-W sales that `correct_sale` refuses.
+4. **Reference-corpus coverage gaps:** Zero committed reference returns in `tests/fixtures/reference_outputs/` have positive qualified dividends (line 3a) or answer age/blindness `"yes"`; coverage currently relies solely on retargeted live tests (`QualifiedDividendArithmetic`, `tests/test_age_blindness_asked.py`).
+5. **Sale question naming (`handoff.md` Q1):** Code that names the specific sale in a question only matches retired per-column sale facts (ADR 0092) and never fires on `v1`. Decide whether to delete or extend to per-sale questions.
+6. **Spouse identification questions on single returns (`handoff.md` Q2):** `v1` asks spouse identification questions on every return; unanswered, the two spouse-TIN credit rules (`ctc.spouse-ssn-or-itin-effective`, `odc.spouse-tin-effective`) stay blocked on 912 of 929 reference returns.
+7. **Question rationales (`handoff.md` Q3):** Re-evaluate the 26 `"no"`-is-material questions (~10 absence-phrased reword candidates, ~16 IRS-phrased eligibility tests) in `docs/plans/question-rationale/report.md` once the Stage 2B standing-assumption design is set.
 
 ---
 
