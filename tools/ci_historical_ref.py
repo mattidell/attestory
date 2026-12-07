@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-PARAMETER_PATH = "packages/content/tax/2025/parameter.eic-table-2025.json"
+PARAMETER_PATH = "packages/content/tax/2025/parameter.eic-table-2025.v2.json"
 REF_SPEC = "refs/heads/main:refs/remotes/origin/main"
 LOCAL_REF = "refs/remotes/origin/main"
 REMOTE_REF = "refs/heads/main"

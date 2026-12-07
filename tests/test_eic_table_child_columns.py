@@ -13,8 +13,10 @@ import pytest
 
 
 REPO = Path(__file__).resolve().parents[1]
-V1_PARAM = REPO / "packages" / "content" / "tax" / "2025" / "parameter.eic-table-2025.json"
 V2_PARAM = REPO / "packages" / "content" / "tax" / "2025" / "parameter.eic-table-2025.v2.json"
+# Stage 2A-2 removed the superseded v1 EIC table; keep V1_PARAM pointing at the
+# ratified v2 table on main so ci_historical_ref guards the live parameter file.
+V1_PARAM = V2_PARAM
 
 # Statutory rates from the 2025 EIC
 RATES = {
