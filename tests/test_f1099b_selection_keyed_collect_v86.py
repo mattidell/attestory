@@ -1,13 +1,14 @@
-"""Published core v86 runs the family-collect Track 0 cases, and the 298 recorded v83 runs.
+"""Frozen split of the 298 recorded v83 runs that removed core v86 replayed.
 
-v86 is package core-calculations v86, registry v84 and release v84. Unique act
-lists come from this milestone's track0.py. The 298 recorded v83 runs are
-compared with ``tests/fixtures/f1099b_backup_withholding_v83/expected.json``
-in place; the 91 that v85 asks are restored with present=no. The fixture is
-not copied.
+The test here reads the committed fixtures only. Stage 2A-3 retired the six
+live runners: cores v83 to v86 are gone from the tree. The helpers stay
+because ``tools/recorded_replay.py`` imports this module.
 
-Each case is one live_coordinate_run. One run is several seconds, over the
-3.0 s fast-lane budget, so this module is live.
+v86 was package core-calculations v86, registry v84 and release v84. Unique
+act lists came from this milestone's track0.py. The 298 recorded v83 runs
+were compared with ``tests/fixtures/f1099b_backup_withholding_v83/expected.json``
+in place; the 91 that v85 asks were restored with present=no. Each case was
+one live_coordinate_run.
 """
 
 from __future__ import annotations
@@ -24,7 +25,8 @@ import pytest
 
 from tests import evidence_loader
 
-# One live_coordinate_run is several seconds, over the 3.0 s fast-lane budget.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]

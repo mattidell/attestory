@@ -1,8 +1,14 @@
-"""Core v82 runs every sale family audit Track 0 case and every v81 return through the real coordinator.
+"""Frozen table of removed core v82: every sale family audit Track 0 case and every v81 return.
 
-v82 is package core-calculations v82, registry v80 and release v80: the seven
+The tests here read the committed tables only. Stage 2A-3 retired the four
+live runners: they compared scratch v82 with v81 returns, and both cores are
+gone from the tree. The sale audit harness now runs on the current core (v1),
+and the reference outputs guard its sale results. The helpers stay because
+other modules import them.
+
+v82 was package core-calculations v82, registry v80 and release v80: the seven
 decided fixes of the sale family audit, the three Track 0 repairs, the
-Exception 1 rewording (Decision 2) and the review repairs. Every run goes
+Exception 1 rewording (Decision 2) and the review repairs. Every run went
 through ``live_coordinate_run`` and the presentation model on the published
 v82.
 
@@ -32,7 +38,7 @@ it is blocked, the preferential base and
 the (disposition, code, missing) of every row Track 0 watches that is not a
 plain publication. The table is ``tests/fixtures/sale_family_audit_v82/expected.json``.
 ``python3 tests/test_sale_family_audit_v82.py <raw.json> [workers] [max]``
-regenerates it. The raw runs are kept in ``raw.json``, outside the
+regenerated it while v81 and v82 were in the tree. The raw runs are kept in ``raw.json``, outside the
 repository, and a command resumes from them. Regeneration also runs every
 corrected v81 return on v81, and records how the v82 run differs from it
 (``class``). Act lists that are the same are run once, under the first key
@@ -58,8 +64,8 @@ import pytest
 
 from tests import evidence_loader
 
-# Each case is one full live_coordinate_run (about 5 to 20 s), so the module is an
-# integration test and runs in the live lane.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]

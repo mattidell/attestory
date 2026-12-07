@@ -1,26 +1,28 @@
-"""Published core v84 runs the Form 1099-B box 7 Track 0 grid, and the 298 recorded v83 runs.
+"""Helpers and frozen tables of removed core v84: the Form 1099-B box 7 Track 0 grid.
 
-v84 is package core-calculations v84, registry v82 and release v82. Hand values
-come from track0.py (``probe.hand_return``), not from the publication. The 298
-recorded v83 runs are compared with
+Stage 2A-3 retired every test here: they ran removed cores v83 and v84. The
+module has no tests. ``box7_cases`` and the helpers stay because
+``tools/recorded_replay.py`` and other modules import them. The box 7 loss
+reason on the current core (v1) is ``tests/test_box7_loss_reason_wording_live.py``.
+
+v84 was package core-calculations v84, registry v82 and release v82. Hand values
+came from track0.py (``probe.hand_return``), not from the publication. The 298
+recorded v83 runs were compared with
 ``tests/fixtures/f1099b_backup_withholding_v83/expected.json`` in place.
 
-The fixture still holds all 89 Track 0 rows. Twenty-eight of those rows repeat
-another row's act list, so the live grid runs the survivor once and that run
-asserts the duplicate rows. ``reuse_covered_flag`` stays: no other row shares
-its acts or its view. The grid is 61 published-v84 runs, 4 reuse runs on
-published v83, and the 298 recorded runs.
+The fixture holds all 89 Track 0 rows. Twenty-eight of those rows repeat
+another row's act list, so the live grid ran the survivor once and that run
+asserted the duplicate rows. ``reuse_covered_flag`` had no twin. The grid was
+61 published-v84 runs, 4 reuse runs on published v83, and the 298 recorded
+runs.
 
 The Track 0 pin is Schedule D lines 1a through 16 and line 21, Form 1040 lines
 7a, 15, 16, 24, 33, 34 and 37, and each blocked line's reason sentences and
 (disposition, code, missing). Lines 4, 5, 11 and 12 have no form field.
-``python3 tests/test_f1099b_box7_loss_v84.py`` rewrites the Track 0 fixture from
-the survivor runs and prints the run count and wall time. It does not rewrite
-the 298-run fixture.
-
-Each survivor is one live_coordinate_run. Measured while writing the Track 0
-fixture: 61 runs finished in 86.2 s with 6 workers. That is over the 3.0 s
-fast-lane budget, so this module is live.
+``python3 tests/test_f1099b_box7_loss_v84.py`` rewrote the Track 0 fixture from
+the survivor runs while v84 was in the tree. It did not rewrite the 298-run
+fixture. Each survivor was one live_coordinate_run: 61 runs took 86.2 s with
+6 workers.
 """
 
 from __future__ import annotations
@@ -40,7 +42,8 @@ import pytest
 
 from tests import evidence_loader
 
-# One live_coordinate_run is several seconds, over the 3.0 s fast-lane budget.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]

@@ -1,14 +1,14 @@
 """Track 2 Inbound Capital-Loss Carryovers: presentation projection goldens
-(ADR-0059/0060), against package v16 / published-packages.v11.
+(ADR-0059/0060), on the current core (v1).
 
 Projects Track 1's successor Schedule D lines (6/7/14/15/16/21) and Form 1040
 line 7a through the existing citation-walk presentation model. No new
 production code — only live_coordinate_run presentation assertions against
-Track 1's act builder and worked fixtures.
+Track 1's act builder and worked fixtures, finished on v1.
 
-Regression gate: re-run tests.test_schedule_d_presentation_t3 unmodified on
-this branch (covered-long-term-gain-only presentation goldens). That path is
-deliberately not re-authored against v15.
+The gain-only covered-long-term presentation goldens this milestone once kept
+as a regression gate (``tests/test_schedule_d_presentation_t3.py``) were
+retired in Stage 2A-3 with that route.
 """
 
 from __future__ import annotations

@@ -1,8 +1,12 @@
-"""Track 2 Schedule D Covered LTCG: coordinator-from-facts goldens.
+"""Act builders for the removed gain-only covered-LTCG route (ADR-0052/0053/0054).
 
-Every named class enters exclusively through ``live_coordinate_run`` from an
-authoritative act log (never a hand-built ``RunContext``), against package
-``tax.us.2025.package.core-calculations`` v11 (ADR-0052/0053/0054).
+The route was package ``tax.us.2025.package.core-calculations`` v11's
+covered-long-term-gain stack. The current core (v1) has no such stack, so
+Stage 2A-3 retired every coordinator test that ran it; the module has no
+tests. ``_sdcl_t2_acts``, ``BOUNDARY_DECLARATIONS`` and the run helpers stay
+because ``tools/generate_schedule_d_presentation_t3_goldens.py`` imports
+them. Covered long-term sales on v1 are recorded as covered transactions
+(``tests/test_schedule_d_current_year_losses_t1.py``).
 """
 
 from __future__ import annotations

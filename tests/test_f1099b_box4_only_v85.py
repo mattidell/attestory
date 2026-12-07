@@ -1,24 +1,27 @@
-"""Published core v85 runs the Form 1099-B no-sale box 4 Track 0 grid, and the 298 recorded v83 runs.
+"""Frozen tables of removed core v85: the no-sale box 4 Track 0 grid and the 298 recorded v83 runs.
 
-v85 is package core-calculations v85, registry v83 and release v83. Hand values
-come from track0.py (``probe.hand_return``), not from the publication. The 298
-recorded v83 runs are compared with
+The test here reads the committed tables only. Stage 2A-3 retired the
+thirteen live runners: cores v83 to v85 are gone from the tree. ``box4_cases``
+and the helpers stay because ``tools/recorded_replay.py`` and other modules
+import them. Box 4 on the current core (v1) is
+``tests/test_box4_no_prompt_live.py``.
+
+v85 was package core-calculations v85, registry v83 and release v83. Hand values
+came from track0.py (``probe.hand_return``), not from the publication. The 298
+recorded v83 runs were compared with
 ``tests/fixtures/f1099b_backup_withholding_v83/expected.json`` in place.
 
 Twelve of the 58 Track 0 rows repeat another row's act list, so the live grid
-runs the survivor once and that run asserts the duplicate rows. The grid is 46
+ran the survivor once and that run asserted the duplicate rows. The grid was 46
 published-v85 runs, 11 reuse runs on published v84, and the 298 recorded runs
 (207 identical, 91 restored with present=no, and one of those 91 also run
-unanswered).
+unanswered). The test left here checks that split.
 
 The Track 0 pin is Form 1040 lines 25a-25d, 33, 34 and 37, each blocked line's
 reason sentences and (disposition, code, missing), and the question asked.
-``python3 tests/test_f1099b_box4_only_v85.py`` rewrites the Track 0 fixture from
-the survivor runs and prints the run count and wall time. It does not rewrite
-the 298-run fixture.
-
-Each survivor is one live_coordinate_run. One run is several seconds, over the
-3.0 s fast-lane budget, so this module is live.
+``python3 tests/test_f1099b_box4_only_v85.py`` rewrote the Track 0 fixture from
+the survivor runs while v85 was in the tree. It did not rewrite the 298-run
+fixture. Each survivor was one live_coordinate_run.
 """
 
 from __future__ import annotations
@@ -39,7 +42,8 @@ import pytest
 
 from tests import evidence_loader
 
-# One live_coordinate_run is several seconds, over the 3.0 s fast-lane budget.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]

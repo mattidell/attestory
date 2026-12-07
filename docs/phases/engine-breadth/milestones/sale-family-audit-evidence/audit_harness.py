@@ -15,6 +15,11 @@ would add them to ``packages/tax/loader.py``.
 It reuses only plain act-building functions from ``tests/`` (``_add``,
 ``_introduce``, ``_attested``, ``_finish``, ``_handover``), which read and
 write the act list they are given and nothing else.
+
+Since Stage 2A the tree has one core, v1 (``CURRENT``). The harness reads
+current content through ``tests/core_v1.py``, and its ``_finish`` runs a list
+on v1 and leaves out the retired scalar sale companions. The v81 and v82
+wording above, and in the comments below, describes the audit as it was run.
 """
 
 from __future__ import annotations
@@ -81,9 +86,10 @@ class Core:
         return PublicationSurface(self.releases, self.content / f"published-packages.{self.registry}.json", self.content)
 
 
-# Stage 2A left one core; its registry and release are v1 too. The name
-# is kept because evidence probes import it.
-V81 = Core("v1", "v1", "v1")
+# Stage 2A left one core; its registry and release are v1 too.
+CURRENT = Core("v1", "v1", "v1")
+# The audit's evidence probes still import the published core by this name.
+V81 = CURRENT
 
 
 @contextlib.contextmanager

@@ -45,7 +45,7 @@ def _probe() -> Any:
 @lru_cache(maxsize=None)
 def _run(key: str) -> dict[str, Any]:
     probe = _probe()
-    core = probe.h.V81
+    core = probe.h.CURRENT
     assert core.package_path.name == f"package.core-calculations.{core_v1.PACKAGE_VERSION}.json"
     return dict(probe.observe(core, key))
 

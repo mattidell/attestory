@@ -1,26 +1,31 @@
-"""Core v83 runs the decided Form 1099-B box 4 cases and every pinned return through the coordinator.
+"""Frozen table of removed core v83: the decided Form 1099-B box 4 cases and every pinned return.
 
-v83 is package core-calculations v83, registry v81 and release v81. The bridge
-repair is not taken: a recorded v82 box 4 yes/no does not close the amount.
-Every run goes through ``live_coordinate_run`` and the presentation model on
-the published v83. The v82 sibling of a case is not run again, and the repair
-scratch is not run.
+The test here reads the committed table only. Stage 2A-3 retired the four
+live runners: v82 and v83 are gone from the tree. The helpers stay because
+other modules import them. Box 4 on the current core (v1) is
+``tests/test_box4_no_prompt_live.py``.
+
+v83 was package core-calculations v83, registry v81 and release v81. The
+bridge repair was not taken: a recorded v82 box 4 yes/no does not close the
+amount. Every run went through ``live_coordinate_run`` and the presentation
+model on the published v83. The v82 sibling of a case was not run again, and
+the repair scratch was not run.
 
 - ``track0``: each decided-design Track 0 case (scopes 0, 1, 2, 3, 4, 5 and 7).
-  Scope 0 uses the v83 act list. Scope 1 runs once, on published v83. The
-  published-v82 authority case is omitted.
+  Scope 0 used the v83 act list. Scope 1 ran once, on published v83. The
+  published-v82 authority case was omitted.
 - ``returns``: each of the 213 returns pinned by the sale-family audit, with
   the same act-list corrections that audit uses, compared with its committed
   v82 projection. Answering box 4 as $0 on a sample of the changed returns
-  restores that projection's lines.
+  restored that projection's lines.
 
 The pin is lines 25b, 25d, 33, 34, 35a and 37 (25d and 35a overlaid from the
 full form; the sale-family watch list does not carry them), the other watched
 lines, the attachments, each blocked line's reason sentences, and the watched
 rows.
-Act lists that are the same are run once. The table is
+Act lists that were the same ran once. The table is
 ``tests/fixtures/f1099b_backup_withholding_v83/expected.json``.
-``python3 tests/test_f1099b_backup_withholding_v83.py`` regenerates it.
+``python3 tests/test_f1099b_backup_withholding_v83.py`` regenerated it while v83 was in the tree.
 
 Synthetic demo.* data only.
 """
@@ -43,8 +48,8 @@ import pytest
 
 from tests import evidence_loader
 
-# Each case is one full live_coordinate_run (about 5 to 20 s), so the module is an
-# integration test and runs in the live lane.
+# The tests read the committed table. The module stays in the live lane: its
+# regeneration code drives live_coordinate_run (several seconds a case).
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]

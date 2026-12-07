@@ -1,4 +1,8 @@
-"""An empty covered-flag refusal leaves a recorded block unchanged."""
+"""``covered_flag_block``: an empty covered-flag refusal leaves a recorded block unchanged.
+
+The file was ``tests/test_noncovered_sales_v78_switch.py``. Its tests of the
+v78 switch between removed cores were retired in Stage 2A-3.
+"""
 
 from __future__ import annotations
 

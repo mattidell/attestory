@@ -195,7 +195,7 @@ def _build_acts(
     prior: Mapping[str, float] | None = None,
     w_st_collides_with_direct_st: bool = False,
 ) -> list[dict[str, object]]:
-    """Build act log for package v32 wash-sale route.
+    """Build the act log for the covered wash-sale route; ``_prepare`` finishes it on the current core.
 
     ``w_st`` / ``w_lt`` are lists of (proceeds, basis, adjustment).
     ``direct_st`` / ``direct_lt`` are lists of (proceeds, basis) for 1a/8a.
@@ -833,7 +833,7 @@ def _blocked_blob(result: Any) -> str:
 
 
 def _dual_run(acts: list[dict[str, object]], run_id: str) -> tuple[Any, Any]:
-    """Track 4 Repair 1: run the exact real, checksum-verified v27/v32 content
+    """Track 4 Repair 1: run the current core's checksum-verified content
     this file exercises through both schedulers, on the identical marshalled
     `RunContext` `live_coordinate_run` builds - reproducing its resolve/
     project/marshal steps up to (not including) the record-stream/output-file
@@ -1641,7 +1641,7 @@ def _dependency_removal_surface(
     mutate: tuple[tuple[str, str], Callable[[dict[str, Any]], dict[str, Any]]] | None,
 ) -> tuple[PublicationSurface, dict[str, str], dict[str, str]]:
     """Build a self-consistent, checksum-verified publication surface from the
-    real committed v32 package/citizen corpus (read, never edited), copied
+    current core's committed package and citizen corpus (read, never edited), copied
     into a private `TemporaryDirectory` (never committed) with exactly one
     citizen body optionally mutated. This drives the real `resolve_production_
     package` checksum-verified boundary `live_coordinate_run` uses in
@@ -1767,7 +1767,7 @@ class DependencyRemovalLiveBoundary(unittest.TestCase):
     directly against the compiled graph in
     `docs/prototypes/declarative-validation-substrate/reviews/track-3-2025-migration-and-deletion.md`
     Section 3). A positive control (no mutation) proves the harness itself is
-    faithful - the real v32 package/corpus, re-verified from scratch through
+    faithful - the current package and corpus, re-verified from scratch through
     this test's own private surface, resolves and runs cleanly."""
 
     def test_positive_control_unmutated_surface_resolves(self) -> None:
