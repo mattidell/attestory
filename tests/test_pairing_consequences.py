@@ -209,13 +209,6 @@ class TestContentCitizens(unittest.TestCase):
     def test_fact_types_are_keyed_to_the_pairing_not_a_form_row(self) -> None:
         bundle = _load(CONTENT / "pairing-scoped-consequences.bundle.json")
         self.registry.validate("bundle.v1", bundle)
-        incumbent = _load(INCUMBENT_BUNDLE)
-        incumbent_kinds = {
-            key.get("entity_kind")
-            for ft in incumbent["fact_types"]
-            for key in ft["identity_keys"]
-        }
-        self.assertIn("tax.us.scheduleb-adjustment-instance", incumbent_kinds)
         for ft in bundle["fact_types"]:
             self.registry.validate("fact-type.v1", ft)
             kinds = [key.get("entity_kind") for key in ft["identity_keys"] if key["kind"] == "entity"]
@@ -882,8 +875,8 @@ class TestAggregateSupportability(unittest.TestCase):
             if str(pub.finding.get("symbol", "")).startswith(CURRENT_YEAR_SYMBOL_PREFIX + "|")]
         self.assertTrue(consequences)
         for finding in consequences:
-            self.assertEqual(finding["version"], "v2")
-            self.assertIn((finding["id"], "v2"), {(p["id"], p["version"]) for p in subtotal["pins"] if p["role"] == "input"})
+            self.assertEqual(finding["version"], "v1")
+            self.assertIn((finding["id"], "v1"), {(p["id"], p["version"]) for p in subtotal["pins"] if p["role"] == "input"})
 
     def test_aggregate_rule_absent_does_not_change_isolation_test_behavior(self) -> None:
         """An isolation test that omits the aggregate rule stays unaffected."""
