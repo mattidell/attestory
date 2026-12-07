@@ -301,6 +301,7 @@ Items surfaced during Stage 2A-3 and intentionally deferred until the post-4–7
 5. **Sale question naming (`handoff.md` Q1):** Code that names the specific sale in a question only matches retired per-column sale facts (ADR 0092) and never fires on `v1`. Decide whether to delete or extend to per-sale questions.
 6. **Spouse identification questions on single returns (`handoff.md` Q2):** `v1` asks spouse identification questions on every return; unanswered, the two spouse-TIN credit rules (`ctc.spouse-ssn-or-itin-effective`, `odc.spouse-tin-effective`) stay blocked on 912 of 929 reference returns.
 7. **Question rationales (`handoff.md` Q3):** Re-evaluate the 26 `"no"`-is-material questions (~10 absence-phrased reword candidates, ~16 IRS-phrased eligibility tests) in `docs/plans/question-rationale/report.md` once the Stage 2B standing-assumption design is set.
+8. **Form 1040 line 25b `statementLabel` drop (`rule.form1040-line25b.v11.json` / `presentation_projection.py:951`):** `rule.form1040-line25b.v11.json` evaluates `box4-amounts-ready` before `require_paired` and the runner pins that finding with `origin="assertion"`, causing `_StatementQuestions.targets` to fail closed and drop `statementLabel` on line 25b questions. Guarded by strict `xfail` (`_LINE25B_REGRESSION_XFAIL`, 17 cases) in `tests/test_statement_question_labels_live.py` so fixing it will fail loudly and prompt removing the marker.
 
 ---
 
