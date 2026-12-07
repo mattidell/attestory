@@ -17,6 +17,7 @@ No ``RunContext`` is built by hand.
 from __future__ import annotations
 
 import copy
+import functools
 import json
 from pathlib import Path
 from typing import Any
@@ -352,10 +353,25 @@ def package_for(citizens: list[tuple[dict[str, Any], str]], *,
     return package
 
 
+@functools.cache
+def _schemas() -> DerivationSchemas:
+    return DerivationSchemas()
+
+
+@functools.cache
+def default_material() -> tuple[Any, dict[str, Any]]:
+    """Validate and resolve the default worksheet package once per worker."""
+    package, validation = validate(parts())
+    if not validation.ok:
+        raise AssertionError(validation.issues)
+    material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
+    return material, load_canon(_schemas())
+
+
 def validate(citizens: list[tuple[dict[str, Any], str]], **kwargs: Any) -> tuple[dict[str, Any], PackageValidation]:
     package = package_for(citizens, **kwargs)
     corpus = {(citizen["id"], citizen["version"]): citizen for citizen, _role in citizens}
-    return package, validate_package(package, corpus, DerivationSchemas())
+    return package, validate_package(package, corpus, _schemas())
 
 
 # ---------------------------------------------------------------------------
@@ -422,15 +438,18 @@ class _Graph:
         self.package = package
 
 
-def marshal(citizens: list[tuple[dict[str, Any], str]], rows: list[dict[str, Any]], *,
+def marshal(citizens: list[tuple[dict[str, Any], str]] | None, rows: list[dict[str, Any]], *,
             closed: bool = True, run_id: str = "demo.run.adr0077-worksheet") -> RunContext:
-    package, validation = validate(citizens)
-    if not validation.ok:
-        raise AssertionError(validation.issues)
+    if citizens is None:
+        material, canon = default_material()
+    else:
+        package, validation = validate(citizens)
+        if not validation.ok:
+            raise AssertionError(validation.issues)
+        material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
+        canon = load_canon(_schemas())
     state, current = world(rows, closed=closed)
-    material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
     rules, parameters, families, mappings, fact_types, bindings, collect_names = material
-    schemas = DerivationSchemas()
     return marshal_run_context(
         run_id=run_id,
         state=state,  # type: ignore[arg-type]
@@ -442,7 +461,7 @@ def marshal(citizens: list[tuple[dict[str, Any], str]], rows: list[dict[str, Any
         ),
         rules=rules,
         parameters=parameters,
-        canon=load_canon(schemas),
+        canon=canon,
         adoption_pin=ADOPTION_PIN,
         governance_pins=GOVERNANCE_PINS,
         family_declarations=families,
@@ -457,7 +476,7 @@ def marshal(citizens: list[tuple[dict[str, Any], str]], rows: list[dict[str, Any
 
 
 def both_runners(ctx: RunContext) -> tuple[RunResult, RunResult]:
-    schemas = DerivationSchemas()
+    schemas = _schemas()
     return run(ctx, schemas), run_reference(ctx, schemas)
 
 

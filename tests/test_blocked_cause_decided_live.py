@@ -91,6 +91,15 @@ def _base_saved() -> dict[str, Any]:
 
 
 @cache
+def _without_box7_saved() -> dict[str, Any]:
+    """No positive box 7, with age/blindness and FTC election/scopes left out."""
+    base = base_return()
+    ftc = {fact for fact in _fact_types(base) if fact.startswith(FTC_PREFIX)}
+    acts = _drop(base, set(TAXPAYER_FACTS) | ftc)
+    return _coordinate("without-box7", acts, (*TAXPAYER_FACTS, FTC_PREFIX))
+
+
+@cache
 def _foreign_saved() -> dict[str, Any]:
     """Box 7 of 40 on a closed family, with the election and scopes left out."""
     acts = _drop(base_return(), {P + "f1099div.7.source-closure"})
@@ -179,7 +188,7 @@ def test_positive_box_7_names_the_election_and_scope_in_round_one() -> None:
 
 
 def test_only_positive_box_7_opens_the_election_and_scope_questions() -> None:
-    without_box7 = _base_saved()
+    without_box7 = _without_box7_saved()
     assert not set(_ftc_causes()) & set(_missing(without_box7, FTC))
     assert not _ftc_questions() & _questions(without_box7, "schedule3.line-1")
 

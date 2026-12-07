@@ -86,7 +86,7 @@ def _selection_rule() -> dict[str, Any]:
     return rule
 
 
-class RuleArtifactV13(unittest.TestCase):
+class RuleArtifactV1(unittest.TestCase):
     def setUp(self) -> None:
         self.schemas = DerivationSchemas()
 
@@ -198,7 +198,7 @@ class RuleArtifactV13(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             self.schemas.validate_declared(rule)
 
-class ArtifactPackageV35(unittest.TestCase):
+class ArtifactPackageV1(unittest.TestCase):
     def _package(self, schema: str, member_schema: str) -> dict[str, Any]:
         return {
             "schema": schema,

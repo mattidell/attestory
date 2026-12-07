@@ -14,8 +14,8 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 | tests/derivation/test_adr0077_schema_versions.py::ArtifactPackageV35::test_v35_copies_v34_admissions | Compares removed package schema files. | Nothing needed (history). |
 | tests/derivation/test_adr0077_schema_versions.py::DerivedEntryPinSuccessors::test_derived_finding_v3_copies_v2_otherwise | Compares removed derived-finding schema files. | `test_derived_origin_is_admitted`. |
 | tests/derivation/test_adr0077_schema_versions.py::DerivedEntryPinSuccessors::test_derivation_record_v10_copies_v9_otherwise | Compares removed derivation-record schema files. | `test_derived_origin_is_admitted_on_a_record`. |
-| tests/derivation/test_date_compare.py::DateCompareSchemaAdmission::test_v13_rejects_the_same_rule_body | A refusal only the removed rule schema had. | `test_v14_rule_with_date_compare_validates` (current rule schema). |
-| tests/derivation/test_date_compare.py::DateCompareSchemaAdmission::test_artifact_package_v35_still_rejects_rule_artifact_v14 | A refusal only the removed package schema had. | `test_artifact_package_v36_admits_rule_artifact_v14`. |
+| tests/derivation/test_date_compare.py::DateCompareSchemaAdmission::test_v13_rejects_the_same_rule_body | A refusal only the removed rule schema had. | `test_v1_rule_with_date_compare_validates` (current rule schema). |
+| tests/derivation/test_date_compare.py::DateCompareSchemaAdmission::test_artifact_package_v35_still_rejects_rule_artifact_v14 | A refusal only the removed package schema had. | `test_artifact_package_v1_admits_rule_artifact_v1`. |
 | tests/derivation/test_artifact_package_v28.py::ArtifactPackageV28Schema::test_v26_still_rejects_a_v8_member | A refusal only the removed package schema had. | `test_committed_example_validates`. |
 | tests/derivation/test_artifact_package_v28.py::ArtifactPackageV28Schema::test_v26_manifest_entry_unchanged_and_v28_published | Pins removed manifest entries. | Nothing needed (history). |
 | tests/derivation/test_derivation_record_v9.py::DerivationRecordV9Schema::test_v8_manifest_entry_unchanged_and_v9_published | Pins removed manifest entries. | Nothing needed (history). |
@@ -48,13 +48,19 @@ pointed at `v1`. The ADR 0077 worksheet fixture loads citizens through
 
 | Listed test | Now |
 | --- | --- |
-| test_adr0077_schema_versions.py::RuleArtifactV13::test_shared_key_count_is_valid_on_v13_and_rejected_on_v12 | `test_shared_key_count_is_valid` (the predecessor rejection dropped). |
-| test_adr0077_schema_versions.py::ArtifactPackageV35::test_v13_member_must_be_admitted | `test_member_schema_must_be_admitted` (admitted schemas omit `rule-artifact.v1`). |
+| test_adr0077_schema_versions.py::RuleArtifactV13::test_shared_key_count_is_valid_on_v13_and_rejected_on_v12 | `RuleArtifactV1::test_shared_key_count_is_valid` (class renamed off v13; predecessor rejection dropped). |
+| test_adr0077_schema_versions.py::ArtifactPackageV35::test_v13_member_must_be_admitted | `ArtifactPackageV1::test_member_schema_must_be_admitted` (class renamed off v35; admitted schemas omit `rule-artifact.v1`). |
 | test_adr0077_schema_versions.py::DerivedEntryPinSuccessors::test_derived_finding_v3_admits_derived_origin_and_v2_does_not | `test_derived_origin_is_admitted` (version `v1`; `inferred` still rejected). |
 | test_adr0077_schema_versions.py::DerivedEntryPinSuccessors::test_derivation_record_v10_admits_derived_origin_and_v9_does_not | `test_derived_origin_is_admitted_on_a_record` (`inferred` still rejected). |
 | test_artifact_package_v28.py::ArtifactPackageV28Schema::test_v8_member_requires_admitted_schemas_entry | `test_member_schema_must_be_admitted`. |
 | test_rule_artifact_v17.py::test_v17_accepts_only_nonempty_unique_declared_names | Loads the current Schedule D line 3 rule through `content_path`. |
 | test_date_compare.py::DateCompareSchemaAdmission::test_v13_content_is_unaffected_shared_key_count_still_validates | `test_shared_key_count_still_validates` (unlisted; the predecessor comment dropped). |
+| test_date_compare.py::DateCompareSchemaAdmission::test_v14_rule_with_date_compare_validates | `test_v1_rule_with_date_compare_validates`. |
+| test_date_compare.py::DateCompareSchemaAdmission::test_artifact_package_v36_admits_rule_artifact_v14 | `test_artifact_package_v1_admits_rule_artifact_v1`. |
+| test_date_compare.py::DateComparePackageSchemaInheritance::test_v36_rejects_a_dangling_entrypoint_version_the_same_as_v35 | `test_v1_package_rejects_a_dangling_entrypoint_version` (duplicate v1 loop collapsed). |
+| test_date_compare.py::DateComparePackageSchemaInheritance::test_v36_rejects_a_misplaced_linenote_the_same_as_v35 | `test_v1_package_rejects_a_misplaced_linenote` (duplicate v1 loop collapsed). |
+| test_date_compare.py::DateCompareLiveCoordinator::test_v13_rule_body_is_unaffected_on_a_v13_surface | `test_numeric_compare_rule_body_is_unaffected`. |
+| test_presence_selection_subject_reads.py::WorksheetValidates::test_the_track_1a4_declaration_validates_as_v13_in_a_v35_package | `test_the_track_1a4_declaration_validates_in_a_v1_package`. |
 | test_subject_relationship_declarations.py::test_v11_rejected_as_member_of_v31_accepted_on_v32 | `test_a_subject_rule_is_a_member_of_the_current_package_schema` (accept on `artifact-package.v1`). |
 | test_declarative_validation_runtime.py::test_unclosed_family_blocks_absent | Still asserts a block. The code is `SOURCE_SET_UNCLOSED` (`BLOCK_CLOSURE`). |
 | test_schema_version_dispatch_boundaries.py::test_selected_core_package_has_no_unsupported_members | Loads `tests.core_v1.PACKAGE` (`package.core-calculations.v1.json`). |
@@ -133,7 +139,7 @@ No tests retired in this slice. Loaded example copies (not the shared JSON) now 
 | MFS before statement reads | no effective facts | the five effective facts answered `yes`; code stays `SLI_MFS_INELIGIBLE` | The path can reach filing status. Statement reads stay unpinned. |
 | package containment bad op | `multiply` | `not-an-operation` | `multiply` is a legal operation on the current rule schema. |
 | track 2 line 2b | old composition | taxable interest and rounded line 2b `65` | 10 + 20 + 30 + 5 on the current families. An unclosed non-form family leaves the total unpublished. |
-| single wages 50,000 | standard `15000` | standard and line 12e `15750`, taxable `34250`, tax `3875` | Reference `demo/coverage/wages-50000`. The 15,000 figure is the pre-2025 parameter. |
+| single wages 50,000 | standard `15000` | standard and line 12e `15750`, taxable `34250`, tax `3875` | Reference `demo/coverage/wages-50000`. The $15,000 figure is the original 2025 standard deduction before OBBBA. |
 | joint, spouse 65 or older, wages 50,000 | old standard | standard and line 12e `33100`, Schedule 1-A `6000`, taxable `10900`, tax `1093` | Age chart (31,500 + 1,600) plus the senior deduction. Spouse valid-SSN is `yes`, which line 36b requires. |
 | single, 65 or older and blind, wages 50,000 | old standard | standard and line 12e `19750`, Schedule 1-A `6000`, taxable `24250`, tax `2675` | Age chart (15,750 + 4,000) plus the senior deduction. Taxpayer valid-SSN is `yes`. |
 | itemized, wages 120,000, Form 1098 24,000 | old line 12 | standard `15750`, line 12e `24000`, taxable `96000`, tax `16040` | Reference `demo/coverage/mortgage-24000`. |
@@ -161,7 +167,7 @@ direct assertions on the v1 result.
 | tests/test_box7_reason_polish_package.py::test_each_v3_check_changes_only_version_and_wording | Diffed removed v2 and v3 check files. | `test_named_line_wording` in `tests/test_box7_reason_polish_live.py` asserts the current wording. |
 | tests/test_box7_reason_polish_package.py::test_core_v125_pins_those_checks_and_keeps_the_rest | Diffed removed packages v124 and v125. | Nothing needed (history). |
 | tests/test_box7_reason_polish_package.py::test_registry_and_release_v123_append_the_successor | Removed registry and release files. | Nothing needed (history). |
-| tests/test_capture_once_inventory_v114_live.py::test_published_successor_matches_pinned_line25b_provenance_and_lifecycle_controls | Replayed committed v114 controls through the evidence probe on removed cores. | `test_statement_box4_and_residual_box4_stay_separate` on v1. |
+| tests/test_capture_once_inventory_v114_live.py::test_published_successor_matches_pinned_line25b_provenance_and_lifecycle_controls | Replayed committed v114 controls through the evidence probe on removed cores. | Direct v1 controls in the same file: `test_residual_box4_amount_only_inference_precedence_and_correction` (silent, amount-only inference & pins, zero-only, explicit-no precedence, correction to zero), `test_residual_box4_retraction_displaces_derived_findings_within_one_history` (single-history retraction & `workspace_currency` displacement), and `test_statement_box4_and_residual_box4_stay_separate`. |
 
 ### Renamed
 
@@ -204,16 +210,27 @@ edited.
 | Test | Why | What covers the invariant now |
 | --- | --- | --- |
 | tests/test_broad_answers_prove_v115_live.py::test_every_applied_narrow_is_covered | Checked the test's key list against the removed-core probe. | Nothing needed. |
-| tests/test_broad_answers_prove_v115_live.py::test_published_successor_reproduces_pinned_provenance | Replayed every probe case on v115 and compared it to committed v115 provenance and to v114. | The three v1 tests in the same file (a proving source settles the narrower question; a non-proving one does not). |
+| tests/test_broad_answers_prove_v115_live.py::test_published_successor_reproduces_pinned_provenance | Replayed every probe case on v115 and compared it to committed v115 provenance and to v114. | Direct v1 tests in the same file: `test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source`, `test_broad_answer_no_proving_value_provenance_and_lifecycle` (explicit-answer precedence, exact proof pins including short-circuit order, correction, and retraction), `test_grouped_sli_question_keeps_both_unanswered_members`, `test_part_ii_b_line_22_reads_the_settled_line_15`, and the territorial tests. |
 | tests/test_broad_answers_prove_v115_live.py::test_resolving_adopted_v115_history_keeps_saved_results | Resolved a v115 adoption over v114 and v113 histories. | Nothing needed (history). |
 | tests/test_broad_answers_prove_v115_live.py::test_pinned_provenance_holds_the_contracts | Checked the committed v115 replay controls file. | Nothing needed (history). |
 
 ### Added
 
-`test_answered_exclusion_publishes_schedule_8812_magi` (ctc, odc): the
-territorial returns publish Schedule 8812 lines 2d and 3 once the child tax
-credit exclusion is answered, so the territorial test's blocked lines are
-caused by that missing answer and not by an incomplete return.
+- `test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source` and
+  `test_broad_answer_no_proving_value_provenance_and_lifecycle` in
+  `tests/test_broad_answers_prove_v115_live.py`: direct v1 checks for
+  explicit-answer precedence, exact proof pins (single- and multi-source
+  short-circuit order, `"yes"`- and `"no"`-proving sources), correction, and
+  retraction.
+- `test_answered_exclusion_publishes_schedule_8812_magi` (ctc, odc): the
+  territorial returns publish Schedule 8812 lines 2d and 3 once the child tax
+  credit exclusion is answered, so the territorial test's blocked lines are
+  caused by that missing answer and not by an incomplete return.
+- `test_residual_box4_amount_only_inference_precedence_and_correction` and
+  `test_residual_box4_retraction_displaces_derived_findings_within_one_history`
+  in `tests/test_capture_once_inventory_v114_live.py`: direct v1 checks for
+  residual Form 1099-B box 4 amount-only inference, exact pins, explicit-no
+  precedence, correction to zero, and single-history retraction displacement.
 
 ### Expected values
 

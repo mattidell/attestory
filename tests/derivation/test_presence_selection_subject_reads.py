@@ -1,7 +1,7 @@
 """ADR 0077 Parts 3 and 4 at runtime: presence selection with same-run subject reads.
 
-The Track 1a-4 worksheet declaration is a real ``rule-artifact.v13`` rule in
-an ``artifact-package.v35`` package (``adr0077_worksheet_fixture``). Every
+The Track 1a-4 worksheet declaration is a real ``rule-artifact.v1`` rule in
+an ``artifact-package.v1`` package (``adr0077_worksheet_fixture``). Every
 runtime case goes through package validation, resolution, marshalling from
 a kernel state, and both runners, which must agree on values, pins, and
 blocked rows. Only the guard cases at the end edit a marshalled rule, to
@@ -11,6 +11,7 @@ reach contract failures package validation already refuses.
 from __future__ import annotations
 
 import copy
+import functools
 import unittest
 import pytest
 from typing import Any
@@ -19,13 +20,20 @@ from packages.derivation.runner import RunContext, RunResult
 from tests.derivation import adr0077_worksheet_fixture as fx
 
 
+def setUpModule() -> None:
+    # Validate and resolve the default worksheet package once per module/worker
+    # so individual fast-lane runtime cases reuse it instead of paying cold
+    # schema validation of the real worksheet citizen inside each timed call.
+    fx.default_material()
+
+
 def codes(validation: Any) -> list[str]:
     return [issue.code for issue in validation.issues]
 
 
 def run_case(rows: list[dict[str, Any]], citizens: list[tuple[dict[str, Any], str]] | None = None,
              **kwargs: Any) -> tuple[RunResult, RunResult]:
-    ctx = fx.marshal(citizens or fx.parts(), rows, **kwargs)
+    ctx = fx.marshal(citizens, rows, **kwargs)
     return fx.both_runners(ctx)
 
 
@@ -38,11 +46,11 @@ class Agreeing(unittest.TestCase):
         self.assertEqual(fx.signature(forward), fx.signature(reference))
 
 
-@pytest.mark.live  # Each case validates a whole v35 package; near the fast-lane budget on the CI runner.
+@pytest.mark.live  # Each case validates a whole v1 package; near the fast-lane budget on the CI runner.
 class WorksheetValidates(unittest.TestCase):
     """Part 4 "Validation" and Part 3 "Validation" on the real declaration."""
 
-    def test_the_track_1a4_declaration_validates_as_v13_in_a_v35_package(self) -> None:
+    def test_the_track_1a4_declaration_validates_in_a_v1_package(self) -> None:
         _package, validation = fx.validate(fx.parts())
         self.assertTrue(validation.ok, validation.issues)
 
@@ -280,8 +288,9 @@ class ActivityOnlySource(Agreeing):
         )
 
 
+@functools.cache
 def _marshalled() -> RunContext:
-    return fx.marshal(fx.parts(), fx.case_rows("old-only"))
+    return fx.marshal(None, fx.case_rows("old-only"))
 
 
 def _with_worksheet(ctx: RunContext, edit: Any) -> RunContext:
