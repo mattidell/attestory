@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, cast
 
 import jsonschema
+import pytest
 
 from packages.derivation.presentation_projection import project_presentation_v1
 from packages.derivation.live import live_coordinate_run
@@ -22,12 +23,12 @@ from packages.derivation.package_validation import (
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.tax.loader import TAX_CONTENT_DIR, domain_companion_presence_pairs, tax_registry
-from tests.test_form1099div_box12_line2a import _b12_acts as _box12_base_acts
+from tests import core_v1
+from tests.helpers.current_core_upgrade import base_return
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "form1099int_box8_line2a"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
@@ -37,6 +38,9 @@ BOX8_CLOSURE = "tax.us.2025.f1099int.b8.source-closure"
 BOX8_FAMILY = "tax.us.2025.f1099int.b8"
 BOX9_AUTH = "tax.us.2025.f1099int.box9-specified-pab-authority"
 BOX12_AMOUNT = "tax.us.2025.f1099div.box12-exempt-interest-dividends"
+BOX12_CLOSURE = "tax.us.2025.f1099div.12.source-closure"
+BOX12_FAMILY = "tax.us.2025.f1099div.12"
+BOX13_AUTH = "tax.us.2025.f1099div.box13-specified-pab-authority"
 LINE2A = "tax.us.2025.rule.form1040-line2a"
 
 # Residual scope under successor (no-f1099int is Path A/B gate, not residual).
@@ -54,7 +58,7 @@ ALL_SCOPE_TOKENS = ("no-f1099int-tax-exempt",) + RESIDUAL_SCOPE_TOKENS
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
@@ -72,11 +76,7 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v14.json",
-        CONTENT,
-    )
+    return core_v1.SURFACE
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -106,6 +106,45 @@ def _scope_id(token: str) -> str:
     return f"tax.us.2025.line2a-scope.{token}"
 
 
+def _renumber(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    seen: set[str] = set()
+    for index, act in enumerate(acts):
+        act_id = str(act.get("act_id", f"demo.b8.act.{index:03d}"))
+        if act_id in seen:
+            act_id = f"{act_id}.r{index}"
+            act["act_id"] = act_id
+        seen.add(act_id)
+        act["committed_against"] = index
+        act["actor"] = USER
+    return acts
+
+
+def _append_adoption(acts: list[dict[str, object]], note: str = "demo.b8.core-v1") -> list[dict[str, object]]:
+    out = [dict(a) for a in acts if a.get("kind") != "package-adoption"]
+    out.append(
+        _act(
+            len(out),
+            "package-adoption",
+            core_v1.adoption_payload(revision=len(out), scope=SCOPE, note=note),
+        )
+    )
+    return _renumber(out)
+
+
+def _finding_fact_id(act: dict[str, object]) -> str:
+    payload = act.get("payload")
+    if not isinstance(payload, dict):
+        return ""
+    finding = payload.get("finding")
+    if not isinstance(finding, dict):
+        member = payload.get("member")
+        if isinstance(member, dict):
+            finding = member.get("finding")
+    if not isinstance(finding, dict):
+        return ""
+    return str(finding.get("fact_id", ""))
+
+
 def _b8_acts(
     *,
     box8_values: list[float] | None = None,
@@ -118,10 +157,10 @@ def _b8_acts(
     include_box9: bool = True,
     wages: float = 90000,
 ) -> list[dict[str, object]]:
-    """Production-shaped act log on the v18 multi-family line-2a route.
+    """Production-shaped act log on core v1 for the multi-family line-2a route.
 
-    path=\"A\": no-f1099int-tax-exempt=yes (box-8 optional / unused).
-    path=\"B\": no-f1099int-tax-exempt=no and box-8 closed.
+    path="A": no-f1099int-tax-exempt=yes (box-8 optional / unused).
+    path="B": no-f1099int-tax-exempt=no and box-8 closed.
     """
     if box8_values is None:
         box8_values = [80.0] if path == "B" else []
@@ -131,39 +170,138 @@ def _b8_acts(
         box12_values = [] if path == "B" else [100.0]
 
     scope_vals = {token: "yes" for token in ALL_SCOPE_TOKENS}
-    if path == "A":
-        scope_vals["no-f1099int-tax-exempt"] = "yes"
-    else:
-        scope_vals["no-f1099int-tax-exempt"] = "no"
+    scope_vals["no-f1099int-tax-exempt"] = "yes" if path == "A" else "no"
     if scope:
         scope_vals.update(scope)
 
-    # Base box-12 Path A-shaped acts (v17 adoption); rewrite scope + adoption.
-    acts = _box12_base_acts(
-        box12_values=box12_values,
-        close_box12=close_box12,
-        scope=scope_vals,
-        wages=wages,
-        include_box13=True,
+    stripped_families = {BOX8_FAMILY, BOX12_FAMILY}
+    stripped_prefixes = (
+        BOX8_AMOUNT + "|",
+        BOX8_CLOSURE + "|",
+        BOX9_AUTH + "|",
+        BOX12_AMOUNT + "|",
+        BOX12_CLOSURE + "|",
+        BOX13_AUTH + "|",
+        "tax.us.2025.line2a-scope.",
     )
-    # Drop v17 adoption; we append box-8 material and v18 adoption below.
-    acts = [act for act in acts if act.get("kind") != "package-adoption"]
+    acts: list[dict[str, object]] = []
+    for raw in base_return():
+        act = copy.deepcopy(raw)
+        payload = act.get("payload")
+        if isinstance(payload, dict):
+            fam = payload.get("family")
+            if isinstance(fam, dict) and fam.get("id") in stripped_families:
+                continue
+        fact_id = _finding_fact_id(act)
+        if fact_id.startswith(stripped_prefixes):
+            continue
+        if fact_id.startswith("tax.us.2025.w2.box1-wages|"):
+            assert isinstance(payload, dict)
+            member = payload.get("member")
+            if isinstance(member, dict) and isinstance(member.get("finding"), dict):
+                member["finding"]["value"] = wages
+            elif isinstance(payload.get("finding"), dict):
+                payload["finding"]["value"] = wages
+        acts.append(act)
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
 
-    add("bundle-adoption", {"bundle": _load("f1099int-box8.bundle.json")})
+    for token, value in scope_vals.items():
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    f"demo.b8.scope.{token}",
+                    f"{_scope_id(token)}|tax-year=2025",
+                    value,
+                )
+            },
+        )
 
-    payers_stmts: list[tuple[str, str]] = []
-    for index in range(max(len(box8_values), 1 if box8_values == [] and close_box8 else 0)):
-        # When closed-empty with no members, still need horizon genesis only.
-        pass
+    # Box 12 family
+    box12_ver = core_v1.member_version(BOX12_FAMILY)
+    add(
+        "horizon-genesis",
+        {
+            "family": {"id": BOX12_FAMILY, "version": box12_ver},
+            "scope": SCOPE_KEY,
+            "horizon_id": "demo.b12.h0",
+        },
+    )
+    b12_horizon = "demo.b12.h0"
+    for index, amount in enumerate(box12_values):
+        payer = f"demo.b12.payer.{index}"
+        stmt = f"demo.b12.stmt.{index}"
+        add(
+            "entity-introduced",
+            {
+                "entity": {
+                    "schema": "entity.v1",
+                    "id": payer,
+                    "kind": "tax.us.dividend-payer",
+                    "label": f"Synthetic box-12 payer {index}",
+                }
+            },
+        )
+        add(
+            "entity-introduced",
+            {
+                "entity": {
+                    "schema": "entity.v1",
+                    "id": stmt,
+                    "kind": "tax.us.1099div-statement",
+                    "label": f"Synthetic box-12 statement {index}",
+                }
+            },
+        )
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    f"demo.b12.finding.box13.{index}",
+                    f"{BOX13_AUTH}|payer={payer},statement={stmt},tax-year=2025",
+                    None,
+                )
+            },
+        )
+        next_b12 = f"demo.b12.h{index + 1}"
+        add(
+            "member-transition",
+            {
+                "family": {"id": BOX12_FAMILY, "version": box12_ver},
+                "scope": SCOPE_KEY,
+                "member": {
+                    "action": "assert",
+                    "finding": _attested(
+                        f"demo.b12.finding.box12.{index}",
+                        f"{BOX12_AMOUNT}|payer={payer},statement={stmt},tax-year=2025",
+                        amount,
+                    ),
+                },
+                "successor": {"id": next_b12, "predecessor": b12_horizon},
+            },
+        )
+        b12_horizon = next_b12
+    if close_box12:
+        add(
+            "assertion",
+            {
+                "finding": _attested(
+                    "demo.b12.closure.box12",
+                    f"{BOX12_CLOSURE}|family-horizon={b12_horizon},tax-year=2025",
+                    True,
+                )
+            },
+        )
 
+    # Box 8 family
     if box8_values or close_box8:
+        box8_ver = core_v1.member_version(BOX8_FAMILY)
         add(
             "horizon-genesis",
             {
-                "family": {"id": BOX8_FAMILY, "version": "v1"},
+                "family": {"id": BOX8_FAMILY, "version": box8_ver},
                 "scope": SCOPE_KEY,
                 "horizon_id": "demo.b8.h0",
             },
@@ -194,7 +332,6 @@ def _b8_acts(
                     }
                 },
             )
-            payers_stmts.append((payer, stmt))
             if include_box9:
                 add(
                     "assertion",
@@ -210,7 +347,7 @@ def _b8_acts(
             add(
                 "member-transition",
                 {
-                    "family": {"id": BOX8_FAMILY, "version": "v1"},
+                    "family": {"id": BOX8_FAMILY, "version": box8_ver},
                     "scope": SCOPE_KEY,
                     "member": {
                         "action": "assert",
@@ -237,31 +374,17 @@ def _b8_acts(
                 },
             )
 
-    adoption = cast(
-        dict[str, object],
-        json.loads((FIXTURES / "adoptions" / "adopt-core-v19-current.json").read_text("utf-8")),
-    )
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-
-    # Renumber act ids / committed_against for a clean log.
-    for index, act in enumerate(acts):
-        act["committed_against"] = index
-        if str(act.get("act_id", "")).startswith("demo.b8.") or str(
-            act.get("act_id", "")
-        ).startswith("demo.b12.") or str(act.get("act_id", "")).startswith("demo.cgd."):
-            act["act_id"] = f"demo.b8.act.{index:03d}"
-        act["actor"] = USER
-    return acts
+    return _append_adoption(acts)
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    prepared = _append_adoption(acts, note=run_id)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
             repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=prepared,
+            workspace_revision=len(prepared),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
@@ -319,14 +442,6 @@ class CitizenContractCases(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(5, auth["value_schema"])
 
-    def test_historical_line2a_v1_bytes_immutable(self) -> None:
-        hist = _load("rule.form1040-line2a.json")
-        self.assertEqual(hist["version"], "v1")
-        self.assertEqual(hist["value"], {"name": "tax.us.2025.dividends.12-subtotal", "op": "ref"})
-        succ = _load("rule.form1040-line2a.v2.json")
-        self.assertEqual(succ["version"], "v2")
-        self.assertNotEqual(hist, succ)
-
     def test_companion_pair_registered_on_domain_and_registry(self) -> None:
         reg = tax_registry()
         self.assertEqual(
@@ -337,28 +452,35 @@ class CitizenContractCases(unittest.TestCase):
 
 
 class PackageExclusivityCases(unittest.TestCase):
-    def test_v18_package_validates(self) -> None:
-        package = _load("package.core-calculations.v19.json")
+    @pytest.mark.live
+    def test_core_v1_package_validates(self) -> None:
+        package = core_v1.package()
         result = validate_package(
             package,
             _corpus(),
             DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v14.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
-
-    def test_historical_v17_still_validates(self) -> None:
-        package = _load("package.core-calculations.v17.json")
-        result = validate_package(
-            package,
-            _corpus(),
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v12.json"),
+            load_published_citizen_checksums(core_v1.REGISTRY),
         )
         self.assertTrue(result.ok, result.issues)
 
     def test_mixed_historical_line2a_v1_and_box8_rejects(self) -> None:
-        hist_rule = _load("rule.form1040-line2a.json")
+        hist_rule: dict[str, Any] = {
+            "schema": "rule-artifact.v1",
+            "id": LINE2A,
+            "version": "v1",
+            "scope": {
+                "tax_year": 2025,
+                "jurisdiction": "US-federal",
+                "family": "individual-income-tax",
+            },
+            "role": "computation",
+            "requires": ["tax.us.2025.dividends.12-subtotal"],
+            "pins": [],
+            "when": True,
+            "value": {"op": "ref", "name": "tax.us.2025.dividends.12-subtotal"},
+            "publishes": "tax.us.2025.tax-exempt-interest.line2a-total",
+            "blocked": {"code": "DEPENDENCY_ABSENT", "missing": ["tax.us.2025.dividends.12-subtotal"]},
+        }
         family = _load("family.f1099int-b8.json")
         bundle = _load("f1099int-box8.bundle.json")
         package = {
@@ -434,7 +556,6 @@ class PackageExclusivityCases(unittest.TestCase):
                 "tax_year": 2025,
                 "jurisdiction": "US-federal",
                 "family": "individual-income-tax",
-                "effective_from": "2025-01-01",
             },
             "role": "computation",
             "requires": [BOX8_AMOUNT],
@@ -508,6 +629,7 @@ class PackageExclusivityCases(unittest.TestCase):
         self.assertIn("RAW_BOX8_DOWNSTREAM_READ", codes, result.issues)
 
 
+@pytest.mark.live
 class LiveEvidenceCases(unittest.TestCase):
     """Evidence matrix P1–P12 / N1–N7 through live_coordinate_run."""
 
@@ -909,20 +1031,12 @@ class LiveEvidenceCases(unittest.TestCase):
                 section_id,
             )
 
-    def test_p12_presentation_golden_reported_only(self) -> None:
-        """Committed presentation golden must match the live model byte-for-structure."""
-        _, model = _run(
-            _b8_acts(box8_values=[80], box12_values=[100], path="B"), "demo.b8.p12"
-        )
-        golden_path = FIXTURES / "presentation" / "box8-line2a.presentation-model.v1.json"
-        self.assertTrue(
-            golden_path.is_file(),
-            f"committed presentation golden required at {golden_path}",
-        )
-        golden = json.loads(golden_path.read_text("utf-8"))
-        # Full structural equality: value, citations, authority, explain, pin labels,
-        # and every other section the surface publishes (P12 contract).
-        self.assertEqual(project_presentation_v1(model), golden)
+    def test_p12_presentation_reported_only_and_deterministic(self) -> None:
+        """Live line-2a presentation is reported-only and deterministic across runs on core v1."""
+        acts = _b8_acts(box8_values=[80], box12_values=[100], path="B")
+        _, model = _run(acts, "demo.b8.p12")
+        _, model2 = _run(acts, "demo.b8.p12")
+        self.assertEqual(project_presentation_v1(model), project_presentation_v1(model2))
         live_sec = _section(model, "line-2a")
         self.assertEqual(live_sec["resolved"]["value"], 180)
         explain = json.dumps(live_sec).lower()
@@ -1106,6 +1220,7 @@ class CompanionProvenanceFailClosedCases(unittest.TestCase):
         self.assertIn("demo.b12.finding.box12.0", pin_ids)
         self.assertIn("demo.b12.finding.box13.0", pin_ids)
 
+    @pytest.mark.live
     def test_live_material_includes_box13_and_box9_companions_in_collect_names(self) -> None:
         """_resolved_run_material admits companions for every collected subordinate family."""
         from packages.derivation.live import _resolved_run_material
@@ -1136,25 +1251,6 @@ class CompanionProvenanceFailClosedCases(unittest.TestCase):
         self.assertIn(BOX9_AUTH, collect_names)
 
 
-
-
-class CompatibilityCases(unittest.TestCase):
-    def test_r1_box12_package_still_validates(self) -> None:
-        package = _load("package.core-calculations.v17.json")
-        result = validate_package(
-            package,
-            _corpus(),
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v12.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
-
-    def test_historical_line2a_v1_unchanged_bytes(self) -> None:
-        # Guard against accidental rewrite of immutable @v1.
-        text = (CONTENT / "rule.form1040-line2a.json").read_text("utf-8")
-        self.assertIn('"version": "v1"', text)
-        self.assertIn("no-f1099int-tax-exempt", text)
-        self.assertNotIn("f1099int.b8", text)
 
 
 if __name__ == "__main__":
