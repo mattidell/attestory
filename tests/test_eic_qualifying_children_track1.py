@@ -16,12 +16,16 @@ from typing import Any, cast, Mapping
 
 import unittest
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 from tests.test_refund_or_amount_owed_track1 import (
     CONTENT,
     RELEASE_DIR,
@@ -29,27 +33,16 @@ from tests.test_refund_or_amount_owed_track1 import (
     USER,
     _act,
     _attested,
-    _finish,
     _load,
     _sdd,
     _value,
 )
-from tests.test_earned_income_credit_track1 import (
-    PACKAGE_V53,
-    REGISTRY_V51,
-    RELEASE_V51,
-    SURFACE_V53,
-    _closure,
-)
+from tests.test_earned_income_credit_track1 import _closure
 
-PACKAGE_V54 = CONTENT / "package.core-calculations.v54.json"
-REGISTRY_V52 = CONTENT / "published-packages.v52.json"
-RELEASE_V52 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v52.json"
-SURFACE_V54 = PublicationSurface(RELEASE_DIR, REGISTRY_V52, CONTENT)
-ADOPTION_V54 = (
-    ROOT
-    / "packages/sample_data/earned_income_credit/adoptions/adopt-core-v54-current.json"
-)
+PACKAGE_V54 = core_v1.PACKAGE
+REGISTRY_V52 = core_v1.REGISTRY
+RELEASE_V52 = core_v1.RELEASE
+SURFACE_V54 = core_v1.SURFACE
 
 YEAR = "2025"
 CHILD_KIND = "tax.us.eic-child"
@@ -108,20 +101,18 @@ def _eic_missing(blocked: list[dict[str, Any]]) -> list[str]:
 def _eic_blocked(blocked: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
         row for row in blocked
-        if str(row.get("artifact_id", "")).startswith("tax.us.2025.rule.eic")
-        or any(str(m).startswith("tax.us.2025.eic") for m in row.get("missing", []))
+        if str(row.get("artifact_id", "")).startswith(("tax.us.2025.rule.eic", "tax.us.2025.rule.dtb-child"))
+        or any(str(m).startswith(("tax.us.2025.eic", "tax.us.2025.dtb")) for m in row.get("missing", []))
     ]
 
 
-def _finish_v54(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
-    return _finish(
-        acts,
-        package_path=PACKAGE_V54,
-        package_version="v54",
-        release_path=RELEASE_V52,
-        release_version="v52",
-        note=note,
-    )
+def _finish_v54(
+    acts: list[dict[str, object]],
+    note: str,
+    *,
+    withhold: tuple[str, ...] = (),
+) -> list[dict[str, object]]:
+    return _upgrade_finish(acts, note=note, withhold=withhold, actor=USER)
 
 
 def _run_surface(
@@ -182,6 +173,8 @@ def _build_acts(
     }
     if filing_status == "married_filing_jointly":
         answers[SP_SSN] = "yes"
+    if filing_status == "head_of_household":
+        answers["tax.us.2025.hoh.tests-met"] = "yes"
     if filing_status in ("married_filing_separately", "head_of_household"):
         answers[SEP] = "yes"
     if filer_answers:
@@ -195,7 +188,7 @@ def _build_acts(
             _act(
                 len(raw),
                 "assertion",
-                {"finding": _attested(f"demo.{suffix}", f"{fid}|tax-year={YEAR}", val)},
+                {"finding": _attested(f"demo.eic.t1.{suffix}", f"{fid}|tax-year={YEAR}", val)},
             )
         )
 
@@ -242,7 +235,7 @@ def _build_acts(
                         "member": {
                             "action": "assert",
                             "finding": _attested(
-                                f"demo.rel.{child}",
+                                f"demo.eic.t1.rel.{child}",
                                 child_fid(REL, child),
                                 c_answers.get(REL, "yes"),
                             ),
@@ -260,7 +253,31 @@ def _build_acts(
                         _act(
                             len(raw),
                             "assertion",
-                            {"finding": _attested(f"demo.{suf}.{child}", child_fid(fid, child), c_answers[fid])},
+                            {"finding": _attested(f"demo.eic.t1.{suf}.{child}", child_fid(fid, child), c_answers[fid])},
+                        )
+                    )
+            if OTHER in c_answers and c_answers[OTHER] is not None:
+                dtb_other = "tax.us.2025.dtb.child.another-could-claim"
+                if dtb_other not in c_answers:
+                    raw.append(
+                        _act(
+                            len(raw),
+                            "assertion",
+                            {"finding": _attested(f"demo.eic.t1.dtb-other.{child}", child_fid(dtb_other, child), c_answers[OTHER])},
+                        )
+                    )
+                if c_answers[OTHER] == "yes" and "tax.us.2025.dtb.child.multiple-other-claimants" not in c_answers:
+                    raw.append(
+                        _act(
+                            len(raw),
+                            "assertion",
+                            {
+                                "finding": _attested(
+                                    f"demo.eic.t1.dtb-multi.{child}",
+                                    child_fid("tax.us.2025.dtb.child.multiple-other-claimants", child),
+                                    "yes",
+                                )
+                            },
                         )
                     )
 
@@ -271,7 +288,7 @@ def _build_acts(
                     "assertion",
                     {
                         "finding": _attested(
-                            "demo.closure",
+                            "demo.eic.t1.closure",
                             f"{CLOSURE}|family-horizon={horizon},tax-year={YEAR}",
                             True,
                         )
@@ -298,7 +315,7 @@ def _build_acts(
                 "assertion",
                 {
                     "finding": _attested(
-                        "demo.closure",
+                        "demo.eic.t1.closure",
                         f"{CLOSURE}|family-horizon=demo.probe.h0,tax-year={YEAR}",
                         True,
                     )
@@ -320,34 +337,38 @@ def passing_child() -> dict[str, str]:
     }
 
 
+@pytest.mark.live
 class PackageChain(unittest.TestCase):
-    def test_v54_validates_and_adoption_pins_the_release(self) -> None:
+    def test_core_v1_validates_and_adoption_pins_the_release(self) -> None:
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in CONTENT.glob("*.json"):
             value = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(value, dict) and isinstance(value.get("id"), str) and isinstance(value.get("version"), str):
                 corpus[(value["id"], value["version"])] = value
-        package = json.loads(PACKAGE_V54.read_text(encoding="utf-8"))
+        package = core_v1.package()
         result = validate_package(package, corpus, DerivationSchemas())
         self.assertTrue(result.ok, [issue.code for issue in result.issues])
-        registry = json.loads(REGISTRY_V52.read_text(encoding="utf-8"))
+        registry = json.loads(core_v1.REGISTRY.read_text(encoding="utf-8"))
         packages = [(row["id"], row["version"]) for row in registry["packages"]]
         self.assertEqual(packages, sorted(packages))
         citizens = [(row["id"], row["version"]) for row in registry["citizens"]]
         self.assertEqual(citizens, sorted(citizens))
         listed = next(
             row for row in registry["packages"]
-            if row["id"] == "tax.us.2025.package.core-calculations" and row["version"] == "v54"
+            if row["id"] == core_v1.PACKAGE_ID and row["version"] == core_v1.PACKAGE_VERSION
         )
         self.assertEqual(listed["checksum"], package["package_checksum"])
-        adoption = json.loads(ADOPTION_V54.read_text(encoding="utf-8"))
-        self.assertEqual(adoption["payload"]["package"]["checksum"], package["package_checksum"])
+        adoption_payload = core_v1.adoption_payload(
+            revision=1, scope={"jurisdiction": "us", "year": YEAR}
+        )
+        self.assertEqual(adoption_payload["package"]["checksum"], package["package_checksum"])
         self.assertEqual(
-            adoption["payload"]["release"]["checksum"],
-            hashlib.sha256(RELEASE_V52.read_bytes()).hexdigest(),
+            adoption_payload["release"]["checksum"],
+            hashlib.sha256(core_v1.RELEASE.read_bytes()).hexdigest(),
         )
 
 
+@pytest.mark.live
 class QualifyingChildrenCreditTests(unittest.TestCase):
     def test_children_phase_in_plateau_phase_out(self) -> None:
         """Covers 1, 2, 3, and 4 children on phase-in, plateau, and phase-out for single and joint.
@@ -493,10 +514,11 @@ class QualifyingChildrenCreditTests(unittest.TestCase):
     def test_mfs_and_hoh_with_and_without_separated_spouse(self) -> None:
         """MFS and HOH with qualifying children: separated-spouse answer controls."""
         for status in ("married_filing_separately", "head_of_household"):
+            hoh_extra = {"tax.us.2025.eic.married-taxpayer": "yes"} if status == "head_of_household" else {}
             with self.subTest(status=status, variant="with_yes"):
                 kids = {"demo-child-1": passing_child()}
                 acts = _finish_v54(
-                    _build_acts(wages=15000.0, filing_status=status, children=kids, filer_answers={SEP: "yes"}),
+                    _build_acts(wages=15000.0, filing_status=status, children=kids, filer_answers={**hoh_extra, SEP: "yes"}),
                     note=f"{status} sep yes",
                 )
                 pubs, blocked = _run_surface(acts, SURFACE_V54, f"{status}-sep-yes")
@@ -507,7 +529,7 @@ class QualifyingChildrenCreditTests(unittest.TestCase):
             with self.subTest(status=status, variant="with_no"):
                 kids = {"demo-child-1": passing_child()}
                 acts = _finish_v54(
-                    _build_acts(wages=15000.0, filing_status=status, children=kids, filer_answers={SEP: "no"}),
+                    _build_acts(wages=15000.0, filing_status=status, children=kids, filer_answers={**hoh_extra, SEP: "no"}),
                     note=f"{status} sep no",
                 )
                 pubs, blocked = _run_surface(acts, SURFACE_V54, f"{status}-sep-no")
@@ -517,8 +539,9 @@ class QualifyingChildrenCreditTests(unittest.TestCase):
             with self.subTest(status=status, variant="missing"):
                 kids = {"demo-child-1": passing_child()}
                 acts = _finish_v54(
-                    _build_acts(wages=15000.0, filing_status=status, children=kids, filer_answers={SEP: None}),
+                    _build_acts(wages=15000.0, filing_status=status, children=kids, filer_answers={**hoh_extra, SEP: None}),
                     note=f"{status} sep missing",
+                    withhold=(SEP,),
                 )
                 pubs, blocked = _run_surface(acts, SURFACE_V54, f"{status}-sep-missing")
                 self.assertTrue(len(_eic_blocked(blocked)) > 0)
@@ -536,50 +559,21 @@ class QualifyingChildrenCreditTests(unittest.TestCase):
         self.assertEqual(_eic_missing(blocked), [])
         self.assertEqual(_value(pubs, LINE27A), Decimal("0"))
 
-    def test_v53_childless_case_unchanged_on_v54(self) -> None:
-        """Childless case on v54 produces identical result as v53."""
+    def test_childless_case_on_core_v1(self) -> None:
+        """Childless case on core v1 publishes $649 at $9,000 wages."""
         filer_ans = {FILER_AGE: "yes", FILER_HOME: "yes", FILER_NOT_DEP: "yes"}
         acts = _finish_v54(
             _build_acts(wages=9000.0, filing_status="single", children=None, filer_answers=filer_ans),
-            note="childless on v54",
+            note="childless on core v1",
         )
-        pubs, blocked = _run_surface(acts, SURFACE_V54, "childless-v54")
+        pubs, blocked = _run_surface(acts, SURFACE_V54, "childless-core-v1")
         self.assertEqual(_eic_missing(blocked), [])
         self.assertEqual(_value(pubs, COUNT), 0)
         self.assertEqual(_value(pubs, COL_COUNT), 0)
         self.assertEqual(_value(pubs, LINE27A), Decimal("649"))
 
-    def test_v53_run_unchanged(self) -> None:
-        """A run on v53 package produces identical result."""
-        raw = cast(
-            list[dict[str, object]],
-            _sdd()._senior_acts(wages=9000.0, filing_status="single"),
-        )
-        raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("eic-questions.bundle.json")}))
-        for fid in (
-            "tax.us.2025.eic.no-qualifying-child",
-            TP_SSN, NRA, FILER_AGE, FILER_HOME, NOT_QC, FILER_NOT_DEP, UNSUP, L2831
-        ):
-            raw.append(
-                _act(
-                    len(raw),
-                    "assertion",
-                    {"finding": _attested(f"demo.{fid.split('.')[-1]}", f"{fid}|tax-year=2025", "yes")},
-                )
-            )
-        acts = _finish(
-            raw,
-            package_path=PACKAGE_V53,
-            package_version="v53",
-            release_path=RELEASE_V51,
-            release_version="v51",
-            note="v53 unchanged run",
-        )
-        pubs, blocked = _run_surface(acts, SURFACE_V53, "v53-run")
-        self.assertEqual(_eic_missing(blocked), [])
-        self.assertEqual(_value(pubs, LINE27A), Decimal("649"))
 
-
+@pytest.mark.live
 class RequiredWhereReadAndExplanationTests(unittest.TestCase):
     def test_runtime_pins_contain_every_required_answer(self) -> None:
         """On a credit path with children, every required answer is in line 27a's runtime pins."""
@@ -609,12 +603,13 @@ class RequiredWhereReadAndExplanationTests(unittest.TestCase):
 
         # Per-child test findings in closure
         for child in ("demo-child-1", "demo-child-2"):
-            for test in ("relationship-met", "age-met", "residency-met", "joint-return-met", "ssn-met", "other-claimant-clear", "counts"):
+            for test in ("relationship-met", "age-met", "residency-met", "joint-return-met", "ssn-met", "tie-breaker-clear", "counts"):
+                prefix = "tax.us.2025.dtb.child." if test == "tie-breaker-clear" else "tax.us.2025.eic.child."
                 child_matches = [
                     f for f in pubs.values()
-                    if test in str(f.get("symbol", "")) and child in str(f.get("symbol", ""))
+                    if str(f.get("symbol", "")).startswith(f"{prefix}{test}|") and child in str(f.get("symbol", ""))
                 ]
-                self.assertTrue(len(child_matches) == 1, f"Missing pub for {test} {child}")
+                self.assertEqual(len(child_matches), 1, f"Missing pub for {test} {child}")
                 self.assertIn(
                     child_matches[0]["id"],
                     closure,
