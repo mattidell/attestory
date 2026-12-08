@@ -127,4 +127,5 @@ full return.
   them: `tests/test_box7_loss_reason_wording_live.py` (6), `tests/test_box4_no_prompt_live.py` (6)
   and `tests/test_statement_question_labels_live.py` (4) stop at `audit_harness.py:340`, where the
   sale audit harness's covered-sale builder looks for a v81 per-amount family the current base
-  return does not open. This branch changes neither the harness nor those tests.
+  return does not open. This branch changes neither the harness nor those tests. (Integration note:
+  this `audit_harness.py:340` issue was fixed on `main` in PR #359, commit `18f758141`.)
