@@ -492,8 +492,8 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertEqual(comp["comparison"], "not-computed")
         self.assertTrue(any("reconcile" in s.lower() for s in unres["reasonSentences"]))
 
-    def test_absent_box4_reports_declared_default_assumption(self) -> None:
-        """R1: A run whose Box 4 finding is absent reports the Box 4 declared default as an assumption actually used."""
+    def test_absent_box4_keeps_sale_review_and_blocks_withholding(self) -> None:
+        """The loss is figured independently from the missing withholding amount."""
         acts = _make_base_acts(wages=90000.0)
         payer = "demo.platform.nobox4"
         stmt = "demo.stmt.nobox4"
@@ -528,12 +528,10 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         model = json.loads(outcome.presentation_path.read_text("utf-8"))
         expl = model["f1099kStatementExplanation"][stmt]
         self.assertEqual(expl["reason"], "supported-loss")
-        self.assertIsInstance(expl["assumptions"], list)
-        self.assertEqual(len(expl["assumptions"]), 1)
-        self.assertEqual(expl["assumptions"][0]["factId"], BOX4)
-        self.assertEqual(expl["assumptions"][0]["declaredDefault"], 0)
+        self.assertEqual(expl["assumptions"], "none")
+        withholding = next(sec["resolved"] for sec in model["sections"] if sec["field"]["id"] == "tax.us.2025.form1040.line-25b")
+        self.assertEqual(withholding["disposition"], "blocked")
 
-        # Review with saved presentation carries the assumptions list
         stmt_keys = {"payer": payer, "statement": stmt, "tax-year": "2025"}
         rev = review_f1099k_statement_with_saved_presentation(
             log,
@@ -600,12 +598,12 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertIn(stmt_b, f1099k_expl)
 
         expl_a = f1099k_expl[stmt_a]
-        self.assertEqual(expl_a["reason"], "multiple-f1099k-out-of-scope")
+        self.assertEqual(expl_a["reason"], "supported-loss")
         self.assertEqual(expl_a["statementKeys"]["statement"], stmt_a)
         self.assertEqual(expl_a["statementKeys"]["payer"], payer_a)
 
         expl_b = f1099k_expl[stmt_b]
-        self.assertEqual(expl_b["reason"], "multiple-f1099k-out-of-scope")
+        self.assertEqual(expl_b["reason"], "supported-loss")
         self.assertEqual(expl_b["statementKeys"]["statement"], stmt_b)
         self.assertEqual(expl_b["statementKeys"]["payer"], payer_b)
 
@@ -620,9 +618,8 @@ class Form1099KComputationRulesTests(unittest.TestCase):
             shown_at="2026-10-16T12:03:00Z",
             statement_keys={"payer": payer_a, "statement": stmt_a, "tax-year": "2025"},
         )
-        self.assertEqual(rev_a["savedCalculationState"], "current-unresolved-explanation")
-        self.assertEqual(rev_a["savedUnresolvedExplanation"]["statementKeys"]["statement"], stmt_a)
-        self.assertTrue(any("multiple" in s.lower() for s in rev_a["savedUnresolvedExplanation"]["reasonSentences"]))
+        self.assertEqual(rev_a["savedCalculationState"], "current-supported-loss")
+        self.assertEqual(rev_a["savedCalculation"]["box1a"], 880)
 
         rev_b = review_f1099k_statement_with_saved_presentation(
             log,
@@ -633,9 +630,8 @@ class Form1099KComputationRulesTests(unittest.TestCase):
             shown_at="2026-10-16T12:04:00Z",
             statement_keys={"payer": payer_b, "statement": stmt_b, "tax-year": "2025"},
         )
-        self.assertEqual(rev_b["savedCalculationState"], "current-unresolved-explanation")
-        self.assertEqual(rev_b["savedUnresolvedExplanation"]["statementKeys"]["statement"], stmt_b)
-        self.assertTrue(any("multiple" in s.lower() for s in rev_b["savedUnresolvedExplanation"]["reasonSentences"]))
+        self.assertEqual(rev_b["savedCalculationState"], "current-supported-loss")
+        self.assertEqual(rev_b["savedCalculation"]["box1a"], 400)
 
     def test_exclusion_stop_retains_published_figures_and_missing_fallback(self) -> None:
         """An early exclusion stop (investment-purpose-excluded) retains published figures.

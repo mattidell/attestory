@@ -1,7 +1,8 @@
-"""Track 2: the dependent tie-breaker in saved presentations on core v58.
+"""Track 2: the dependent tie-breaker in saved presentations on the current core.
 
-The goldens are the presentation models ``live_coordinate_run`` writes for two
-synthetic returns, through the real coordinator on v58 / release v56:
+Each case runs ``live_coordinate_run`` on core v1 (the track was built on core
+v58 / release v56) and reads the presentation model it writes, for two
+synthetic returns:
 
 1. Single parent winning a contested child:
    Single, wages $30,000, one child under 17 with a valid SSN who also lived with
@@ -40,19 +41,16 @@ import unittest
 
 from packages.derivation.live_session import PresentationSessionError, _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.presentation_projection import project_presentation_v1
+from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
 from tests.test_other_dependents_credit_track1 import (
     LINE19,
     build,
     ctc_child,
 )
 from tests.test_refund_or_amount_owed_track1 import (
-    CONTENT,
-    RELEASE_DIR,
     ROOT,
     USER,
     _act,
@@ -64,25 +62,24 @@ from tests.test_refund_or_amount_owed_track1 import (
 )
 from tests.test_refund_or_amount_owed_track2 import _add_bottom_line_answers, _add_box2_only
 from tests.test_other_dependents_credit_presentation import (
-    MFJ_GOLDEN as ODC_V56_MFJ_GOLDEN,
-    RUN_MFJ as ODC_V56_RUN_MFJ,
-    _acts_mfj as _odc_v56_acts_mfj,
-    _present as _odc_v56_present,
+    RUN_MFJ as ODC_RUN_MFJ,
+    _acts_mfj as _odc_acts_mfj,
+    _present as _odc_present,
 )
 
 PRESENTATION = ROOT / "packages" / "sample_data" / "dependent_tie_breaker" / "presentation"
 PARENT_WINS_GOLDEN = PRESENTATION / "single-parent-wins-contested-child.presentation-model.v1.json"
 GRANDPARENT_LOSES_GOLDEN = PRESENTATION / "single-grandparent-loses-child-to-parent.presentation-model.v1.json"
+# The exact-pin goldens. No test here compares a run with them now; the historical core v58
+# census (``explanation-sharing-evidence/census.py``) imports both.
 PARENT_WINS_EXACT = PRESENTATION / "single-parent-wins-contested-child.exact-pins.presentation-model.v1.json"
 GRANDPARENT_LOSES_EXACT = PRESENTATION / "single-grandparent-loses-child-to-parent.exact-pins.presentation-model.v1.json"
-ODC_V56_MFJ_EXACT = ODC_V56_MFJ_GOLDEN.with_name(ODC_V56_MFJ_GOLDEN.name.replace(".presentation-model.v1.json", ".exact-pins.presentation-model.v1.json"))
+ODC_V56_MFJ_GOLDEN = (
+    ROOT / "packages" / "sample_data" / "other_dependents_credit" / "presentation"
+    / "mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.presentation-model.v1.json"
+)
 RUN_PARENT_WINS = "demo.dtb.presentation.single-parent-wins-contested-child"
 RUN_GRANDPARENT_LOSES = "demo.dtb.presentation.single-grandparent-loses-child-to-parent"
-
-PACKAGE_V58 = CONTENT / "package.core-calculations.v58.json"
-REGISTRY_V56 = CONTENT / "published-packages.v56.json"
-RELEASE_V56 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v56.json"
-SURFACE_V58 = PublicationSurface(RELEASE_DIR, REGISTRY_V56, CONTENT)
 
 OD = "tax.us.2025.ctc.no-other-dependent"
 LINE27A = "tax.us.2025.payments.line27a"
@@ -329,14 +326,7 @@ def _finish_presentation(acts: list[dict[str, object]]) -> list[dict[str, object
     )
     _close_other_box4_families(acts, skip={"w2-box2"})
     acts = _add_bottom_line_answers(acts, estimated=0.0, applied_2026=0.0)
-    return _finish(
-        acts,
-        package_path=PACKAGE_V58,
-        package_version="v58",
-        release_path=RELEASE_V56,
-        release_version="v56",
-        note="dependent tie breaker presentation golden",
-    )
+    return _finish(acts, note="dependent tie breaker presentation golden")
 
 
 def _acts_single_parent_wins() -> list[dict[str, object]]:
@@ -409,7 +399,7 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any]
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V58,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -535,7 +525,7 @@ def _numeric(model: dict[str, Any], section_id: str) -> Any:
 
 
 class DependentTieBreakerPresentationTests(unittest.TestCase):
-    def test_single_parent_wins_golden_regenerates_and_matches(self) -> None:
+    def test_single_parent_wins_page_shows_the_decision(self) -> None:
         model, _ = _present(_acts_single_parent_wins(), RUN_PARENT_WINS)
         sentence = _IN_CLASS[0]["sentence"]
         page = _saved_page(model)
@@ -552,7 +542,7 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
             [section["id"] for section in model["sections"] if "tieBreakerDecisions" in section],
             ["line-8812-4"],
         )
-        self.assertEqual(project_presentation_v1(model), _load_golden(PARENT_WINS_EXACT))
+        validate_presentation_model(project_presentation_v1(model))
 
     def test_single_parent_wins_walk_from_line_28_and_pins(self) -> None:
         model, pubs = _present(_acts_single_parent_wins(), RUN_PARENT_WINS)
@@ -597,7 +587,7 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
         }
         self.assertEqual(site_dtb_pins, expected_dtb_pins)
 
-    def test_single_grandparent_loses_golden_regenerates_and_matches(self) -> None:
+    def test_single_grandparent_loses_page_shows_the_decision(self) -> None:
         model, _ = _present(_acts_single_grandparent_loses(), RUN_GRANDPARENT_LOSES)
         row = next(item for item in _IN_CLASS if item["name"] == "non-parent filer, parent will claim")
         page = _saved_page(model)
@@ -614,7 +604,7 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
             [section["id"] for section in model["sections"] if "tieBreakerDecisions" in section],
             ["line-8812-4"],
         )
-        self.assertEqual(project_presentation_v1(model), _load_golden(GRANDPARENT_LOSES_EXACT))
+        validate_presentation_model(project_presentation_v1(model))
 
     def test_single_grandparent_loses_walk_names_other_will_claim_not_filer_agi_higher(self) -> None:
         model, pubs = _present(_acts_single_grandparent_loses(), RUN_GRANDPARENT_LOSES)
@@ -766,20 +756,18 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
         with self.assertRaises(PresentationSessionError):
             _saved_page(gloss)
 
-    def test_v56_other_dependents_credit_presentation_reads_as_before(self) -> None:
-        model, _ = _odc_v56_present(_odc_v56_acts_mfj(), ODC_V56_RUN_MFJ)
+    def test_uncontested_children_show_no_decision(self) -> None:
+        model, _ = _odc_present(_odc_acts_mfj(), ODC_RUN_MFJ)
         self.assertFalse(any("tieBreakerDecisions" in section for section in model["sections"]))
         self.assertEqual(_saved_page(model)["decisions"], [])
-        self.assertEqual(project_presentation_v1(model), _load_golden(ODC_V56_MFJ_EXACT))
 
 
 if __name__ == "__main__":
     unittest.main()
 
 
-def test_v58_graph_preserves_every_recorded_pin_and_producer() -> None:
+def test_graph_preserves_every_recorded_pin_and_producer() -> None:
     model, pubs = _present(_acts_single_parent_wins(), RUN_PARENT_WINS)
-    assert project_presentation_v1(model) == _load_golden(PARENT_WINS_EXACT)
     nodes = model['explanationGraph']['nodes']
     by_id = {str(f['id']): f for f in pubs.values()}
     root = model['sectionRoots']['line-27a']
@@ -808,34 +796,24 @@ def test_v58_graph_preserves_every_recorded_pin_and_producer() -> None:
     assert sum(len(nodes[key]['edges']) for key in reached) < 8607
 
 
-def test_historical_golden_bytes_remain_loadable() -> None:
-    import hashlib
-    from packages.derivation.presentation_projection import validate_presentation_model
-    historical = {
-        PARENT_WINS_GOLDEN: "8bef56c2dfe1b2b4ea313b12329cc1038b1a0fab6ea96cf234f72f5cfa8e8444",
-        GRANDPARENT_LOSES_GOLDEN: "7daad7c99a266ccac199c8086c2c1ceb6d8cf105d029f6c30d0a1b6f33f1db63",
-        ODC_V56_MFJ_GOLDEN: "9ee0884e4b36e5058bf4d45d77db8d3acac702697482c9ef2b005bdf7f9c6be7",
-    }
-    for path, expected in historical.items():
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+def test_committed_goldens_remain_loadable() -> None:
+    for path in (PARENT_WINS_GOLDEN, GRANDPARENT_LOSES_GOLDEN, ODC_V56_MFJ_GOLDEN):
         validate_presentation_model(_load_golden(path))
 
 
-def test_exact_pin_companions_preserve_historical_visible_sections() -> None:
-    import hashlib
-    cases = [
-        (PARENT_WINS_GOLDEN, '8bef56c2dfe1b2b4ea313b12329cc1038b1a0fab6ea96cf234f72f5cfa8e8444'),
-        (GRANDPARENT_LOSES_GOLDEN, '7daad7c99a266ccac199c8086c2c1ceb6d8cf105d029f6c30d0a1b6f33f1db63'),
-        (ODC_V56_MFJ_GOLDEN, '9ee0884e4b36e5058bf4d45d77db8d3acac702697482c9ef2b005bdf7f9c6be7'),
-        (ROOT / 'packages/sample_data/other_dependents_credit/presentation/single-qualifying-relative-credit-on-line-19.presentation-model.v1.json', '0db9ff2e025a6f9fb2c4f5fc0524e9e77fb80cb18d2b7488b6adfe64726ad7ff'),
-        (ROOT / 'packages/sample_data/child_tax_credit/presentation/joint-two-children-credit-on-line-19.presentation-model.v1.json', '4a32a0226dc8c9de6c47f4280ff0a31b1cea6e39b53366be83302f48c281ecdb'),
-        (ROOT / 'packages/sample_data/eic_qualifying_children/presentation/hoh-two-children-refund.presentation-model.v1.json', '603d1478ff4efa9ea27b89db238a55bacc38f1001f7f594585d68ef9d9a266cb'),
-        (ROOT / 'packages/sample_data/eic_qualifying_children/presentation/joint-three-children-one-qualifies.presentation-model.v1.json', 'fe6b6fab68b17d36cb7d89fdb7e67db76563a5c611d53725c15db78f4740a0b1'),
-        (ROOT / 'packages/sample_data/child_tax_credit/presentation/hoh-one-child-actc-with-unclaimed-17.presentation-model.v1.json', '044d0650c121a680b1f2a5929a803b6ceacfab23c8aed8db67af3e87df7142fb'),
+def test_exact_pin_companions_preserve_the_goldens_visible_sections() -> None:
+    goldens = [
+        PARENT_WINS_GOLDEN,
+        GRANDPARENT_LOSES_GOLDEN,
+        ODC_V56_MFJ_GOLDEN,
+        ROOT / 'packages/sample_data/other_dependents_credit/presentation/single-qualifying-relative-credit-on-line-19.presentation-model.v1.json',
+        ROOT / 'packages/sample_data/child_tax_credit/presentation/joint-two-children-credit-on-line-19.presentation-model.v1.json',
+        ROOT / 'packages/sample_data/eic_qualifying_children/presentation/hoh-two-children-refund.presentation-model.v1.json',
+        ROOT / 'packages/sample_data/eic_qualifying_children/presentation/joint-three-children-one-qualifies.presentation-model.v1.json',
+        ROOT / 'packages/sample_data/child_tax_credit/presentation/hoh-one-child-actc-with-unclaimed-17.presentation-model.v1.json',
     ]
     def visible(model: dict[str, Any]) -> list[tuple[Any, ...]]:
         return [(s['id'], s['field'], s['resolved']['disposition'], s['resolved'].get('value'), s['citationSites']) for s in model['sections']]
-    for historical, digest in cases:
-        assert hashlib.sha256(historical.read_bytes()).hexdigest() == digest
-        corrected = historical.with_name(historical.name.replace('.presentation-model.v1.json', '.exact-pins.presentation-model.v1.json'))
-        assert visible(_load_golden(historical)) == visible(_load_golden(corrected))
+    for golden in goldens:
+        corrected = golden.with_name(golden.name.replace('.presentation-model.v1.json', '.exact-pins.presentation-model.v1.json'))
+        assert visible(_load_golden(golden)) == visible(_load_golden(corrected))

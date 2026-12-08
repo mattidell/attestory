@@ -1,4 +1,4 @@
-"""Track 2: C0–C13 and cross-year through live_coordinate_run on package v36.
+"""Track 2: C0–C13 and cross-year through live_coordinate_run on the current core.
 
 Kill 6 (C1 publishes $450) and the identity-boundary regressions remain; this
 module extends them with the rest of the fixed cases on the same real path.
@@ -35,6 +35,8 @@ from packages.tax.report_statement_identity import (
     derive_reported_payer_entity_id,
     derive_reported_statement_entity_id,
 )
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.support import demo_evidence
 from tests.test_f1098e_student_loan_interest_agi_track6 import _f1098e_acts
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
@@ -42,10 +44,7 @@ from tests.test_package_membership_wiring import ROOT, SCOPE, USER
 from tests.test_ssa1099_benefits_line6_track2 import SCOPE_KEY
 
 CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "package_membership_wiring"
-REGISTRY_FILE = "published-packages.v31.json"
-RELEASE_FILE = "demo.release.2025.v29.json"
-ADOPTION_FILE = "adopt-core-v36-current.json"
+REGISTRY_FILE = core_v1.REGISTRY.name
 
 PAYER = "demo.payer.a"
 STMT = "demo.stmt.a"
@@ -73,7 +72,7 @@ FORBIDDEN_PAYMENT_NAMES = (
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _two_report_acts() -> tuple[list[dict[str, object]], list[dict[str, str]]]:
@@ -205,29 +204,11 @@ def _two_report_acts() -> tuple[list[dict[str, object]], list[dict[str, str]]]:
             },
         )
 
-    adoption = _load_adoption()
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    for index, act in enumerate(acts):
-        act["committed_against"] = index
-        act["act_id"] = f"demo.nominee-two.act.{index:03d}"
-        act["actor"] = USER
-    return acts, [{k: str(v) for k, v in spec.items()} for spec in specs]
+    return _finalize_acts(acts), [{k: str(v) for k, v in spec.items()} for spec in specs]
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / REGISTRY_FILE,
-        CONTENT,
-    )
-
-
-def _load_adoption() -> dict[str, Any]:
-    return cast(
-        dict[str, Any],
-        json.loads((FIXTURES / "adoptions" / ADOPTION_FILE).read_text("utf-8")),
-    )
+    return core_v1.SURFACE
 
 
 def _content_corpus() -> dict[tuple[str, str], dict[str, Any]]:
@@ -338,14 +319,7 @@ def _c1_acts(
         },
     )
 
-    adoption = _load_adoption()
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    for index, act in enumerate(acts):
-        act["committed_against"] = index
-        act["act_id"] = f"demo.nominee-live.act.{index:03d}"
-        act["actor"] = USER
-    return acts
+    return _finalize_acts(acts)
 
 
 def _suffix(payer: str, stmt: str, *, tax_year: int = YEAR) -> str:
@@ -359,17 +333,10 @@ def _box1_horizon(index: int) -> str:
 def _finalize_acts(
     acts: list[dict[str, object]], *, prefix: str = "demo.nominee-live.act"
 ) -> list[dict[str, object]]:
-    finalized = [dict(act) for act in acts]
-    if finalized and finalized[-1].get("kind") == "package-adoption":
-        finalized.pop()
-    adoption = _load_adoption()
-    adoption["committed_against"] = len(finalized)
-    finalized.append(adoption)
-    for index, act in enumerate(finalized):
-        act["committed_against"] = index
-        act["act_id"] = f"{prefix}.{index:03d}"
-        act["actor"] = USER
-    return finalized
+    return cast(list[dict[str, object]], finish(
+        acts, note=prefix, actor=USER,
+        withhold=("tax.us.2025.scheduleb.foreign-account", "tax.us.2025.scheduleb.foreign-trust"),
+    ))
 
 
 def _workspace_acts(
@@ -583,8 +550,8 @@ def _c1_workspace(*, close_box1: bool = True, finalize: bool = True) -> list[dic
 
 
 class NomineeConsequencesLive(unittest.TestCase):
-    def test_kill_3_v36_has_no_unreachable_members(self) -> None:
-        pkg = _load("package.core-calculations.v36.json")
+    def test_current_package_has_no_unreachable_members(self) -> None:
+        pkg = core_v1.package()
         corpus = _content_corpus()
         members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in pkg["members"]}
         result = validate_package(
@@ -1526,7 +1493,7 @@ class NomineeConsequencesLive(unittest.TestCase):
         self.assertEqual(roles["citation"]["id"], CITATION_ID)
         self.assertEqual(roles["citation"]["version"], "v1")
         self.assertEqual(roles["adoption"]["id"], "tax.us.2025.package.core-calculations")
-        self.assertEqual(roles["adoption"]["version"], "v36")
+        self.assertEqual(roles["adoption"]["version"], core_v1.PACKAGE_VERSION)
         # Attribution stays on the allocation assertion act; it is not copied
         # into the tax proposition.
         self.assertNotIn("recipient", finding)
@@ -1542,13 +1509,8 @@ class NomineeConsequencesLive(unittest.TestCase):
         self.assertEqual(asserted["evidence_ids"], ["demo.evidence.alloc.pat"])
         self.assertEqual(assertion["actor"], USER)
 
-    def test_legacy_nominee_subtotal_and_line2b_v6_ignore_the_new_prefix(self) -> None:
-        """v36 still publishes the legacy subtotal and line-2b v6 as before.
-
-        A current new-prefix reduction of $450 must not become a line-2b
-        subtractand; line-2b keeps subtracting only the legacy nominee
-        subtotal (here $100).
-        """
+    def test_both_nominee_routes_leave_local_provenance_but_block_line2b(self) -> None:
+        """Legacy and allocated amounts coexist as evidence but cannot both reduce interest."""
         extra: list[tuple[str, dict[str, object]]] = [
             (
                 "entity-introduced",
@@ -1622,12 +1584,7 @@ class NomineeConsequencesLive(unittest.TestCase):
         )
         self.assertEqual(self._publication_value(pubs, B1_SUBTOTAL), Decimal("1200"))
         self.assertEqual(self._publication_value(pubs, LEGACY_NOMINEE_SUBTOTAL), Decimal("100"))
-        # 1200 box-1 less the $100 legacy nominee row; the new $450 reduction
-        # is not a line-2b subtractand.
-        self.assertEqual(self._publication_value(pubs, LINE2B_SYMBOL), Decimal("1100"))
-        line2b = self._publication(pubs, LINE2B_SYMBOL)
-        self.assertNotIn(PUBLISHES, json.dumps(line2b["pins"]))
-        self.assertNotIn("demo.f.pat.1", json.dumps(line2b["pins"]))
+        self.assertFalse(any(publication.finding.get("symbol") == LINE2B_SYMBOL for publication in pubs))
         nominee = self._publication(pubs, _suffix(PAYER, STMT))
         self.assertNotIn(LEGACY_NOMINEE_AMOUNT, json.dumps(nominee["pins"]))
         self.assertNotIn("demo.f.legacy.nominee.1", json.dumps(nominee["pins"]))

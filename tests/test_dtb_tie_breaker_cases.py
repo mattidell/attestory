@@ -1,6 +1,7 @@
 """Tests for the 2025 dependent tie-breaker shaping cases and branching behavior.
 
-Asserts on published Form 1040 lines (19, 27a, 28) through the real coordinator:
+Asserts on published Form 1040 lines (19, 27a, 28) through the real coordinator
+on the current core (v1; the cases were written for core v58):
 - Case 1a: Parent (filer) + grandparent; parent claims (filer parent wins categorically).
 - Case 1b: Grandparent (filer) + parent; parent waives, grandparent higher AGI (filer wins).
 - Case 1c: Grandparent (filer) + parent; parent waives, grandparent lower AGI (filer loses).
@@ -28,7 +29,7 @@ import unittest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
 from tests.test_other_dependents_credit_track1 import (
     LINE19,
     _complete,
@@ -44,13 +45,6 @@ from tests.test_refund_or_amount_owed_track1 import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages/content/tax/2025"
-RELEASE_DIR = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
-
-PACKAGE_V58 = CONTENT / "package.core-calculations.v58.json"
-REGISTRY_V56 = CONTENT / "published-packages.v56.json"
-RELEASE_V56 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v56.json"
-SURFACE_V58 = PublicationSurface(RELEASE_DIR, REGISTRY_V56, CONTENT)
 
 OD = "tax.us.2025.ctc.no-other-dependent"
 LINE27A = "tax.us.2025.payments.line27a"
@@ -96,14 +90,7 @@ def _run_return(
         fid = f"{DTB_PREFIX}{k}|child=demo-child-1,tax-year=2025"
         acts.append(_act(len(acts), "assertion", {"finding": _attested(f"demo.dtb.{k}", fid, v)}))
 
-    finished = _finish(
-        acts,
-        package_path=PACKAGE_V58,
-        package_version="v58",
-        release_path=RELEASE_V56,
-        release_version="v56",
-        note=run_id,
-    )
+    finished = _finish(acts, note=run_id)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -115,7 +102,7 @@ def _run_return(
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V58,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         pubs = {str(pub.finding["symbol"]): pub.finding for pub in outcome.publications or ()}
@@ -366,14 +353,7 @@ class TieBreakerShapingCases(unittest.TestCase):
             acts.append(_act(len(acts), "assertion", {"finding": _attested(
                 f"demo.dtb.{k}", f"{DTB_PREFIX}{k}|child=demo-child-1,tax-year=2025", v
             )}))
-        fin = _finish(
-            acts,
-            package_path=PACKAGE_V58,
-            package_version="v58",
-            release_path=RELEASE_V56,
-            release_version="v56",
-            note="odc-lost-child",
-        )
+        fin = _finish(acts, note="odc-lost-child")
         with TemporaryDirectory() as tmp:
             out = live_coordinate_run(
                 WorkspaceCapability(Path(tmp) / "L"),
@@ -385,7 +365,7 @@ class TieBreakerShapingCases(unittest.TestCase):
                 request={"schema": "run-request.v1"},
                 run_id="odc-lost-child",
                 governance_pins=[],
-                surface=SURFACE_V58,
+                surface=core_v1.SURFACE,
                 output_name="out.json",
             )
             pubs = {str(p.finding["symbol"]): p.finding["value"] for p in out.publications or ()}

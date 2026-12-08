@@ -1,4 +1,4 @@
-"""Track 1 production evidence for the coherent v38 nominee return graph.
+"""Track 1 production evidence for the current nominee return graph.
 
 The fixtures in this module stay synthetic and drive the published package,
 the real coordinator, Schedule B attachment, and durable presentation model.
@@ -40,11 +40,12 @@ from packages.tax.report_statement_identity import (
     derive_reported_payer_entity_id,
     derive_reported_statement_entity_id,
 )
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.support import demo_evidence
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_nominee_consequences_live import (
     CONTENT,
-    FIXTURES,
     _alloc,
     _c1_workspace,
     _load,
@@ -56,10 +57,6 @@ from tests.test_ssa1099_benefits_line6_track2 import SCOPE_KEY
 from tests.test_t8_statement_selection_live import _t8_acts
 
 
-REGISTRY_FILE = "published-packages.v33.json"
-RELEASE_FILE = "demo.release.2025.v31.json"
-ADOPTION_FILE = "adopt-core-v38-current.json"
-PACKAGE_FILE = "package.core-calculations.v38.json"
 
 BOX1_FAMILY = "tax.us.2025.f1099int.b1"
 BOX1_CLOSURE_TYPE = "tax.us.2025.f1099int.b1.source-closure"
@@ -74,34 +71,15 @@ SCHEDULE_B_SYMBOL = "tax.us.2025.scheduleb.disposition"
 SCHEDULE_B_RULE_ID = "tax.us.2025.rule.attachment.schedule-b"
 
 
-def _load_v38_adoption() -> dict[str, Any]:
-    return cast(
-        dict[str, Any],
-        json.loads((FIXTURES / "adoptions" / ADOPTION_FILE).read_text("utf-8")),
-    )
+def _current_acts(acts: Sequence[Mapping[str, Any]], *, prefix: str = "demo.nominee.track1") -> list[dict[str, object]]:
+    return cast(list[dict[str, object]], finish(
+        [dict(act) for act in acts], note=prefix, actor=USER,
+        withhold=("tax.us.2025.scheduleb.foreign-account", "tax.us.2025.scheduleb.foreign-trust"),
+    ))
 
 
-def _v38_acts(acts: Sequence[Mapping[str, Any]], *, prefix: str = "demo.track1.act") -> list[dict[str, object]]:
-    """Replace a helper fixture's package adoption with the coherent v38 one."""
-    finalized = [copy.deepcopy(dict(act)) for act in acts]
-    adoption = _load_v38_adoption()
-    if finalized and finalized[-1].get("kind") == "package-adoption":
-        finalized[-1] = adoption
-    else:
-        finalized.append(adoption)
-    for index, act in enumerate(finalized):
-        act["committed_against"] = index
-        act["act_id"] = f"{prefix}.{index:03d}"
-        act["actor"] = USER
-    return finalized
-
-
-def _surface_v38() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / REGISTRY_FILE,
-        CONTENT,
-    )
+def _current_surface() -> PublicationSurface:
+    return core_v1.SURFACE
 
 
 def _run(acts: Sequence[Mapping[str, Any]], run_id: str) -> tuple[Any, dict[str, Any], dict[str, Any]]:
@@ -116,7 +94,7 @@ def _run(acts: Sequence[Mapping[str, Any]], run_id: str) -> tuple[Any, dict[str,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=_surface_v38(),
+            surface=_current_surface(),
             output_name="out.json",
         )
         if result.refusal is not None:
@@ -358,7 +336,7 @@ def _add_part3_absence(acts: Sequence[Mapping[str, Any]]) -> list[dict[str, obje
     ]
 
 
-def _v38_content_corpus() -> dict[tuple[str, str], dict[str, Any]]:
+def _current_corpus() -> dict[tuple[str, str], dict[str, Any]]:
     """Load the synthetic production corpus keyed by exact citizen identity."""
     corpus: dict[tuple[str, str], dict[str, Any]] = {}
     for path in CONTENT.glob("*.json"):
@@ -374,14 +352,14 @@ def _v38_content_corpus() -> dict[tuple[str, str], dict[str, Any]]:
     return corpus
 
 
-def _validate_v38_package(
+def _validate_current_package(
     package: Mapping[str, Any],
     *,
     corpus: dict[tuple[str, str], dict[str, Any]] | None = None,
     check_publication_registry: bool = True,
 ) -> Any:
     package_copy = copy.deepcopy(dict(package))
-    corpus = corpus or _v38_content_corpus()
+    corpus = corpus or _current_corpus()
     members = {
         (member["id"], member["version"]): corpus[(member["id"], member["version"])]
         for member in package_copy["members"]
@@ -391,7 +369,7 @@ def _validate_v38_package(
         members,
         DerivationSchemas(),
         (
-            load_published_citizen_checksums(CONTENT / REGISTRY_FILE)
+            load_published_citizen_checksums(core_v1.REGISTRY)
             if check_publication_registry
             else None
         ),
@@ -399,36 +377,36 @@ def _validate_v38_package(
 
 
 class CoherentReturnPackage(unittest.TestCase):
-    def test_v38_package_registry_release_and_graph_are_coherent(self) -> None:
-        package = json.loads((CONTENT / PACKAGE_FILE).read_text("utf-8"))
-        registry = json.loads((CONTENT / REGISTRY_FILE).read_text("utf-8"))
-        release_path = FIXTURES / "publication_surface" / "releases" / RELEASE_FILE
+    def test_current_core_package_registry_release_and_graph_are_coherent(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
+        registry = json.loads((core_v1.REGISTRY).read_text("utf-8"))
+        release_path = core_v1.RELEASE
         release = json.loads(release_path.read_text("utf-8"))
         self.assertEqual(package["schema"], "artifact-package.v1")
-        self.assertEqual(package["version"], "v38")
+        self.assertEqual(package["version"], core_v1.PACKAGE_VERSION)
         self.assertEqual(package_instance_checksum(package), package["package_checksum"])
         self.assertEqual(
-            release["package_registry_sha256"], hashlib.sha256((CONTENT / REGISTRY_FILE).read_bytes()).hexdigest()
+            release["package_registry_sha256"], hashlib.sha256((core_v1.REGISTRY).read_bytes()).hexdigest()
         )
         entry = next(
             item
             for item in registry["packages"]
-            if item["id"] == package["id"] and item["version"] == "v38"
+            if item["id"] == package["id"] and item["version"] == core_v1.PACKAGE_VERSION
         )
         self.assertEqual(entry["checksum"], package["package_checksum"])
-        corpus = _v38_content_corpus()
+        corpus = _current_corpus()
         members = {(member["id"], member["version"]): corpus[(member["id"], member["version"])] for member in package["members"]}
         result = validate_package(
             package,
             members,
             DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / REGISTRY_FILE),
+            load_published_citizen_checksums(core_v1.REGISTRY),
         )
         self.assertTrue(result.ok, result.issues)
 
     def test_successor_graph_rejects_split_attachment_and_line2b_pins(self) -> None:
-        package = json.loads((CONTENT / PACKAGE_FILE).read_text("utf-8"))
-        corpus = _v38_content_corpus()
+        package = core_v1.load_content(core_v1.PACKAGE.name)
+        corpus = _current_corpus()
         members = {(member["id"], member["version"]): corpus[(member["id"], member["version"])] for member in package["members"]}
         package["members"] = [
             {**member, "version": "v6"}
@@ -440,12 +418,12 @@ class CoherentReturnPackage(unittest.TestCase):
             package,
             members,
             DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / REGISTRY_FILE),
+            load_published_citizen_checksums(core_v1.REGISTRY),
         )
         self.assertIn("NOMINEE_RETURN_SUCCESSOR_GRAPH_MIXED", {issue.code for issue in result.issues})
 
-    def test_v38_rejects_omitted_or_misowned_aggregate_producer(self) -> None:
-        package = json.loads((CONTENT / PACKAGE_FILE).read_text("utf-8"))
+    def test_current_core_rejects_omitted_or_misowned_aggregate_producer(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
         aggregate_id = "tax.us.2025.rule.interest.derived-nominee-subtotal"
 
         omitted = copy.deepcopy(package)
@@ -453,7 +431,7 @@ class CoherentReturnPackage(unittest.TestCase):
             member for member in omitted["members"] if member["id"] != aggregate_id
         ]
         omitted["package_checksum"] = package_instance_checksum(omitted)
-        omitted_result = _validate_v38_package(omitted)
+        omitted_result = _validate_current_package(omitted)
         self.assertIn(
             "NOMINEE_AGGREGATE_PRODUCER_MISSING",
             {issue.code for issue in omitted_result.issues},
@@ -468,22 +446,22 @@ class CoherentReturnPackage(unittest.TestCase):
             for member in misowned["members"]
         ]
         misowned["package_checksum"] = package_instance_checksum(misowned)
-        corpus = _v38_content_corpus()
+        corpus = _current_corpus()
         wrong_aggregate = copy.deepcopy(corpus[(aggregate_id, "v1")])
         wrong_aggregate["id"] = wrong_id
         corpus[(wrong_id, "v1")] = wrong_aggregate
-        misowned_result = _validate_v38_package(
+        misowned_result = _validate_current_package(
             misowned, corpus=corpus, check_publication_registry=False
         )
         misowned_codes = {issue.code for issue in misowned_result.issues}
         self.assertIn("NOMINEE_AGGREGATE_PRODUCER_MISSING", misowned_codes)
         self.assertIn("NOMINEE_AGGREGATE_ID_INVALID", misowned_codes)
 
-    def test_v38_rejects_copied_v9_selection_without_exact_identity(self) -> None:
-        package = json.loads((CONTENT / PACKAGE_FILE).read_text("utf-8"))
-        corpus = _v38_content_corpus()
+    def test_current_core_rejects_copied_line2b_selection_without_exact_identity(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
+        corpus = _current_corpus()
         line2b_id = "tax.us.2025.rule.form1040-line2b"
-        copied_id = "demo.rule.copied-v9-selection"
+        copied_id = "demo.rule.copied-line2b-selection"
         copied = copy.deepcopy(corpus[(line2b_id, "v8")])
         copied["id"] = copied_id
         package["members"] = [
@@ -498,14 +476,14 @@ class CoherentReturnPackage(unittest.TestCase):
         ]
         package["package_checksum"] = package_instance_checksum(package)
         corpus[(copied_id, "v8")] = copied
-        result = _validate_v38_package(
+        result = _validate_current_package(
             package, corpus=corpus, check_publication_registry=False
         )
         self.assertIn("RULE_SELECTION_UNAUTHORIZED", {issue.code for issue in result.issues})
 
-    def test_v38_rejects_divergent_schedule_b_and_line2b_nominee_symbols(self) -> None:
-        package = json.loads((CONTENT / PACKAGE_FILE).read_text("utf-8"))
-        corpus = _v38_content_corpus()
+    def test_current_core_rejects_divergent_schedule_b_and_line2b_nominee_symbols(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
+        corpus = _current_corpus()
         schedule_b = copy.deepcopy(
             corpus[("tax.us.2025.rule.attachment.schedule-b", "v7")]
         )
@@ -514,7 +492,7 @@ class CoherentReturnPackage(unittest.TestCase):
             "demo.wrong-derived-nominee-subtotal"
         )
         corpus[(schedule_b["id"], schedule_b["version"])] = schedule_b
-        result = _validate_v38_package(package, corpus=corpus)
+        result = _validate_current_package(package, corpus=corpus)
         self.assertIn(
             "NOMINEE_RETURN_SYMBOL_MISMATCH",
             {issue.code for issue in result.issues},
@@ -524,7 +502,7 @@ class CoherentReturnPackage(unittest.TestCase):
 class CoherentReturnIntegration(unittest.TestCase):
     def test_i0_and_i1_publish_only_current_nominee_aggregate(self) -> None:
         i0_result, i0_report, i0_presentation = _run(
-            _v38_acts(
+            _current_acts(
                 _workspace_acts(
                     reports=[_report(payer="demo.payer.a", stmt="demo.stmt.a", finding="demo.f.box1.i0", value=1200.0)],
                     close_box1=True,
@@ -545,7 +523,7 @@ class CoherentReturnIntegration(unittest.TestCase):
         self.assertEqual(i0_presentation.get("provenanceGroups", []), [])
 
         i1_result, i1_report, i1_presentation = _run(
-            _v38_acts(_c1_workspace()),
+            _current_acts(_c1_workspace()),
             "demo.run.track1.i1",
         )
         self.assertIsNone(i1_result.refusal, i1_result.refusal)
@@ -561,8 +539,8 @@ class CoherentReturnIntegration(unittest.TestCase):
         reductions = _publications_with_prefix(i1_result, NOMINEE_PUBLISHES + "|")
         self.assertTrue(reductions)
         for reduction in reductions:
-            self.assertEqual(reduction["version"], "v2")
-            self.assertIn((reduction["id"], "v2"), {(p["id"], p["version"]) for p in subtotal["pins"] if p["role"] == "input"})
+            self.assertEqual(reduction["version"], "v1")
+            self.assertIn((reduction["id"], reduction["version"]), {(p["id"], p["version"]) for p in subtotal["pins"] if p["role"] == "input"})
         schedule_b = cast(dict[str, Any], _publication(i1_result, SCHEDULE_B_SYMBOL))
         self.assertTrue(schedule_b["value"]["required"])
         part = schedule_b["value"]["itemizations"][0]
@@ -579,7 +557,7 @@ class CoherentReturnIntegration(unittest.TestCase):
 
     def test_i1_missing_part3_answers_stays_required_and_incomplete(self) -> None:
         result, report, presentation = _run(
-            _v38_acts(_add_part3_absence(_c1_workspace())),
+            _current_acts(_add_part3_absence(_c1_workspace())),
             "demo.run.track1.i1-missing-part3",
         )
         self.assertIsNone(result.refusal, result.refusal)
@@ -602,7 +580,7 @@ class CoherentReturnIntegration(unittest.TestCase):
             ],
             close_box1=True,
         )
-        i2_result, _i2_report, i2_presentation = _run(_v38_acts(i2_acts), "demo.run.track1.i2")
+        i2_result, _i2_report, i2_presentation = _run(_current_acts(i2_acts), "demo.run.track1.i2")
         self.assertIsNone(i2_result.refusal, i2_result.refusal)
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i2_result, DERIVED_SUBTOTAL))["value"])), Decimal("450"))
         self.assertEqual(len(i2_presentation["provenanceGroups"]), 1)
@@ -622,7 +600,7 @@ class CoherentReturnIntegration(unittest.TestCase):
             ],
             close_box1=True,
         )
-        i3_result, _i3_report, i3_presentation = _run(_v38_acts(i3_acts), "demo.run.track1.i3")
+        i3_result, _i3_report, i3_presentation = _run(_current_acts(i3_acts), "demo.run.track1.i3")
         self.assertIsNone(i3_result.refusal, i3_result.refusal)
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i3_result, DERIVED_SUBTOTAL))["value"])), Decimal("750"))
         groups = i3_presentation["provenanceGroups"]
@@ -644,7 +622,7 @@ class CoherentReturnIntegration(unittest.TestCase):
             ],
             close_box1=True,
         )
-        result, report, presentation = _run(_v38_acts(acts), "demo.run.track1.i4")
+        result, report, presentation = _run(_current_acts(acts), "demo.run.track1.i4")
         self.assertIsNone(result.refusal, result.refusal)
         group_rows = [
             row
@@ -666,7 +644,7 @@ class CoherentReturnIntegration(unittest.TestCase):
 
     def test_i5_and_i6_keep_accrued_and_nominee_authority_distinct(self) -> None:
         i5_acts = _replace_report_amount(_t8_acts(), 2000.0)
-        i5_result, i5_report, i5_presentation = _run(_v38_acts(i5_acts), "demo.run.track1.i5")
+        i5_result, i5_report, i5_presentation = _run(_current_acts(i5_acts), "demo.run.track1.i5")
         self.assertIsNone(i5_result.refusal, i5_result.refusal)
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i5_result, ACCRUED_SUBTOTAL))["value"])), Decimal("500"))
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i5_result, LINE2B_SYMBOL))["value"])), Decimal("1500"))
@@ -684,7 +662,7 @@ class CoherentReturnIntegration(unittest.TestCase):
         self.assertEqual(_disposition(i5_report, SCHEDULE_B_RULE_ID)["disposition"], "published")
 
         i6_acts = _append_nominee_group(_replace_report_amount(_t8_acts(), 2000.0))
-        i6_result, _i6_report, i6_presentation = _run(_v38_acts(i6_acts), "demo.run.track1.i6")
+        i6_result, _i6_report, i6_presentation = _run(_current_acts(i6_acts), "demo.run.track1.i6")
         self.assertIsNone(i6_result.refusal, i6_result.refusal)
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i6_result, DERIVED_SUBTOTAL))["value"])), Decimal("450"))
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i6_result, ACCRUED_SUBTOTAL))["value"])), Decimal("500"))
@@ -702,14 +680,14 @@ class CoherentReturnIntegration(unittest.TestCase):
                 close_box1=True,
             )
         )
-        i7_result, _i7_report, _i7_presentation = _run(_v38_acts(i7_acts), "demo.run.track1.i7")
+        i7_result, _i7_report, _i7_presentation = _run(_current_acts(i7_acts), "demo.run.track1.i7")
         self.assertIsNone(i7_result.refusal, i7_result.refusal)
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i7_result, LEGACY_NOMINEE_SUBTOTAL))["value"])), Decimal("100"))
         self.assertIsNone(_publication(i7_result, DERIVED_SUBTOTAL))
         self.assertEqual(Decimal(str(cast(dict[str, Any], _publication(i7_result, LINE2B_SYMBOL))["value"])), Decimal("500"))
 
         i8_acts = _append_legacy_nominee(_c1_workspace())
-        i8_result, i8_report, i8_presentation = _run(_v38_acts(i8_acts), "demo.run.track1.i8")
+        i8_result, i8_report, i8_presentation = _run(_current_acts(i8_acts), "demo.run.track1.i8")
         self.assertIsNone(i8_result.refusal, i8_result.refusal)
         line2b = _disposition(i8_report, "tax.us.2025.rule.form1040-line2b")
         self.assertEqual(line2b["disposition"], "blocked")

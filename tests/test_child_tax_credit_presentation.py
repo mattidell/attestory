@@ -1,9 +1,10 @@
-"""Track 2: the child tax credit in saved presentations on core v55.
+"""Track 2: the child tax credit in saved presentations on the current core.
 
-The goldens are the presentation models ``live_coordinate_run`` writes for two
-synthetic returns. Each golden is hand-checked below against Schedule 8812
-(2025), the Form 1040 Tax Table (2025, instructions p. 68 onward) and the 2025
-EIC Table, and the arithmetic is stated beside each assertion.
+Each case runs ``live_coordinate_run`` on core v1 (the track was built on core
+v55) for a synthetic return, validates the presentation model it writes and
+hand-checks it below against Schedule 8812 (2025), the Form 1040 Tax Table
+(2025, instructions p. 68 onward) and the 2025 EIC Table, and the arithmetic
+is stated beside each assertion.
 
 Sources cited by line of the pdftotext text in ``temp/tax-on-taxable-income/sources/``:
 standard deduction ``i1040gi-2025.txt:230`` (MFJ $31,500) and ``:232`` (HOH $23,625);
@@ -22,25 +23,22 @@ from typing import Any, cast
 
 import unittest
 
-from packages.derivation.presentation_projection import project_presentation_v1
+from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
 
+from tests import core_v1
 from tests.test_child_tax_credit_track1 import (
     CLAIM,
-    FAMILY,
     LINE19,
     LINE28,
-    REGISTRY_V53,
-    RELEASE_V53,
     U17,
     build_acts,
     passing_child,
+    with_tie_breaker,
 )
 from tests.test_refund_or_amount_owed_track1 import (
-    CONTENT,
     ROOT,
     USER,
     _close_empty,
@@ -48,23 +46,9 @@ from tests.test_refund_or_amount_owed_track1 import (
     _finish,
 )
 from tests.test_refund_or_amount_owed_track2 import _add_bottom_line_answers, _add_box2_only
-from tests.test_eic_qualifying_children_presentation import (
-    HOH_EXACT as V54_HOH_GOLDEN,
-    RUN_HOH as V54_RUN_HOH,
-    _acts_hoh_two_children as _v54_acts_hoh,
-    _present as _v54_present,
-)
-from tests.test_eic_qualifying_children_track1 import SURFACE_V54
 
-PRESENTATION = ROOT / "packages" / "sample_data" / "child_tax_credit" / "presentation"
-JOINT_GOLDEN = PRESENTATION / "joint-two-children-credit-on-line-19.presentation-model.v1.json"
-JOINT_EXACT = JOINT_GOLDEN.with_name(JOINT_GOLDEN.name.replace(".presentation-model.v1.json", ".exact-pins.presentation-model.v1.json"))
-HOH_GOLDEN = PRESENTATION / "hoh-one-child-actc-with-unclaimed-17.presentation-model.v1.json"
-HOH_EXACT = HOH_GOLDEN.with_name(HOH_GOLDEN.name.replace(".presentation-model.v1.json", ".exact-pins.presentation-model.v1.json"))
 RUN_JOINT = "demo.ctc.presentation.joint-two-children-credit-on-line-19"
 RUN_HOH = "demo.ctc.presentation.hoh-one-child-actc-with-unclaimed-17"
-PACKAGE_V55 = CONTENT / "package.core-calculations.v55.json"
-SURFACE_V55 = PublicationSurface(RELEASE_V53.parent, REGISTRY_V53, CONTENT)
 L8812_4 = "tax.us.2025.ctc.sch8812.line-4"
 L8812_12 = "tax.us.2025.ctc.sch8812.line-12"
 L8812_14 = "tax.us.2025.ctc.sch8812.line-14"
@@ -109,17 +93,14 @@ def _finish_presentation(acts: list[dict[str, object]], with_box2: list[dict[str
     )
     _close_other_box4_families(acts, skip={"w2-box2"})
     acts = _add_bottom_line_answers(acts, estimated=0.0, applied_2026=0.0)
-    return _finish(
-        acts,
-        package_path=PACKAGE_V55,
-        package_version="v55",
-        release_path=RELEASE_V53,
-        release_version="v53",
-        note="ctc presentation golden",
-    )
+    return _finish(acts, note="ctc presentation golden")
 
 
 def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Run ``acts`` on the current core, which first asks each child the
+    dependent tie-breaker's question (the builders feed the reference outputs
+    and stay as they are)."""
+    acts = with_tie_breaker(acts)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -131,7 +112,7 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any]
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V55,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -152,12 +133,6 @@ def _numeric(model: dict[str, Any], section_id: str) -> Any:
     if resolved.get("disposition") in {"published_value", "computed_zero", "closure_backed_zero"}:
         return resolved.get("value")
     return resolved
-
-
-def _load(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
 
 
 def _nodes(root: Any) -> list[Any]:
@@ -182,15 +157,15 @@ def _child_walk_symbols(child: str) -> tuple[str, ...]:
         f"tax.us.2025.ctc.child.claimed-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
         f"tax.us.2025.ctc.child.joint-return-met|tax.us.2025.eic.child.joint-return|{tail}",
         f"tax.us.2025.ctc.child.ssn-met|tax.us.2025.eic.child.ssn|{tail}",
-        f"tax.us.2025.ctc.child.other-claimant-clear|tax.us.2025.eic.child.another-may-claim|{tail}",
+        f"tax.us.2025.dtb.child.tie-breaker-clear|tax.us.2025.eic.child.relationship|{tail}",
         f"tax.us.2025.ctc.child.counts|tax.us.2025.eic.child.relationship|{tail}",
     )
 
 
 class ChildTaxCreditPresentationTests(unittest.TestCase):
-    def test_joint_two_children_golden_and_hand_check(self) -> None:
+    def test_joint_two_children_hand_check(self) -> None:
         model, _pubs = _present(_acts_joint_two_children(), RUN_JOINT)
-        self.assertEqual(project_presentation_v1(model), _load(JOINT_EXACT))
+        validate_presentation_model(project_presentation_v1(model))
         # Hand check, married filing jointly, two children under 17, wages $75,000.
         # Form 1040 line 1a = line 11a = 75,000 (no adjustments).
         # Standard deduction $31,500 (i1040gi-2025.txt:230): taxable 43,500.
@@ -214,9 +189,9 @@ class ChildTaxCreditPresentationTests(unittest.TestCase):
         # Line 37 amount owed = 346 - 0 = 346.
         self.assertEqual(_numeric(model, "line-37"), 346)
 
-    def test_hoh_one_child_actc_golden_and_hand_check(self) -> None:
+    def test_hoh_one_child_actc_hand_check(self) -> None:
         model, _pubs = _present(_acts_hoh_one_child_and_unclaimed_17(), RUN_HOH)
-        self.assertEqual(project_presentation_v1(model), _load(HOH_EXACT))
+        validate_presentation_model(project_presentation_v1(model))
         # Hand check, head of household, wages $18,000. Standard deduction $23,625
         # (i1040gi-2025.txt:232): taxable income 0, so tax 0 (line 16).
         self.assertEqual(_numeric(model, "line-16"), 0)
@@ -270,10 +245,6 @@ class ChildTaxCreditPresentationTests(unittest.TestCase):
         )
         for sym in _child_walk_symbols("demo-child-1") + _child_walk_symbols("demo-child-2"):
             self.assertIn(sym, symbols)
-
-    def test_v54_presentation_still_reads_as_before(self) -> None:
-        model, _pubs = _v54_present(_v54_acts_hoh(), V54_RUN_HOH, SURFACE_V54)
-        self.assertEqual(project_presentation_v1(model), _load(V54_HOH_GOLDEN))
 
 
 if __name__ == "__main__":

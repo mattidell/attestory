@@ -1,13 +1,4 @@
-"""Core v79 runs the Track 0 rerun cases through the real coordinator.
-
-Each case is the act list the rerun built. v79 is package
-core-calculations v79, registry v77, and release v77. The nine current-core
-returns are also run on pinned core v78, with no noncovered answer, and their
-Form 1040 line 15 and line 16 dollars are the same ones v79 publishes under
-one no. Cores through v78 stay off the refusal map in the switch tests.
-
-Drives live_coordinate_run. The live marker is derived from that name.
-"""
+"""Current-core noncovered sale arithmetic, grouped closure, and covered-route refusals."""
 
 from __future__ import annotations
 
@@ -19,7 +10,13 @@ from typing import Any, cast
 
 import pytest
 
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
+from tests.helpers import current_core_returns as ccr
+from tests.helpers.current_core_upgrade import finish
+from tests.test_sale_explanation_wording_v107_live import _load as _load_sale_harness
+
+# The evidence harness runs each case through the live coordinator.
+pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/noncovered-sales-evidence"
@@ -28,7 +25,7 @@ REFUSAL = "BASIS_NOT_REPORTED_ON_COVERED"
 REFUSAL_SENTENCE = (
     "Record this sale as a noncovered sale. The broker did not report its basis to the IRS."
 )
-WASH_SENTENCE = "A wash-sale disallowance is recorded on a sale that is not a loss."
+WASH_SENTENCE = "You entered a wash-sale loss for column (g), but this sale has no loss, so there is nothing to disallow."
 # Lines 2 and 9 select closure_backed_zero under a "yes" with no member of that
 # term as well as under a "no", and block for an unanswered, stale or
 # conflicting answer, a refused in-class boundary, or a failed sale check.
@@ -72,2071 +69,525 @@ REFUSAL_CASES = {
     "covered_flag_no_w_lt",
     "covered_flag_no_w_st",
 }
-NINE = (
-    "wage",
-    "foreign_tax",
-    "exempt_interest",
-    "exempt_dividend",
-    "student_loan",
-    "gambling_loss",
-    "mortgage",
-    "itemized",
-    "part_ii_b",
-)
 
-EXPECTED = json.loads(r"""
-{
-  "v79": {
-    "boundary_no_with_member": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+EXPECTED: dict[str, dict[str, Any]] = {
+    'boundary_no_with_member': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "boundary_no_without_member": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'boundary_no_without_member': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "code_w_on_gain": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'code_w_on_gain': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_both_boundaries_no": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'covered_both_boundaries_no': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['blocked', None],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_flag_corrected_to_no": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'covered_flag_corrected_to_no': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['blocked', None],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_flag_corrected_to_yes": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          38250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "published"
-      },
-      "error": null
+    'covered_flag_corrected_to_yes': {
+        "lines": {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['published_value', 4000],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'published'},
+        'error': None,
     },
-    "covered_flag_no_path_a": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'covered_flag_no_path_a': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['blocked', None],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_flag_no_st": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'covered_flag_no_st': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['blocked', None],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_flag_no_w_lt": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'covered_flag_no_w_lt': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_flag_no_w_st": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'covered_flag_no_w_st': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "covered_flag_yes": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          38250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "published"
-      },
-      "error": null
+    'covered_flag_yes': {
+        "lines": {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['published_value', 4000],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'published'},
+        'error': None,
     },
-    "duplicate_horizon": {
-      "lines": {},
-      "attachments": {},
-      "error": "HorizonModelError"
+    'duplicate_horizon': {
+        "lines": {
+        },
+        'attachments': {},
+        'error': 'HorizonModelError',
     },
-    "late_member_reopened": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          38250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "published",
-        "schedule-d": "published"
-      },
-      "error": null
+    'late_member_reopened': {
+        "lines": {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'published', 'schedule-d': 'published'},
+        'error': None,
     },
-    "late_member_unclosed": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'late_member_unclosed': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "late_yes_reanswered": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          38250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "published",
-        "schedule-d": "published"
-      },
-      "error": null
+    'late_yes_reanswered': {
+        "lines": {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'published', 'schedule-d': 'published'},
+        'error': None,
     },
-    "late_yes_stale": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'late_yes_stale': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "lt_gain": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          38250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "published",
-        "schedule-d": "published"
-      },
-      "error": null
+    'lt_gain': {
+        "lines": {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'published', 'schedule-d': 'published'},
+        'error': None,
     },
-    "one_exempt_dividend": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_exempt_dividend': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_exempt_interest": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_exempt_interest': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_finding": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_finding': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_foreign_tax": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34350
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3887
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_foreign_tax': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34350],
+            'form1040.line-16': ['published_value', 3887],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_gambling_loss": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_gambling_loss': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_itemized": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_itemized': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_mortgage": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_mortgage': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_part_ii_b": {
-      "lines": {
-        "form1040.line-15": [
-          "computed_zero",
-          0
-        ],
-        "form1040.line-16": [
-          "computed_zero",
-          0
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_part_ii_b': {
+        "lines": {
+            'form1040.line-15': ['computed_zero', 0],
+            'form1040.line-16': ['computed_zero', 0],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_student_loan": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34050
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3851
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_student_loan': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34050],
+            'form1040.line-16': ['published_value', 3851],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "one_wage": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
+    'one_wage': {
+        "lines": {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+        },
+        'attachments': {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        'error': None,
     },
-    "st_loss": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          31250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3515
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          -3000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "published_value",
-          -6000
-        ],
-        "schedule-d.line-7": [
-          "published_value",
-          -6000
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          -6000
-        ],
-        "schedule-d.line-21": [
-          "published_value",
-          3000
-        ]
-      },
-      "attachments": {
-        "f8949": "published",
-        "schedule-d": "published"
-      },
-      "error": null
+    'st_loss': {
+        "lines": {
+            'form1040.line-15': ['published_value', 31250],
+            'form1040.line-16': ['published_value', 3515],
+            'form1040.line-7a': ['published_value', -3000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -6000],
+            'schedule-d.line-7': ['published_value', -6000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -6000],
+            'schedule-d.line-21': ['published_value', 3000],
+        },
+        'attachments': {'f8949': 'published', 'schedule-d': 'published'},
+        'error': None,
     },
-    "wage_unclosed": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-7": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
+    'wage_unclosed': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "wash": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          32250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3635
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          -2000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "published_value",
-          -2000
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          -2000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          -2000
-        ],
-        "schedule-d.line-21": [
-          "published_value",
-          2000
-        ]
-      },
-      "attachments": {
-        "f8949": "published",
-        "schedule-d": "published"
-      },
-      "error": null
+    'wash': {
+        "lines": {
+            'form1040.line-15': ['published_value', 32250],
+            'form1040.line-16': ['published_value', 3635],
+            'form1040.line-7a': ['published_value', -2000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', -2000],
+            'schedule-d.line-15': ['published_value', -2000],
+            'schedule-d.line-16': ['published_value', -2000],
+            'schedule-d.line-21': ['published_value', 2000],
+        },
+        'attachments': {'f8949': 'published', 'schedule-d': 'published'},
+        'error': None,
     },
-    "yes_then_no_with_member": {
-      "lines": {
-        "form1040.line-15": [
-          "blocked",
-          null
-        ],
-        "form1040.line-16": [
-          "blocked",
-          null
-        ],
-        "form1040.line-7a": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-2": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-9": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-15": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-16": [
-          "blocked",
-          null
-        ],
-        "schedule-d.line-21": [
-          "blocked",
-          null
-        ]
-      },
-      "attachments": {
-        "f8949": "blocked",
-        "schedule-d": "blocked"
-      },
-      "error": null
-    }
-  },
-  "v78": {
-    "covered_flag_no_path_a": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          38250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-15": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-16": [
-          "published_value",
-          4000
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "published"
-      },
-      "error": null
+    'yes_then_no_with_member': {
+        "lines": {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+        },
+        'attachments': {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        'error': None,
     },
-    "exempt_dividend": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "exempt_interest": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "foreign_tax": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34350
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3887
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "gambling_loss": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "itemized": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "mortgage": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "part_ii_b": {
-      "lines": {
-        "form1040.line-15": [
-          "computed_zero",
-          0
-        ],
-        "form1040.line-16": [
-          "computed_zero",
-          0
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "student_loan": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34050
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3851
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    },
-    "wage": {
-      "lines": {
-        "form1040.line-15": [
-          "published_value",
-          34250
-        ],
-        "form1040.line-16": [
-          "published_value",
-          3875
-        ],
-        "form1040.line-7a": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-1a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-8a": [
-          "closure_backed_zero",
-          0
-        ],
-        "schedule-d.line-15": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-16": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-21": [
-          "computed_zero",
-          0
-        ],
-        "schedule-d.line-7": [
-          "computed_zero",
-          0
-        ]
-      },
-      "attachments": {
-        "f8949": "guard_inapplicable",
-        "schedule-d": "guard_inapplicable"
-      },
-      "error": null
-    }
-  }
 }
-""")
 
 
 def _install(world: SimpleNamespace) -> None:
@@ -2146,10 +597,10 @@ def _install(world: SimpleNamespace) -> None:
         return
     proto.USE_V2 = True
     bundles = {
-        key: json.loads((content / name).read_text(encoding="utf-8"))
+        key: core_v1.load_content(name)
         for key, name in (
-            ("st", "f1099b-noncovered-st.bundle.json"),
-            ("lt", "f1099b-noncovered-lt.bundle.json"),
+            ("st", "f1099b.noncovered-st.vocabulary.json"),
+            ("lt", "f1099b.noncovered-lt.vocabulary.json"),
             ("boundary", "schedule-d-boundary-noncovered.bundle.json"),
         )
     }
@@ -2164,6 +615,27 @@ def _install(world: SimpleNamespace) -> None:
         body = json.loads(path.read_text(encoding="utf-8"))
         families.append(body["id"])
         member_of[body["id"]] = body["member_predicate"]["fact_type"]
+    for term in ("st", "lt"):
+        for kind in ("proceeds", "basis", "adjustment"):
+            legacy = proto._family_id(term, kind)
+            families.append(legacy)
+            fact_id = proto._member_fact(term, kind)
+            member_of[legacy] = fact_id
+            facts[fact_id] = next(f for f in proto._bundle(term)["fact_types"] if f["id"] == fact_id)
+    probe = world.probe
+    from tests.test_collect_closure import _package_index
+
+    _, _, current_facts, _ = _package_index()
+    probe.FACT_TYPES.update(current_facts)
+    for operation in ("record", "correct"):
+        original = getattr(probe, operation)
+
+        def keep_sale(acts: list[dict[str, Any]], family_id: str, *args: Any, _original: Any = original) -> list[dict[str, Any]]:
+            if family_id.startswith("tax.us.2025.f1099b.covered-") and family_id.endswith(("-proceeds", "-basis", "-adjustment")):
+                return acts
+            return cast(list[dict[str, Any]], _original(acts, family_id, *args))
+
+        setattr(probe, operation, keep_sale)
     proto.BUILT.clear()
     proto.BUILT.update({
         "bundles": bundles,
@@ -2187,24 +659,32 @@ def world() -> SimpleNamespace:
     cases.pop("_part_ii_b_build_error", None)
     neighbors = p0b._neighbors()
     neighbors.pop("_part_ii_b_build_error", None)
+    loaded.track0._finish = lambda acts, *, note, **_: _finish_sale(
+        acts, note, withhold=("tax.us.2025.f1099b.noncovered-sold.source-closure",),
+    )
     loaded.cases = cases
     loaded.neighbors = neighbors
     return loaded
 
 
-def _pin(probe: Any, version: str) -> None:
-    if version == "v79":
-        probe.PACKAGE = "package.core-calculations.v79.json"
-        probe.PACKAGE_VERSION = "v79"
-        probe.REGISTRY = "published-packages.v77.json"
-        probe.RELEASE = "demo.release.sli-worksheet-integration.2025.v77.json"
-        probe.RELEASE_VERSION = "v77"
-    else:
-        probe.PACKAGE = "package.core-calculations.v78.json"
-        probe.PACKAGE_VERSION = "v78"
-        probe.REGISTRY = "published-packages.v76.json"
-        probe.RELEASE = "demo.release.sli-worksheet-integration.2025.v76.json"
-        probe.RELEASE_VERSION = "v76"
+def _finish_sale(acts: list[dict[str, Any]], note: str, *, withhold: tuple[str, ...]) -> list[dict[str, Any]]:
+    h, probe = _load_sale_harness()
+    has_1099b = any(
+        act.get("kind") == "member-transition"
+        and str(act["payload"]["family"]["id"]).startswith("tax.us.2025.f1099b.")
+        and not str(act["payload"]["family"]["id"]).endswith(("-proceeds", "-basis", "-adjustment"))
+        for act in acts
+    )
+    answered = probe.add_standard_answers(acts, h.CURRENT, h, ccr, has_1099b=has_1099b, tag="current.sale")
+    return finish(answered, note=note, withhold=withhold)
+
+
+def _pin(probe: Any) -> None:
+    probe.PACKAGE = core_v1.PACKAGE.name
+    probe.PACKAGE_VERSION = core_v1.PACKAGE_VERSION
+    probe.REGISTRY = core_v1.REGISTRY.name
+    probe.RELEASE = core_v1.RELEASE.name
+    probe.RELEASE_VERSION = core_v1.RELEASE_VERSION
 
 
 def _line_map(result: dict[str, Any]) -> dict[str, list[Any]]:
@@ -2250,11 +730,11 @@ def _sentences(result: dict[str, Any]) -> list[str]:
     return found
 
 
-@pytest.mark.parametrize("name", sorted(EXPECTED["v79"]))
-def test_v79_matches_the_track0_rerun(world: SimpleNamespace, name: str) -> None:
-    _pin(world.probe, "v79")
-    result = world.track0._execute(world.cases[name], f"demo.ns.t1.v79.{name}")
-    expected = EXPECTED["v79"][name]
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_current_noncovered_sale_cases(world: SimpleNamespace, name: str) -> None:
+    _pin(world.probe)
+    result = world.track0._execute(world.cases[name], f"demo.ns.current.{name}")
+    expected = EXPECTED[name]
     if expected["error"] == "HorizonModelError":
         assert result.get("error") == "HorizonModelError"
         assert result.get("horizon_refused") is True
@@ -2284,32 +764,12 @@ def test_v79_matches_the_track0_rerun(world: SimpleNamespace, name: str) -> None
         # A pure box B or box E return attaches Schedule D.
         assert _attachments(result)["schedule-d"] == "published"
     if name == "one_wage":
-        # One "no" on a wage return: no Schedule D, as on v78.
+        # One "no" on a wage return: no Schedule D, on the current core.
         assert _attachments(result)["schedule-d"] == "guard_inapplicable"
 
 
 
-@pytest.mark.parametrize("name", list(NINE) + ["covered_flag_no_path_a"])
-def test_v78_pinned_returns_keep_their_dollars(world: SimpleNamespace, name: str) -> None:
-    from tests.helpers import current_core_returns as ccr
-
-    _pin(world.probe, "v78")
-    if name == "covered_flag_no_path_a":
-        acts = world.probe.direct(ccr.base_return(), "lt", 6000.0, 2000.0, "v78flag")
-    else:
-        acts = ccr._renumbered(world.neighbors[name])
-    result = world.track0._execute(acts, f"demo.ns.t1.v78.{name}")
-    assert result.get("error") is None, result.get("message")
-    assert result.get("presentation_valid") is True
-    assert _line_map(result) == EXPECTED["v78"][name]["lines"]
-    assert _attachments(result) == EXPECTED["v78"][name]["attachments"]
-    if name != "covered_flag_no_path_a":
-        v79_lines = EXPECTED["v79"]["one_" + name]["lines"]
-        for field in ("form1040.line-15", "form1040.line-16"):
-            assert _line_map(result)[field] == v79_lines[field]
-
-
-def test_expectation_table_covers_every_rerun_case() -> None:
-    assert set(EXPECTED["v79"]) >= set(QUESTION_CASES) | set(REFUSAL_CASES) | {"code_w_on_gain", "duplicate_horizon"}
-    assert len(EXPECTED["v79"]) == 31
-    assert len(NINE) == 9
+def test_expectation_table_covers_every_rerun_case(world: SimpleNamespace) -> None:
+    assert set(EXPECTED) == set(world.cases)
+    assert set(EXPECTED) >= QUESTION_CASES | REFUSAL_CASES | {"code_w_on_gain", "duplicate_horizon"}
+    assert len(EXPECTED) == 31

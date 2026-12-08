@@ -407,15 +407,27 @@ def _splice_schedule_d_transactions(
         },
     )
 
-    all_keys = (
-        ("obj_st", "tax.us.2025.f1099b.covered-st.source-closure"),
-        ("p_st", "tax.us.2025.f1099b.covered-st-proceeds.source-closure"),
-        ("b_st", "tax.us.2025.f1099b.covered-st-basis.source-closure"),
-        ("obj_lt", "tax.us.2025.f1099b.covered-lt.source-closure"),
-        ("p_lt", "tax.us.2025.f1099b.covered-lt-proceeds.source-closure"),
-        ("b_lt", "tax.us.2025.f1099b.covered-lt-basis.source-closure"),
-    )
-    horizons = {hkey: start_horizons[ct] for hkey, ct in all_keys if ct in start_horizons}
+    # Since core v110 a sale is one object and the proceeds and basis
+    # companion families are gone. The sale-object closures stay required;
+    # only a retired companion whose closure the list does not carry is skipped.
+    horizons = {
+        "obj_st": start_horizons["tax.us.2025.f1099b.covered-st.source-closure"],
+        "obj_lt": start_horizons["tax.us.2025.f1099b.covered-lt.source-closure"],
+    }
+    retired_companions = {
+        "p_st": "tax.us.2025.f1099b.covered-st-proceeds.source-closure",
+        "b_st": "tax.us.2025.f1099b.covered-st-basis.source-closure",
+        "p_lt": "tax.us.2025.f1099b.covered-lt-proceeds.source-closure",
+        "b_lt": "tax.us.2025.f1099b.covered-lt-basis.source-closure",
+    }
+    horizons.update({key: start_horizons[closure] for key, closure in retired_companions.items() if closure in start_horizons})
+    if "p_st" not in horizons:
+        # A sale-only core also asks the statement's box 4 and box 7 answers.
+        add("bundle-adoption", {"bundle": _load_content("f1099b-statement-boxes.bundle.json")})
+        for slug in ("statement-box4-withholding-reported", "statement-box7-loss-not-allowed"):
+            add("assertion", {"finding": _attested(
+                f"demo.probe.sd.{slug}",
+                f"tax.us.2025.f1099b.{slug}|statement=demo.probe.sd.stmt,tax-year=2025", "no")})
 
     def add_txns(prefix: str, family: str, long_term: str, pairs: list[tuple[float, float]], keys: tuple[str, str, str]) -> None:
         for i, (proceeds, basis) in enumerate(pairs):
@@ -455,7 +467,14 @@ def _splice_schedule_d_transactions(
     add_txns("st", "covered-st", "no", st, ("obj_st", "p_st", "b_st"))
     add_txns("lt", "covered-lt", "yes", lt, ("obj_lt", "p_lt", "b_lt"))
 
-    for hkey, closure_type in all_keys:
+    for hkey, closure_type in (
+        ("obj_st", "tax.us.2025.f1099b.covered-st.source-closure"),
+        ("p_st", "tax.us.2025.f1099b.covered-st-proceeds.source-closure"),
+        ("b_st", "tax.us.2025.f1099b.covered-st-basis.source-closure"),
+        ("obj_lt", "tax.us.2025.f1099b.covered-lt.source-closure"),
+        ("p_lt", "tax.us.2025.f1099b.covered-lt-proceeds.source-closure"),
+        ("b_lt", "tax.us.2025.f1099b.covered-lt-basis.source-closure"),
+    ):
         if hkey not in horizons:
             continue
         add(

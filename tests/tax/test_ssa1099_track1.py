@@ -1,8 +1,6 @@
 """Track 1 verification: SSA-1099 vocabulary and boundary as published.
 
-Validates the Form SSA-1099 fact-type admissions against the artifact package
-core v28 actually adopts (``ssa1099.bundle.v2.json``), not the earlier v1
-draft no production path loads:
+Validates the Form SSA-1099 fact types adopted by the current package:
 - The adopted bundle loads and is valid schema.
 - Box 6 is guarded against any non-zero value.
 - Box 5 nonnegativity is enforced by the value schema, and is also refused
@@ -10,7 +8,6 @@ draft no production path loads:
 - Recipient identity is a taxpayer/spouse enum.
 """
 
-import json
 import unittest
 from typing import Any
 
@@ -18,7 +15,8 @@ import jsonschema
 
 from packages.kernel.findings import FindingModelError
 from packages.kernel.schema_registry import SchemaRegistry
-from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from packages.tax.loader import tax_registry
+from tests import core_v1
 from tests.test_ssa1099_benefits_line6_track2 import _renumber, _run, _ssa_acts
 
 
@@ -29,8 +27,8 @@ class TestSSA1099Track1(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.registry = tax_registry()
-        bundle_path = TAX_CONTENT_DIR / "ssa1099.bundle.v2.json"
-        cls.bundle = json.loads(bundle_path.read_text("utf-8"))
+        cls.bundle = core_v1.load_content("ssa1099.bundle.json")
+        assert cls.bundle["version"] == core_v1.member_version(cls.bundle["id"])
         # Validate the bundle itself
         cls.registry.validate_declared(cls.bundle)
 
@@ -65,11 +63,7 @@ class TestSSA1099Track1(unittest.TestCase):
             jsonschema.validate(-10, box5["value_schema"])
 
     def test_live_negative_box5_refuses(self) -> None:
-        """The v2 value-schema minimum is what actually refuses a negative
-        box 5 at the real production admission boundary (through
-        ``live_coordinate_run``) — not a redundant sign check in
-        ``validate_projected_source_boundary``, which checks only box 3/4/5
-        reconciliation and the spouse-recipient guard."""
+        """The current value schema refuses a negative box 5 during live_coordinate_run."""
         acts = _renumber(
             _ssa_acts(benefits=[(100.0, 300.0, -200.0)], ira_amounts=[], wages=10000)
         )
@@ -89,8 +83,7 @@ class TestSSA1099Track1(unittest.TestCase):
             jsonschema.validate("dependent", recipient["value_schema"])
 
     def test_family_mapping_validates(self) -> None:
-        family_path = TAX_CONTENT_DIR / "family.ssa1099-benefits.json"
-        family = json.loads(family_path.read_text("utf-8"))
+        family = core_v1.load_content("family.ssa1099-benefits.json")
         self.registry.validate_declared(family)
         self.assertEqual(
             family["member_predicate"]["fact_type"],

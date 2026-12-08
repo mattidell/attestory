@@ -77,6 +77,7 @@ from packages.tax.report_statement_identity import (
     derive_reported_payer_entity_id,
     derive_reported_statement_entity_id,
 )
+from tests.helpers.current_core_upgrade import finish
 from tests.support import demo_evidence
 from tests.test_f1098e_student_loan_interest_agi_track6 import _f1098e_acts
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
@@ -133,7 +134,7 @@ def _t8_acts() -> list[dict[str, object]]:
     ``_t2_acts`` uses, but with its own payer/statement/obligations (never
     T2's), so the live fixtures do not share mutable entity state."""
     acts = _f1098e_acts(statements=[], close=True, wages=90000)
-    acts.pop()  # drop the v33 Track-6 adoption
+    acts.pop()  # Record the acquisitions before adopting the current core.
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
@@ -321,21 +322,7 @@ def _t8_acts() -> list[dict[str, object]]:
             extra["actor"] = USER
             acts.append(extra)
 
-    adoption = cast(
-        dict[str, Any],
-        json.loads(
-            (ROOT / "packages" / "sample_data" / "package_membership_wiring" / "adoptions" / "adopt-core-v34-current.json").read_text(
-                "utf-8"
-            )
-        ),
-    )
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    for index, act in enumerate(acts):
-        act["committed_against"] = index
-        act["act_id"] = f"demo.t8-live.act.{index:03d}"
-        act["actor"] = USER
-    return acts
+    return cast(list[dict[str, object]], finish(acts, note="demo.t8-live.selection", actor=USER))
 
 
 class LiveT8SharedReportSelectsByAttestation(unittest.TestCase):

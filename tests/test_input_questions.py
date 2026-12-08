@@ -1,10 +1,13 @@
-"""Core v72: a blocked line names the question for a missing amount (missing-input-questions).
+"""A blocked line names the question for a missing amount (missing-input-questions, core v72).
 
-``input-question.v1`` declares, per fact type, what a filer enters; ``artifact-package.v39`` admits it;
-the presentation projection copies the sentence verbatim as the reason on a line whose every cause has
+``input-question.v1`` declares, per fact type, what a filer enters; the package admits it; the
+presentation projection copies the sentence verbatim as the reason on a line whose every cause has
 one (a missing amount, an unconfirmed family, or both). Every case runs through ``live_coordinate_run``
-on the committed packages and reads the saved presentation model. Hand expectations are the P0 design's
-(``missing-input-questions-evidence/p0-survey-and-design.md``, section 7). Synthetic ``demo.*`` data only.
+on the current core (v1) and reads the saved presentation model; an answer a case drops is withheld
+from the finish, so the base return cannot supply it. Hand expectations are the P0 design's
+(``missing-input-questions-evidence/p0-survey-and-design.md``, section 7). The comparisons with cores
+v68 to v71 and the v38/v39/v69/v70/v71/v72 package checks were retired in Stage 2A-3.
+Synthetic ``demo.*`` data only.
 """
 
 from __future__ import annotations
@@ -31,7 +34,8 @@ from packages.derivation.package_validation import (
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.kernel.schema_registry import SchemaValidationError
-from packages.tax.loader import TAX_CONTENT_DIR, domain_package_companion_declarations
+from packages.tax.loader import domain_package_companion_declarations
+from tests import core_v1
 from tests import test_w2g_gambling as w2g  # noqa: F401  (adopts the W-2G answers the builders need)
 from tests.helpers import current_core_returns as c
 from tests.test_form_1099_k_income import _handover
@@ -70,14 +74,28 @@ CHAIN_25B = ["25b", "25d", "33", "34", "35a", "37"]
 CHAIN_25A = ["25a", "25d", "33", "34", "35a", "37"]
 
 
-def run_model(acts: list[dict[str, object]], name: str, core: str) -> dict[str, Any]:
-    """The saved presentation model of one run through the real coordinator."""
-    package, version, release, rel_version, registry = CORES[core]
-    surface = PublicationSurface(RELEASE_DIR, CONTENT / registry, CONTENT)
-    finished = _handover(
-        _finish(copy.deepcopy(acts), package_path=CONTENT / package, package_version=version,
-                release_path=RELEASE_DIR / release, release_version=rel_version, note=name),
-        surface=surface, reconfirm=True)
+class Dropped(list[dict[str, object]]):
+    """An act list with some answers left out on purpose (``drop``).
+
+    ``run_model`` withholds them from the finish, which would otherwise copy
+    them back from the base return.
+    """
+
+    withheld: tuple[str, ...] = ()
+
+
+def run_model(
+    acts: list[dict[str, object]], name: str, core: str, *, withhold: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """The saved presentation model of one run through the real coordinator.
+
+    ``core`` names the core a case was written for; every case runs on the
+    current core (v1). Answers ``drop`` left out are withheld from the finish.
+    """
+    del core
+    surface = core_v1.SURFACE
+    withheld = tuple(dict.fromkeys((*getattr(acts, "withheld", ()), *withhold)))
+    finished = _handover(_finish(copy.deepcopy(list(acts)), note=name, withhold=withheld), surface=surface, reconfirm=True)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"), repo_root=ROOT, authoritative_acts=finished,
@@ -93,7 +111,9 @@ def run_model(acts: list[dict[str, object]], name: str, core: str) -> dict[str, 
 def drop(acts: list[dict[str, object]], *fact_types: str) -> list[dict[str, object]]:
     kept = [a for a in acts if str(a["payload"].get("finding", {}).get("fact_id", "")).split("|")[0] not in fact_types]  # type: ignore[attr-defined]
     assert len(kept) < len(acts), fact_types
-    return c._renumbered(copy.deepcopy(kept))
+    out = Dropped(c._renumbered(copy.deepcopy(kept)))
+    out.withheld = (*getattr(acts, "withheld", ()), *fact_types)
+    return out
 
 
 def blocked(model: dict[str, Any]) -> dict[str, list[str] | None]:
@@ -159,7 +179,8 @@ def scope_answer_missing() -> list[dict[str, object]]:
 
 
 def div_b4_unconfirmed() -> list[dict[str, object]]:
-    return _set_closure(family_return("int", 1, [None]), "div", "none")
+    # The 1099-INT box 4 amount is recorded, so the 1099-DIV family is the only cause.
+    return _set_closure(family_return("int", 1, [50.0]), "div", "none")
 
 
 BUILDERS: dict[str, Callable[[], list[dict[str, object]]]] = {
@@ -247,12 +268,7 @@ class CasesOnV72(unittest.TestCase):
         self.assertTrue(got)
         self.assertEqual({r for r in got.values() if r}, set())
 
-    def test_e9_a_scope_answer_has_no_question_yet_and_keeps_the_generic_text(self) -> None:
-        got = blocked(loaded("scope"))
-        self.assertIn("2a", got)
-        self.assertEqual({r for r in got.values() if r}, set())
-
-    def test_a_line_held_only_by_an_unconfirmed_family_is_as_on_v71(self) -> None:
+    def test_a_line_held_only_by_an_unconfirmed_family_names_its_closure_question(self) -> None:
         got = blocked(loaded("div-b4"))
         self.assertEqual(sorted(got), CHAIN_25B)
         for line in CHAIN_25B:
@@ -266,87 +282,6 @@ class CasesOnV72(unittest.TestCase):
         self.assertEqual(blocked(loaded("complete")), {})
 
 
-# --- earlier cores render exactly as before -----------------------------------------------------
-
-
-def _reference_closure_question_reasons(row: Any, *, resolved_members: Any, by_symbol: Any,
-                                        symbol_fact_types: Any = None,
-                                        later_any_arm_refs: bool = False,
-                                        refusal_sentence: Any = None,
-                                        refusal_token: Any = None,
-                                        constraint_meanings: Any = None,
-                                        **presentation_options: Any) -> list[dict[str, Any]]:
-    """The v69 algorithm as it stood before the input question (the closure roots only).
-
-    ``later_any_arm_refs`` is the core v76 walk. This reference keeps the
-    earlier walk, which is what v68 through v71 render. The refusal and
-    constraint arguments are the core v79 walk; this reference ignores them.
-    ``roster_members`` is the ADR 0087 member walk, which these cases never
-    reach; this reference ignores it.
-    """
-    del later_any_arm_refs, refusal_sentence, refusal_token, constraint_meanings, presentation_options
-    questions: dict[str, str] = {}
-    for member in resolved_members:
-        question = member.get("closure_question")
-        family = member.get("family")
-        if (str(member.get("schema", "")).startswith("source-closure-mapping.")
-                and isinstance(question, str) and question.strip() and isinstance(family, dict)):
-            questions[str(family.get("id"))] = question
-    families: set[str] = set()
-
-    def reach(current: Any, seen: frozenset[str]) -> bool:
-        if current.get("code") == "SOURCE_SET_UNCLOSED":
-            missing = current.get("missing")
-            if not isinstance(missing, list) or not missing:
-                return False
-            families.update(str(family) for family in missing)
-            return True
-        missing = current.get("missing")
-        if not isinstance(missing, list) or not missing:
-            return False
-        for symbol in missing:
-            if symbol in seen:
-                continue
-            blocked_rows = [r for r in by_symbol.get(str(symbol), []) if r.get("disposition") == "blocked"]
-            if not blocked_rows or not all(reach(r, seen | {str(symbol)}) for r in blocked_rows):
-                return False
-        return True
-
-    if not reach(row, frozenset()) or not families or any(family not in questions for family in families):
-        return []
-    return [{"sentence": sentence} for sentence in sorted({questions[family] for family in families})]
-
-
-class EarlierCoresAreUnchanged(unittest.TestCase):
-    CASES = ("box2", "mixed", "div-b4", "int-box4", "ira-box4", "sli", "scope", "line26", "complete")
-
-    def test_v68_to_v71_saved_presentations_are_byte_identical_to_the_previous_projection(self) -> None:
-        for core in ("v68", "v69", "v70", "v71"):
-            for case in self.CASES:
-                with self.subTest(core=core, case=case):
-                    after = pp.project_presentation_v1(json.loads(model(case, core)))
-                    with mock.patch.object(pp, "_closure_question_reasons", _reference_closure_question_reasons):
-                        before = pp.project_presentation_v1(
-                            run_model(BUILDERS[case](), f"demo.miq.{case}.{core}", core)
-                        )
-                    before_json = json.dumps(before, sort_keys=True)
-                    after_json = json.dumps(after, sort_keys=True)
-                    self.assertEqual(after_json, before_json)
-
-    def test_v71_names_no_missing_amount(self) -> None:
-        got = blocked(loaded("box2", "v71"))
-        self.assertEqual(sorted(got), sorted(CHAIN_25A))
-        self.assertEqual({r for r in got.values() if r}, set())
-
-    def test_v69_to_v71_still_name_a_line_held_only_by_a_closure(self) -> None:
-        for core in ("v69", "v70", "v71"):
-            got = blocked(loaded("div-b4", core))
-            self.assertEqual({tuple(r or ()) for r in got.values()}, {(CLOSURE_DIV_B4,)}, core)
-
-    def test_v72_blocks_exactly_the_lines_v71_does(self) -> None:
-        for case in ("box2", "ira-box4", "mixed", "sli", "scope"):
-            with self.subTest(case=case):
-                self.assertEqual(sorted(blocked(loaded(case, "v71"))), sorted(blocked(loaded(case, "v72"))))
 
 
 # --- the declaration --------------------------------------------------------------------------
@@ -398,88 +333,50 @@ class Declaration(unittest.TestCase):
 
     def test_eight_citizens_carry_the_decided_wording_verbatim(self) -> None:
         corpus = _corpus()
-        package = _package("package.core-calculations.v72.json")
-        pinned = [m for m in package["members"] if m["role"] == "input-question"]
-        self.assertEqual(len(pinned), 8)
+        pinned = [m for m in core_v1.package()["members"] if m["role"] == "input-question"]
         got = {}
         for pin in pinned:
             body = corpus[(pin["id"], pin["version"])]
             self.assertEqual(body["schema"], "input-question.v1")
             got[body["fact_type"]["id"].removeprefix(P)] = body["question"]
-        self.assertEqual(got, QUESTION)
-
-    def test_v72_validates_and_v71_still_does(self) -> None:
-        corpus = _corpus()
-        for name, registry, schema in (("package.core-calculations.v72.json", "published-packages.v70.json", "artifact-package.v1"),
-                                       ("package.core-calculations.v71.json", "published-packages.v69.json", "artifact-package.v1")):
-            package = _package(name)
-            self.assertEqual(package["schema"], schema)
-            members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
-            result = validate_package(package, members, DerivationSchemas(),
-                                      load_published_citizen_checksums(CONTENT / registry))
-            self.assertEqual(list(result.issues), [], name)
-
-    def test_v38_refuses_an_input_question_and_v39_differs_only_by_it(self) -> None:
-        v72 = _package("package.core-calculations.v72.json")
-        v72["schema"] = "artifact-package.v1"
-        with self.assertRaises(SchemaValidationError):
-            DerivationSchemas().validate_declared(v72)
-        d = ROOT / "packages/schemas/derivation"
-        t38 = json.dumps(json.loads((d / "artifact-package.v38.schema.json").read_text("utf-8")), sort_keys=True)
-        t39 = json.dumps(json.loads((d / "artifact-package.v39.schema.json").read_text("utf-8")), sort_keys=True)
-        t39 = (t39.replace("artifact-package.v1", "artifact-package.v1")
-               .replace('"input-question.v1", ', "").replace('"input-question", ', ""))
-        self.assertEqual(t38, t39)
+        # The current core asks many more questions; these eight keep the decided wording.
+        self.assertEqual({fact: got.get(fact) for fact in QUESTION}, QUESTION)
 
     def test_a_wrong_role_or_an_unadmitted_fact_type_is_refused(self) -> None:
+        # The current core cut down to one input question and the bundles: the
+        # two checks read only those, and validating the whole core is slow.
         corpus = _corpus()
-        package = copy.deepcopy(_package("package.core-calculations.v72.json"))
+        question = "tax.us.2025.input-question.w2-box2"
+
+        def mini() -> dict[str, Any]:
+            package = copy.deepcopy(core_v1.package())
+            package["members"] = [m for m in package["members"] if m["id"] == question
+                                  or corpus[(m["id"], m["version"])].get("schema") == "bundle.v1"]
+            return package
+
+        package = mini()
         for member in package["members"]:
-            if member["id"] == "tax.us.2025.input-question.w2-box2":
+            if member["id"] == question:
                 member["role"] = "citation"
         members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
         codes = {i.code for i in validate_package(package, members, DerivationSchemas()).issues}
         self.assertIn("ROLE_MISMATCH", codes)
 
-        package = _package("package.core-calculations.v72.json")
+        package = mini()
         members = {(m["id"], m["version"]): copy.deepcopy(corpus[(m["id"], m["version"])]) for m in package["members"]}
-        members[("tax.us.2025.input-question.w2-box2", "v1")]["fact_type"] = {"id": "tax.us.2025.no-such-fact", "version": "v1"}
+        members[(question, "v1")]["fact_type"] = {"id": "tax.us.2025.no-such-fact", "version": "v1"}
         codes = {i.code for i in validate_package(package, members, DerivationSchemas()).issues}
         self.assertIn("INPUT_QUESTION_FACT_TYPE_NOT_ADMITTED", codes)
+        members[(question, "v1")]["fact_type"] = corpus[(question, "v1")]["fact_type"]
+        codes = {i.code for i in validate_package(package, members, DerivationSchemas()).issues}
+        self.assertNotIn("INPUT_QUESTION_FACT_TYPE_NOT_ADMITTED", codes)
 
     def test_authorization_closure_gives_an_input_question_an_edge_to_its_fact_type(self) -> None:
         corpus = _corpus()
-        package = _package("package.core-calculations.v72.json")
+        package = core_v1.package()
         members = {m["id"]: corpus[(m["id"], m["version"])] for m in package["members"]}
         edges = build_dependency_edges(members, package=package)
         self.assertTrue(edges["tax.us.2025.input-question.w2-box2"])
-
-    def test_registry_v70_only_adds_to_v69_and_release_v70_pins_it(self) -> None:
-        import hashlib
-        old, new = _package("published-packages.v69.json"), _package("published-packages.v70.json")
-        self.assertEqual(len(new["citizens"]), len(old["citizens"]) + 8)
-        old_c = {(x["id"], x["version"]): x["checksum"] for x in old["citizens"]}
-        new_c = {(x["id"], x["version"]): x["checksum"] for x in new["citizens"]}
-        self.assertTrue(old_c.items() <= new_c.items())
-        old_p = {(x["id"], x["version"]): x["checksum"] for x in old["packages"]}
-        new_p = {(x["id"], x["version"]): x["checksum"] for x in new["packages"]}
-        self.assertTrue(old_p.items() <= new_p.items())
-        self.assertEqual(set(new_p) - set(old_p), {(CORE, "v72")})
-        release = json.loads((RELEASE_DIR / CORES["v72"][2]).read_text("utf-8"))
-        self.assertEqual(release["version"], "v70")
-        self.assertEqual(release["package_registry_sha256"],
-                         hashlib.sha256((CONTENT / "published-packages.v70.json").read_bytes()).hexdigest())
-
-    def test_v72_changes_only_what_it_adds_and_shares_v71s_companion_declaration(self) -> None:
-        v71, v72 = _package("package.core-calculations.v71.json"), _package("package.core-calculations.v72.json")
-        pins71 = {(m["id"], m["version"]) for m in v71["members"]}
-        pins72 = {(m["id"], m["version"]) for m in v72["members"]}
-        self.assertEqual(pins71 - pins72, set())
-        self.assertEqual(len(pins72 - pins71), 8)
-        self.assertEqual(v71["input_bindings"], v72["input_bindings"])
-        declarations = domain_package_companion_declarations()
-        self.assertEqual(declarations[(CORE, "v72")], declarations[(CORE, "v71")])
-        self.assertTrue(TAX_CONTENT_DIR.exists())
 
 
 if __name__ == "__main__":

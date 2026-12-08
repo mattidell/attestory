@@ -1,4 +1,4 @@
-"""The four closure allowlist entries, confirmed live on the latest core (v66).
+"""The four closure allowlist entries, confirmed live on the current core (v1).
 
 ``tests/test_collect_closure_regression.py`` allows Form 1099-INT box 8, Form 1099-DIV
 box 7 and Form 1098-E (and the Form 1099-INT box 8 attachment path) on the static claim
@@ -8,8 +8,8 @@ unanswered (the closure attestation removed, the member kept). Hand-worked expec
 
 - Box 8 of 100.40: Form 1040 line 2a rounds to 100. Box 7 of 50.00: Schedule 3 line 1 is 50
   (below the tax). Form 1098-E of 100.40: Schedule 1 line 21 rounds to 100.
-- Unanswered, the rule that reads the subtotal blocks with SOURCE_SET_UNCLOSED; nothing it
-  feeds publishes. No published value differs between the two runs (a partial amount would
+- Unanswered, the rule that reads the subtotal (for box 7, the family's own closure check,
+  which Schedule 3 line 1 reads) blocks with SOURCE_SET_UNCLOSED; nothing it feeds publishes. No published value differs between the two runs (a partial amount would
   show as a changed value): every symbol is either identical or absent when unanswered.
 
 Attachment: with a Form 1098-E in the return Schedule 1 is required, so its attachment
@@ -37,13 +37,19 @@ pytestmark = pytest.mark.live
 Builder = Callable[[], list[dict[str, object]]]
 
 ATTACHMENT = P + "schedule1.disposition"
+# The child tax credit's and other dependents credit's spouse-TIN rules read spouse facts a
+# single return never records; they block on every such return and change no line here.
+SPOUSE_ONLY = {
+    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
+    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
+}
 
 # name -> (build the return, family, target symbol, expected answered value, rule that blocks)
 ENTRIES: dict[str, tuple[Builder, str, str, str, str]] = {
     "f1099int.b8": (lambda: c.add_tax_exempt_interest_1099int(c.base_return(), [100.40]),
                     "f1099int.b8", c.LINE2A, "100", "rule.form1040-line2a"),
     "f1099div.7": (lambda: c.add_foreign_tax_1099div(c.base_return(), [50.0]),
-                   "f1099div.7", c.SCH3_LINE1, "50", "rule.schedule3-line1-direct-ftc"),
+                   "f1099div.7", c.SCH3_LINE1, "50", "rule.closure-check.f1099div-7"),
     "f1098e.1": (lambda: c.add_student_loan_interest_1098e(c.base_return(), [100.40]),
                  "f1098e.1", c.SCH1_LINE21, "100", "rule.sli-worksheet"),
 }
@@ -64,7 +70,7 @@ def test_unanswered_family_publishes_no_partial_amount_on_any_line(entry: str) -
     build, family, target, expected, rule = ENTRIES[entry]
     answered, unanswered = _pair(build(), family, entry)
     # Answered: a complete return, the target line publishes the hand value.
-    assert answered.blocked_names() == set()
+    assert answered.blocked_names() - SPOUSE_ONLY == set()
     assert answered.value(target) == Decimal(expected)
     # Unanswered: the target is held, and the rule that reads the subtotal says why.
     assert target not in unanswered.pubs

@@ -204,9 +204,9 @@ def test_own_explain_that_repeats_the_question_is_skipped() -> None:
 
 @pytest.mark.live
 def test_live_two_blocked_lines_with_questions_show_field_explain() -> None:
-    from tests.test_answer_explanations_v109_live import _fixture, _run
+    from tests.test_answer_explanations_live import _fixture, _run
 
-    model = _run("unanswered", "v109", _fixture("unanswered"))
+    model = _run("unanswered", _fixture("unanswered"))
     wanted = {
         LINE16: next(
             s["field"]["dispositions"]["blocked"]["explain"]
@@ -363,16 +363,16 @@ def _probe_models() -> list[tuple[str, dict[str, Any]]]:
     """The review probe set. Recorded output comes from saved_output only."""
     found: list[tuple[str, dict[str, Any]]] = []
 
-    import tests.test_answer_explanations_v109_live as v109
+    import tests.test_answer_explanations_live as answers
 
-    for case in v109.CASES:
-        found.append(("v109/" + case, v109._run(case, "v109", v109._fixture(case))))
+    for case in answers.CASES:
+        found.append(("answers/" + case, answers._run(case, answers._fixture(case))))
 
-    import tests.test_code_b_basis_sentence_v108_live as v106
+    import tests.test_code_b_basis_sentence_v108_live as sales
     from tests.helpers import current_core_returns as ccr
 
-    harness, probe = v106._load()
-    core = harness.Core("v106", "v104", "v104")
+    harness, probe = sales._load()
+    core = harness.CURRENT
     for kind, term, variant in (
         ("w", "st", "CODE_W_ON_GAIN"),
         ("w", "st", "ADJUSTMENT_EXCEEDS_LOSS"),
@@ -380,9 +380,9 @@ def _probe_models() -> list[tuple[str, dict[str, Any]]]:
         ("codeb", "st", "CODE_W_ON_GAIN"),
         ("noncovered", "lt", "ADJUSTMENT_EXCEEDS_LOSS"),
     ):
-        name = f"v106/{kind}.{term}.{variant}"
+        name = f"sales/{kind}.{term}.{variant}"
         acts = probe.build_sale_case(kind, term, variant, core, harness, ccr)
-        found.append((name, v106._run(harness, core, name.replace("/", "."), acts)))
+        found.append((name, sales._run(harness, core, name.replace("/", "."), acts)))
 
     import tests.test_line6b_reason_v93 as v93
 
@@ -407,39 +407,22 @@ def _probe_models() -> list[tuple[str, dict[str, Any]]]:
         ]
         with TemporaryDirectory() as tmp:
             model, _page = v93._run(helper, acts, missing, "btq-" + case.replace(".", "-"), Path(tmp))
-        found.append(("v93/" + case, model))
+        found.append(("line6b/" + case, model))
 
-    from tests import evidence_loader
-    from tools import recorded_replay as replay
+    # The statement-label and recorded Form 1099-B cases came from the Form 1099-B
+    # Track 0 evidence, which loads removed package v81 and no longer builds, and
+    # the sale audit harness cannot build a covered Form 1099-B sale on the current
+    # core. Line 12e's blocked sentence, which one of them drew, comes from a base
+    # return without its mortgage-statement answer. The rendered statement questions
+    # are covered live by tests/test_box7_reason_polish_live.py (box 7) and
+    # tests/test_statement_question_labels_live.py (box 4 withholding labels).
+    mortgage = "tax.us.2025.f1098-scope.no-mortgage-statement"
+    acts = answers._harness().strip(list(ccr.base_return()), mortgage)
+    found.append(("line12e/no-mortgage-answer", answers._run("btq-line12e", acts, withhold=(mortgage,))))
 
-    statement_probe = evidence_loader.load(
-        ROOT / "docs/phases/engine-breadth/milestones/statement-question-labels-evidence/probe.py",
-        "btq_t1_statement_probe",
-    )
-    statement_case = "two.amount-and-box7.s2"
-    statement = replay.saved_output(
-        replay.resolve_core("v108"),
-        dict(statement_probe.case_lists())[statement_case],
-        "demo.btq.t1.statement",
-    )
-    assert statement["outcome"] == "success", statement
-    found.append(("v108/statement/" + statement_case, statement["model"]))
-
-    from tests.test_f1099b_backup_withholding_v83 import decided_cases, track0
-
-    recorded_acts = next(
-        candidate for key, candidate in decided_cases(track0()) if key == "s0/b4_two_statements"
-    )
-    recorded = replay.saved_output(
-        replay.resolve_core("v108"), recorded_acts, "demo.btq.t1.b4",
-    )
-    assert recorded["outcome"] == "success", recorded
-    found.append(("recorded/v108/s0/b4_two_statements", recorded["model"]))
-
-    # The v117 sentences are not emitted by the older cores above. Render each
-    # one on the product page so a KEEP quote cannot pass unclassified. The
-    # engine control that the new sentence is what v117 stores, and that v116
-    # hides the old one, is tests/test_blocked_plain_sentences_v117_live.py.
+    # Render each sentence core v117 wrote on the product page as well, so a
+    # KEEP quote cannot pass unclassified. The engine control that the current
+    # core stores and draws the sentence is tests/test_blocked_plain_sentences_live.py.
     wording = json.loads(
         (ROOT / "docs/phases/engine-breadth/milestones/blocked-plain-sentences-evidence/wording.json").read_text(
             encoding="utf-8"
@@ -499,5 +482,26 @@ def test_live_probe_explains_match_the_classified_decisions() -> None:
         assert report["section_errors"] == 0, (key, report.get("section_errors"), report.get("sample_leaks"))
         _assert_decision(_line_text(report), explain, classified[explain])
         seen.add(explain)
-    missing = sorted(set(classified) - seen)
+    # The evidence list also quotes sentences that removed cores stored; only the
+    # ones the current core still declares must be drawn by the probe set.
+    missing = sorted((set(classified) & _declared_blocked_explains()) - seen)
     assert not missing, "classified but not rendered:\n" + "\n".join(missing)
+
+
+def _declared_blocked_explains() -> set[str]:
+    """The blocked sentence of every form field the current core pins."""
+    from tests import core_v1
+
+    fields = {
+        (body["id"], body["version"]): body
+        for path in core_v1.CONTENT.glob("*form-field*.json")
+        if isinstance(body := json.loads(path.read_text(encoding="utf-8")), dict) and "id" in body
+    }
+    found: set[str] = set()
+    for member in core_v1.package()["members"]:
+        if member.get("role") != "form-field":
+            continue
+        explain = fields[(member["id"], member["version"])]["dispositions"].get("blocked", {}).get("explain")
+        if isinstance(explain, str):
+            found.add(explain)
+    return found

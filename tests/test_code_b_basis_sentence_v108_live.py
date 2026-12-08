@@ -1,13 +1,4 @@
-"""Live checks for core v108 (code-b-basis-sentence): only the four code B wash-sale sentences moved.
-
-Each code B synthetic sale case from the ADR 0088 inventory (short-term and
-long-term: a valid loss and the four blocks) runs on v107 and v108 through
-live_coordinate_run. Every line's disposition and value and every question
-link are the same. A code B wash-sale block (ADJUSTMENT_EXCEEDS_LOSS or
-CODE_W_ON_GAIN) shows the v108 sentence, never the v107 one, and asks the
-same question; the other code B blocks read exactly as on v107. The rendered
-page check runs a v108 code B CODE_W_ON_GAIN model through citation-walk.v1.html.
-"""
+"""Current-core live checks for code B basis sentences."""
 
 from __future__ import annotations
 
@@ -24,7 +15,7 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.derivation.presentation_projection import validate_presentation_model
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.helpers import current_core_returns as ccr
 from tools.package_successor import load_corpus
 
@@ -72,80 +63,37 @@ def _run(h: Any, core: Any, name: str, acts: list[dict[str, Any]]) -> dict[str, 
         return model
 
 
-def _results(model: dict[str, Any]) -> dict[str, tuple[Any, Any]]:
-    return {s["field"]["id"]: (s["resolved"]["disposition"], s["resolved"].get("value")) for s in model["sections"]}
-
-
-def _links(model: dict[str, Any]) -> dict[str, list[tuple[str, tuple[str, ...]]]]:
-    groups = {g["id"]: g["answerTarget"]["factTypeId"] for g in model.get("questionGroups", [])}
-    out: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
-    for s in model["sections"]:
-        reasons = [r.get("sentence") for r in s["resolved"].get("reasons", [])]
-        out[s["field"]["id"]] = sorted(
-            (groups[ref["groupId"]], tuple(sorted(str(reasons[i]) for i in ref["reasonIndices"])))
-            for ref in s["resolved"].get("questionRefs", [])
-        )
-    return out
-
-
-def _sentences(model: dict[str, Any]) -> list[list[Any]]:
-    return [sorted(str(r.get("sentence")) for r in s["resolved"].get("reasons", [])) for s in model["sections"]]
-
-
-def test_core_v108_passes_full_validate_package() -> None:
-    v108 = json.loads((CONTENT / "package.core-calculations.v108.json").read_text(encoding="utf-8"))
+def test_current_core_validates() -> None:
     corpus, _ = load_corpus(CONTENT)
-    res = validate_package(v108, {(c["id"], c["version"]): c for c in corpus.values()}, DerivationSchemas())
-    assert res.ok, res.issues
+    result = validate_package(core_v1.package(), corpus, DerivationSchemas())
+    assert result.ok, result.issues
 
 
-def test_v108_code_b_cases_keep_every_result_and_link_and_show_the_correct_basis_sentence() -> None:
+def test_code_b_wash_sale_blocks_explain_corrected_basis() -> None:
     h, probe = _load()
-    v107 = h.Core("v107", "v105", "v105")
-    v108 = h.Core("v108", "v106", "v106")
-    wording = _wording()
-    checked = 0
-    for kind, term, variants in probe.CASES:
-        if kind != "codeb":
-            continue
-        family = f"{P}f1099b.code-b-{term}"
-        for variant in variants:
-            name = f"{kind}.{term}.{variant}"
-            m107 = _run(h, v107, "v107." + name, probe.build_sale_case(kind, term, variant, v107, h, ccr))
-            m108 = _run(h, v108, "v108." + name, probe.build_sale_case(kind, term, variant, v108, h, ccr))
-            assert _results(m107) == _results(m108), name
-            assert [g["question"] for g in m107.get("questionGroups", [])] == [
-                g["question"] for g in m108.get("questionGroups", [])], name
-            assert [g["answerTarget"] for g in m107.get("questionGroups", [])] == [
-                g["answerTarget"] for g in m108.get("questionGroups", [])], name
-            row = wording.get((family, variant))
-            if row is None:
-                assert _sentences(m107) == _sentences(m108), name
-                assert _links(m107) == _links(m108), name
-                checked += 1
-                continue
-            assert variant in WASH
-            # A sale with no loss trips both wash-sale blocks, so every declared sentence is renamed.
-            rename = {r["old"]: r["new"] for r in wording.values()}
-            assert _links(m108) == {
-                line: sorted((t, tuple(sorted(rename.get(s, s) for s in sents))) for t, sents in links)
-                for line, links in _links(m107).items()
-            }, name
-            assert _sentences(m108) == [sorted(rename.get(s, s) for s in reasons) for reasons in _sentences(m107)]
-            blocked = [s for s in m108["sections"] if s["resolved"]["disposition"] == "blocked"]
-            assert blocked, name
-            for section in blocked:
-                shown = [r.get("sentence") for r in section["resolved"].get("reasons", [])]
-                assert row["new"] in shown and row["old"] not in shown, (name, shown)
-            assert len(m108.get("questionGroups", [])) == 1, name
-            checked += 1
-    assert checked == 10
+    core = h.CURRENT
+    for (family, variant), row in _wording().items():
+        assert variant in WASH
+        term = family.rsplit("-", 1)[-1]
+        acts = probe.build_sale_case("codeb", term, variant, core, h, ccr)
+        model = _run(h, core, f"{term}.{variant}", acts)
+        line = next(s["resolved"] for s in model["sections"] if s["id"] == "line-7a")
+        assert line["disposition"] == "blocked"
+        sentences = [r["sentence"] for r in line["reasons"]]
+        assert row["new"] in sentences, (term, variant, sentences)
+        assert row["old"] not in sentences
+        groups = {g["id"]: g for g in model.get("questionGroups", [])}
+        refs = line["questionRefs"]
+        assert len(refs) == 1
+        assert groups[refs[0]["groupId"]]["answerTarget"]["factTypeId"] == (
+            f"{P}f1099b.code-b-{term}-txn"
+        )
 
 
-def test_live_v108_code_b_wash_sale_block_renders_the_correct_basis_sentence() -> None:
+def test_live_code_b_wash_sale_block_renders_the_correct_basis_sentence() -> None:
     h, probe = _load()
-    v108 = h.Core("v108", "v106", "v106")
-    model = _run(h, v108, "render.code_b", probe.build_sale_case("codeb", "st", "CODE_W_ON_GAIN", v108, h, ccr))
+    core = h.CURRENT
+    model = _run(h, core, "render.code_b", probe.build_sale_case("codeb", "st", "CODE_W_ON_GAIN", core, h, ccr))
     row = _wording()[(f"{P}f1099b.code-b-st", "CODE_W_ON_GAIN")]
     env = os.environ.copy()
     env["PPW_CHECK_DETAIL"] = "1"

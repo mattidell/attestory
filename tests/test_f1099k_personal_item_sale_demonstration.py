@@ -50,9 +50,8 @@ from tests.test_f1099k_personal_item_sale_track1 import (
     TOP_ENTRY_SYMBOL,
     UNRESOLVED_SYMBOL,
     USER,
-    _finish_acts,
-    _make_base_acts,
 )
+from tests.test_f1099k_statement_review import _open_1099k_base
 from tests.test_f1099k_statement_recording import BASE_ANSWERS, PAYER, STMT, _evidence_ids
 
 
@@ -77,7 +76,7 @@ class Form1099KPersonalItemSaleDemonstrationTests(unittest.TestCase):
         self.registry = tax_registry()
         self.log = ActLog(self.workspace_dir, self.registry)
         # Seed workspace with W-2 ($90,000) and Unemployment ($3,000)
-        seed_acts = _finish_acts(_make_base_acts(wages=90000.0, unemployment=3000.0))
+        seed_acts = _open_1099k_base(wages=90000.0, unemployment=3000.0)
         self.log.append_batch(seed_acts, expected_revision=0)
         self.records = RecordStream(self.workspace_dir / "records", DerivationSchemas())
 

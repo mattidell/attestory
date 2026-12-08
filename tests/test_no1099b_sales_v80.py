@@ -1,28 +1,7 @@
-"""Core v80 runs the Track 0 cases for sales with no Form 1099-B through the real coordinator.
-
-v80 is package core-calculations v80, registry v78 and release v78 (Form
-8949 boxes C and F, Schedule D lines 3 and 10). Every case below is a case
-track0.py ran on the scratch v80, built by the same case builders, and run
-here on the published v80 through live_coordinate_run and the presentation
-model. The live marker is derived from that name.
-
-- ``EXPECTED["v80"]``: each Track 0 case, with the hand values
-  ``cf_prototype.check`` holds (gain, loss, wash and mixed returns), every
-  attachment disposition, and no blocked line without a reason. The
-  projection also pins why a case blocks: the reason sentences of each
-  blocked Schedule D line, and the (disposition, code, missing) of the rows
-  for lines 2, 3, 9 and 10 and the four amount checks.
-- ``EXPECTED["carried"]``: every v79 return of Track 0 on v80 under the new
-  question's "no". Form 1040 lines 15 and 16 are the v79 dollars, except the
-  returns Decisions 2, 3 and 5 accepted as newly blocked.
-
-The published v79 pins stay in tests/test_noncovered_sales_v79.py.
-Synthetic demo.* data only.
-"""
+"""Current-core Schedule D arithmetic and admission for Form 8949 boxes C and F."""
 
 from __future__ import annotations
 
-import copy
 import json
 import sys
 from pathlib import Path
@@ -34,8 +13,8 @@ import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
+from tests.test_noncovered_sales_v79 import _finish_sale, _install, _pin
 
 # Each case is one full live_coordinate_run (about 5 s to over a minute), so the
 # module is an integration test and runs in the live lane.
@@ -45,9 +24,6 @@ REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/f8949-boxes-cf-evidence"
 TRACK0_MODULE = "f8949_boxes_cf_track0"
 P = "tax.us.2025."
-PACKAGE, PACKAGE_VERSION = "package.core-calculations.v80.json", "v80"
-REGISTRY = "published-packages.v78.json"
-RELEASE, RELEASE_VERSION = "demo.release.sli-worksheet-integration.2025.v78.json", "v78"
 REPAIRS = {
     "q1_unbacked_yes", "old_ic_backed", "sale_needs_8949_no", "f8949_reads_lines_2_9",
     "nc_count_pairing", "amounts_agree",
@@ -62,27 +38,20 @@ IN_CLASS_QUESTION = (
     "once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no "
     "adjustment other than a wash-sale loss?"
 )
-# Rejected before a run: a box C sale object without its basis (the sale's
-# value schema), and a box B basis row without its own sale object (ADR-0082).
-REJECTED = {
-    "c_basis_object_missing": "'basis' is a required property",
-    "d3_b_orphan_basis": "companion presence violated",
-}
-# v79 returns that v79 publishes and v80 blocks under the new "no".
-# Decision 2: a Form 8949 "no" that no answer admits, with nothing recorded.
-# Decision 3: a box B or E sale missing its proceeds or basis row.
-# Decision 5: the Track 0 returns v79 computes wrongly or silently.
-ACCEPTED_BLOCKS = {
-    "boundary_no_without_member": 2,
-    "probe_c_unrecorded_8949_no": 2,
-    "probe_c_unrecorded_8949_no_other_no": 2,
-    "probe_c_unrecorded_all_no": 2,
-    "probe_e_basis_scalar_missing": 3,
-    "probe_e_proceeds_scalar_missing": 3,
-    "t0_q1_yes_nothing": 5,
-    "t0_8949no_old_ic_yes_q1_no": 5,
-    "t0_b_loss_8949_yes": 5,
-    "t0_b_w_scalar_only_on_gain": 5,
+OTHER_ADJUSTMENTS_QUESTION = (
+    "Is it true that every Form 8949 adjustment code is W, no row has more than one code, "
+    "and no Form 8949 sale has basis that was not reported to the IRS?"
+)
+NONCOVERED_QUESTION = "Did you sell any securities whose basis was not reported to the IRS?"
+
+# These probes require a proceeds, basis, or adjustment fact that only the removed
+# scalar families could record independently of their sale object.
+RETIRED_SCALAR_CASES = {
+    ("new", "d3_b_orphan_basis"),
+    ("new", "w_b_scalar_only_on_gain"),
+    ("new", "w_c_scalar_only_on_gain"),
+    ("new", "w_c_amounts_disagree"),
+    ("with_noncovered", "t0_b_w_scalar_only_on_gain"),
 }
 # Track 0 cases not run here: each has the same act list as the case named
 # (review Q5), so its projection is the same.
@@ -92,20 +61,16 @@ DUPLICATES = {
     "m_no_no": "wage_q2_no",
     "m_no_unanswered": "wage_q2_unanswered",
 }
-T0_V79_CASES = ("t0_b_loss_8949_yes", "t0_q1_yes_nothing", "t0_8949no_old_ic_yes_q1_no", "t0_b_w_scalar_only_on_gain")
+CARRIED_BOUNDARY_CASES = ("t0_b_loss_8949_yes", "t0_q1_yes_nothing", "t0_8949no_old_ic_yes_q1_no", "t0_b_w_scalar_only_on_gain")
 # The publishers that must carry exactly one disposition row in every run.
 ONE_ROW = tuple(P + "rule." + name for name in (
     "schedule-d-line2", "schedule-d-line3", "schedule-d-line7", "schedule-d-line9", "schedule-d-line10",
     "schedule-d-line15", "schedule-d-line16", "schedule-d-line21", "form1040-line7a",
     "selected-preferential-base", "attachment.f8949", "attachment.schedule-d",
-    "f1099b.noncovered-st-txn.amounts-check", "f1099b.noncovered-lt-txn.amounts-check",
-    "f8949.no1099b-st-txn.amounts-check", "f8949.no1099b-lt-txn.amounts-check",
 ))
 # The rows the projection pins, so a case that blocks for another reason fails.
 WHY_ROWS = tuple(P + "rule." + name for name in (
     "schedule-d-line2", "schedule-d-line3", "schedule-d-line9", "schedule-d-line10",
-    "f1099b.noncovered-st-txn.amounts-check", "f1099b.noncovered-lt-txn.amounts-check",
-    "f8949.no1099b-st-txn.amounts-check", "f8949.no1099b-lt-txn.amounts-check",
 ))
 # Lines whose form field must carry explain text for the disposition shown.
 EXPLAINED = {
@@ -121,30 +86,29 @@ def world() -> SimpleNamespace:
 
 
 def build_world() -> SimpleNamespace:
-    """The Track 0 harness on the published v80; also used to regenerate ``EXPECTED``."""
+    """Load the original sale scenarios and record them on the adopted core."""
     sys.path.insert(0, str(EVIDENCE))
     # tests/test_noncovered_sales_v79.py imports the noncovered evidence's own
     # ``track0``; this one is loaded under its own name so neither shadows the other.
     track0 = cast(Any, evidence_loader.load(EVIDENCE / "track0.py", TRACK0_MODULE))
     cfp, cp = track0.cfp, track0.cp
     assert cfp.REPAIRS == REPAIRS
-    cp.pin_v79()
-    cp.install_v79_noncovered()
-    content = cp.probe.CONTENT
+    _pin(cp.probe)
+    _install(SimpleNamespace(proto=cp.proto, probe=cp.probe))
     # The harness adopts the published vocabularies, not the prototype's copies.
     for key, name in (
-        ("st", "f8949-no1099b-st.bundle.json"),
-        ("lt", "f8949-no1099b-lt.bundle.json"),
+        ("st", "f8949.no1099b-st.vocabulary.json"),
+        ("lt", "f8949.no1099b-lt.vocabulary.json"),
         ("boundary", "schedule-d-boundary-form8949-in-class.bundle.json"),
-        ("nc_check", "f1099b-noncovered-amounts-check.bundle.json"),
     ):
-        cfp.BUNDLES[key] = json.loads((content / name).read_text(encoding="utf-8"))
+        cfp.BUNDLES[key] = core_v1.load_content(name)
+    cfp.BUILT_NC_KEYS[:] = core_v1.load_content("f1099b.noncovered-st.vocabulary.json")["fact_types"][0]["identity_keys"]
     new: dict[str, Callable[[], Acts]] = {**cfp.new_cases(), **track0.track0_cases()}
 
     def carry(name: str) -> Callable[[], Acts]:
         return lambda: cast(Acts, cfp.with_q2(track0.v79_case(name), "no"))
 
-    carried = {name: carry(name) for name in sorted(cfp.v79_cases()) + list(T0_V79_CASES)}
+    carried = {name: carry(name) for name in sorted(cfp.v79_cases()) + list(CARRIED_BOUNDARY_CASES)}
     return SimpleNamespace(track0=track0, cfp=cfp, cp=cp, new=new, carried=carried)
 
 
@@ -197,25 +161,23 @@ def _summary(world: SimpleNamespace, outcome: Any) -> dict[str, Any]:
 def _run(world: SimpleNamespace, build: Callable[[], Acts], run_id: str) -> dict[str, Any]:
     from tests.helpers import current_core_returns as ccr
     from tests.test_form_1099_k_income import _handover
-    from tests.test_refund_or_amount_owed_track1 import _finish
 
     probe = world.cp.probe
-    world.cfp.pin("v80")
-    assert (probe.PACKAGE, probe.REGISTRY, probe.RELEASE) == (PACKAGE, REGISTRY, RELEASE)
     try:
         acts = build()
     except Exception as exc:  # noqa: BLE001 — a rejected recording is the expected outcome of two cases
         return {"error": type(exc).__name__, "message": str(exc)[:300]}
-    surface = PublicationSurface(probe.RELEASE_DIR, probe.CONTENT / REGISTRY, probe.CONTENT)
+    surface = core_v1.SURFACE
     try:
         finished = _handover(
-            _finish(
-                copy.deepcopy(acts),
-                package_path=probe.CONTENT / PACKAGE,
-                package_version=PACKAGE_VERSION,
-                release_path=probe.RELEASE_DIR / RELEASE,
-                release_version=RELEASE_VERSION,
-                note=run_id,
+            _finish_sale(
+                acts, run_id,
+                withhold=(
+                    "tax.us.2025.f8949.no1099b-sold.source-closure",
+                    "tax.us.2025.f1099b.noncovered-sold.source-closure",
+                    "tax.us.2025.schedule-d-boundary.form8949-in-class",
+                    "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+                ),
             ),
             surface=surface,
             reconfirm=True,
@@ -239,18 +201,6 @@ def _run(world: SimpleNamespace, build: Callable[[], Acts], run_id: str) -> dict
         return {"error": type(exc).__name__, "message": str(exc)[:300]}
 
 
-def _projection(result: dict[str, Any]) -> dict[str, Any]:
-    """The parts of a run the expectation table pins."""
-    return {
-        "error": result.get("error"),
-        "lines": result.get("lines"),
-        "attachments": result.get("attachments"),
-        "questions": result.get("questions"),
-        "reasons": result.get("reasons"),
-        "rows": result.get("rows"),
-    }
-
-
 def _assert_sound(name: str, result: dict[str, Any]) -> None:
     assert result.get("presentation_valid") is True, result.get("presentation_error")
     assert result.get("stop_reason") == "saturated"
@@ -261,261 +211,1278 @@ def _assert_sound(name: str, result: dict[str, Any]) -> None:
     assert result.get("row_counts") == {artifact: 1 for artifact in ONE_ROW}, result.get("row_counts")
 
 
-EXPECTED: dict[str, Any] = json.loads(r"""
-{
-  "v80": {
-    "c_and_f_same_sale": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-txn.amounts-check"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "c_basis_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["What is the basis of each short-term sale you recorded without a Form 1099-B?"], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.basis"]], "schedule-d-line9": ["published", null, []]}},
-    "c_basis_object_missing": {"attachments": null, "error": "FindingModelError", "lines": null, "questions": null, "reasons": null, "rows": null},
-    "c_code_w_on_gain": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-21": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-3": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-7": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal", "f8949.no1099b-st-adjustment-subtotal"]], "schedule-d-line9": ["published", null, []]}},
-    "c_loss": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 31250], "form1040.line-16": ["published_value", 3515], "form1040.line-7a": ["published_value", -3000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -6000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["published_value", 3000], "schedule-d.line-3": ["published_value", -6000], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "c_loss_path_b_unanswered": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -6000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["published_value", 3000], "schedule-d.line-3": ["published_value", -6000], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "c_proceeds_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["What are the net proceeds of each short-term sale you recorded without a Form 1099-B?"], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.proceeds"]], "schedule-d-line9": ["published", null, []]}},
-    "c_wash": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 32250], "form1040.line-16": ["published_value", 3635], "form1040.line-7a": ["published_value", -2000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -2000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["published_value", 2000], "schedule-d.line-3": ["published_value", -2000], "schedule-d.line-7": ["published_value", -2000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "d3_b_basis_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["What is the basis of each short-term sale you recorded whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-txn.basis"]], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "d3_b_code_w_on_gain": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-2": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-21": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-7": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal", "f1099b.noncovered-st-adjustment-subtotal"]], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "d3_b_loss": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 31250], "form1040.line-16": ["published_value", 3515], "form1040.line-7a": ["published_value", -3000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -6000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -6000], "schedule-d.line-21": ["published_value", 3000], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "d3_b_orphan_basis": {"attachments": null, "error": "FindingModelError", "lines": null, "questions": null, "reasons": null, "rows": null},
-    "d3_b_proceeds_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["What are the proceeds of each short-term sale you recorded whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-txn.proceeds"]], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "d3_b_shared_transaction": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "d3_c_two_sales_one_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["What is the basis of each short-term sale you recorded without a Form 1099-B?"], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.basis"]], "schedule-d-line9": ["published", null, []]}},
-    "d3_e_basis_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["What is the basis of each long-term sale you recorded whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-txn.basis"]]}},
-    "d3_e_proceeds_missing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["What are the proceeds of each long-term sale you recorded whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-txn.proceeds"]]}},
-    "dup_b_and_c_ic_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -6000], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal"]], "schedule-d-line9": ["published", null, []]}},
-    "dup_b_and_c_ic_yes": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 31250], "form1040.line-16": ["published_value", 3515], "form1040.line-7a": ["published_value", -3000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -12000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -6000], "schedule-d.line-21": ["published_value", 3000], "schedule-d.line-3": ["published_value", -6000], "schedule-d.line-7": ["published_value", -12000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "f_gain": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "f_gain_new_ic_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "f_gain_new_ic_unanswered": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Is every sale on your Form 8949 either a sale your broker reported with its basis and no adjustment other than a wash-sale loss, or a sale of stocks or other securities, entered only once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no adjustment other than a wash-sale loss?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["schedule-d-boundary.form8949-in-class"]], "schedule-d-line9": ["published", null, []]}},
-    "f_gain_path_b_unanswered": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "f_gain_q2_no_with_member": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-lt-txn|sale=demo.cf.fq2no.sale,tax-year=2025"]], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal", "f8949.no1099b-lt-adjustment-subtotal", "f8949.no1099b-lt-txn.amounts-check"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f8949.no1099b-lt", "f8949.no1099b-sold.source-closure"]], "schedule-d-line9": ["published", null, []]}},
-    "f_holding_mismatch": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": ["The holding period does not match this short-term or long-term family."], "schedule-d.line-15": ["The holding period does not match this short-term or long-term family."], "schedule-d.line-16": ["The holding period does not match this short-term or long-term family."], "schedule-d.line-21": ["The holding period does not match this short-term or long-term family."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal", "f8949.no1099b-lt-adjustment-subtotal"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "late_member_after_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-lt-txn|sale=demo.cf.late.sale,tax-year=2025"]], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal", "f8949.no1099b-lt-adjustment-subtotal", "f8949.no1099b-lt-txn.amounts-check"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f8949.no1099b-lt", "f8949.no1099b-sold.source-closure"]], "schedule-d-line9": ["published", null, []]}},
-    "late_member_reanswered_yes": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "m_b_8949_yes": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "m_b_old_ic_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal"]], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_b_q1_no_with_member": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f1099b.noncovered-st-txn|broker=demo.ns.bl.broker,statement=demo.ns.bl.statement,transaction=demo.ns.bl.transaction,tax-year=2025"]], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-st", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal", "f1099b.noncovered-st-adjustment-subtotal", "f1099b.noncovered-st-txn.amounts-check"]], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-st", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line9": ["published", null, []]}},
-    "m_bf_yes_yes": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 32250], "form1040.line-16": ["published_value", 3635], "form1040.line-7a": ["published_value", -2000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", -2000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -6000], "schedule-d.line-21": ["published_value", 2000], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "m_c_8949_yes": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_c_8949_yes_pathb_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_c_new_ic_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal"]], "schedule-d-line9": ["published", null, []]}},
-    "m_c_q2_no_with_member": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-st-txn|sale=demo.cf.cl.sale,tax-year=2025"]], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f8949.no1099b-st", "f8949.no1099b-sold.source-closure"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal", "f8949.no1099b-st-adjustment-subtotal", "f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "m_e_yes_q2_yes_nothing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", 4000]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_f_q1_yes_nothing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_no_no_8949no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_no_no_8949no_new_ic_yes": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_no_no_8949no_old_ic_yes": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_no_no_8949no_pathb_yes": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "m_no_yes_nothing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_unanswered_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-st"]], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal", "f1099b.noncovered-st-adjustment-subtotal"]], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-st"]], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal"]]}},
-    "m_yes_nothing_no": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_yes_nothing_no_8949no_old_ic_yes": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_yes_nothing_no_old_ic_yes": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "m_yes_yes_nothing": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "mixed_abcf": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 40250], "form1040.line-16": ["published_value", 4115], "form1040.line-7a": ["published_value", 6000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 6000], "schedule-d.line-1a": ["published_value", 1000], "schedule-d.line-2": ["published_value", -500], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["published_value", 1500], "schedule-d.line-7": ["published_value", 2000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "mixed_abcf_old_ic_unanswered": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 40250], "form1040.line-16": ["published_value", 4115], "form1040.line-7a": ["published_value", 6000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 6000], "schedule-d.line-1a": ["published_value", 1000], "schedule-d.line-2": ["published_value", -500], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["published_value", 1500], "schedule-d.line-7": ["published_value", 2000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "q2_late_yes_reanswered": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 32250], "form1040.line-16": ["published_value", 3635], "form1040.line-7a": ["published_value", -2000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", -2000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["published_value", 2000], "schedule-d.line-3": ["published_value", -6000], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "q2_late_yes_stale": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-lt-txn|sale=demo.cf.lyf.sale,tax-year=2025"]], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-st-txn|sale=demo.cf.lyc.sale,tax-year=2025"]], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-txn.amounts-check"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal", "f8949.no1099b-st-adjustment-subtotal", "f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "q2_yes_nothing_recorded": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "t1_stage0": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "t1_stage1": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-lt-txn|sale=demo.cf.t1.sale,tax-year=2025"]], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal", "f8949.no1099b-lt-adjustment-subtotal", "f8949.no1099b-lt-txn.amounts-check"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f8949.no1099b-lt", "f8949.no1099b-sold.source-closure"]], "schedule-d-line9": ["published", null, []]}},
-    "t1_stage2": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Is every sale on your Form 8949 either a sale your broker reported with its basis and no adjustment other than a wash-sale loss, or a sale of stocks or other securities, entered only once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no adjustment other than a wash-sale loss?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "t1_stage3": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "t1_stage4": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["published_value", 4000], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "t2_stage0": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 33750], "form1040.line-16": ["published_value", 3815], "form1040.line-7a": ["published_value", -500], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -500], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -500], "schedule-d.line-21": ["published_value", 500], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", -500], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "t2_stage1": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -500], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f8949.no1099b-st-txn|sale=demo.cf.t2c.sale,tax-year=2025"]], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f8949.no1099b-st", "f8949.no1099b-sold.source-closure"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal", "f8949.no1099b-st-adjustment-subtotal", "f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "t2_stage2": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Is every sale on your Form 8949 either a sale your broker reported with its basis and no adjustment other than a wash-sale loss, or a sale of stocks or other securities, entered only once, with a basis you supply (and net proceeds you supply when you got no Form 1099-B) and no adjustment other than a wash-sale loss?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["schedule-d-boundary.form8949-in-class"]], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal"]], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal"]], "schedule-d-line9": ["published", null, []]}},
-    "t2_stage3": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 35250], "form1040.line-16": ["published_value", 3995], "form1040.line-7a": ["published_value", 1000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", 1000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -500], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["published_value", 1500], "schedule-d.line-7": ["published_value", 1000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "t2_stage3_old_ic_no": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 35250], "form1040.line-16": ["published_value", 3995], "form1040.line-7a": ["published_value", 1000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", 1000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -500], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["published_value", 1500], "schedule-d.line-7": ["published_value", 1000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "unrecorded_8949_no_only": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["schedule-d-boundary.no-other-form8949-adjustments"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["schedule-d-boundary.no-other-form8949-adjustments"]], "schedule-d-line9": ["published", null, []]}},
-    "unrecorded_out_of_class": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}},
-    "w_b_scalar_only_on_gain": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-txn.amounts-check"]], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "w_c_amounts_disagree": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "w_c_object_wash_no_row": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "w_c_scalar_only_on_gain": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-txn.amounts-check"]], "schedule-d-line9": ["published", null, []]}},
-    "wage_q2_no": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}},
-    "wage_q2_unanswered": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": ["Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-lt-proceeds-subtotal", "f8949.no1099b-lt-basis-subtotal", "f8949.no1099b-lt-adjustment-subtotal"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["f8949.no1099b-st-proceeds-subtotal", "f8949.no1099b-st-basis-subtotal", "f8949.no1099b-st-adjustment-subtotal"]], "schedule-d-line9": ["published", null, []]}}
-  },
-  "carried": {
-    "boundary_no_with_member": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f1099b.noncovered-lt-txn|broker=demo.ns.bno.broker,statement=demo.ns.bno.statement,transaction=demo.ns.bno.transaction,tax-year=2025"]], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal", "f1099b.noncovered-lt-txn.amounts-check"]]}}},
-    "boundary_no_without_member": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "code_w_on_gain": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": [], "reasons": {"schedule-d.line-15": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-16": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-21": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."], "schedule-d.line-9": ["A wash-sale disallowance is recorded on a sale that is not a loss.", "The wash-sale disallowance exceeds this sale's own loss."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal"]]}}},
-    "covered_both_boundaries_no": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["blocked", null], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-16": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-21": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-8a": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_corrected_to_no": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["blocked", null], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-15": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-16": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-21": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-8a": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_corrected_to_yes": {"error": null, "v79_form1040": [38250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["published_value", 4000], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_no_path_a": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["blocked", null], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-15": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-16": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-21": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-8a": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_no_st": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["blocked", null], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-1a": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-21": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-7": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_no_w_lt": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-15": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-16": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-21": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-8b": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_no_w_st": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-1b": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-21": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."], "schedule-d.line-7": ["Record this sale as a noncovered sale. The broker did not report its basis to the IRS."]}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "covered_flag_yes": {"error": null, "v79_form1040": [38250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["published_value", 4000], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "duplicate_horizon": {"error": "HorizonModelError", "v79_form1040": [null, null], "v80": {"attachments": null, "error": "HorizonModelError", "lines": null, "questions": null}},
-    "late_member_reopened": {"error": null, "v79_form1040": [38250, 3875], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", 4000]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "late_member_unclosed": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f1099b.noncovered-lt-txn|broker=demo.ns.late.broker,statement=demo.ns.late.statement,transaction=demo.ns.late.transaction,tax-year=2025"]], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal", "f1099b.noncovered-lt-txn.amounts-check"]]}}},
-    "late_yes_reanswered": {"error": null, "v79_form1040": [38250, 3875], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", 4000]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "late_yes_stale": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f1099b.noncovered-lt-txn|broker=demo.ns.stale.broker,statement=demo.ns.stale.statement,transaction=demo.ns.stale.transaction,tax-year=2025"]], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal", "f1099b.noncovered-lt-txn.amounts-check"]]}}},
-    "lt_gain": {"error": null, "v79_form1040": [38250, 3875], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", 4000]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_exempt_dividend": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_exempt_interest": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_finding": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_foreign_tax": {"error": null, "v79_form1040": [34350, 3887], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34350], "form1040.line-16": ["published_value", 3887], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_gambling_loss": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_itemized": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_mortgage": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_part_ii_b": {"error": null, "v79_form1040": [0, 0], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["computed_zero", 0], "form1040.line-16": ["computed_zero", 0], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_student_loan": {"error": null, "v79_form1040": [34050, 3851], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34050], "form1040.line-16": ["published_value", 3851], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "one_wage": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_loss_on_b_in_class_no": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal"]], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_loss_on_b_in_class_yes": {"error": null, "v79_form1040": [31250, 3515], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 31250], "form1040.line-16": ["published_value", 3515], "form1040.line-7a": ["published_value", -3000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -6000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -6000], "schedule-d.line-21": ["published_value", 3000], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_unrecorded_8949_no": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", ["schedule-d-boundary.no-other-form8949-adjustments"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", ["schedule-d-boundary.no-other-form8949-adjustments"]], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_unrecorded_8949_no_other_no": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_unrecorded_all_no": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_wash_on_b_in_class_no": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal", "f1099b.noncovered-st-adjustment-subtotal"]], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_c_wash_on_b_in_class_yes": {"error": null, "v79_form1040": [32250, 3635], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 32250], "form1040.line-16": ["published_value", 3635], "form1040.line-7a": ["published_value", -2000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -2000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -2000], "schedule-d.line-21": ["published_value", 2000], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", -2000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_e_basis_object_missing": {"error": "FindingModelError", "v79_form1040": [null, null], "v80": {"attachments": null, "error": "FindingModelError", "lines": null, "questions": null}},
-    "probe_e_basis_scalar_missing": {"error": null, "v79_form1040": [40250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["What is the basis of each long-term sale you recorded whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-txn.basis"]]}}},
-    "probe_e_proceeds_scalar_missing": {"error": null, "v79_form1040": [32250, 3635], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["What are the proceeds of each long-term sale you recorded whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-txn.proceeds"]]}}},
-    "probe_f_gain_on_e_in_class_no": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal"]]}}},
-    "probe_f_gain_on_e_in_class_yes": {"error": null, "v79_form1040": [38250, 3875], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 38250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["published_value", 4000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 4000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", 4000]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_mixed_abcf_in_class_no": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["blocked", null], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-1a": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal"]], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal"]]}}},
-    "probe_mixed_abcf_in_class_yes": {"error": null, "v79_form1040": [40250, 4115], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 40250], "form1040.line-16": ["published_value", 4115], "form1040.line-7a": ["published_value", 6000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", 4000], "schedule-d.line-16": ["published_value", 6000], "schedule-d.line-1a": ["published_value", 1000], "schedule-d.line-2": ["published_value", 1000], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", 2000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", 4000]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "probe_wage_one_no": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "guard_inapplicable", "schedule-d": "guard_inapplicable"}, "error": null, "lines": {"form1040.line-15": ["published_value", 34250], "form1040.line-16": ["published_value", 3875], "form1040.line-7a": ["computed_zero", 0], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["computed_zero", 0], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["computed_zero", 0], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "st_loss": {"error": null, "v79_form1040": [31250, 3515], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 31250], "form1040.line-16": ["published_value", 3515], "form1040.line-7a": ["published_value", -3000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["published_value", -6000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["published_value", -6000], "schedule-d.line-21": ["published_value", 3000], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["published_value", -6000], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "t0_8949no_old_ic_yes_q1_no": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "t0_b_loss_8949_yes": {"error": null, "v79_form1040": [31250, 3515], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "t0_b_w_scalar_only_on_gain": {"error": null, "v79_form1040": [38750, 4415], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["computed_zero", 0], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-txn.amounts-check"]], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "t0_q1_yes_nothing": {"error": null, "v79_form1040": [34250, 3875], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["closure_backed_zero", 0]}, "questions": [], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "DEPENDENCY_ABSENT", []], "schedule-d-line9": ["published", null, []]}}},
-    "wage_unclosed": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["blocked", null], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-2": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-st"]], "schedule-d-line2": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-st-proceeds-subtotal", "f1099b.noncovered-st-basis-subtotal", "f1099b.noncovered-st-adjustment-subtotal"]], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-st"]], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal"]]}}},
-    "wash": {"error": null, "v79_form1040": [32250, 3635], "v80": {"attachments": {"f8949": "published", "schedule-d": "published"}, "error": null, "lines": {"form1040.line-15": ["published_value", 32250], "form1040.line-16": ["published_value", 3635], "form1040.line-7a": ["published_value", -2000], "schedule-d.line-10": ["computed_zero", 0], "schedule-d.line-15": ["published_value", -2000], "schedule-d.line-16": ["published_value", -2000], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["published_value", 2000], "schedule-d.line-3": ["computed_zero", 0], "schedule-d.line-7": ["computed_zero", 0], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["published_value", -2000]}, "questions": [], "reasons": {}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["published", null, []], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["published", null, []], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["published", null, []], "schedule-d-line9": ["published", null, []]}}},
-    "yes_then_no_with_member": {"error": null, "v79_form1040": [null, null], "v80": {"attachments": {"f8949": "blocked", "schedule-d": "blocked"}, "error": null, "lines": {"form1040.line-15": ["blocked", null], "form1040.line-16": ["blocked", null], "form1040.line-7a": ["blocked", null], "schedule-d.line-10": ["blocked", null], "schedule-d.line-15": ["blocked", null], "schedule-d.line-16": ["blocked", null], "schedule-d.line-1a": ["closure_backed_zero", 0], "schedule-d.line-2": ["closure_backed_zero", 0], "schedule-d.line-21": ["blocked", null], "schedule-d.line-3": ["blocked", null], "schedule-d.line-7": ["blocked", null], "schedule-d.line-8a": ["closure_backed_zero", 0], "schedule-d.line-9": ["blocked", null]}, "questions": ["Did you sell any securities whose basis was not reported to the IRS?"], "reasons": {"schedule-d.line-10": [], "schedule-d.line-15": [], "schedule-d.line-16": [], "schedule-d.line-21": [], "schedule-d.line-3": [], "schedule-d.line-7": [], "schedule-d.line-9": []}, "rows": {"f1099b.noncovered-lt-txn.amounts-check": ["blocked", "DEPENDENCY_INVALID", ["f1099b.noncovered-lt-txn|broker=demo.ns.flip.broker,statement=demo.ns.flip.statement,transaction=demo.ns.flip.transaction,tax-year=2025"]], "f1099b.noncovered-st-txn.amounts-check": ["published", null, []], "f8949.no1099b-lt-txn.amounts-check": ["published", null, []], "f8949.no1099b-st-txn.amounts-check": ["published", null, []], "schedule-d-line10": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line2": ["published", null, []], "schedule-d-line3": ["blocked", "SOURCE_SET_UNCLOSED", ["f1099b.noncovered-lt", "f1099b.noncovered-sold.source-closure"]], "schedule-d-line9": ["blocked", "DEPENDENCY_ABSENT", ["f1099b.noncovered-lt-proceeds-subtotal", "f1099b.noncovered-lt-basis-subtotal", "f1099b.noncovered-lt-adjustment-subtotal", "f1099b.noncovered-lt-txn.amounts-check"]]}}}
-  }
+CaseKey = tuple[str, str]
+LineValues = dict[str, list[str | int | None]]
+CaseOutcomes = tuple[tuple[CaseKey, ...], str | None, LineValues, dict[str, str], tuple[str, ...]]
+
+
+CASE_EXPECTATIONS: tuple[CaseOutcomes, ...] = (
+    (
+        (
+            ('with_noncovered', 'boundary_no_with_member'),
+            ('with_noncovered', 'late_member_unclosed'),
+            ('with_noncovered', 'late_yes_stale'),
+            ('with_noncovered', 'yes_then_no_with_member'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (NONCOVERED_QUESTION,),
+    ),
+    (
+        (
+            ('with_noncovered', 'boundary_no_without_member'),
+            ('with_noncovered', 'probe_c_unrecorded_8949_no'),
+            ('with_noncovered', 'probe_c_unrecorded_8949_no_other_no'),
+            ('with_noncovered', 'probe_c_unrecorded_all_no'),
+            ('with_noncovered', 't0_8949no_old_ic_yes_q1_no'),
+            ('with_noncovered', 't0_q1_yes_nothing'),
+            ('new', 'c_and_f_same_sale'),
+            ('new', 'f_gain_new_ic_no'),
+            ('new', 'm_c_new_ic_no'),
+            ('new', 'm_no_no_8949no'),
+            ('new', 'm_no_no_8949no_new_ic_yes'),
+            ('new', 'm_no_no_8949no_old_ic_yes'),
+            ('new', 'm_no_yes_nothing'),
+            ('new', 'm_yes_nothing_no'),
+            ('new', 'm_yes_nothing_no_8949no_old_ic_yes'),
+            ('new', 'm_yes_nothing_no_old_ic_yes'),
+            ('new', 'm_yes_yes_nothing'),
+            ('new', 'q2_yes_nothing_recorded'),
+            ('new', 'unrecorded_8949_no_only'),
+            ('new', 'unrecorded_out_of_class'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'code_w_on_gain'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'covered_both_boundaries_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['blocked', None],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'covered_flag_corrected_to_no'),
+            ('with_noncovered', 'covered_flag_no_path_a'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['blocked', None],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'covered_flag_corrected_to_yes'),
+            ('with_noncovered', 'covered_flag_yes'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['published_value', 4000],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'covered_flag_no_st'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['blocked', None],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'covered_flag_no_w_lt'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'covered_flag_no_w_st'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'duplicate_horizon'),
+        ),
+        'HorizonModelError',
+        {},
+        {},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'late_member_reopened'),
+            ('with_noncovered', 'late_yes_reanswered'),
+            ('with_noncovered', 'lt_gain'),
+            ('with_noncovered', 'probe_e_basis_scalar_missing'),
+            ('with_noncovered', 'probe_e_proceeds_scalar_missing'),
+            ('with_noncovered', 'probe_f_gain_on_e_in_class_yes'),
+            ('new', 'd3_e_basis_missing'),
+            ('new', 'd3_e_proceeds_missing'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', 4000],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'one_exempt_dividend'),
+            ('with_noncovered', 'one_exempt_interest'),
+            ('with_noncovered', 'one_finding'),
+            ('with_noncovered', 'one_gambling_loss'),
+            ('with_noncovered', 'one_itemized'),
+            ('with_noncovered', 'one_mortgage'),
+            ('with_noncovered', 'one_wage'),
+            ('with_noncovered', 'probe_wage_one_no'),
+            ('new', 'm_no_no_8949no_pathb_yes'),
+            ('new', 't1_stage0'),
+            ('new', 'wage_q2_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 34250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'one_foreign_tax'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 34350],
+            'form1040.line-16': ['published_value', 3887],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'one_part_ii_b'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['computed_zero', 0],
+            'form1040.line-16': ['computed_zero', 0],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'one_student_loan'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 34050],
+            'form1040.line-16': ['published_value', 3851],
+            'form1040.line-7a': ['computed_zero', 0],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['computed_zero', 0],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'guard_inapplicable', 'schedule-d': 'guard_inapplicable'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_c_loss_on_b_in_class_no'),
+            ('with_noncovered', 'probe_c_wash_on_b_in_class_no'),
+            ('new', 'm_b_old_ic_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_c_loss_on_b_in_class_yes'),
+            ('with_noncovered', 'st_loss'),
+            ('new', 'd3_b_basis_missing'),
+            ('new', 'd3_b_loss'),
+            ('new', 'd3_b_proceeds_missing'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 31250],
+            'form1040.line-16': ['published_value', 3515],
+            'form1040.line-7a': ['published_value', -3000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -6000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -6000],
+            'schedule-d.line-21': ['published_value', 3000],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['published_value', -6000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_c_wash_on_b_in_class_yes'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 32250],
+            'form1040.line-16': ['published_value', 3635],
+            'form1040.line-7a': ['published_value', -2000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -2000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -2000],
+            'schedule-d.line-21': ['published_value', 2000],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['published_value', -2000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_e_basis_object_missing'),
+            ('new', 'c_basis_object_missing'),
+        ),
+        'FindingModelError',
+        {},
+        {},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_f_gain_on_e_in_class_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_mixed_abcf_in_class_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['blocked', None],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'probe_mixed_abcf_in_class_yes'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 40250],
+            'form1040.line-16': ['published_value', 4115],
+            'form1040.line-7a': ['published_value', 6000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 6000],
+            'schedule-d.line-1a': ['published_value', 1000],
+            'schedule-d.line-2': ['published_value', 1000],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['published_value', 2000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', 4000],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 't0_b_loss_8949_yes'),
+            ('new', 'd3_b_code_w_on_gain'),
+            ('new', 'm_b_8949_yes'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('with_noncovered', 'wage_unclosed'),
+            ('new', 'm_unanswered_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['blocked', None],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (NONCOVERED_QUESTION,),
+    ),
+    (
+        (
+            ('with_noncovered', 'wash'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 32250],
+            'form1040.line-16': ['published_value', 3635],
+            'form1040.line-7a': ['published_value', -2000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['published_value', -2000],
+            'schedule-d.line-16': ['published_value', -2000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['published_value', 2000],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', -2000],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'c_basis_missing'),
+            ('new', 'c_loss'),
+            ('new', 'c_proceeds_missing'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 31250],
+            'form1040.line-16': ['published_value', 3515],
+            'form1040.line-7a': ['published_value', -3000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -6000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['published_value', 3000],
+            'schedule-d.line-3': ['published_value', -6000],
+            'schedule-d.line-7': ['published_value', -6000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'c_code_w_on_gain'),
+            ('new', 'm_c_8949_yes'),
+            ('new', 'm_c_8949_yes_pathb_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('new', 'c_loss_path_b_unanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -6000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['published_value', 3000],
+            'schedule-d.line-3': ['published_value', -6000],
+            'schedule-d.line-7': ['published_value', -6000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (OTHER_ADJUSTMENTS_QUESTION,),
+    ),
+    (
+        (
+            ('new', 'c_wash'),
+            ('new', 'w_c_object_wash_no_row'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 32250],
+            'form1040.line-16': ['published_value', 3635],
+            'form1040.line-7a': ['published_value', -2000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -2000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['published_value', 2000],
+            'schedule-d.line-3': ['published_value', -2000],
+            'schedule-d.line-7': ['published_value', -2000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'd3_b_shared_transaction'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 33250],
+            'form1040.line-16': ['published_value', 3755],
+            'form1040.line-7a': ['published_value', -1000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -1000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -1000],
+            'schedule-d.line-21': ['published_value', 1000],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['published_value', -1000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'd3_c_two_sales_one_missing'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 33250],
+            'form1040.line-16': ['published_value', 3755],
+            'form1040.line-7a': ['published_value', -1000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -1000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['published_value', 1000],
+            'schedule-d.line-3': ['published_value', -1000],
+            'schedule-d.line-7': ['published_value', -1000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'dup_b_and_c_ic_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -6000],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('new', 'dup_b_and_c_ic_yes'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 31250],
+            'form1040.line-16': ['published_value', 3515],
+            'form1040.line-7a': ['published_value', -3000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -12000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -6000],
+            'schedule-d.line-21': ['published_value', 3000],
+            'schedule-d.line-3': ['published_value', -6000],
+            'schedule-d.line-7': ['published_value', -12000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'f_gain'),
+            ('new', 'late_member_reanswered_yes'),
+            ('new', 't1_stage4'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 38250],
+            'form1040.line-16': ['published_value', 3875],
+            'form1040.line-7a': ['published_value', 4000],
+            'schedule-d.line-10': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'f_gain_new_ic_unanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (IN_CLASS_QUESTION,),
+    ),
+    (
+        (
+            ('new', 'f_gain_path_b_unanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 4000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (OTHER_ADJUSTMENTS_QUESTION,),
+    ),
+    (
+        (
+            ('new', 'f_gain_q2_no_with_member'),
+            ('new', 'late_member_after_no'),
+            ('new', 'm_c_q2_no_with_member'),
+            ('new', 'q2_late_yes_stale'),
+            ('new', 't1_stage1'),
+            ('new', 'wage_q2_unanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (Q2_QUESTION,),
+    ),
+    (
+        (
+            ('new', 'f_holding_mismatch'),
+            ('new', 't1_stage3'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('new', 'm_b_q1_no_with_member'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (NONCOVERED_QUESTION,),
+    ),
+    (
+        (
+            ('new', 'm_bf_yes_yes'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 32250],
+            'form1040.line-16': ['published_value', 3635],
+            'form1040.line-7a': ['published_value', -2000],
+            'schedule-d.line-10': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', -2000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -6000],
+            'schedule-d.line-21': ['published_value', 2000],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['published_value', -6000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'm_e_yes_q2_yes_nothing'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['published_value', 4000],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('new', 'm_f_q1_yes_nothing'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (),
+    ),
+    (
+        (
+            ('new', 'mixed_abcf'),
+            ('new', 'mixed_abcf_old_ic_unanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 40250],
+            'form1040.line-16': ['published_value', 4115],
+            'form1040.line-7a': ['published_value', 6000],
+            'schedule-d.line-10': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', 6000],
+            'schedule-d.line-1a': ['published_value', 1000],
+            'schedule-d.line-2': ['published_value', -500],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['published_value', 1500],
+            'schedule-d.line-7': ['published_value', 2000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 'q2_late_yes_reanswered'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 32250],
+            'form1040.line-16': ['published_value', 3635],
+            'form1040.line-7a': ['published_value', -2000],
+            'schedule-d.line-10': ['published_value', 4000],
+            'schedule-d.line-15': ['published_value', 4000],
+            'schedule-d.line-16': ['published_value', -2000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['published_value', 2000],
+            'schedule-d.line-3': ['published_value', -6000],
+            'schedule-d.line-7': ['published_value', -6000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 't1_stage2'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['closure_backed_zero', 0],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['computed_zero', 0],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (IN_CLASS_QUESTION,),
+    ),
+    (
+        (
+            ('new', 't2_stage0'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 33750],
+            'form1040.line-16': ['published_value', 3815],
+            'form1040.line-7a': ['published_value', -500],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', -500],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -500],
+            'schedule-d.line-21': ['published_value', 500],
+            'schedule-d.line-3': ['computed_zero', 0],
+            'schedule-d.line-7': ['published_value', -500],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+    (
+        (
+            ('new', 't2_stage1'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -500],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (Q2_QUESTION,),
+    ),
+    (
+        (
+            ('new', 't2_stage2'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['blocked', None],
+            'form1040.line-16': ['blocked', None],
+            'form1040.line-7a': ['blocked', None],
+            'schedule-d.line-10': ['blocked', None],
+            'schedule-d.line-15': ['blocked', None],
+            'schedule-d.line-16': ['blocked', None],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['blocked', None],
+            'schedule-d.line-21': ['blocked', None],
+            'schedule-d.line-3': ['blocked', None],
+            'schedule-d.line-7': ['blocked', None],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'blocked', 'schedule-d': 'blocked'},
+        (IN_CLASS_QUESTION,),
+    ),
+    (
+        (
+            ('new', 't2_stage3'),
+            ('new', 't2_stage3_old_ic_no'),
+        ),
+        None,
+        {
+            'form1040.line-15': ['published_value', 35250],
+            'form1040.line-16': ['published_value', 3995],
+            'form1040.line-7a': ['published_value', 1000],
+            'schedule-d.line-10': ['computed_zero', 0],
+            'schedule-d.line-15': ['computed_zero', 0],
+            'schedule-d.line-16': ['published_value', 1000],
+            'schedule-d.line-1a': ['closure_backed_zero', 0],
+            'schedule-d.line-2': ['published_value', -500],
+            'schedule-d.line-21': ['computed_zero', 0],
+            'schedule-d.line-3': ['published_value', 1500],
+            'schedule-d.line-7': ['published_value', 1000],
+            'schedule-d.line-8a': ['closure_backed_zero', 0],
+            'schedule-d.line-9': ['closure_backed_zero', 0],
+        },
+        {'f8949': 'published', 'schedule-d': 'published'},
+        (),
+    ),
+)
+
+EXPECTED = {
+    case: (error, lines, attachments, questions)
+    for cases, error, lines, attachments, questions in CASE_EXPECTATIONS
+    for case in cases
 }
-""")
 
 
-@pytest.mark.parametrize("name", sorted(EXPECTED["v80"]))
-def test_v80_matches_track0(world: SimpleNamespace, name: str) -> None:
-    result = _run(world, world.new[name], f"demo.cf.t1.v80.{name}")
-    expected = EXPECTED["v80"][name]
-    if name in REJECTED:
-        assert result.get("error") == "FindingModelError", result
-        assert REJECTED[name] in str(result.get("message"))
+@pytest.mark.parametrize("group, name", sorted(EXPECTED))
+def test_current_box_c_and_f_cases(world: SimpleNamespace, group: str, name: str) -> None:
+    builders = world.new if group == "new" else world.carried
+    result = _run(world, builders[name], f"demo.cf.current.{name}")
+    error, lines, attachments, questions = EXPECTED[group, name]
+    assert result.get("error") == error, result.get("message")
+    if error == "FindingModelError":
+        assert "'basis' is a required property" in result["message"]
         return
-    assert result.get("error") is None, result.get("message")
-    _assert_sound(name, result)
-    assert world.cfp.check(name, result) == {}
-    assert _projection(result) == expected
-
-
-@pytest.mark.parametrize("name", sorted(EXPECTED["carried"]))
-def test_v79_returns_on_v80_under_the_new_no(world: SimpleNamespace, name: str) -> None:
-    result = _run(world, world.carried[name], f"demo.cf.t1.c80.{name}")
-    expected = EXPECTED["carried"][name]
-    if expected["error"] is not None:
-        assert result.get("error") == expected["error"], result
+    if error == "HorizonModelError":
+        assert "demo.ns.p0b.shared.h0" in result["message"]
         return
-    assert result.get("error") is None, result.get("message")
     _assert_sound(name, result)
-    assert _projection(result) == expected["v80"]
-    lines = result["lines"]
-    v80_form1040 = [lines["form1040.line-15"][1], lines["form1040.line-16"][1]]
-    if name in ACCEPTED_BLOCKS:
-        assert None not in expected["v79_form1040"]
-        assert lines["form1040.line-15"][0] == lines["form1040.line-16"][0] == "blocked"
-    else:
-        assert v80_form1040 == expected["v79_form1040"]
+    assert result["lines"] == lines
+    assert result["attachments"] == attachments
+    assert set(questions) <= set(result["questions"])
+    if group == "new" and name in world.cfp.HAND:
+        assert world.cfp.check(name, result) == {}
 
 
-def test_boundary_no_without_member_now_blocks_without_a_false_lead() -> None:
-    """Decision 2: a Form 8949 "no" that no answer admits is no longer the wage return.
-
-    The new in-class answer cannot admit it (the no-Form-1099-B answer is no),
-    so the page does not ask it (review S1 and N2). Lines 3 and 10 show their
-    blocked text, the Decision 4 and 6 limit.
-    """
-    case = EXPECTED["carried"]["boundary_no_without_member"]
-    assert case["v79_form1040"] == [34250, 3875]
-    assert case["v80"]["lines"]["form1040.line-15"] == ["blocked", None]
-    assert case["v80"]["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
-    assert IN_CLASS_QUESTION not in case["v80"]["questions"]
-    assert case["v80"]["rows"]["schedule-d-line3"] == ["blocked", "DEPENDENCY_ABSENT", []]
+def test_boundary_no_without_member_blocks_without_an_in_class_question(world: SimpleNamespace) -> None:
+    case = _run(world, world.carried["boundary_no_without_member"], "demo.cf.boundary-without-member")
+    assert case["lines"]["form1040.line-15"] == ["blocked", None]
+    assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
+    assert IN_CLASS_QUESTION not in case["questions"]
+    assert NONCOVERED_QUESTION in case["questions"]
 
 
-def test_the_in_class_question_is_asked_where_it_can_admit_the_return() -> None:
-    case = EXPECTED["v80"]["f_gain_new_ic_unanswered"]
+def test_the_in_class_question_is_asked_where_it_can_admit_the_return(world: SimpleNamespace) -> None:
+    case = _run(world, world.new["f_gain_new_ic_unanswered"], "demo.cf.missing-in-class")
     assert case["lines"]["schedule-d.line-10"] == ["blocked", None]
     assert IN_CLASS_QUESTION in case["questions"]
+    assert case["rows"]["schedule-d-line10"][1] == "DEPENDENCY_ABSENT"
+    assert "schedule-d-boundary.form8949-in-class" in case["rows"]["schedule-d-line10"][2]
 
 
 @pytest.mark.parametrize("name, line", [
     ("c_code_w_on_gain", "schedule-d.line-10"),
     ("f_holding_mismatch", "schedule-d.line-3"),
 ])
-def test_a_failing_sale_does_not_block_the_other_term_line(name: str, line: str) -> None:
-    """Review S1: the other term's line counts the sales, so a failing subtotal is not read."""
-    case = EXPECTED["v80"][name]
+def test_a_failing_sale_does_not_block_the_other_term_line(world: SimpleNamespace, name: str, line: str) -> None:
+    case = _run(world, world.new[name], f"demo.cf.current.other-term.{name}")
     assert case["lines"][line] == ["computed_zero", 0]
-    assert case["lines"]["form1040.line-15"] == ["blocked", None]
+    other = "schedule-d.line-3" if line.endswith("-10") else "schedule-d.line-10"
+    assert case["lines"][other] == ["blocked", None]
+    assert case["reasons"][other]
 
 
-def test_one_sale_recorded_as_box_c_and_box_f_blocks() -> None:
-    """Review S2: the two facts share the sale key, so each term's amount check disagrees."""
-    case = EXPECTED["v80"]["c_and_f_same_sale"]
+def test_one_sale_recorded_as_box_c_and_box_f_blocks(world: SimpleNamespace) -> None:
+    case = _run(world, world.new["c_and_f_same_sale"], "demo.cf.same-sale")
     assert case["lines"]["schedule-d.line-3"] == case["lines"]["schedule-d.line-10"] == ["blocked", None]
     assert case["lines"]["form1040.line-15"] == ["blocked", None]
     assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
-    for term in ("st", "lt"):
-        assert case["rows"][f"f8949.no1099b-{term}-txn.amounts-check"] == ["blocked", "DEPENDENCY_INVALID", []]
+    for term, line in (("st", "schedule-d-line3"), ("lt", "schedule-d-line10")):
+        assert case["rows"][line] == ["blocked", "DEPENDENCY_ABSENT", [f"f8949.no1099b-{term}-txn.identity-check"]]
 
 
-def test_a_late_sale_after_yes_beside_the_other_term_blocks_without_a_question() -> None:
-    """The limit review S2's fix brings, pinned as it behaves.
-
-    A box C sale recorded after a "yes" that a box F sale backs leaves the box C
-    families unconfirmed. Each box F sale's amount check now counts the box C
-    sales for the same sale, so it blocks on that closure, and the page cannot
-    trace a per-sale check to its closure question. Both lines show their
-    blocked text, which names the no-Form-1099-B answer; the Form 1040 blocks.
-    """
-    case = EXPECTED["v80"]["q2_late_yes_stale"]
-    assert case["lines"]["schedule-d.line-3"] == case["lines"]["schedule-d.line-10"] == ["blocked", None]
-    assert case["lines"]["form1040.line-15"] == ["blocked", None]
-    assert case["questions"] == []
-    assert EXPECTED["v80"]["q2_late_yes_reanswered"]["lines"]["form1040.line-15"][0] == "published_value"
+def test_a_late_sale_after_yes_requires_a_fresh_answer(world: SimpleNamespace) -> None:
+    stale = _run(world, world.new["q2_late_yes_stale"], "demo.cf.late-stale")
+    assert stale["lines"]["schedule-d.line-3"] == stale["lines"]["schedule-d.line-10"] == ["blocked", None]
+    assert Q2_QUESTION in stale["questions"]
+    reanswered = _run(world, world.new["q2_late_yes_reanswered"], "demo.cf.late-reanswered")
+    assert reanswered["lines"]["form1040.line-15"][0] == "published_value"
+    assert Q2_QUESTION not in reanswered["questions"]
 
 
 @pytest.mark.parametrize("name, line, value", [
     ("c_loss_path_b_unanswered", "schedule-d.line-3", -6000),
     ("f_gain_path_b_unanswered", "schedule-d.line-10", 4000),
 ])
-def test_path_b_unanswered_blocks_the_return_but_not_lines_3_and_10(name: str, line: str, value: int) -> None:
-    """Review S4, pinned as it behaves.
-
-    The admission arm the no-Form-1099-B and new in-class answers satisfy is
-    read before the ADR-0061 Path B answer, so lines 3 and 10 compute. The
-    preferential base and both attachments require Path B by their own
-    dependency set whenever Schedule D has activity and Form 8949 is answered
-    no, so line 7a and the Form 1040 block, with no question: the ADR-0061
-    pair has no input question, as on v79. Recorded as a limit.
-    """
-    case = EXPECTED["v80"][name]
+def test_path_b_unanswered_blocks_the_return_but_not_lines_3_and_10(
+    world: SimpleNamespace, name: str, line: str, value: int,
+) -> None:
+    case = _run(world, world.new[name], f"demo.cf.current.path-b.{name}")
     assert case["lines"][line] == ["published_value", value]
-    assert case["lines"]["schedule-d.line-16"] == ["published_value", -6000 if value < 0 else 4000]
+    assert case["lines"]["schedule-d.line-16"] == ["published_value", value]
     assert case["lines"]["form1040.line-7a"] == case["lines"]["form1040.line-15"] == ["blocked", None]
     assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
-    assert case["questions"] == []
+    assert OTHER_ADJUSTMENTS_QUESTION in case["questions"]
 
 
-def test_the_new_question_is_asked_when_unanswered() -> None:
-    case = EXPECTED["v80"]["wage_q2_unanswered"]
+def test_the_missing_sale_list_answer_is_asked(world: SimpleNamespace) -> None:
+    case = _run(world, world.new["wage_q2_unanswered"], "demo.cf.missing-sale-list-answer")
     assert case["lines"]["form1040.line-15"] == ["blocked", None]
     assert Q2_QUESTION in case["questions"]
 
 
-def test_expectation_table_covers_every_track0_case() -> None:
-    # The 71 Track 0 cases, plus c_and_f_same_sale (review S2) and the two
-    # Path B unanswered cases (review S4).
-    assert len(EXPECTED["v80"]) + len(DUPLICATES) == 74
-    for duplicate, kept in DUPLICATES.items():
-        assert duplicate not in EXPECTED["v80"] and kept in EXPECTED["v80"]
-    assert len(EXPECTED["carried"]) == 50
-    assert set(ACCEPTED_BLOCKS) <= set(EXPECTED["carried"])
-    assert set(REJECTED) <= set(EXPECTED["v80"])
+def test_expectation_table_covers_every_track0_case(world: SimpleNamespace) -> None:
+    assert set(EXPECTED).isdisjoint(RETIRED_SCALAR_CASES)
+    assert {name for group, name in EXPECTED if group == "new"} | DUPLICATES.keys() | {
+        name for group, name in RETIRED_SCALAR_CASES if group == "new"
+    } == set(world.new)
+    assert {name for group, name in EXPECTED if group == "with_noncovered"} | {
+        name for group, name in RETIRED_SCALAR_CASES if group == "with_noncovered"
+    } == set(world.carried)

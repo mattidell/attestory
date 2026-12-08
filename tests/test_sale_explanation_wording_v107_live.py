@@ -1,12 +1,4 @@
-"""Live checks for core v107 (sale-explanation-wording): only the words moved.
-
-Each of the 38 synthetic sale cases from the ADR 0088 inventory runs on v106
-and v107 through live_coordinate_run. The Schedule D and Form 1040 results,
-every line's disposition and every question link are the same; a blocked
-sale shows the v107 explanation, and a wash-sale block still asks its
-question in the v107 words. The rendered page check runs the saved v107
-model through citation-walk.v1.html.
-"""
+"""Current-core live checks for sale explanations."""
 
 from __future__ import annotations
 
@@ -23,7 +15,7 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.derivation.presentation_projection import validate_presentation_model
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.helpers import current_core_returns as ccr
 from tools.package_successor import load_corpus
 
@@ -36,7 +28,8 @@ AUDIT_HARNESS = MILESTONES / "sale-family-audit-evidence" / "audit_harness.py"
 PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
 DOM_CHECKER = MILESTONES / "page-plain-words-evidence" / "check_page_dom.mjs"
 P = "tax.us.2025."
-QUESTION_CODES = {"CODE_W_ON_GAIN", "ADJUSTMENT_EXCEEDS_LOSS"}
+AMOUNT_CODES = {"CODE_W_ON_GAIN", "ADJUSTMENT_EXCEEDS_LOSS", "BOX_1G_FLAG_WITHOUT_AMOUNT"}
+FLAG_CODE = "BOX_1G_AMOUNT_WITHOUT_FLAG"
 FAMILY_PREFIX = {
     "w": P + "f1099b.covered-w-",
     "noncovered": P + "f1099b.noncovered-",
@@ -78,82 +71,58 @@ def _run(h: Any, core: Any, name: str, acts: list[dict[str, Any]]) -> dict[str, 
         return model
 
 
-def _results(model: dict[str, Any]) -> dict[str, tuple[Any, Any]]:
-    return {s["field"]["id"]: (s["resolved"]["disposition"], s["resolved"].get("value")) for s in model["sections"]}
-
-
-def _links(model: dict[str, Any]) -> dict[str, list[tuple[str, tuple[str, ...]]]]:
-    """Each blocked line's question links, by question target and the reason sentences they point at."""
-    groups = {g["id"]: g["answerTarget"]["factTypeId"] for g in model.get("questionGroups", [])}
-    out: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
-    for s in model["sections"]:
-        reasons = [r.get("sentence") for r in s["resolved"].get("reasons", [])]
-        out[s["field"]["id"]] = sorted(
-            (groups[ref["groupId"]], tuple(sorted(str(reasons[i]) for i in ref["reasonIndices"])))
-            for ref in s["resolved"].get("questionRefs", [])
-        )
-    return out
-
-
-def test_core_v107_passes_full_validate_package() -> None:
-    v107 = json.loads((CONTENT / "package.core-calculations.v107.json").read_text(encoding="utf-8"))
+def test_current_core_validates() -> None:
     corpus, _ = load_corpus(CONTENT)
-    res = validate_package(v107, {(c["id"], c["version"]): c for c in corpus.values()}, DerivationSchemas())
-    assert res.ok, res.issues
+    result = validate_package(core_v1.package(), corpus, DerivationSchemas())
+    assert result.ok, result.issues
 
 
-def test_v107_all_38_cases_keep_every_result_and_link_and_read_the_new_words() -> None:
+def test_current_sale_cases_show_the_declared_reasons_and_questions() -> None:
     h, probe = _load()
-    v106 = h.Core("v106", "v104", "v104")
-    v107 = h.Core("v107", "v105", "v105")
+    core = h.CURRENT
     rows = _wording()
-    explanation = {(r["family_id"], r["block_code"]): r for r in rows if r["property"] == "explanation"}
-    question = {r["id"]: r for r in rows if r["property"] == "question"}
-    to_new = {r["old"]: r["new"] for r in rows if r["property"] == "question"}
+    explanation = {(r["family_id"], r["block_code"]): r["new"] for r in rows if r["property"] == "explanation"}
+    code_b_wording = MILESTONES / "code-b-basis-sentence-evidence" / "wording.json"
+    explanation.update({
+        (r["family_id"], r["block_code"]): r["new"]
+        for r in json.loads(code_b_wording.read_text(encoding="utf-8"))["replacements"]
+    })
     checked = 0
     for kind, term, variants in probe.CASES:
         family = FAMILY_PREFIX[kind] + term
         for variant in variants:
             name = f"{kind}.{term}.{variant}"
-            m106 = _run(h, v106, "v106." + name, probe.build_sale_case(kind, term, variant, v106, h, ccr))
-            m107 = _run(h, v107, "v107." + name, probe.build_sale_case(kind, term, variant, v107, h, ccr))
-            assert _results(m106) == _results(m107), name
-            blocked = [s for s in m107["sections"] if s["resolved"]["disposition"] == "blocked"]
+            model = _run(h, core, name, probe.build_sale_case(kind, term, variant, core, h, ccr))
+            line7a = next(s["resolved"] for s in model["sections"] if s["id"] == "line-7a")
             if variant == "valid_loss":
-                assert blocked == [] and m107.get("questionGroups", []) == [], name
+                assert line7a["disposition"] == "published_value", name
+                assert line7a["value"] == -500, name
                 continue
-            row = explanation[(family, variant)]
-            old_links = _links(m106)
-            new_links = _links(m107)
-            assert set(old_links) == set(new_links), name
-            for line, links in old_links.items():
-                renamed = [(target, tuple(sorted(to_new.get(s, s) if s != row["old"] else row["new"] for s in sents)))
-                           for target, sents in links]
-                assert sorted(renamed) == new_links[line], (name, line)
-            for section in blocked:
-                sentences = [r.get("sentence") for r in section["resolved"].get("reasons", [])]
-                assert row["new"] in sentences and row["old"] not in sentences, (name, sentences)
-            groups = m107.get("questionGroups", [])
-            if variant in QUESTION_CODES:
-                q = question[f"{P}input-question.{QUESTION_STEM[kind]}-{term}-adjustment"]
-                assert [g["question"] for g in groups] == [q["new"]], name
-                assert [g["answerTarget"]["factTypeId"] for g in groups] == [
-                    g["answerTarget"]["factTypeId"] for g in m106["questionGroups"]
-                ], name
+            assert line7a["disposition"] == "blocked", name
+            sentences = [r["sentence"] for r in line7a["reasons"]]
+            assert explanation[(family, variant)] in sentences, (name, sentences)
+            groups = {g["id"]: g for g in model.get("questionGroups", [])}
+            linked = [groups[r["groupId"]] for r in line7a.get("questionRefs", [])]
+            if variant in AMOUNT_CODES or variant == FLAG_CODE:
+                suffix = "box-1g-flag" if variant == FLAG_CODE else "sale-amount"
+                asked = core_v1.load_content(f"input-question.{QUESTION_STEM[kind]}-{term}-{suffix}.json")
+                assert [(g["question"], g["answerTarget"]["factTypeId"]) for g in linked] == [
+                    (asked["question"], asked["fact_type"]["id"])
+                ], (name, linked)
             else:
-                assert groups == [], name
+                assert linked == [], (name, linked)
             checked += 1
     assert checked == 30
 
 
-def test_live_v107_wash_sale_block_renders_the_new_words_and_its_question() -> None:
+def test_live_wash_sale_block_renders_the_new_words_and_its_question() -> None:
     h, probe = _load()
-    v107 = h.Core("v107", "v105", "v105")
-    model = _run(h, v107, "render.code_w", probe.build_sale_case("w", "st", "CODE_W_ON_GAIN", v107, h, ccr))
+    core = h.CURRENT
+    model = _run(h, core, "render.code_w", probe.build_sale_case("w", "st", "CODE_W_ON_GAIN", core, h, ccr))
     rows = _wording()
     plain = next(r["new"] for r in rows if r.get("family_id") == P + "f1099b.covered-w-st"
                  and r.get("block_code") == "CODE_W_ON_GAIN")
-    asked = next(r["new"] for r in rows if r["id"] == P + "input-question.f1099b-covered-w-st-adjustment")
+    asked = core_v1.load_content("input-question.f1099b-covered-w-st-sale-amount.json")["question"]
     env = os.environ.copy()
     env["PPW_CHECK_DETAIL"] = "1"
     proc = subprocess.run(

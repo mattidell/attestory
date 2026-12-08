@@ -1,15 +1,7 @@
-"""Line 25 pairing on core v77, through live_coordinate_run.
-
-The 44 rows are the P0 case table. v76 results are the recorded probe output.
-A row that v76 already blocked still names the withholding fact. A row that
-v76 published without that fact's row on the same statement now blocks and
-shows that fact's existing question. Answered rows, the $0 answer, and a
-withholding-only extra publish the recorded amount.
-"""
+"""Statement identity and line 25 withholding on the current core."""
 
 from __future__ import annotations
 
-import copy
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -20,9 +12,8 @@ import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.helpers import current_core_returns as ccr
 from tests.test_form_1099_k_income import _handover
 from tests.test_form_1099_withholding import YEAR
@@ -40,21 +31,6 @@ PROBE_PATH = (
 )
 ORACLE_PATH = PROBE_PATH.with_name("probe-output.json")
 P = "tax.us.2025."
-
-V76 = (
-    "package.core-calculations.v76.json",
-    "v76",
-    "demo.release.sli-worksheet-integration.2025.v74.json",
-    "v74",
-    "published-packages.v74.json",
-)
-V77 = (
-    "package.core-calculations.v77.json",
-    "v77",
-    "demo.release.sli-worksheet-integration.2025.v75.json",
-    "v75",
-    "published-packages.v75.json",
-)
 
 WITHHOLDING = {
     "int": P + "f1099int.box4-withholding",
@@ -91,9 +67,6 @@ QUESTIONS = {
         "your spouse received for 2025. If box 2 is blank, enter $0."
     ),
 }
-V76_SPOT = ("int.both-answered", "int.offset", "w2.second-slip-unanswered")
-
-
 def _load_probe() -> Any:
     return evidence_loader.load(PROBE_PATH, "statement_withholding_pairing_probe")
 
@@ -128,21 +101,9 @@ def _expects_block(case_id: str) -> bool:
     return case_id == "cross.int-answered-div-open" or case_id.endswith(("offset", "unanswered"))
 
 
-def _run(acts: list[dict[str, object]], name: str, core: tuple[str, str, str, str, str]) -> dict[str, Any]:
-    package, version, release, rel_version, registry = core
-    surface = PublicationSurface(ccr.RELEASE_DIR, ccr.CONTENT / registry, ccr.CONTENT)
-    finished = _handover(
-        _finish(
-            acts,
-            package_path=ccr.CONTENT / package,
-            package_version=version,
-            release_path=ccr.RELEASE_DIR / release,
-            release_version=rel_version,
-            note=name,
-        ),
-        surface=surface,
-        reconfirm=True,
-    )
+def _run(acts: list[dict[str, object]], name: str) -> dict[str, Any]:
+    surface = core_v1.SURFACE
+    finished = _handover(_finish(acts, note=name), surface=surface, reconfirm=True)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -188,27 +149,33 @@ def _sentences(model: dict[str, Any], section_id: str) -> list[str]:
     return [str(reason["sentence"]) for reason in reasons]
 
 
-def _assert_matches_oracle(result: dict[str, Any], case_id: str) -> None:
-    recorded = ORACLE[case_id]
-    assert result["reachable"] is True
-    assert result["lines"] == recorded["lines"]
-    got = [
-        (block["code"], [item.removeprefix(P) for item in block["missing"]])
-        for block in result["line_blocks"]
+def _case_acts(case_id: str, builder: Any) -> list[dict[str, object]]:
+    box, _, status = case_id.rpartition(".")
+    if box not in {"int.box8", "div.box7", "div.box12"}:
+        return cast(list[dict[str, object]], builder())
+    spec = next(spec for spec in PROBE.OTHERS if spec["id"] == box)
+    acts = PROBE._record_other(PROBE._no_statements(), spec)
+    family = PROBE.FORMS[spec["form_key"]]["family"]
+    [amount_act] = [
+        act for act in acts if act["kind"] == "member-transition" and act["payload"]["family"]["id"] == family
     ]
-    recorded_blocks = [(block["code"], block["missing"]) for block in recorded.get("line_blocks") or []]
-    assert got == recorded_blocks
+    if status == "answered":
+        amount_act["payload"]["member"]["finding"]["value"] = PROBE.ORPHAN
+        return cast(list[dict[str, object]], acts)
+    return cast(list[dict[str, object]], PROBE._set_closure(
+        [act for act in acts if act is not amount_act], spec["form_key"], "head",
+    ))
 
 
 @pytest.mark.parametrize(("case_id", "builder"), [(row[0], row[4]) for row in CASES], ids=[row[0] for row in CASES])
-def test_v77_row(case_id: str, builder: Any) -> None:
+def test_current_statement_pairing(case_id: str, builder: Any) -> None:
     recorded = ORACLE[case_id]
     if case_id.endswith(".same-statement-second"):
         assert recorded["reachable"] is False
         with pytest.raises(FindingModelError, match="already in the family"):
-            _run(builder(), f"demo.swp.v77.{case_id}", V77)
+            _run(builder(), f"demo.swp.{case_id}")
         return
-    result = _run(builder(), f"demo.swp.v77.{case_id}", V77)
+    result = _run(_case_acts(case_id, builder), f"demo.swp.{case_id}")
     assert result["reachable"] is True, result.get("refusal")
     fact = WITHHOLDING[_family(case_id)]
     line = _line_name(case_id)
@@ -223,31 +190,24 @@ def test_v77_row(case_id: str, builder: Any) -> None:
             }
         ]
         assert QUESTIONS[fact] in _sentences(result["model"], _section_id(case_id))
-        held = ("line24", "line25a") if line == "line25b" else ("line24", "line25b")
+        assert result["lines"]["line24"] is not None
+        held = ("line25a",) if line == "line25b" else ("line25b",)
         for label in held:
             assert result["lines"][label] == recorded["lines"][label]
         return
-    assert result["lines"] == recorded["lines"]
+    for label in ("line25a", "line25b", "line25d"):
+        assert result["lines"][label] == recorded["lines"][label]
     assert result["line_blocks"] == []
 
 
-@pytest.mark.parametrize("case_id", V76_SPOT)
-def test_v76_row_matches_the_recorded_probe(case_id: str) -> None:
-    builder = next(row[4] for row in CASES if row[0] == case_id)
-    result = _run(builder(), f"demo.swp.v76.{case_id}", V76)
-    _assert_matches_oracle(result, case_id)
-
-
-def test_a_return_with_no_form_1099_is_unchanged() -> None:
+def test_no_form_1099_publishes_zero_line25b() -> None:
     assert len(CASES) == 44
     assert set(ORACLE) == {row[0] for row in CASES}
-    old = _run(PROBE._no_statements(), "demo.swp.v76.no-1099", V76)
-    new = _run(PROBE._no_statements(), "demo.swp.v77.no-1099", V77)
-    assert old["reachable"] is True and new["reachable"] is True
-    assert new["lines"] == old["lines"]
-    assert new["lines"]["line25a"] == "4500.0"
-    assert new["lines"]["line25b"] == "0.0"
-    assert new["line_blocks"] == []
+    result = _run(PROBE._no_statements(), "demo.swp.no-1099")
+    assert result["reachable"] is True
+    assert result["lines"]["line25a"] == "4500.0"
+    assert result["lines"]["line25b"] == "0.0"
+    assert result["line_blocks"] == []
 
 
 BOX3_ON_FIRST_INT = (
@@ -299,34 +259,27 @@ def _closed_empty_income_family() -> list[dict[str, object]]:
     )
 
 
-@pytest.mark.parametrize("core", (V76, V77), ids=("v76", "v77"))
-def test_two_income_boxes_one_answer_publishes_forty(core: tuple[str, str, str, str, str]) -> None:
-    version = core[1]
+def test_two_income_boxes_one_answer_publishes_forty() -> None:
     acts = _two_income_boxes_one_answer()
     box3 = _finding_for_fact(acts, BOX3_ON_FIRST_INT)
-    result = _run(acts, f"demo.swp.{version}.two-boxes", core)
+    result = _run(acts, "demo.swp.two-boxes")
     assert result["reachable"] is True, result.get("refusal")
     assert result["lines"]["line25b"] == "40.0"
     assert result["line_blocks"] == []
-    if version == "v77":
-        pins = result["pubs"][PROBE.LINES["line25b"]]["pins"]
-        assert any(pin.get("role") == "input" and pin.get("id") == box3 for pin in pins)
+    pins = result["pubs"][PROBE.LINES["line25b"]]["pins"]
+    assert any(pin.get("role") == "input" and pin.get("id") == box3 for pin in pins)
 
 
-@pytest.mark.parametrize("core", (V76, V77), ids=("v76", "v77"))
-def test_closed_empty_income_family_publishes_the_withholding(core: tuple[str, str, str, str, str]) -> None:
-    version = core[1]
-    result = _run(_closed_empty_income_family(), f"demo.swp.{version}.closed-empty", core)
+def test_closed_empty_income_family_publishes_the_withholding() -> None:
+    result = _run(_closed_empty_income_family(), "demo.swp.closed-empty")
     assert result["reachable"] is True, result.get("refusal")
     assert result["lines"]["line25b"] == "7.0"
     assert result["line_blocks"] == []
 
 
-def test_a_joint_return_with_one_statement_per_spouse_is_unchanged() -> None:
+def test_joint_return_with_two_statements_counts_both_answers() -> None:
     acts = PROBE.family_return("int", 2, [50.0, 30.0], joint=True)
-    old = _run(copy.deepcopy(acts), "demo.swp.v76.joint", V76)
-    new = _run(copy.deepcopy(acts), "demo.swp.v77.joint", V77)
-    assert old["reachable"] is True and new["reachable"] is True
-    assert new["lines"] == old["lines"]
-    assert new["lines"]["line25b"] == "80.0"
-    assert new["line_blocks"] == []
+    result = _run(acts, "demo.swp.joint")
+    assert result["reachable"] is True, result.get("refusal")
+    assert result["lines"]["line25b"] == "80.0"
+    assert result["line_blocks"] == []

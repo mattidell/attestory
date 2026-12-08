@@ -1,7 +1,7 @@
 """Track 2 production evidence for nominee lifecycle and identity boundaries.
 
 The cases in this module reuse the Track 1 synthetic workspace builders and
-enter through the checksum-verified v38 package and ``live_coordinate_run``.
+enter through the checksum-verified current package and ``live_coordinate_run``.
 They close the retained lifecycle, missing-report, identity, and bounded-line
 2b observations without widening the tax model.
 """
@@ -25,6 +25,7 @@ from packages.tax.nominee_consequences import (
     RULE_ID as NOMINEE_RULE_ID,
 )
 from packages.tax.report_statement_identity import derive_1099int_box1_fact_id
+from tests import core_v1
 from tests.test_form1099g_box1_schedule1_line7 import _act
 from tests.test_nominee_consequences_live import (
     _alloc,
@@ -39,8 +40,8 @@ from tests.test_nominee_interest_return_integration_track1 import (
     SCHEDULE_B_SYMBOL,
     _publication,
     _run,
-    _surface_v38,
-    _v38_acts,
+    _current_surface,
+    _current_acts,
 )
 from tests.test_package_membership_wiring import ROOT, SCOPE, USER
 
@@ -95,8 +96,8 @@ def _append_allocation_correction(
     return result
 
 
-def _finish_v38(acts: list[dict[str, object]], run_id: str) -> tuple[Any, dict[str, Any], dict[str, Any]]:
-    return _run(_v38_acts(acts, prefix=f"demo.track2.{run_id}.act"), run_id)
+def _finish_current(acts: list[dict[str, object]], run_id: str) -> tuple[Any, dict[str, Any], dict[str, Any]]:
+    return _run(_current_acts(acts, prefix=f"demo.track2.{run_id}.act"), run_id)
 
 
 def _row(report: Mapping[str, Any], artifact_id: str, *, symbol: str | None = None) -> dict[str, Any]:
@@ -131,7 +132,7 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
         corrected_acts = _append_allocation_correction(
             corrected_base, finding_id="demo.track2.alloc.corrected", value=400.0
         )
-        corrected, corrected_report, _corrected_presentation = _finish_v38(
+        corrected, corrected_report, _corrected_presentation = _finish_current(
             corrected_acts, "i9-correction"
         )
         self.assertEqual(_publication_value(corrected, DERIVED_SUBTOTAL), Decimal("400"))
@@ -156,7 +157,7 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
                 {"finding_id": "demo.track2.alloc.corrected"},
             )
         )
-        retracted, retracted_report, retracted_presentation = _finish_v38(
+        retracted, retracted_report, retracted_presentation = _finish_current(
             retracted_acts, "i9-retraction"
         )
         self.assertIsNone(_publication(retracted, DERIVED_SUBTOTAL))
@@ -184,7 +185,7 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
             finding_id="demo.track2.alloc.reasserted",
             value=250.0,
         )
-        reasserted, reasserted_report, _reasserted_presentation = _finish_v38(
+        reasserted, reasserted_report, _reasserted_presentation = _finish_current(
             reasserted_acts, "i9-reassertion"
         )
         self.assertEqual(_publication_value(reasserted, DERIVED_SUBTOTAL), Decimal("250"))
@@ -245,7 +246,7 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
                 {"finding_id": str(report_a["report_finding"])},
             )
         )
-        result, report, presentation = _finish_v38(base, "i10-missing-current-report")
+        result, report, presentation = _finish_current(base, "i10-missing-current-report")
 
         suffix_a = f"{NOMINEE_PUBLISHES}|{report_a_fact_id}"
         report_b_fact_id = derive_1099int_box1_fact_id(
@@ -289,7 +290,7 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
 
     def test_i11_delimiter_identity_refuses_before_any_run_effect(self) -> None:
         recipient = "demo.recipient.pat,tax-year=1999"
-        acts = _v38_acts(_workspace_acts(
+        acts = _current_acts(_workspace_acts(
             reports=[_report(payer="demo.payer.a", stmt="demo.stmt.a", finding="demo.f.i11.report", value=1200.0)],
             allocations=[
                 _alloc(
@@ -316,7 +317,7 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
                 request={"schema": "run-request.v1"},
                 run_id="demo.track2.i11-delimiter",
                 governance_pins=[],
-                surface=_surface_v38(),
+                surface=_current_surface(),
                 output_name="out.json",
             )
             self.assertIsNotNone(outcome.refusal)
@@ -329,8 +330,8 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
             self.assertFalse((root / "records" / "derivation_records.jsonl").exists())
             self.assertFalse((root / "outputs").exists())
 
-    def test_i11_normal_comma_identity_remains_usable_on_v38(self) -> None:
-        acts = _v38_acts(
+    def test_i11_normal_comma_identity_remains_usable_on_current_core(self) -> None:
+        acts = _current_acts(
             _workspace_acts(
                 reports=[
                     _report(
@@ -369,49 +370,18 @@ class Track2LifecycleAndBoundary(unittest.TestCase):
             Decimal("450"),
         )
 
-    def test_i12_taxable_total_remains_a_bounded_line2b_standin(self) -> None:
+    def test_i12_line2b_field_binds_the_current_amount(self) -> None:
         result, _report, _presentation = _run(
-            _v38_acts(_c1_workspace(), prefix="demo.track2.i12.act"),
+            _current_acts(_c1_workspace(), prefix="demo.track2.i12.act"),
             "demo.track2.i12",
         )
         self.assertEqual(_publication_value(result, LINE2B_SYMBOL), Decimal("750"))
-        package = json.loads(
-            (CONTENT / "package.core-calculations.v38.json").read_text("utf-8")
-        )
-        self.assertEqual(package["version"], "v38")
-        line2b_members = [
-            member
-            for member in package["members"]
-            if member.get("id") == "tax.us.2025.form1040.line-2b"
-        ]
-        self.assertEqual(len(line2b_members), 1)
-        self.assertEqual(line2b_members[0]["role"], "form-field")
-        self.assertEqual(line2b_members[0]["schema"], "form-field.v1")
-        self.assertEqual(line2b_members[0]["version"], "v5")
-
-        form_field = json.loads(
-            (CONTENT / "form1040.line-2b.form-field.v5.json").read_text("utf-8")
-        )
-        self.assertEqual(form_field["id"], "tax.us.2025.form1040.line-2b")
-        self.assertEqual(form_field["schema"], "form-field.v1")
-        self.assertEqual(form_field["version"], "v5")
-        self.assertEqual(form_field["binds_symbol"], LINE2B_SYMBOL)
-        self.assertNotEqual(
-            form_field["binds_symbol"], "tax.us.2025.form1040.line-2b"
-        )
-
-        description = form_field["description"]
-        self.assertIn("exact seven-family positive taxable interest", description)
-        for adjustment in ("Nominee Distribution", "Accrued Interest", "ABP Adjustment"):
-            self.assertIn(adjustment, description)
-        self.assertNotIn("complete 2025 taxable-interest", description.lower())
-        self.assertNotIn("filing support", description.lower())
-
-        published_explain = form_field["dispositions"]["published_value"]["explain"]
-        self.assertIn("seven-family positive interest total", published_explain)
-        self.assertIn("exact contributed and closed Schedule B adjustment classes", published_explain)
-        self.assertNotIn("complete 2025 taxable-interest", published_explain.lower())
-        self.assertNotIn("filing support", published_explain.lower())
+        field_id = "tax.us.2025.form1040.line-2b"
+        form_field = core_v1.load_content("form1040.line-2b.form-field.json")
+        self.assertEqual(form_field["id"], field_id)
+        self.assertEqual(form_field["version"], core_v1.member_version(field_id))
+        self.assertEqual(form_field["binds_symbol"], "tax.us.2025.interest.line-2b")
+        self.assertEqual(_publication_value(result, form_field["binds_symbol"]), Decimal("750"))
 
 
 if __name__ == "__main__":
