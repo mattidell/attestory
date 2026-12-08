@@ -124,13 +124,16 @@ def build(key: str, content: Path = h.CONTENT, answer: str = "none") -> h.Acts:
     if status == "married_filing_jointly":
         for fact in ("spouse-over-65", "spouse-blind"):
             acts = h.say(acts, P + fact, False, "hoh-" + fact, content)
-    if status_key in QUESTION and answer != "none":
-        first, *later = answer.split(">")  # "yes>no": the filer answers yes, then changes the answer to no
-        acts = h.say(acts, QUESTION[status_key], first, "hoh-tests", content)
-        for n, value in enumerate(later, 2):
-            fact = h.fact_id_for(QUESTION[status_key], (("tax-year", h.YEAR),))
-            h._add(acts, "assertion", {"finding": h._attested(f"demo.sfa.answer.hoh-tests-{n}", fact, value)})
-            acts = h.renumber(acts)
+    if status_key in QUESTION:
+        if answer == "none":
+            acts = h.strip(acts, QUESTION[status_key])
+        else:
+            first, *later = answer.split(">")  # "yes>no": the filer answers yes, then changes the answer to no
+            acts = h.say(acts, QUESTION[status_key], first, "hoh-tests", content)
+            for n, value in enumerate(later, 2):
+                fact = h.fact_id_for(QUESTION[status_key], (("tax-year", h.YEAR),))
+                h._add(acts, "assertion", {"finding": h._attested(f"demo.sfa.answer.hoh-tests-{n}", fact, value)})
+                acts = h.renumber(acts)
     return h.renumber(acts)
 
 
