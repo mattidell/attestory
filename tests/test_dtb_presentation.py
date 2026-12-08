@@ -70,6 +70,10 @@ from tests.test_other_dependents_credit_presentation import (
 PRESENTATION = ROOT / "packages" / "sample_data" / "dependent_tie_breaker" / "presentation"
 PARENT_WINS_GOLDEN = PRESENTATION / "single-parent-wins-contested-child.presentation-model.v1.json"
 GRANDPARENT_LOSES_GOLDEN = PRESENTATION / "single-grandparent-loses-child-to-parent.presentation-model.v1.json"
+# The exact-pin goldens. No test here compares a run with them now; the historical core v58
+# census (``explanation-sharing-evidence/census.py``) imports both.
+PARENT_WINS_EXACT = PRESENTATION / "single-parent-wins-contested-child.exact-pins.presentation-model.v1.json"
+GRANDPARENT_LOSES_EXACT = PRESENTATION / "single-grandparent-loses-child-to-parent.exact-pins.presentation-model.v1.json"
 ODC_V56_MFJ_GOLDEN = (
     ROOT / "packages" / "sample_data" / "other_dependents_credit" / "presentation"
     / "mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.presentation-model.v1.json"

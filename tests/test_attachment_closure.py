@@ -21,7 +21,6 @@ from tests.test_collect_closure import (
     P,
     Result,
     _SPOUSE_ONLY_BLOCKED,
-    _WITHHOLDING_DOWNSTREAM_BLOCKED,
     _adopt,
     _add_member,
     _base_return,
@@ -43,13 +42,30 @@ ATTACHMENT_GAPS: dict[str, tuple[str | None, float, str, str, str]] = {
 }
 
 
+# Statement families whose box 4 withholding line 25b reads for each recorded statement.
+BOX4 = {"f1099g.1": P + "f1099g.box4-withholding", "f1099int.b1": P + "f1099int.box4-withholding"}
+
+
+def _statement_member(acts: list[dict[str, object]], family: str, amount: float, *, close: bool,
+                      tag: str) -> list[dict[str, object]]:
+    """``_add_member``, plus a $0 box 4 on the same statement when the family is a statement
+    line 25b reads: the current core asks box 4 for each recorded statement."""
+    out = _add_member(acts, P + family, amount, close=close, tag=tag)
+    box4 = BOX4.get(family)
+    if box4 is not None:
+        _adopt(out, box4)
+        _assert(out, f"demo.ac.{tag}.box4", box4,
+                (("payer", f"demo.cc.{tag}.payer"), ("statement", f"demo.cc.{tag}.statement")), 0.0)
+    return out
+
+
 def _gap_acts(suffix: str, *, close: bool) -> list[dict[str, object]]:
     trigger, amount, _, _, _ = ATTACHMENT_GAPS[suffix]
     tag = suffix.replace(".", "-")
     acts = _base_return()
     if trigger is not None:
-        acts = _add_member(acts, P + trigger, amount, close=True, tag="t" + trigger.replace(".", "-"))
-    return _add_member(acts, P + suffix, 1000.0, close=close, tag=tag)
+        acts = _statement_member(acts, trigger, amount, close=True, tag="t" + trigger.replace(".", "-"))
+    return _statement_member(acts, suffix, 1000.0, close=close, tag=tag)
 
 
 @functools.lru_cache(maxsize=None)
@@ -59,12 +75,9 @@ def _attachment_case(suffix: str, answered: bool) -> Result:
 
 
 def _unexpected_blocked(result: Result) -> set[tuple[str, str]]:
-    """Blocked rows other than the spouse-TIN rules a single return always leaves blocked and
-    the payment lines: the synthetic Form 1099-G and 1099-INT statements record only the
-    income box and leave the box 4 withholding unstated, so line 25b and the lines after it
-    wait on the current core."""
+    """Blocked rows other than the spouse-TIN rules a single return always leaves blocked."""
     blocked = {(str(r["artifact_id"]).removeprefix(P), str(r["code"])) for r in result.blocked}
-    return blocked - set(_SPOUSE_ONLY_BLOCKED) - set(_WITHHOLDING_DOWNSTREAM_BLOCKED)
+    return blocked - set(_SPOUSE_ONLY_BLOCKED)
 
 
 def _parts(result: Result, symbol: str) -> dict[str, float]:
@@ -164,7 +177,7 @@ def _complete_return() -> list[dict[str, object]]:
         ("f1099int.b1", 2000.0), ("scheduleb.adjustment.nominee", 1000.0),
         ("scheduleb.adjustment.abp-adjustment", 1000.0), ("f1099g.1", 1000.0),
     ):
-        acts = _add_member(acts, P + suffix, amount, close=True, tag="cr" + suffix.replace(".", "-"))
+        acts = _statement_member(acts, suffix, amount, close=True, tag="cr" + suffix.replace(".", "-"))
     return acts
 
 

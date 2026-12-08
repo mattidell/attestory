@@ -408,17 +408,19 @@ def _splice_schedule_d_transactions(
     )
 
     # Since core v110 a sale is one object and the proceeds and basis
-    # companion families are gone; a key whose closure the list does not
-    # carry is skipped.
-    horizon_closures = {
-        "obj_st": "tax.us.2025.f1099b.covered-st.source-closure",
+    # companion families are gone. The sale-object closures stay required;
+    # only a retired companion whose closure the list does not carry is skipped.
+    horizons = {
+        "obj_st": start_horizons["tax.us.2025.f1099b.covered-st.source-closure"],
+        "obj_lt": start_horizons["tax.us.2025.f1099b.covered-lt.source-closure"],
+    }
+    retired_companions = {
         "p_st": "tax.us.2025.f1099b.covered-st-proceeds.source-closure",
         "b_st": "tax.us.2025.f1099b.covered-st-basis.source-closure",
-        "obj_lt": "tax.us.2025.f1099b.covered-lt.source-closure",
         "p_lt": "tax.us.2025.f1099b.covered-lt-proceeds.source-closure",
         "b_lt": "tax.us.2025.f1099b.covered-lt-basis.source-closure",
     }
-    horizons = {key: start_horizons[closure] for key, closure in horizon_closures.items() if closure in start_horizons}
+    horizons.update({key: start_horizons[closure] for key, closure in retired_companions.items() if closure in start_horizons})
     if "p_st" not in horizons:
         # A sale-only core also asks the statement's box 4 and box 7 answers.
         add("bundle-adoption", {"bundle": _load_content("f1099b-statement-boxes.bundle.json")})

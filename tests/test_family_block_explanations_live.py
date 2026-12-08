@@ -1,9 +1,10 @@
 """Live integration and rendered-HTML checks for ADR 0088.
 
 Core v106 wrote the plain sale-block reasons; later cores reworded them, and
-since core v110 a sale is one object, so the adjustment-row questions v106
-linked are gone. Every case runs on the current core (v1) through the sale
-audit harness and reads the explanation the core declares for its block.
+since core v110 a sale is one object, so the correction question asks for the
+sale itself rather than its adjustment row. Every case runs on the current core
+(v1) through the sale audit harness, reads the explanation the core declares
+for its block, and checks which blocks link a correction question.
 """
 
 from __future__ import annotations
@@ -28,6 +29,10 @@ AUDIT_HARNESS = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "sa
 PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
 DOM_CHECKER = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "page-plain-words-evidence" / "check_page_dom.mjs"
 P = "tax.us.2025."
+# Block codes whose correction is a wash-sale amount the filer can fix: the blocked line links
+# the one question that asks for the sale again. Core v106 linked the first two; the box 1g
+# codes link their question on the current core too.
+QUESTION_CODES = {"CODE_W_ON_GAIN", "ADJUSTMENT_EXCEEDS_LOSS", "BOX_1G_FLAG_WITHOUT_AMOUNT", "BOX_1G_AMOUNT_WITHOUT_FLAG"}
 
 
 def _explanations() -> dict[tuple[str, str], str]:
@@ -112,6 +117,16 @@ def test_all_38_synthetic_cases_plain_reasons_and_question_links() -> None:
             sample = blocked[0]["resolved"]
             sentences = [r.get("sentence") for r in sample.get("reasons", [])]
             assert explanations[(fam_id, variant)] in sentences, (cname, sentences)
+            if variant in QUESTION_CODES:
+                assert len(qgroups) == 1, (cname, qgroups)
+                [group] = qgroups
+                assert group["answerTarget"]["factTypeId"] == fam_id + "-txn", (cname, group["answerTarget"])
+                assert [ref["groupId"] for ref in sample.get("questionRefs", [])] == [group["id"]], (cname, sample)
+                assert group["question"] in sentences, (cname, sentences)
+                assert all(s["resolved"].get("questionRefs") for s in blocked), cname
+            else:
+                assert qgroups == [], (cname, qgroups)
+                assert sample.get("questionRefs", []) == [], (cname, sample)
 
 
 def test_two_sale_disambiguation_targets_only_violating_sale() -> None:
