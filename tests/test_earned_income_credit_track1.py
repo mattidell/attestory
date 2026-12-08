@@ -1,13 +1,19 @@
 """Track 1: 2025 earned income credit for a return with no qualifying child.
 
-Proved through the real coordinator on core-calculations v53. The 0-child
-table is the printed-table parameter, checked against the P0 probe for
-every band.
+Proved through the real coordinator on the current core (v1); the track was
+built on core-calculations v53. An earned income credit answer a case leaves
+out is withheld from the finish, so the base return cannot supply it. The 0-child
+columns of the printed-table parameter are checked against the P0 probe for
+every band. The qualifying-child count now comes from the child roster
+(``tests/test_eic_qualifying_children_track1.py``), so the v53 no-qualifying-child
+answer is not asked here. Lines 28-31 read the lines 29-31 answer (line 28 is
+the additional child tax credit). A head of household with no qualifying child
+is figured on the single amounts since core v99 (``tests/test_hoh_eic_v99.py``),
+so the no-child zero cases here are married filing separately.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -19,45 +25,26 @@ import unittest
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.projection import compute_derivation_currency
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import project
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.test_refund_or_amount_owed_track1 import (
-    CONTENT,
-    RELEASE_DIR,
     ROOT,
     USER,
     _act,
     _attested,
     _finish,
-    _finish_v52,
-    _income_acts,
     _load,
-    _run_v52,
     _sdd,
     _value,
 )
-from tests.test_refund_or_amount_owed_track2 import (
-    _add_bottom_line_answers,
-    _reopen_interest_with_real_box1,
-)
+from tests.test_refund_or_amount_owed_track2 import _reopen_interest_with_real_box1
 
-PACKAGE_V53 = CONTENT / "package.core-calculations.v53.json"
-REGISTRY_V51 = CONTENT / "published-packages.v51.json"
-RELEASE_V51 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v51.json"
-SURFACE_V53 = PublicationSurface(RELEASE_DIR, REGISTRY_V51, CONTENT)
-ADOPTION = (
-    ROOT
-    / "packages/sample_data/earned_income_credit/adoptions/adopt-core-v53-current.json"
-)
 PROBE_PATH = (
     ROOT
     / "docs/phases/engine-breadth/milestones/earned-income-credit-evidence/probe.py"
 )
-V52_CHECKSUM = "f1ab428e8bdb94c792628c761a8bd572d85447e1fe769382838be79a98a01c6c"
 
 FS = "tax.us.2025.filing-status"
 LINE27A = "tax.us.2025.payments.line27a"
@@ -67,11 +54,9 @@ LINE32 = "tax.us.2025.payments.line32"
 INV = "tax.us.2025.eic.investment-income"
 L1 = "tax.us.2025.eic.worksheet-a.line-1"
 L3 = "tax.us.2025.eic.worksheet-a.line-3"
-L6 = "tax.us.2025.eic.worksheet-a.line-6"
 EARLY = "tax.us.2025.eic.early-stop"
 ELIG = "tax.us.2025.eic.eligibility-result"
 
-QC = "tax.us.2025.eic.no-qualifying-child"
 TP_SSN = "tax.us.2025.eic.taxpayer-valid-ssn"
 SP_SSN = "tax.us.2025.eic.spouse-valid-ssn"
 NRA = "tax.us.2025.eic.not-nonresident-alien"
@@ -80,14 +65,16 @@ HOME = "tax.us.2025.eic.main-home-in-us"
 NOT_QC = "tax.us.2025.eic.not-qualifying-child-of-another"
 NOT_DEP = "tax.us.2025.eic.not-claimable-as-dependent"
 UNSUP = "tax.us.2025.eic.no-unsupported-situations"
-L2831_FACT = "tax.us.2025.lines28-31-scope.no-other-refundable-credits"
+L2831_FACT = "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+LINE12A_FACT = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
 
-EIC_FACTS = (QC, UNSUP, TP_SSN, NRA, AGE, HOME, SP_SSN, NOT_QC, NOT_DEP)
+EIC_FACTS = (UNSUP, TP_SSN, NRA, AGE, HOME, SP_SSN, NOT_QC, NOT_DEP)
 EIC_ANSWERS = tuple(
     "tax.us.2025.eic.answer." + fact_id.rsplit(".", 1)[-1] for fact_id in EIC_FACTS
 )
 PASSING = {fact: "yes" for fact in (*EIC_FACTS, L2831_FACT)}
-SINGLE_REMAINING = (UNSUP, TP_SSN, NRA, AGE, HOME, NOT_QC, NOT_DEP)
+SINGLE_ASKED = (UNSUP, TP_SSN, NRA, AGE, HOME, NOT_QC)
+EIC_RULE_PREFIXES = ("tax.us.2025.rule.eic", "tax.us.2025.rule.form1040-line27a")
 
 
 def _probe() -> Any:
@@ -108,7 +95,7 @@ def _run(
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V53,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         pubs: dict[str, dict[str, Any]] = {}
@@ -123,15 +110,18 @@ def _run(
         return pubs, blocked
 
 
-def _finish_v53(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
-    return _finish(
-        acts,
-        package_path=PACKAGE_V53,
-        package_version="v53",
-        release_path=RELEASE_V51,
-        release_version="v51",
-        note=note,
-    )
+def _finish_eic(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
+    """Finish onto the current core.
+
+    An earned income credit answer, or the lines 28-31 answer, that ``acts``
+    does not assert is withheld.
+    """
+    asserted = {
+        str(cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("finding", {})).get("fact_id", "")).split("|")[0]
+        for act in acts if act.get("kind") == "assertion"
+    }
+    withhold = tuple(fact for fact in (*EIC_FACTS, L2831_FACT) if fact not in asserted)
+    return _finish(acts, note=note, withhold=withhold)
 
 
 def _finding_id(acts: list[dict[str, object]], fact_id: str) -> str:
@@ -149,7 +139,8 @@ def _with_answers(
     acts: list[dict[str, object]], answers: dict[str, str]
 ) -> list[dict[str, object]]:
     acts = list(acts)
-    acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load("eic-questions.bundle.json")}))
+    for bundle in ("eic-questions.bundle.json", "ctc-return-questions.bundle.json"):
+        acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load(bundle)}))
     for fact_id, value in answers.items():
         suffix = fact_id.rsplit(".", 1)[-1]
         acts.append(
@@ -202,7 +193,7 @@ def _credit(
         loss=loss,
         answers=PASSING if answers is None else answers,
     )
-    pubs, blocked = _run(_finish_v53(raw, label), f"demo.eic.t1.{label}")
+    pubs, blocked = _run(_finish_eic(raw, label), f"demo.eic.t1.{label}")
     return pubs, blocked, raw
 
 
@@ -245,52 +236,28 @@ def _assert_zero_names(test: unittest.TestCase, pubs: dict[str, dict[str, Any]],
 
 
 def _eic_missing(blocked: list[dict[str, Any]]) -> list[str]:
+    """The earned income credit facts the credit's own rules wait on.
+
+    Schedule 8812 line 18a also reads the unsupported-situations answer, on
+    every return; that is the child tax credit's question, not this credit's.
+    """
     names: list[str] = []
     for row in blocked:
+        if not str(row.get("artifact_id", "")).startswith(EIC_RULE_PREFIXES):
+            continue
         for name in row.get("missing", []):
             if str(name).startswith("tax.us.2025.eic."):
                 names.append(str(name))
     return names
 
 
-class PackageChain(unittest.TestCase):
-    def test_v53_validates_and_adoption_pins_the_release(self) -> None:
-        corpus: dict[tuple[str, str], dict[str, Any]] = {}
-        for path in CONTENT.glob("*.json"):
-            value = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(value, dict) and isinstance(value.get("id"), str) and isinstance(value.get("version"), str):
-                corpus[(value["id"], value["version"])] = value
-        package = json.loads(PACKAGE_V53.read_text(encoding="utf-8"))
-        result = validate_package(package, corpus, DerivationSchemas())
-        self.assertTrue(result.ok, [issue.code for issue in result.issues])
-        registry = json.loads(REGISTRY_V51.read_text(encoding="utf-8"))
-        packages = [(row["id"], row["version"]) for row in registry["packages"]]
-        self.assertEqual(packages, sorted(packages))
-        citizens = [(row["id"], row["version"]) for row in registry["citizens"]]
-        self.assertEqual(citizens, sorted(citizens))
-        listed = next(
-            row for row in registry["packages"]
-            if row["id"] == "tax.us.2025.package.core-calculations" and row["version"] == "v53"
-        )
-        self.assertEqual(listed["checksum"], package["package_checksum"])
-        registry_sha = hashlib.sha256(REGISTRY_V51.read_bytes()).hexdigest()
-        release = json.loads(RELEASE_V51.read_text(encoding="utf-8"))
-        self.assertEqual(release["package_registry_sha256"], registry_sha)
-        adoption = json.loads(ADOPTION.read_text(encoding="utf-8"))
-        self.assertEqual(adoption["payload"]["package"]["checksum"], package["package_checksum"])
-        self.assertEqual(
-            adoption["payload"]["release"]["checksum"],
-            hashlib.sha256(RELEASE_V51.read_bytes()).hexdigest(),
-        )
-        v52 = json.loads((CONTENT / "package.core-calculations.v52.json").read_text(encoding="utf-8"))
-        self.assertEqual(v52["package_checksum"], V52_CHECKSUM)
-
+class Table(unittest.TestCase):
     def test_table_matches_probe_for_every_0_child_band(self) -> None:
         probe = _probe()
         table = _load("parameter.eic-table-2025.json")
         self.assertEqual(table["id"], "tax.us.2025.parameter.eic-table-2025")
-        self.assertEqual(set(table["values"]), {"other", "joint"})
-        for column, probe_status in (("other", "other"), ("joint", "mfj")):
+        self.assertLessEqual({"other-0", "joint-0"}, set(table["values"]))
+        for column, probe_status in (("other-0", "other"), ("joint-0", "mfj")):
             completed = int(probe.LIMITS[probe_status][0][3])
             rows = table["values"][column]
             self.assertIsNone(rows[-1]["upper"])
@@ -369,7 +336,7 @@ class Credit(unittest.TestCase):
                 },
             )
         )
-        after_acts = _finish_v53(corrected, "unsupported yes corrected to no")
+        after_acts = _finish_eic(corrected, "unsupported yes corrected to no")
         pubs_after, blocked_after = _run(after_acts, "demo.eic.t1.unsupported-after")
         self.assertNotIn(LINE27A, pubs_after)
         row = _row(blocked_after, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
@@ -388,15 +355,14 @@ class Credit(unittest.TestCase):
         view = compute_derivation_currency(kernel, derived)
         self.assertIn(before_id, view.displaced_derived_ids)
 
-    def test_completed_amount_asks_only_the_qualifying_child_question(self) -> None:
+    def test_completed_amount_asks_no_eic_question(self) -> None:
         for label, kwargs in (
             ("single-19104", {"wages": 19104}),
             ("single-20000", {"wages": 20000}),
             ("joint-26214", {"wages": 26214, "filing_status": "married_filing_jointly"}),
         ):
             with self.subTest(label=label):
-                answers = {QC: "yes", L2831_FACT: "yes"}
-                pubs, blocked, _raw = _credit(label, answers=answers, **kwargs)
+                pubs, blocked, _raw = _credit(label, answers={L2831_FACT: "yes"}, **kwargs)
                 self.assertEqual(_value(pubs, LINE27A), Decimal("0"), _eic_missing(blocked))
                 self.assertEqual(_eic_missing(blocked), [])
                 self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.taxpayer-valid-ssn"), Decimal("1"))
@@ -456,7 +422,7 @@ class Credit(unittest.TestCase):
             "box1-20000-loss-missing",
             wages=20000,
             loss=True,
-            answers={QC: "yes", L2831_FACT: "yes"},
+            answers={L2831_FACT: "yes"},
         )
         self.assertGreaterEqual(_value(pubs, L1), Decimal("19104"))
         self.assertLess(_value(pubs, L1), Decimal("68675"))
@@ -470,23 +436,23 @@ class Credit(unittest.TestCase):
             "box1-20000-loss-yes",
             wages=20000,
             loss=True,
-            answers={QC: "yes", UNSUP: "yes", L2831_FACT: "yes"},
+            answers={UNSUP: "yes", L2831_FACT: "yes"},
         )
         self.assertLess(_value(pubs, L3), Decimal("19104"))
         _assert_zero_names(self, pubs, pubs[answer]["id"])
         self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.taxpayer-valid-ssn"), Decimal("1"))
         self.assertEqual(_eic_missing(blocked), [])
 
-    def test_mfs_and_hoh_box1_column_ceiling_ignores_the_unsupported_answer(self) -> None:
+    def test_mfs_box1_column_ceiling_ignores_the_unsupported_answer(self) -> None:
         answer = "tax.us.2025.eic.answer.no-unsupported-situations"
-        for status in ("married_filing_separately", "head_of_household"):
+        for status in ("married_filing_separately",):
             with self.subTest(status=status, unsupported="absent"):
                 pubs, blocked, raw = _credit(
                     f"box1-20000-loss-{status}-absent",
                     wages=20000,
                     loss=True,
                     filing_status=status,
-                    answers={QC: "yes", L2831_FACT: "yes"},
+                    answers={L2831_FACT: "yes"},
                 )
                 self.assertGreaterEqual(_value(pubs, L1), Decimal("19104"))
                 self.assertLess(_value(pubs, L3), Decimal("19104"))
@@ -499,7 +465,7 @@ class Credit(unittest.TestCase):
                     wages=20000,
                     loss=True,
                     filing_status=status,
-                    answers={QC: "yes", UNSUP: "no", L2831_FACT: "yes"},
+                    answers={UNSUP: "no", L2831_FACT: "yes"},
                 )
                 self.assertEqual(_value(pubs, LINE27A), Decimal("0"), _eic_missing(blocked))
                 self.assertNotIn(_finding_id(raw, UNSUP), _closure(pubs, LINE27A))
@@ -547,18 +513,17 @@ class Credit(unittest.TestCase):
             "agi-completed",
             wages=9000,
             interest=11950,
-            answers={QC: "yes", L2831_FACT: "yes"},
+            answers={L2831_FACT: "yes"},
         )
         _assert_zero_names(self, pubs, pubs[L3]["id"])
         self.assertEqual(_eic_missing(blocked), [])
 
-    def test_mfs_and_hoh_without_a_qualifying_child_are_zero(self) -> None:
-        for status in ("married_filing_separately", "head_of_household"):
-            with self.subTest(status=status):
-                raw = _acts(wages=9000, filing_status=status, answers={QC: "yes", L2831_FACT: "yes"})
-                pubs, blocked = _run(_finish_v53(raw, status), f"demo.eic.t1.{status}")
-                _assert_zero_names(self, pubs, _finding_id(raw, FS))
-                self.assertEqual(_eic_missing(blocked), [])
+    def test_mfs_without_a_qualifying_child_is_zero(self) -> None:
+        status = "married_filing_separately"
+        raw = _acts(wages=9000, filing_status=status, answers={L2831_FACT: "yes"})
+        pubs, blocked = _run(_finish_eic(raw, status), f"demo.eic.t1.{status}")
+        _assert_zero_names(self, pubs, _finding_id(raw, FS))
+        self.assertEqual(_eic_missing(blocked), [])
 
     def test_failing_answer_publishes_zero_and_names_the_fact(self) -> None:
         cases = (
@@ -575,38 +540,34 @@ class Credit(unittest.TestCase):
                 answers = dict(PASSING)
                 answers[fact_id] = "no"
                 raw = _acts(wages=wages, filing_status=status, answers=answers)
-                pubs, _blocked = _run(_finish_v53(raw, label), f"demo.eic.t1.fail.{label}")
+                pubs, _blocked = _run(_finish_eic(raw, label), f"demo.eic.t1.fail.{label}")
                 gate = "tax.us.2025.eic.answer." + fact_id.rsplit(".", 1)[-1]
                 self.assertEqual(_value(pubs, gate), Decimal("0"))
-                self.assertIn(_finding_id(raw, fact_id), {pin["id"] for pin in pubs[gate]["pins"]})
+                self.assertIn(_finding_id(raw, fact_id), _closure(pubs, gate))
                 self.assertIn(pubs[gate]["id"], _closure(pubs, LINE27A))
                 self.assertEqual(_value(pubs, LINE27A), Decimal("0"))
 
-    def test_qualifying_child_or_unsupported_no_blocks(self) -> None:
-        cases = (
-            ("qc-single", "single", QC),
-            ("qc-mfs", "married_filing_separately", QC),
-            ("qc-hoh", "head_of_household", QC),
-            ("unsupported", "single", UNSUP),
-        )
-        for label, status, fact_id in cases:
-            with self.subTest(label=label):
-                answers = dict(PASSING)
-                answers[fact_id] = "no"
-                raw = _acts(wages=9000, filing_status=status, answers=answers)
-                pubs, blocked = _run(_finish_v53(raw, label), f"demo.eic.t1.block.{label}")
-                self.assertNotIn(LINE27A, pubs)
-                rule = "tax.us.2025.rule.eic-answer." + fact_id.rsplit(".", 1)[-1]
-                row = _row(blocked, rule)
-                self.assertEqual(row["code"], "DEPENDENCY_INVALID")
-                self.assertEqual(row["missing"], [])
-                self.assertIn(_finding_id(raw, fact_id), {pin["id"] for pin in row["pins"]})
+    def test_unsupported_no_blocks(self) -> None:
+        answers = dict(PASSING)
+        answers[UNSUP] = "no"
+        raw = _acts(wages=9000, answers=answers)
+        pubs, blocked = _run(_finish_eic(raw, "unsupported"), "demo.eic.t1.block.unsupported")
+        self.assertNotIn(LINE27A, pubs)
+        row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
+        self.assertEqual(row["code"], "DEPENDENCY_INVALID")
+        self.assertEqual(row["missing"], [])
+        self.assertIn(_finding_id(raw, UNSUP), {pin["id"] for pin in row["pins"]})
 
     def test_each_required_single_answer_missing_names_that_fact(self) -> None:
-        answers = {QC: "yes", SP_SSN: "yes", L2831_FACT: "yes"}
-        pubs, blocked, _raw = _credit("single-missing", wages=9000, answers=answers)
+        answers = {SP_SSN: "yes", L2831_FACT: "yes"}
+        pubs, blocked, raw = _credit("single-missing", wages=9000, answers=answers)
         self.assertNotIn(LINE27A, pubs)
-        for fact_id in SINGLE_REMAINING:
+        # The return's line 12a "no" proves the not-claimable answer, so its
+        # question is not asked (``tests/test_eic_claimable_derived_v113_live.py``).
+        not_dep = "tax.us.2025.eic.answer.not-claimable-as-dependent"
+        self.assertEqual(_value(pubs, not_dep), Decimal("1"))
+        self.assertIn(_finding_id(raw, LINE12A_FACT), _closure(pubs, not_dep))
+        for fact_id in SINGLE_ASKED:
             rule = "tax.us.2025.rule.eic-answer." + fact_id.rsplit(".", 1)[-1]
             row = _row(blocked, rule)
             self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
@@ -639,14 +600,6 @@ class Credit(unittest.TestCase):
         self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.not-qualifying-child-of-another"), Decimal("1"))
         self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.not-claimable-as-dependent"), Decimal("1"))
 
-    def test_missing_qualifying_child_answer_names_that_fact(self) -> None:
-        answers = {fact: "yes" for fact in (*SINGLE_REMAINING, SP_SSN, L2831_FACT)}
-        pubs, blocked, _raw = _credit("missing-qc", wages=9000, answers=answers)
-        self.assertNotIn(LINE27A, pubs)
-        row = _row(blocked, "tax.us.2025.rule.eic-answer.no-qualifying-child")
-        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [QC])
-
     def test_lines_28_through_31_missing_blocks_on_a_credit_return(self) -> None:
         answers = {fact: "yes" for fact in EIC_FACTS}
         pubs, blocked, _raw = _credit("missing-lines-28-31", wages=5000, answers=answers)
@@ -654,12 +607,3 @@ class Credit(unittest.TestCase):
         row = _row(blocked, "tax.us.2025.rule.form1040-lines28-31")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(row["missing"], [L2831_FACT])
-
-    def test_v52_run_is_unchanged(self) -> None:
-        acts = _add_bottom_line_answers(_income_acts(wages=50000.0))
-        acts = _finish_v52(acts, "v52 has no separate earned income credit")
-        pubs, _blocked = _run_v52(acts, "demo.eic.t1.v52")
-        self.assertNotIn(LINE27A, pubs)
-        self.assertEqual(_value(pubs, TOTAL), Decimal("0"))
-        self.assertEqual(_value(pubs, LINE32), Decimal("0"))
-        self.assertNotIn(L6, pubs)

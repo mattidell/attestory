@@ -25,17 +25,13 @@ from packages.derivation.presentation_projection import (
     project_presentation_v1,
     validate_presentation_model,
 )
-from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
 from packages.kernel.findings import FindingState
 from packages.kernel.horizons import HORIZON_ENTITY_KIND, HorizonState
-from tests import test_noncovered_sales_v79 as sales_v79
+from tests import evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.helpers.current_core_returns import state_taxpayer_facts
-from tests.test_no1099b_sales_v80 import build_world as build_v80_world
 from tests.test_sli_line21_explanation_page import BROWSER
 from tests.test_presentation_l2_integration import FIELD as L2_FIELD
-from tools.sale_page_observation import _prepare_v89_covered_sale_companions
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTION = "Did you sell any securities whose basis was not reported to the IRS?"
@@ -45,7 +41,7 @@ LINE9_EXPLANATION = (
     "whose basis was not reported to the IRS, or for a recorded long-term sale of that kind "
     "to pass its checks."
 )
-OLD_V2 = ROOT / "packages/sample_data/derivation/explanation_sharing/presentation-model.exact-pins.v2.json"
+AUDIT_HARNESS = ROOT / "docs/phases/engine-breadth/milestones/sale-family-audit-evidence/audit_harness.py"
 
 
 def _demo_fact_type(fact_type_id: str) -> dict[str, Any]:
@@ -320,34 +316,30 @@ def test_duplicate_selection_sentences_do_not_receive_closure_group_links() -> N
 
 
 @pytest.fixture(scope="module")
-def v99_saved_page() -> dict[str, Any]:
-    """Capture a synthetic late-sale return through the current coordinator."""
-    world = cast(Any, sales_v79.world).__wrapped__()
-    track0 = world.track0
-    probe = world.probe
-    acts = build_v80_world().cfp.with_q2(world.cases["late_member_unclosed"], "no")
-    acts = _prepare_v89_covered_sale_companions(acts)
-    acts = state_taxpayer_facts(acts, core="v88")
+def saved_page() -> dict[str, Any]:
+    """Capture a synthetic late-sale return through the current coordinator.
 
-    package_name = "package.core-calculations.v99.json"
-    registry_name = "published-packages.v98.json"
-    release_name = "demo.release.sli-worksheet-integration.2025.v98.json"
-    package_path = probe.CONTENT / package_name
-    release_path = probe.RELEASE_DIR / release_name
-    registry_path = probe.CONTENT / registry_name
-    assert package_path.is_file() and release_path.is_file() and registry_path.is_file()
-    surface = PublicationSurface(probe.RELEASE_DIR, registry_path, probe.CONTENT)
-    run_id = "demo.track2.question-groups-v99"
-    finished = track0._handover(
-        track0._finish(
+    The filer answered yes to the noncovered-sale question, then recorded a long-term
+    noncovered sale, so the answer is stale and asks to be confirmed again. Built with the
+    sale audit harness on the current core (v1); the v99 return came from the v79 sale world,
+    whose per-amount families core v110 removed.
+    """
+    h = evidence_loader.load(AUDIT_HARNESS, "qg_v3_audit_harness")
+    acts = h.opened()
+    acts = h.answer(acts, **h.honest({"noncovered"}, loss=False, new_questions=True))
+    acts = h.renumber(h.sale(acts, "noncovered", "lt", proceeds=5000.0, basis=3000.0, tag="late"))
+    run_id = "demo.track2.question-groups"
+    core = h.CURRENT
+    finished = h._handover(
+        h._finish(
             copy.deepcopy(acts),
-            package_path=package_path,
-            package_version="v99",
-            release_path=release_path,
-            release_version="v98",
+            package_path=core.package_path,
+            package_version=core.version,
+            release_path=core.release_path,
+            release_version=core.release_version,
             note=run_id,
         ),
-        surface=surface,
+        surface=core.surface(),
         reconfirm=True,
     )
 
@@ -359,11 +351,11 @@ def v99_saved_page() -> dict[str, Any]:
             authoritative_acts=finished,
             workspace_revision=len(finished),
             run_scope={"jurisdiction": "us", "year": "2025"},
-            scope_user=track0.ccr.USER,
+            scope_user=h.ccr.USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=surface,
+            surface=core.surface(),
             output_name="out.json",
         )
         assert outcome.refusal is None, outcome.refusal
@@ -407,10 +399,10 @@ def _visible_dom(page: bytes, *, body_script: str, base: Path, name: str) -> dic
 
 
 @pytest.mark.live
-def test_saved_v99_page_groups_the_shared_answer_and_keeps_other_reasons(
-    v99_saved_page: dict[str, Any], tmp_path: Path,
+def test_saved_page_groups_the_shared_answer_and_keeps_the_line_sentence(
+    saved_page: dict[str, Any], tmp_path: Path,
 ) -> None:
-    model = v99_saved_page["model"]
+    model = saved_page["model"]
     assert model["schema"] == "presentation-model.v1"
     groups = model["questionGroups"]
     assert len(groups) == 1
@@ -425,25 +417,17 @@ def test_saved_v99_page_groups_the_shared_answer_and_keeps_other_reasons(
 
     line9 = next(section for section in model["sections"] if section["field"]["id"] == LINE9_FIELD)
     resolved = line9["resolved"]
-    assert resolved["reasons"] == [
-        {"sentence": QUESTION},
-        {"sentence": LINE9_EXPLANATION},
-    ]
+    # Line 9's own sentence is its field's blocked text, which the page draws beside the
+    # question; the question is the one reason.
+    assert resolved["reasons"] == [{"sentence": QUESTION}]
+    assert line9["field"]["dispositions"]["blocked"]["explain"] == LINE9_EXPLANATION
     [line9_ref] = resolved["questionRefs"]
     assert line9_ref["groupId"] == group["id"]
     assert line9_ref["reasonIndices"] == [0]
     assert {scope["status"] for scope in line9_ref["scopes"]} == {"stale"}
 
-    amount_rows = [
-        row for row in v99_saved_page["report"]["dispositions"]
-        if row.get("artifact_id") == "tax.us.2025.rule.f1099b.noncovered-lt-txn.amounts-check"
-    ]
-    assert len(amount_rows) == 1
-    assert amount_rows[0]["disposition"] == "blocked"
-    assert amount_rows[0]["code"] == "DEPENDENCY_INVALID"
-
     browser_data = _visible_dom(
-        v99_saved_page["page"],
+        saved_page["page"],
         body_script=(
             "const cards=[...document.querySelectorAll('#question-groups-root .question-group')];"
             f"const line=document.getElementById({json.dumps(line9['id'])});"
@@ -453,7 +437,7 @@ def test_saved_v99_page_groups_the_shared_answer_and_keeps_other_reasons(
             "document.body.appendChild(out);"
         ),
         base=tmp_path,
-        name="v99-current",
+        name="current",
     )
     assert len(browser_data["cards"]) == 1
     assert browser_data["cards"][0]["question"] == QUESTION
@@ -470,9 +454,9 @@ def test_saved_v99_page_groups_the_shared_answer_and_keeps_other_reasons(
      "statementPayerLabel": "Demo Payer"},
 ])
 def test_saved_fact_question_cannot_link_to_equal_text_display_reason(
-    v99_saved_page: dict[str, Any], label: dict[str, Any],
+    saved_page: dict[str, Any], label: dict[str, Any],
 ) -> None:
-    model = copy.deepcopy(v99_saved_page["model"])
+    model = copy.deepcopy(saved_page["model"])
     resolved = next(section["resolved"] for section in model["sections"] if section["resolved"].get("questionRefs"))
     reference = resolved["questionRefs"][0]
     original_index = reference["reasonIndices"][0]
@@ -489,9 +473,9 @@ def test_saved_fact_question_cannot_link_to_equal_text_display_reason(
 
 @pytest.mark.live
 def test_grouped_line21_reason_keeps_one_anchor_for_multiple_group_links(
-    v99_saved_page: dict[str, Any], tmp_path: Path,
+    saved_page: dict[str, Any], tmp_path: Path,
 ) -> None:
-    model = copy.deepcopy(v99_saved_page["model"])
+    model = copy.deepcopy(saved_page["model"])
     source_group = model["questionGroups"][0]
     target_type = "demo.answer-target.line21-statement"
     identity_keys = [
@@ -582,9 +566,9 @@ def test_grouped_line21_reason_keeps_one_anchor_for_multiple_group_links(
 
 @pytest.mark.live
 def test_equal_text_statement_reasons_remain_visible_without_group_links(
-    v99_saved_page: dict[str, Any], tmp_path: Path,
+    saved_page: dict[str, Any], tmp_path: Path,
 ) -> None:
-    model = copy.deepcopy(v99_saved_page["model"])
+    model = copy.deepcopy(saved_page["model"])
     model["questionGroups"] = []
     line9 = next(section for section in model["sections"] if section["field"]["id"] == LINE9_FIELD)
     for section in model["sections"]:
@@ -625,10 +609,10 @@ def test_equal_text_statement_reasons_remain_visible_without_group_links(
 
 
 @pytest.mark.live
-def test_saved_reader_keeps_same_worded_distinct_targets_and_old_v2_pages(
-    v99_saved_page: dict[str, Any], tmp_path: Path,
+def test_saved_reader_keeps_same_worded_distinct_targets(
+    saved_page: dict[str, Any], tmp_path: Path,
 ) -> None:
-    model = copy.deepcopy(v99_saved_page["model"])
+    model = copy.deepcopy(saved_page["model"])
     target_type = "demo.answer-target.statement"
     producer = [{
         "schema": "input-question.v1",
@@ -703,23 +687,7 @@ def test_saved_reader_keeps_same_worded_distinct_targets_and_old_v2_pages(
     assert all("demo.statement." not in card["text"] for card in second_browser_data["cards"])
     assert len(set(second_browser_data["links"])) == 2
 
-    legacy = cast(dict[str, Any], json.loads(OLD_V2.read_text(encoding="utf-8")))
-    assert legacy["schema"] == "presentation-model.v1"
-    validate_presentation_model(legacy)
-    legacy_page = _render_variant(legacy, tmp_path, "old-v2")
-    legacy_browser_data = _visible_dom(
-        legacy_page,
-        body_script=(
-            "const data={modelSchema:MODEL.schema,cardCount:document.querySelectorAll('#question-groups-root .question-group').length};"
-            "const out=document.createElement('pre');out.id='track2-visible-check';out.textContent=JSON.stringify(data);"
-            "document.body.appendChild(out);"
-        ),
-        base=tmp_path,
-        name="old-v2",
-    )
-    assert legacy_browser_data == {"modelSchema": "presentation-model.v1", "cardCount": 0}
-
-    projected = project_presentation_v1(v99_saved_page["model"])
+    projected = project_presentation_v1(saved_page["model"])
     assert projected["schema"] == "presentation-model.flat"
     assert "questionGroups" not in projected
     assert all("questionRefs" not in section["resolved"] for section in projected["sections"])

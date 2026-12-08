@@ -420,13 +420,15 @@ class DerivedCategoryTypes(unittest.TestCase):
                     {"role": "input", "id": "demo.finding.branch-guard", "version": "v1", "origin": "assertion"},
                     pins,
                 )
+                # A derived input pin carries the derived-finding version (v1 since
+                # the Stage 2A squash), whichever branch version was selected.
                 self.assertIn(
-                    {"role": "input", "id": selected_finding["id"], "version": "v2", "origin": "assertion"},
+                    {"role": "input", "id": selected_finding["id"], "version": "v1", "origin": "assertion"},
                     pins,
                 )
                 self.assertNotIn(unselected_finding["id"], {pin["id"] for pin in pins})
                 self.assertIn(
-                    {"role": "input", "id": producer_finding["id"], "version": "v2", "origin": "assertion"},
+                    {"role": "input", "id": producer_finding["id"], "version": "v1", "origin": "assertion"},
                     consumer_finding["pins"],
                 )
 

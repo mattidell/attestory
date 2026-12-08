@@ -1,7 +1,9 @@
-"""Core v111: the return stops asking what its record proves (answers-record-proves).
+"""The return stops asking what its record proves (answers-record-proves, core v111).
 
-Every case is a real ``live_coordinate_run`` (``tools/recorded_replay.saved_output``)
-on committed core v110 and core v111. Synthetic ``demo.*`` returns only.
+Every case is a real ``live_coordinate_run`` on the current core (v1) through the
+sale audit harness; an answer a case drops is withheld from the finish, so the base
+return cannot supply it. The v110 comparisons were retired in Stage 2A-3.
+Synthetic ``demo.*`` returns only.
 
 - Line 2a: current Form 1099-INT box 8 members summing above 0 answer the
   tax-exempt interest question; a recorded zero or no member still asks it;
@@ -12,8 +14,7 @@ on committed core v110 and core v111. Synthetic ``demo.*`` returns only.
   blocks.
 - Form 1098: an answer of "no statement" beside a recorded statement blocks
   ``F1098_SCOPE_CONTRADICTION`` again (as v73); with the family open the return
-  asks only completeness, as v110 does.
-- Every answered return publishes v110's amounts, and v110 is unchanged.
+  asks only completeness.
 """
 from __future__ import annotations
 
@@ -140,6 +141,10 @@ def _odc(answer: str | None, *, child: bool = True, relative: bool = False) -> A
     _unemployment_withholding(acts, [])
     _social_security_withholding(acts, [])
     w2g._w2g(acts, [])
+    if answer is None:
+        from tests import test_input_questions as miq
+        acts = miq.Dropped(acts)
+        acts.withheld = (OD,)
     return acts
 
 
@@ -201,16 +206,43 @@ def _recorded_ids(acts: Acts, fact_type: str) -> set[str]:
     }
 
 
+def _withheld(acts: Acts) -> tuple[str, ...]:
+    return tuple(getattr(acts, "withheld", ()))
+
+
 @cache
-def run(case: str, core: str) -> dict[str, Any]:
-    return _run_acts(_complete(CASES[case]()), core, case)
+def run(case: str) -> dict[str, Any]:
+    acts = CASES[case]()
+    return _run_acts(_complete(acts), case, withhold=_withheld(acts))
 
 
-def _run_acts(acts: Acts, core: str, case: str) -> dict[str, Any]:
+def _run_acts(acts: Acts, case: str, *, withhold: tuple[str, ...] = ()) -> dict[str, Any]:
+    """One run on the current core. ``withhold`` keeps the answers a case dropped out of the finish."""
+    import json
+    from tempfile import TemporaryDirectory
+
     from tests import test_input_questions as miq
 
-    saved = rr.saved_output(core, acts, f"demo.arp.t1.{case}", capture_publications=True)
-    assert saved["outcome"] == "success", saved.get("message")
+    h = rr._get_harness()
+    core = h.CURRENT
+    run_id = f"demo.arp.t1.{case}"
+    with h.loader_entries(core):
+        finished = h._handover(h._finish(
+            copy.deepcopy(list(acts)), package_path=core.package_path, package_version=core.version,
+            release_path=core.release_path, release_version=core.release_version, note=run_id, withhold=withhold,
+        ), surface=core.surface(), reconfirm=True)
+        with TemporaryDirectory() as tmp:
+            outcome = h.live_coordinate_run(
+                h.WorkspaceCapability(Path(tmp) / "L"), repo_root=rr.REPO, authoritative_acts=finished,
+                workspace_revision=len(finished), run_scope={"jurisdiction": "us", "year": h.YEAR},
+                scope_user=h.ccr.USER, request={"schema": "run-request.v1"}, run_id=run_id,
+                governance_pins=[], surface=core.surface(), output_name="out.json")
+            assert outcome.refusal is None, outcome.refusal
+            saved = {
+                "model": json.loads(outcome.presentation_path.read_text(encoding="utf-8")),
+                "report": json.loads(outcome.output_path.read_text(encoding="utf-8")),
+                "findings": {p.finding["id"]: p.finding for p in outcome.publications or ()},
+            }
     blocked = miq.blocked(saved["model"])
     findings = {_short(f["symbol"]): f for f in saved["findings"].values()}
     values = {symbol: f["value"] for symbol, f in findings.items()}
@@ -227,108 +259,90 @@ def _asks(result: dict[str, Any], line: str, text: str) -> bool:
     return any(text in sentence for sentence in result["blocked"].get(line) or [])
 
 
-# ---- each answer's paths on v111 ------------------------------------------------
+# ---- each answer's paths -------------------------------------------------------
 
 
 def test_line2a_proved_by_box8_above_zero_is_not_asked() -> None:
     for case, amount in (("l2a-125-silent", "125"), ("l2a-two-silent", "40")):
-        old, new = run(case, "v110"), run(case, "v111")
-        assert _asks(old, "2a", Q_2A) and len(old["blocked"]) == 30
+        new = run(case)
         assert "2a" not in new["blocked"] and new["values"][LINE_2A] == amount
         assert new["values"]["line2a-scope.f1099int-tax-exempt-effective"] == "no"
-    # The agreed return publishes the same amount on both cores.
-    agreed = run("l2a-125-agreed", "v111")
-    assert agreed["values"][LINE_2A] == run("l2a-125-silent", "v111")["values"][LINE_2A] == "125"
-    assert run("l2a-125-agreed", "v110")["values"][LINE_2A] == "125"
+    agreed = run("l2a-125-agreed")
+    assert agreed["values"][LINE_2A] == run("l2a-125-silent")["values"][LINE_2A] == "125"
 
 
 def test_line2a_unproved_still_asks() -> None:
     for case in ("l2a-none-silent", "l2a-0-silent", "l2a-none-open-silent"):
-        new = run(case, "v111")
-        assert _asks(new, "2a", Q_2A), case
-        assert new["blocked"] == run(case, "v110")["blocked"], case
+        assert _asks(run(case), "2a", Q_2A), case
 
 
 def test_line2a_proving_member_with_family_open_asks_completeness_only() -> None:
-    new = run("l2a-125-open-silent", "v111")
+    new = run("l2a-125-open-silent")
     assert _asks(new, "2a", C_B8) and not _asks(new, "2a", Q_2A)
-    assert _asks(run("l2a-125-open-silent", "v110"), "2a", Q_2A)
 
 
 def test_line2a_answered_with_family_open_still_publishes() -> None:
     """The derived-answers hold case: the answered path reads nothing of the record."""
-    for core in ("v110", "v111"):
-        result = run("l2a-none-open-answered", core)
-        assert result["blocked"] == {} and result["values"][LINE_2A] == "0"
+    result = run("l2a-none-open-answered")
+    assert result["blocked"] == {} and result["values"][LINE_2A] == "0"
 
 
 def test_other_dependent_proved_by_a_marked_row_is_not_asked() -> None:
     for case, line6, owed in (("ctc-child-silent", "1", "3310"), ("ctc-relative-silent", "1", "3375"),
                               ("ctc-both-silent", "2", "2810")):
-        old, new = run(case, "v110"), run(case, "v111")
-        assert _asks(old, "8812-6", Q_OD) and len(old["blocked"]) == 13, case
+        new = run(case)
         assert new["blocked"] == {}, case
         assert (new["values"][LINE_6], new["values"][OWED]) == (line6, owed), case
-    agreed = run("ctc-child-agreed", "v111")
+    agreed = run("ctc-child-agreed")
     assert (agreed["values"][LINE_6], agreed["values"][OWED]) == ("1", "3310")
-    assert run("ctc-child-agreed", "v110")["values"][OWED] == "3310"
 
 
 def test_other_dependent_unproved_still_asks_and_contradiction_blocks() -> None:
     for case in ("ctc-none-silent", "ctc-none-open-silent"):
-        new = run(case, "v111")
-        assert _asks(new, "8812-6", Q_OD) and new["blocked"] == run(case, "v110")["blocked"], case
-    for core in ("v110", "v111"):
-        result = run("ctc-child-contradict", core)
-        assert len(result["blocked"]) == 13
-        assert result["rows"]["odc-child-marked-conflict"] == ("blocked", "DEPENDENCY_INVALID")
+        assert _asks(run(case), "8812-6", Q_OD), case
+    result = run("ctc-child-contradict")
+    assert len(result["blocked"]) == 13
+    assert result["rows"]["odc-child-marked-conflict"] == ("blocked", "DEPENDENCY_INVALID")
 
 
 def test_other_dependent_marked_row_with_roster_open_asks_completeness_only() -> None:
-    new = run("ctc-child-open-silent", "v111")
+    new = run("ctc-child-open-silent")
     assert _asks(new, "8812-6", C_CHILD) and not _asks(new, "8812-6", Q_OD)
-    assert _asks(run("ctc-child-open-silent", "v110"), "8812-6", Q_OD)
-    for core in ("v110", "v111"):
-        result = run("ctc-none-open-answered", core)
-        assert result["blocked"] == {} and result["values"][LINE_6] == "0"
+    result = run("ctc-none-open-answered")
+    assert result["blocked"] == {} and result["values"][LINE_6] == "0"
 
 
 def test_form1098_contradiction_blocks_again() -> None:
-    old, new = run("m1-stmt-contradict", "v110"), run("m1-stmt-contradict", "v111")
-    assert old["blocked"] == {} and old["values"][LINE_12E] == "40000.0"
+    new = run("m1-stmt-contradict")
     assert len(new["blocked"]) == 19 and LINE_12E not in new["values"]
     assert new["rows"]["form1040-line12e"] == ("blocked", "F1098_SCOPE_CONTRADICTION")
     # Decision 10: the restored block shows the generic text, not a question.
     assert not _asks(new, "12e", Q_1098) and not _asks(new, "12e", C_1098)
-    # With the family open the closure is still what is asked, on both cores.
-    for core in ("v110", "v111"):
-        assert _asks(run("m1-stmt-open-contradict", core), "12e", C_1098)
+    # With the family open the closure is what is asked.
+    assert _asks(run("m1-stmt-open-contradict"), "12e", C_1098)
 
 
-def test_form1098_paths_match_v110() -> None:
+def test_form1098_paths() -> None:
     """Recorded statement (single or joint), agreed, nothing recorded, and family open with nothing recorded."""
     for case in ("m1-stmt-silent", "m1-stmt-agreed", "m1-joint-stmt-silent"):
-        for core in ("v110", "v111"):
-            result = run(case, core)
-            assert result["blocked"] == {} and result["values"][LINE_12E] == "40000.0", (case, core)
-    assert _asks(run("m1-none-silent", "v111"), "12e", Q_1098)
-    assert run("m1-none-silent", "v111")["blocked"] == run("m1-none-silent", "v110")["blocked"]
-    # Decision 9: nothing recorded, family open, unanswered asks completeness only, as v110.
-    open_new = run("m1-none-open-silent", "v111")
+        result = run(case)
+        assert result["blocked"] == {} and result["values"][LINE_12E] == "40000.0", case
+    assert _asks(run("m1-none-silent"), "12e", Q_1098)
+    # Decision 9: nothing recorded, family open, unanswered asks completeness only.
+    open_new = run("m1-none-open-silent")
     assert _asks(open_new, "12e", C_1098) and not _asks(open_new, "12e", Q_1098)
-    assert open_new["blocked"] == run("m1-none-open-silent", "v110")["blocked"]
 
 
-def test_answered_base_publishes_v110_amounts() -> None:
-    old, new = run("base", "v110"), run("base", "v111")
-    assert old["blocked"] == new["blocked"] == {}
-    for line in (LINE_12E, LINE_2A, LINE_6, OWED, "payments.line35a-refunded"):
-        assert old["values"][line] == new["values"][line], line
+def test_answered_base_publishes() -> None:
+    base = run("base")
+    assert base["blocked"] == {}
+    assert base["values"][LINE_12E] == "15750"
+    for line in (LINE_2A, LINE_6, OWED):
+        assert base["values"][line] == "0", line
 
 
-@pytest.mark.parametrize("core", ["v111", "v112"])
-def test_provenance_of_each_effective_answer(core: str) -> None:
-    base = run("base", core)["findings"]
+def test_provenance_of_each_effective_answer() -> None:
+    base = run("base")["findings"]
     acts = _complete(CASES["base"]())
     for symbol, fact in (("ctc.other-dependent-effective", OD),
                          ("line2a-scope.f1099int-tax-exempt-effective", INT),
@@ -337,18 +351,18 @@ def test_provenance_of_each_effective_answer(core: str) -> None:
         assert len(expected) == 1
         assert _pins(base[symbol], "input") == expected
 
-    proved = run("l2a-two-silent", core)["findings"]
+    proved = run("l2a-two-silent")["findings"]
     box8 = proved["f1099int.b8-recorded-amount"]
     expected = _recorded_ids(_complete(CASES["l2a-two-silent"]()), P + "f1099int.box8-tax-exempt-interest")
     assert len(expected) == 2
     assert expected <= _pins(box8, "input")
     assert _pins(proved["line2a-scope.f1099int-tax-exempt-effective"], "input") == {box8["id"]}
 
-    marked = run("ctc-child-silent", core)["findings"]
+    marked = run("ctc-child-silent")["findings"]
     assert _pins(marked["ctc.other-dependent-effective"], "input") == {
         marked["odc.other-dependent-marked-rows"]["id"]
     }
-    statement = run("m1-stmt-silent", core)["findings"]["f1098-scope.mortgage-statement-effective"]
+    statement = run("m1-stmt-silent")["findings"]["f1098-scope.mortgage-statement-effective"]
     acts = _complete(CASES["m1-stmt-silent"]())
     member_ids = _recorded_ids(acts, P + "f1098.box1-mortgage-interest")
     closure_ids = _recorded_ids(acts, CLOSURE["f1098"])
@@ -374,9 +388,10 @@ def _mark(acts: Acts, roster: str) -> dict[str, Any]:
 @pytest.mark.parametrize("roster", ["child", "relative"])
 @pytest.mark.parametrize("answer", [None, "yes"])
 def test_unchecked_roster_box_neither_proves_nor_contradicts(roster: str, answer: str | None) -> None:
-    acts = _complete(_odc(answer, child=roster == "child", relative=roster == "relative"))
+    built = _odc(answer, child=roster == "child", relative=roster == "relative")
+    acts = _complete(built)
     _mark(acts, roster)["value"] = "no"
-    outcome = _run_acts(acts, "v112", f"{roster}-unchecked")
+    outcome = _run_acts(acts, f"{roster}-unchecked", withhold=_withheld(built))
     assert outcome["values"]["odc.other-dependent-marked-rows"] == "0"
     if answer is None:
         assert _asks(outcome, "8812-6", Q_OD)
@@ -393,15 +408,16 @@ def test_other_dependent_correction_displaces_the_proof() -> None:
     from packages.kernel.act_log import ActLog
     from tools.sale_amounts_migration import registry
 
-    acts = _complete(_odc(None))
+    built = _odc(None)
+    acts = _complete(built)
     current = _mark(acts, "child")
-    before = _run_acts(acts, "v112", "before-mark-correction")
+    before = _run_acts(acts, "before-mark-correction", withhold=_withheld(built))
     assert before["values"][LINE_6] == "1"
-    core = rr.resolve_core("v112")
     h = rr._get_harness()
+    core = h.CURRENT
     finished = h._finish(acts, package_path=core.package_path, package_version=core.version,
                          release_path=core.release_path, release_version=core.release_version,
-                         note="demo.arp.mark-correction")
+                         note="demo.arp.mark-correction", withhold=_withheld(built))
     corrected = {**current, "id": "demo.arp.corrected-mark", "value": "no"}
     revision = len(finished)
     with TemporaryDirectory() as directory:
@@ -410,7 +426,7 @@ def test_other_dependent_correction_displaces_the_proof() -> None:
         h._add(finished, "assertion", {"finding": corrected})
         log.append(finished[-1], expected_revision=revision)
         saved = [dict(act) for act in log.read().acts if act["kind"] != "package-adoption"]
-    after = _run_acts(saved, "v112", "after-mark-correction")
+    after = _run_acts(saved, "after-mark-correction", withhold=_withheld(built))
     assert _asks(after, "8812-6", Q_OD)
     assert "ctc.other-dependent-effective" not in after["findings"]
     assert after["values"]["odc.other-dependent-marked-rows"] == "0"
@@ -420,14 +436,15 @@ def test_other_dependent_correction_displaces_the_proof() -> None:
 
 @pytest.mark.parametrize("roster", ["child", "relative"])
 def test_affirmative_mark_with_open_roster_asks_only_completeness(roster: str) -> None:
-    acts = _complete(_drop(_odc(None, child=roster == "child", relative=roster == "relative"), CLOSURE[roster]))
-    after = _run_acts(acts, "v112", f"{roster}-open")
+    built = _drop(_odc(None, child=roster == "child", relative=roster == "relative"), CLOSURE[roster])
+    acts = _complete(built)
+    after = _run_acts(acts, f"{roster}-open", withhold=_withheld(built))
     assert _asks(after, "8812-6", f"Have you listed every {roster}")
     assert not _asks(after, "8812-6", Q_OD)
 
 
-def test_v111_rows_on_the_answered_path_are_published() -> None:
-    rows = run("base", "v111")["rows"]
+def test_rows_on_the_answered_path_are_published() -> None:
+    rows = run("base")["rows"]
     for rule in ("form1040-line2a", "form1040-line12e", "ctc-sch8812-line-6", "odc-dependent-present",
                  "line2a-scope.f1099int-tax-exempt-effective", "ctc.other-dependent-effective",
                  "f1098-scope.mortgage-statement-effective", "f1099int.b8-recorded-amount",

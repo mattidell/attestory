@@ -1,7 +1,8 @@
-"""Track 2: the credit for other dependents in saved presentations on core v56.
+"""Track 2: the credit for other dependents in saved presentations on the current core.
 
-The goldens are the presentation models ``live_coordinate_run`` writes for two
-synthetic returns, through the real coordinator on v56:
+Each case runs ``live_coordinate_run`` on core v1 (the track was built on core
+v56) for one of two synthetic returns and validates the presentation model it
+writes:
 
 - married filing jointly, wages $70,000, one qualifying child under 17 (SSN valid) and
   one child aged 18 claimed for the credit for other dependents;
@@ -25,15 +26,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-from packages.derivation.presentation_projection import project_presentation_v1
+from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 
+from tests import core_v1
+from tests.test_child_tax_credit_track1 import with_tie_breaker
 from tests.test_other_dependents_credit_track1 import (
-    PACKAGE_V56,
-    RELEASE_V54,
-    SURFACE_V56,
     build,
     ctc_child,
     odc_child,
@@ -42,18 +42,6 @@ from tests.test_other_dependents_credit_track1 import (
 from tests.test_refund_or_amount_owed_track1 import ROOT, USER
 from tests.test_refund_or_amount_owed_track1 import _close_empty, _close_other_box4_families, _finish
 from tests.test_refund_or_amount_owed_track2 import _add_bottom_line_answers, _add_box2_only
-from tests.test_child_tax_credit_presentation import (
-    JOINT_EXACT as CTC_V55_JOINT_EXACT,
-    RUN_JOINT as CTC_V55_RUN_JOINT,
-    _acts_joint_two_children as _ctc_v55_acts_joint,
-    _present as _ctc_v55_present,
-)
-
-PRESENTATION = ROOT / "packages" / "sample_data" / "other_dependents_credit" / "presentation"
-MFJ_GOLDEN = PRESENTATION / "mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.presentation-model.v1.json"
-MFJ_EXACT = PRESENTATION / "mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.exact-pins.presentation-model.v1.json"
-SINGLE_GOLDEN = PRESENTATION / "single-qualifying-relative-credit-on-line-19.presentation-model.v1.json"
-SINGLE_EXACT = SINGLE_GOLDEN.with_name(SINGLE_GOLDEN.name.replace(".presentation-model.v1.json", ".exact-pins.presentation-model.v1.json"))
 RUN_MFJ = "demo.odc.presentation.mfj-child-and-eighteen-year-old"
 RUN_SINGLE = "demo.odc.presentation.single-qualifying-relative"
 
@@ -82,14 +70,7 @@ def _finish_presentation(acts: list[dict[str, object]]) -> list[dict[str, object
     )
     _close_other_box4_families(acts, skip={"w2-box2"})
     acts = _add_bottom_line_answers(acts, estimated=0.0, applied_2026=0.0)
-    return _finish(
-        acts,
-        package_path=PACKAGE_V56,
-        package_version="v56",
-        release_path=RELEASE_V54,
-        release_version="v54",
-        note="other dependents presentation golden",
-    )
+    return _finish(acts, note="other dependents presentation golden")
 
 
 def _acts_mfj() -> list[dict[str, object]]:
@@ -106,6 +87,9 @@ def _acts_single() -> list[dict[str, object]]:
 
 
 def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Run ``acts`` on the current core, which first asks each child the
+    dependent tie-breaker's question."""
+    acts = with_tie_breaker(acts)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -117,7 +101,7 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any]
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V56,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
@@ -135,12 +119,6 @@ def _numeric(model: dict[str, Any], section_id: str) -> Any:
     if resolved.get("disposition") in {"published_value", "computed_zero", "closure_backed_zero"}:
         return resolved.get("value")
     return resolved
-
-
-def _load(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
 
 
 def _walk_symbols(finding: dict[str, Any], pubs: dict[str, dict[str, Any]]) -> set[str]:
@@ -165,16 +143,9 @@ def _child_tests(child: str) -> tuple[str, ...]:
 
 
 class OtherDependentPresentationTests(unittest.TestCase):
-    def test_mfj_golden_regenerates_and_matches(self) -> None:
-        model, _ = _present(_acts_mfj(), RUN_MFJ)
-        self.assertEqual(project_presentation_v1(model), _load(MFJ_EXACT))
-
-    def test_single_golden_regenerates_and_matches(self) -> None:
-        model, _ = _present(_acts_single(), RUN_SINGLE)
-        self.assertEqual(project_presentation_v1(model), _load(SINGLE_EXACT))
-
     def test_mfj_hand_check(self) -> None:
         model, _ = _present(_acts_mfj(), RUN_MFJ)
+        validate_presentation_model(project_presentation_v1(model))
         # Wages 70,000 = line 1a = line 11 (no adjustments). Standard deduction 31,500
         # (i1040gi-2025.txt:230): taxable income 38,500. Tax Table row 38,500-38,550,
         # married filing jointly column 4,146 (i1040gi-2025.txt:5127).
@@ -201,6 +172,7 @@ class OtherDependentPresentationTests(unittest.TestCase):
 
     def test_single_hand_check(self) -> None:
         model, _ = _present(_acts_single(), RUN_SINGLE)
+        validate_presentation_model(project_presentation_v1(model))
         # Wages 30,000. Standard deduction 15,750 (i1040gi-2025.txt:228): taxable 14,250.
         # Tax Table row 14,250-14,300, single column 1,475 (i1040gi-2025.txt:4948).
         self.assertEqual(_numeric(model, "line-16"), 1475)
@@ -244,10 +216,6 @@ class OtherDependentPresentationTests(unittest.TestCase):
         self.assertTrue(any(s.startswith("tax.us.2025.odc.dependent.counted|") for s in symbols))
         self.assertTrue(any(s.startswith("tax.us.2025.odc.dependent.tests-a-met|") for s in symbols))
         self.assertTrue(any(s.startswith("tax.us.2025.odc.dependent.tests-b-met|") for s in symbols))
-
-    def test_v55_child_tax_credit_presentation_reads_as_before(self) -> None:
-        model, _ = _ctc_v55_present(_ctc_v55_acts_joint(), CTC_V55_RUN_JOINT)
-        self.assertEqual(project_presentation_v1(model), _load(CTC_V55_JOINT_EXACT))
 
 
 if __name__ == "__main__":
