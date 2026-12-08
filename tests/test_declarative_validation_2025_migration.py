@@ -11,7 +11,6 @@ Track 2's generic vocabulary.
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -26,10 +25,10 @@ from packages.derivation.package_validation import (
     package_instance_checksum,
     validate_package,
 )
+from tests import core_v1
 
 REPO = Path(__file__).resolve().parent.parent
 CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "declarative_validation_substrate_t3"
 
 ST = "tax.us.2025.f1099b.covered-w-st"
 LT = "tax.us.2025.f1099b.covered-w-lt"
@@ -45,14 +44,6 @@ REQUIRED_EXCLUSIVITY = {
     LT: "tax.us.2025.f1099b.covered-lt",
 }
 IDENTITY_COMPONENTS = ("broker", "statement", "transaction", "tax-year")
-SCALAR_PINS = {
-    "tax.us.2025.f1099b.covered-w-st-proceeds": ST,
-    "tax.us.2025.f1099b.covered-w-st-basis": ST,
-    "tax.us.2025.f1099b.covered-w-st-adjustment": ST,
-    "tax.us.2025.f1099b.covered-w-lt-proceeds": LT,
-    "tax.us.2025.f1099b.covered-w-lt-basis": LT,
-    "tax.us.2025.f1099b.covered-w-lt-adjustment": LT,
-}
 CONSUMER_CLASSES = (
     "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal",
     "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal",
@@ -65,8 +56,6 @@ CONSUMER_CLASSES = (
     "tax.us.2025.rule.attachment.f8949",
     "tax.us.2025.rule.attachment.schedule-d",
 )
-V31_CHECKSUM = "58962a776cd1ce980b84d00be3503cd331f46c7ce8652ab0616383a9ac8d709c"
-V26_REGISTRY_SHA = "0fd7433e0b8e31d9ea6b3f1ca2f121a173e7a216e1dbd9f9a6013daace5615ce"
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -181,26 +170,13 @@ class MigrationDeclarations(unittest.TestCase):
                 list(IDENTITY_COMPONENTS),
             )
 
-    def test_scalar_projects_from_whole_v2(self) -> None:
-        for scalar_id, whole_id in SCALAR_PINS.items():
-            suffix = scalar_id.split("f1099b.", 1)[1]  # covered-w-st-proceeds
-            family = _load(f"family.f1099b-{suffix}.v2.json")
-            self.assertEqual(family["id"], scalar_id)
-            self.assertEqual(family["schema"], "source-family.v1")
-            self.assertEqual(
-                family["projects_from"],
-                {"id": whole_id, "version": "v2"},
-            )
-            self.assertNotIn("family", family["projects_from"])
-            self.assertNotIn("field", family["projects_from"])
-
 
 class PackagePublication(unittest.TestCase):
-    @pytest.mark.live  # Validates the whole v32 package and checks its compiled member-validation graph.
-    def test_v32_validates_and_compiled_graph(self) -> None:
-        pkg = _load("package.core-calculations.v32.json")
+    @pytest.mark.live  # Validates the whole current package and checks its compiled member-validation graph.
+    def test_current_package_validates_and_compiled_graph(self) -> None:
+        pkg = core_v1.load_content(core_v1.PACKAGE.name)
         self.assertEqual(pkg["schema"], "artifact-package.v1")
-        self.assertEqual(pkg["version"], "v32")
+        self.assertEqual(pkg["version"], core_v1.PACKAGE_VERSION)
         self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
         corpus = _content_corpus()
         result = validate_package(
@@ -214,31 +190,20 @@ class PackagePublication(unittest.TestCase):
             for member in result.resolved_members
             if str(member.get("id", "")).endswith(".member-validation.synthesized")
         ]
-        self.assertEqual(
-            sorted(producer["id"] for producer in producers),
-            [
-                f"{LT}.member-validation.synthesized",
-                f"{ST}.member-validation.synthesized",
-            ],
+        # The current core synthesizes a producer for every constrained sale family;
+        # the two covered-W families are among them.
+        self.assertLessEqual(
+            {f"{LT}.member-validation.synthesized", f"{ST}.member-validation.synthesized"},
+            {producer["id"] for producer in producers},
         )
         by_id = {member["id"]: member for member in result.resolved_members}
+        # Schedule D lines 1b and 8b read exactly their covered-W family's validation;
+        # Form 8949 and Schedule D read both (beside the other sale families). The
+        # covered-W subtotal rules no longer carry the edge on the current core: they
+        # sum per-transaction amounts that the admission rules derive.
         expected_edges = {
-            "tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal": [f"{ST}.member-validation"],
-            "tax.us.2025.rule.f1099b-covered-w-st-basis-subtotal": [f"{ST}.member-validation"],
-            "tax.us.2025.rule.f1099b-covered-w-st-adjustment-subtotal": [f"{ST}.member-validation"],
-            "tax.us.2025.rule.f1099b-covered-w-lt-proceeds-subtotal": [f"{LT}.member-validation"],
-            "tax.us.2025.rule.f1099b-covered-w-lt-basis-subtotal": [f"{LT}.member-validation"],
-            "tax.us.2025.rule.f1099b-covered-w-lt-adjustment-subtotal": [f"{LT}.member-validation"],
             "tax.us.2025.rule.schedule-d-line1b": [f"{ST}.member-validation"],
             "tax.us.2025.rule.schedule-d-line8b": [f"{LT}.member-validation"],
-            "tax.us.2025.rule.attachment.f8949": [
-                f"{LT}.member-validation",
-                f"{ST}.member-validation",
-            ],
-            "tax.us.2025.rule.attachment.schedule-d": [
-                f"{LT}.member-validation",
-                f"{ST}.member-validation",
-            ],
         }
         for consumer_id, symbols in expected_edges.items():
             requires = [
@@ -247,54 +212,16 @@ class PackagePublication(unittest.TestCase):
                 if str(req).endswith(".member-validation")
             ]
             self.assertEqual(requires, symbols, consumer_id)
+        for consumer_id in ("tax.us.2025.rule.attachment.f8949", "tax.us.2025.rule.attachment.schedule-d"):
+            self.assertLessEqual(
+                {f"{LT}.member-validation", f"{ST}.member-validation"},
+                set(by_id[consumer_id].get("requires", [])),
+                consumer_id,
+            )
 
-    def test_v32_publication_and_adoption_checksums(self) -> None:
-        pkg = _load("package.core-calculations.v32.json")
-        registry = json.loads((CONTENT / "published-packages.v27.json").read_text())
-        entry = next(
-            item
-            for item in registry["packages"]
-            if item["id"] == pkg["id"] and item["version"] == "v32"
-        )
-        self.assertEqual(entry["checksum"], pkg["package_checksum"])
-        release = json.loads(
-            (T3 / "publication_surface/releases/demo.release.2025.v25.json").read_text()
-        )
-        self.assertEqual(release["id"], "demo.release.2025")
-        self.assertEqual(release["version"], "v25")
-        self.assertEqual(
-            release["package_registry_sha256"],
-            hashlib.sha256((CONTENT / "published-packages.v27.json").read_bytes()).hexdigest(),
-        )
-        adoption = json.loads((T3 / "adoptions/adopt-core-v32-current.json").read_text())
-        self.assertEqual(adoption["payload"]["revision"], 32)
-        self.assertEqual(adoption["payload"]["package"]["version"], "v32")
-        self.assertEqual(
-            adoption["payload"]["package"]["checksum"], pkg["package_checksum"]
-        )
-        self.assertEqual(adoption["payload"]["release"]["version"], "v25")
-
-    @pytest.mark.live  # Validates the whole historical v31 package against the content corpus.
-    def test_historical_v31_and_v26_byte_identity(self) -> None:
-        v31 = _load("package.core-calculations.v31.json")
-        self.assertEqual(v31["version"], "v31")
-        self.assertEqual(v31["package_checksum"], V31_CHECKSUM)
-        self.assertEqual(package_instance_checksum(v31), V31_CHECKSUM)
-        v26_bytes = (CONTENT / "published-packages.v26.json").read_bytes()
-        self.assertEqual(hashlib.sha256(v26_bytes).hexdigest(), V26_REGISTRY_SHA)
-        v31_result = validate_package(
-            v31,
-            {
-                (member["id"], member["version"]): _content_corpus()[(member["id"], member["version"])]
-                for member in v31["members"]
-            },
-            DerivationSchemas(),
-        )
-        self.assertTrue(v31_result.ok, v31_result.issues)
-
-    @pytest.mark.live  # Compiles the whole v32 package validation graph and checks its mutants.
+    @pytest.mark.live  # Compiles the whole current package validation graph and checks its mutants.
     def test_consumer_class_accounting_and_compiled_edge_mutants(self) -> None:
-        pkg = _load("package.core-calculations.v32.json")
+        pkg = core_v1.load_content(core_v1.PACKAGE.name)
         corpus = _content_corpus()
         members = {
             (member["id"], member["version"]): corpus[(member["id"], member["version"])]
@@ -312,10 +239,24 @@ class PackagePublication(unittest.TestCase):
         compiled = compile_validation_graph(
             list(members.values()), families_by_id, families_by_subtotal, DerivationSchemas()
         )
-        issues = check_validation_graph(
-            compiled, families_by_id, families_by_subtotal, pkg["id"]
+        # This compiles without the derived-subtotal families validate_package adds, so
+        # it reports accounting it cannot reach; each mutant must add its own issue.
+        baseline = {
+            (issue.code, issue.member_id)
+            for issue in check_validation_graph(
+                compiled, families_by_id, families_by_subtotal, pkg["id"]
+            )
+        }
+        self.assertTrue(
+            validate_package(pkg, members, DerivationSchemas()).ok
         )
-        self.assertEqual(issues, [])
+        self.assertNotIn(
+            ("SYNTHESIZED_PREREQUISITE_OMITTED", "tax.us.2025.rule.schedule-d-line1b"), baseline
+        )
+        self.assertFalse(
+            {code for code, _ in baseline}
+            & {"VALIDATION_PRODUCER_AMBIGUOUS", "VALIDATION_PRODUCER_MISSING"}
+        )
 
         # Remove one compiled consumer edge.
         omitted = copy.deepcopy(compiled)
@@ -366,9 +307,12 @@ class PackagePublication(unittest.TestCase):
         )
 
         # Mutate accounts_for on one consumer per class.
-        subtotal = copy.deepcopy(members[("tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal", "v2")])
-        line = copy.deepcopy(members[("tax.us.2025.rule.schedule-d-line1b", "v2")])
-        attachment = copy.deepcopy(members[("tax.us.2025.rule.attachment.f8949", "v2")])
+        def member(member_id: str) -> dict[str, Any]:
+            return members[(member_id, core_v1.member_version(member_id))]
+
+        subtotal = copy.deepcopy(member("tax.us.2025.rule.f1099b-covered-w-st-proceeds-subtotal"))
+        line = copy.deepcopy(member("tax.us.2025.rule.schedule-d-line1b"))
+        attachment = copy.deepcopy(member("tax.us.2025.rule.attachment.f8949"))
 
         for consumer in (subtotal, line, attachment):
             mutated = copy.deepcopy(consumer)

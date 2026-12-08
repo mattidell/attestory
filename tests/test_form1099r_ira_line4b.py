@@ -21,6 +21,7 @@ from packages.tax.ira_distributions import (
     publish_line4b,
 )
 from packages.tax.loader import TAX_CONTENT_DIR, load_closure_mappings, load_source_families, tax_registry
+from tests import core_v1
 
 
 CONTENT = TAX_CONTENT_DIR
@@ -57,7 +58,7 @@ def closure(horizon: str = "demo.ira.h0", attested: bool = True) -> FamilyClosur
 
 class ContentContracts(unittest.TestCase):
     def load(self, name: str) -> dict[str, Any]:
-        return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+        return core_v1.load_content(name)
 
     def test_all_track1_citizens_validate_against_published_schemas(self) -> None:
         registry = tax_registry()

@@ -1,8 +1,8 @@
-"""Track 1 Form 1098 Mortgage Interest Lifecycle evidence.
+"""Track 1 Form 1098 Mortgage Interest Lifecycle evidence on core v1.
 
-Finding 2 (repair round 5): runner-level live_coordinate_run proof that
-- a correction at the same statement identity resolves count to 1 and publishes line 8a;
-- two distinct statement identities block with MULTIPLE_F1098_OUT_OF_SCOPE.
+Runner-level live_coordinate_run proof that:
+- a correction at the same statement identity resolves count to 1 and publishes Schedule A line 8a;
+- two distinct unconnected statement identities block Schedule A line 8a with DEPENDENCY_INVALID.
 """
 
 from __future__ import annotations
@@ -12,27 +12,26 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
-from unittest.mock import patch
+
+import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface, ResolvedGraph, resolve_production_package
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import apply_act, initial_state
 from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish as _finish
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
-# Reuse an existing publication-surface fixture; the package members we need
-# for Schedule A line 8a are injected via resolve_production_package patch
-# because Track 1 does not yet wire them into a successor package (Track 2).
-FIXTURES = ROOT / "packages" / "sample_data" / "form1099int_box8_line2a"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 FAMILY_ID = "tax.us.2025.f1098"
 LINE8A = "tax.us.2025.schedule-a.line8a"
+NO_MORTGAGE_STATEMENT = "tax.us.2025.f1098-scope.no-mortgage-statement"
 
 AUTHORITY = [
     "liable-and-paid",
@@ -44,6 +43,20 @@ AUTHORITY = [
     "not-shared-except-spouse",
     "no-mortgage-interest-credit",
 ]
+
+CIRCUMSTANCES: tuple[tuple[str, str], ...] = (
+    ("owns-the-home", "yes"),
+    ("lives-there-most-of-the-time", "yes"),
+    ("filing-unit-owns-home", "yes"),
+    ("shared-main-home", "yes"),
+    ("home-is-collateral", "yes"),
+    ("owes-the-loan", "yes"),
+    ("paid-the-interest", "yes"),
+    ("no-one-else-owes-it", "yes"),
+    ("this-is-the-original-loan", "yes"),
+    ("what-the-money-paid-for", "bought-the-home"),
+    ("mortgage-credit-certificate-received", "not-received"),
+)
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -84,55 +97,6 @@ def _member_fact_id(fact_type: str, payer: str, statement: str) -> str:
     )
 
 
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v14.json",
-        CONTENT,
-    )
-
-
-def _line8a_form_field() -> dict[str, Any]:
-    return {
-        "schema": "form-field.v1",
-        "id": LINE8A,
-        "version": "v1",
-        "binds_symbol": LINE8A,
-        "label": "Home mortgage interest (Form 1098)",
-        "description": "Synthetic Schedule A line 8a form-field for Track 1 finding-2 tests.",
-        "line": "sch-a-8a",
-        "form": {
-            "authority": "IRS",
-            "form_id": "Schedule A",
-            "jurisdiction": "US-federal",
-            "tax_year": 2025,
-        },
-        "citation": {"id": "tax.us.2025.citation.schedule-a.line8a", "version": "v1"},
-        "dispositions": {
-            "blocked": {
-                "codes": [
-                    "DEPENDENCY_ABSENT",
-                    "DEPENDENCY_INVALID",
-                    "VALUE_INVALID",
-                    "MULTIPLE_F1098_OUT_OF_SCOPE",
-                    "SOURCE_SET_UNCLOSED",
-                    "CATEGORICAL_DOMAIN_MISMATCH",
-                ],
-                "explain": "Schedule A line 8a is blocked.",
-                "render": "",
-            },
-            "published_value": {
-                "explain": "Schedule A line 8a publishes the admitted Form 1098 interest.",
-                "render": "{value}",
-            },
-            "guard_inapplicable": {
-                "explain": "Schedule A line 8a is not applicable.",
-                "render": "",
-            },
-        },
-    }
-
-
 class TestF1098Lifecycle(unittest.TestCase):
     def setUp(self) -> None:
         self.registry = tax_registry()
@@ -145,9 +109,10 @@ class TestF1098Lifecycle(unittest.TestCase):
         def add(kind: str, payload: dict[str, object]) -> None:
             acts.append(_act(len(acts), kind, payload))
 
-        add("bundle-adoption", {"bundle": load(CONTENT / "f1098.bundle.json")})
-        # Core vocabulary carries filing-status (required by line-8a debt-limit branch).
-        add("bundle-adoption", {"bundle": load(CONTENT / "core_calculations.bundle.v2.json")})
+        add("bundle-adoption", {"bundle": core_v1.load_content("f1098.bundle.json")})
+        add("bundle-adoption", {"bundle": core_v1.load_content("f1098-circumstances.bundle.json")})
+        add("bundle-adoption", {"bundle": core_v1.load_content("f1098-scope.bundle.json")})
+        add("bundle-adoption", {"bundle": core_v1.load_content("core_calculations.bundle.json")})
 
         payers = sorted({t[0] for t in statements})
         stmts = sorted({t[1] for t in statements})
@@ -180,7 +145,7 @@ class TestF1098Lifecycle(unittest.TestCase):
         add(
             "horizon-genesis",
             {
-                "family": {"id": FAMILY_ID, "version": "v1"},
+                "family": {"id": FAMILY_ID, "version": core_v1.member_version(FAMILY_ID)},
                 "scope": SCOPE_KEY,
                 "horizon_id": "demo.f1098.h0",
             },
@@ -192,7 +157,7 @@ class TestF1098Lifecycle(unittest.TestCase):
             add(
                 "member-transition",
                 {
-                    "family": {"id": FAMILY_ID, "version": "v1"},
+                    "family": {"id": FAMILY_ID, "version": core_v1.member_version(FAMILY_ID)},
                     "scope": SCOPE_KEY,
                     "member": {
                         "action": "assert",
@@ -212,7 +177,6 @@ class TestF1098Lifecycle(unittest.TestCase):
             )
             horizon = successor
 
-            # Companion / requires-surface facts for this statement identity.
             companions: list[tuple[str, object]] = [
                 ("tax.us.2025.f1098.box2-outstanding-principal", 200000.0),
                 ("tax.us.2025.f1098.box3-origination-date", "2020-06-01"),
@@ -245,6 +209,29 @@ class TestF1098Lifecycle(unittest.TestCase):
                         )
                     },
                 )
+            for circ, value in CIRCUMSTANCES:
+                add(
+                    "assertion",
+                    {
+                        "finding": _attested(
+                            f"demo.f1098.circ.{circ}.{index}",
+                            _member_fact_id(f"tax.us.2025.f1098.{circ}", payer, stmt),
+                            value,
+                        )
+                    },
+                )
+
+        if statements:
+            add(
+                "assertion",
+                {
+                    "finding": _attested(
+                        "demo.f1098.has-statement",
+                        f"{NO_MORTGAGE_STATEMENT}|tax-year=2025",
+                        False,
+                    )
+                },
+            )
 
         return acts, horizon
 
@@ -308,85 +295,37 @@ class TestF1098Lifecycle(unittest.TestCase):
         self.assertEqual(finding_a["value"], 15000.0)
         self.assertEqual(finding_b["value"], 5000.0)
 
-    def _patch_resolve(self) -> Any:
-        orig_resolve = resolve_production_package
-
-        def custom_resolve(*args: Any, **kwargs: Any) -> Any:
-            res = orig_resolve(*args, **kwargs)
-            if not isinstance(res, ResolvedGraph):
-                return res
-            rule = load(CONTENT / "rule.schedule-a-line8a.json")
-            family = load(CONTENT / "family.f1098.json")
-            mapping = load(CONTENT / "closure-mapping.f1098.json")
-            bundle = load(CONTENT / "f1098.bundle.json")
-            debt_limit_parameter = load(CONTENT / "parameter.mortgage-interest-debt-limit.json")
-            new_members = list(res.resolved_members) + [
-                rule,
-                family,
-                mapping,
-                bundle,
-                debt_limit_parameter,
-                _line8a_form_field(),
-            ]
-            package = dict(res.package)
-            package["input_bindings"] = list(package.get("input_bindings", [])) + [
-                {
-                    "fact_type": {"id": "tax.us.2025.filing-status", "version": "v1"},
-                    "mode": "required",
-                    "symbol": "filing_status",
-                }
-            ]
-            return ResolvedGraph(
-                package=package,
-                resolved_members=tuple(new_members),
-                adoption_act_id=res.adoption_act_id,
-                release_id=res.release_id,
-            )
-
-        return patch(
-            "packages.derivation.live.resolve_production_package",
-            side_effect=custom_resolve,
-        )
-
     def _run(self, acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-        """Drive live_coordinate_run; return (result_output, presentation_model)."""
-        adoption = load(FIXTURES / "adoptions" / "adopt-core-v19-current.json")
-        adoption = dict(adoption)
-        adoption["committed_against"] = len(acts)
-        acts = list(acts) + [adoption]
-        for index, act in enumerate(acts):
-            act["committed_against"] = index
-            act["actor"] = USER
-
-        with self._patch_resolve():
-            with TemporaryDirectory() as tmp:
-                result = live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id=run_id,
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
-                if result.refusal is not None:
-                    self.fail(f"Run refused: {result.refusal}")
-                assert result.output_path is not None
-                assert result.presentation_path is not None
-                return (
-                    json.loads(result.output_path.read_text("utf-8")),
-                    json.loads(result.presentation_path.read_text("utf-8")),
-                )
+        """Drive live_coordinate_run on core v1; return (result_output, presentation_model)."""
+        finished = _finish(acts, note=run_id, actor=USER)
+        with TemporaryDirectory() as tmp:
+            result = live_coordinate_run(
+                WorkspaceCapability(Path(tmp) / "L"),
+                repo_root=ROOT,
+                authoritative_acts=finished,
+                workspace_revision=len(finished),
+                run_scope=SCOPE,
+                scope_user=USER,
+                request={"schema": "run-request.v1"},
+                run_id=run_id,
+                governance_pins=[],
+                surface=core_v1.SURFACE,
+                output_name="out.json",
+            )
+            if result.refusal is not None:
+                self.fail(f"Run refused: {result.refusal}")
+            assert result.output_path is not None
+            assert result.presentation_path is not None
+            return (
+                json.loads(result.output_path.read_text("utf-8")),
+                json.loads(result.presentation_path.read_text("utf-8")),
+            )
 
     def _line8a_outcome(
         self, output: dict[str, Any], presentation: dict[str, Any]
     ) -> dict[str, Any]:
         """Locate the line-8a rule outcome from result + presentation model."""
-        rule_id = "tax.us.2025.schedule-a.line8a.rule"
+        rule_id = "tax.us.2025.rule.f1098-line8a"
         disp_row = None
         for disp in output.get("dispositions", []):
             if disp.get("artifact_id") == rule_id:
@@ -396,19 +335,8 @@ class TestF1098Lifecycle(unittest.TestCase):
         assert disp_row is not None
 
         if disp_row.get("disposition") == "published":
-            # Value is on the presentation model (same as form1099int pattern).
-            sections = presentation.get("sections") or presentation.get("fields") or []
-            value = None
-            for section in sections:
-                sid = section.get("id") or section.get("section_id") or section.get("field_id")
-                if sid in {LINE8A, "sch-a-8a", "tax.us.2025.schedule-a.line8a"}:
-                    resolved = section.get("resolved") or {}
-                    value = resolved.get("value", section.get("value"))
-                    break
-            # Fallback: scan any nested value next to our symbol.
+            value = disp_row.get("value")
             if value is None:
-                blob = json.dumps(presentation)
-                # last resort: walk
                 def walk(node: Any) -> Any:
                     if isinstance(node, dict):
                         if node.get("symbol") == LINE8A and "value" in node:
@@ -438,8 +366,9 @@ class TestF1098Lifecycle(unittest.TestCase):
             }
         return {"kind": disp_row.get("disposition"), "disposition": disp_row}
 
+    @pytest.mark.live
     def test_corrected_statement_publishes_line8a(self) -> None:
-        """Finding 2a: same-identity correction → count 1 → computed line 8a."""
+        """Finding 2a: same-identity correction -> count 1 -> computed line 8a."""
         acts, horizon = self._scenario_acts([("demo.lender.a", "demo.stmt.a", 15000.0)])
         fact_id = _member_fact_id(
             "tax.us.2025.f1098.box1-mortgage-interest", "demo.lender.a", "demo.stmt.a"
@@ -490,12 +419,12 @@ class TestF1098Lifecycle(unittest.TestCase):
         output, presentation = self._run(acts, "demo.f1098.finding2.correction")
         section = self._line8a_outcome(output, presentation)
         self.assertEqual(section["kind"], "published", section)
-        # Decimal-string values are normal on this path.
         self.assertIsNotNone(section.get("value"), section)
         self.assertEqual(float(section["value"]), 16000.0)
 
+    @pytest.mark.live
     def test_multiple_statements_block_line8a_out_of_scope(self) -> None:
-        """Finding 2b: two identities → count 2 → MULTIPLE_F1098_OUT_OF_SCOPE."""
+        """Finding 2b: two unconnected identities -> count 2 -> DEPENDENCY_INVALID."""
         acts, horizon = self._scenario_acts(
             [
                 ("demo.lender.a", "demo.stmt.a", 15000.0),
@@ -532,7 +461,7 @@ class TestF1098Lifecycle(unittest.TestCase):
         output, presentation = self._run(acts, "demo.f1098.finding2.multiple")
         section = self._line8a_outcome(output, presentation)
         self.assertEqual(section["kind"], "blocked", section)
-        self.assertEqual(section.get("code"), "MULTIPLE_F1098_OUT_OF_SCOPE", section)
+        self.assertEqual(section.get("code"), "DEPENDENCY_INVALID", section)
 
 
 if __name__ == "__main__":

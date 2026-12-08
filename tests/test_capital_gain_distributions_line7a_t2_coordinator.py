@@ -1,9 +1,4 @@
-"""Track 2 Capital-Gain Distributions / Line 7a: coordinator-from-facts goldens.
-
-Every named class enters exclusively through ``live_coordinate_run`` from an
-authoritative act log (never a hand-built ``RunContext``), against package
-``tax.us.2025.package.core-calculations`` v7.
-"""
+"""Capital-gain distributions through the current core live coordinator."""
 
 from __future__ import annotations
 
@@ -17,12 +12,12 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 
 REPO = Path(__file__).resolve().parent.parent
 CONTENT = REPO / "packages" / "content" / "tax" / "2025"
-T3 = REPO / "packages" / "sample_data" / "frrs_t3"
 USER = "demo.user.filer-1"
-SCOPE = {"jurisdiction": "us", "year": "2056"}
+SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 LINE7A_RULE = "tax.us.2025.rule.form1040-line7a"
@@ -30,6 +25,7 @@ LINE7B_RULE = "tax.us.2025.rule.form1040-line7b"
 LINE9_RULE = "tax.us.2025.rule.form1040-line9"
 LINE16_RULE = "tax.us.2025.rule.form1040-line16"
 SUBTOTAL_2A_RULE = "tax.us.2025.rule.f1099div-2a-subtotal"
+PREFERENTIAL_BASE_RULE = "tax.us.2025.rule.selected-preferential-base"
 
 C1 = "tax.us.2025.exception1.only-box2a-capital-gains"
 C2 = "tax.us.2025.exception1.no-capital-losses"
@@ -38,14 +34,8 @@ C4 = "tax.us.2025.exception1.no-boxes-2b-2c-2d"
 CG_DIST = "tax.us.2025.capital-gain-distributions"
 
 
-def _act(name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((T3 / "adoptions" / name).read_text("utf-8")))
-
-
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        T3 / "publication_surface" / "releases", CONTENT / "published-packages.v2.json", CONTENT
-    )
+    return core_v1.SURFACE
 
 
 def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -54,7 +44,7 @@ def _live_act(index: int, kind: str, payload: dict[str, object]) -> dict[str, ob
         "act_id": f"demo.cgd.t2.act.{index:03d}",
         "kind": kind,
         "actor": USER,
-        "at": f"2026-07-30T00:00:{index:02d}Z",
+        "at": f"2026-07-30T00:{index // 60:02d}:{index % 60:02d}Z",
         "committed_against": index,
         "payload": payload,
     }
@@ -234,13 +224,12 @@ def _cgd_t2_acts(
     for finding_id, fact_type, horizon_id in closures:
         add("assertion", {"finding": _attested(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
-    adoption = _act("adopt-core-v7-current.json")
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
+    acts.append(_live_act(len(acts), "package-adoption", core_v1.adoption_payload(revision=len(acts), scope=SCOPE)))
     return acts
 
 
 def _run(acts: list[dict[str, object]], run_id: str, root: Path) -> dict[str, Any]:
+    acts = cast(list[dict[str, object]], finish(acts, note=run_id, withhold=(C1, C2, C3, C4, CG_DIST), actor=USER))
     result = live_coordinate_run(
         WorkspaceCapability(root / "L"),
         repo_root=REPO,
@@ -298,17 +287,18 @@ class ComponentAbsence(unittest.TestCase):
 
 
 class ComponentNo(unittest.TestCase):
-    def test_c4_no_guard_inapplicable_line7a_blocks_line9(self) -> None:
+    def test_c4_no_blocks_preferential_base_and_downstream_tax(self) -> None:
         report = _run_tmp(
             _cgd_t2_acts(components={"C1": "yes", "C2": "yes", "C3": "yes", "C4": "no"}),
             "demo.cgd.t2.c4-no",
         )
         rows = _by_artifact(report)
         self.assertEqual(rows[CONCLUSION_RULE]["disposition"], "published")
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "inapplicable")
+        self.assertEqual(rows[LINE7A_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE7B_RULE]["disposition"], "inapplicable")
         self.assertEqual(rows[LINE9_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE16_RULE]["disposition"], "inapplicable")
+        self.assertEqual(rows[LINE16_RULE]["disposition"], "blocked")
+        self.assertEqual(rows[PREFERENTIAL_BASE_RULE]["missing"], [C4])
 
 
 class ClosedEmptyFamily(unittest.TestCase):
@@ -372,9 +362,13 @@ class CorrectionLifecycle(unittest.TestCase):
             "demo.cgd.t2.forward-correction",
         )
         rows = _by_artifact(report)
-        self.assertEqual(rows[LINE7A_RULE]["disposition"], "inapplicable")
+        current_pins = {pin["id"] for pin in rows[CONCLUSION_RULE]["pins"]}
+        self.assertIn("demo.cgd.t2.finding.c4.v2", current_pins)
+        self.assertNotIn("demo.cgd.t2.finding.c4", current_pins)
+        self.assertEqual(rows[LINE7A_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE9_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE16_RULE]["disposition"], "inapplicable")
+        self.assertEqual(rows[LINE16_RULE]["disposition"], "blocked")
+        self.assertEqual(rows[PREFERENTIAL_BASE_RULE]["missing"], [C4])
 
 
 if __name__ == "__main__":

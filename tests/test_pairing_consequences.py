@@ -2,7 +2,7 @@
 
 Synthetic in-repo fixtures only. Proves the production rules:
 
-- two separate rule-artifact.v7 citizens, each dispatched via
+- two separate rule-artifact.v1 citizens, each dispatched via
   ``evaluate_pairing_scoped_rule``, not one rule appending twice;
 - both gated on an ADR-0070 supportability verdict of True for the same
   pairing (Seam 3 producer may still be landing; this consumes the
@@ -67,7 +67,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONTENT = REPO_ROOT / "packages" / "content" / "tax" / "2025"
 FIXTURES = REPO_ROOT / "packages" / "sample_data" / "pairing_consequences"
 ASSOC_FIXTURES = REPO_ROOT / "packages" / "sample_data" / "identity_association"
-INCUMBENT_BUNDLE = CONTENT / "scheduleb-adjustment.accrued-interest.bundle.json"
 
 ADOPTION_PIN = {
     "role": "adoption",
@@ -209,13 +208,6 @@ class TestContentCitizens(unittest.TestCase):
     def test_fact_types_are_keyed_to_the_pairing_not_a_form_row(self) -> None:
         bundle = _load(CONTENT / "pairing-scoped-consequences.bundle.json")
         self.registry.validate("bundle.v1", bundle)
-        incumbent = _load(INCUMBENT_BUNDLE)
-        incumbent_kinds = {
-            key.get("entity_kind")
-            for ft in incumbent["fact_types"]
-            for key in ft["identity_keys"]
-        }
-        self.assertIn("tax.us.scheduleb-adjustment-instance", incumbent_kinds)
         for ft in bundle["fact_types"]:
             self.registry.validate("fact-type.v1", ft)
             kinds = [key.get("entity_kind") for key in ft["identity_keys"] if key["kind"] == "entity"]
@@ -564,7 +556,7 @@ class TestDeclaredExpressionControlsExecution(unittest.TestCase):
     ``dispatch_consequence_on_run`` (called from real ``_Run.attempt`` via
     ``run()``) publishes -- not silently keep publishing the old hardcoded
     number. This exercises the real production dispatch path
-    (``TestRunnerWiring``'s own pattern: a loaded ``rule-artifact.v7``
+    (``TestRunnerWiring``'s own pattern: a loaded ``rule-artifact.v1``
     content citizen run through ``run(ctx, schemas)``), not a second,
     hand-rolled evaluator.
     """
@@ -608,7 +600,7 @@ class TestDeclaredExpressionControlsExecution(unittest.TestCase):
         self.assertEqual(computation_pin["version"], "v2")
 
     def registry_validate_or_skip(self, schemas: DerivationSchemas, rule: dict[str, Any]) -> None:
-        # The rule-artifact.v7 schema constrains the closed op vocabulary,
+        # The rule-artifact.v1 schema constrains the closed op vocabulary,
         # not specific op combinations; a "multiply" value is exactly as
         # schema-valid as the incumbent "ref" value.  Validate here so a
         # future schema change that would reject this shape fails loudly
@@ -882,8 +874,8 @@ class TestAggregateSupportability(unittest.TestCase):
             if str(pub.finding.get("symbol", "")).startswith(CURRENT_YEAR_SYMBOL_PREFIX + "|")]
         self.assertTrue(consequences)
         for finding in consequences:
-            self.assertEqual(finding["version"], "v2")
-            self.assertIn((finding["id"], "v2"), {(p["id"], p["version"]) for p in subtotal["pins"] if p["role"] == "input"})
+            self.assertEqual(finding["version"], "v1")
+            self.assertIn((finding["id"], "v1"), {(p["id"], p["version"]) for p in subtotal["pins"] if p["role"] == "input"})
 
     def test_aggregate_rule_absent_does_not_change_isolation_test_behavior(self) -> None:
         """An isolation test that omits the aggregate rule stays unaffected."""

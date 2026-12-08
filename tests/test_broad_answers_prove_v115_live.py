@@ -109,8 +109,6 @@ def _all_template() -> tuple[dict[str, Any], ...]:
     acts = ccr._record_members(acts, fw.SSA_B6_FAMILY, [0.0], tag="bapb6",
                                entities={"statement": "demo.fw.ssa.stmt.0"})
     acts = ccr.add_foreign_tax_1099div(acts, [40.0])
-    acts = ccr._record_members(acts, P + "f1099div.b4", [0.0], tag="bapb4",
-                               entities={"payer": "demo.ccr.b70.payer", "statement": "demo.ccr.b70.statement"})
     acts = ccr.add_student_loan_interest_1098e(acts, [800.0])
     return tuple(acts)
 

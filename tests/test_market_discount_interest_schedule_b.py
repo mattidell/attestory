@@ -4,10 +4,13 @@ seven-family market-discount Schedule B content successor."""
 from __future__ import annotations
 
 import copy
+import functools
 import json
 import unittest
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
+
+import pytest
 
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.package_validation import PackageValidation, validate_package
@@ -19,6 +22,7 @@ from packages.derivation.runner import (
     SourceFact,
     run,
 )
+from tests import core_v1
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,10 +30,11 @@ CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
-def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
+@functools.cache
+def _cached_corpus() -> dict[tuple[str, str], dict[str, Any]]:
     corpus: dict[tuple[str, str], dict[str, Any]] = {}
     for path in CONTENT.glob("*.json"):
         value = json.loads(path.read_text("utf-8"))
@@ -38,16 +43,20 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
     return corpus
 
 
+def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
+    return dict(_cached_corpus())
+
+
 def _package_result(attachment: dict[str, Any]) -> PackageValidation:
     corpus = _corpus()
     corpus[(attachment["id"], attachment["version"])] = attachment
-    package = _load("package.core-calculations.v10.json")
+    package = copy.deepcopy(core_v1.package())
     return validate_package(package, corpus, DerivationSchemas())
 
 
 class StructuralAdmission(unittest.TestCase):
     def setUp(self) -> None:
-        self.attachment = _load("rule.attachment.schedule-b.v3.json")
+        self.attachment = _load("rule.attachment.schedule-b.json")
 
     def assert_code(self, attachment: dict[str, Any], code: str) -> None:
         result = _package_result(attachment)
@@ -61,12 +70,14 @@ class StructuralAdmission(unittest.TestCase):
         self.assertIn("tax.us.2025.interest.b10-market-discount-subtotal", subtotals)
         self.assertIn("tax.us.2025.interest.oid-b5-market-discount-subtotal", subtotals)
 
+    @pytest.mark.live  # Validates the full core v1 package (~1,250 citizens).
     def test_md_n7_omitted_market_discount_slot_rejects(self) -> None:
         """MD-N7: a composition-backed part cannot omit a market-discount family."""
         malformed = copy.deepcopy(self.attachment)
         malformed["itemizations"][0]["row_sets"].pop()
         self.assert_code(malformed, "ATTACHMENT_COMPOSITION_BIJECTION_MISMATCH")
 
+    @pytest.mark.live  # Validates the full core v1 package (~1,250 citizens).
     def test_md_n7_wrong_member_or_subtotal_rejects(self) -> None:
         """MD-N7: family predicate and authorized subtotal are exact joins."""
         for key, value, code in (
@@ -82,6 +93,7 @@ class StructuralAdmission(unittest.TestCase):
                     row_set[key] = value
                 self.assert_code(malformed, code)
 
+    @pytest.mark.live  # Validates the full core v1 package (~1,250 citizens).
     def test_md_n7_duplicate_market_discount_row_set_rejects(self) -> None:
         """MD-N7: duplicating a market-discount family fails structural admission."""
         malformed = copy.deepcopy(self.attachment)
@@ -96,7 +108,7 @@ def _input(symbol: str, value: object) -> InputFinding:
 
 
 def _run_attachment(*, b10_rows: list[str], b10_subtotal: str, line2b: str) -> RunResult:
-    attachment = _load("rule.attachment.schedule-b.v3.json")
+    attachment = _load("rule.attachment.schedule-b.json")
     subtotals = {
         "tax.us.2025.interest.b1-subtotal": "0",
         "tax.us.2025.interest.b3-subtotal": "0",
@@ -105,6 +117,11 @@ def _run_attachment(*, b10_rows: list[str], b10_subtotal: str, line2b: str) -> R
         "tax.us.2025.interest.form1065-k1-box5-subtotal": "0",
         "tax.us.2025.interest.b10-market-discount-subtotal": b10_subtotal,
         "tax.us.2025.interest.oid-b5-market-discount-subtotal": "0",
+        "tax.us.2025.interest.scheduleb-nominee-subtotal": "0",
+        "tax.us.2025.interest.derived-nominee-subtotal": "0",
+        "tax.us.2025.interest.current-year-adjustment-subtotal": "0",
+        "tax.us.2025.interest.scheduleb-abp-adjustment-subtotal": "0",
+        "tax.us.2025.interest.positive-total": b10_subtotal,
         "tax.us.2025.interest.taxable-total": line2b,
         "tax.us.2025.dividends.1a-subtotal": "0",
         "tax.us.2025.dividends.ordinary-total": "0",

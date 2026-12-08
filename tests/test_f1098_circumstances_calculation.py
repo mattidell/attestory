@@ -24,6 +24,7 @@ from tests.test_f1098_v43_debt_limit_fix import (
     RELEASE_DIR,
     _case_acts as _v43_case_acts,
     _current_adoption,
+    _extend_missing_dependencies,
     _selected_current_dependency_acts,
     _read_json,
 )
@@ -157,7 +158,7 @@ def _acts(
             wash_sale_version="v2",
         )
         acts.pop()  # replace the v29 adoption with the current package adoption
-        acts.extend(_selected_dependency_acts(student_interest=student_interest))
+        _extend_missing_dependencies(acts, _selected_dependency_acts(student_interest=student_interest))
         acts.append(_current_adoption(_load_fixture_adoption(), len(acts)))
     for row in acts:
         payload = row.get("payload")
@@ -192,7 +193,7 @@ def _acts(
                 )
             )
         ]
-        acts.extend(_selected_dependency_acts(student_interest=student_interest))
+        _extend_missing_dependencies(acts, _selected_dependency_acts(student_interest=student_interest))
     if omit_box2:
         acts = [
             row for row in acts

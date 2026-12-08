@@ -2,7 +2,8 @@
 
 Every behaviour test goes through ``validate_package`` →
 ``live._resolved_run_material`` → ``marshal_run_context`` → ``run`` and
-``run_reference``. Packages resolve two versions of one id together.
+``run_reference``. The packages and citizens are synthetic and use the current
+schemas. The version pins distinguish coexisting synthetic citizens.
 Declaration order is a parameter of each case, not something the answer
 may depend on. A hand-built ``RunContext`` is not used.
 """

@@ -81,6 +81,7 @@ def _selected_current_dependency_acts() -> list[dict[str, object]]:
     dependency chain needs the native closed-empty Form 1098-E family and
     the twelve Schedule 1 adjustment-absence declarations, nothing else
     from that helper's broader return."""
+    expected_ids = {f"{SCHED1_PREFIX}{token}|tax-year=2025" for token in SCHED1_LINE_TOKENS}
     rows = _f1098e_acts(statements=[], close=True, wages=90000)
     selected: list[dict[str, object]] = []
     for row in rows:
@@ -98,7 +99,7 @@ def _selected_current_dependency_acts() -> list[dict[str, object]]:
         finding = payload.get("finding")
         fact_id = finding.get("fact_id") if isinstance(finding, dict) else None
         if row.get("kind") == "assertion" and isinstance(fact_id, str) and (
-            fact_id.startswith(F1098E_CLOSURE_TYPE + "|") or fact_id.startswith(SCHED1_PREFIX)
+            fact_id.startswith(F1098E_CLOSURE_TYPE + "|") or fact_id in expected_ids
         ):
             selected.append(copy.deepcopy(row))
 
@@ -115,7 +116,6 @@ def _selected_current_dependency_acts() -> list[dict[str, object]]:
         fact_id = finding.get("fact_id", "")
         if isinstance(fact_id, str) and fact_id.startswith(SCHED1_PREFIX):
             schedule1_ids.add(fact_id)
-    expected_ids = {f"{SCHED1_PREFIX}{token}|tax-year=2025" for token in SCHED1_LINE_TOKENS}
     if schedule1_ids != expected_ids:
         raise AssertionError(f"expected the twelve Schedule 1 absence assertions; got {sorted(schedule1_ids)}")
     return selected
@@ -171,6 +171,58 @@ def _override_filing_status(acts: list[dict[str, object]], value: str) -> None:
     raise AssertionError("filing-status assertion not found in base corpus")
 
 
+def _extend_missing_dependencies(
+    acts: list[dict[str, object]], extras: list[dict[str, object]],
+) -> None:
+    """Append dependency acts whose bundle, horizon family, or finding id is not already in ``acts``."""
+    seen_bundles: set[tuple[str, str]] = set()
+    seen_families: set[str] = set()
+    seen_findings: set[str] = set()
+    seen_fact_ids: set[str] = set()
+    for row in acts:
+        payload = row.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        bundle = payload.get("bundle")
+        if row.get("kind") == "bundle-adoption" and isinstance(bundle, dict):
+            seen_bundles.add((str(bundle.get("id", "")), str(bundle.get("version", ""))))
+        family = payload.get("family")
+        if row.get("kind") == "horizon-genesis" and isinstance(family, dict):
+            seen_families.add(str(family.get("id", "")))
+        finding = payload.get("finding")
+        if isinstance(finding, dict):
+            if isinstance(finding.get("id"), str):
+                seen_findings.add(finding["id"])
+            if isinstance(finding.get("fact_id"), str):
+                seen_fact_ids.add(finding["fact_id"])
+    for row in extras:
+        payload = row.get("payload")
+        if not isinstance(payload, dict):
+            acts.append(row)
+            continue
+        bundle = payload.get("bundle")
+        if row.get("kind") == "bundle-adoption" and isinstance(bundle, dict):
+            key = (str(bundle.get("id", "")), str(bundle.get("version", "")))
+            if key in seen_bundles:
+                continue
+            seen_bundles.add(key)
+        family = payload.get("family")
+        if row.get("kind") == "horizon-genesis" and isinstance(family, dict):
+            fid = str(family.get("id", ""))
+            if fid in seen_families:
+                continue
+            seen_families.add(fid)
+        finding = payload.get("finding")
+        if row.get("kind") == "assertion" and isinstance(finding, dict):
+            if finding.get("id") in seen_findings or finding.get("fact_id") in seen_fact_ids:
+                continue
+            if isinstance(finding.get("id"), str):
+                seen_findings.add(finding["id"])
+            if isinstance(finding.get("fact_id"), str):
+                seen_fact_ids.add(finding["fact_id"])
+        acts.append(row)
+
+
 def _case_acts(
     interest: float | None,
     *,
@@ -200,7 +252,7 @@ def _case_acts(
     if omit_box2:
         acts = _drop_fact(acts, BOX2_FACT_TYPE)
     acts.pop()  # replace the v29 adoption with the v43 adoption
-    acts.extend(_selected_current_dependency_acts())
+    _extend_missing_dependencies(acts, _selected_current_dependency_acts())
     acts.append(_current_adoption(_load_fixture_adoption(), len(acts)))
     for index, row in enumerate(acts):
         row["committed_against"] = index

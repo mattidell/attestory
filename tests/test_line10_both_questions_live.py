@@ -1,13 +1,16 @@
 """Track 1 through live_coordinate_run and the saved page."""
 
 from functools import cache
+import copy
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
+from tests.helpers.current_core_upgrade import base_return, upgrade
 from tools import recorded_replay as rr
+from tools import reference_outputs as ro
 from tools.sale_amounts_migration import migrate_recorded_acts
 
 P0 = (
@@ -28,17 +31,113 @@ STUDENT_LOAN = "synthetic/student-loan/empty-withheld"
 SLI_QUESTION = P + "f1098e.1.source-closure"
 
 
+CORE = "v1"
+
+
+def _adopt_v1(acts: rr.Acts, note: str) -> rr.Acts:
+    """Append core v1 adoption without auto-completing intentionally withheld facts."""
+    built = [copy.deepcopy(act) for act in acts if act.get("kind") != "package-adoption"]
+    built.append({
+        "schema": "act.v1",
+        "act_id": f"demo.line10.adopt.{len(built):03d}",
+        "kind": "package-adoption",
+        "actor": ro.SCOPE_USER,
+        "at": "2026-08-08T12:00:00Z",
+        "committed_against": len(built),
+        "payload": core_v1.adoption_payload(revision=len(built), scope=dict(ro.RUN_SCOPE), note=note),
+    })
+    for index, act in enumerate(built):
+        act["committed_against"] = index
+    return built
+
+
 @cache
 def _starts() -> dict[str, rr.Acts]:
-    census = evidence_loader.load(P0, "line10_live_census")
-    core = rr.resolve_core("v121")
-    return dict(census.targeted_starts(core) + census.prior_starts(core))
+    from tests.test_f1099k_personal_item_sale_track1 import Q5
+    from tests.test_form_1099_k_income import _splice_many
+
+    census: Any = evidence_loader.load(P0, "line10_live_census")
+    census.CORE = CORE
+    core = rr.resolve_core(CORE)
+
+    h = rr._get_harness()
+    base: rr.Acts = h.answer(h.opened(), **h.honest(set()))
+    base = h.say(base, P + "f1099b.no-sale-box4-present", "no", "demo.l10bq.no-b")
+    absence = [
+        n for n in census.line10_rule(core)["selection"]["default"]["requires"]
+        if n not in census.NOT_ABSENCE
+    ]
+    starts: dict[str, rr.Acts] = {}
+    for k_name, (stmt, closed) in census.K_STATES.items():
+        statements = [] if stmt is None else [(0.0, Q5 if stmt == "unsupported" else None)]
+        for a_name in census.A_STATES:
+            acts = copy.deepcopy(base)
+            withhold: tuple[str, ...] = ()
+            if a_name == "one-withheld":
+                acts = [a for a in acts if census.ft(a) != census.ONE]
+                withhold = (census.ONE,)
+            elif a_name == "all-withheld":
+                acts = [a for a in acts if census.ft(a) not in absence]
+                withhold = tuple(absence)
+            elif a_name == "one-no":
+                for act in acts:
+                    if census.ft(act) == census.ONE:
+                        act["payload"]["finding"]["value"] = "no"
+            spliced = upgrade(
+                _splice_many(acts, statements=statements, closed=closed),
+                complete=True,
+                withhold=withhold,
+            )
+            starts[f"targeted/{k_name}/{a_name}"] = migrate_recorded_acts(spliced)
+
+    prior = rr._module("l10_bcn_census", census.BCN)
+    prior.CORE_VERSION = CORE
+    base_v1 = base_return()
+    sli_v1 = copy.deepcopy(base_v1)
+    f1098e_h0 = next(
+        act["payload"]["horizon_id"]
+        for act in sli_v1
+        if act["kind"] == "horizon-genesis" and act["payload"]["family"]["id"] == P + "f1098e.1"
+    )
+    lender_id = "demo.l10.sli.lender.0"
+    stmt_id = "demo.l10.sli.stmt.0"
+    h._add(sli_v1, "entity-introduced", {
+        "entity": {"schema": "entity.v1", "id": lender_id, "kind": "tax.us.student-loan-lender", "label": "Demo Lender"},
+    })
+    h._add(sli_v1, "entity-introduced", {
+        "entity": {"schema": "entity.v1", "id": stmt_id, "kind": "tax.us.1098e-statement", "label": "Demo 1098-E"},
+    })
+    h._add(sli_v1, "assertion", {
+        "finding": h._attested(
+            "demo.l10.f1098e.box2.0",
+            f"{P}f1098e.box2-checked-authority|lender={lender_id},statement={stmt_id},tax-year=2025",
+            False,
+        ),
+    })
+    h._add(sli_v1, "member-transition", {
+        "family": {"id": P + "f1098e.1", "version": "v1"},
+        "scope": {"tax-year": h.YEAR, "subject": "demo.primary"},
+        "successor": {"id": "demo.l10.f1098e.h1", "predecessor": f1098e_h0},
+        "member": {
+            "action": "assert",
+            "finding": h._attested(
+                "demo.l10.f1098e.box1.0",
+                f"{P}f1098e.box1-student-loan-interest|lender={lender_id},statement={stmt_id},tax-year=2025",
+                600.0,
+            ),
+        },
+    })
+    sli_v1 = upgrade(sli_v1, complete=False)
+    for key, persona in ((EMPTY, base_v1), (STUDENT_LOAN, sli_v1)):
+        starts[key] = prior.materialize(persona, prior.withhold(persona, "empty"))
+    return starts
 
 
 @cache
 def _saved(core: str, case: str) -> dict[str, Any]:
-    saved = rr.saved_output(core, _starts()[case], "demo.line10-both-questions.live")
-    assert saved["outcome"] == "success"
+    acts = _adopt_v1(_starts()[case], f"demo.line10.{case}")
+    saved = rr.saved_output(core, acts, "demo.line10-both-questions.live")
+    assert saved["outcome"] == "success", saved
     return saved
 
 
@@ -77,52 +176,55 @@ def _sentences(saved: dict[str, Any]) -> set[str]:
 @pytest.mark.parametrize("state", ["none-open", "open", "unresolved-open"])
 def test_line10_asks_both_questions_with_open_1099k_family(state: str) -> None:
     case = f"targeted/{state}/one-withheld"
-    old, new = (_saved(core, case) for core in ("v121", "v122"))
-    assert _missing(old) == [ABSENCE]
-    assert _missing(new) == [ABSENCE, FAMILY]
-    assert _questions(old) == {ABSENCE}
-    assert _questions(new) == {ABSENCE, K_QUESTION}
-    assert (UNRESOLVED_REASON in _sentences(old)) == (state == "unresolved-open")
-    assert (UNRESOLVED_REASON in _sentences(new)) == (state == "unresolved-open")
+    saved = _saved(CORE, case)
+    assert _missing(saved) == [ABSENCE, FAMILY]
+    assert _questions(saved) == {ABSENCE, K_QUESTION}
+    assert (UNRESOLVED_REASON in _sentences(saved)) == (state == "unresolved-open")
 
 
 def test_empty_start_names_both_closures_in_declaration_order() -> None:
-    old, new = (_saved(core, EMPTY) for core in ("v121", "v122"))
-    old_missing = _missing(old)
-    assert old_missing[0] == P + "schedule1.line7-unemployment"
-    assert UNEMPLOYMENT not in old_missing and FAMILY not in old_missing
-    assert _missing(new) == [*old_missing, UNEMPLOYMENT, FAMILY]
-    assert {ABSENCE, UNEMPLOYMENT + ".source-closure"} <= _questions(old)
-    assert K_QUESTION not in _questions(old)
-    assert _questions(new) == _questions(old) | {K_QUESTION}
-    for saved in (old, new):
-        assert sum(group["answerTarget"]["factTypeId"] == K_QUESTION
-                   for group in saved["model"]["questionGroups"]) == 1
+    saved = _saved(CORE, EMPTY)
+    assert _missing(saved) == [
+        P + "schedule1.line7-unemployment",
+        P + "schedule1.line8b-gambling",
+        P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+        P + "schedule1-part1-scope.no-sch1-line2a-alimony",
+        ABSENCE,
+        P + "schedule1-part1-scope.no-sch1-line4-other-gains",
+        P + "schedule1-part1-scope.no-sch1-line5-rental",
+        P + "schedule1-part1-scope.no-sch1-line6-farm",
+        P + "w2g-scope.no-sch1-other-income-except-w2g",
+        P + "schedule1-part1-scope.no-unemployment-repayment",
+        P + "schedule1-part1-scope.no-f1099g-box2-state-refund",
+        P + "schedule1-part1-scope.no-f1099g-other-payment-classes",
+        UNEMPLOYMENT,
+        FAMILY,
+    ]
+    assert {ABSENCE, UNEMPLOYMENT + ".source-closure", K_QUESTION} <= _questions(saved)
+    assert sum(group["answerTarget"]["factTypeId"] == K_QUESTION
+               for group in saved["model"]["questionGroups"]) == 1
 
 
-@pytest.mark.parametrize("core", ["v121", "v122"])
 @pytest.mark.parametrize("state", ["none", "resolved", "unresolved"])
-def test_confirmed_family_leaves_only_the_absence_input_on_the_row(core: str, state: str) -> None:
-    saved = _saved(core, f"targeted/{state}/one-withheld")
+def test_confirmed_family_leaves_only_the_absence_input_on_the_row(state: str) -> None:
+    saved = _saved(CORE, f"targeted/{state}/one-withheld")
     assert _missing(saved) == [ABSENCE]
     assert _questions(saved) == {ABSENCE}
     assert (UNRESOLVED_REASON in _sentences(saved)) == (state == "unresolved")
 
 
-@pytest.mark.parametrize("core", ["v121", "v122"])
-def test_unresolved_statement_requires_a_true_absence_guard(core: str) -> None:
-    no = _saved(core, "targeted/unresolved/one-no")
-    yes = _saved(core, "targeted/unresolved/answered")
+def test_unresolved_statement_requires_a_true_absence_guard() -> None:
+    no = _saved(CORE, "targeted/unresolved/one-no")
+    yes = _saved(CORE, "targeted/unresolved/answered")
     assert _row(no, LINE10)["disposition"] == "inapplicable"
     assert _resolved(no, SECTION)["disposition"] == "guard_inapplicable"
     assert _missing(yes) == [UNRESOLVED]
     assert UNRESOLVED_REASON in _sentences(yes)
 
 
-@pytest.mark.parametrize("core", ["v121", "v122"])
 @pytest.mark.parametrize("answer", ["answered", "one-no"])
-def test_open_family_is_needed_for_either_absence_answer(core: str, answer: str) -> None:
-    saved = _saved(core, f"targeted/open/{answer}")
+def test_open_family_is_needed_for_either_absence_answer(answer: str) -> None:
+    saved = _saved(CORE, f"targeted/open/{answer}")
     assert _missing(saved, code="SOURCE_SET_UNCLOSED") == [FAMILY]
     assert _questions(saved) == {K_QUESTION}
 
@@ -131,10 +233,9 @@ def test_sale_subtotal_names_the_closure_linked_on_schedule_d_line3() -> None:
     family = P + "f8949.no1099b-st"
     rule = P + "rule.f8949-no1099b-st-proceeds-subtotal"
     question = P + "f8949.no1099b-sold.source-closure"
-    old, new = (_saved(core, EMPTY) for core in ("v121", "v122"))
-    assert _missing(old, rule) == [family + ".member-validation"]
-    assert _missing(new, rule) == [family + ".member-validation", family]
-    assert _questions(old, "line-3-h") == _questions(new, "line-3-h") == {question}
+    saved = _saved(CORE, EMPTY)
+    assert _missing(saved, rule) == [family + ".member-validation", family]
+    assert _questions(saved, "line-3-h") == {question}
 
 
 @pytest.mark.parametrize("state", ["unresolved", "unresolved-open"])
@@ -144,18 +245,15 @@ def test_line10_preserves_closure_links_with_all_absence_answers_yes(state: str)
         act for act in _starts()[f"targeted/{state}/answered"]
         if census.ft(act) != UNEMPLOYMENT + ".source-closure"
     ]
-    old, new = (rr.saved_output(core, acts, "demo.line10.open-unemployment") for core in ("v121", "v122"))
-    assert old["outcome"] == new["outcome"] == "success"
-    old_missing = _missing(old)
-    new_missing = _missing(new)
-    assert new_missing[:len(old_missing)] == old_missing
-    assert UNRESOLVED not in new_missing
-    assert UNRESOLVED_REASON in _sentences(new)
+    saved = rr.saved_output(CORE, _adopt_v1(acts, "demo.line10.open-unemployment"), "demo.line10.open-unemployment")
+    assert saved["outcome"] == "success", saved
+    missing = _missing(saved)
+    assert UNRESOLVED not in missing
+    assert UNRESOLVED_REASON in _sentences(saved)
     expected = {UNEMPLOYMENT + ".source-closure"}
-    assert expected <= _questions(old)
-    assert _questions(old) <= _questions(new)
     if state == "unresolved-open":
-        assert expected | {K_QUESTION} <= _questions(new)
+        expected |= {K_QUESTION}
+    assert expected <= _questions(saved)
 
 
 def test_covered_wash_sale_keeps_the_original_subtotal_and_admission_codes() -> None:
@@ -164,23 +262,48 @@ def test_covered_wash_sale_keeps_the_original_subtotal_and_admission_codes() -> 
         h.opened(), "w", "st", proceeds=1000, basis=2000, wash=20,
         tag="demo.line10.covered-wash-basis-unreported", basis_reported_to_irs="no",
     )
-    acts = migrate_recorded_acts(h.answer(acts, **h.honest({"w"}, loss=True, new_questions=False)))
-    old, new = (rr.saved_output(core, acts, "demo.line10.covered-wash") for core in ("v121", "v122"))
-    assert old["outcome"] == new["outcome"] == "success"
+    acts = migrate_recorded_acts(
+        upgrade(h.answer(acts, **h.honest({"w"}, loss=True, new_questions=False)), complete=False)
+    )
+    saved = rr.saved_output(CORE, acts, "demo.line10.covered-wash")
+    assert saved["outcome"] == "success", saved
     rules = [
         *(P + f"rule.f1099b-covered-w-st-{column}-subtotal" for column in ("proceeds", "basis", "adjustment")),
         P + "rule.f1099b.covered-w-st-txn.admission-check",
     ]
+    expected_missing = [
+        P + "f1099b.covered-w-st.member-validation",
+        P + "f1099b.covered-w-st",
+    ]
     for rule in rules:
-        missing = _missing(old, rule)
-        assert _missing(new, rule) == [*missing, P + "f1099b.covered-w-st"]
+        assert _missing(saved, rule) == expected_missing, rule
 
 
 def test_student_loan_closure_is_a_new_page_question_with_one_card() -> None:
-    old, new = (_saved(core, STUDENT_LOAN) for core in ("v121", "v122"))
+    saved = _saved(CORE, STUDENT_LOAN)
     rule = P + "rule.sli-worksheet"
-    assert _missing(new, rule) == [*_missing(old, rule), P + "f1098e.1"]
-    old_groups, new_groups = (saved["model"]["questionGroups"] for saved in (old, new))
-    assert all(group["answerTarget"]["factTypeId"] != SLI_QUESTION for group in old_groups)
-    assert sum(group["answerTarget"]["factTypeId"] == SLI_QUESTION for group in new_groups) == 1
-    assert SLI_QUESTION in _questions(new, "line-11a")
+    assert _missing(saved, rule) == [
+        "filing_status",
+        P + "income.total-income",
+        P + "schedule1-adjustments-scope.no-line11-educator",
+        P + "schedule1-adjustments-scope.no-line12-business-expenses",
+        P + "schedule1-adjustments-scope.no-line13-hsa",
+        P + "schedule1-adjustments-scope.no-line14-moving",
+        P + "schedule1-adjustments-scope.no-line15-deductible-se-effective",
+        P + "schedule1-adjustments-scope.no-line16-se-retirement",
+        P + "schedule1-adjustments-scope.no-line17-se-health",
+        P + "schedule1-adjustments-scope.no-line18-penalty",
+        P + "schedule1-adjustments-scope.no-line19-alimony-paid",
+        P + "schedule1-adjustments-scope.no-line20-ira-deduction",
+        P + "schedule1-adjustments-scope.no-line23-archer-msa",
+        P + "schedule1-adjustments-scope.no-line25-other-adjustments",
+        P + "sli-scope.legally-obligated-for-interest",
+        P + "sli-scope.no-form-2555-effective",
+        P + "sli-scope.no-form-4563-effective",
+        P + "sli-scope.no-puerto-rico-or-samoa-income-effective",
+        P + "sli-scope.not-claimed-as-dependent-effective",
+        P + "f1098e.1",
+    ]
+    groups = saved["model"]["questionGroups"]
+    assert sum(group["answerTarget"]["factTypeId"] == SLI_QUESTION for group in groups) == 1
+    assert SLI_QUESTION in _questions(saved, "line-11a")

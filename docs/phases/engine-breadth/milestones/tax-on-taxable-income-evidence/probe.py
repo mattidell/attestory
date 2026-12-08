@@ -407,14 +407,15 @@ def _splice_schedule_d_transactions(
         },
     )
 
-    horizons = {
-        "obj_st": start_horizons["tax.us.2025.f1099b.covered-st.source-closure"],
-        "p_st": start_horizons["tax.us.2025.f1099b.covered-st-proceeds.source-closure"],
-        "b_st": start_horizons["tax.us.2025.f1099b.covered-st-basis.source-closure"],
-        "obj_lt": start_horizons["tax.us.2025.f1099b.covered-lt.source-closure"],
-        "p_lt": start_horizons["tax.us.2025.f1099b.covered-lt-proceeds.source-closure"],
-        "b_lt": start_horizons["tax.us.2025.f1099b.covered-lt-basis.source-closure"],
-    }
+    all_keys = (
+        ("obj_st", "tax.us.2025.f1099b.covered-st.source-closure"),
+        ("p_st", "tax.us.2025.f1099b.covered-st-proceeds.source-closure"),
+        ("b_st", "tax.us.2025.f1099b.covered-st-basis.source-closure"),
+        ("obj_lt", "tax.us.2025.f1099b.covered-lt.source-closure"),
+        ("p_lt", "tax.us.2025.f1099b.covered-lt-proceeds.source-closure"),
+        ("b_lt", "tax.us.2025.f1099b.covered-lt-basis.source-closure"),
+    )
+    horizons = {hkey: start_horizons[ct] for hkey, ct in all_keys if ct in start_horizons}
 
     def add_txns(prefix: str, family: str, long_term: str, pairs: list[tuple[float, float]], keys: tuple[str, str, str]) -> None:
         for i, (proceeds, basis) in enumerate(pairs):
@@ -427,6 +428,8 @@ def _splice_schedule_d_transactions(
                 (keys[1], f"{family}-txn.proceeds", proceeds),
                 (keys[2], f"{family}-txn.basis", basis),
             ):
+                if hkey not in horizons:
+                    continue
                 fam_id = {
                     keys[0]: f"tax.us.2025.f1099b.{family}",
                     keys[1]: f"tax.us.2025.f1099b.{family}-proceeds",
@@ -452,14 +455,9 @@ def _splice_schedule_d_transactions(
     add_txns("st", "covered-st", "no", st, ("obj_st", "p_st", "b_st"))
     add_txns("lt", "covered-lt", "yes", lt, ("obj_lt", "p_lt", "b_lt"))
 
-    for hkey, closure_type in (
-        ("obj_st", "tax.us.2025.f1099b.covered-st.source-closure"),
-        ("p_st", "tax.us.2025.f1099b.covered-st-proceeds.source-closure"),
-        ("b_st", "tax.us.2025.f1099b.covered-st-basis.source-closure"),
-        ("obj_lt", "tax.us.2025.f1099b.covered-lt.source-closure"),
-        ("p_lt", "tax.us.2025.f1099b.covered-lt-proceeds.source-closure"),
-        ("b_lt", "tax.us.2025.f1099b.covered-lt-basis.source-closure"),
-    ):
+    for hkey, closure_type in all_keys:
+        if hkey not in horizons:
+            continue
         add(
             "assertion",
             {"finding": _attested(f"demo.probe.sd.closure.{hkey}", f"{closure_type}|family-horizon={horizons[hkey]},tax-year=2025", True)},

@@ -36,6 +36,7 @@ from packages.tax.f1099k_statement_recording import (
     record_f1099k_statement_durably,
 )
 from packages.tax.loader import TAX_CONTENT_DIR, load_closure_mappings, tax_registry
+from tests.core_v1 import content_path
 
 DEFAULT_SCOPE = {"tax-year": "2025", "subject": "demo.primary"}
 
@@ -50,7 +51,7 @@ def test_finding_1_helper_log_containment(tmp_path: Path) -> None:
     """Marshal refuses ambiguous authority on both-current log with SourceAuthorityError."""
     registry = tax_registry()
     map_v2 = json.loads(
-        (TAX_CONTENT_DIR / "closure-mapping.f1099b-covered-w-st.v2.json").read_text("utf-8")
+        content_path("closure-mapping.f1099b-covered-w-st.json").read_text("utf-8")
     )
     fid = "tax.us.2025.f1099b.covered-w-st"
 

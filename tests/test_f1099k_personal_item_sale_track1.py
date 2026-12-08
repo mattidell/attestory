@@ -1,17 +1,8 @@
-"""Tests for Form 1099-K personal item sale loss reporting and migration (Track 1).
-
-Covers all 33 materially distinct disposition paths settled in D2 and proved in
-d2_probe.py, now running through live_coordinate_run and build_presentation_model
-against adopted production content:
-- Package core-calculations v48
-- Published packages registry v46
-- Release demo.release.sli-worksheet-integration.2025 v46
-"""
+"""Live Form 1099-K personal-item sale reporting on the current core."""
 
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -21,28 +12,23 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import build_presentation_model
-from packages.derivation.production_resolver import PublicationSurface
+from packages.tax.f1099k_box4 import BOX4 as CURRENT_BOX4, FAMILY as BOX4_FAMILY
 from packages.tax.loader import (
     load_f1099k_bundle,
     load_f1099k_circumstances_bundle,
 )
-from tests.test_f1098_mortgage_interest_line12e_track2 import _load_fixture_adoption
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-REGISTRY_PATH = CONTENT / "published-packages.v46.json"
-RELEASE_DIR = ROOT / "packages" / "sample_data" / "student_loan_worksheet_integration" / "publication_surface" / "releases"
-RELEASE_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v46.json"
-PACKAGE_PATH = CONTENT / "package.core-calculations.v48.json"
-
-REGISTRY_V45_PATH = CONTENT / "published-packages.v45.json"
-RELEASE_V45_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v45.json"
-PACKAGE_V47_PATH = CONTENT / "package.core-calculations.v47.json"
-
-SURFACE = PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT)
-SURFACE_V45 = PublicationSurface(RELEASE_DIR, REGISTRY_V45_PATH, CONTENT)
+CONTENT = core_v1.CONTENT
+REGISTRY_PATH = REGISTRY_V45_PATH = core_v1.REGISTRY
+RELEASE_DIR = core_v1.RELEASE_DIR
+RELEASE_PATH = RELEASE_V45_PATH = core_v1.RELEASE
+PACKAGE_PATH = PACKAGE_V47_PATH = core_v1.PACKAGE
+SURFACE = SURFACE_V45 = core_v1.SURFACE
 
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
@@ -88,7 +74,10 @@ def _make_base_acts(
     *,
     include_v2_empty_authority: bool = True,
 ) -> list[dict[str, object]]:
-    acts = _ssa_acts(wages=wages, benefits=[], unemployment=unemployment)
+    acts = _ssa_acts(
+        wages=wages, benefits=[], unemployment=unemployment,
+        wash_sale_version="v2" if include_v2_empty_authority else "v1",
+    )
     acts.pop()  # drop SSA milestone adoption
 
     def add(kind: str, payload: dict[str, object]) -> None:
@@ -114,11 +103,6 @@ def _make_base_acts(
     add("bundle-adoption", {"bundle": load_f1099k_bundle()})
     add("bundle-adoption", {"bundle": load_f1099k_circumstances_bundle()})
 
-    if include_v2_empty_authority:
-        from tests.source_completeness.fixture_authority import append_wash_sale_v2_empty_authority
-
-        append_wash_sale_v2_empty_authority(acts)
-
     return acts
 
 
@@ -133,7 +117,7 @@ def _add_statement_assertions(
     payer: str = "demo.platform.a",
     stmt: str = "demo.stmt.a",
     box1a: float = 880.0,
-    box4: float = 0.0,
+    box4: float | None = 0.0,
     answers: dict[str, Any] | None = None,
 ) -> None:
     ans: dict[str, Any] = {
@@ -146,7 +130,8 @@ def _add_statement_assertions(
         ans.update(answers)
 
     acts.append(_act(len(acts), "assertion", {"finding": _attested(f"f.b1a.{stmt}", _statement_fact_id(BOX1A, payer, stmt), box1a)}))
-    acts.append(_act(len(acts), "assertion", {"finding": _attested(f"f.b4.{stmt}", _statement_fact_id(BOX4, payer, stmt), box4)}))
+    if box4 is not None:
+        acts.append(_act(len(acts), "assertion", {"finding": _attested(f"f.b4.{stmt}", _statement_fact_id(BOX4, payer, stmt), box4)}))
 
     for fact_id, val in ans.items():
         if val is not None:
@@ -159,45 +144,14 @@ def _add_family_closure(acts: list[dict[str, object]], horizon: str, closed: boo
 
 
 def _finish_acts(acts: list[dict[str, object]]) -> list[dict[str, object]]:
-    pkg_data = json.loads(PACKAGE_PATH.read_text("utf-8"))
-    pkg_csum = pkg_data["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_PATH.read_bytes()).hexdigest()
-
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(_load_fixture_adoption())
-    adoption["act_id"] = f"demo.f1099k.adopt.{len(built):03d}"
-    adoption["committed_against"] = len(built)
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v48", "checksum": pkg_csum}
-    payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v46", "checksum": rel_csum}
-    payload["audit"] = {"note": "synthetic Form 1099-K personal item sale loss track1 test"}
-    built.append(adoption)
-    for index, row in enumerate(built):
-        row["committed_against"] = index
-        row["actor"] = USER
-    return built
+    return cast(list[dict[str, object]], finish(
+        acts, note="demo.f1099k.personal-item-sale", actor=USER,
+    ))
 
 
 def _finish_acts_v45(acts: list[dict[str, object]]) -> list[dict[str, object]]:
-    pkg_data = json.loads(PACKAGE_V47_PATH.read_text("utf-8"))
-    pkg_csum = pkg_data["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_V45_PATH.read_bytes()).hexdigest()
-
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(_load_fixture_adoption())
-    adoption["act_id"] = f"demo.f1099k.adopt.{len(built):03d}"
-    adoption["committed_against"] = len(built)
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v47", "checksum": pkg_csum}
-    payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v45", "checksum": rel_csum}
-    payload["audit"] = {"note": "synthetic Form 1099-K personal item sale loss track1 test on v45"}
-    built.append(adoption)
-    for index, row in enumerate(built):
-        row["committed_against"] = index
-        row["actor"] = USER
-    return built
+    """Compatibility entry point for downstream builders."""
+    return _finish_acts(acts)
 
 
 EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
@@ -281,16 +235,16 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         ],
         "expected_unres_sentences": [],
     },
-    "9. two-statements-out-of-scope": {
-        "expected_token": "multiple-f1099k-out-of-scope",
-        "expected_top_amount": None,
+    "9. two-supported-statements": {
+        "expected_token": ("supported-loss", "supported-loss"),
+        "expected_top_amount": 1280.0,
         "is_statement_reason": True,
-        "expected_top_disp": "blocked",
-        "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
-        "expected_unres_sentences": [
-            "More than one Form 1099-K statement was received; reporting personal item sale losses across multiple statements is outside the supported scope of this return."
+        "expected_top_disp": "published",
+        "expected_unres_disp": "guard_inapplicable",
+        "expected_top_sentences": [
+            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
         ],
+        "expected_unres_sentences": [],
     },
     "10. unsupported-gain": {
         "expected_token": "unsupported-gain",
@@ -391,16 +345,17 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
             "Lasting improvements or other basis adjustments were made to the item."
         ],
     },
-    "19. backup-withholding-unsupported": {
-        "expected_token": "backup-withholding-unsupported",
-        "expected_top_amount": None,
+    "19. separate-box4-withholding": {
+        "expected_token": "supported-loss",
+        "expected_top_amount": 880.0,
         "is_statement_reason": True,
-        "expected_top_disp": "blocked",
-        "expected_unres_disp": "blocked",
-        "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
-        "expected_unres_sentences": [
-            "Federal income tax was withheld (Box 4), which requires separate reporting."
+        "expected_top_disp": "published",
+        "expected_unres_disp": "guard_inapplicable",
+        "expected_top_sentences": [
+            "This sale resulted in a nondeductible personal loss whose Box 1a gross amount is entered at the top of Schedule 1."
         ],
+        "expected_unres_sentences": [],
+        "expected_withholding": 50.0,
     },
     "20. cost-basis-unknown": {
         "expected_token": "cost-basis-unknown",
@@ -436,26 +391,23 @@ EXPECTED_OUTCOMES: dict[str, dict[str, Any]] = {
         ],
     },
     "23. supported-alongside-unsupported": {
-        "expected_token": "multiple-f1099k-out-of-scope",
+        "expected_token": ("supported-loss", "unsupported-gain"),
         "expected_top_amount": None,
         "is_statement_reason": True,
         "expected_top_disp": "blocked",
         "expected_unres_disp": "blocked",
         "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
         "expected_unres_sentences": [
-            "More than one Form 1099-K statement was received; reporting personal item sale losses across multiple statements is outside the supported scope of this return."
+            "The sale resulted in a gain or profit, which cannot be reported as a personal item loss on Schedule 1."
         ],
     },
     "24. late-member-after-closure": {
-        "expected_token": "multiple-f1099k-out-of-scope",
+        "expected_token": "SOURCE_SET_UNCLOSED",
         "expected_top_amount": None,
-        "is_statement_reason": True,
+        "is_statement_reason": False,
         "expected_top_disp": "blocked",
-        "expected_unres_disp": "blocked",
         "expected_top_sentences": ["Form 1099-K loss entry cannot be computed."],
-        "expected_unres_sentences": [
-            "More than one Form 1099-K statement was received; reporting personal item sale losses across multiple statements is outside the supported scope of this return."
-        ],
+        "expected_unres_sentences": [],
     },
     "25. gain-loss-boundary-correction": {
         "expected_token": "unsupported-gain",
@@ -610,7 +562,8 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
 
             if is_stmt_reason:
                 reason_pubs = [p.get("value") for p in loss_reason_pubs]
-                self.assertTrue(reason_pubs and all(r == expected_token for r in reason_pubs), f"{path_key}: Expected reason {expected_token}, got {reason_pubs}")
+                expected_reasons = expected_token if isinstance(expected_token, tuple) else (expected_token,)
+                self.assertCountEqual(reason_pubs, expected_reasons, path_key)
             else:
                 if expected_token == "0":
                     actual_token = str(top_entry_pubs[0].get("value")) if top_entry_pubs else "none"
@@ -629,6 +582,10 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
             else:
                 self.assertEqual(len(top_entry_pubs), 0, f"{path_key}: expected no top-entry publication, got {top_entry_pubs}")
 
+            if "expected_withholding" in decl:
+                withholding = [p["value"] for p in publications if p["symbol"] == "tax.us.2025.payments.line25b"]
+                self.assertEqual([float(value) for value in withholding], [decl["expected_withholding"]])
+
             if decl.get("expected_unres_disp"):
                 self.assertEqual(unres_disp, decl["expected_unres_disp"])
 
@@ -638,7 +595,7 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
             for exp_sent in decl["expected_unres_sentences"]:
                 self.assertIn(exp_sent, unresolved_reasons)
 
-    def _single_statement_case(self, run_id: str, *, box1a: float, box4: float, answers: dict[str, Any]) -> list[dict[str, object]]:
+    def _single_statement_case(self, run_id: str, *, box1a: float, box4: float | None, answers: dict[str, Any]) -> list[dict[str, object]]:
         acts = _make_base_acts(wages=90000.0)
         _add_statement_entities(acts, "demo.platform.a", "demo.stmt.a")
         acts.append(_act(len(acts), "horizon-genesis", {"family": {"id": FAMILY_ID, "version": "v1"}, "scope": {"tax-year": "2025", "subject": "demo.primary"}, "horizon_id": "demo.f1099k.h0"}))
@@ -670,8 +627,12 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
         self._run_and_assert("3. unemployment-without-completeness", acts, "demo.p3.unemployment-unclosed")
 
     def test_path_04_w2_only_return(self) -> None:
-        acts = _ssa_acts(wages=90000.0, benefits=[])
-        acts.pop()
+        acts = _make_base_acts(wages=90000.0)
+        acts.append(_act(len(acts), "horizon-genesis", {
+            "family": {"id": FAMILY_ID, "version": core_v1.member_version(FAMILY_ID)},
+            "scope": {"tax-year": "2025", "subject": "demo.primary"},
+            "horizon_id": "demo.f1099k.h0",
+        }))
         self._run_and_assert("4. w2-only-return", acts, "demo.p4.w2-only")
 
     def test_path_05_supported_loss_pass_through_shipping(self) -> None:
@@ -718,7 +679,7 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
         )
         self._run_and_assert("8. supported-loss-free-shipping-seller-paid", acts, "demo.p8.supported-loss-free-shipping")
 
-    def test_path_09_two_statements_out_of_scope(self) -> None:
+    def test_path_09_two_supported_statements_sum(self) -> None:
         acts = _make_base_acts(wages=90000.0)
         _add_statement_entities(acts, "demo.platform.a", "demo.stmt.a")
         _add_statement_entities(acts, "demo.platform.b", "demo.stmt.b")
@@ -752,7 +713,7 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
             },
         )
         _add_family_closure(acts, "demo.f1099k.h2", closed=True)
-        self._run_and_assert("9. two-statements-out-of-scope", acts, "demo.p9.two-statements")
+        self._run_and_assert("9. two-supported-statements", acts, "demo.p9.two-statements")
 
     def test_path_10_unsupported_gain(self) -> None:
         acts = self._single_statement_case(
@@ -817,12 +778,25 @@ class Form1099KPersonalItemSaleDispositionPaths(unittest.TestCase):
         )
         self._run_and_assert("18. basis-adjustment-unsupported", acts, "demo.p18.basis-adjustment")
 
-    def test_path_19_backup_withholding_unsupported(self) -> None:
-        acts = self._single_statement_case(
-            "demo.p19.withholding", box1a=880.0, box4=150.0,
-            answers={},
-        )
-        self._run_and_assert("19. backup-withholding-unsupported", acts, "demo.p19.withholding")
+    def test_path_19_box4_withholding_routes_to_line25b(self) -> None:
+        acts = self._single_statement_case("demo.p19.box4", box1a=880.0, box4=None, answers={})
+        family = {"id": BOX4_FAMILY, "version": core_v1.member_version(BOX4_FAMILY)}
+        scope = {"tax-year": "2025", "subject": "demo.primary"}
+        acts.append(_act(len(acts), "bundle-adoption", {"bundle": core_v1.load_content("f1099k-box4.bundle.json")}))
+        acts.append(_act(len(acts), "horizon-genesis", {
+            "family": family, "scope": scope, "horizon_id": "demo.f1099k.b4.h0",
+        }))
+        acts.append(_act(len(acts), "member-transition", {
+            "family": family, "scope": scope,
+            "member": {"action": "assert", "finding": _attested(
+                "demo.f1099k.b4.amount", _statement_fact_id(CURRENT_BOX4), 50.0,
+            )},
+            "successor": {"id": "demo.f1099k.b4.h1", "predecessor": "demo.f1099k.b4.h0"},
+        }))
+        acts.append(_act(len(acts), "assertion", {"finding": _attested(
+            "demo.f1099k.b4.closed", f"{BOX4_FAMILY}.source-closure|family-horizon=demo.f1099k.b4.h1,tax-year=2025", True,
+        )}))
+        self._run_and_assert("19. separate-box4-withholding", acts, "demo.p19.box4")
 
     def test_path_20_cost_basis_unknown(self) -> None:
         acts = self._single_statement_case(

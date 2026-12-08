@@ -1,4 +1,4 @@
-"""Gains and exact break-even sales reach Form 8949 and Schedule D, on published core v96.
+"""Gains and exact break-even sales reach Form 8949 and Schedule D, on core v1.
 
 A 27-return subset of the gain-break-even P0 returns (docs/phases/engine-breadth/
 milestones/gain-break-even-evidence) runs through the real live_coordinate_run and
@@ -33,6 +33,7 @@ from typing import Any
 import pytest
 
 from tests import evidence_loader
+from tests.core_v1 import load_content
 
 pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
@@ -53,6 +54,10 @@ PAGE_LINES = tuple(f"schedule-d.line-{n}" for n in ("1a", "1b", "2", "3", "6", "
                                                    "15", "16")) + ("form1040.line-7a", "form1040.line-15",
                                                                    "form1040.line-16")
 PUBLISHED_OK = ("published_value", "computed_zero", "closure_backed_zero")
+# Spouse-TIN rules on core v1: blocked on a single filer's
+# return (it has no spouse) and read by no watched line.
+SPOUSE_TIN_BLOCKS = [["ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"],
+                     ["odc.spouse-tin-effective", "DEPENDENCY_ABSENT"]]
 WORKSHEET = {"line-5": "qdcg-worksheet.line-5", "line-9": "qdcg-worksheet.line-9",
              "line-17": "qdcg-worksheet.line-17", "line-18": "qdcg-worksheet.line-18",
              "line-22": "qdcg-worksheet.line-22", "line-24": "qdcg-worksheet.line-24"}
@@ -89,7 +94,8 @@ def test_return_matches_hand_values(key: str) -> None:
     run = _run(key)
     status = key.split("/")[-1]
     want = _hand().values(_cases().case_sales(key), status)
-    assert run["stop"] == "saturated" and not run["blocked_rules"] and not run["questions"], key
+    assert run["stop"] == "saturated" and not run["questions"], key
+    assert [rule for rule in run["blocked_rules"] if rule not in SPOUSE_TIN_BLOCKS] == [], key
     for line in PAGE_LINES:
         got = run["lines"][line]
         assert got["value"] == want[line], (key, line)
@@ -116,9 +122,14 @@ def test_code_w_gain_probe_blocks() -> None:
     for line in ("schedule-d.line-16", "form1040.line-7a", "form1040.line-16"):
         assert run["lines"][line] == {"disposition": "blocked", "value": None}, line
     assert "schedule-d.line-16" not in run["published"]
-    assert run["questions"] == []
+    # The current core asks the sale's own wash-sale amount question, where the
+    # disallowed amount is corrected (sale amounts are entered once, on the sale).
+    assert run["questions"] == ["What wash-sale loss was disallowed on this sale?"]
     assert run["attachments"]["schedule-d"] == "blocked"
     # The page's line 1b names the code-W-on-gain reason itself (not only the overlapping
     # adjustment-exceeds-loss one, which also fires on any gain row with box 1g above 0).
+    # The current core words it from the family's block explanation, without internal ids.
+    code_w_on_gain = load_content("family-block-explanation.f1099b-covered-w-st.code-w-on-gain.json")
     reasons = run["line_reasons"]["schedule-d.line-1b"]
-    assert any("block.f8949.code-w-on-gain" in r and "non-loss transaction" in r for r in reasons), reasons
+    assert code_w_on_gain["block_code"] == "CODE_W_ON_GAIN"
+    assert code_w_on_gain["explanation"] in reasons, reasons

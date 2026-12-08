@@ -1,6 +1,7 @@
-"""Exercise the command as a process with a committed historical delta."""
+"""Exercise the package_successor command as a process on core v1."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -8,9 +9,16 @@ import sys
 import tempfile
 import unittest
 
+from packages.derivation.loader import DerivationSchemas
+from packages.derivation.package_validation import (
+    load_published_citizen_checksums,
+    package_instance_checksum,
+    validate_package,
+)
+from tests import core_v1
+from tools.package_successor import load_corpus
+
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages/content/tax/2025"
-RELEASES = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
 
 
 class CommandTests(unittest.TestCase):
@@ -33,24 +41,68 @@ class CommandTests(unittest.TestCase):
             self.assertFalse(target.exists())
 
     def test_command_and_existing_destination_refusal(self) -> None:
-        package = CONTENT / "package.core-calculations.v57.json"
-        registry = CONTENT / "published-packages.v55.json"
-        release = RELEASES / "demo.release.sli-worksheet-integration.2025.v55.json"
-        changes = ROOT / "tests/fixtures/package_successor/v57-to-v58.json"
-        sources = [path.read_bytes() for path in (package, registry, release, changes)]
+        sources = [path.read_bytes() for path in (core_v1.PACKAGE, core_v1.REGISTRY, core_v1.RELEASE)]
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory).resolve() / "candidate"
-            command = [sys.executable, "-m", "tools.package_successor", "--package", str(package),
-                       "--registry", str(registry), "--release", str(release), "--corpus", str(CONTENT),
-                       "--changes", str(changes), "--output", str(target)]
+            root = Path(directory).resolve()
+            changes = root / "changes.json"
+            changes.write_text(json.dumps({"package_version": "v2", "release_version": "v2"}))
+            target = root / "candidate"
+            command = [
+                sys.executable, "-m", "tools.package_successor",
+                "--package", str(core_v1.PACKAGE),
+                "--registry", str(core_v1.REGISTRY),
+                "--release", str(core_v1.RELEASE),
+                "--corpus", str(core_v1.CONTENT),
+                "--changes", str(changes),
+                "--output", str(target),
+            ]
             completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
             report = json.loads(completed.stdout)
             self.assertIn("ADR-0082", report["publication_boundary"])
-            self.assertTrue(report["inherited_inconsistencies"])
-            self.assertEqual((target / "package.json").read_bytes(), (CONTENT / "package.core-calculations.v58.json").read_bytes())
-            self.assertEqual((target / "registry.json").read_bytes(), (CONTENT / "published-packages.v56.json").read_bytes())
-            self.assertEqual((target / "release.json").read_bytes(), (RELEASES / "demo.release.sli-worksheet-integration.2025.v56.json").read_bytes())
+            pkg = json.loads((target / "package.json").read_text(encoding="utf-8"))
+            reg_bytes = (target / "registry.json").read_bytes()
+            reg = json.loads(reg_bytes)
+            rel = json.loads((target / "release.json").read_text(encoding="utf-8"))
+            self.assertEqual(pkg["version"], "v2")
+            self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
+            self.assertIn(
+                {"id": pkg["id"], "version": "v2", "checksum": pkg["package_checksum"]},
+                reg["packages"],
+            )
+            self.assertEqual(rel["version"], "v2")
+            self.assertEqual(rel["package_registry_sha256"], hashlib.sha256(reg_bytes).hexdigest())
+            corpus, _ = load_corpus(core_v1.CONTENT)
+            checks = load_published_citizen_checksums(target / "registry.json")
+            outcome = validate_package(pkg, corpus, DerivationSchemas(), checks)
+            self.assertTrue(outcome.ok, outcome.issues)
             refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn("destination already exists", refused.stderr)
-            self.assertEqual([path.read_bytes() for path in (package, registry, release, changes)], sources)
+            self.assertNotIn("Traceback", refused.stderr)
+            self.assertEqual([path.read_bytes() for path in (core_v1.PACKAGE, core_v1.REGISTRY, core_v1.RELEASE)], sources)
+
+    def test_invalid_entrypoint_is_refused_by_validator(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            changes = root / "changes.json"
+            changes.write_text(json.dumps({
+                "package_version": "v2",
+                "release_version": "v2",
+                "entrypoints": [{"op": "add", "value": {"id": "tax.us.2025.demo.nonexistent-entrypoint", "version": "v1"}}],
+            }))
+            target = root / "candidate"
+            command = [
+                sys.executable, "-m", "tools.package_successor",
+                "--package", str(core_v1.PACKAGE),
+                "--registry", str(core_v1.REGISTRY),
+                "--release", str(core_v1.RELEASE),
+                "--corpus", str(core_v1.CONTENT),
+                "--changes", str(changes),
+                "--output", str(target),
+            ]
+            completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("invalid package", completed.stderr)
+            self.assertIn("ENTRYPOINT_DANGLING", completed.stderr)
+            self.assertNotIn("Traceback", completed.stderr)
+            self.assertFalse(target.exists())

@@ -60,6 +60,7 @@ from packages.tax.supportability import (
     SUPPORTABILITY_SYMBOL,
     load_rule as load_supportability_rule,
 )
+from tests import core_v1
 from tests.support import act, demo_evidence, registry_with_demo_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,7 +82,6 @@ _FAMILY_FILES = (
     "family.f1099int-b10.json",
     "family.f1099oid-b5.json",
     "family.scheduleb-adjustment.nominee.json",
-    "family.scheduleb-adjustment.accrued-interest.json",
     "family.scheduleb-adjustment.abp-adjustment.json",
 )
 _MAPPING_FILES = (
@@ -93,7 +93,6 @@ _MAPPING_FILES = (
     "closure-mapping.f1099int-b10.json",
     "closure-mapping.f1099oid-b5.json",
     "closure-mapping.scheduleb-adjustment.nominee.json",
-    "closure-mapping.scheduleb-adjustment.accrued-interest.json",
     "closure-mapping.scheduleb-adjustment.abp-adjustment.json",
 )
 _SUBTOTAL_RULE_FILES = (
@@ -105,7 +104,6 @@ _SUBTOTAL_RULE_FILES = (
     "rule.f1099int-b10-subtotal.json",
     "rule.f1099oid-b5-subtotal.json",
     "rule.scheduleb-adjustment.nominee-subtotal.json",
-    "rule.scheduleb-adjustment.accrued-interest-subtotal.json",
     "rule.scheduleb-adjustment.abp-adjustment-subtotal.json",
 )
 
@@ -116,7 +114,8 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 def _content(name: str) -> dict[str, Any]:
-    return _load(CONTENT / name)
+    """The current file for a content name (the squash kept each citizen's newest file only)."""
+    return _load(core_v1.content_path(name))
 
 
 def _answers(**overrides: Any) -> dict[str, Any]:
@@ -229,7 +228,6 @@ def _collect_names() -> list[str]:
         "tax.us.2025.f1099int.box10-market-discount",
         "tax.us.2025.f1099oid.box5-market-discount",
         "tax.us.2025.scheduleb.adjustment.nominee.amount",
-        "tax.us.2025.scheduleb.adjustment.accrued-interest.amount",
         "tax.us.2025.scheduleb.adjustment.abp-adjustment.amount",
     ]
 
@@ -329,7 +327,7 @@ def _run(
     mappings = [_content(name) for name in _MAPPING_FILES] if with_line2b else []
     if with_line2b:
         chosen.extend(_content(name) for name in _SUBTOTAL_RULE_FILES)
-        chosen.append(_content("rule.form1040-line2b.v5.json"))
+        chosen.append(_content("rule.form1040-line2b.json"))
     closures: list[ClosureFindingRecord] = []
     horizons: dict[str, str] = {}
     if with_line2b:

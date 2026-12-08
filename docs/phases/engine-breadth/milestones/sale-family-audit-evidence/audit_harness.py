@@ -392,6 +392,8 @@ def sale(acts: Acts, kind: str, term: str, *, proceeds: float, basis: float, tag
         if amounts.get(scalar) is not None:
             if kind in ("noncovered", "no1099b") and scalar == "adjustment" and not wash and "adjustment" not in (rows or {}):
                 continue
+            if not horizons(acts, family_id(kind, term, scalar)):
+                continue
             acts = _member(acts, kind, term, scalar, amounts[scalar], tag)
     return renumber(acts)
 

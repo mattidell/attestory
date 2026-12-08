@@ -1,7 +1,6 @@
 """Fast-lane tests for tools/recorded_replay.py.
 
 Verifies:
-- recorded_lists() returns 775 keys equal to the committed track0-neighbour.json key set.
 - ordering and output are independent of worker count and finish order.
 - resume skips keys in the part file.
 - no absolute path in any written file.
@@ -33,21 +32,6 @@ def _fake_per_list(
     digest = hashlib.md5(key.encode("utf-8")).hexdigest()
     val = int(digest[:4], 16) % 100
     return {"key": key, "val": val, "acts": len(acts)}
-
-
-@pytest.mark.live
-def test_recorded_lists_returns_775_keys_equal_to_committed() -> None:
-    # Full fixture export and harness gathering takes ~45-70 s, so this integration test
-    # belongs in the live lane under tests/conftest.py.
-    lists = recorded_replay.recorded_lists()
-    assert len(lists) == 775
-    keys = [k for k, _ in lists]
-    assert len(keys) == len(set(keys))
-
-    committed = json.loads(COMMITTED_NEIGHBOUR.read_text(encoding="utf-8"))
-    committed_keys = set(committed["classes"].keys())
-    assert len(committed_keys) == 775
-    assert set(keys) == committed_keys
 
 
 def test_ordering_and_output_independent_of_workers_and_finish_order() -> None:

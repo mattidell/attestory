@@ -55,7 +55,7 @@ WASH_SALE_V2_EMPTY_FAMILIES = (
 WASH_SALE_FAMILY_IDS = frozenset(fam[0] for fam in WASH_SALE_V2_EMPTY_FAMILIES)
 
 
-def _is_v1_wash_sale_act(act: dict[str, Any]) -> bool:
+def _is_existing_wash_sale_act(act: dict[str, Any]) -> bool:
     payload = act.get("payload")
     if not isinstance(payload, dict):
         return False
@@ -63,13 +63,17 @@ def _is_v1_wash_sale_act(act: dict[str, Any]) -> bool:
     if kind == "horizon-genesis":
         fam = payload.get("family")
         if isinstance(fam, dict):
-            return fam.get("id") in WASH_SALE_FAMILY_IDS and fam.get("version") == "v1"
+            return fam.get("id") in WASH_SALE_FAMILY_IDS and fam.get("version") in ("v1", "v2")
     elif kind == "assertion":
         finding = payload.get("finding")
         if isinstance(finding, dict):
             fact_id = str(finding.get("fact_id", ""))
             return any(fact_id.startswith(f"{fid}.source-closure|") for fid in WASH_SALE_FAMILY_IDS)
     return False
+
+
+# Keep legacy alias for any direct caller.
+_is_v1_wash_sale_act = _is_existing_wash_sale_act
 
 
 def append_wash_sale_v2_empty_authority(
@@ -85,7 +89,7 @@ def append_wash_sale_v2_empty_authority(
     """
     target_scope = {"tax-year": tax_year, "subject": "demo.primary"} if scope is None else dict(scope)
 
-    acts[:] = [a for a in acts if not _is_v1_wash_sale_act(a)]
+    acts[:] = [a for a in acts if not _is_existing_wash_sale_act(a)]
 
     for family_id, horizon_id, closure_type in WASH_SALE_V2_EMPTY_FAMILIES:
         idx = len(acts)

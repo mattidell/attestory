@@ -1,5 +1,5 @@
 """Track 1: the 2025 enhanced deduction for seniors, proved through the real
-coordinator on core-calculations v51.
+coordinator on core-calculations v1.
 
 Reuses the tax-on-taxable-income P0 probe's act-log builder (via
 ``tests.test_tax_on_taxable_income_track1``'s own dynamic loader) for the
@@ -19,26 +19,22 @@ from typing import Any, cast
 
 import unittest
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 
-from tests import test_tax_on_taxable_income_track1 as toti
+from tests import core_v1, test_tax_on_taxable_income_track1 as toti
+from tests.helpers.current_core_upgrade import finish as _upgrade_finish
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-RELEASE_DIR = (
-    ROOT
-    / "packages"
-    / "sample_data"
-    / "student_loan_worksheet_integration"
-    / "publication_surface"
-    / "releases"
-)
-PACKAGE_V51 = CONTENT / "package.core-calculations.v51.json"
-REGISTRY_V49 = CONTENT / "published-packages.v49.json"
-RELEASE_V49 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v49.json"
-SURFACE_V51 = PublicationSurface(RELEASE_DIR, REGISTRY_V49, CONTENT)
+RELEASE_DIR = core_v1.RELEASE_DIR
+PACKAGE_V51 = core_v1.PACKAGE
+REGISTRY_V49 = core_v1.REGISTRY
+RELEASE_V49 = core_v1.RELEASE
+SURFACE_V51 = core_v1.SURFACE
 
 LINE_13B = "tax.us.2025.deductions.schedule-1a"
 LINE_14 = "tax.us.2025.deductions.line-14"
@@ -54,31 +50,14 @@ ITEMIZED = "tax.us.2025.deductions.itemized"
 CAN_BE_CLAIMED = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
 
 
-def _finish_v51(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
+def _finish_v51(
+    acts: list[dict[str, object]],
+    note: str,
+    *,
+    withhold: tuple[str, ...] = (),
+) -> list[dict[str, object]]:
     probe = toti._probe()
-    pkg = json.loads(PACKAGE_V51.read_text(encoding="utf-8"))
-    rel_csum = hashlib.sha256(RELEASE_V49.read_bytes()).hexdigest()
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(probe._load_fixture_adoption())
-    adoption["act_id"] = f"demo.sdd.adopt.{len(built):03d}"
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {
-        "id": "tax.us.2025.package.core-calculations",
-        "version": "v51",
-        "checksum": pkg["package_checksum"],
-    }
-    payload["release"] = {
-        "id": "demo.release.sli-worksheet-integration.2025",
-        "version": "v49",
-        "checksum": rel_csum,
-    }
-    payload["audit"] = {"note": note}
-    built.append(adoption)
-    for index, row in enumerate(built):
-        row["committed_against"] = index
-        row["actor"] = probe.USER
-    return built
+    return _upgrade_finish(acts, note=note, withhold=withhold, actor=probe.USER)
 
 
 def _senior_acts(
@@ -101,9 +80,7 @@ def _senior_acts(
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(probe._act(len(acts), kind, payload))
 
-    bundle = json.loads(
-        (CONTENT / "senior-and-dependent-deductions.vocabulary.bundle.json").read_text(encoding="utf-8")
-    )
+    bundle = core_v1.load_content("senior-and-dependent-deductions.vocabulary.bundle.json")
     add("bundle-adoption", {"bundle": bundle})
 
     age_facts = {
@@ -143,6 +120,17 @@ def _senior_acts(
         add(
             "assertion",
             {"finding": probe._attested("demo.sdd.can-be-claimed", f"{CAN_BE_CLAIMED}|tax-year=2025", can_be_claimed)},
+        )
+    if filing_status == "married_filing_separately":
+        add(
+            "assertion",
+            {
+                "finding": probe._attested(
+                    "demo.sdd.spouse-separate-condition",
+                    "tax.us.2025.standard-deduction.spouse-separate-condition|tax-year=2025",
+                    False,
+                )
+            },
         )
 
     return cast(list[dict[str, object]], acts)
@@ -190,6 +178,7 @@ def _missing_names(blocked: list[dict[str, Any]], artifact_token: str) -> list[s
     return []
 
 
+@pytest.mark.live
 class SeniorDeductionTrack1Tests(unittest.TestCase):
     def test_case_1_single_60k(self) -> None:
         acts = _finish_v51(
@@ -308,6 +297,7 @@ class SeniorDeductionTrack1Tests(unittest.TestCase):
         acts = _finish_v51(
             _senior_acts(wages=50000),
             "synthetic case: no one 65 or older, no SSN answer",
+            withhold=(TAXPAYER_SSN,),
         )
         pubs, blocked = _run(acts, "demo.sdd.case.nosenior")
         self.assertEqual(_value(pubs, blocked, LINE_13B), Decimal(0))
@@ -320,6 +310,7 @@ class SeniorDeductionTrack1Tests(unittest.TestCase):
         acts = _finish_v51(
             _senior_acts(wages=60000, taxpayer_over_65=True),
             "synthetic case: senior with no SSN answer",
+            withhold=(TAXPAYER_SSN,),
         )
         pubs, blocked = _run(acts, "demo.sdd.case.nossn")
         self.assertNotIn(LINE_13B, pubs)
@@ -331,6 +322,7 @@ class SeniorDeductionTrack1Tests(unittest.TestCase):
         acts = _finish_v51(
             _senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes", parts_ii_iv=None),
             "synthetic case: missing Parts II-IV answer",
+            withhold=(PARTS_II_IV,),
         )
         pubs, blocked = _run(acts, "demo.sdd.case.noscope")
         self.assertNotIn(LINE_13B, pubs)
@@ -348,13 +340,6 @@ class SeniorDeductionTrack1Tests(unittest.TestCase):
         pubs, blocked = _run(acts, "demo.sdd.case.partsii-iv-no")
         self.assertNotIn(LINE_13B, pubs)
         self.assertNotIn(LINE_14, pubs)
-
-    def test_case_v50_run_unchanged(self) -> None:
-        probe = toti._probe()
-        acts = toti._finish_v50(probe._base_acts(wages=60000), "synthetic v50 comparison, unaffected by v51 content")
-        pubs, blocked = toti._run(acts, "demo.sdd.case.v50")
-        self.assertEqual(_value(pubs, blocked, toti.STD), Decimal(15750))
-        self.assertEqual(_value(pubs, blocked, LINE_13B), Decimal(0))
 
 
 if __name__ == "__main__":

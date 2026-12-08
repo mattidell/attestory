@@ -1,4 +1,8 @@
-"""Seven distinct published-v95 lists, once each through the saved page model.
+"""Seven distinct lists, once each on core v1 through the saved page model.
+
+Stage 2A-3 runs these cases on core v1 and pins the expected Exception 1
+question wording, no-answer explanations, and Schedule D boundary questions
+directly here (never reading expected wording back out of current content).
 
 Measured reason for the live marker: this module's seven distinct saved-page
 cases measured 18.75–19.68 s per call at standard xdist concurrency, above
@@ -38,18 +42,74 @@ FIELDS = ("form1040.line-16", "form1040.line-20", "form1040.line-7a")
 CASES = ("one", "two", "four", "correct-one", "personal-loss", "boundary-unanswered", "computing")
 Acts = list[dict[str, Any]]
 
+# Pinned expected question and answer-explanation wording (independent of
+# current content files so wording regressions fail here).
+EXPECTED_QUESTIONS: dict[str, str] = {
+    EXC[0]: (
+        "Is it true that you had no capital gains in 2025 other than capital gain "
+        "distributions in box 2a of Form 1099-DIV, and that you had no sale in 2025 of "
+        "stock, bonds, funds or other property that you must report on Form 8949 or "
+        "Schedule D (even one with no gain or loss)? Sales inside an IRA or 401(k) do not "
+        "count, and neither does a loss on a personal item unless you received a Form "
+        "1099-S for it or you report it on Form 8949."
+    ),
+    EXC[1]: (
+        "Is it true that you had no capital losses in 2025 "
+        "(for example, no loss from selling stock, funds or other property)?"
+    ),
+    EXC[2]: (
+        "Is it true that you did not defer any capital gain in 2025 "
+        "by investing in a qualified opportunity fund?"
+    ),
+    EXC[3]: (
+        "Is it true that none of your 2025 Forms 1099-DIV or substitute statements "
+        "shows an amount in box 2b, 2c or 2d?"
+    ),
+    FOUR[0]: "Did you sell any securities whose basis was not reported to the IRS?",
+    FOUR[1]: "Did you sell any stocks or other securities for which you did not receive a Form 1099-B or substitute statement?",
+    FOUR[2]: "Is it true that you had no transaction or adjustment to report on Form 8949?",
+    FOUR[3]: (
+        "Is it true that every Form 8949 adjustment code is W, no row has more than one code, "
+        "and no Form 8949 sale has basis that was not reported to the IRS?"
+    ),
+}
+
+EXPECTED_NO_EXPLANATIONS: dict[str, str] = {
+    EXC[0]: (
+        "You answered no to the question about capital gains and sales other than box 2a "
+        "of Form 1099-DIV, so you must file Schedule D. If that is wrong, change your answer. "
+        "If it is right, record each sale you must report; if you have no sale to record, "
+        "this calculation does not cover your return."
+    ),
+    EXC[1]: (
+        "You answered no to the question about capital losses, so you must file Schedule D. "
+        "If that is wrong, change your answer. If it is right, record each sale you must "
+        "report; if you have no sale to record, this calculation does not cover your return."
+    ),
+    EXC[2]: (
+        "You answered no to the question about deferring a gain in a qualified opportunity "
+        "fund, so you must file Form 8949 and Schedule D. If that is wrong, change your "
+        "answer. If it is right, this calculation does not cover your return."
+    ),
+    EXC[3]: (
+        "You answered no to the question about boxes 2b, 2c and 2d of Form 1099-DIV, so you "
+        "must file Schedule D. If that is wrong, change your answer. If it is right, this "
+        "calculation does not cover your return."
+    ),
+}
+
 
 def _harness() -> Any:
     # Bind legacy bare-name siblings by exact path before loading their parent.
     # An unrelated evidence directory first on PYTHONPATH cannot replace them.
     evidence_loader.load(BNQ / "common.py", "common")
     evidence_loader.load(BNQ / "probe.py", "probe")
-    return evidence_loader.load(MILESTONES / "sale-family-audit-evidence/audit_harness.py", "l16_v95_harness")
+    return evidence_loader.load(MILESTONES / "sale-family-audit-evidence/audit_harness.py", "l16_v1_harness")
 
 
 def _probe() -> Any:
     _harness()
-    return evidence_loader.load(BNQ / "probe.py", "l16_v95_bnq_probe")
+    return evidence_loader.load(BNQ / "probe.py", "l16_v1_bnq_probe")
 
 
 def _findings(acts: Acts, fact: str) -> list[dict[str, Any]]:
@@ -71,15 +131,15 @@ def _fixture(case: str) -> Acts:
         acts = cast(Acts, probe.empty(exc1_only_2a="yes", exc1_no_losses="yes"))
         mask = {"one": 1, "two": 3, "four": 15, "correct-one": 3, "boundary-unanswered": 1, "computing": 0}[case]
         for i, fact in enumerate(EXC):
-            acts = h.say(acts, fact, "no" if mask & (1 << i) else "yes", "l16v95." + case + "." + str(i))
+            acts = h.say(acts, fact, "no" if mask & (1 << i) else "yes", "l16v1." + case + "." + str(i))
         if case == "correct-one":
             # Preserve the old no and append the actual correction to the same fact.
             previous = _findings(acts, EXC[1])[-1]
-            h._add(acts, "assertion", {"finding": h._attested("demo.l16v95.correct-loss", previous["fact_id"], "yes")})
+            h._add(acts, "assertion", {"finding": h._attested("demo.l16v1.correct-loss", previous["fact_id"], "yes")})
             assert [f["value"] for f in _findings(acts, EXC[1])] == ["no", "yes"]
         if case == "boundary-unanswered": acts = h.strip(acts, FOUR[2])
     for fact in (P + "taxpayer-over-65", P + "taxpayer-blind"):
-        acts = h.say(acts, fact, False, "l16v95." + case + "." + fact.removeprefix(P))
+        acts = h.say(acts, fact, False, "l16v1." + case + "." + fact.removeprefix(P))
     return cast(Acts, h.renumber(acts))
 
 
@@ -91,24 +151,31 @@ def act_lists() -> dict[str, Acts]:
     return cases
 
 
-def _run(acts: Acts, case: str, root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+def _run(
+    acts: Acts, case: str, root: Path, *, withhold: tuple[str, ...] = (),
+) -> tuple[dict[str, Any], dict[str, Any]]:
     h = _harness()
-    core = h.Core("v95", "v93", "v93")
+    core = h.V81
     assert core.loader_from is None
+    for fact in withhold:
+        assert _findings(acts, fact) == []
     finished = h._handover(h._finish(copy.deepcopy(acts), package_path=core.package_path,
         package_version=core.version, release_path=core.release_path,
-        release_version=core.release_version, note="demo.l16v95." + case), surface=core.surface(), reconfirm=True)
+        release_version=core.release_version, note="demo.l16v1." + case,
+        withhold=withhold), surface=core.surface(), reconfirm=True)
+    for fact in withhold:
+        assert _findings(finished, fact) == []
     cap = h.WorkspaceCapability(root / "L")
     outcome = live_coordinate_run(cap, repo_root=REPO, authoritative_acts=finished,
         workspace_revision=len(finished), run_scope={"jurisdiction": "us", "year": h.YEAR},
-        scope_user=h.ccr.USER, request={"schema": "run-request.v1"}, run_id="demo.l16v95." + case,
+        scope_user=h.ccr.USER, request={"schema": "run-request.v1"}, run_id="demo.l16v1." + case,
         governance_pins=[], surface=core.surface(), output_name="out.json")
     assert outcome.refusal is None
     assert outcome.output_path is not None and outcome.presentation_path is not None
     report = cast(dict[str, Any], json.loads(outcome.output_path.read_text()))
     assert report["stop_reason"] == "saturated"
     model = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text()))
-    page = root / "demo.l16v95.page.html"
+    page = root / "demo.l16v1.page.html"
     page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
     text = page.read_text()
     marker = "const MODEL = Object.freeze("
@@ -125,9 +192,14 @@ def _sentences(section: dict[str, Any]) -> list[str]:
     return [reason["sentence"] for reason in section["resolved"].get("reasons", [])]
 
 
-def _questions(names: list[str]) -> list[str]:
-    words = {P + row["name"]: row["sentence"] for row in json.loads((EVIDENCE / "law.json").read_text())["questions"]}
-    return sorted(words[name] for name in names)
+def _questions(names: list[str], acts: Acts) -> list[str]:
+    """Pinned expected question sentences, plus the no-answer explanation for any "no" answer."""
+    sentences = [EXPECTED_QUESTIONS[name] for name in names]
+    for name in names:
+        answers = _findings(acts, name)
+        if answers and answers[-1]["value"] == "no" and name in EXPECTED_NO_EXPLANATIONS:
+            sentences.append(EXPECTED_NO_EXPLANATIONS[name])
+    return sorted(sentences)
 
 
 def _states(model: dict[str, Any]) -> dict[str, Any]:
@@ -137,13 +209,14 @@ def _states(model: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_published_v95_names_from_current_facts_once(case: str, act_lists: dict[str, Acts], tmp_path: Path) -> None:
+def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[str, Acts], tmp_path: Path) -> None:
     acts = act_lists[case]
     expected = _failed(acts)
     if case in ("one", "two", "four", "correct-one"):
         wanted = {"one": [EXC[0]], "two": list(EXC[:2]), "four": list(EXC), "correct-one": [EXC[0]]}[case]
         assert expected == wanted
-    model, report = _run(acts, case, tmp_path)
+    withhold = (FOUR[2],) if case == "boundary-unanswered" else ()
+    model, report = _run(acts, case, tmp_path, withhold=withhold)
     if case == "computing":
         assert expected == []
         before = json.loads((EVIDENCE / "track0b-neighbours.json").read_text())["before"]
@@ -161,8 +234,27 @@ def test_published_v95_names_from_current_facts_once(case: str, act_lists: dict[
     for field in FIELDS:
         section = _section(model, field)
         assert section["resolved"]["disposition"] == "blocked"
-        assert _sentences(section) == _questions(names)
-    if case not in ("personal-loss", "boundary-unanswered"):
+        assert sorted(_sentences(section)) == _questions(names, acts)
+    if case == "boundary-unanswered":
+        line16_row = next(r for r in report["dispositions"] if r["artifact_id"] == P + "rule.form1040-line16")
+        assert (line16_row["disposition"], line16_row["code"], line16_row["missing"]) == (
+            "blocked",
+            "DEPENDENCY_ABSENT",
+            [
+                P + "income.taxable-income",
+                P + "capital-gains.selected-preferential-base",
+                P + "qdcg-worksheet.line-24",
+                P + "qdcg-worksheet.line-25",
+                FOUR[2],
+            ],
+        )
+        pref_row = next(r for r in report["dispositions"] if r["artifact_id"] == P + "rule.selected-preferential-base")
+        assert (pref_row["disposition"], pref_row["code"], pref_row["missing"]) == (
+            "blocked",
+            "DEPENDENCY_ABSENT",
+            [P + "schedule-d.line-16", P + "schedule-d.line-15", P + "schedule-d.line-3", P + "schedule-d.line-10"],
+        )
+    elif case != "personal-loss":
         for artifact in ("form1040-line16", "selected-preferential-base"):
             row = next(r for r in report["dispositions"] if r["artifact_id"] == P + "rule." + artifact)
             assert (row["disposition"], row["code"], row["missing"]) == ("blocked", "DEPENDENCY_ABSENT", expected)

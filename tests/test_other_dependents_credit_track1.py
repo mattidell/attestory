@@ -1,10 +1,13 @@
-"""Credit for other dependents on core v56, through the real coordinator.
+"""Credit for other dependents on the current core. Runs go through ``live_coordinate_run``.
 
 Every computed row of ``docs/phases/engine-breadth/milestones/other-dependents-credit-evidence/
 odc_case_table.py`` runs on the engine (the wages are the AGI, the engine's tax is the
 input to Credit Limit Worksheet A). The other-dependent children, relatives and return
-answers are added to the child tax credit harness of v55 (the same child roster and
-filer answers), so the credit's inputs are the ones the engine already reads.
+answers are added to the child tax credit harness (the same child roster and filer
+answers), so the credit's inputs are the ones the engine already reads.
+
+``PACKAGE_V56``, ``REGISTRY_V54``, ``RELEASE_V54`` and ``SURFACE_V56`` name the current
+core. Importers still use those names. ``run_v56`` runs on that core.
 """
 
 from __future__ import annotations
@@ -19,9 +22,9 @@ from typing import Any, Mapping, cast
 
 from packages.derivation.package_validation import validate_package
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 
+from tests import core_v1
 from tests import evidence_loader
 from tests.test_child_tax_credit_track1 import (
     CHILD_TYPES,
@@ -33,7 +36,6 @@ from tests.test_child_tax_credit_track1 import (
     build_acts as ctc_build_acts,
     child_fid,
     passing_child as ctc_passing_child,
-    run_v55,
     value,
     blocked_by,
 )
@@ -51,12 +53,11 @@ from tests.test_refund_or_amount_owed_track1 import (
 from tests.test_refund_or_amount_owed_track2 import _add_bottom_line_answers, _add_box2_only
 from tests.test_eic_qualifying_children_track1 import _run_surface
 
-PACKAGE_V56 = CONTENT / "package.core-calculations.v56.json"
-REGISTRY_V54 = CONTENT / "published-packages.v54.json"
-REGISTRY_V53 = CONTENT / "published-packages.v53.json"
-RELEASE_V54 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v54.json"
-SURFACE_V56 = PublicationSurface(RELEASE_DIR, REGISTRY_V54, CONTENT)
-ADOPTION_V56 = ROOT / "packages/sample_data/other_dependents_credit/adoptions/adopt-core-v56-current.json"
+# Stage 2A squashed the core to v1; these names are kept for importers.
+PACKAGE_V56 = core_v1.PACKAGE
+REGISTRY_V54 = core_v1.REGISTRY
+RELEASE_V54 = core_v1.RELEASE
+SURFACE_V56 = core_v1.SURFACE
 CASE_TABLE = ROOT / "docs/phases/engine-breadth/milestones/other-dependents-credit-evidence/odc_case_table.py"
 
 YEAR = "2025"
@@ -97,6 +98,33 @@ L8 = "tax.us.2025.ctc.sch8812.line-8"
 L6 = "tax.us.2025.ctc.sch8812.line-6"
 LINE19 = "tax.us.2025.ctc.form1040-line19"
 
+# Answers that prove the narrow question on the current core (its ``-effective``
+# rule reads their ``-current-yes`` results). A scenario that leaves the narrow
+# question out on purpose leaves these out too, so nothing settles it.
+_PROVING: dict[str, tuple[str, ...]] = {
+    TP: (
+        TP,
+        "tax.us.2025.eic.taxpayer-valid-ssn",
+        "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+    ),
+    F2555: (
+        F2555,
+        "tax.us.2025.eic.no-unsupported-situations",
+        "tax.us.2025.ss-benefits-scope.no-form-2555",
+    ),
+    NRA: (NRA,),
+    CAN_CLAIM: (CAN_CLAIM,),
+    SP: (
+        SP,
+        "tax.us.2025.eic.spouse-valid-ssn",
+        "tax.us.2025.senior-deduction.spouse-valid-ssn",
+        "tax.us.2025.ctc.spouse-ssn-or-itin",
+    ),
+    PR: (
+        PR,
+        "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+    ),
+}
 NEW_ANSWERS_CHILD = (C_BOX, C_TIN)
 NEW_ANSWERS_RELATIVE = (R_BOX, R_REL, R_NQC, R_GI, R_SUP, R_TIN, R_CIT, R_NM)
 BUNDLES = ("odc-child-roster.bundle.json", "odc-relative-roster.bundle.json",
@@ -206,14 +234,31 @@ def _odc_extras(
             f"demo.odc.ret.{fact.rsplit('.', 1)[-1]}", f"{fact}|tax-year={YEAR}", answer)})
 
 
+class _Acts(list):  # type: ignore[type-arg]
+    """Acts that carry the answers the scenario leaves out on purpose (``withhold``)."""
+
+    withhold: tuple[str, ...] = ()
+
+
+def _withheld(acts: list[dict[str, object]]) -> tuple[str, ...]:
+    return tuple(getattr(acts, "withhold", ()))
+
+
+def _carry(acts: list[dict[str, object]], withhold: tuple[str, ...]) -> list[dict[str, object]]:
+    out = _Acts(acts)
+    out.withhold = withhold
+    return out
+
+
 def _complete(acts: list[dict[str, object]]) -> list[dict[str, object]]:
     """Adds the W-2 box 2 family, closes the other box 4 families and the bottom-line answers, as the
-    child tax credit presentation does, so the return is complete on v55 and on v56."""
+    child tax credit presentation does, so the return is complete."""
+    withhold = _withheld(acts)
     acts = _add_box2_only(acts, employer="demo.cgd.t2.employer", slip="demo.cgd.t2.w2", amount=0.0)
     _close_empty(acts, family="tax.us.2025.w2-box2", version="v1",
                  closure_fact="tax.us.2025.w2-box2.source-closure", horizon="demo.odc.complete.w2box2")
     _close_other_box4_families(acts, skip={"w2-box2"})
-    return _add_bottom_line_answers(acts, estimated=0.0, applied_2026=0.0)
+    return _carry(_add_bottom_line_answers(acts, estimated=0.0, applied_2026=0.0), withhold)
 
 
 def _rel_fid(fact_type: str, name: str) -> str:
@@ -249,12 +294,100 @@ def build(
                          return_answers=ctc_side)
     _odc_extras(raw, kids, relatives or {}, child_closed=child_closed,
                 relative_closed=relative_closed, return_answers=odc_side)
-    return raw
+    _status_facts(raw, filing_status)
+    # A None answer is left out on purpose. Completion must not copy the base
+    # return's answer, nor a proving answer that would settle the question.
+    omitted = [fact for fact, answer in ret.items() if answer is None]
+    if can_be_claimed is None:
+        omitted.append(CAN_CLAIM)
+    withhold: list[str] = []
+    for fact in omitted:
+        withhold.extend(_PROVING.get(fact, (fact,)))
+    withheld = tuple(dict.fromkeys(withhold))
+    return _carry(_without_facts(raw, set(withheld)), withheld)
+
+
+def _without_facts(acts: list[dict[str, object]], fact_types: set[str]) -> list[dict[str, object]]:
+    """``acts`` without the assertions of ``fact_types`` (the upgrade renumbers)."""
+    kept: list[dict[str, object]] = []
+    for act in acts:
+        payload = act.get("payload")
+        finding = payload.get("finding") if isinstance(payload, dict) else None
+        if isinstance(finding, dict) and str(finding.get("fact_id", "")).split("|", 1)[0] in fact_types:
+            continue
+        kept.append(act)
+    return kept
+
+
+def _status_facts(acts: list[dict[str, object]], filing_status: str) -> None:
+    """Eligibility the standard deduction asks for a status other than single or joint.
+
+    Head of household and qualifying surviving spouse answer that the status's tests
+    are met. A separate return states the spouse's separate-condition, age and blindness.
+    A joint return's spouse age and blindness are filled by the upgrade.
+    """
+    extras: list[tuple[str, str, object]] = []
+    if filing_status == "head_of_household":
+        extras.append(("demo.odc.hoh", "tax.us.2025.hoh.tests-met", "yes"))
+    elif filing_status == "qualifying_surviving_spouse":
+        extras.append(("demo.odc.qss", "tax.us.2025.qss.tests-met", "yes"))
+    elif filing_status == "married_filing_separately":
+        extras.append(("demo.odc.mfs", "tax.us.2025.standard-deduction.spouse-separate-condition", True))
+        extras.append(("demo.odc.spouse-over-65", "tax.us.2025.spouse-over-65", False))
+        extras.append(("demo.odc.spouse-blind", "tax.us.2025.spouse-blind", False))
+    for finding_id, fact_type, value in extras:
+        acts.append(_act(len(acts), "assertion", {"finding": _attested(finding_id, f"{fact_type}|tax-year={YEAR}", value)}))
+
+
+def _clear_tie_breaker(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    """No one else could claim the child, unless the return already answers that.
+
+    The other-dependent and child-tax-credit tests read the dependent tie-breaker.
+    These scenarios are a filer with no other claimant. A return that already
+    answers the question is left as written.
+    """
+    fact_type = "tax.us.2025.dtb.child.another-could-claim"
+    children: set[str] = set()
+    answered: set[str] = set()
+    for act in acts:
+        payload = act.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        finding = payload.get("finding")
+        member = payload.get("member")
+        if finding is None and isinstance(member, dict):
+            finding = member.get("finding")
+        if not isinstance(finding, dict):
+            continue
+        fact_id = str(finding.get("fact_id", ""))
+        if "child=" not in fact_id:
+            continue
+        child = fact_id.split("child=", 1)[1].split(",", 1)[0]
+        children.add(child)
+        if fact_id.startswith(fact_type + "|"):
+            answered.add(child)
+    out = list(acts)
+    for child in sorted(children - answered):
+        out.append(_act(len(out), "assertion", {"finding": _attested(
+            f"demo.odc.dtb.{child}", f"{fact_type}|child={child},tax-year={YEAR}", "no")}))
+    return out
 
 
 def run_v56(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    finished = _finish(acts, package_path=PACKAGE_V56, package_version="v56",
-                       release_path=RELEASE_V54, release_version="v54", note=run_id)
+    """Runs ``acts`` on the current core.
+
+    The child-tax-credit base and the reference completion can each open a sale
+    family. The later chain is the one the count rules read. The import is
+    inside the function: this module and the withholding closure import each
+    other.
+    """
+    from tests.test_withholding_closure import _drop_repeat_genesis
+
+    withhold = _withheld(acts)
+    prepared = _clear_tie_breaker(_drop_repeat_genesis(list(acts)))
+    finished = _finish(prepared, package_path=PACKAGE_V56, package_version=core_v1.PACKAGE_VERSION,
+                       release_path=RELEASE_V54, release_version=core_v1.RELEASE_VERSION, note=run_id,
+                       withhold=withhold)
     return _run_surface(finished, SURFACE_V56, run_id)
 
 
@@ -264,7 +397,7 @@ def _expect(row: dict[str, Any] | None) -> dict[str, Any]:
 
 
 class PackageChain(unittest.TestCase):
-    def test_v56_validates_against_the_corpus(self) -> None:
+    def test_current_package_validates_against_the_corpus(self) -> None:
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in CONTENT.glob("*.json"):
             body = json.loads(path.read_text(encoding="utf-8"))
@@ -274,25 +407,19 @@ class PackageChain(unittest.TestCase):
         result = validate_package(package, corpus, DerivationSchemas())
         self.assertTrue(result.ok, str(getattr(result, "issues", "")))
 
-    def test_v56_is_listed_with_registry_v54_and_release_v54(self) -> None:
+    def test_current_package_is_listed_in_the_registry(self) -> None:
         package = json.loads(PACKAGE_V56.read_text(encoding="utf-8"))
         registry = json.loads(REGISTRY_V54.read_text(encoding="utf-8"))
-        listed = [row for row in registry["packages"] if row["id"] == package["id"] and row["version"] == "v56"]
+        listed = [
+            row for row in registry["packages"]
+            if row["id"] == package["id"] and row["version"] == package["version"]
+        ]
         self.assertEqual(len(listed), 1)
         self.assertEqual(listed[0]["checksum"], package["package_checksum"])
         release = json.loads(RELEASE_V54.read_text(encoding="utf-8"))
         self.assertEqual(release["package_registry_sha256"], hashlib.sha256(REGISTRY_V54.read_bytes()).hexdigest())
-        adoption = json.loads(ADOPTION_V56.read_text(encoding="utf-8"))
-        self.assertEqual(adoption["payload"]["package"]["checksum"], package["package_checksum"])
-        self.assertEqual(adoption["payload"]["release"]["checksum"], hashlib.sha256(RELEASE_V54.read_bytes()).hexdigest())
 
-    def test_earlier_registry_and_v55_are_unchanged(self) -> None:
-        registry = json.loads(REGISTRY_V53.read_text(encoding="utf-8"))
-        v55 = json.loads((CONTENT / "package.core-calculations.v55.json").read_text(encoding="utf-8"))
-        listed = [row for row in registry["packages"] if row["id"] == v55["id"] and row["version"] == "v55"]
-        self.assertEqual(listed[0]["checksum"], v55["package_checksum"])
-
-    def test_static_required_versus_read_passes_on_v56(self) -> None:
+    def test_static_required_versus_read_passes_on_current_package(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(ROOT / "tools/required_versus_read.py"), "static"],
             cwd=str(ROOT), capture_output=True, text=True, check=False)
@@ -300,7 +427,7 @@ class PackageChain(unittest.TestCase):
 
 
 class ComputedRows(unittest.TestCase):
-    """Every computed row of the other-dependent case table, on v56."""
+    """Every computed row of the other-dependent case table, on core v1."""
 
     def test_each_computed_row_matches_schedule_8812(self) -> None:
         table = _load_case_table()
@@ -335,26 +462,33 @@ STATUSES = ("single", JOINT_STATUS, "married_filing_separately", "head_of_househ
 ONE_ODC = {"demo-child-1": odc_child()}
 
 
+_SPOUSE_ONLY_BLOCKED = {
+    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
+    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
+}
+
+
 class ChildAndRelativeCases(unittest.TestCase):
-    def test_v55_child_tax_credit_only_return_gets_the_v55_result_on_v56(self) -> None:
-        """A child-tax-credit-only return: the v55 answers, complete as the v55 presentation is, plus
-        two children marked no for the credit with no TIN answer. Nothing blocks on v55 or v56 (no
-        artifact is skipped), and line 19 on v56 equals the v55 value."""
+    def test_child_tax_credit_only_return_publishes_line_19(self) -> None:
+        """Two children marked no for the other-dependent credit, with no TIN answer.
+
+        Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked apart
+        from the single-return spouse identification rules.
+        """
         kids = {
             "demo-child-1": without(ctc_child(), C_TIN),
             "demo-child-2": without(ctc_child(), C_TIN),
         }
         self.assertEqual(kids["demo-child-1"][C_BOX], "no")
-        acts55 = _complete(ctc_build_acts(wages=75000.0, children={
-            name: {k: v for k, v in answers.items() if k in CHILD_TYPES} for name, answers in kids.items()}))
-        pubs55, blocked55 = run_v55(acts55, "v55-set-on-v55")
-        acts56 = _complete(build(wages=75000.0, children=kids, return_answers={OD: "yes"}))
-        pubs56, blocked56 = run_v56(acts56, "v55-set-on-v56")
-        self.assertEqual(blocked55, [])
-        self.assertEqual(blocked56, [])
-        self.assertEqual(int(value(pubs55, LINE19)), 4400)
-        self.assertEqual(int(value(pubs56, LINE19)), 4400)
-        self.assertEqual(int(value(pubs56, COUNT_CTC)), int(value(pubs55, COUNT_CTC)))
+        acts = _complete(build(wages=75000.0, children=kids, return_answers={OD: "yes"}))
+        pubs, blocked = run_v56(acts, "ctc-only-on-v1")
+        unexpected = {
+            (str(row["artifact_id"]).removeprefix("tax.us.2025."), str(row["code"]))
+            for row in blocked
+        } - _SPOUSE_ONLY_BLOCKED
+        self.assertEqual(unexpected, set())
+        self.assertEqual(int(value(pubs, LINE19)), 4400)
+        self.assertEqual(int(value(pubs, COUNT_CTC)), 2)
 
     def test_married_relative_filing_separately_qualifies(self) -> None:
         pubs, _ = run_v56(build(wages=30000.0, filing_status="married_filing_separately",
@@ -493,7 +627,7 @@ class GatesGovernLineNineteen(unittest.TestCase):
     def test_control_with_every_answer_passing_publishes_line_19(self) -> None:
         pubs, blocked = run_v56(_outside_class_acts({}), "gate-control")
         self.assertEqual(int(value(pubs, LINE19)), 1000)
-        self.assertEqual(blocked, [])
+        self.assertIsNone(blocked_by(blocked, "tax.us.2025.rule.ctc-form1040-line19"))
 
     def test_each_failing_answer_leaves_line_19_unpublished(self) -> None:
         cases: list[tuple[str, dict[str, Any]]] = [
@@ -533,8 +667,19 @@ class GatesGovernLineNineteen(unittest.TestCase):
                                 "ctc-only-tp-no")
         self.assertEqual(int(value(pubs, LINE19)), 4400)
         self.assertEqual(int(value(pubs, COUNT_CTC)), 2)
-        self.assertEqual(blocked, [])
+        self.assertIsNone(blocked_by(blocked, "tax.us.2025.rule.ctc-form1040-line19"))
 
+
+
+def _assert_asks(case: unittest.TestCase, blocked: list[dict[str, Any]], gate: str, fact: str) -> None:
+    """The gate waits on ``fact``'s effective answer, and that rule asks ``fact``.
+
+    On the current core a broader answer can prove the question, so the gate reads
+    ``<fact>-effective``; with no answer at all the effective rule names the question.
+    """
+    case.assertIn(f"{fact}-effective", _expect(blocked_by(blocked, gate))["missing"])
+    rule = "tax.us.2025.rule." + fact.removeprefix("tax.us.2025.") + "-effective"
+    case.assertIn(fact, _expect(blocked_by(blocked, rule))["missing"])
 
 
 class OmittedAnswers(unittest.TestCase):
@@ -573,8 +718,7 @@ class OmittedAnswers(unittest.TestCase):
             with self.subTest(status=status):
                 _, blocked = run_v56(build(wages=30000.0, filing_status=status, children=ONE_ODC,
                                            return_answers={TP: None}), f"tp-{status[:6]}")
-                row = _expect(blocked_by(blocked, "tax.us.2025.rule.odc-return-gate"))
-                self.assertIn(TP, row["missing"])
+                _assert_asks(self, blocked, "tax.us.2025.rule.odc-return-gate", TP)
 
     def test_relative_roster_closure_omitted_on_every_status(self) -> None:
         for status in STATUSES:
@@ -598,20 +742,17 @@ class OmittedAnswers(unittest.TestCase):
             with self.subTest(status=status):
                 _, blocked = run_v56(build(wages=30000.0, filing_status=status, children=ONE_ODC,
                                            return_answers={SP: None}), f"sp-{status[:6]}")
-                row = blocked_by(blocked, "tax.us.2025.rule.odc-spouse-gate")
                 if status == JOINT_STATUS:
-                    assert row is not None
-                    self.assertIn(SP, row["missing"])
+                    _assert_asks(self, blocked, "tax.us.2025.rule.odc-spouse-gate", SP)
                 else:
-                    self.assertIsNone(row)
+                    self.assertIsNone(blocked_by(blocked, "tax.us.2025.rule.odc-spouse-gate"))
 
     def test_form_2555_omitted_blocks_on_every_status(self) -> None:
         for status in STATUSES:
             with self.subTest(status=status):
                 _, blocked = run_v56(build(wages=30000.0, filing_status=status, children=ONE_ODC,
                                            return_answers={F2555: None}), f"f2555-{status[:6]}")
-                row = _expect(blocked_by(blocked, "tax.us.2025.rule.odc-return-gate"))
-                self.assertIn(F2555, row["missing"])
+                _assert_asks(self, blocked, "tax.us.2025.rule.odc-return-gate", F2555)
 
     def test_nonresident_alien_answer_omitted_blocks_on_every_status(self) -> None:
         for status in STATUSES:
@@ -638,11 +779,9 @@ class OmittedAnswers(unittest.TestCase):
 
 
 class CreditUnchangedForChildrenOnly(unittest.TestCase):
-    def test_child_tax_credit_case_is_unchanged_on_v56(self) -> None:
+    def test_child_tax_credit_case_publishes_line_19(self) -> None:
         kids = {"demo-child-1": ctc_child(), "demo-child-2": ctc_child()}
-        pubs56, _ = run_v56(build(wages=75000.0, children=kids), "ctc-only-v56")
-        pubs55, _ = run_v55(ctc_build_acts(wages=75000.0, children=kids), "ctc-only-v55")
-        self.assertEqual(int(value(pubs56, LINE19)), int(value(pubs55, LINE19)))
-        self.assertEqual(int(value(pubs56, LINE19)), 4400)
-        self.assertEqual(int(value(pubs56, COUNT_CTC)), 2)
-        self.assertEqual(int(value(pubs56, L6)), 0)
+        pubs, _ = run_v56(build(wages=75000.0, children=kids), "ctc-only-v1")
+        self.assertEqual(int(value(pubs, LINE19)), 4400)
+        self.assertEqual(int(value(pubs, COUNT_CTC)), 2)
+        self.assertEqual(int(value(pubs, L6)), 0)

@@ -228,7 +228,7 @@ class DependentStandardDeductionTrack2Tests(unittest.TestCase):
                     # Spouse age and blindness count only when this footnote is yes.
                     acts = _assert_fact(
                         acts,
-                        "demo.sdd.spouse-separate-condition",
+                        "demo.sdd2.spouse-separate-condition",
                         "tax.us.2025.standard-deduction.spouse-separate-condition",
                         True,
                     )
