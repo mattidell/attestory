@@ -1,9 +1,4 @@
-"""Interest with cents (2025): core v68 admits the line 2b successor and rounds once at the total.
-
-Track 0 (the package validator's successor-graph table) is tested here on the committed core v67
-package; later sections run v67 against v68 through ``live_coordinate_run``. Synthetic ``demo.*``
-data only.
-"""
+"""Taxable interest and Schedule B round at the current line total."""
 
 from __future__ import annotations
 
@@ -17,13 +12,15 @@ from tempfile import TemporaryDirectory
 from typing import Any
 import unittest
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import load_published_citizen_checksums, validate_package
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.runner import ITEMIZATION_TIE_OUT_VIOLATION
 from packages.kernel.findings import FindingModelError
+from tests import core_v1
 from tests import test_collect_closure as cc
 from tests import test_w2g_gambling as w2g
 from tests.test_form_1099_k_income import _handover
@@ -32,21 +29,13 @@ from tests.test_withholding_closure import _strip_closure
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages/content/tax/2025"
-PACKAGE_V67 = CONTENT / "package.core-calculations.v67.json"
-REGISTRY_V65 = CONTENT / "published-packages.v65.json"
-RELEASE_DIR = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases"
-PACKAGE_V68 = CONTENT / "package.core-calculations.v68.json"
-RELEASE_V65 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v65.json"
-RELEASE_V66 = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v66.json"
-SURFACE_V67 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v65.json", CONTENT)
-SURFACE_V68 = PublicationSurface(RELEASE_DIR, CONTENT / "published-packages.v66.json", CONTENT)
 
 P = "tax.us.2025."
 USER = "demo.user.filer-1"
 YEAR = "2025"
+pytestmark = pytest.mark.live
 AGI = P + "income.agi"
 TAXABLE = P + "income.taxable-income"
-REFUND = P + "payments.line35a-refunded"
 TAXABLE_INTEREST_TOTAL = P + "interest.taxable-total"
 LINE_2B = P + "interest.line-2b"
 B1_SUBTOTAL = P + "interest.b1-subtotal"
@@ -73,14 +62,13 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _codes(package: dict[str, Any]) -> set[str]:
-    return _codes_for(package, REGISTRY_V65)
+    return _codes_for(package, core_v1.REGISTRY)
 
 
 def _codes_for(package: dict[str, Any], registry: Path) -> set[str]:
     corpus = _corpus()
-    members = {(m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in package["members"]}
     result = validate_package(
-        copy.deepcopy(package), members, DerivationSchemas(), load_published_citizen_checksums(registry)
+        copy.deepcopy(package), corpus, DerivationSchemas(), load_published_citizen_checksums(registry)
     )
     return {issue.code for issue in result.issues}
 
@@ -90,30 +78,17 @@ def _pin(package: dict[str, Any], member_id: str) -> dict[str, Any]:
 
 
 class SuccessorGraphTable(unittest.TestCase):
-    def test_v67_still_governed_by_the_v38_entry(self) -> None:
-        package = json.loads(PACKAGE_V67.read_text("utf-8"))
-        self.assertEqual(_pin(package, LINE_2B_FIELD)["version"], "v5")
-        self.assertNotIn(GRAPH_CODE, _codes(package))
+    def test_current_package_validates(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
+        self.assertEqual(_codes_for(package, core_v1.REGISTRY), set())
 
-    def test_v67_with_the_v6_field_is_still_refused(self) -> None:
-        package = json.loads(PACKAGE_V67.read_text("utf-8"))
-        _pin(package, LINE_2B_FIELD)["version"] = "v6"
+    def test_current_package_refuses_an_obsolete_line2b_field(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
+        _pin(package, LINE_2B_FIELD)["version"] = "v5"
         self.assertIn(GRAPH_CODE, _codes(package))
 
-    def test_the_committed_v68_package_validates_against_its_entry(self) -> None:
-        package = json.loads(PACKAGE_V68.read_text("utf-8"))
-        self.assertEqual(_pin(package, LINE_2B_FIELD)["version"], "v6")
-        self.assertEqual(_codes_for(package, CONTENT / "published-packages.v66.json"), set())
-
-    def test_a_v68_package_with_the_v5_field_is_refused(self) -> None:
-        package = json.loads(PACKAGE_V67.read_text("utf-8"))
-        package["version"] = "v68"
-        self.assertEqual(_pin(package, LINE_2B_FIELD)["version"], "v5")
-        self.assertIn(GRAPH_CODE, _codes(package))
-
-    def test_a_v68_package_with_another_mix_is_refused(self) -> None:
-        package = json.loads(PACKAGE_V67.read_text("utf-8"))
-        package["version"] = "v68"
+    def test_current_package_refuses_an_obsolete_schedule_b_attachment(self) -> None:
+        package = core_v1.load_content(core_v1.PACKAGE.name)
         _pin(package, "tax.us.2025.rule.attachment.schedule-b")["version"] = "v6"
         self.assertIn(GRAPH_CODE, _codes(package))
 
@@ -124,11 +99,11 @@ from packages.tax.schedule1_adjustments_succession import MIGRATION_ID, SUCCESSO
 
 
 def _with_worksheet(version: str, *, drop: str | None = None) -> Any:
-    """The v67 package with the worksheet pinned at ``version`` (a copy of v3's body), validated
+    """The current package with the worksheet pinned at ``version`` (a copy of its current body), validated
     without the publication registry, which cannot know a version that is not yet published."""
-    package = json.loads(PACKAGE_V67.read_text("utf-8"))
+    package = core_v1.load_content(core_v1.PACKAGE.name)
     corpus = _corpus()
-    body = copy.deepcopy(corpus[(WORKSHEET, "v3")])
+    body = copy.deepcopy(corpus[(WORKSHEET, core_v1.member_version(WORKSHEET))])
     body["version"] = version
     corpus[(WORKSHEET, version)] = body
     for member in package["members"] + package["entrypoints"]:
@@ -143,7 +118,7 @@ def _with_worksheet(version: str, *, drop: str | None = None) -> Any:
 
 class SocialSecuritySuccessionCheck(unittest.TestCase):
     def test_worksheet_v3_and_later_are_accepted(self) -> None:
-        for version in ("v3", "v4", "v10"):
+        for version in (core_v1.member_version(WORKSHEET), "v10"):
             with self.subTest(version=version):
                 result = _with_worksheet(version)
                 self.assertTrue(result.ok, result.issues)
@@ -153,9 +128,9 @@ class SocialSecuritySuccessionCheck(unittest.TestCase):
         self.assertIn(SUCCESSION_CODE, codes)
 
     def test_missing_successor_bundle_or_migration_is_still_refused(self) -> None:
-        codes = {issue.code for issue in _with_worksheet("v4", drop=SUCCESSOR_BUNDLE_ID).issues}
+        codes = {issue.code for issue in _with_worksheet(core_v1.member_version(WORKSHEET), drop=SUCCESSOR_BUNDLE_ID).issues}
         self.assertIn(SUCCESSION_CODE, codes)
-        codes = {issue.code for issue in _with_worksheet("v4", drop=MIGRATION_ID).issues}
+        codes = {issue.code for issue in _with_worksheet(core_v1.member_version(WORKSHEET), drop=MIGRATION_ID).issues}
         self.assertIn(SUCCESSION_CODE, codes)
 
 
@@ -191,12 +166,12 @@ def _numeric(node: Any) -> Any:
     return node
 
 
-def _run(acts: list[dict[str, object]], run_id: str, *, core: str) -> IRun:
-    """Runs the return on core v67 or v68; a base "none" declaration that a recorded member contradicts
+def _run(acts: list[dict[str, object]], run_id: str) -> IRun:
+    """Runs the return on the current core; a base "none" declaration that a recorded member contradicts
     is withdrawn first (as a filer withdraws it by recording the member)."""
     for _ in range(5):
         try:
-            return _run_once(acts, run_id, core=core)
+            return _run_once(acts, run_id)
         except FindingModelError as exc:
             found = re.search(r"contradiction: (\S+) is currently", str(exc))
             if not found:
@@ -205,15 +180,9 @@ def _run(acts: list[dict[str, object]], run_id: str, *, core: str) -> IRun:
     raise AssertionError("too many declaration withdrawals")
 
 
-def _run_once(acts: list[dict[str, object]], run_id: str, *, core: str) -> IRun:
-    if core == "v68":
-        package, release, rel_version, surface = PACKAGE_V68, RELEASE_V66, "v66", SURFACE_V68
-    else:
-        package, release, rel_version, surface = PACKAGE_V67, RELEASE_V65, "v65", SURFACE_V67
-    finished = _finish(
-        copy.deepcopy(acts), package_path=package, package_version=core,
-        release_path=release, release_version=rel_version, note=run_id,
-    )
+def _run_once(acts: list[dict[str, object]], run_id: str) -> IRun:
+    surface = core_v1.SURFACE
+    finished = _finish(copy.deepcopy(acts), note=run_id)
     finished = _handover(finished, surface=surface, reconfirm=True)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
@@ -248,38 +217,19 @@ def _interest(b1: list[float], b3: list[float] | None = None) -> list[dict[str, 
     return acts
 
 
-def _both(acts: list[dict[str, object]], name: str) -> tuple[IRun, IRun]:
-    return _run(acts, f"demo.ic.{name}.v67", core="v67"), _run(acts, f"demo.ic.{name}.v68", core="v68")
-
-
-# Symbols core v68 publishes that v67 did not (a rounded line of its own).
-ADDED_SYMBOLS = (LINE_2B,)
-
-
-def _assert_same_values(case: unittest.TestCase, old: IRun, new: IRun, label: str) -> None:
-    """Every value v67 published is published, unchanged, by v68; v68 adds only line 2b's rounded symbol."""
-    new_values = new.values()
-    added = set(new_values) - set(old.values())
-    case.assertLessEqual(added, set(ADDED_SYMBOLS), label)
-    case.assertEqual({s: v for s, v in new_values.items() if s not in added}, old.values(), label)
-    case.assertEqual(old.blocked_codes(), new.blocked_codes(), label)
-
-
-class WholeDollarReturnsAreUnchanged(unittest.TestCase):
-    def test_interest_in_whole_dollars_is_identical_on_v67_and_v68(self) -> None:
-        for name, acts in (
-            ("none", _interest([])),
-            ("b1", _interest([100.0, 100.0])),
-            ("b1b3", _interest([300.0], [200.0])),
-            ("over1500", _interest([800.0, 800.0])),
+class WholeDollarInterest(unittest.TestCase):
+    def test_line2b_keeps_whole_dollar_interest(self) -> None:
+        for name, amounts, expected in (
+            ("none", ([], []), 0),
+            ("b1", ([100., 100.], []), 200),
+            ("b1b3", ([300.], [200.]), 500),
+            ("over1500", ([800., 800.], []), 1600),
         ):
             with self.subTest(name):
-                old, new = _both(acts, name)
-                _assert_same_values(self, old, new, name)
-                self.assertFalse(_tie_out_blocked(new))
-                if name != "none":
-                    self.assertEqual(new.value(LINE_2B), new.value(TAXABLE_INTEREST_TOTAL))
-                    self.assertEqual(new.value(LINE_2B), old.value(TAXABLE_INTEREST_TOTAL))
+                run = _run(_interest(*amounts), f"demo.interest.{name}")
+                self.assertFalse(_tie_out_blocked(run))
+                self.assertEqual(run.value(LINE_2B), Decimal(expected))
+                self.assertEqual(run.value(TAXABLE_INTEREST_TOTAL), Decimal(expected))
 
 
 def _tie_out_blocked(run: IRun) -> bool:
@@ -300,41 +250,36 @@ class InterestWithCents(unittest.TestCase):
     with base return single, wages 50,000: AGI is 50,000 plus line 2b."""
 
     def test_two_box_1_amounts_of_100_40_round_once(self) -> None:
-        # Below the $1,500 threshold no Schedule B attaches, so nothing ties out on either core;
-        # one family rounds its subtotal once on both, and line 2b is 201 (P0 t3 analogue).
-        old, new = _both(_interest([100.40, 100.40]), "b1pair")
+        # The subtotal retains cents, and the rounded line stays below the Schedule B threshold.
+        new = _run(_interest([100.40, 100.40]), "b1pair")
         self.assertEqual(new.value(B1_SUBTOTAL), D("200.8"))
         self.assertEqual(new.value(LINE_2B), D("201"))
-        self.assertEqual(old.value(TAXABLE_INTEREST_TOTAL), D("201"))
-        self.assertEqual((old.value(AGI), new.value(AGI)), (D("50201"), D("50201")))
+        self.assertEqual(new.value(AGI), D("50201"))
         self.assertEqual(new.value(TAXABLE), D("34451"))
         self.assertNotIn(SCHEDULE_B_DISPOSITION, new.pubs)
 
     def test_d1_box_1_and_box_3(self) -> None:
-        old, new = _both(_interest([100.40], [100.40]), "d1")
-        self.assertEqual(old.value(TAXABLE_INTEREST_TOTAL), D("200"))  # 100 + 100, each rounded first
+        new = _run(_interest([100.40], [100.40]), "d1")
         self.assertEqual(new.value(LINE_2B), D("201"))  # round(200.80)
-        self.assertEqual((old.value(AGI), new.value(AGI)), (D("50200"), D("50201")))
+        self.assertEqual(new.value(AGI), D("50201"))
         self.assertFalse(_tie_out_blocked(new), new.blocked_codes())
 
     def test_d2_two_halves(self) -> None:
-        old, new = _both(_interest([100.50], [100.50]), "d2")
-        self.assertEqual(old.value(TAXABLE_INTEREST_TOTAL), D("202"))  # 101 + 101
+        new = _run(_interest([100.50], [100.50]), "d2")
         self.assertEqual(new.value(LINE_2B), D("201"))  # round(201.00)
-        self.assertEqual((old.value(AGI), new.value(AGI)), (D("50202"), D("50201")))
+        self.assertEqual(new.value(AGI), D("50201"))
 
     def test_d3_a_nominee_adjustment(self) -> None:
         acts = _with_nominee([300.60], 100.40)
-        old, new = _both(acts, "d3")
-        self.assertEqual(old.value(TAXABLE_INTEREST_TOTAL), D("201"))  # 301 - 100
+        new = _run(acts, "d3")
         self.assertEqual(new.value(TAXABLE_INTEREST_TOTAL), D("200.2"))  # 300.60 - 100.40
         self.assertEqual(new.value(LINE_2B), D("200"))
-        self.assertEqual((old.value(AGI), new.value(AGI)), (D("50201"), D("50200")))
+        self.assertEqual(new.value(AGI), D("50200"))
         self.assertFalse(_tie_out_blocked(new), new.blocked_codes())
 
     def test_the_schedule_b_threshold_reads_the_rounded_figure(self) -> None:
-        below = _run(_interest([1500.40]), "thr.below", core="v68")
-        above = _run(_interest([1500.50]), "thr.above", core="v68")
+        below = _run(_interest([1500.40]), "thr.below")
+        above = _run(_interest([1500.50]), "thr.above")
         self.assertEqual(below.value(POSITIVE_TOTAL), D("1500"))
         self.assertEqual(above.value(POSITIVE_TOTAL), D("1501"))
         self.assertNotIn(SCHEDULE_B_DISPOSITION, below.pubs)
@@ -342,73 +287,19 @@ class InterestWithCents(unittest.TestCase):
         self.assertFalse(_tie_out_blocked(above), above.blocked_codes())
 
     def test_over_the_threshold_with_cents(self) -> None:
-        old, new = _both(_interest([800.40, 800.40]), "t3")
-        self.assertTrue(_tie_out_blocked(old))
+        new = _run(_interest([800.40, 800.40]), "t3")
+        self.assertFalse(_tie_out_blocked(new))
         self.assertEqual(new.value(B1_SUBTOTAL), D("1600.8"))
         self.assertEqual(new.value(LINE_2B), D("1601"))
         self.assertIn(SCHEDULE_B_DISPOSITION, new.pubs)
 
 
-def _pins(package: dict[str, Any]) -> set[tuple[str, str]]:
-    return {(m["id"], m["version"]) for m in package["members"]}
-
-
-class Packages(unittest.TestCase):
-    def test_the_change_set_is_the_whole_package_delta(self) -> None:
-        old = json.loads(PACKAGE_V67.read_text("utf-8"))
-        new = json.loads(PACKAGE_V68.read_text("utf-8"))
-        self.assertEqual(new["version"], "v68")
-        replaced = {
-            "form1040.line-2b": ("v5", "v6"), "rule.form1040-line9": ("v7", "v8"),
-            "rule.ss-benefits-worksheet": ("v3", "v4"), "rule.eic-investment-income": ("v1", "v2"),
-            "rule.interest-positive-total": ("v1", "v2"),
-        }
-        for name in (
-            "f1099int-b1", "f1099int-b3", "f1099int-b10", "f1099oid", "f1099oid-b5", "non-form-interest",
-            "form1065-k1-box5", "scheduleb-adjustment.nominee", "scheduleb-adjustment.abp-adjustment",
-        ):
-            replaced[f"rule.{name}-subtotal"] = ("v2", "v3")
-        self.assertEqual(_pins(old) - _pins(new), {(P + k, v[0]) for k, v in replaced.items()})
-        self.assertEqual(
-            _pins(new) - _pins(old),
-            {(P + k, v[1]) for k, v in replaced.items()} | {(P + "rule.form1040-line2b-rounded", "v1")},
-        )
-
-    def test_the_registry_only_adds(self) -> None:
-        def entries(path: Path, key: str) -> dict[tuple[str, str], str]:
-            return {(e["id"], e["version"]): e["checksum"] for e in json.loads(path.read_text("utf-8"))[key]}
-
-        for key in ("citizens", "packages"):
-            old = entries(REGISTRY_V65, key)
-            new = entries(CONTENT / "published-packages.v66.json", key)
-            self.assertEqual({k: v for k, v in new.items() if k in old}, old, key)
-        added = set(entries(CONTENT / "published-packages.v66.json", "citizens")) - set(entries(REGISTRY_V65, "citizens"))
-        self.assertEqual(len(added), 15)
-        self.assertEqual(
-            set(entries(CONTENT / "published-packages.v66.json", "packages")) - set(entries(REGISTRY_V65, "packages")),
-            {("tax.us.2025.package.core-calculations", "v68")},
-        )
-
-    def test_release_v66_pins_registry_v66_and_the_companion_declaration_is_v67s(self) -> None:
-        import hashlib
-        from packages.tax.loader import domain_package_companion_declarations
-
-        release = json.loads(RELEASE_V66.read_text("utf-8"))
-        self.assertEqual(release["version"], "v66")
-        self.assertEqual(
-            release["package_registry_sha256"],
-            hashlib.sha256((CONTENT / "published-packages.v66.json").read_bytes()).hexdigest(),
-        )
-        declarations = domain_package_companion_declarations()
-        core = "tax.us.2025.package.core-calculations"
-        self.assertEqual(declarations[(core, "v68")], declarations[(core, "v67")])
-
-
 class ClosureRegression(unittest.TestCase):
-    def test_nothing_new_is_flagged_by_the_closure_survey(self) -> None:
+    def test_interest_collects_have_closure_authority(self) -> None:
         from tests.test_collect_closure_regression import _flagged
 
-        self.assertEqual(_flagged(PACKAGE_V68), _flagged(PACKAGE_V67))
+        unguarded = _flagged(core_v1.PACKAGE)
+        self.assertFalse({pin for pin in unguarded if "interest" in str(pin)})
 
 
 if __name__ == "__main__":

@@ -63,3 +63,21 @@ age scenario leaves the age answer out of completion.
 
 - `test_nominee_consequences_live.py` renames the package reachability check and retargets the legacy/current coexistence case. Both local reductions retain their own provenance while line 2b blocks on the conflicting routes.
 - The two integration modules adopt the current registered graph and keep testing aggregate ownership, attachment linkage, stale findings, and punctuation in identities. `test_current_core_package_registry_release_and_graph_are_coherent` and the renamed current-package negative checks use the registered current worksheet and Schedule B members. The field-binding case is now `test_i12_line2b_field_binds_the_current_amount`, and verifies the rounded line 2b publication alongside the precise taxable-interest total. The missing Part III case withholds both answers.
+
+## Social Security worksheet, exempt-interest dividends, and interest cents
+
+| Test | Change | Reason and coverage |
+| --- | --- | --- |
+| `test_ssa_no_activity_line6b_track1.py::TestDependencyCostWitness::test_worksheet_v1_already_required_line2a_total` | Retired | Loaded a removed worksheet citizen. The current dependency and omission checks still require line 2a. |
+| `test_form1099div_box12_line2a.py::CitizenContractCases::test_historical_residual_v2_still_has_12` | Retired | Verified a removed residual. The package validation test injects property 12 on the current residual and still rejects the mixed graph. |
+| `test_form1099div_box12_line2a.py::CitizenContractCases::test_historical_package_and_universe_bytes_unchanged` | Retired | Loaded removed publication files. The current universe and registered package are checked directly. |
+| `test_form1099div_box12_line2a.py::CompatibilityCases::test_n11_v15_historical_package_still_validates` | Retired | Exercised a removed core. Current registry and graph validation remain. |
+| `test_interest_cents.py::SuccessorGraphTable::test_v67_still_governed_by_the_v38_entry` | Retired | Checked the authority map of a removed core. The current validation and stale-member refusals are retained. |
+| `test_interest_cents.py::SuccessorGraphTable::test_v67_with_the_v6_field_is_still_refused` | Retired | Checked the older half of the removed graph matrix. The current core tests still reject stale field and attachment pins. |
+| `test_interest_cents.py::Packages::test_the_change_set_is_the_whole_package_delta` | Retired | Compared old package member lists. |
+| `test_interest_cents.py::Packages::test_the_registry_only_adds` | Retired | Compared removed registry snapshots. |
+| `test_interest_cents.py::Packages::test_release_v66_pins_registry_v66_and_the_companion_declaration_is_v67s` | Retired | Compared the old release and companion declarations. The current nominee integration covers registry, release and package checksum agreement. |
+
+- The renamed SSA nonempty worksheet test checks the numeric outcomes of each current case. The interest case is 23,400 because the current worksheet uses rounded line 2b. The provenance test checks the resulting effective bindings and Schedule 1 successors. The two renamed unclosed-family tests check both the upstream line 6a and family as missing. Reclosing a late member activates the worksheet dependencies, one of which the current broader answer can prove.
+- The renamed dividend residual and universe checks reflect that box 7 is now composable and only boxes 3 and 5 remain in the residual. The current package validation replaces the v17 check. When the filer reports Form 1099-INT tax-exempt interest, line 2a now reads the known closed box 8 family and publishes the 80 from the dividend statement. The other negative cases still block and the absent companion still refuses the run.
+- `test_interest_cents.py` renames the registered graph and stale-pin checks. `WholeDollarInterest::test_line2b_keeps_whole_dollar_interest` preserves all four whole-dollar controls with explicit arithmetic. The cents and threshold cases preserve the precise subtotals and single rounded line. `test_interest_collects_have_closure_authority` checks the current interest collections with the closure survey.
