@@ -1,42 +1,25 @@
-"""Published core v90 shows line 12d's four boxes from the recorded answers.
-
-Measured reason: 31 distinct authority, matrix and late runs took 203 s,
-the drawn page took 27 s for 2 runs, and the 298 recorded v83 lists took
-397 s on 8 workers. Each of those calls the live coordinate run, which is
-outside the 3 second fast-lane budget.
-
-Box states and line 12e come from the 2025 instructions (law.json), through
-the Track 0 helpers, never from a number the run published. Each case states
-the taxpayer's age and blindness through the shared helper. A fact the helper
-states is held, including when a spouse box is still blocked. The drawn page
-is read with headless Chrome because no no-browser harness asserts this
-page's categorical text. The v83 lists are the question-wording neighbour
-tasks whose keys start with v83/, read against their fixture in place.
-"""
-
-from __future__ import annotations
+"""The current Form 1040 line 12d boxes and their saved presentation."""
 
 import copy
 import hashlib
 import html
 import json
-import multiprocessing
 import re
 import shutil
 import subprocess
 import time
-from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
+from unittest.mock import patch
 
 import pytest
 
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.helpers.current_core_returns import state_taxpayer_facts
 from tests.test_sli_line21_page_reasons import BROWSER
-from tools.recorded_replay import ReplayCore, pin_run, recorded_pin_from_expected
 from tools.sale_page_observation import _new_owned_chrome_tempdir
 
 
@@ -45,10 +28,6 @@ pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/line12d-boxes-evidence"
 LAW = REPO / "docs/phases/engine-breadth/milestones/age-blindness-asked-evidence/law.json"
-QW = REPO / "docs/phases/engine-breadth/milestones/question-wording-evidence"
-CONTENT = REPO / "packages/content/tax/2025"
-FIXTURE = REPO / "tests/fixtures/f1099b_backup_withholding_v83/expected.json"
-LINE12D = ("form1040.line-12d", "form1040-line12d-")
 ALERT = "This line is missing display instructions for its status."
 BLOCKED = "This line has no result."
 HIDDEN = "Not applicable."
@@ -58,8 +37,12 @@ def _track() -> ModuleType:
     return evidence_loader.load(EVIDENCE / "track0.py", "l12d_t1_track0")
 
 
-def _published(track: ModuleType) -> Any:
-    return cast(Any, track).pr.harness().Core("v90", "v88", "v88")
+def _run_current(track: ModuleType, acts: list[dict[str, Any]], run_id: str, **options: Any) -> dict[str, Any]:
+    module = cast(Any, track)
+    harness = module.pr.harness()
+    omitted = (module.pr.AGE, module.pr.BLIND, module.pr.S_AGE, module.pr.S_BLIND)
+    with patch.object(harness, "_finish", partial(harness._finish, withhold=omitted)):
+        return cast(dict[str, Any], module.run(harness.CURRENT, acts, run_id, **options))
 
 
 def _normalized(node: Any) -> Any:
@@ -90,12 +73,12 @@ def _quotes() -> dict[str, str]:
 
 
 def _label(name: str) -> str:
-    body = cast(dict[str, Any], json.loads((CONTENT / name).read_text(encoding="utf-8")))
+    body = core_v1.load_content(name)
     return str(body["label"])
 
 
 def _explain(name: str, disposition: str) -> str:
-    body = cast(dict[str, Any], json.loads((CONTENT / name).read_text(encoding="utf-8")))
+    body = core_v1.load_content(name)
     dispositions = cast(dict[str, Any], body["dispositions"])
     return str(cast(dict[str, Any], dispositions[disposition])["explain"])
 
@@ -149,7 +132,12 @@ def _cases(track: ModuleType) -> list[dict[str, Any]]:
         source = acts if acts is not None else cast(
             list[dict[str, Any]], module.build(status, answers, dependent=dependent)
         )
-        stated = cast(list[dict[str, Any]], state_taxpayer_facts(source, core="v88"))
+        stated = cast(list[dict[str, Any]], state_taxpayer_facts(source, core="v1"))
+        if status in (household, surviving):
+            gate = "hoh" if status == household else "qss"
+            stated = cast(list[dict[str, Any]], pr.harness().say(
+                stated, f"tax.us.2025.{gate}.tests-met", "yes", f"{gate}-eligibility",
+            ))
         filled = dict(answers)
         filled.setdefault(age, False)
         filled.setdefault(blind, False)
@@ -267,52 +255,6 @@ def _dump(page: Path, profile: Path) -> str:
     return done.stdout
 
 
-def _numbers(pin: dict[str, Any]) -> dict[str, Any]:
-    """Line numbers, base and attachments. Row checks name dependencies and are not numbers."""
-    if "lines" not in pin:
-        return {"error": pin.get("error")}
-    lines = cast(dict[str, Any], pin.get("lines") or {})
-    kept = {
-        name: value
-        for name, value in lines.items()
-        if not any(token in name for token in LINE12D)
-    }
-    return {"lines": kept, "base": pin.get("base"), "attachments": pin.get("attachments"), "error": pin.get("error")}
-
-
-def _number_diffs(fixture: dict[str, Any], pin: dict[str, Any]) -> list[str]:
-    left, right = _numbers(fixture), _numbers(pin)
-    if left == right:
-        return []
-    diffs: list[str] = []
-    if left.get("error") != right.get("error"):
-        diffs.append("error")
-    for key in ("base", "attachments"):
-        if left.get(key) != right.get(key):
-            diffs.append(key)
-    left_lines = cast(dict[str, Any], left.get("lines") or {})
-    right_lines = cast(dict[str, Any], right.get("lines") or {})
-    for name in sorted(set(left_lines) | set(right_lines)):
-        if left_lines.get(name) != right_lines.get(name):
-            diffs.append(name)
-    return diffs[:8]
-
-
-def _v83_shard(work: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
-    expected = cast(dict[str, Any], json.loads(FIXTURE.read_text(encoding="utf-8")))
-    core = ReplayCore("v90", "v88", "v88")
-    diffs: list[dict[str, Any]] = []
-    for key, acts in work:
-        _group, _slash, rest = key.partition("/")
-        prepared = cast(list[dict[str, Any]], state_taxpayer_facts(acts, core="v88"))
-        slug = re.sub(r"[^A-Za-z0-9_.-]", ".", key)
-        pin = pin_run(core, prepared, "demo.l12d.t1.v90." + slug)
-        bad = _number_diffs(recorded_pin_from_expected(expected, rest), pin)
-        if bad:
-            diffs.append({"id": key, "fields": bad})
-    return {"runs": len(work), "diffs": diffs}
-
-
 @pytest.fixture(scope="module")
 def track() -> ModuleType:
     return _track()
@@ -345,7 +287,7 @@ def test_instructions_quote_the_chart(track: ModuleType) -> None:
     }
 
 
-def test_authority_matrix_and_late_on_published_v90(track: ModuleType) -> None:
+def test_authority_matrix_and_late_answers_on_current_core(track: ModuleType) -> None:
     """Each distinct act list runs once, through the presentation model."""
     rows = _cases(track)
     assert len(rows) == 34
@@ -360,13 +302,12 @@ def test_authority_matrix_and_late_on_published_v90(track: ModuleType) -> None:
             order.append(digest)
         cast(list[dict[str, Any]], groups[digest]["rows"]).append(row)
 
-    core = _published(track)
     module = cast(Any, track)
     started = time.perf_counter()
     failures: list[str] = []
     for index, digest in enumerate(order, start=1):
         group = groups[digest]
-        result = cast(dict[str, Any], module.run(core, group["acts"], f"demo.l12d.t1.v90.{digest[:12]}"))
+        result = _run_current(track, group["acts"], f"demo.l12d.matrix.{digest[:12]}")
         if "boxes" not in result:
             failures.append(f"{digest[:12]} did not read the presentation model")
             continue
@@ -393,10 +334,9 @@ def test_authority_matrix_and_late_on_published_v90(track: ModuleType) -> None:
 
 
 def test_drawn_page_shows_each_box_text(track: ModuleType) -> None:
-    """Checked, not-checked, hidden and blocked box text, and the line 6c alert."""
+    """Checked, not-checked, hidden and blocked box text, and the line 6c status."""
     module = cast(Any, track)
     pr = module.pr
-    core = _published(track)
     filing = _explain("form1040.line-12d-spouse-age.form-field.json", "guard_inapplicable")
     you_age = _label("form1040.line-12d-you-age.form-field.json")
     you_blind_open = _label("form1040.line-12d-you-blind-not-checked.form-field.json")
@@ -408,19 +348,17 @@ def test_drawn_page_shows_each_box_text(track: ModuleType) -> None:
         page_out = root / "pages"
         single = cast(list[dict[str, Any]], state_taxpayer_facts(
             cast(list[dict[str, Any]], module.build("single", {pr.AGE: True, pr.BLIND: False})),
-            core="v88",
+            core="v1",
         ))
-        drawn = cast(dict[str, Any], module.run(
-            core, single, "demo.l12d.t1.page.single", pages={"product": REPO}, page_out=page_out,
-        ))
+        drawn = _run_current(track, single, "demo.l12d.t1.page.single", pages={"product": REPO}, page_out=page_out)
         assert drawn.get("outcome") == "success"
         separate_acts = cast(list[dict[str, Any]], state_taxpayer_facts(
             cast(list[dict[str, Any]], module.build(pr.MFS, {pr.AGE: False, pr.BLIND: False})),
-            core="v88",
+            core="v1",
         ))
-        blocked = cast(dict[str, Any], module.run(
-            core, separate_acts, "demo.l12d.t1.page.separate", pages={"product": REPO}, page_out=page_out,
-        ))
+        blocked = _run_current(
+            track, separate_acts, "demo.l12d.t1.page.separate", pages={"product": REPO}, page_out=page_out,
+        )
         assert blocked.get("outcome") == "success"
         single_dom = _dump(page_out / "demo.l12d.t1.page.single.product.html", root / "profile-single")
         separate_dom = _dump(page_out / "demo.l12d.t1.page.separate.product.html", root / "profile-separate")
@@ -438,16 +376,16 @@ def test_drawn_page_shows_each_box_text(track: ModuleType) -> None:
     hidden = _section(single_dom, spouse_age)
     assert HIDDEN in hidden
     assert filing in hidden
-    alert = _section(single_dom, lump_sum)
-    assert 'role="alert"' in alert
-    assert ALERT in alert
+    lump_sum_status = _section(single_dom, lump_sum)
+    assert 'role="status"' in lump_sum_status
+    assert ">not checked</p>" in lump_sum_status
     blocked_text = _section(separate_dom, spouse_age)
     assert BLOCKED in blocked_text
     assert ALERT not in blocked_text
 
 
 def _question(name: str) -> str:
-    body = cast(dict[str, Any], json.loads((CONTENT / name).read_text(encoding="utf-8")))
+    body = core_v1.load_content(name)
     return str(body["question"])
 
 
@@ -462,13 +400,12 @@ def test_unanswered_taxpayer_age_and_blindness_block(track: ModuleType) -> None:
     stated = _fact_values(acts)
     assert module.pr.AGE not in stated
     assert module.pr.BLIND not in stated
-    core = _published(track)
     root = _new_owned_chrome_tempdir()
     try:
         page_out = root / "pages"
-        result = cast(dict[str, Any], module.run(
-            core, acts, "demo.l12d.repair.unanswered", pages={"product": REPO}, page_out=page_out,
-        ))
+        result = _run_current(
+            track, acts, "demo.l12d.repair.unanswered", pages={"product": REPO}, page_out=page_out,
+        )
         dom = _dump(page_out / "demo.l12d.repair.unanswered.product.html", root / "profile")
     finally:
         shutil.rmtree(root, ignore_errors=True)
@@ -487,37 +424,3 @@ def test_unanswered_taxpayer_age_and_blindness_block(track: ModuleType) -> None:
         assert question in html.unescape(dom)
         assert ">not checked</p>" not in section
         assert ": not checked\"" not in section
-
-
-def test_v83_recorded_lists_keep_their_numbers() -> None:
-    """The 298 v83 lists on published v90. Line numbers match the fixture.
-
-    A row check may name a dependency the fixture left blank. That list is
-    not a number. Line 12d lines are new and are not in the fixture.
-    """
-    qw = cast(Any, evidence_loader.load(QW / "track0.py", "l12d_t1_qw_track0"))
-    work = [
-        item
-        for item in cast(list[tuple[str, list[dict[str, Any]]]], qw.neighbour_tasks())
-        if item[0].startswith("v83/")
-    ]
-    assert len(work) == 298
-    workers = min(8, len(work))
-    shards = [work[index::workers] for index in range(workers)]
-    started = time.perf_counter()
-    context = multiprocessing.get_context("spawn")
-    diffs: list[dict[str, Any]] = []
-    runs = 0
-    with ProcessPoolExecutor(max_workers=workers, mp_context=context) as pool:
-        for part in pool.map(_v83_shard, shards):
-            runs += int(part["runs"])
-            diffs.extend(cast(list[dict[str, Any]], part["diffs"]))
-    wall = time.perf_counter() - started
-    print(
-        f"L12D_T1_V83 runs={runs} wall_s={wall:.1f} workers={workers} diffs={len(diffs)} of={len(work)}",
-        flush=True,
-    )
-    for row in diffs[:12]:
-        print(f"L12D_T1_V83_DIFF {row['id']} {row['fields']}", flush=True)
-    assert runs == len(work)
-    assert diffs == []

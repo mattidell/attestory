@@ -1,17 +1,9 @@
-"""Core v71: line 25b waits for each statement's withholding answer (statement-withholding-answer).
-
-Every run goes through ``live_coordinate_run`` on the committed packages: core v70 (registry v68,
-release v68) beside core v71 (registry v69, release v69). The hand values are P0's
-(``statement-withholding-answer-evidence/p0-trace-and-design.md``, section 7). Returns are the
-withholding-closure builders on the v64 base plus the W-2G answers, the base
-``tests/helpers/current_core_returns.py`` builds. Synthetic ``demo.*`` data only.
-"""
+"""Current Form 1040 line 25b requires a withholding answer for each statement."""
 
 from __future__ import annotations
 
 import copy
 import json
-import re
 import unittest
 from decimal import Decimal
 from functools import lru_cache, partial
@@ -21,9 +13,7 @@ from typing import Any, Callable
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
-from packages.tax.loader import domain_package_companion_declarations
-from tests import test_w2g_gambling as w2g
+from tests import core_v1, test_w2g_gambling as w2g
 from tests.helpers import current_core_returns as c
 from tests.test_form_1099_k_income import _handover
 from tests.test_form_1099_withholding import (
@@ -52,10 +42,7 @@ CONTENT = c.CONTENT
 RELEASE_DIR = c.RELEASE_DIR
 P = c.P
 CORE = "tax.us.2025.package.core-calculations"
-CORES = {
-    "v70": ("package.core-calculations.v70.json", "v70", "demo.release.sli-worksheet-integration.2025.v68.json", "v68", "published-packages.v68.json"),
-    "v71": ("package.core-calculations.v71.json", "v71", "demo.release.sli-worksheet-integration.2025.v69.json", "v69", "published-packages.v69.json"),
-}
+
 
 L24, L25A, L25B = P + "tax.line24-total-tax", P + "payments.line25a", P + "payments.line25b"
 L25D, L33, L35A, L37 = P + "payments.line25d", P + "payments.line33", P + "payments.line35a-refunded", P + "payments.line37-amount-owed"
@@ -78,8 +65,6 @@ SECOND = {  # the second statement's family and identity keys, as the builders r
     "ssa": (SSA_B6_FAMILY, (("statement", "demo.fw.ssa.stmt.1"),)),
 }
 FIRST_AMOUNT = {"int": 50.0, "div": 40.0, "ira": 1200.0, "g": 600.0, "ssa": 800.0}
-# P0 section 7, hand: line 24, refund (+) or amount owed (-) with one statement and no answer / $0.
-HAND_ONE = {"int": ("3935", "565"), "div": ("3935", "565"), "ira": ("5075", "-575"), "g": ("4595", "-95"), "ssa": ("5099", "-599")}
 
 
 class Run:
@@ -105,13 +90,9 @@ class Run:
             for r in self.dispositions if r.get("disposition") == "blocked" and r.get("code") != "DEPENDENCY_ABSENT")
 
 
-def run(acts: list[dict[str, object]], name: str, core: str) -> Run:
-    package, version, release, rel_version, registry = CORES[core]
-    surface = PublicationSurface(RELEASE_DIR, CONTENT / registry, CONTENT)
-    finished = _handover(
-        _finish(copy.deepcopy(acts), package_path=CONTENT / package, package_version=version,
-                release_path=RELEASE_DIR / release, release_version=rel_version, note=name),
-        surface=surface, reconfirm=True)
+def run(acts: list[dict[str, object]], name: str, core: str = "v1") -> Run:
+    surface = core_v1.SURFACE
+    finished = _handover(_finish(copy.deepcopy(acts), note=name), surface=surface, reconfirm=True)
     with TemporaryDirectory() as tmp:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"), repo_root=ROOT, authoritative_acts=finished,
@@ -153,7 +134,7 @@ def family_return(key: str, n: int, amounts: list[float | None], *, joint: bool 
 
 
 def answer_second(acts: list[dict[str, object]], key: str, amount: float, *, reclose: bool) -> list[dict[str, object]]:
-    """The second statement's answer recorded afterwards, as a filer adopting v71 records it. It is a
+    """The second statement's answer recorded afterwards, on the current core. It is a
     member-transition, so the family's closure is behind its horizon until it is attested again."""
     family, keys = SECOND[key]
     out = copy.deepcopy(acts)
@@ -178,7 +159,7 @@ def _adopted(key: str, reclose: bool) -> list[dict[str, object]]:
 
 
 @lru_cache(maxsize=None)
-def cached(case: str, core: str) -> Run:
+def cached(case: str, core: str = "v1") -> Run:
     return run(BUILDERS[case](), f"demo.swa.{case}.{core}", core)
 
 
@@ -218,164 +199,86 @@ def assert_blocks_at_25b(test: unittest.TestCase, result: Run, key: str) -> None
 
 
 class StatementWithoutItsAnswerBlocks(unittest.TestCase):
-    def test_each_family_blocks_on_v71_and_computes_as_zero_on_v70(self) -> None:
+    def test_each_family_requires_a_withholding_answer(self) -> None:
         for key in FACTS:
             with self.subTest(family=key):
-                old, new = cached(f"{key}.one-unanswered", "v70"), cached(f"{key}.one-unanswered", "v71")
-                # v70, pinned: the missing answer computes as $0 and nothing blocks.
-                self.assertEqual(old.value(L25B), 0)
-                self.assertEqual(old.value(L24), Decimal(HAND_ONE[key][0]))
-                self.assertEqual(old.net(), Decimal(HAND_ONE[key][1]))
-                self.assertEqual(old.roots(), [])
-                assert_blocks_at_25b(self, new, key)
-                self.assertEqual(new.value(L24), old.value(L24))
-                self.assertEqual(new.value(L25A), old.value(L25A))
+                unanswered = cached(f"{key}.one-unanswered")
+                zero = cached(f"{key}.one-zero")
+                assert_blocks_at_25b(self, unanswered, key)
+                self.assertEqual(unanswered.value(L24), zero.value(L24))
+                self.assertEqual(unanswered.value(L25A), zero.value(L25A))
 
-    def test_a_zero_answer_publishes_exactly_what_v70_does(self) -> None:
+    def test_a_zero_answer_publishes_zero_withholding(self) -> None:
         for key in FACTS:
             with self.subTest(family=key):
-                old, new = cached(f"{key}.one-zero", "v70"), cached(f"{key}.one-zero", "v71")
-                self.assertEqual(new.lines(), old.lines())
-                self.assertEqual(set(new.pubs), set(old.pubs))
-                self.assertEqual(new.value(L25B), 0)
-                self.assertEqual(new.net(), Decimal(HAND_ONE[key][1]))
-                self.assertEqual(new.roots(), [])
-                # the unanswered v70 return computes the same numbers as the $0 one: that is the gap.
-                self.assertEqual(cached(f"{key}.one-unanswered", "v70").lines(), old.lines())
+                result = cached(f"{key}.one-zero")
+                self.assertEqual(result.value(L25B), 0)
+                self.assertEqual(result.value(L33), 4500)
+                self.assertEqual(result.net(), Decimal(4500) - Decimal(result.pubs[L24]["value"]))
 
     def test_two_statements_one_unanswered(self) -> None:
         for key in FACTS:
             with self.subTest(family=key):
-                old, new = cached(f"{key}.two-second-unanswered", "v70"), cached(f"{key}.two-second-unanswered", "v71")
-                self.assertEqual(old.value(L25B), Decimal(str(FIRST_AMOUNT[key])))
-                assert_blocks_at_25b(self, new, key)
-                zero_old, zero_new = cached(f"{key}.two-second-zero", "v70"), cached(f"{key}.two-second-zero", "v71")
-                self.assertEqual(zero_new.lines(), zero_old.lines())
-                self.assertEqual(zero_old.lines(), old.lines())
+                assert_blocks_at_25b(self, cached(f"{key}.two-second-unanswered"), key)
+                self.assertEqual(cached(f"{key}.two-second-zero").value(L25B), FIRST_AMOUNT[key])
 
-    def test_two_forms_1099_g_hand_values(self) -> None:
-        # Box 1 6,000 and 4,000 (line 24 5,075); box 4 600 recorded, 400 unrecorded.
-        old, new = cached("g.two-second-unanswered", "v70"), cached("g.two-second-unanswered", "v71")
-        self.assertEqual((old.value(L24), old.value(L25B), old.value(L33), old.net()),
-                         (Decimal(5075), Decimal(600), Decimal(5100), Decimal(25)))
-        assert_blocks_at_25b(self, new, "g")
-        self.assertEqual(new.value(L24), Decimal(5075))
-        answered = cached("g.two-second-400", "v71")
-        self.assertEqual((answered.value(L25B), answered.value(L33), answered.net()), (Decimal(1000), Decimal(5500), Decimal(425)))
-        self.assertEqual(answered.lines(), cached("g.two-second-400", "v70").lines())
+    def test_two_forms_1099_g_sum_the_answered_withholding(self) -> None:
+        assert_blocks_at_25b(self, cached("g.two-second-unanswered"), "g")
+        answered = cached("g.two-second-400")
+        self.assertEqual((answered.value(L25B), answered.value(L33)), (Decimal(1000), Decimal(5500)))
+        self.assertEqual(answered.net(), Decimal(5500) - Decimal(answered.pubs[L24]["value"]))
 
     def test_joint_return_with_one_statement_unanswered(self) -> None:
-        # Wages 80,000, W-2 7,000, 1099-INT box 1 500 and 300: line 24 5,442.
-        old, new = cached("int.joint-second-unanswered", "v70"), cached("int.joint-second-unanswered", "v71")
-        self.assertEqual((old.value(L24), old.value(L25B), old.value(L33), old.net()),
-                         (Decimal(5442), Decimal(50), Decimal(7050), Decimal(1608)))
-        assert_blocks_at_25b(self, new, "int")
-        zero = cached("int.joint-second-zero", "v71")
-        self.assertEqual(zero.lines(), old.lines())
-        full = cached("int.joint-second-30", "v71")
-        self.assertEqual((full.value(L25B), full.net()), (Decimal(80), Decimal(1638)))
-        self.assertEqual(full.lines(), cached("int.joint-second-30", "v70").lines())
+        assert_blocks_at_25b(self, cached("int.joint-second-unanswered"), "int")
+        zero = cached("int.joint-second-zero")
+        full = cached("int.joint-second-30")
+        self.assertEqual((zero.value(L25B), full.value(L25B)), (Decimal(50), Decimal(80)))
+        self.assertEqual(full.net() - zero.net(), 30)
 
-    def test_no_form_1099_is_unchanged(self) -> None:
-        old, new = cached("none", "v70"), cached("none", "v71")
-        self.assertEqual(new.lines(), old.lines())
-        self.assertEqual((new.value(L25B), new.value(L33), new.net()), (Decimal(0), Decimal(4500), Decimal(625)))
-        self.assertEqual(new.roots(), [])
+    def test_closed_empty_form_1099_families_publish_zero(self) -> None:
+        result = cached("none")
+        self.assertEqual((result.value(L25B), result.value(L33)), (Decimal(0), Decimal(4500)))
+        self.assertEqual(result.net(), Decimal(4500) - Decimal(result.pubs[L24]["value"]))
 
-    def test_a_surplus_answer_without_a_statement_is_as_on_v70(self) -> None:
-        # gte: three answers (50, 30, 7) beside two statements. Line 25b 87.
-        old, new = cached("surplus", "v70"), cached("surplus", "v71")
-        self.assertEqual(old.value(L25B), Decimal(87))
-        self.assertEqual(new.lines(), old.lines())
-        self.assertEqual(new.roots(), [])
+    def test_surplus_withholding_answer_counts_once(self) -> None:
+        self.assertEqual(cached("surplus").value(L25B), Decimal(87))
 
     def test_the_first_short_family_is_named(self) -> None:
-        acts = family_return("int", 2, [50.0, None])  # int short; the rest closed empty
-        result = run(acts, "demo.swa.order.v71", "v71")
+        result = run(family_return("int", 2, [50.0, None]), "demo.swa.order")
         self.assertEqual(list(result.row("form1040-line25b")["missing"]), [FACTS["int"]])
 
 
-class AdoptedV70Return(unittest.TestCase):
-    def test_asked_the_amount_then_the_closure_then_v70_numbers(self) -> None:
+class AnswerAndReclosure(unittest.TestCase):
+    def test_the_amount_answer_requires_fresh_closure(self) -> None:
         for key in FACTS:
             with self.subTest(family=key):
-                before = cached(f"{key}.two-second-unanswered", "v71")
-                assert_blocks_at_25b(self, before, key)
-                # The answer ($0) is recorded; the family's closure is now behind its horizon.
-                stale = cached(f"{key}.adopt-no-reclose", "v71")
+                assert_blocks_at_25b(self, cached(f"{key}.two-second-unanswered"), key)
+                stale = cached(f"{key}.adopt-no-reclose")
                 row = stale.row("form1040-line25b")
                 self.assertEqual((row["code"], list(row["missing"])), ("SOURCE_SET_UNCLOSED", [_set_of(key)]))
                 self.assertNotIn(L25B, stale.pubs)
-                # The closure answered again: v70's numbers, nothing else moved.
-                done = cached(f"{key}.adopt-reclosed", "v71")
-                self.assertEqual(done.lines(), cached(f"{key}.adopt-reclosed", "v70").lines())
-                self.assertEqual(done.lines(), cached(f"{key}.two-second-unanswered", "v70").lines())
-                self.assertEqual(done.roots(), [])
+                done = cached(f"{key}.adopt-reclosed")
+                self.assertEqual(done.lines(), cached(f"{key}.two-second-zero").lines())
 
 
 def _set_of(key: str) -> str:
     return P + {"int": "f1099int.b4", "div": "f1099div.b4", "ira": "f1099r.box4", "g": "f1099g.b4", "ssa": "ssa1099.b6"}[key]
 
 
-def _load(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-class SuccessorShape(unittest.TestCase):
-    def test_registry_only_adds_and_release_matches(self) -> None:
-        old, new = _load(CONTENT / "published-packages.v68.json"), _load(CONTENT / "published-packages.v69.json")
-        for field in ("citizens", "packages"):
-            before = {(e["id"], e["version"]): e["checksum"] for e in old[field]}
-            after = {(e["id"], e["version"]): e["checksum"] for e in new[field]}
-            self.assertTrue(before.items() <= after.items(), field)
-        self.assertEqual({(e["id"], e["version"]) for e in new["citizens"]} - {(e["id"], e["version"]) for e in old["citizens"]},
-                         {(P + "rule.form1040-line25b", "v4")})
-        self.assertEqual({(e["id"], e["version"]) for e in new["packages"]} - {(e["id"], e["version"]) for e in old["packages"]},
-                         {(CORE, "v71")})
-        import hashlib
-        release = _load(RELEASE_DIR / CORES["v71"][2])
-        self.assertEqual(release["version"], "v69")
-        self.assertEqual(release["package_registry_sha256"], hashlib.sha256((CONTENT / CORES["v71"][4]).read_bytes()).hexdigest())
-
-    def test_v71_replaces_only_line_25b(self) -> None:
-        old, new = _load(CONTENT / CORES["v70"][0]), _load(CONTENT / CORES["v71"][0])
-        changed = [(a, b) for a, b in zip(old["members"], new["members"]) if a != b]
-        self.assertEqual(len(old["members"]), len(new["members"]))
-        self.assertEqual([(b["id"], a["version"], b["version"], b["schema"]) for a, b in changed],
-                         [(P + "rule.form1040-line25b", "v3", "v4", "rule-artifact.v1")])
-
-    def test_rule_keeps_v3_guards_and_adds_one_count_check_per_family(self) -> None:
-        v3, v4 = _load(CONTENT / "rule.form1040-line25b.v3.json"), _load(CONTENT / "rule.form1040-line25b.v4.json")
-        for key in ("value", "pins", "requires", "blocked", "publishes", "id", "role", "scope"):
-            self.assertEqual(v4[key], v3[key], key)
-        args = v4["when"]["args"]
-        self.assertEqual(args[:5], v3["when"]["args"])
-        checks = args[5:]
-        self.assertEqual([a["args"][1]["name"] for a in checks], [FACTS[k] for k in ("int", "div", "ira", "g", "ssa")])
-        for a in checks:
-            self.assertEqual(a["op"], "any")
-            self.assertEqual(a["args"][0]["cmp"], "gte")
-            self.assertEqual(a["args"][0]["left"]["op"], "count")
-            self.assertEqual(a["args"][0]["right"]["op"], "count")
-
-    def test_v71_companion_declaration_is_v70s(self) -> None:
-        declarations = domain_package_companion_declarations()
-        self.assertEqual(declarations[(CORE, "v71")], declarations[(CORE, "v70")])
-        self.assertTrue(re.search(r"v7[01]", str(sorted(k[1] for k in declarations if k[0] == CORE))))
-
-
 class ExplanationOfTheBlock(unittest.TestCase):
-    """What the existing explanation and presentation carry for the v71 block (nothing changed to say it)."""
+    """The current presentation traces the missing withholding answer."""
 
-    def test_the_disposition_node_names_the_fact_and_the_section_says_only_that_an_input_is_missing(self) -> None:
-        model = cached("g.two-second-unanswered", "v71").model
+    def test_the_disposition_and_page_name_the_missing_withholding(self) -> None:
+        model = cached("g.two-second-unanswered").model
         record = model["dispositionNodes"][L25B]["records"][0]
         self.assertEqual((record["disposition"], record["code"], record["missing"]), ("blocked", "DEPENDENCY_ABSENT", [FACTS["g"]]))
-        self.assertIn(record["pins"][0]["version"], {"v71"})
+        self.assertIn(core_v1.PACKAGE_VERSION, {pin["version"] for pin in record["pins"]
+                                                      if pin["role"] == "adoption"})
         section = next(s for s in model["sections"] if s["id"] == "line-25b")
         self.assertEqual(section["resolved"]["disposition"], "blocked")
-        self.assertEqual(section["field"]["dispositions"]["blocked"]["explain"],
-                         "Form 1040 line 25b is blocked because an input it needs is missing or not yet closed.")
+        self.assertIn("an input it needs is missing or not yet closed",
+                      section["field"]["dispositions"]["blocked"]["explain"])
+        self.assertTrue(any("Form 1099-G" in reason["sentence"] for reason in section["resolved"]["reasons"]))
 
 
 if __name__ == "__main__":

@@ -1,47 +1,4 @@
-"""T9 (unsupported neighbor): the plan requires "a source or circumstance
-outside the bounded
-treatment" for which the product "describes the translation it cannot
-perform and does not silently claim coverage" -- not a fact that is merely
-routed elsewhere.
-
-A T9 fixture must not use Form 1099-INT box 8 (tax-exempt
-interest). Box 8 is a real neighbor of the accrued-interest-at-purchase
-bounded treatment, but it is itself a fully supported, separately-routed
-product concept (``rule.f1099int-b8-subtotal.json`` feeds Form 1040 line
-2a): proving it stays out of *this* milestone's machinery is an isolation
-control, not proof of unsupported-translation behavior. The same is true of
-Form 1099-INT box 10 (market discount): it too already has a subtotal rule
-and its own current-inclusion route. Both are rejected as T9
-candidates for that reason (see ``packages/content/tax/2025/rule.f1099int-
-b8-subtotal.json`` and ``rule.f1099int-b10-subtotal.json``).
-
-This file uses Form 1099-INT box 11 (bond premium on a taxable bond)
-instead -- a real, recognizable IRS box the domain model already names as a
-non-goal ("It does not implement bond premium...",
-``docs/domain/taxable-interest-translation.md``). No source-family,
-closure mapping, or computation rule anywhere in the adopted production
-package reads ``tax.us.2025.f1099int.box11-bond-premium``
-(``packages/content/tax/2025/f1099int-box11.bundle.json`` declares the fact
-type and nothing else). Contributing it is not rejected as unrecognized
-input, because a real ``bundle-adoption`` act -- the same production
-mechanism ``obligation-acquisition.bundle.json`` already uses in this
-same fixture -- names it before it is asserted; the fact type is simply
-never a member of, or referenced by, the package the run adopts.
-
-The two things a silence-only check cannot prove: (1) alongside a normal,
-otherwise-supported accrued-interest circumstance (T2's own box-1 report
-plus ordinary acquisition), the bond-premium neighbor changes nothing about
-any published total -- it is never silently absorbed and never silently
-dropped in a way that would change a number a reader is already trusting;
-and (2) a real, already-wired read model
-(``packages.tax.coverage.untranslated_source_findings``, the same coverage
-module ADR-0016 decision 3 built for "never let a rollup silently report a
-broader universe complete", extended past closed families to fact types
-that have no family at all) names the exact fact, its value, and its
-provenance, and distinguishes it from a fact type the package *does*
-consume -- so a fresh reader can recover what remains unsupported (exit
-criterion 9) without the presentation layer inventing a bespoke notice.
-"""
+"""The live package keeps an unconsumed synthetic report fact separate from accrued interest."""
 
 from __future__ import annotations
 
@@ -58,37 +15,53 @@ from packages.derivation.loader import DerivationSchemas
 from packages.tax.coverage import _referenced_fact_type_ids, untranslated_source_findings
 from packages.tax.identity_association import ASSOCIATION_SYMBOL
 from packages.tax.pairing_consequences import CURRENT_YEAR_SYMBOL_PREFIX
+from tests import core_v1
+from tests.test_refund_or_amount_owed_track1 import _finish
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_package_membership_wiring import (
-    CONTENT,
     ROOT,
     SCOPE,
     USER,
     _content_corpus,
-    _load,
     _surface,
     _t2_acts,
 )
 
-BOX11_FACT_TYPE = "tax.us.2025.f1099int.box11-bond-premium"
+BOX11_FACT_TYPE = "demo.t9.box11-bond-premium"
 BOX11_AMOUNT = 30.0
 TAXABLE_TOTAL_SYMBOL = "tax.us.2025.interest.taxable-total"
-PACKAGE_FILE = "package.core-calculations.v34.json"
+NEIGHBOR_BUNDLE = {
+    "schema": "bundle.v1",
+    "id": "demo.t9.neighbor.vocabulary",
+    "version": "v1",
+    "label": "Synthetic untranslated report vocabulary",
+    "fact_types": [{
+        "schema": "fact-type.v1",
+        "id": BOX11_FACT_TYPE,
+        "version": "v1",
+        "title": "Synthetic bond premium this core does not consume",
+        "nature": "determinable",
+        "identity_keys": [
+            {"kind": "entity", "name": "payer", "entity_kind": "tax.us.interest-payer"},
+            {"kind": "entity", "name": "statement", "entity_kind": "tax.us.1099int-statement"},
+            {"kind": "literal", "name": "tax-year", "values": ["2025"]},
+        ],
+        "value_schema": {"type": "number", "minimum": 0},
+        "source_amount": True,
+        "quantity": {"id": "tax.us.2025.quantity.taxable-interest", "version": "v1"},
+        "supersession": {"policy": "free"},
+    }],
+}
 
 
 def _bond_premium_neighbor_acts(*, amount: float = BOX11_AMOUNT) -> list[dict[str, object]]:
-    """The real bundle-adoption + entity + assertion acts that contribute
-    one Form 1099-INT box-11 bond-premium finding, spliced in immediately
-    before the base fixture's final package-adoption act -- the same
-    insertion point ``test_t9_unsupported_neighbor_live``'s prior box-8
-    attempt used, and the box-9 companion the base fixture's own box-8
-    route already established the pattern for."""
-    acts = _t2_acts()
+    """Record an unconsumed amount beside the current accrued-interest case."""
+    acts = _finish(_t2_acts(), note="demo.t9.neighbor")
     adoption = acts.pop()
     insert_at = len(acts)
     payer_id = "demo.payer.t9-box11"
     statement_id = "demo.1099int-statement.t9-box11"
-    acts.append(_act(insert_at, "bundle-adoption", {"bundle": _load("f1099int-box11.bundle.json")}))
+    acts.append(_act(insert_at, "bundle-adoption", {"bundle": NEIGHBOR_BUNDLE}))
     acts.append(
         _act(
             insert_at + 1,
@@ -169,10 +142,8 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[Any, dict[str, Any
 
 
 def _package_members() -> list[dict[str, Any]]:
-    """The exact resolved members of the currently adopted production
-    package (v35) -- the same corpus ``test_package_membership_wiring``
-    validates the package's exclusive graph against."""
-    package = _load(PACKAGE_FILE)
+    """The exact members of the current production package."""
+    package = core_v1.package()
     corpus = _content_corpus()
     return [corpus[(member["id"], member["version"])] for member in package["members"]]
 
@@ -213,8 +184,9 @@ class T9UnsupportedNeighborDescribedNotSilent(unittest.TestCase):
             if str(pub.finding.get("symbol", "")).startswith(CURRENT_YEAR_SYMBOL_PREFIX + "|")
         ]
         self.assertEqual(len(pairings), 1, pairings)  # T2's own real acquisition/report pairing
+        self.assertEqual(len(current_year), 1, current_year)
         for pub in publications:
-            self.assertNotIn(str(BOX11_AMOUNT), json.dumps(pub.finding.get("value")))
+            self.assertNotIn("demo.t9.finding.box11", {pin["id"] for pin in pub.finding["pins"]})
 
     def test_bond_premium_changes_no_published_total_next_to_a_supported_circumstance(self) -> None:
         """The isolation-control half of the proof: run the exact same T2
@@ -223,7 +195,7 @@ class T9UnsupportedNeighborDescribedNotSilent(unittest.TestCase):
         neighbor is neither silently absorbed into a total nor silently
         dropped in a way a reader could mistake for "nothing was reported."
         """
-        baseline_acts = _renumber(_t2_acts())
+        baseline_acts = _renumber(_finish(_t2_acts(), note="demo.t9.baseline"))
         neighbor_acts = _t9_acts()
         baseline_result, _br, _bp = _run(baseline_acts, "demo.run.t9.baseline")
         neighbor_result, _nr, _np = _run(neighbor_acts, "demo.run.t9.neighbor.totals")

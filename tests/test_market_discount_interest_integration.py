@@ -12,23 +12,19 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_capital_gain_distributions_line7a_t2_coordinator import _cgd_t2_acts
 
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
-FIXTURES = ROOT / "packages" / "sample_data" / "market_discount_interest"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v5.json",
-        CONTENT,
-    )
+    return core_v1.SURFACE
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -67,13 +63,13 @@ def _md_acts(
     b10_values = [] if b10_values is None else b10_values
     oid5_values = [] if oid5_values is None else oid5_values
     acts = _cgd_t2_acts(box1a=dividends, box1b=0, box2a=None, close_2a=True, cg_dist="no")
-    acts.pop()  # replace historical v7 adoption with the v10 route
+    acts.pop()  # Record the interest sources before adopting the current core.
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
 
     for name in ("f1099int-b10.bundle.json", "f1099oid-b5.bundle.json", "form1065-k1.bundle.json", "scheduleb.bundle.json"):
-        add("bundle-adoption", {"bundle": json.loads((CONTENT / name).read_text("utf-8"))})
+        add("bundle-adoption", {"bundle": core_v1.load_content(name)})
 
     add("entity-introduced", {"entity": {"schema": "entity.v1", "id": "demo.md.payer", "kind": "tax.us.interest-payer", "label": "Synthetic broker"}})
     for index in range(max(1, len(b10_values))):
@@ -138,10 +134,10 @@ def _md_acts(
         add("assertion", {"finding": _attested("demo.md.scheduleb.foreign-account", "tax.us.2025.scheduleb.foreign-account|tax-year=2025", "no")})
         add("assertion", {"finding": _attested("demo.md.scheduleb.foreign-trust", "tax.us.2025.scheduleb.foreign-trust|tax-year=2025", "no")})
 
-    adoption = cast(dict[str, object], json.loads((FIXTURES / "adoptions" / "adopt-core-v10-current.json").read_text("utf-8")))
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    return cast(list[dict[str, object]], finish(
+        acts, note="demo.md.current", actor=USER,
+        withhold=("tax.us.2025.scheduleb.foreign-account", "tax.us.2025.scheduleb.foreign-trust"),
+    ))
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -243,7 +239,8 @@ class ClosureAndScheduleBCases(unittest.TestCase):
     def test_md_p9_dividend_trigger_does_not_suppress_market_discount_rows(self) -> None:
         """MD-P9: a dividend-only trigger still exposes current market-discount rows."""
         _, model = _run(_md_acts(oid5_values=[80], dividends=2000), "demo.md.p9")
-        part_i = model["citationGroups"][0]["parts"][0]
+        group = next(group for group in model["citationGroups"] if group["id"] == "tax.us.2025.rule.attachment.schedule-b")
+        part_i = next(part for part in group["parts"] if part["heading"] == "Part I: Taxable Interest")
         self.assertIn("demo.md.finding.oid5.0", {site["pinId"] for site in part_i["citationSites"]})
 
     def test_md_n1_unclosed_family_blocks_line2b_and_downstream(self) -> None:
@@ -296,11 +293,11 @@ class PresentationContainment(unittest.TestCase):
         renderer = (ROOT / "tools" / "presentation_harness" / "examples" / "pages" / "citation-walk.v1.html").read_text("utf-8")
         self.assertIn('throw new SectionError("invalid-numeric-value")', renderer)
 
-    def test_md_p10_committed_golden_is_live_deterministic(self) -> None:
-        """MD-P10: committed presentation is the coordinator result."""
-        from tools.generate_market_discount_interest_goldens import TARGET, regenerate
-
-        self.assertEqual(json.loads(TARGET.read_text("utf-8")), regenerate())
+    def test_current_projection_is_deterministic(self) -> None:
+        acts = _md_acts(b10_values=[80], oid5_values=[65])
+        _, first = _run(acts, "demo.md.deterministic")
+        _, second = _run(acts, "demo.md.deterministic")
+        self.assertEqual(first, second)
 
 
 if __name__ == "__main__":

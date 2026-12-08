@@ -1,36 +1,4 @@
-"""Track 1: the published single-producer SSA no-activity contract.
-
-Promotes the reopened Track 0 prototype's ten obligations, nine matrix rows
-and six mutation kill-tests onto the **real** published surface: ``rule.ss-
-benefits-worksheet`` v2 under ``rule-artifact.v4``, the sole producer of
-``tax.us.2025.social-security.line6b``, admitted by ``package.core-
-calculations`` v30 / ``published-packages`` v25 / release v23 / the
-``adopt-core-v30-current`` fixture. See
-``docs/phases/engine-breadth/milestones/ssa-no-activity-applicability.md``
-(``## Amended Track 1 charter``) for the contract and
-``tools/generate_ssa_no_activity_content.py`` for the generator that produced
-these citizens.
-
-The candidate under measurement:
-
-* one successor rule, ``tax.us.2025.rule.ss-benefits-worksheet`` v2, the
-  **sole** producer of ``tax.us.2025.social-security.line6b`` (the
-  presentation join is untouched);
-* unconditional ``requires``: line 6a, ``rounding.convention``,
-  ``no-rrb-or-foreign-social-benefit``, ``filing_status``, and the seven
-  numeric worksheet inputs;
-* an ADR-0037 ``conditional_dependency_set`` over the 22 worksheet-only
-  declarations, active only when ``count(box5) > 0``;
-* an unconditional ``require_closed`` over the SSA-1099 benefits family;
-* a value-level ``choose`` selecting canonical ``0`` or the unchanged v1
-  worksheet expression.
-
-Closure is required on both routes because line 6b must not publish until the
-current SSA-1099 source family is confirmed complete — not because of any
-limitation of ``count``.  ``test_the_closure_relation_is_carried_by_count_not_
-by_require_closed`` measures that the relation travels via ``count``, not
-``require_closed``; it is not the semantic justification.
-"""
+"""The current single-producer Social Security worksheet and no-activity route."""
 
 from __future__ import annotations
 
@@ -47,6 +15,9 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.package_validation import package_instance_checksum
 from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
+from packages.tax.schedule1_adjustments_succession import PAIRS
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_form1099g_box1_schedule1_line7 import (
     _act,
     _attested,
@@ -66,37 +37,36 @@ from tests.test_ssa1099_benefits_line6_track2 import (
     SCOPE_KEY,
     SCOPE_TOKENS,
     _renumber,
-    _run as ratified_run,
     _ssa_acts,
 )
-from tools.generate_ssa_no_activity_content import _bytes, _citizen_checksum, build_release
+from tools.generate_ssa_no_activity_content import _bytes, _citizen_checksum
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "ssa1099_benefits_line6"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 WORKSHEET_RULE = "tax.us.2025.rule.ss-benefits-worksheet"
-WORKSHEET_FILE = "rule.ss-benefits-worksheet.v2.json"
-WORKSHEET_VERSION = "v2"
-PACKAGE_FILE = "package.core-calculations.v30.json"
-REGISTRY_FILE = "published-packages.v25.json"
-RELEASE_FILE = "demo.release.2025.v23.json"
-ADOPTION_FILE = "adopt-core-v30-current.json"
+WORKSHEET_FILE = core_v1.content_path("rule.ss-benefits-worksheet.json").name
+WORKSHEET_VERSION = core_v1.member_version(WORKSHEET_RULE)
+PACKAGE_FILE = core_v1.PACKAGE.name
+REGISTRY_FILE = core_v1.REGISTRY.name
+RELEASE_FILE = core_v1.RELEASE.name
+SUCCESSORS = dict(PAIRS)
 LINE6B = "tax.us.2025.social-security.line6b"
 NO_RRB_TOKEN = "no-rrb-or-foreign-social-benefit"
 NO_RRB = f"tax.us.2025.ss-benefits-scope.{NO_RRB_TOKEN}"
 WORKSHEET_ONLY_TOKENS = tuple(t for t in SCOPE_TOKENS if t != NO_RRB_TOKEN)
 CLOSURE_MAPPING = "tax.us.2025.closure-mapping.ssa1099-benefits"
 CLOSURE_FINDING = "demo.ssa.closure"
+LINE6A = "tax.us.2025.social-security.line6a"
 RETAINED_FINDING = f"demo.ssa.scope.{NO_RRB_TOKEN}"
 
 # The seven numeric worksheet inputs plus line 6a: the symbols whose published
 # findings a nonempty line-6b result must pin.
 WORKSHEET_DEPENDENCY_SYMBOLS = (
     "tax.us.2025.wages.total-w2-box1",
-    "tax.us.2025.interest.taxable-total",
+    "tax.us.2025.interest.line-2b",
     "tax.us.2025.dividends.ordinary-total",
     "tax.us.2025.ira.distributions.line4b",
     "tax.us.2025.capital-gains.line7a-total",
@@ -121,23 +91,20 @@ LINE2A_TOTAL = "tax.us.2025.tax-exempt-interest.line2a-total"
 
 
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
+
+
+def _scope_fact_type(token: str) -> str:
+    name = f"tax.us.2025.ss-benefits-scope.{token}"
+    return SUCCESSORS.get(name, name)
 
 
 def _load_current_adoption() -> dict[str, object]:
-    return cast(
-        dict[str, object],
-        json.loads((FIXTURES / "adoptions" / ADOPTION_FILE).read_text("utf-8")),
-    )
+    return _act(0, "package-adoption", core_v1.adoption_payload(revision=0, scope=SCOPE))
 
 
 def _real_surface() -> PublicationSurface:
-    """The real published v30 chain, read directly from the repo tree."""
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / REGISTRY_FILE,
-        CONTENT,
-    )
+    return core_v1.SURFACE
 
 
 def _asserts_fact_type(act: dict[str, Any], fact_type_ids: set[str]) -> bool:
@@ -154,7 +121,7 @@ def build_acts(
     extra: list[dict[str, object]] | None = None,
     **kwargs: Any,
 ) -> list[dict[str, object]]:
-    """Production-shaped acts adopting the published v30 package.
+    """Production-shaped acts adopting the current package.
 
     ``drop_tokens`` removes an ``ss-benefits-scope`` declaration's assertion
     act outright — the only way to measure "genuinely absent" rather than
@@ -163,18 +130,23 @@ def build_acts(
     lives outside the ``ss-benefits-scope`` vocabulary).
     """
     acts = _ssa_acts(**kwargs)
-    acts.pop()  # the v28 fixture adoption
+    acts.pop()  # The current adoption follows the completed record.
     drop_ids = set(drop_fact_types)
     if drop_tokens:
-        drop_ids |= {f"tax.us.2025.ss-benefits-scope.{t}" for t in drop_tokens}
+        drop_ids.update(_scope_fact_type(token) for token in drop_tokens)
+    if "no-form-2555" in drop_tokens:
+        drop_ids.add("tax.us.2025.eic.no-unsupported-situations")
+    if "no-form-4563" in drop_tokens:
+        drop_ids.update(("tax.us.2025.sli-scope.no-form-4563", "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"))
+        if "no-puerto-rico-or-samoa-income" not in drop_tokens:
+            drop_ids.add("tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income")
     if drop_ids:
         acts = [a for a in acts if not _asserts_fact_type(cast(dict[str, Any], a), drop_ids)]
     for act in extra or []:
         acts.append(act)
-    adoption = _load_current_adoption()
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return _renumber(acts)
+    return cast(list[dict[str, object]], finish(
+        acts, note="demo.ssa.no-activity", actor=USER, withhold=tuple(sorted(drop_ids)),
+    ))
 
 
 def execute(
@@ -253,7 +225,7 @@ def published_finding(report: dict[str, Any], symbol: str) -> str | None:
 
 
 class MutantSurface:
-    """A private copy of the real v30 chain with a mutated worksheet rule.
+    """A private copy of the current chain with a mutated worksheet rule.
 
     Never touches the repo tree.  Re-seals the package registry entry, the
     release digest and the adoption checksums so a mutation is measured
@@ -269,7 +241,7 @@ class MutantSurface:
         self.releases.mkdir(parents=True)
         for source in CONTENT.glob("*.json"):
             shutil.copyfile(source, self.members / source.name)
-        release_source = FIXTURES / "publication_surface" / "releases" / RELEASE_FILE
+        release_source = core_v1.RELEASE
         shutil.copyfile(release_source, self.releases / RELEASE_FILE)
         self.adoption = _load_current_adoption()
         self.surface = PublicationSurface(self.releases, self.members / REGISTRY_FILE, self.members)
@@ -293,7 +265,9 @@ class MutantSurface:
         registry_bytes = _bytes(registry)
         (self.members / REGISTRY_FILE).write_bytes(registry_bytes)
 
-        release_bytes = _bytes(build_release(registry_bytes))
+        release = json.loads(core_v1.RELEASE.read_text("utf-8"))
+        release["package_registry_sha256"] = hashlib.sha256(registry_bytes).hexdigest()
+        release_bytes = _bytes(release)
         (self.releases / RELEASE_FILE).write_bytes(release_bytes)
 
         payload = cast(dict[str, Any], self.adoption["payload"])
@@ -304,11 +278,8 @@ class MutantSurface:
 def build_mutant_acts(
     subject: MutantSurface, *, drop_tokens: tuple[str, ...] = (), **kwargs: Any
 ) -> list[dict[str, object]]:
-    acts = _ssa_acts(**kwargs)
+    acts = build_acts(drop_tokens=drop_tokens, **kwargs)
     acts.pop()
-    if drop_tokens:
-        drop_ids = {f"tax.us.2025.ss-benefits-scope.{t}" for t in drop_tokens}
-        acts = [a for a in acts if not _asserts_fact_type(cast(dict[str, Any], a), drop_ids)]
     adoption = json.loads(json.dumps(subject.adoption))
     adoption["committed_against"] = len(acts)
     acts.append(adoption)
@@ -355,7 +326,7 @@ class TestObligation1And2ClosedEmptyZero(unittest.TestCase):
             for a in acts
         }
         for token in WORKSHEET_ONLY_TOKENS:
-            fact_type = f"tax.us.2025.ss-benefits-scope.{token}"
+            fact_type = _scope_fact_type(token)
             self.assertFalse(
                 any(fact_id.startswith(f"{fact_type}|") for fact_id in asserted),
                 f"{token} was still asserted; the run would not measure absence",
@@ -408,24 +379,17 @@ class TestObligation3NonemptyValue(unittest.TestCase):
         ("eighty-five-cap", dict(benefits=[(40000.0, 0.0, 40000.0)], ira_amounts=[], wages=200000)),
     )
 
-    def test_candidate_value_equals_ratified_route_value(self) -> None:
-        """Both routes are *run*; neither expression is inspected."""
+    def test_the_nonempty_worksheet_publishes_the_expected_taxable_benefits(self) -> None:
+        expected = {
+            "high-wage": 10200, "below-threshold": 0, "interest": 23400, "ira-and-tax-exempt": 11300,
+            "mfs-lived-apart": 9600, "two-statements": 13600, "eighty-five-cap": 34000,
+        }
         for label, case in self.CASES:
             with self.subTest(label):
-                _report, model, refusal = execute(
-                    build_acts(close=True, **case), f"track1.value.{label}"
-                )
+                _report, model, refusal = execute(build_acts(close=True, **case), f"demo.ssa.value.{label}")
                 self.assertIsNone(refusal)
                 assert model is not None
-                _ratified_report, ratified_model = ratified_run(
-                    _renumber(_ssa_acts(close=True, **case)), run_id=f"ratified.value.{label}"
-                )
-                candidate_value = _published_numeric(model, "line-6b")
-                ratified_value = _published_numeric(ratified_model, "line-6b")
-                self.assertEqual(repr(candidate_value), repr(ratified_value))
-                self.assertEqual(
-                    _disposition(model, "line-6b"), _disposition(ratified_model, "line-6b")
-                )
+                self.assertEqual(_published_numeric(model, "line-6b"), expected[label])
 
 
 class TestObligation4NonemptyProvenance(unittest.TestCase):
@@ -441,15 +405,30 @@ class TestObligation4NonemptyProvenance(unittest.TestCase):
             finding_id = published_finding(report, symbol)
             self.assertIsNotNone(finding_id, symbol)
             self.assertIn(cast(str, finding_id), pins, symbol)
-        for token in SCOPE_TOKENS:
-            self.assertIn(f"demo.ssa.scope.{token}", pins, token)
+        members = next(
+            arg["members"] for arg in _load(WORKSHEET_FILE)["when"]["args"]
+            if arg["op"] == "conditional_dependency_set"
+        )
+        for member in members:
+            symbol = member["name"]
+            finding_id = published_finding(report, symbol)
+            if symbol.endswith("-effective"):
+                self.assertIsNotNone(finding_id, symbol)
+                self.assertIn(cast(str, finding_id), pins, symbol)
+            else:
+                token = next(t for t in SCOPE_TOKENS if _scope_fact_type(t) == symbol)
+                finding = f"demo.ssa.scope.current.{token}" if symbol in SUCCESSORS.values() else f"demo.ssa.scope.{token}"
+                self.assertIn(finding, pins, symbol)
         self.assertLessEqual({CLOSURE_FINDING, FAMILY, CLOSURE_MAPPING}, pins)
 
 
 class TestObligation5CompleteMissingList(unittest.TestCase):
     """Obligation 5: one walk names every absent conditional member."""
 
-    ABSENT = ("no-form-2555", "no-form-4563", "no-sch1-line13-hsa", "no-lump-sum-election")
+    ABSENT = (
+        "no-form-2555", "no-form-4563", "no-sch1-line13-hsa",
+        "no-lump-sum-election", "no-puerto-rico-or-samoa-income",
+    )
 
     def test_all_absent_conditional_members_are_named_at_once(self) -> None:
         report, model, refusal = run_case(
@@ -463,7 +442,10 @@ class TestObligation5CompleteMissingList(unittest.TestCase):
         self.assertEqual(rows[0]["code"], "DEPENDENCY_ABSENT")
         self.assertEqual(
             sorted(rows[0]["missing"]),
-            sorted(f"tax.us.2025.ss-benefits-scope.{t}" for t in self.ABSENT),
+            sorted(
+                _scope_fact_type(t) + ("-effective" if t in ("no-form-2555", "no-form-4563") else "")
+                for t in self.ABSENT
+            ),
         )
 
 
@@ -482,7 +464,7 @@ class TestObligation6UnclosedBlocks(unittest.TestCase):
         self.assertEqual(rows[0]["disposition"], "blocked")
         self.assertEqual(_disposition(model, "line-6b"), "blocked")
 
-    def test_unclosed_nonempty_blocks_on_closure_not_on_a_missing_symbol(self) -> None:
+    def test_unclosed_nonempty_names_line6a_and_the_open_family(self) -> None:
         report, model, refusal = run_case(
             "unclosed-nonempty",
             benefits=[(12000.0, 0.0, 12000.0)], ira_amounts=[], wages=90000, close=False,
@@ -492,8 +474,8 @@ class TestObligation6UnclosedBlocks(unittest.TestCase):
         rows = worksheet_rows(report)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["disposition"], "blocked")
-        self.assertEqual(rows[0]["code"], "SOURCE_SET_UNCLOSED")
-        self.assertEqual(rows[0]["missing"], [FAMILY])
+        self.assertEqual(rows[0]["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(set(rows[0]["missing"]), {FAMILY, LINE6A})
         self.assertEqual(_disposition(model, "line-6b"), "blocked")
 
 
@@ -603,7 +585,8 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
         rows2 = worksheet_rows(report2)
         self.assertEqual(len(rows2), 1)
         self.assertEqual(rows2[0]["disposition"], "blocked")
-        self.assertEqual(rows2[0]["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(rows2[0]["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(set(rows2[0]["missing"]), {FAMILY, LINE6A})
         self.assertEqual(_disposition(model2, "line-6b"), "blocked")
 
         # Step 3: reclose on the current horizon.  The family is nonempty now,
@@ -627,7 +610,13 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
         self.assertEqual(rows3[0]["disposition"], "blocked")
         self.assertEqual(
             sorted(rows3[0]["missing"]),
-            sorted(f"tax.us.2025.ss-benefits-scope.{t}" for t in WORKSHEET_ONLY_TOKENS),
+            sorted(
+                member["name"]
+                for arg in _load(WORKSHEET_FILE)["when"]["args"]
+                if arg["op"] == "conditional_dependency_set"
+                for member in arg["members"]
+                if member["name"] != "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective"
+            ),
         )
 
         # Step 4: with the declarations answered, reclosure recomputes a real
@@ -743,13 +732,8 @@ class TestObligation10Mutations(unittest.TestCase):
             _published_numeric(unmutated_model, "line-6b"),
         )
 
-    def test_the_closure_relation_is_carried_by_count_not_by_require_closed(self) -> None:
-        """Measured, not assumed: deleting the `require_closed` node alone is
-        **not** observable.  `evaluator.count` blocks `SOURCE_SET_UNCLOSED` on
-        an unclosed family and records the same closure read, so the closure
-        relation survives its own deletion.  The declaration is therefore
-        legible rather than load-bearing, and the family kill test above is
-        what actually holds the closure relation."""
+    def test_line6a_dependency_preserves_closure_when_direct_guard_is_removed(self) -> None:
+        """The line 6a input and family still block an unclosed statement."""
         def apply(rule: dict[str, Any]) -> None:
             rule["when"]["args"] = [
                 arg for arg in rule["when"]["args"] if arg["op"] != "require_closed"
@@ -767,7 +751,8 @@ class TestObligation10Mutations(unittest.TestCase):
         self.assertIsNone(refusal)
         row = worksheet_rows(report)[0]
         self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(set(row["missing"]), {FAMILY, LINE6A})
 
     def test_dropping_the_retained_declaration_lets_R_absent_publish_a_zero(self) -> None:
         def apply(rule: dict[str, Any]) -> None:
@@ -892,7 +877,8 @@ class TestUnclosedNonemptyReplacesTheSupersededPrototype(unittest.TestCase):
         rows = worksheet_rows(report)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["disposition"], "blocked")
-        self.assertEqual(rows[0]["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(rows[0]["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(set(rows[0]["missing"]), {FAMILY, LINE6A})
         self.assertEqual(_disposition(model, "line-6b"), "blocked")
 
     def test_part_2_closed_nonempty_publishes_the_same_value_with_closure_provenance(self) -> None:
@@ -962,7 +948,8 @@ class TestUnclosedNonemptyReplacesTheSupersededPrototype(unittest.TestCase):
         rows1 = worksheet_rows(report1)
         self.assertEqual(len(rows1), 1)
         self.assertEqual(rows1[0]["disposition"], "blocked")
-        self.assertEqual(rows1[0]["code"], "SOURCE_SET_UNCLOSED")
+        self.assertEqual(rows1[0]["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(set(rows1[0]["missing"]), {FAMILY, LINE6A})
         self.assertEqual(_disposition(model1, "line-6b"), "blocked")
         self._late_acts_part3 = late
 
@@ -1053,18 +1040,12 @@ class TestDependencyCostWitness(unittest.TestCase):
         self.assertEqual(set(numeric), set(WORKSHEET_DEPENDENCY_SYMBOLS[:7]))
 
     def test_line9_shares_six_of_seven_and_line2a_total_is_the_sole_exception(self) -> None:
-        line9 = _load("rule.form1040-line9.v7.json")
+        line9 = _load("rule.form1040-line9.json")
         numeric = set(WORKSHEET_DEPENDENCY_SYMBOLS[:7])
         shared = numeric & set(line9["requires"])
         missing = numeric - set(line9["requires"])
         self.assertEqual(len(shared), 6)
         self.assertEqual(missing, {LINE2A_TOTAL})
-
-    def test_worksheet_v1_already_required_line2a_total(self) -> None:
-        v1 = _load("rule.ss-benefits-worksheet.json")
-        self.assertEqual(v1["version"], "v1")
-        self.assertIn(LINE2A_TOTAL, v1["requires"])
-        self.assertEqual(len(v1["requires"]), 33)
 
     def test_dropping_the_line2a_scope_declarations_blocks_on_line2a_total_only(self) -> None:
         drop_ids = {f"tax.us.2025.line2a-scope.{token}" for token in LINE2A_SCOPE_TOKENS}

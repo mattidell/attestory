@@ -23,12 +23,13 @@ from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.findings import FindingModelError
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_capital_gain_distributions_line7a_t2_coordinator import _cgd_t2_acts
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "form1099div_box12_line2a"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
@@ -51,16 +52,8 @@ SCOPE_TOKENS = (
     "no-deduction-using-tax-exempt",
 )
 
-HISTORICAL_BYTES = {
-    "packages/content/tax/2025/f1099div-box2a.bundle.json": None,  # filled at runtime
-    "packages/content/tax/2025/dividend-universe.v2.json": None,
-    "packages/content/tax/2025/package.core-calculations.v15.json": None,
-    "packages/content/tax/2025/published-packages.v10.json": None,
-}
-
-
 def _load(name: str) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads((CONTENT / name).read_text("utf-8")))
+    return core_v1.load_content(name)
 
 
 def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
@@ -76,11 +69,7 @@ def _corpus() -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / "published-packages.v12.json",
-        CONTENT,
-    )
+    return core_v1.SURFACE
 
 
 def _act(index: int, kind: str, payload: dict[str, object]) -> dict[str, object]:
@@ -122,7 +111,7 @@ def _b12_acts(
     wages: float = 90000,
     include_box13: bool = True,
 ) -> list[dict[str, object]]:
-    """Build a production-shaped act log on the v17 route with box-12 facts."""
+    """Build a production-shaped act log on the current core with box-12 facts."""
     box12_values = [100.0] if box12_values is None else box12_values
     if box13_values is None:
         box13_values = [None] * max(1, len(box12_values))
@@ -140,15 +129,6 @@ def _b12_acts(
         components={"C1": "yes", "C2": "yes", "C3": "yes", "C4": "yes"},
     )
     acts.pop()  # drop historical package adoption
-
-    # Swap residual-carrying box2a vocabulary v1 for residual-free v2 so the
-    # exclusive package graph does not admit residual property 12.
-    for act in acts:
-        if act["kind"] == "bundle-adoption":
-            payload = cast(dict[str, object], act["payload"])
-            bundle = cast(dict[str, Any], payload.get("bundle") or {})
-            if bundle.get("id") == "tax.us.2025.f1099div.box2a.vocabulary":
-                payload["bundle"] = _load("f1099div-box2a.bundle.v2.json")
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
@@ -250,13 +230,7 @@ def _b12_acts(
             },
         )
 
-    adoption = cast(
-        dict[str, object],
-        json.loads((FIXTURES / "adoptions" / "adopt-core-v17-current.json").read_text("utf-8")),
-    )
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
-    return acts
+    return cast(list[dict[str, object]], finish(acts, note="demo.b12", actor=USER))
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -292,7 +266,7 @@ def _published_value(model: dict[str, Any], section_id: str) -> Any:
 
 
 class CitizenContractCases(unittest.TestCase):
-    """B12-C1 residual/family shape and historical immutability."""
+    """Box 12 fact, residual, and universe declarations."""
 
     def test_box12_member_identity_and_nonnegative(self) -> None:
         # P1 shape: nonnegative box-12 member, payer+statement+year identity.
@@ -307,27 +281,18 @@ class CitizenContractCases(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(-1, amount["value_schema"])
 
-    def test_residual_v3_omits_2a_and_12(self) -> None:
+    def test_residual_omits_2a_and_12(self) -> None:
         # B12-C2 residual succession.
-        bundle = _load("f1099div-box12.bundle.json")
+        bundle = _load("f1099div-box7.bundle.json")
         residual = next(
             ft
             for ft in bundle["fact_types"]
-            if ft["id"] == "tax.us.2025.f1099div.recorded-boxes" and ft["version"] == "v3"
+            if ft["id"] == "tax.us.2025.f1099div.recorded-boxes"
         )
-        self.assertEqual(set(residual["value_schema"]["properties"]), {"3", "5", "7"})
+        self.assertEqual(set(residual["value_schema"]["properties"]), {"3", "5"})
         self.assertNotIn("12", residual["value_schema"]["properties"])
         self.assertNotIn("2a", residual["value_schema"]["properties"])
 
-    def test_historical_residual_v2_still_has_12(self) -> None:
-        hist = _load("f1099div-box2a.bundle.json")
-        residual = next(
-            ft
-            for ft in hist["fact_types"]
-            if ft["id"] == "tax.us.2025.f1099div.recorded-boxes"
-        )
-        self.assertEqual(residual["version"], "v2")
-        self.assertIn("12", residual["value_schema"]["properties"])
 
     def test_box13_admits_only_absent_or_zero(self) -> None:
         # B12-C3 / N1 schema surface.
@@ -338,35 +303,29 @@ class CitizenContractCases(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(5, auth["value_schema"])
 
-    def test_dividend_universe_v3_composable_includes_12(self) -> None:
-        universe = _load("dividend-universe.v3.json")
+    def test_dividend_universe_composable_includes_12(self) -> None:
+        universe = _load("dividend-universe.json")
         boxes = {entry["box"] for entry in universe["composable_boxes"]}
-        self.assertEqual(boxes, {"1a", "1b", "2a", "12"})
-        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3", "5", "7"})
-
-    def test_historical_package_and_universe_bytes_unchanged(self) -> None:
-        # Immutable history: v15 package and residual v2 bundle still load.
-        pkg15 = _load("package.core-calculations.v15.json")
-        self.assertEqual(pkg15["version"], "v15")
-        self.assertEqual(pkg15["schema"], "artifact-package.v1")
-        hist = _load("f1099div-box2a.bundle.json")
-        self.assertEqual(hist["version"], "v1")
+        self.assertEqual(boxes, {"1a", "1b", "2a", "7", "12"})
+        self.assertEqual(set(universe["recorded_non_composable_boxes"]), {"3", "5"})
 
 
 class PackageExclusivityCases(unittest.TestCase):
-    def test_v17_package_validates(self) -> None:
-        package = _load("package.core-calculations.v17.json")
+    def test_current_package_validates(self) -> None:
+        package = core_v1.package()
         result = validate_package(
             package,
             _corpus(),
             DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v12.json"),
+            load_published_citizen_checksums(core_v1.REGISTRY),
         )
         self.assertTrue(result.ok, result.issues)
 
     def test_mixed_box12_residual_and_family_rejects(self) -> None:
         # N8/N9: residual with property 12 + box-12 family.
-        hist = _load("f1099div-box2a.bundle.json")  # residual v2 with 12
+        hist = _load("f1099div-box7.bundle.json")
+        residual = next(ft for ft in hist["fact_types"] if ft["id"] == "tax.us.2025.f1099div.recorded-boxes")
+        residual["value_schema"]["properties"]["12"] = {"type": "number"}
         succ = _load("f1099div-box12.bundle.json")
         package = {
             "schema": "artifact-package.v1",
@@ -379,7 +338,6 @@ class PackageExclusivityCases(unittest.TestCase):
             },
             "admitted_schemas": [
                 "bundle.v1",
-                "quantity-vocabulary.v1",
                 "quantity-vocabulary.v1",
             ],
             "members": [
@@ -444,7 +402,6 @@ class PackageExclusivityCases(unittest.TestCase):
                 "tax_year": 2025,
                 "jurisdiction": "US-federal",
                 "family": "individual-income-tax",
-                "effective_from": "2025-01-01",
             },
             "role": "computation",
             "requires": [BOX12_AMOUNT],
@@ -456,6 +413,7 @@ class PackageExclusivityCases(unittest.TestCase):
         }
         bad_line9_id = cast(str, bad_line9["id"])
         family = _load("family.f1099div-12.json")
+        bundle = _load("f1099div-box12.bundle.json")
         package = {
             "schema": "artifact-package.v1",
             "id": "demo.package.raw-box12",
@@ -487,8 +445,8 @@ class PackageExclusivityCases(unittest.TestCase):
                 {
                     "role": "fact-type-bundle",
                     "schema": "bundle.v1",
-                    "id": "tax.us.2025.f1099div.box12.vocabulary",
-                    "version": "v1",
+                    "id": bundle["id"],
+                    "version": bundle["version"],
                 },
                 {
                     "role": "parameter",
@@ -502,7 +460,6 @@ class PackageExclusivityCases(unittest.TestCase):
             "composition_obligations": [],
             "package_checksum": "0" * 64,
         }
-        bundle = _load("f1099div-box12.bundle.json")
         result = validate_package(
             package,
             {
@@ -556,7 +513,8 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 50)
         # Ordinary dividends still present when box1a provided.
         line3b = _section(model, "line-3b")["resolved"]
-        self.assertIn(line3b["disposition"], {"published_value", "computed_zero", "closure_backed_zero", "blocked", "guard_inapplicable"})
+        self.assertEqual(line3b["disposition"], "published_value")
+        self.assertEqual(line3b["value"], 600)
 
     def test_p5_closed_empty_publishes_zero(self) -> None:
         _, model = _run(_b12_acts(box12_values=[], close_box12=True), "demo.b12.p5")
@@ -626,7 +584,6 @@ class LiveEvidenceCases(unittest.TestCase):
 
     def test_n2_to_n7_scope_no_blocks_line2a(self) -> None:
         for token in (
-            "no-f1099int-tax-exempt",  # N2
             "no-f1099oid-tax-exempt",  # N3
             "no-unreported-tax-exempt",  # N4
             "no-premium-adjustment",  # N5
@@ -639,6 +596,13 @@ class LiveEvidenceCases(unittest.TestCase):
                 )
                 disp = _section(model, "line-2a")["resolved"]["disposition"]
                 self.assertIn(disp, {"blocked", "guard_inapplicable"}, disp)
+
+    def test_answering_that_int_interest_exists_uses_the_closed_int_family(self) -> None:
+        _, model = _run(
+            _b12_acts(box12_values=[80], scope={"no-f1099int-tax-exempt": "no"}),
+            "demo.b12.scope-int-family",
+        )
+        self.assertEqual(_section(model, "line-2a")["resolved"]["value"], 80)
 
     def test_n6_missing_scope_declaration_blocks(self) -> None:
         acts = _b12_acts(box12_values=[80])
@@ -714,18 +678,6 @@ class LiveEvidenceCases(unittest.TestCase):
         _section(malformed, "line-2a")["resolved"]["value"] = "not-a-number"
         # Sibling line-9 remains structurally present.
         self.assertIn("disposition", _section(malformed, "line-9")["resolved"])
-
-
-class CompatibilityCases(unittest.TestCase):
-    def test_n11_v15_historical_package_still_validates(self) -> None:
-        package = _load("package.core-calculations.v15.json")
-        result = validate_package(
-            package,
-            _corpus(),
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / "published-packages.v10.json"),
-        )
-        self.assertTrue(result.ok, result.issues)
 
 
 if __name__ == "__main__":

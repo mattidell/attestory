@@ -21,7 +21,6 @@ Validates:
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -37,7 +36,6 @@ from packages.derivation.presentation_projection import (
     _validate_f1099k_statement_explanation,
     build_presentation_model,
 )
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
 from packages.kernel.findings import project
@@ -50,20 +48,14 @@ from packages.tax.f1099k_statement_review import (
     review_f1099k_statement_with_saved_presentation,
 )
 from packages.tax.loader import tax_registry
-from tests.test_f1098_mortgage_interest_line12e_track2 import _load_fixture_adoption
 from tests.test_f1099k_personal_item_sale_track1 import (
-    CONTENT,
-    RELEASE_DIR,
     ROOT,
     SCOPE,
+    SURFACE,
     USER,
     _make_base_acts,
+    _finish_acts,
 )
-
-PACKAGE_V49_PATH = CONTENT / "package.core-calculations.v49.json"
-RELEASE_V47_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v47.json"
-REGISTRY_V47_PATH = CONTENT / "published-packages.v47.json"
-SURFACE_V47 = PublicationSurface(RELEASE_DIR, REGISTRY_V47_PATH, CONTENT)
 
 PAYER_A = "demo.platform.a"
 STMT_A = "demo.stmt.a"
@@ -107,32 +99,6 @@ SUPPORTED_ANSWERS_B: dict[str, Any] = {
 }
 
 
-def _finish_acts_v49(acts: list[dict[str, object]]) -> list[dict[str, object]]:
-    pkg_data = json.loads(PACKAGE_V49_PATH.read_text("utf-8"))
-    pkg_csum = pkg_data["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_V47_PATH.read_bytes()).hexdigest()
-
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(_load_fixture_adoption())
-    adoption["act_id"] = f"demo.f1099k.adopt.{len(built):03d}"
-    adoption["committed_against"] = len(built)
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v49", "checksum": pkg_csum}
-    payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v47", "checksum": rel_csum}
-    payload["audit"] = {"note": "synthetic Form 1099-K v49 test"}
-    built.append(adoption)
-    for index, row in enumerate(built):
-        row["committed_against"] = index
-        row["actor"] = USER
-    return built
-
-
-def _seed_workspace_v49(log: ActLog) -> None:
-    seed_acts = _finish_acts_v49(_make_base_acts())
-    log.append_batch(seed_acts, expected_revision=0)
-
-
 class F1099KSavedPresentationIncrementDTests(unittest.TestCase):
     def setUp(self) -> None:
         self.registry = tax_registry()
@@ -141,7 +107,7 @@ class F1099KSavedPresentationIncrementDTests(unittest.TestCase):
         self.ws_dir = Path(self.temp.name)
         self.capability = WorkspaceCapability(self.ws_dir)
         self.log = ActLog(self.ws_dir, self.registry)
-        _seed_workspace_v49(self.log)
+        self.log.append_batch(_finish_acts(_make_base_acts()), expected_revision=0)
         self.records = RecordStream(self.ws_dir / "records", DerivationSchemas())
 
     def _run(self, run_id: str) -> Any:
@@ -156,7 +122,7 @@ class F1099KSavedPresentationIncrementDTests(unittest.TestCase):
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V47,
+            surface=SURFACE,
             output_name=f"{run_id}.json",
         )
 
