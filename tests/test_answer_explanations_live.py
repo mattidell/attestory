@@ -1,17 +1,15 @@
-"""Live checks for core v109 (line16-next-step, ADR 0091).
+"""Live checks for the line 16 next step (ADR 0091; core v109 added it).
 
-Seven synthetic returns run once on published v108 and once on published
-v109 through live_coordinate_run and the presentation projection: one, two
-and four Exception 1 questions answered no on a required Schedule D with no
-sale, a no answer corrected to yes on the same fact, the personal-loss case,
-an unanswered Exception 1 question, and a recorded sale. On every return
-each line's disposition, value and codes, every question group and every
-question link are the same on both cores. Each blocked line's reasons on
-v109 are its v108 reasons followed by the declared sentence for every
-Exception 1 question it names whose current answer is no, and nothing else.
+Seven synthetic returns run on the current core (v1) through
+live_coordinate_run and the presentation projection: one, two and four
+Exception 1 questions answered no on a required Schedule D with no sale, a no
+answer corrected to yes on the same fact, the personal-loss case, an
+unanswered Exception 1 question, and a recorded sale. Each blocked line's
+reasons end with the declared sentence for every Exception 1 question it
+names whose current answer is no, and no line carries any other Exception 1
+sentence.
 
-Package validation accepts published v109, and the saved page draws the
-sentences beside the question link.
+The saved page draws the sentences beside the question link.
 """
 
 from __future__ import annotations
@@ -28,16 +26,12 @@ import pytest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import validate_package
 from packages.derivation.presentation_projection import validate_presentation_model
-from tests import evidence_loader
+from tests import core_v1, evidence_loader
 from tests.helpers import current_core_returns as ccr
-from tools.package_successor import load_corpus
 
 pytestmark = pytest.mark.live
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
 MILESTONES = ROOT / "docs" / "phases" / "engine-breadth" / "milestones"
 BNQ = MILESTONES / "blocked-names-question-evidence"
 PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
@@ -50,7 +44,7 @@ Acts = list[dict[str, Any]]
 
 
 def _sentence(slug: str) -> str:
-    body = json.loads((CONTENT / f"answer-explanation.exception1-{slug}-no.v1.json").read_text(encoding="utf-8"))
+    body = core_v1.load_content(f"answer-explanation.exception1-{slug}-no.json")
     return str(body["explanation"])
 
 
@@ -97,10 +91,9 @@ def _current_no(acts: Acts) -> set[str]:
     return {fact for fact in EXC if (found := _findings(acts, fact)) and found[-1]["value"] == "no"}
 
 
-def _run(case: str, version: str, acts: Acts) -> dict[str, Any]:
+def _run(case: str, acts: Acts) -> dict[str, Any]:
     h = _harness()
-    registry = "v" + str(int(version[1:]) - 2)
-    core = h.Core(version, registry, registry)
+    core = h.CURRENT
     surface = core.surface()
     finished = h._handover(
         h._finish(copy.deepcopy(acts), package_path=core.package_path, package_version=core.version,
@@ -122,34 +115,30 @@ def _run(case: str, version: str, acts: Acts) -> dict[str, Any]:
     return model
 
 
-def _states(model: dict[str, Any]) -> dict[str, Any]:
-    return {s["field"]["id"]: (s["resolved"]["disposition"], s["resolved"].get("value"), s["resolved"].get("activeCodes"),
-                               s["resolved"].get("questionRefs")) for s in model["sections"]}
-
-
 def _named(model: dict[str, Any], section: dict[str, Any]) -> set[str]:
     targets = {g["id"]: g["answerTarget"]["factTypeId"] for g in model.get("questionGroups", [])}
     return {targets[ref["groupId"]] for ref in section["resolved"].get("questionRefs", [])}
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_v109_adds_only_the_declared_sentence_for_each_named_no_answer(case: str) -> None:
+def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None:
     acts = _fixture(case)
-    m108, m109 = _run(case, "v108", acts), _run(case, "v109", acts)
-    assert _states(m108) == _states(m109), case
-    assert m108.get("questionGroups") == m109.get("questionGroups"), case
+    m109 = _run(case, acts)
     no = _current_no(acts)
     expected_no = {"one": EXC[:1], "two": EXC[:2], "four": EXC, "correct-one": EXC[:1],
                    "personal-loss": EXC[:2], "unanswered": (), "recorded-sale": EXC[:2]}[case]
     assert no == set(expected_no), case
     sentences = {P + "exception1." + slug: _sentence(slug) for slug in SLUGS}
     explained = 0
-    for s108, s109 in zip(m108["sections"], m109["sections"]):
-        before = [r["sentence"] for r in s108["resolved"].get("reasons", [])]
-        after = [r["sentence"] for r in s109["resolved"].get("reasons", [])]
-        added = sorted(sentences[fact] for fact in _named(m108, s108) & no)
-        assert after == before + added, (case, s108["field"]["id"])
-        assert all(set(r) == {"sentence"} for r in s109["resolved"].get("reasons", [])[len(before):])
+    every = set(sentences.values())
+    for s109 in m109["sections"]:
+        reasons = s109["resolved"].get("reasons", [])
+        after = [r["sentence"] for r in reasons]
+        added = sorted(sentences[fact] for fact in _named(m109, s109) & no)
+        before = after[:len(after) - len(added)]
+        assert after[len(before):] == added, (case, s109["field"]["id"])
+        assert not every & set(before), (case, s109["field"]["id"])
+        assert all(set(r) == {"sentence"} for r in reasons[len(before):])
         explained += bool(added)
     line16 = next(s for s in m109["sections"] if s["field"]["id"] == P + "form1040.line-16")
     if case in ("one", "two", "four", "correct-one"):
@@ -164,8 +153,8 @@ def test_v109_adds_only_the_declared_sentence_for_each_named_no_answer(case: str
         assert line16["resolved"]["disposition"] == "published_value"
 
 
-def test_live_v109_page_draws_each_sentence_beside_its_question_link() -> None:
-    model = _run("render.two", "v109", _fixture("two"))
+def test_live_page_draws_each_sentence_beside_its_question_link() -> None:
+    model = _run("render.two", _fixture("two"))
     env = os.environ.copy()
     env["PPW_CHECK_DETAIL"] = "1"
     proc = subprocess.run(
@@ -182,10 +171,3 @@ def test_live_v109_page_draws_each_sentence_beside_its_question_link() -> None:
         assert _sentence(slug) not in text
     assert "See the question and affected lines above" in text
     assert "You answered yes" not in text
-
-
-def test_core_v109_passes_full_validate_package() -> None:
-    corpus, _ = load_corpus(CONTENT)
-    package = json.loads((CONTENT / "package.core-calculations.v109.json").read_text(encoding="utf-8"))
-    outcome = validate_package(package, corpus, DerivationSchemas())
-    assert outcome.ok, outcome.issues
