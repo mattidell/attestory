@@ -91,14 +91,18 @@ def _current_no(acts: Acts) -> set[str]:
     return {fact for fact in EXC if (found := _findings(acts, fact)) and found[-1]["value"] == "no"}
 
 
-def _run(case: str, acts: Acts) -> dict[str, Any]:
+def _run(case: str, acts: Acts, *, withhold: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Run ``acts`` on the current core. An Exception 1 answer ``acts`` does not
+    record, and each answer in ``withhold``, is kept out of the finish, which
+    would otherwise copy it from the base return."""
     h = _harness()
     core = h.CURRENT
     surface = core.surface()
+    withhold = (*withhold, *(fact for fact in EXC if not _findings(acts, fact)))
     finished = h._handover(
         h._finish(copy.deepcopy(acts), package_path=core.package_path, package_version=core.version,
                   release_path=core.release_path, release_version=core.release_version,
-                  note=f"demo.l16ns.t1.{case}"),
+                  note=f"demo.l16ns.t1.{case}", withhold=withhold),
         surface=surface, reconfirm=True,
     )
     with TemporaryDirectory() as tmp:

@@ -8,8 +8,8 @@ real member of an adopted production package, reachable through
 and injecting the rule directly. This reproduces the exact masked-overclaim scenario ADR-0070 names (report
 ``500``, two genuinely-associated ``300`` acquisitions, one unrelated
 ``200`` report) through ``live_coordinate_run`` against the real,
-checksum-published ``package.core-calculations.v34`` — proving the
-aggregate check actually fires and blocks through production package
+checksum-published current core (v1; the rule arrived in core v34) — proving
+the aggregate check actually fires and blocks through production package
 resolution, not only the isolated ``_execute``-level harness.
 """
 
@@ -25,15 +25,9 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import (
-    load_published_citizen_checksums,
-    package_instance_checksum,
-    validate_package,
-)
-from packages.derivation.production_resolver import PublicationSurface
+from packages.derivation.package_validation import package_instance_checksum
 from packages.kernel.findings import project
 from packages.tax.identity_association import ASSOCIATION_SYMBOL, REPORT_FACT_TYPE
-from packages.tax.loader import TAX_CONTENT_DIR
 from packages.tax.obligation_acquisition_mapping import (
     build_ordinary_acquisition_contribution,
     contribute_ordinary_acquisition,
@@ -49,39 +43,18 @@ from packages.tax.pairing_consequences import (
     CURRENT_YEAR_SUBTOTAL_SYMBOL,
     CURRENT_YEAR_SYMBOL_PREFIX,
 )
+from tests import core_v1
 from tests.support import demo_evidence
 from tests.test_f1098e_student_loan_interest_agi_track6 import _f1098e_acts
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_package_membership_wiring import ROOT, SCOPE, USER, _load
 from tests.test_ssa1099_benefits_line6_track2 import SCOPE_KEY
 
-CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "package_membership_wiring"
-
-PACKAGE_FILE = "package.core-calculations.v34.json"
-REGISTRY_FILE = "published-packages.v29.json"
-RELEASE_FILE = "demo.release.2025.v27.json"
-ADOPTION_FILE = "adopt-core-v34-current.json"
 
 PAYER_MAIN = "demo.payer.agg-live-main"
 STATEMENT_REFERENCE_MAIN = "ACCOUNT-REF-AGG-LIVE-MAIN"
 PAYER_UNRELATED = "demo.payer.agg-live-unrelated"
 STATEMENT_UNRELATED_ID = "demo.1099int-statement.agg-live-unrelated"
-
-
-def _surface() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        CONTENT / REGISTRY_FILE,
-        CONTENT,
-    )
-
-
-def _load_adoption() -> dict[str, Any]:
-    return cast(
-        dict[str, Any],
-        json.loads((FIXTURES / "adoptions" / ADOPTION_FILE).read_text("utf-8")),
-    )
 
 
 def _answers(
@@ -109,7 +82,7 @@ def _aggregate_overclaim_acts() -> list[dict[str, object]]:
     Every acquisition below must name the report its
     ``confirmed_report_match: true`` confirms, uniformly at both tiers. The
     vocabulary a workspace adopts (this ``bundle-adoption``
-    act) and the rule package it separately adopts (still v34, below) are
+    act) and the rule package it separately adopts (the current core, below) are
     independent axes — bumping the former does not change which rule
     package this reproduction dispatches through."""
     acts = _f1098e_acts(statements=[], close=True, wages=90000)
@@ -322,9 +295,7 @@ def _aggregate_overclaim_acts() -> list[dict[str, object]]:
             extra["actor"] = USER
             acts.append(extra)
 
-    adoption = _load_adoption()
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
+    acts.append(_act(len(acts), "package-adoption", core_v1.adoption_payload(revision=len(acts), scope=SCOPE)))
     for index, act in enumerate(acts):
         act["committed_against"] = index
         act["act_id"] = f"demo.agg-live.act.{index:03d}"
@@ -332,48 +303,19 @@ def _aggregate_overclaim_acts() -> list[dict[str, object]]:
     return acts
 
 
-class AggregateSupportabilityPackageV34(unittest.TestCase):
-    def test_v34_admits_the_rule_and_validates(self) -> None:
-        pkg = _load(PACKAGE_FILE)
-        self.assertEqual(pkg["version"], "v34")
+class AggregateSupportabilityPackage(unittest.TestCase):
+    def test_current_core_admits_the_rule(self) -> None:
+        pkg = core_v1.package()
         self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
-        members = {(m["id"], m["version"]) for m in pkg["members"]}
-        self.assertIn((AGGREGATE_SUPPORTABILITY_RULE_ID, "v1"), members)
+        version = core_v1.member_version(AGGREGATE_SUPPORTABILITY_RULE_ID)
         entrypoints = {(e["id"], e["version"]) for e in pkg["entrypoints"]}
-        self.assertIn((AGGREGATE_SUPPORTABILITY_RULE_ID, "v1"), entrypoints)
-
-        corpus: dict[tuple[str, str], dict[str, Any]] = {}
-        for path in CONTENT.glob("*.json"):
-            try:
-                value = json.loads(path.read_text("utf-8"))
-            except Exception:
-                continue
-            if isinstance(value, dict) and isinstance(value.get("id"), str) and isinstance(
-                value.get("version"), str
-            ):
-                corpus[(value["id"], value["version"])] = value
-        loaded_members = {
-            (m["id"], m["version"]): corpus[(m["id"], m["version"])] for m in pkg["members"]
-        }
-        result = validate_package(
-            pkg,
-            loaded_members,
-            DerivationSchemas(),
-            load_published_citizen_checksums(CONTENT / REGISTRY_FILE),
-        )
-        self.assertTrue(result.ok, result.issues)
-
-    def test_v33_still_does_not_admit_it(self) -> None:
-        """v34 is additive, not a rewrite of v33's own bytes."""
-        pkg = _load("package.core-calculations.v33.json")
-        members = {(m["id"], m["version"]) for m in pkg["members"]}
-        self.assertNotIn((AGGREGATE_SUPPORTABILITY_RULE_ID, "v1"), members)
+        self.assertIn((AGGREGATE_SUPPORTABILITY_RULE_ID, version), entrypoints)
 
 
 class LiveAggregateOverclaimReproduction(unittest.TestCase):
     """Findings 3 and 6, through real package resolution."""
 
-    def test_published_v34_package_blocks_the_masked_overclaim(self) -> None:
+    def test_published_core_blocks_the_masked_overclaim(self) -> None:
         acts = _aggregate_overclaim_acts()
         with TemporaryDirectory() as tmp:
             result = live_coordinate_run(
@@ -386,7 +328,7 @@ class LiveAggregateOverclaimReproduction(unittest.TestCase):
                 request={"schema": "run-request.v1"},
                 run_id="demo.run.aggregate-live.overclaim",
                 governance_pins=[],
-                surface=_surface(),
+                surface=core_v1.SURFACE,
                 output_name="out.json",
             )
             self.assertIsNone(result.refusal, result.refusal)

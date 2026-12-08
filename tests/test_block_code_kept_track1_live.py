@@ -1,8 +1,9 @@
 """Live controls for the two blocked codes the P0 census saw on synthetic returns.
 
 Line 12e with a typed itemized total and gambling losses, and a wash sale
-saved on a gain, go through live_coordinate_run. The closing record keeps
-the code and uses derivation-record.v11. The page says what is wrong for
+saved on a gain, go through live_coordinate_run on the current core (v1; the
+census ran on core v117). The closing record keeps
+the code (derivation-record.v1 since the squash; it was v11). The page says what is wrong for
 line 12e. The wash-sale line keeps the family sentences it already had.
 """
 
@@ -48,7 +49,7 @@ GENERIC = "A rule could not use the saved information as it stands."
 
 def _cases() -> tuple[Any, dict[str, list[dict[str, Any]]]]:
     census = evidence_loader.load(CENSUS, "bck_track1_census")
-    core = rr.resolve_core("v117")
+    core = rr.resolve_core("v1")
     built = {
         "base-return": census._v117_ready(list(ccr.base_return())),
         "itemized-total-with-gambling-losses": census._v117_ready(ccr.add_itemized_assertion(
@@ -120,6 +121,10 @@ def _closing(records: list[dict[str, Any]]) -> dict[str, Any]:
     return closings[0]
 
 
+def _closing_codes(records: list[dict[str, Any]]) -> set[str]:
+    return {str(row.get("code")) for row in _closing(records).get("dispositions", [])}
+
+
 def _render(model: dict[str, Any]) -> dict[str, Any]:
     payload = json.dumps({"key": "case", "model": model}) + "\n"
     env = os.environ.copy()
@@ -156,6 +161,7 @@ def test_line_12e_records_and_shows_the_itemized_gambling_code() -> None:
     rows = _blocked(observed["report"], ITEMIZED)
     assert rows, observed["report"]["dispositions"]
     assert _closing(observed["records"])["schema"] == RECORD_SCHEMA
+    assert ITEMIZED in _closing_codes(observed["records"])
     assert all(row["schema"] == "derivation-record.v1" for row in observed["records"] if row["phase"] == "started")
     section = next(s for s in observed["model"]["sections"] if s["field"]["id"] == LINE_12E)
     assert ITEMIZED in section["resolved"]["activeCodes"]
@@ -175,7 +181,7 @@ def test_the_itemized_and_gambling_controls_do_not_record_that_code() -> None:
     for name in ("base-return", "gambling-losses-no-itemized-assertion", "itemized-assertion-no-losses"):
         observed = _run(core, name, cases[name])
         assert _blocked(observed["report"], ITEMIZED) == [], name
-        assert _closing(observed["records"])["schema"] != RECORD_SCHEMA, name
+        assert ITEMIZED not in _closing_codes(observed["records"]), name
 
 
 def test_wash_on_gain_records_family_validation_and_keeps_the_constraint_names() -> None:
@@ -187,6 +193,7 @@ def test_wash_on_gain_records_family_validation_and_keeps_the_constraint_names()
     assert "CODE_W_ON_GAIN" in missing
     assert "ADJUSTMENT_EXCEEDS_LOSS" in missing
     assert _closing(observed["records"])["schema"] == RECORD_SCHEMA
+    assert FAMILY in _closing_codes(observed["records"])
     # No form field binds the synthesized family-validation rule, so the
     # page keeps the constraint sentences on the lines that wait on that
     # sale. The new code stays on the record.

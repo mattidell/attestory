@@ -34,6 +34,8 @@ full return.
 | tests/test_family_block_explanations_v106_live.py::test_v105_backward_compatibility_keeps_pinned_meaning_and_no_question | Ran removed core v105 for its old wording. | None needed: v105 is gone. |
 | tests/test_family_block_explanations_v106_live.py::test_v106_missing_adjustment_row_surfaces_question_and_sibling_questions | Since core v110 a sale is one object: the `.adjustment` row and its input question are gone, so there is no row to leave out. | `test_two_sale_disambiguation_targets_only_violating_sale` (the question names only the violating sale). |
 | tests/test_answer_explanations_v109_live.py::test_core_v109_passes_full_validate_package | Validated removed package v109. | Every live run validates the current core. |
+| tests/test_blocked_plain_sentences_v117_live.py v116 half of `test_v117_draws_the_age_box_sentence_and_v116_does_not` | Ran removed core v116 for the sentence the page did not draw. | None needed: v116 is gone. |
+| tests/test_aggregate_supportability_live.py::AggregateSupportabilityPackageV34::test_v33_still_does_not_admit_it | Read removed package v33. | None needed: v33 is gone. |
 
 ## Retargeted and renamed
 
@@ -57,6 +59,11 @@ full return.
 | tests/test_credit_line_explanations.py | Reads and runs the current core. `test_successor_texts_name_their_own_line` is `test_current_texts_are_the_lines_own`: for each of the seven fields the core pins, no text mentions the earned income credit or equals line 27a's text for the same disposition, the published text is the description and names the line. The description test reads the current fields (the three corrections hold). The planted-copy test runs on the seven current fields. The presentation test runs once (published and blocked) and checks the embedded line 19 and 28 fields are the current ones; `test_saved_presentation_shows_the_corrected_text_on_v64_and_the_old_on_v63` → `test_saved_presentation_shows_each_lines_own_text`, `test_every_published_value_is_identical_on_v63_and_v64` → `test_published_credit_values` (1,475 / 3,261 / 725). |
 | tests/test_family_block_explanations_v106_live.py | Renamed `tests/test_family_block_explanations_live.py`. Every case runs once on the harness's `CURRENT` core. The 38-case test checks each blocked case shows the explanation the current core declares for its family and block code (`family-block-explanation.*` members) and each valid loss blocks nothing; the v105/v106 snapshot equality and the question-link checks (the adjustment-row questions) are dropped. The render test reads the current declared sentence and checks the one question group targets the sale (`covered-w-st-txn`). Tests renamed to drop "v106". |
 | tests/test_answer_explanations_v109_live.py | Renamed `tests/test_answer_explanations_live.py`. Each case runs once on v1. `test_v109_adds_only_the_declared_sentence_for_each_named_no_answer` → `test_each_named_no_answer_adds_only_its_declared_sentence`: each section's reasons end with the declared sentence of every Exception 1 question it names that is answered no, no other reason is an Exception 1 sentence, and 28 sections carry one in the four "no" cases (as on v109). `test_live_v109_page_draws_each_sentence_beside_its_question_link` → `test_live_page_draws_each_sentence_beside_its_question_link`. |
+| tests/test_answer_explanations_v109_live.py (correction to the entry above) | `_run` withholds every Exception 1 answer a fixture does not record, and any answer the caller names. The finish copies return-level answers from the base return, so without this the "unanswered" case was answered and passed without testing anything. |
+| tests/test_blocked_plain_sentences_v117_live.py | Renamed `tests/test_blocked_plain_sentences_live.py`; `test_v117_draws_the_age_box_sentence_and_v116_does_not` → `test_draws_the_age_box_sentence`. The base return runs on v1 through `test_answer_explanations_live._run` with the taxpayer-over-65 answer withheld (the finish would copy it, and the box would be inapplicable rather than blocked). The box is blocked with a question link, stores the filer-voice sentence, and the page draws it and not the old one. |
+| tests/test_blocked_text_with_questions_t1.py | Imports `test_answer_explanations_live`. The probe set runs on v1: the seven Exception 1 cases, the five sale cases on the harness's `CURRENT` core, and the three line 6b cases (already on v1). The statement-label case and the recorded `s0/b4_two_statements` case are gone: both come from the Form 1099-B Track 0 evidence (`f1099b-backup-withholding-evidence/track0.py`), whose import chain loads removed package v81. Line 12e's blocked sentence, which one of them drew, comes from a new case: the base return without its mortgage-statement answer (withheld). Every explain the live set shows is classified, and every classified sentence the current core still declares is drawn; the sentences only removed cores stored are left out of that check. |
+| tests/test_block_code_kept_track1_live.py | Runs on `rr.resolve_core("v1")`. The squash made every record `derivation-record.v1`, so "the controls close with an older schema" no longer tells them apart; each run now checks its closing record's dispositions: the itemized-gambling code is there on its return and on no control, and the family-validation code is there on the wash-on-gain return. |
+| tests/test_aggregate_supportability_live.py | Runs on `core_v1.SURFACE` with a current-core adoption (`core_v1.adoption_payload`) in place of the v34 adoption fixture. `test_v34_admits_the_rule_and_validates` → `AggregateSupportabilityPackage::test_current_core_admits_the_rule` (the rule is an entrypoint and the package checksum holds; every live run validates the package). `test_published_v34_package_blocks_the_masked_overclaim` → `test_published_core_blocks_the_masked_overclaim`, every assertion unchanged. |
 
 ## Expected values and expectations changed
 
@@ -89,3 +96,13 @@ full return.
   line 19, the tax after credits, line 24 and lines 28 to 37, until the
   question is answered. The earned income credit itself would not ask it
   there. It may be over-asking; no test here pins it.
+- The Form 1099-B Track 0 evidence chain no longer loads:
+  `docs/phases/engine-breadth/milestones/sale-family-audit-evidence/prototype.py`
+  reads removed `package.core-calculations.v81.json` at import. It breaks
+  `tests/test_f1099b_backup_withholding_v83.py::track0`, the
+  statement-question-labels probe and `tools/recorded_replay.recorded_lists()`
+  (so `tools/reference_outputs.py corpus()` too). The two probe cases in
+  `tests/test_blocked_text_with_questions_t1.py` that used it were dropped.
+- `tests/test_senior_and_dependent_deductions_presentation.py` says its
+  `JOINT_GOLDEN` is imported by `tests/test_refund_or_amount_owed_presentation.py`;
+  that import went with the retired v51 test. The file is outside this slice.
