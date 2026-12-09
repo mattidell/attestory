@@ -37,7 +37,10 @@ behavior changed, then read the diff.
 - On this machine run pytest as `env -u NO_COLOR -u FORCE_COLOR python3 -m pytest ...`.
 - `-n auto` is already in `pytest.ini`; do not strip it.
 - Never raise `FAST_LANE_BUDGET_SECONDS` in `tests/conftest.py` to make a slow
-  test pass. Make the test fast, or make it an honest `live` test.
+  test pass. Make the test fast, usually by testing at a lower layer, or make
+  it an honest `live` test.
+- Choose the layer a test runs at by "Test layers" in `docs/workflow.md`. Most
+  tax behavior is tested below the live coordinator and the browser.
 - Types: `python3 -m mypy` (configuration is in the repo).
 
 ## CI is the merge gate

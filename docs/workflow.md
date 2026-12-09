@@ -31,6 +31,29 @@ ask the owner rather than guess.
   change is not handed off.
 - Open a draft PR early. Push to it as work lands.
 
+#### Test layers
+
+Test each behavior at the lowest layer that can show it is wrong. Higher
+layers are slower and break for reasons unrelated to the behavior, so they
+carry only what lower layers cannot.
+
+| Layer | What it shows | How |
+| --- | --- | --- |
+| Unit | One function or module | Direct calls |
+| Rule slice | Tax logic: which outcome follows from which facts and answers | A package of only the topic's rules, validated and run on both runners (today: `run_inclusion_chain` in `tests/test_sli_track4_support_chain.py`; shared harnesses in `tests/helpers/` arrive with Stage 4b of the plan) |
+| View model | What a person sees: which lines, values, reasons and questions are visible | Assert fields of the presentation model, by meaning, not copy or layout; build it from a slice run once Stage 4b's view-model harness exists |
+| Live witness | That inputs reach the engine through the real path: recorder, ActLog, resolution, marshalling, coordinator, saved output | One test per input path per topic, not one per case |
+| Browser | Interaction mechanics of the page: navigation, focus, keyboard, opening and closing | Few tests, on synthetic view models with no tax content |
+
+- A case grid (many combinations of answers) belongs at the rule slice, with
+  one or two of its cases repeated as a live witness.
+- Browser tests do not assert tax copy, amounts or layout. The UI will change
+  shape and framework; what must stay true is asserted on the view model.
+- Do not freeze a whole presentation model or page as a golden. Assert the
+  fields the behavior is about.
+- A test that drives the live coordinator says which input path it is the
+  witness for.
+
 ### 3. Independent review
 
 The author never reviews its own work. A reviewer is a fresh agent (or the
