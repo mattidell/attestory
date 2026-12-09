@@ -1,6 +1,6 @@
 # Stage 2A-3 retarget ledger: untracked-2a2
 
-Batch `untracked-2a2`: the five files of `docs/plans/stage-2a3/batches/untracked-2a2.txt`
+Batch `untracked-2a2`: the five files the 2A-2 squash left untracked
 that do not wait on `hubs-2`. `tests/test_credit_line_explanations.py` waits on
 `hubs-2` and is not part of this batch. Live returns run on the current core
 (v1) through the sale audit harness's `CURRENT` core. The reference outputs

@@ -1,6 +1,6 @@
 # Stage 2A-3 retarget ledger: sli-ready
 
-Batch `sli-ready` (15 non-deferred files from `docs/plans/stage-2a3/batches/sli.txt`).
+Batch `sli-ready` (15 non-deferred files of the student-loan interest batch).
 Tests were retargeted onto core `v1` (`tests/core_v1.py`, `rule-artifact.v1`,
 `artifact-package.v1`) and the current `rule.sli-worksheet.v7.json` /
 `sli-relationship-source.bundle.v2.json` content. `test_sli_track8_relationship_evidence._track6b_generator()`

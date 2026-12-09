@@ -23,7 +23,6 @@ and the ungated run still executes every test.
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Any
@@ -66,37 +65,13 @@ def _module_is_live(path: str) -> bool:
     return cached
 
 
-# Stage 2A-2 squashed every schema and the 2025 core to v1. Tests that still
-# pin a removed core version, content file or schema version are listed
-# here, per test function, and skipped until Stage 2A-3 retargets them onto
-# the canonical package (or retires them, naming their replacement). Tax
-# results on the current core are guarded meanwhile by the reference outputs
-# (``tests/test_reference_outputs.py``).
-PENDING_RETARGET_FILE = Path(__file__).resolve().parent / "pending_retarget_2a3.json"
-
-
-def _pending_retarget() -> dict[str, str]:
-    # RETARGET_2A3_UNSKIP=1 runs the listed tests, for the agent retargeting them.
-    if os.environ.get("RETARGET_2A3_UNSKIP") == "1":
-        return {}
-    try:
-        document = json.loads(PENDING_RETARGET_FILE.read_text("utf-8"))
-    except OSError:
-        return {}
-    return {test: reason for reason, tests in document["reasons"].items() for test in tests}
-
-
 def pytest_collection_modifyitems(
     config: pytest.Config, items: list[pytest.Item]
 ) -> None:
-    pending = _pending_retarget()
     for item in items:
         path = getattr(item, "fspath", None)
         if path is not None and _module_is_live(str(path)):
             item.add_marker(pytest.mark.live)
-        reason = pending.get(item.nodeid.split("[", 1)[0])
-        if reason is not None:
-            item.add_marker(pytest.mark.skip(reason=f"Stage 2A-3 retarget: {reason}"))
 
 
 def _fast_lane_selected(config: pytest.Config) -> bool:

@@ -44,12 +44,8 @@ from tests.test_f1098e_student_loan_interest_agi_track6 import (  # noqa: E402
     SLI_SCOPE_UNIVERSAL_TOKENS,
     _load as _load_sli,
 )
+from tests import core_v1  # noqa: E402
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested  # noqa: E402
-from tests.test_multiple_statement_sale_acceptance import (  # noqa: E402
-    PACKAGE_V49_PATH,
-    RELEASE_V47_PATH,
-    SURFACE_V47,
-)
 from tests.test_f1099k_personal_item_sale_track1 import USER  # noqa: E402
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts  # noqa: E402
 from tests.source_completeness.fixture_authority import (  # noqa: E402
@@ -498,9 +494,9 @@ def _splice_schedule_d_transactions(
 
 
 def _finish_v49(acts: list[dict[str, object]], note: str) -> list[dict[str, object]]:
-    pkg_data = json.loads(PACKAGE_V49_PATH.read_text("utf-8"))
+    pkg_data = json.loads(core_v1.PACKAGE.read_text("utf-8"))
     pkg_csum = pkg_data["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_V47_PATH.read_bytes()).hexdigest()
+    rel_csum = hashlib.sha256(core_v1.RELEASE.read_bytes()).hexdigest()
 
     built = copy.deepcopy(acts)
     adoption = copy.deepcopy(_load_fixture_adoption())
@@ -538,7 +534,7 @@ def _run(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V47,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if outcome.refusal is not None:
