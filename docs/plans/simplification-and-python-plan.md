@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A and 4 done. Stage 4b (test layering, student-loan pilot first) runs next, then Stage 5 (explicit test seams), Stage 6 (and optional 7), then an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A and 4 done. Order (owner, 2026-12-09, after the reference-runner measurement in §3b): Stage 5 (explicit test seams) next, then Stage 6A (kernel typing), Stage 4b (test layering), Stage 6B (derivation typing and split), optional Stage 7, then an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -119,6 +119,8 @@ Stage 4 (PR #363) replaced `jsonschema` with `jsonschema-rs` behind `packages/ke
 | Local full suite (`pytest`, this machine) | — | **2,281s wall, 18,870s user CPU** | 5,318 tests, 10,500 subtests |
 | CI full suite (`verify`, 4 shards) | ~12,000 s summed shard time; slowest shard 70.6 min | **5,350 tests; 47,711 worker-s; 12,160 s summed shard time**; shards 41.4, 40.9, 60.3, 60.0 min on the stale weights | Weights now in `tools/ci-node-durations.json`, imported from all four shards of that run; packing predicts ~49.7 min per shard (the same model predicted 40.8/40.1/59.5/58.5 on the old weights) |
 
+After Stage 4, PR #365 stopped the reference runner (`packages/derivation/reference_runner.py`) from re-asking eligibility of not-yet-eligible rules on every demand walk (619,399 calls for 538 rules on one return; output byte-identical). CI run 48393779420 on `main`: **29,221 worker-s (−39%)**, 7,477 s summed shard time, shards 33.5, 30.0, 34.8, 26.4 min on the Stage 4 weights; weights re-imported from that run (packing predicts ~30.4 min per shard). Local full suite: 24 min wall, 12,150 s user CPU (from 38 min, 18,870 s). Student-loan family 24,800 → 9,178 worker-s (52% → 31%); mortgage 4,838 (17%); `live`-marked modules 86%; browser modules 21%. The remaining per-case cost is mostly kernel replay while recording answers (`findings.project` → `facts.view` → `_lattice_metadata`, which copies every fact-type declaration per call): about 80% of a profiled mortgage test, and 9.5 s of about 13 s in a student-loan case. Stage 6A now names it (rebuilding lattice metadata on every view).
+
 Ceiling probe on the five slowest non-browser tests (throwaway; 4 xdist workers, one run each):
 
 | Test | CPython (`main`) | CPython + `jsonschema-rs` | PyPy 3.11 (`main`) |
@@ -140,10 +142,11 @@ Reading: schema validation was a cold-start cost, not what makes the heavy tests
 flowchart TD
     S1["Stage 1: Governance, Living Specs & Lean Agent Workflow"] --> S2A["Stage 2A: Pre-1.0 Schema/Content Squash & Test Retargeting"]
     S2A --> S4["Stage 4: Baseline Probe & Native Schema Validation (jsonschema-rs)"]
-    S4 --> S4b["Stage 4b: Test Layering (student-loan pilot, then mortgage & snapshots)"]
-    S4b --> S5["Stage 5: Explicit Test Seams (Retire mock.patch on Hot Internals)"]
-    S5 --> S6["Stage 6: Deep Type Refactoring & Monolith Split (kernel + derivation)"]
-    S6 --> G{"Decision Gate: Is CI & local speed now fast enough?"}
+    S4 --> S5["Stage 5: Explicit Test Seams (Retire mock.patch on Hot Internals)"]
+    S5 --> S6A["Stage 6A: Kernel Typing & Replay Cost"]
+    S6A --> S4b["Stage 4b: Test Layering (student-loan pilot, then mortgage & snapshots)"]
+    S4b --> S6B["Stage 6B: Derivation Typing & Monolith Split"]
+    S6B --> G{"Decision Gate: Is CI & local speed now fast enough?"}
     G -->|"Yes — skip mypyc"| S2B["Stage 2B: First-Class Standing Assumptions (basis) — Owner Design Pause"]
     G -->|"Need more CPU headroom"| S7["Stage 7: Selective mypyc (5-7 Hot Files) & CI Resize"]
     S7 --> S2B
@@ -155,9 +158,9 @@ flowchart TD
 | **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
 | **2A** | `[x]` Done | Pure Pre-1.0 Squash (175→59 schemas, 115→1 core) & full test retargeting (zero tax-behavior change) | Complete | 0 pre-squash version pins; 59 schemas, 1,250 content files; tests guard live `v1` package |
 | **4** | `[x]` Done | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | Complete | Cold registry + package validation 50.1s → 0.58s; shard weights refreshed (§3b) |
-| **4b** | `[ ]` Next | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | Cuts the `live`-marked share of CI (90% at Stage 4) before Stage 6 rewrites the code those tests drive |
-| **5** | `[ ]` Pending | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
-| **6** | `[ ]` Pending | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
+| **4b** | `[ ]` Pending (after 6A) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | Cuts the `live`-marked share of CI (90% at Stage 4) before Stage 6B rewrites the derivation code those tests drive; otherwise test quality |
+| **5** | `[ ]` Next | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
+| **6** | `[ ]` Pending (6A after 5; 6B after 4b) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
@@ -287,7 +290,7 @@ flowchart TD
 
 ### Stage 4b — Test Layering (Student-Loan Pilot First)
 
-**Why now:** at Stage 4, `live`-marked tests (`tests/conftest.py::_module_is_live`: modules that drive the live coordinator or a subprocess) were 90% of CI worker-seconds, modules that render pages in Chrome 21.5%, and the student-loan family 52% (50% live, 2% below the coordinator). A typical student-loan case grid runs the whole return through the coordinator and both runners for every row (about 100s a case); the same family's rule-slice harness runs a case in about 2s. Browser tests assert tax copy and layout that the owner expects to change with the UI. Stage 6 rewrites the code these tests drive, so every Stage 6 PR would re-run them and repair them for reasons unrelated to tax behavior. Stage 5 shrinks too: of about 80 `mock.patch`/`patch.object`/`monkeypatch.setattr` call sites in `tests/` whose target resolves into `packages/kernel/` or `packages/derivation/`, about 23 are in student-loan modules (count at Stage 4, by resolving each target through the module's imports).
+**Why now (as planned; see the post-#365 measurement in §3b, which moved most of the cost to kernel replay):** at Stage 4, `live`-marked tests (`tests/conftest.py::_module_is_live`: modules that drive the live coordinator or a subprocess) were 90% of CI worker-seconds, modules that render pages in Chrome 21.5%, and the student-loan family 52% (50% live, 2% below the coordinator). A typical student-loan case grid runs the whole return through the coordinator and both runners for every row (about 100s a case); the same family's rule-slice harness runs a case in about 2s. Browser tests assert tax copy and layout that the owner expects to change with the UI. Stage 6 rewrites the code these tests drive, so every Stage 6 PR would re-run them and repair them for reasons unrelated to tax behavior. At Stage 4, of about 80 `mock.patch`/`patch.object`/`monkeypatch.setattr` call sites in `tests/` whose target resolves into `packages/kernel/` or `packages/derivation/` (counted by resolving each target through the module's imports), about 23 were in student-loan modules; Stage 5 now handles them first.
 
 **Rules:** "Test layers" in `docs/workflow.md`.
 
@@ -299,14 +302,14 @@ flowchart TD
    - Move the case grids (`test_sli_track1_combined_standing`, `test_sli_track5_worksheet_integration`, `test_sli_line21_explanation_data` and similar) to those harnesses.
    - Keep one live witness per student-loan input path (statement entry, relationship recording, answers, correction session, saved explanation), each naming its path.
    - Turn page assertions (`test_sli_line21_explanation_page`, the page parts of the correction tests) into view-model assertions; keep only tax-agnostic interaction checks in the browser.
-   - Internal patches: drop the ones in tests that are retired or rewritten onto the harnesses. Crash-injection patches (`ActLog` writes in `test_sli_track7_interruption_safety`, `test_sli_track3_recorder_facts`, `test_sli_correction_entry_enforcement`) stay until Stage 5 provides the seam that replaces them.
+   - Internal patches: Stage 5 runs first and replaces them with explicit seams; tests rewritten here use those seams, not `mock.patch`.
    - Retire what is then redundant, with a ledger under `docs/archive/` naming what covers each retired test.
    - Measure: student-loan CI time before and after (about 25,000 test-seconds at Stage 4).
-2. **Extend (after the pilot is measured):** mortgage (`test_mortgage_borrowing_calculation`, 11% of CI time), the 42 presentation-model goldens in `packages/sample_data/` (463k lines), and the remaining browser modules. Decide whether the recorded-replay corpus (`tools/recorded_replay.py`, the v82–v86 fixtures) is kept as a reference corpus or retired. Record an inventory of the other topics with `live`-marked tests (Form 1099-B and 1099-K, child tax credit, SSA, dependent tie-breaker and the rest) with each one's CI worker-seconds, so their layering is chosen by measured payoff rather than done wholesale.
+2. **Extend (after the pilot is measured):** mortgage (`test_mortgage_borrowing_calculation`, 11% of CI time at Stage 4, 15% after PR #365), the 42 presentation-model goldens in `packages/sample_data/` (463k lines), and the remaining browser modules. Decide whether the recorded-replay corpus (`tools/recorded_replay.py`, the v82–v86 fixtures) is kept as a reference corpus or retired. Record an inventory of the other topics with `live`-marked tests (Form 1099-B and 1099-K, child tax credit, SSA, dependent tie-breaker and the rest) with each one's CI worker-seconds, so their layering is chosen by measured payoff rather than done wholesale.
 
 **Not in scope:** product, rule, schema or content changes; the factoring of topic code in `presentation_projection.py` and `packages/tax/` (Stage 6 or the Stage 2B design pass).
 
-**Sequencing:** Stage 4b closes when deliverable 2 is merged; Stage 5 starts after, as for any stage.
+**Sequencing:** runs after Stage 6A (owner, 2026-12-09): once the reference runner stopped dominating, most per-case cost was kernel replay, which 6A removes for every test, and end-to-end tests go through public paths that survive kernel refactors. Its remaining value is test quality. Stage 4b closes when deliverable 2 is merged; Stage 6B starts after.
 
 **Verification / Exit Criteria:**
 - Every retired test names the test that now covers its behavior, or why none is needed.
@@ -339,6 +342,7 @@ flowchart TD
    - Convert hot value types (`Fact`, `KernelState`, `FindingState`, `EvidenceLifecycle`, `DisplacementReason`, `CurrencyView`, etc.) to `@dataclass(frozen=True, slots=True)` (or `NamedTuple` for small immutable records).
    - Replace reflection-based `dataclasses.replace(state, ...)` in fold loops (`packages/kernel/facts.py`, `packages/kernel/findings.py`) with direct copy/transition methods.
    - Parse validated JSON dicts (`fact_type`, `entity`, `finding`, `evidence`) *once* at admission into typed slotted records (retaining raw payloads only where serialization/audit requires them); update `_project_fact_lattice` and `packages/kernel/currency.py` to read typed fields instead of string-keyed dicts.
+   - Stop rebuilding lattice metadata on every view: `_lattice_metadata` (`packages/kernel/facts.py`) copies every fact-type declaration and current entity per `view` call (32,110 calls in one profiled mortgage test), the largest remaining test cost after PR #365. Rebuild only when declarations or entities change, keeping the guarantee its docstring protects (callers that mutate nested dictionaries cannot change a cached view).
    - Replace `weakref.ref(KernelState)` in `_HistoricalLatticeMemo` (`packages/kernel/facts.py`) with a non-weakref design (explicit bounded cache or fold-scoped holder) so `KernelState` is `mypyc`-compatible.
 2. **Stage 6B — Derivation Typing & Monolith Split (`packages/derivation/`):**
    - Immediately after `DerivationSchemas` validates a citizen against its published schema, parse it *once* into a closed union of slotted dataclasses (`ParsedRuleArtifact`, `ParsedAttachmentRule`, `RefExpr`, `CollectExpr`, `CompareExpr`, etc.).
@@ -346,6 +350,8 @@ flowchart TD
    - Replace `marshal.py`'s `@dataclass(frozen=True, init=False)` + `object.__setattr__` pattern with a standard factory constructor.
    - Split giant monolithic files (`presentation_projection.py`, `package_validation.py`, `runner.py`, `findings.py`) into cohesive ~300–600 line modules grouped by responsibility, drastically reducing context-window load when agents navigate or edit them.
    - Topic code in the engine (audit, 2026-12-09): `presentation_projection.py` names 96 distinct `tax.us.2025.*` ids (on 132 lines) and hand-builds per-topic explanations (student loans ~990 lines, mortgage ~1,280, Form 1099-B ~500, Form 1099-K ~400); each topic also has its own recording and review modules in `packages/tax/` (student loans 2,257 lines, Form 1099-K 3,121). Splitting the file should not just move this code: decide, with the Stage 2B design pass and the dynamic-UI direction, whether explanations become declared content or one shared mechanism, so a new topic stops costing 2–3k lines of Python.
+
+Stage 6A and Stage 6B run as separate stages, with Stage 4b between them.
 
 **Decision Gate (Mandatory Before Stage 7):**
 Re-measure local full `pytest` wall time, CI total CPU, and slowest CI shard wall time.
