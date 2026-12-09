@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1 and 2A done. Stage 4 (`jsonschema-rs`) runs next, followed by Stages 5–6 (and optional 7), then an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A and 4 done. Stage 5 (explicit test seams) runs next, followed by Stage 6 (and optional 7), then an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -109,6 +109,29 @@ After Stage 2A-1 (reference outputs), Stage 2A-2 (schema & core squash to `v1`),
 | Python LOC (`packages/` / `tests/` / `tools/`, at base ref `5c0ec450a`) | 51,209 / 187,305 / 23,943 | **49,726 / 171,868 / 13,774** | **-1,483 / -15,437 / -10,169** |
 | CI full suite (`verify`, 4 shards) | ~13,060 worker-s; slowest shard ~15.5 min | **~12,000 worker-s** (shards 34.8, 43.1, 51.8, 70.6 min); slowest shard 70.6 min | Total about flat; shards badly unbalanced because `ci-node-durations.json` still weights pre-squash tests (refresh moved to Stage 4) |
 
+### 3b. Post-Stage 4 Measured Snapshot
+
+Stage 4 (PR #363) replaced `jsonschema` with `jsonschema-rs` behind `packages/kernel/json_schema.py` and refreshed the CI shard weights.
+
+| Dimension | Post-Stage 2A | Post-Stage 4 | Note |
+| :--- | :--- | :--- | :--- |
+| Cold `SchemaRegistry` + resolve and validate the canonical package (one process) | 50.1s | **0.58s** | Exit criterion (<1s) met; `_VALIDATION_VERDICTS` and the warm-up/restore fixtures in `tests/conftest.py` retired |
+| Local full suite (`pytest`, this machine) | — | **2,281s wall, 18,870s user CPU** | 5,318 tests, 10,500 subtests |
+| CI full suite (`verify`, 4 shards) | ~12,000 worker-s; slowest shard 70.6 min | **12,160 worker-s**; shards 41.4, 40.9, 60.3, 60.0 min on the stale weights | Weights now in `tools/ci-node-durations.json`, imported from all four shards of that run; packing predicts ~49.7 min per shard (the same model predicted 40.8/40.1/59.5/58.5 on the old weights) |
+
+Ceiling probe on the five slowest non-browser tests (throwaway; 4 xdist workers, one run each):
+
+| Test | CPython (`main`) | CPython + `jsonschema-rs` | PyPy 3.11 (`main`) |
+| :--- | ---: | ---: | ---: |
+| `test_sli_track13_explicit_relationship_recording` (claim lifecycles) | 422.7s | 388.9s | 255.5s |
+| `test_sli_deduction_end_to_end` (`test_the_story`) | 399.5s | 351.0s | 235.8s |
+| `test_sli_track11_collection_declarations` (expected members) | 378.4s | 349.8s | 244.1s |
+| `test_sli_track5_worksheet_integration` (retained answer) | 182.9s | 162.1s | 144.5s |
+| `test_incremental_lattice` (duplicate-labels prefix) | 73.0s | 99.8s (overlapping runs; 64s vs 68s on `main` run alone) | 138.0s |
+| Run wall (CPU) | 425s (1,285s user) | 390s | 258s (984s user) |
+
+Reading: schema validation was a cold-start cost, not what makes the heavy tests slow; `jsonschema-rs` buys 8–12% there. PyPy's ~40% on the end-to-end tests says the rest is plain interpreted Python in the kernel and derivation loops, which is Stage 6's target. PyPy is slower on the lattice test and is not adopted.
+
 ---
 
 ## 4. Stage Sequence & Dependencies
@@ -130,8 +153,8 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
 | **2A** | `[x]` Done | Pure Pre-1.0 Squash (175→59 schemas, 115→1 core) & full test retargeting (zero tax-behavior change) | Complete | 0 pre-squash version pins; 59 schemas, 1,250 content files; tests guard live `v1` package |
-| **4** | `[ ]` Next | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
-| **5** | `[ ]` Pending | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
+| **4** | `[x]` Done | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | Complete | Cold registry + package validation 50.1s → 0.58s; shard weights refreshed (§3b) |
+| **5** | `[ ]` Next | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[ ]` Pending | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
@@ -191,7 +214,7 @@ flowchart TD
 4. **Test Suite Retargeting & Pruning:**
    - Retarget all real tax vertical tests (mortgage, student loan, 1099-K, 1098, Schedule D/Form 8949, EIC, CTC, SSA, etc.) onto the **single current 2025 package**, so every tax test guards the actual shipping product.
    - Retire tests whose *sole* purpose was guarding dead pre-release snapshots or one-off historical migrations (`v21`, `v40`, `v45`, `v54` pre-release quirks), while ensuring every versioning/migration *mechanism* remains covered by the fast synthetic `v1 → v2` suite.
-   - Record the exact new local and CI CPU baseline (done, §3a). Refreshing `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json` (or moving duration weights to a clean `tools/` path) moved to Stage 4, which re-sizes the shards anyway; until then shards stay unbalanced.
+   - Record the exact new local and CI CPU baseline (done, §3a). Refreshing `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json` (or moving duration weights to a clean `tools/` path) moved to Stage 4, which did it: the weights now live in `tools/ci-node-durations.json` (§3b).
 
 **Verification / Exit Criteria:**
 - All tax verticals pass against the single canonical 2025 package with unchanged tax results.
@@ -251,6 +274,12 @@ flowchart TD
 **Verification / Exit Criteria:**
 - Cold `SchemaRegistry` load + canonical package validation drops from >15s to <1s.
 - All schema-registry and data-safety tests pass; full CI green.
+
+**Outcome (PR #363):** Done; measurements in §3b.
+- `packages/kernel/json_schema.py` is the one module that imports a JSON Schema library. It is stricter than the library: a tuple, a non-string key, NaN or an infinity, or a subclass of `str` or `float`, is refused as not JSON, rather than read as an array or a number. Formats stay annotations. `check_schema` also compiles the document, because the metaschema does not assert the `regex` format, so a bad `pattern` is refused at admission.
+- `tests/test_json_schema_adapter.py` holds the parity tests against the pure-Python `jsonschema`, which stays a test-only reference.
+- Validation messages now quote with JSON double quotes (`"basis" is a required property`) and render instances as JSON. Some messages are reworded too (`anyOf`: "is not valid under any of the schemas listed in the 'anyOf' keyword"). Current-run expectations were updated (`tests/fixtures/reference_outputs/excluded.json`, two sale-family assertions, the `test_track1_validation_index` issue hash: same issues, codes and count). Expected tables frozen from retired cores keep the old wording.
+- The CI shard weights moved to `tools/ci-node-durations.json`. `python3 -m tools.ci_gate import-durations` merges every shard's junit and requires `--source-run` and `--source-commit`. The file under `docs/phases/engineering-health/` stays as the cited pre-plan evidence. The weights' `source_commit` is the PR's pre-curation head, which `main` does not contain; that run differed from the merged tree only in the expectation fixes, which do not change test durations.
 
 ---
 

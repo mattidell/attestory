@@ -120,7 +120,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "MEMBER_SCHEMA_INVALID": 4,
             "MEMBER_UNREACHABLE": 1,
         },
-        "issues_sha": "1dc253a252cc22ad3a7c4b535289cf94a0347939d4eeaed8b6af48e358e6b437",
+        "issues_sha": "865f55e9c29615e6073b9aa8b662ec8402300d40913e33ce9e84dda464401146",
         "members_sha": "2b179b694c4397087d9f709b27ca1498de21738cac7f3b3cc1b6a32fa36cf205",
         "owners_sha": "70c781596b52468738180ad9265988763da4f48824cc4d7e30a3f331e7504ec3",
     },

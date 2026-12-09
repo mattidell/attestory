@@ -25,7 +25,7 @@ from dataclasses import dataclass, field, replace
 from importlib.metadata import version
 from typing import Any, NamedTuple
 
-import jsonschema
+from packages.kernel import json_schema
 
 from packages.kernel.schema_registry import SchemaRegistry
 
@@ -81,10 +81,10 @@ def initial_state() -> KernelState:
 
 
 # Successful value_schema checks only. The key is the canonical document, the
-# jsonschema version, and the draft this function actually calls. An invalid
+# jsonschema-rs version, and the draft this function actually calls. An invalid
 # schema is never stored, so the next fold checks it again and raises.
 _VALUE_SCHEMA_DRAFT = "Draft202012"
-_JSONSCHEMA_VERSION = version("jsonschema")
+_JSONSCHEMA_VERSION = version("jsonschema-rs")
 _VALUE_SCHEMA_CHECKS: OrderedDict[tuple[str, str, str], None] = OrderedDict()
 _VALUE_SCHEMA_CHECKS_MAX = 4096
 
@@ -129,8 +129,8 @@ def _check_value_schema(fact_type: dict[str, Any]) -> None:
         _VALUE_SCHEMA_CHECKS.move_to_end(key)
         return
     try:
-        jsonschema.Draft202012Validator.check_schema(value_schema)
-    except jsonschema.SchemaError as exc:
+        json_schema.check_schema(value_schema)
+    except json_schema.SchemaDocumentError as exc:
         raise FactModelError(
             f"fact type {fact_type['id']}: value_schema is not valid JSON Schema: "
             f"{exc.message}"

@@ -44,7 +44,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, Mapping
 
-import jsonschema
+from packages.kernel import json_schema
 
 from packages.kernel.contribution import (
     ContributionBatchResult,
@@ -250,7 +250,7 @@ class OrdinaryInputError(ValueError):
     """The ordinary-language answer set is missing, malformed, or over-broad."""
 
 
-_VALIDATOR = jsonschema.Draft202012Validator(ORDINARY_ANSWERS_SCHEMA)
+_VALIDATOR = json_schema.Validator(ORDINARY_ANSWERS_SCHEMA)
 
 # Every schema property typed as a JSON Schema number/integer, computed once
 # so a newly added numeric field is covered automatically.
@@ -265,14 +265,14 @@ def _reject_non_finite_numbers(answers: Mapping[str, Any]) -> None:
     """Reject ``inf``, ``-inf``, and ``nan`` for any numeric ordinary field.
 
     JSON Schema's ``"type": "number"``/``"integer"`` constraint does not, by
-    itself, exclude IEEE-754 non-finite values: Python's ``jsonschema``
-    validator treats ``float('inf')`` and ``float('nan')`` as numbers that
-    satisfy a ``minimum`` bound like any other. Left unchecked, a non-finite
-    amount would pass ``validate_ordinary_answers`` and be admitted end to
-    end as a `"completed"` fact — a fail-*open* result the charter's
-    fail-closed requirement does not permit. This check runs before any
-    finding is built, so a non-finite value never reaches contribution
-    admission.
+    itself, exclude IEEE-754 non-finite values; some validators treat
+    ``float('inf')`` and ``float('nan')`` as numbers that satisfy a
+    ``minimum`` bound like any other. ``packages/kernel/json_schema.py``
+    refuses them too, but this check names the field. Left unchecked, a
+    non-finite amount would be admitted end to end as a `"completed"` fact —
+    a fail-*open* result the charter's fail-closed requirement does not
+    permit. This check runs before any finding is built, so a non-finite
+    value never reaches contribution admission.
     """
     for name in _NUMERIC_FIELDS:
         if name not in answers:
@@ -332,7 +332,7 @@ def validate_ordinary_answers(answers: Mapping[str, Any]) -> None:
     """
     _reject_non_finite_numbers(answers)
     _reject_future_acquisition_date(answers)
-    errors = sorted(_VALIDATOR.iter_errors(dict(answers)), key=lambda e: e.path)
+    errors = _VALIDATOR.errors(dict(answers))
     if errors:
         first = errors[0]
         raise OrdinaryInputError(

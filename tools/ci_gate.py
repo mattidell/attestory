@@ -34,15 +34,10 @@ from typing import Mapping, Sequence, TypedDict
 
 SHARD_COUNT = 4
 WORKERS_PER_SHARD = 4
-WEIGHTS_PATH = Path(
-    "docs/phases/engineering-health/milestones/"
-    "test-cost-remaining-evidence/ci-node-durations.json"
-)
+WEIGHTS_PATH = Path("tools/ci-node-durations.json")
 WEIGHT_CLOCK = (
     "junit testcase time (setup + call + teardown), worker wall seconds, not CPU"
 )
-SOURCE_RUN = "40515157618"
-SOURCE_COMMIT = "a0bc250a67449a347f609550906f229fdd872daa"
 
 _USER_TIME = re.compile(r"^[ \t]*User time \(seconds\): ([0-9.]+)[ \t]*$", re.M)
 _SYSTEM_TIME = re.compile(r"^[ \t]*System time \(seconds\): ([0-9.]+)[ \t]*$", re.M)
@@ -325,20 +320,27 @@ def junit_identities(path: Path) -> list[tuple[str, str]]:
 
 def durations_from_junit(
     node_ids: Sequence[str],
-    junit_path: Path,
+    junit_paths: Sequence[Path],
 ) -> tuple[dict[str, float], list[str], int, float]:
-    """Join collected node ids to junit rows. Return weights, missing ids, stale rows, session seconds."""
+    """Join collected node ids to junit rows. Return weights, missing ids, stale rows, session seconds.
 
-    root = ET.parse(junit_path).getroot()
-    suite = root if root.tag == "testsuite" else root.find("testsuite")
-    if suite is None:
-        raise ValueError("junit file has no testsuite")
+    Several files (one per CI shard) join as one: a row in two files is a
+    duplicate, and session seconds are the sum across files.
+    """
+
     by_identity: dict[tuple[str, str], float] = {}
-    for case in root.iter("testcase"):
-        identity = (case.attrib["classname"], case.attrib["name"])
-        if identity in by_identity:
-            raise ValueError(f"duplicate junit row: {identity[0]}::{identity[1]}")
-        by_identity[identity] = float(case.attrib.get("time", "0"))
+    session_seconds = 0.0
+    for junit_path in junit_paths:
+        root = ET.parse(junit_path).getroot()
+        suite = root if root.tag == "testsuite" else root.find("testsuite")
+        if suite is None:
+            raise ValueError(f"junit file has no testsuite: {junit_path}")
+        session_seconds += float(suite.attrib.get("time", "0"))
+        for case in root.iter("testcase"):
+            identity = (case.attrib["classname"], case.attrib["name"])
+            if identity in by_identity:
+                raise ValueError(f"duplicate junit row: {identity[0]}::{identity[1]}")
+            by_identity[identity] = float(case.attrib.get("time", "0"))
     claimed: dict[tuple[str, str], str] = {}
     matched: dict[str, float] = {}
     missing: list[str] = []
@@ -354,7 +356,7 @@ def durations_from_junit(
         else:
             matched[node_id] = weight
     stale = len(set(by_identity).difference(claimed))
-    return matched, missing, stale, float(suite.attrib.get("time", "0"))
+    return matched, missing, stale, session_seconds
 
 
 def is_draft(event_name: str, draft_flag: str) -> bool:
@@ -790,14 +792,14 @@ def command_plan(durations_path: Path, *, workers: int, shard_count: int) -> int
 
 
 def command_import_durations(
-    junit_path: Path,
+    junit_paths: Sequence[Path],
     out_path: Path,
     *,
     source_run: str,
     source_commit: str,
 ) -> int:
     collected = collect_node_ids()
-    matched, missing, stale, session_seconds = durations_from_junit(collected, junit_path)
+    matched, missing, stale, session_seconds = durations_from_junit(collected, junit_paths)
     document = {
         "format": 1,
         "source_run": source_run,
@@ -1017,10 +1019,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     plan.add_argument("--shard-count", type=_positive_int, default=SHARD_COUNT)
 
     importer = subparsers.add_parser("import-durations")
-    importer.add_argument("--junit", type=Path, required=True)
+    importer.add_argument("--junit", type=Path, nargs="+", required=True)
     importer.add_argument("--out", type=Path, required=True)
-    importer.add_argument("--source-run", default=SOURCE_RUN)
-    importer.add_argument("--source-commit", default=SOURCE_COMMIT)
+    importer.add_argument("--source-run", required=True)
+    importer.add_argument("--source-commit", required=True)
 
     run_shard = subparsers.add_parser("run-shard")
     run_shard.add_argument("--index", type=int, required=True)
