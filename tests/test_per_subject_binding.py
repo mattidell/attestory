@@ -6,7 +6,7 @@ Contract (docs/phases/engineering-health/milestones/per-subject-binding.md):
    from the subject's own scope or blocks DEPENDENCY_ABSENT; nothing that names
    a per-subject fact type is read from the run-wide environment. Return-level
    inputs are unchanged.
-2. Two Form 1098 statements on core v54 where only the first has circumstance
+2. Two Form 1098 statements on core v1 where only the first has circumstance
    answers: the second statement's residence-interest-reason blocks
    DEPENDENCY_ABSENT naming its own missing answers, and pins none of the first
    statement's findings.
@@ -33,7 +33,8 @@ from packages.derivation.package_validation import citizen_checksum, package_ins
 from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 from packages.tax.loader import TAX_CONTENT_DIR
-from tests.test_f1098_v43_debt_limit_fix import RELEASE_DIR, _read_json
+from tests import core_v1
+from tests.test_f1098_v43_debt_limit_fix import _read_json
 from tests.test_f1098_statement_review import _base_acts
 from tests.test_f1098_mortgage_interest_line12e_track2 import (  # type: ignore[attr-defined]
     SCOPE as F1098_SCOPE,
@@ -43,10 +44,11 @@ from tests.test_f1098_mortgage_interest_line12e_track2 import (  # type: ignore[
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTENT = TAX_CONTENT_DIR
-PACKAGE_PATH = CONTENT / "package.core-calculations.v54.json"
-REGISTRY_PATH = CONTENT / "published-packages.v52.json"
-RELEASE_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v52.json"
+CONTENT = core_v1.CONTENT
+PACKAGE_PATH = core_v1.PACKAGE
+REGISTRY_PATH = core_v1.REGISTRY
+RELEASE_PATH = core_v1.RELEASE
+RELEASE_DIR = core_v1.RELEASE_DIR
 
 F1098_REASON_RULE = "tax.us.2025.rule.f1098-residence-interest-reason"
 
@@ -72,16 +74,24 @@ def _build_two_statement_f1098_acts() -> list[dict[str, Any]]:
     # Strip existing package adoption from base acts
     acts = [a for a in acts if a.get("kind") != "package-adoption"]
 
-    # Adopt f1098-circumstances bundle v2
-    acts.append({
-        "schema": "act.v1",
-        "act_id": "demo.f1098.t2.circumstances.bundle.v2",
-        "kind": "bundle-adoption",
-        "actor": F1098_USER,
-        "at": "2026-10-14T20:30:00Z",
-        "committed_against": len(acts),
-        "payload": {"bundle": _read_json(CONTENT / "f1098-circumstances.bundle.v2.json")},
-    })
+    # Adopt f1098-circumstances bundle v2 if not already present
+    circ_bundle = _read_json(CONTENT / "f1098-circumstances.bundle.v2.json")
+    has_circ_v2 = any(
+        a.get("kind") == "bundle-adoption"
+        and (a.get("payload") or {}).get("bundle", {}).get("id") == circ_bundle["id"]
+        and (a.get("payload") or {}).get("bundle", {}).get("version") == circ_bundle["version"]
+        for a in acts
+    )
+    if not has_circ_v2:
+        acts.append({
+            "schema": "act.v1",
+            "act_id": "demo.f1098.t2.circumstances.bundle.v2",
+            "kind": "bundle-adoption",
+            "actor": F1098_USER,
+            "at": "2026-10-14T20:30:00Z",
+            "committed_against": len(acts),
+            "payload": {"bundle": circ_bundle},
+        })
 
     # Assert circumstances ONLY for Statement A (lender.a, stmt.a)
     for i, (suffix, val) in enumerate(F1098_V2_ANSWERS.items()):
@@ -97,10 +107,10 @@ def _build_two_statement_f1098_acts() -> list[dict[str, Any]]:
             "payload": {"finding": finding},
         })
 
-    # Append package adoption for core calculations v54
+    # Append package adoption for core calculations v1
     acts.append({
         "schema": "act.v1",
-        "act_id": "demo.f1098.adopt.v54",
+        "act_id": "demo.f1098.adopt.v1",
         "kind": "package-adoption",
         "actor": F1098_USER,
         "at": "2026-10-14T20:30:02Z",
@@ -216,6 +226,7 @@ def _synth_closure_mapping() -> dict[str, Any]:
         "admits_symbol": P + "child-count",
         "closure_fact_type": _pin(CLOSURE),
         "closure_horizon_key": "family-horizon",
+        "closure_question": "Have you recorded every qualifying-child candidate for 2025?",
         "family": _pin(FAMILY),
         "member_fact_type": _pin(REL),
     }
@@ -313,7 +324,7 @@ def _synth_rules() -> list[dict[str, Any]]:
 
 
 def _build_synth_surface(root: Path) -> tuple[PublicationSurface, dict[str, Any], dict[str, Any]]:
-    base = json.loads((ROOT / "packages/content/tax/2025/package.core-calculations.v53.json").read_text("utf-8"))
+    base = json.loads(core_v1.PACKAGE.read_text("utf-8"))
     member_dir = root / "members"
     member_dir.mkdir()
     citizens = [
@@ -590,7 +601,7 @@ class TestPerSubjectBinding(unittest.TestCase):
             assert outcome.output_path is not None
             report = json.loads(Path(outcome.output_path).read_text("utf-8"))
 
-        # In core calculations v54, tax.us.2025.rule.f1098-residence-interest-reason
+        # In core calculations v1, tax.us.2025.rule.f1098-residence-interest-reason
         # requires 'filing_status', which is a return-level fact.
         dispositions = [
             d for d in report.get("dispositions", [])

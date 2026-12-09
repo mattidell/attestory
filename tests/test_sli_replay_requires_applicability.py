@@ -41,14 +41,14 @@ import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
 
 # Integration by construction: the recorder builds each workspace and the
-# whole core calculations v40 package marshals over a fresh recovery.
+# whole core calculations v1 package marshals over a fresh recovery.
 pytestmark = pytest.mark.live
 
 _UNSET = object()
 
 
 def _material() -> tuple[dict[str, Any], list[dict[str, Any]], Any]:
-    """Core calculations v40, its resolved members, and its runner material."""
+    """Core calculations v1, its resolved members, and its runner material."""
     package = json.loads(t5.V40_PACKAGE.read_text("utf-8"))
     validation = validate_package(package, t5._corpus(), DerivationSchemas())
     if not validation.ok:
@@ -58,7 +58,7 @@ def _material() -> tuple[dict[str, Any], list[dict[str, Any]], Any]:
 
 
 def marshal(acts: tuple[dict[str, Any], ...], run_id: str, reading: Any = _UNSET) -> Any:
-    """Marshal v40 as the coordinator does; ``reading`` omitted leaves the argument out."""
+    """Marshal core v1 as the coordinator does; ``reading`` omitted leaves the argument out."""
     schemas = DerivationSchemas()
     package, members, material = _material()
     rules, parameters, families, mappings, fact_types, bindings, collect_names = material

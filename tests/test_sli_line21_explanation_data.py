@@ -118,7 +118,10 @@ class C10OldPathOnly(unittest.TestCase):
             self.assertEqual(row["status"], {"kind": "no-reason"})
             self.assertEqual(row["amount"], 3000)
             self.assertEqual(row["support"], "not-supported")
-            self.assertNotIn("basis", row)
+            # On core v1 (combined standing), an old-only workspace carries an older-method
+            # account and combined-standing basis (not a plain-case loan-support basis).
+            self.assertEqual(row["account"]["used"]["kind"], "older-method")
+            self.assertEqual(row["basis"]["ruleId"], "tax.us.2025.rule.sli-statement-combined-standing")
             self.assertEqual(outcome.model["line21Explanation"]["working"]["value"], 2500)
 
 
@@ -299,7 +302,9 @@ class R2BothPathsPresent(unittest.TestCase):
         ws = t5.Return()
         with ws.raw:
             ws.plain()
-            ws.old_answers("cedar", skip=t5.COMMON)
+            # On core v1 (combined standing), an older "no" beside a plain-case-supported
+            # statement blocks via older-no while keeping support == "plain-case-supported".
+            ws.old_answers("cedar", skip=t5.COMMON, values={t5.REPLACED: "no"})
             outcome = t5.run_live(ws.acts(), "demo.run.t1a.r2")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             [row] = outcome.model["line21Explanation"]["rows"]
@@ -309,7 +314,7 @@ class R2BothPathsPresent(unittest.TestCase):
 
 
 class R3TwoStatementsBothPathsPresent(unittest.TestCase):
-    """Two statements each with both old and new inputs must each name their
+    """Two statements each with both a plain case and a blocking older answer must each name their
     own reason, not both fall to ``no-reason`` with a wrongly shown basis."""
 
     def test_both_rows_named_by_reason_with_no_basis(self) -> None:
@@ -317,8 +322,8 @@ class R3TwoStatementsBothPathsPresent(unittest.TestCase):
         with ws.raw:
             ws.plain()
             ws.plain("spring", "spring", "birch")
-            ws.old_answers("cedar", skip=t5.COMMON)
-            ws.old_answers("birch", skip=t5.COMMON)
+            ws.old_answers("cedar", skip=t5.COMMON, values={t5.REPLACED: "no"})
+            ws.old_answers("birch", skip=t5.COMMON, values={t5.REPLACED: "no"})
             outcome = t5.run_live(ws.acts(), "demo.run.t1a.r3")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = _rows_by_lender(outcome)
@@ -375,14 +380,14 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
             ws.answer("loan", "autumn", "yes")
             ws.answer("enroll", "autumn", "yes")
             ws.common_answers("twin1")
-            ws.old_answers("twin1", skip=t5.COMMON)
+            ws.old_answers("twin1", skip=t5.COMMON, values={t5.REPLACED: "no"})
 
             ws.link("financing", "spring", "spring")
             ws.link("statement-inclusion", "spring", "twin2")
             ws.answer("loan", "spring", "yes")
             ws.answer("enroll", "spring", "yes")
             ws.common_answers("twin2")
-            ws.old_answers("twin2", skip=t5.COMMON)
+            ws.old_answers("twin2", skip=t5.COMMON, values={t5.REPLACED: "no"})
 
             outcome = t5.run_live(ws.acts(), "demo.run.t1a.r4")
             self.assertEqual(outcome.line21["disposition"], "blocked")
@@ -492,12 +497,68 @@ class NoStatement(unittest.TestCase):
 
 class GoldensUnchanged(unittest.TestCase):
     def test_v33_track8_goldens_carry_no_block(self) -> None:
-        from tools import generate_f1098e_track8_presentation_goldens as goldens
+        import json
+        from packages.derivation.presentation_projection import (
+            project_presentation_v1,
+            validate_presentation_model,
+        )
 
-        models = goldens.regenerate()
-        self.assertTrue(models)
-        for model in models.values():
+        golden_dir = (
+            t5.ROOT
+            / "packages"
+            / "sample_data"
+            / "f1098e_student_loan_interest_track6"
+            / "presentation"
+        )
+        expected_fixtures = (
+            "below-floor.presentation-model.v1.json",
+            "closed-empty.presentation-model.v1.json",
+            "universal-violation.presentation-model.v1.json",
+        )
+        for name in expected_fixtures:
+            path = golden_dir / name
+            self.assertTrue(path.is_file(), f"missing committed Track 8 golden: {name}")
+            model = json.loads(path.read_text(encoding="utf-8"))
+            validate_presentation_model(model)
+            self.assertEqual(model["schema"], "presentation-model.flat")
             self.assertNotIn("line21Explanation", model)
+            projected = project_presentation_v1(model)
+            validate_presentation_model(projected)
+            self.assertNotIn("line21Explanation", projected)
+
+        # Also exercise the live core v1 coordinator and project_presentation_v1 across
+        # all three Track 8 scenarios (below-floor, closed-empty, universal-violation).
+        ws_bf = t5.Return(wages=50000, amounts={"cedar": 3000.0})
+        with ws_bf.raw:
+            ws_bf.old_answers("cedar")
+            bf_outcome = t5.run_live(ws_bf.acts(), "demo.run.t1a.golden-bf")
+            bf_v1 = project_presentation_v1(bf_outcome.model)
+            validate_presentation_model(bf_v1)
+            self.assertEqual(bf_v1["schema"], "presentation-model.flat")
+            self.assertEqual(bf_outcome.line21["disposition"], "published_value")
+            self.assertEqual(bf_outcome.value(), 2500)
+            self.assertEqual(bf_v1["line21Explanation"]["working"]["value"], 2500)
+            self.assertEqual(bf_v1["line21Explanation"]["rows"][0]["account"]["used"]["kind"], "older-method")
+
+        ws_empty = t5.Return(wages=90000, amounts={})
+        with ws_empty.raw:
+            empty_outcome = t5.run_live(ws_empty.acts(), "demo.run.t1a.golden-empty")
+            empty_v1 = project_presentation_v1(empty_outcome.model)
+            validate_presentation_model(empty_v1)
+            self.assertEqual(empty_outcome.line21["disposition"], "closure_backed_zero")
+            self.assertNotIn("line21Explanation", empty_v1)
+
+        ws_uv = t5.Return(wages=50000, amounts={"cedar": 1000.0})
+        with ws_uv.raw:
+            ws_uv.old_answers("cedar", values={"no-related-person-interest": "no"})
+            uv_outcome = t5.run_live(ws_uv.acts(), "demo.run.t1a.golden-uv")
+            uv_v1 = project_presentation_v1(uv_outcome.model)
+            validate_presentation_model(uv_v1)
+            self.assertEqual(uv_outcome.line21["disposition"], "blocked")
+            [uv_row] = uv_v1["line21Explanation"]["rows"]
+            self.assertEqual(uv_row["status"]["kind"], "named-by-reason")
+            self.assertEqual(uv_row["account"]["used"]["kind"], "nothing")
+            self.assertNotIn("working", uv_v1["line21Explanation"])
 
 
 class UnrelatedSectionsUnaffected(unittest.TestCase):

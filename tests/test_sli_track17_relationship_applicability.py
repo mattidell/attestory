@@ -1,11 +1,13 @@
 """Track 17: source applicability at a normally admitted neutral consumer."""
 from __future__ import annotations
 
+import atexit
 import copy
 import hashlib
 import json
 import tempfile
 import unittest
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,7 @@ from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import FindingModelError, project
+from packages.tax.loader import load_sli_relationship_source_bundle
 from packages.tax.sli_relationship_recording import (
     FINANCING, INCLUSION_APPLICABILITY_UNESTABLISHED, SCHOOLING, STATEMENT_INCLUSION, STATEMENT_TYPE,
     correct_relationship_claim_durably, current_claim_applicability,
@@ -46,13 +49,84 @@ FIXTURE = ROOT / "packages/sample_data/student_loan_relationship_source"
 USER = "demo.user.filer"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 PACKAGE_ID = "demo.tax.2025.package.sli-relationship-source-diagnostic"
+RELEASE_ID = "demo.release.sli-relationship-source.2025"
 FINANCE_RULE = "demo.rule.tax.2025.sli.guarded-financing-observation"
 INCLUSION_RULE = "demo.rule.tax.2025.sli.guarded-statement-inclusion-observation"
 FINANCE_OUTPUT = "demo.tax.2025.sli.financing-observation"
 INCLUSION_OUTPUT = "demo.tax.2025.sli.statement-inclusion-observation"
-V35_REGISTRY = CONTENT / "published-packages.v35.json"
-V35_PACKAGE = FIXTURE / "package.sli-relationship-source-diagnostic.v3.json"
-V35_RELEASE = FIXTURE / "publication_surface/releases/demo.release.sli-relationship-source.2025.v35.json"
+
+
+@cache
+def _guarded_surface() -> tuple[PublicationSurface, Path, Path, Path]:
+    """Disposable guarded diagnostic surface extending track 15's registry additively."""
+    _base_surface, base_pkg_path, base_reg_path, _base_rel_path = track15._diagnostic_surface()
+    tmp = tempfile.TemporaryDirectory(prefix="sli-track17-surface-")
+    atexit.register(tmp.cleanup)
+    root = Path(tmp.name)
+    members_dir = root / "members"
+    releases_dir = root / "releases"
+    members_dir.mkdir()
+    releases_dir.mkdir()
+
+    base_registry = json.loads(base_reg_path.read_text("utf-8"))
+    bundle = load_sli_relationship_source_bundle()
+    f1098e_bundle = json.loads((CONTENT / "f1098e.bundle.json").read_text("utf-8"))
+    obs_bundle = json.loads((FIXTURE / "sli-relationship-observation.bundle.json").read_text("utf-8"))
+    guarded_fin = json.loads((FIXTURE / "demo.rule.tax.2025.sli.guarded-financing-observation.v1.json").read_text("utf-8"))
+    guarded_inc = json.loads((FIXTURE / "demo.rule.tax.2025.sli.guarded-statement-inclusion-observation.v1.json").read_text("utf-8"))
+
+    package: dict[str, Any] = copy.deepcopy(
+        json.loads((FIXTURE / "package.sli-relationship-source-diagnostic.v3.json").read_text("utf-8"))
+    )
+    for member in package["members"]:
+        if member["id"] == bundle["id"]:
+            member["version"] = bundle["version"]
+    package["package_checksum"] = package_instance_checksum(package)
+
+    all_citizens = [
+        *track15._diagnostic_v2_members(),
+        f1098e_bundle,
+        guarded_fin,
+        guarded_inc,
+    ]
+    for body in all_citizens:
+        (members_dir / f"{body['id']}.{body['version']}.json").write_text(
+            json.dumps(body, sort_keys=True), encoding="utf-8",
+        )
+    # Also copy the base v2 package so both versions live on the surface.
+    (members_dir / base_pkg_path.name).write_bytes(base_pkg_path.read_bytes())
+    package_path = members_dir / "package.sli-relationship-source-diagnostic.v3.json"
+    package_path.write_text(json.dumps(package, sort_keys=True), encoding="utf-8")
+
+    # Extend base_registry additively (base citizens + f1098e bundle + 2 guarded rules, base pkg + v3 pkg).
+    existing_citizen_keys = {(row["id"], row["version"]) for row in base_registry["citizens"]}
+    extra_citizens = [
+        {"id": body["id"], "version": body["version"], "checksum": citizen_checksum(body)}
+        for body in (f1098e_bundle, guarded_fin, guarded_inc)
+        if (body["id"], body["version"]) not in existing_citizen_keys
+    ]
+    registry = {
+        "citizens": [*base_registry["citizens"], *extra_citizens],
+        "packages": [
+            *base_registry["packages"],
+            {"id": package["id"], "version": package["version"], "checksum": package["package_checksum"]},
+        ],
+    }
+    registry_path = root / "published-packages.json"
+    registry_path.write_text(json.dumps(registry, sort_keys=True), encoding="utf-8")
+
+    release = {
+        "schema": "release-registry.v1",
+        "id": RELEASE_ID,
+        "version": "v2",
+        "package_registry_sha256": hashlib.sha256(registry_path.read_bytes()).hexdigest(),
+    }
+    release_path = releases_dir / f"{RELEASE_ID}.v2.json"
+    release_path.write_text(json.dumps(release, sort_keys=True), encoding="utf-8")
+    return PublicationSurface(releases_dir, registry_path, members_dir), package_path, registry_path, release_path
+
+
+_SURFACE, V35_PACKAGE, V35_REGISTRY, V35_RELEASE = _guarded_surface()
 
 
 def _append_adoption(log: ActLog, registry: Any, package_path: Path, release_path: Path) -> None:
@@ -77,24 +151,24 @@ def _run_v35(acts: tuple[dict[str, Any], ...], run_id: str) -> tuple[Any, Any, A
 
 def _marshal_v35(acts: tuple[dict[str, Any], ...], run_id: str) -> tuple[Any, Any]:
     """Marshal as ``live_coordinate_run`` does, with the ADR 0077 Part 5 replay reading."""
+    surface, _package_path, _registry_path, release_path = _guarded_surface()
     registry = DerivationSchemas().registry
-    surface = PublicationSurface(FIXTURE / "publication_surface/releases", V35_REGISTRY, ROOT / "packages")
     resolved = resolve_production_package(
         acts, run_scope=SCOPE, scope_user=USER, workspace_revision=len(acts),
         surface=surface, schemas=DerivationSchemas(),
     )
     if isinstance(resolved, Refusal):
-        raise AssertionError(f"v35 relationship package refused: {resolved!r}")
-    if resolved.release_id != "demo.release.sli-relationship-source.2025":
+        raise AssertionError(f"guarded relationship package refused: {resolved!r}")
+    if resolved.release_id != RELEASE_ID:
         raise AssertionError(f"unexpected release identity: {resolved.release_id}")
     if (resolved.package["id"], resolved.package["version"]) != (PACKAGE_ID, "v3"):
         raise AssertionError("resolver selected an unexpected guarded package")
     adoption = next(row for row in acts if row.get("kind") == "package-adoption")
     if adoption["payload"]["release"] != {
-        "id": resolved.release_id, "version": "v35",
-        "checksum": hashlib.sha256(V35_RELEASE.read_bytes()).hexdigest(),
+        "id": resolved.release_id, "version": "v2",
+        "checksum": hashlib.sha256(release_path.read_bytes()).hexdigest(),
     }:
-        raise AssertionError("adoption does not pin exact v35 release bytes")
+        raise AssertionError("adoption does not pin exact guarded release bytes")
     state = project(acts, registry)
     currency = compute_currency(state)
     material = _resolved_run_material(resolved)
@@ -172,17 +246,19 @@ def _expected_pins(package_version: str, rule_id: str, relation_finding: str,
 
 class Track17RelationshipApplicability(unittest.TestCase):
     def test_v35_registry_release_and_package_are_exactly_admitted(self) -> None:
-        old = json.loads((CONTENT / "published-packages.v34.json").read_text("utf-8"))
+        _base_surface, _base_pkg, base_reg_path, _base_rel = track15._diagnostic_surface()
+        old = json.loads(base_reg_path.read_text("utf-8"))
         current = json.loads(V35_REGISTRY.read_text("utf-8"))
         for section in ("citizens", "packages"):
             old_by_key = {(row["id"], row["version"]): row for row in old[section]}
             current_by_key = {(row["id"], row["version"]): row for row in current[section]}
             self.assertEqual({key: current_by_key[key] for key in old_by_key}, old_by_key)
             additions = set(current_by_key) - set(old_by_key)
-            self.assertEqual(len(additions), 2 if section == "citizens" else 1)
             if section == "citizens":
-                self.assertEqual({identity for identity, _version in additions},
-                                 {FINANCE_RULE, INCLUSION_RULE})
+                self.assertEqual(
+                    {identity for identity, _version in additions} - {"tax.us.2025.f1098e.vocabulary"},
+                    {FINANCE_RULE, INCLUSION_RULE},
+                )
             else:
                 self.assertEqual(additions, {(PACKAGE_ID, "v3")})
         release = json.loads(V35_RELEASE.read_text("utf-8"))

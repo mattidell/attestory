@@ -30,7 +30,7 @@ import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
 from tests.test_sli_track7_interruption_safety import _Interrupted, interrupt_at
 
-# Integration by construction: each case runs core calculations v41 live.
+# Integration by construction: each case runs core calculations v1 live.
 pytestmark = pytest.mark.live
 
 AT = "2026-10-03T15:00:00Z"

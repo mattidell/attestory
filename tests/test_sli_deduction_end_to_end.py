@@ -8,7 +8,7 @@ what it rests on, and returns when they restore it.
 
 Everything goes through the real path on one saved workspace: answers are
 saved through the relationship recorder and its reviews, the log is recovered
-fresh before every run, core calculations v41 is resolved through its
+fresh before every run, core calculations v1 is resolved through its
 release, and ``live_coordinate_run`` produces line 21. The coordinator's own
 marshalled context is also run on the reference runner, and both runners must
 agree (Track 5's ``run_live``).
@@ -30,6 +30,7 @@ import pytest
 
 from packages.kernel.act_log import ActLog
 from packages.tax import sli_relationship_review as review_mod
+from tests import core_v1
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
@@ -47,6 +48,9 @@ WORKSHEET_RULE = "tax.us.2025.rule.sli-worksheet"
 QUESTION = {"loan": "loan-paid-only-school-costs", "enroll": "enrolled-at-least-half-time"}
 ANSWER_TYPE = {"loan": T4.LOAN, "enroll": T4.ENROLL}
 
+MISSING_ANSWER_OR_LINK = (
+    f"{CEDAR}: This statement is missing an answer or a loan link. Nothing is assumed."
+)
 NO_LOAN_LINK = (f"{CEDAR}: No student loan is linked to this statement. "
                 "Say which student loan this statement covers.")
 NOT_ENROLLED = (f"{CEDAR}: You said the student was not enrolled at least half-time in a degree or certificate "
@@ -131,7 +135,7 @@ class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
         self.assertNotIn("reasons", outcome.line21)
         self.assertEqual(self.standing(outcome)["value"], "none")
         finding = outcome.line21["act"]["finding"]
-        self.assertIn({"role": "adoption", "id": "tax.us.2025.package.core-calculations", "version": "v41"},
+        self.assertIn({"role": "adoption", "id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
                       finding["pins"])
         inputs, rules = trace(outcome, finding)
         ws = self.person
@@ -171,9 +175,17 @@ class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
         empty = self.run_return()
         self.assertEqual((empty.line21["disposition"], empty.value()), ("closure_backed_zero", 0))
 
-        # They enter Cedar's Form 1098-E. Nothing yet says which loan it covers.
+        # They enter Cedar's Form 1098-E. Nothing yet says which loan it covers
+        # (and the four statement-level answers are not answered yet). On core v1
+        # combined standing reports the missing answer/link plus those four questions.
         ws.enter_statement(3000.0)
-        self.assert_blocks(self.run_return(), "no-loan-link", NO_LOAN_LINK)
+        entered = self.run_return()
+        self.assertEqual(entered.line21["disposition"], "blocked")
+        self.assertNotIn("value", entered.line21)
+        self.assertEqual(self.standing(entered)["value"], "no-loan-link")
+        entered_text = t5.line21_text(entered)
+        self.assertEqual(entered_text[0], MISSING_ANSWER_OR_LINK)
+        self.assertEqual(len(entered_text), 5)
 
         # They link the loan, its schooling and the statement, answer the two
         # loan questions and the four yes/no questions the statement keeps.

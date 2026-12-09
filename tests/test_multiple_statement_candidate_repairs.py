@@ -3,7 +3,7 @@
 Covers the four reproduced candidate defects:
 1. Re-recording a removed statement is refused and log is unchanged;
 2. Colliding statement pair keeps two explanations and each review returns its own;
-3. Populated v1 workspace on v49 re-attestation records handover + fresh closure in one save;
+3. Populated v1-family workspace on core v1 re-attestation records handover + fresh closure in one save;
 4. Supported-loss statement beside a blocking sibling keeps local result without 'entered' wording.
 """
 
@@ -41,6 +41,7 @@ from packages.tax.f1099k_statement_review import (
     review_f1099k_statement_with_saved_presentation,
 )
 from packages.tax.loader import tax_registry
+from tests import core_v1
 from tests.test_f1098_mortgage_interest_line12e_track2 import _load_fixture_adoption
 from tests.test_f1099k_personal_item_sale_track1 import (
     CONTENT,
@@ -52,10 +53,7 @@ from tests.test_f1099k_personal_item_sale_track1 import (
     _make_base_acts,
 )
 
-PACKAGE_V49_PATH = CONTENT / "package.core-calculations.v49.json"
-RELEASE_V47_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v47.json"
-REGISTRY_V47_PATH = CONTENT / "published-packages.v47.json"
-SURFACE_V47 = PublicationSurface(RELEASE_DIR, REGISTRY_V47_PATH, CONTENT)
+SURFACE = core_v1.SURFACE
 
 PAYER_A = "demo.platform.a"
 STMT_A = "demo.stmt.a"
@@ -92,29 +90,27 @@ SUPPORTED_ANSWERS_B: dict[str, Any] = {
 }
 
 
-def _finish_acts_v49(acts: list[dict[str, object]]) -> list[dict[str, object]]:
-    pkg_data = json.loads(PACKAGE_V49_PATH.read_text("utf-8"))
-    pkg_csum = pkg_data["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_V47_PATH.read_bytes()).hexdigest()
-
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(_load_fixture_adoption())
-    adoption["act_id"] = f"demo.f1099k.adopt.{len(built):03d}"
-    adoption["committed_against"] = len(built)
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v49", "checksum": pkg_csum}
-    payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v47", "checksum": rel_csum}
-    payload["audit"] = {"note": "synthetic Form 1099-K v49 test"}
-    built.append(adoption)
-    for index, row in enumerate(built):
+def _strip_f1099k_family(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Remove any default closed-empty Form 1099-K horizon/closure so each test establishes its own chain."""
+    kept: list[dict[str, object]] = []
+    for row in acts:
+        payload = row.get("payload")
+        if row.get("kind") == "horizon-genesis" and isinstance(payload, dict):
+            fam = payload.get("family")
+            if isinstance(fam, dict) and fam.get("id") == FAMILY_ID:
+                continue
+        if row.get("kind") == "assertion" and isinstance(payload, dict):
+            finding = payload.get("finding")
+            if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(f"{CLOSURE_TYPE}|"):
+                continue
+        kept.append(row)
+    for index, row in enumerate(kept):
         row["committed_against"] = index
-        row["actor"] = USER
-    return built
+    return kept
 
 
-def _seed_workspace_v49(log: ActLog) -> None:
-    seed_acts = _finish_acts_v49(_make_base_acts())
+def _seed_workspace_core_v1(log: ActLog) -> None:
+    seed_acts = _strip_f1099k_family(_finish_acts(_make_base_acts()))
     log.append_batch(seed_acts, expected_revision=0)
 
 
@@ -126,7 +122,7 @@ class MultipleStatementCandidateRepairsTests(unittest.TestCase):
         self.ws_dir = Path(self.temp.name)
         self.capability = WorkspaceCapability(self.ws_dir)
         self.log = ActLog(self.ws_dir, self.registry)
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
         self.records = RecordStream(self.ws_dir / "records", DerivationSchemas())
 
     def _run(self, run_id: str) -> Any:
@@ -141,7 +137,7 @@ class MultipleStatementCandidateRepairsTests(unittest.TestCase):
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=SURFACE_V47,
+            surface=SURFACE,
             output_name=f"{run_id}.json",
         )
 
@@ -435,28 +431,27 @@ def _top_section(model: dict[str, Any]) -> dict[str, Any]:
     return next(sec for sec in model["sections"] if sec["field"]["id"] == TOP_ENTRY_FIELD_ID)
 
 
-def _adopt_v49_later(log: ActLog) -> None:
-    """Append the successor package adoption to a workspace that was populated on v1."""
-    pkg_csum = json.loads(PACKAGE_V49_PATH.read_text("utf-8"))["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_V47_PATH.read_bytes()).hexdigest()
+def _adopt_core_v1_later(log: ActLog) -> None:
+    """Append the core v1 package adoption to a workspace populated on a v1 family chain."""
+    pkg_csum = json.loads(core_v1.PACKAGE.read_text("utf-8"))["package_checksum"]
+    rel_csum = hashlib.sha256(core_v1.RELEASE.read_bytes()).hexdigest()
     acts_now = list(log.read().acts)
-    first_adoption = next(a for a in acts_now if a.get("kind") == "package-adoption")
     adoption = copy.deepcopy(_load_fixture_adoption())
-    adoption["act_id"] = f"demo.f1099k.adopt.v49.{len(acts_now):03d}"
+    adoption["act_id"] = f"demo.f1099k.adopt.corev1.{len(acts_now):03d}"
     adoption["committed_against"] = len(acts_now)
     adoption["actor"] = USER
     payload = adoption["payload"]
     assert isinstance(payload, dict)
-    payload["supersedes"] = first_adoption["act_id"]
-    payload["revision"] = 49
-    payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v49", "checksum": pkg_csum}
-    payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v47", "checksum": rel_csum}
-    payload["audit"] = {"note": "successor package adoption"}
+    payload.pop("supersedes", None)
+    payload["revision"] = len(acts_now)
+    payload["package"] = {"id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION, "checksum": pkg_csum}
+    payload["release"] = {"id": core_v1.RELEASE_ID, "version": core_v1.RELEASE_VERSION, "checksum": rel_csum}
+    payload["audit"] = {"note": "successor package adoption onto core v1"}
     log.append_batch([adoption], expected_revision=len(acts_now))
 
 
 class ReattestationAfterAdoptionTests(unittest.TestCase):
-    """Defect 3: a populated v1 workspace adopted onto v49 re-attests completeness."""
+    """Defect 3: a populated v1-family workspace adopted onto core v1 re-attests completeness."""
 
     def setUp(self) -> None:
         self.registry = tax_registry()
@@ -465,7 +460,10 @@ class ReattestationAfterAdoptionTests(unittest.TestCase):
         self.ws_dir = Path(self.temp.name)
         self.capability = WorkspaceCapability(self.ws_dir)
         self.log = ActLog(self.ws_dir, self.registry)
-        self.log.append_batch(_finish_acts(_make_base_acts()), expected_revision=0)
+        base_without_adoption = _strip_f1099k_family(
+            [a for a in _finish_acts(_make_base_acts()) if a.get("kind") != "package-adoption"]
+        )
+        self.log.append_batch(base_without_adoption, expected_revision=0)
 
         res_a = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
@@ -494,7 +492,7 @@ class ReattestationAfterAdoptionTests(unittest.TestCase):
         self.old_closure_fids = self._closure_finding_ids()
         self.assertEqual(len(self.old_closure_fids), 1)
         self.assertEqual(self._chain()[0], "v1")
-        _adopt_v49_later(self.log)
+        _adopt_core_v1_later(self.log)
 
     def _state(self) -> Any:
         return project(tuple(copy.deepcopy(row) for row in self.log.read().acts), self.registry)
@@ -530,7 +528,7 @@ class ReattestationAfterAdoptionTests(unittest.TestCase):
             self.capability, repo_root=ROOT, authoritative_acts=contents.acts,
             workspace_revision=contents.revision, run_scope=SCOPE, scope_user=USER,
             request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-            surface=SURFACE_V47, output_name=f"{run_id}.json",
+            surface=SURFACE, output_name=f"{run_id}.json",
         )
 
     def _assert_one_batch_handover_and_fresh_closure(
@@ -685,7 +683,7 @@ class LocalResultVersusReturnEntryTests(unittest.TestCase):
         self.ws_dir = Path(self.temp.name)
         self.capability = WorkspaceCapability(self.ws_dir)
         self.log = ActLog(self.ws_dir, self.registry)
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
         self.records = RecordStream(self.ws_dir / "records", DerivationSchemas())
 
     def _record(self, payer: str, ref: str, box1a: float, answers: dict[str, Any], tag: str, minute: int) -> dict[str, str]:
@@ -713,7 +711,7 @@ class LocalResultVersusReturnEntryTests(unittest.TestCase):
             self.capability, repo_root=ROOT, authoritative_acts=contents.acts,
             workspace_revision=contents.revision, run_scope=SCOPE, scope_user=USER,
             request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-            surface=SURFACE_V47, output_name=f"{run_id}.json",
+            surface=SURFACE, output_name=f"{run_id}.json",
         )
         self.assertIsNone(outcome.refusal)
         assert outcome.presentation_path is not None

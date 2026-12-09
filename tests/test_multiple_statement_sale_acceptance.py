@@ -56,6 +56,7 @@ from packages.tax.f1099k_statement_review import (
     review_f1099k_statement_with_saved_presentation,
 )
 from packages.tax.loader import tax_registry
+from tests import core_v1
 from tests.test_f1098_mortgage_interest_line12e_track2 import _load_fixture_adoption
 from tests.test_f1099k_personal_item_sale_track1 import (
     CONTENT,
@@ -68,10 +69,7 @@ from tests.test_f1099k_personal_item_sale_track1 import (
     _make_base_acts,
 )
 
-PACKAGE_V49_PATH = CONTENT / "package.core-calculations.v49.json"
-RELEASE_V47_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v47.json"
-REGISTRY_V47_PATH = CONTENT / "published-packages.v47.json"
-SURFACE_V47 = PublicationSurface(RELEASE_DIR, REGISTRY_V47_PATH, CONTENT)
+CORE_SURFACE = core_v1.SURFACE
 
 PAYER_A = "demo.platform.a"
 STMT_A = "demo.stmt.a"
@@ -118,34 +116,27 @@ SUPPORTED_ANSWERS_B: dict[str, Any] = {
 }
 
 
-def _finish_acts_v49(acts: list[dict[str, object]]) -> list[dict[str, object]]:
-    pkg_data = json.loads(PACKAGE_V49_PATH.read_text("utf-8"))
-    pkg_csum = pkg_data["package_checksum"]
-    rel_csum = hashlib.sha256(RELEASE_V47_PATH.read_bytes()).hexdigest()
-
-    built = copy.deepcopy(acts)
-    adoption = copy.deepcopy(_load_fixture_adoption())
-    adoption["act_id"] = f"demo.f1099k.adopt.{len(built):03d}"
-    adoption["committed_against"] = len(built)
-    payload = adoption["payload"]
-    assert isinstance(payload, dict)
-    payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v49", "checksum": pkg_csum}
-    payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v47", "checksum": rel_csum}
-    payload["audit"] = {"note": "synthetic Form 1099-K v49 acceptance test"}
-    built.append(adoption)
-    for index, row in enumerate(built):
+def _strip_f1099k_family(acts: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Remove any default closed-empty Form 1099-K horizon/closure so each test establishes its own chain."""
+    kept: list[dict[str, object]] = []
+    for row in acts:
+        payload = row.get("payload")
+        if row.get("kind") == "horizon-genesis" and isinstance(payload, dict):
+            fam = payload.get("family")
+            if isinstance(fam, dict) and fam.get("id") == FAMILY_ID:
+                continue
+        if row.get("kind") == "assertion" and isinstance(payload, dict):
+            finding = payload.get("finding")
+            if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith("tax.us.2025.f1099k.source-closure|"):
+                continue
+        kept.append(row)
+    for index, row in enumerate(kept):
         row["committed_against"] = index
-        row["actor"] = USER
-    return built
+    return kept
 
 
-def _seed_workspace_v49(log: ActLog) -> None:
-    seed_acts = _finish_acts_v49(_make_base_acts())
-    log.append_batch(seed_acts, expected_revision=0)
-
-
-def _seed_workspace_v48(log: ActLog) -> None:
-    seed_acts = _finish_acts(_make_base_acts())
+def _seed_workspace_core_v1(log: ActLog) -> None:
+    seed_acts = _strip_f1099k_family(_finish_acts(_make_base_acts()))
     log.append_batch(seed_acts, expected_revision=0)
 
 
@@ -159,7 +150,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
         self.log = ActLog(self.ws_dir, self.registry)
         self.records = RecordStream(self.ws_dir / "records", DerivationSchemas())
 
-    def _run(self, run_id: str, surface: PublicationSurface = SURFACE_V47) -> LiveCoordinatorOutcome:
+    def _run(self, run_id: str, surface: PublicationSurface = CORE_SURFACE) -> LiveCoordinatorOutcome:
         contents = self.log.read()
         return live_coordinate_run(
             self.capability,
@@ -177,7 +168,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_01_two_supported_personal_losses_differing_amounts(self) -> None:
         """Case 1: Statement 1 ($880, loss) + Statement 2 ($460, loss) -> $1,340.00 top entry, own Box 1a in review."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         # 1. Record Statement 1
         res1 = record_f1099k_statement_durably(
@@ -324,7 +315,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_02_two_supported_personal_losses_identical_amounts(self) -> None:
         """Case 2: Statement 1 ($500, loss) + Statement 2 ($500, loss) with identical answers -> $1,000.00, no collision."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         identical_answers_1 = {
             "covers-only-single-item": "yes",
@@ -434,7 +425,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_03_mixed_outcome_one_supported_loss_one_unknown_cost_basis(self) -> None:
         """Case 3: S1 supported loss ($880) + S2 cost-basis-unknown ($460) -> top entry blocked, S1 review preserved."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
@@ -500,7 +491,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_04_answer_withdrawal_on_one_statement(self) -> None:
         """Case 4: S1 & S2 initially supported; withdraw personal use on S2 -> S2 personal-use-unconfirmed, top blocked."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
@@ -582,7 +573,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_05_statement_correction_with_amount_mismatch(self) -> None:
         """Case 5: Correct S1 to $900 with agreed price $800 -> unexplained-reconciliation-discrepancy, S2 unaffected."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
@@ -659,7 +650,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_06_atomic_statement_removal(self) -> None:
         """Case 6: S1 & S2 initially; remove S2 -> single statement return for S1 $880 once fresh closure attested."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
@@ -742,7 +733,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
         tests/test_f1098_circumstances_explanation.py,
         tests/test_f1098_circumstances_vocabulary.py.
         """
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
@@ -775,7 +766,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_08_v1_closed_empty_workspace_upgraded_on_first_statement(self) -> None:
         """Case 8: v1 closed-empty chain -> record first statement under v2 -> handover staged, top entry publishes $880 once closed."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         # 1. Closed-empty v1
         res1 = record_f1099k_no_statements_durably(
@@ -822,7 +813,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_09_v1_single_statement_workspace_upgraded_on_second_statement(self) -> None:
         """Case 9: v1 single-statement -> record second statement under v2 -> handover staged, top entry publishes $1,340 once closed."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         # 1. Closed v1 statement
         res1 = record_f1099k_statement_durably(
@@ -887,10 +878,10 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
         self.assertEqual(rev2["savedCalculation"]["box1a"], 460.0)
 
     def test_case_10_untouched_v1_workspace_under_successor_package(self) -> None:
-        """Case 10: Untouched v1 workspace under successor package preserves historical presentation; new run unclosed."""
-        _seed_workspace_v48(self.log)
+        """Case 10: Untouched v1-family workspace under core v1 blocks top entry while keeping local review & run association."""
+        _seed_workspace_core_v1(self.log)
 
-        # Record v1 statement and closure under v1 package
+        # Record a v1-family statement and closure (pre-v2 workspace state)
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,
             box1a=880.0, box4=0.0, submission_id="sub.stmt.v1.hist", evidence_id="ev.stmt.v1.hist",
@@ -904,14 +895,19 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
             actor=USER, at="2026-10-16T12:02:00Z", expected_revision=self.log.read().revision,
         )
 
-        # Run under v1 surface (SURFACE = v46 release / v48 package)
-        run_v1 = self._run("run-case-10-v1", surface=SURFACE)
+        # Run under core v1: closure-mapping.f1099k v3 does not admit v1 closure, so top entry blocks,
+        # while the statement's own local supported-loss explanation is preserved.
+        run_v1 = self._run("run-case-10-v1", surface=CORE_SURFACE)
         self.assertIsNone(run_v1.refusal)
         assert run_v1.presentation_path is not None
         v1_pres_path = run_v1.presentation_path
         hist_revision = self.log.read().revision
 
-        # Verify historical presentation reloads cleanly
+        model_v1 = json.loads(v1_pres_path.read_text("utf-8"))
+        top_v1 = next(s for s in model_v1["sections"] if s["field"]["id"] == TOP_ENTRY_FIELD_ID)
+        self.assertEqual(top_v1["resolved"]["disposition"], "blocked")
+
+        # Verify saved presentation reloads cleanly with local supported-loss
         rev_hist = review_f1099k_statement_with_saved_presentation(
             self.log, self.registry, v1_pres_path, self.records,
             review_id="rev.v1.hist", shown_at="2026-10-16T12:03:00Z", statement_keys=keys_a,
@@ -920,47 +916,45 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
         self.assertEqual(rev_hist["savedState"], "supported-loss")
         self.assertEqual(rev_hist["savedCalculation"]["box1a"], 880.0)
 
-        # Now append package adoption act for successor package v49 without any workspace writes
-        pkg_data = json.loads(PACKAGE_V49_PATH.read_text("utf-8"))
+        # Append a superseding core v1 adoption act without any workspace writes
+        pkg_data = json.loads(core_v1.PACKAGE.read_text("utf-8"))
         pkg_csum = pkg_data["package_checksum"]
-        rel_csum = hashlib.sha256(RELEASE_V47_PATH.read_bytes()).hexdigest()
+        rel_csum = hashlib.sha256(core_v1.RELEASE.read_bytes()).hexdigest()
         acts_now = list(self.log.read().acts)
         first_adoption = next(a for a in acts_now if a.get("kind") == "package-adoption")
         adoption = copy.deepcopy(_load_fixture_adoption())
-        adoption["act_id"] = f"demo.f1099k.adopt.v49.{len(acts_now):03d}"
+        adoption["act_id"] = f"demo.f1099k.adopt.corev1.{len(acts_now):03d}"
         adoption["committed_against"] = len(acts_now)
+        adoption["actor"] = USER
         payload = adoption["payload"]
         assert isinstance(payload, dict)
         payload["supersedes"] = first_adoption["act_id"]
-        payload["revision"] = 49
-        payload["package"] = {"id": "tax.us.2025.package.core-calculations", "version": "v49", "checksum": pkg_csum}
-        payload["release"] = {"id": "demo.release.sli-worksheet-integration.2025", "version": "v47", "checksum": rel_csum}
+        payload["revision"] = len(acts_now)
+        payload["package"] = {"id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION, "checksum": pkg_csum}
+        payload["release"] = {"id": core_v1.RELEASE_ID, "version": core_v1.RELEASE_VERSION, "checksum": rel_csum}
         payload["audit"] = {"note": "successor package adoption"}
         self.log.append_batch([adoption], expected_revision=len(acts_now))
 
-        # Run under successor surface (SURFACE_V47)
-        # Successor mapping does not admit v1 closure, so Form 1099-K family is unclosed / blocks
-        run_v2 = self._run("run-case-10-v2", surface=SURFACE_V47)
+        # Re-run under core v1: still blocks because v1 closure is not admitted
+        run_v2 = self._run("run-case-10-v2", surface=CORE_SURFACE)
         self.assertIsNone(run_v2.refusal)
         assert run_v2.presentation_path is not None
         model_v2 = json.loads(run_v2.presentation_path.read_text("utf-8"))
         top_v2 = next(s for s in model_v2["sections"] if s["field"]["id"] == TOP_ENTRY_FIELD_ID)
         self.assertEqual(top_v2["resolved"]["disposition"], "blocked")
 
-        # The v1 closure and its saved presentation stay current at the historical revision,
+        # The saved presentation stays current at the historical revision,
         # readable through associate_saved_run
-        model_v1 = json.loads(v1_pres_path.read_text("utf-8"))
         assoc_hist = associate_saved_run(model_v1, self.records, hist_revision)
         self.assertEqual(assoc_hist["state"], "current")
 
-        # But against the advanced log revision under the successor package,
-        # associate_saved_run reports recalculation-needed
+        # Against the advanced log revision after adoption, associate_saved_run reports recalculation-needed
         assoc_now = associate_saved_run(model_v1, self.records, self.log.read().revision)
         self.assertEqual(assoc_now["state"], "recalculation-needed")
 
     def test_case_11_stale_older_version_write_refused(self) -> None:
         """Case 11: Workspace has active v2 chain; write with family_version='v1' raises F1099KRecordingRefused."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         # Establish active v2 chain
         res1 = record_f1099k_statement_durably(
@@ -985,7 +979,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_12_candidate_c_closed_empty_v2(self) -> None:
         """Case 12: Candidate C closed-empty $0.00 on v2 -> top entry publishes $0.00."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         record_f1099k_no_statements_durably(
             self.log, self.registry, submission_id="sub.closed.empty.v2",
@@ -1004,7 +998,7 @@ class MultipleStatementSaleAcceptanceTests(unittest.TestCase):
 
     def test_case_13_gain_or_excluded_statement_beside_supported_loss(self) -> None:
         """Case 13: Statement 1 (loss $880) + Statement 2 (unsupported gain $1,200) -> top entry blocked, S1 preserved."""
-        _seed_workspace_v49(self.log)
+        _seed_workspace_core_v1(self.log)
 
         res1 = record_f1099k_statement_durably(
             self.log, self.registry, payer_id=PAYER_A, statement_ref=STMT_A,

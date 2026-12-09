@@ -1,9 +1,13 @@
 """Track 15: versioned admission and neutral per-claim SLI observations."""
 from __future__ import annotations
 
+import atexit
+import copy
 import hashlib
 import json
+import tempfile
 import unittest
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +26,7 @@ from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import FindingModelError, project
+from packages.tax.loader import load_sli_relationship_source_bundle
 from packages.tax.sli_relationship_recording import (
     FINANCING, SCHOOLING, STATEMENT_INCLUSION, correct_relationship_claim_durably,
     current_claim_applicability, record_submission_durably,
@@ -33,10 +38,8 @@ import tests.test_sli_relationship_recording as track14
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = track14.CONTENT
 FIXTURE = ROOT / "packages/sample_data/student_loan_relationship_source"
-REGISTRY = CONTENT / "published-packages.v34.json"
-RELEASES = FIXTURE / "publication_surface/releases"
-PACKAGE_FILE = FIXTURE / "package.sli-relationship-source-diagnostic.v2.json"
 PACKAGE_ID = "demo.tax.2025.package.sli-relationship-source-diagnostic"
+RELEASE_ID = "demo.release.sli-relationship-source.2025"
 FINANCE_RULE = "demo.rule.tax.2025.sli.financing-observation"
 INCLUSION_RULE = "demo.rule.tax.2025.sli.statement-inclusion-observation"
 FINANCE_OUTPUT = "demo.tax.2025.sli.financing-observation"
@@ -45,13 +48,76 @@ USER = "demo.user.filer"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 
+def _diagnostic_v2_package() -> dict[str, Any]:
+    package: dict[str, Any] = copy.deepcopy(
+        json.loads((FIXTURE / "package.sli-relationship-source-diagnostic.v2.json").read_text("utf-8"))
+    )
+    bundle = load_sli_relationship_source_bundle()
+    for member in package["members"]:
+        if member["id"] == bundle["id"]:
+            member["version"] = bundle["version"]
+    package["package_checksum"] = package_instance_checksum(package)
+    return package
+
+
+def _diagnostic_v2_members() -> list[dict[str, Any]]:
+    return [
+        load_sli_relationship_source_bundle(),
+        json.loads((FIXTURE / "sli-relationship-observation.bundle.json").read_text("utf-8")),
+        json.loads((FIXTURE / "demo.rule.tax.2025.sli.financing-observation.json").read_text("utf-8")),
+        json.loads((FIXTURE / "demo.rule.tax.2025.sli.statement-inclusion-observation.json").read_text("utf-8")),
+    ]
+
+
+@cache
+def _diagnostic_surface() -> tuple[PublicationSurface, Path, Path, Path]:
+    tmp = tempfile.TemporaryDirectory(prefix="sli-track15-surface-")
+    atexit.register(tmp.cleanup)
+    root = Path(tmp.name)
+    members_dir = root / "members"
+    releases_dir = root / "releases"
+    members_dir.mkdir()
+    releases_dir.mkdir()
+
+    package = _diagnostic_v2_package()
+    members = _diagnostic_v2_members()
+    for body in members:
+        (members_dir / f"{body['id']}.{body['version']}.json").write_text(
+            json.dumps(body, sort_keys=True), encoding="utf-8",
+        )
+    package_path = members_dir / "package.sli-relationship-source-diagnostic.v2.json"
+    package_path.write_text(json.dumps(package, sort_keys=True), encoding="utf-8")
+
+    registry = {
+        "citizens": [
+            {"id": body["id"], "version": body["version"], "checksum": citizen_checksum(body)}
+            for body in members
+        ],
+        "packages": [
+            {"id": package["id"], "version": package["version"], "checksum": package["package_checksum"]}
+        ],
+    }
+    registry_path = root / "published-packages.json"
+    registry_path.write_text(json.dumps(registry, sort_keys=True), encoding="utf-8")
+
+    release = {
+        "schema": "release-registry.v1",
+        "id": RELEASE_ID,
+        "version": "v1",
+        "package_registry_sha256": hashlib.sha256(registry_path.read_bytes()).hexdigest(),
+    }
+    release_path = releases_dir / f"{RELEASE_ID}.v1.json"
+    release_path.write_text(json.dumps(release, sort_keys=True), encoding="utf-8")
+    return PublicationSurface(releases_dir, registry_path, members_dir), package_path, registry_path, release_path
+
+
 def _surface() -> PublicationSurface:
-    return PublicationSurface(RELEASES, REGISTRY, ROOT / "packages")
+    return _diagnostic_surface()[0]
 
 
 def _add_adoption(log: ActLog) -> None:
-    package = json.loads(PACKAGE_FILE.read_text("utf-8"))
-    release_path = RELEASES / "demo.release.sli-relationship-source.2025.v34.json"
+    _surface_obj, package_path, _registry_path, release_path = _diagnostic_surface()
+    package = json.loads(package_path.read_text("utf-8"))
     release = json.loads(release_path.read_text("utf-8"))
     item = act(log.read().revision, "package-adoption", {
         "package": {"id": package["id"], "version": package["version"],
@@ -65,21 +131,21 @@ def _add_adoption(log: ActLog) -> None:
 
 
 def _run_both(acts: tuple[dict[str, Any], ...], run_id: str) -> tuple[Any, Any, Any]:
+    surface, _package_path, _registry_path, release_file = _diagnostic_surface()
     schemas = DerivationSchemas()
     resolved = resolve_production_package(
         acts, run_scope=SCOPE, scope_user=USER, workspace_revision=len(acts),
-        surface=_surface(), schemas=schemas,
+        surface=surface, schemas=schemas,
     )
     if isinstance(resolved, Refusal):
         raise AssertionError(f"versioned relationship package refused: {resolved!r}")
-    if resolved.release_id != "demo.release.sli-relationship-source.2025":
+    if resolved.release_id != RELEASE_ID:
         raise AssertionError(f"unexpected release identity: {resolved.release_id}")
     if (resolved.package["id"], resolved.package["version"]) != (PACKAGE_ID, "v2"):
         raise AssertionError("resolver selected an unexpected diagnostic package")
     adoption = next(row for row in acts if row.get("kind") == "package-adoption")
-    release_file = RELEASES / "demo.release.sli-relationship-source.2025.v34.json"
     if adoption["payload"]["release"] != {
-        "id": resolved.release_id, "version": "v34",
+        "id": resolved.release_id, "version": "v1",
         "checksum": hashlib.sha256(release_file.read_bytes()).hexdigest(),
     }:
         raise AssertionError("adoption does not pin the exact verified release bytes")
@@ -120,21 +186,21 @@ def _assert_same_result(test: unittest.TestCase, before: dict[str, dict[str, Any
 
 class VersionedSourceConsumer(unittest.TestCase):
     def test_publication_is_exact_and_package_is_normally_admitted(self) -> None:
-        registry = json.loads(REGISTRY.read_text("utf-8"))
-        release_path = RELEASES / "demo.release.sli-relationship-source.2025.v34.json"
+        _surface_obj, package_path, registry_path, release_path = _diagnostic_surface()
+        registry = json.loads(registry_path.read_text("utf-8"))
         release = json.loads(release_path.read_text("utf-8"))
         self.assertEqual((release["schema"], release["id"], release["version"]),
-                         ("release-registry.v1", "demo.release.sli-relationship-source.2025", "v34"))
+                         ("release-registry.v1", RELEASE_ID, "v1"))
         self.assertEqual(len(hashlib.sha256(release_path.read_bytes()).hexdigest()), 64)
-        bundle = json.loads((CONTENT / "sli-relationship-source.bundle.json").read_text("utf-8"))
+        bundle = load_sli_relationship_source_bundle()
         citizen = next(row for row in registry["citizens"]
-                       if row["id"] == bundle["id"] and row["version"] == "v1")
+                       if row["id"] == bundle["id"] and row["version"] == bundle["version"])
         self.assertEqual(citizen["checksum"], citizen_checksum(bundle))
         self.assertEqual(release["package_registry_sha256"],
-                         hashlib.sha256(REGISTRY.read_bytes()).hexdigest())
-        self.assertEqual(load_published_citizen_checksums(REGISTRY)[(bundle["id"], "v1")],
+                         hashlib.sha256(registry_path.read_bytes()).hexdigest())
+        self.assertEqual(load_published_citizen_checksums(registry_path)[(bundle["id"], bundle["version"])],
                          citizen_checksum(bundle))
-        package = json.loads(PACKAGE_FILE.read_text("utf-8"))
+        package = json.loads(package_path.read_text("utf-8"))
         self.assertEqual(package["package_checksum"], package_instance_checksum(package))
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in [*CONTENT.glob("*.json"), *FIXTURE.glob("*.json")]:
