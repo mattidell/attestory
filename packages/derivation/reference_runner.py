@@ -32,9 +32,15 @@ def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
         producers.setdefault(rule["publishes"], []).append(rule)
 
     resolving: set[str] = set()
+    # Eligibility reads only the run state, and only an attempt changes it.
+    # A rule found ineligible stays ineligible until the next attempt, so it
+    # is not asked again before then. Demand order is unchanged.
+    attempts = 0
+    ineligible_at: dict[str, int] = {}
 
     def resolve(symbol: str) -> None:
         """Ensure `symbol` is derived if any producer can fire from current state."""
+        nonlocal attempts
         if symbol in state.symbols:
             return
         if symbol in resolving:
@@ -47,13 +53,18 @@ def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
             # declaration's requires and declared per-subject symbols.
             for req in state.demand_names(rule):
                 resolve(req)
+            if ineligible_at.get(rule["id"]) == attempts:
+                continue
             if state.is_eligible(rule):
                 if is_attachment(rule):
                     state.attempt_attachment(rule)
                 else:
                     state.attempt(rule)
+                attempts += 1
                 if symbol in state.symbols:
                     break
+            else:
+                ineligible_at[rule["id"]] = attempts
         resolving.discard(symbol)
 
     # Demand every declared output. A second pass catches any rule made eligible
