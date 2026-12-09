@@ -1,7 +1,7 @@
-"""Track 2: what each form's line 21 result used and assumed, under v42.
+"""Track 2: what each form's line 21 result used and assumed, on core v1.
 
 Each case is recorded through the Track 1 populations, adopted on core
-calculations v42, and run through ``live_coordinate_run`` with both runners.
+calculations v1, and run through ``live_coordinate_run`` with both runners.
 The presentation is reloaded from disk and the page is rendered to
 ``temp/track2/``.
 """
@@ -50,7 +50,7 @@ DENIED = "tax.us.2025.sli.statement-inclusion-denied"
 
 
 def _run(ws: track5.Return, name: str) -> track5.Outcome:
-    """v42, both runners, presentation reloaded, page rendered from that model."""
+    """Core v1, both runners, presentation reloaded, page rendered from that model."""
     captured: list[Any] = []
 
     def spy(**kwargs: Any) -> Any:

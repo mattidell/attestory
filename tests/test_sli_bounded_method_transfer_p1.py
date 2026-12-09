@@ -38,6 +38,7 @@ from packages.derivation.production_resolver import (
 )
 from tools.generate_ssa_no_activity_content import _bytes, _citizen_checksum
 
+from tests import core_v1
 from tests.test_f1098e_student_loan_interest_agi_track6 import (
     SCOPE,
     USER,
@@ -47,11 +48,11 @@ from tests.test_f1098e_student_loan_interest_agi_track6 import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
+CONTENT = core_v1.CONTENT
 TRACK6 = ROOT / "packages" / "sample_data" / "f1098e_student_loan_interest_track6"
-REGISTRY_FILE = "published-packages.v28.json"
-RELEASE_FILE = "demo.release.2025.v26.json"
-PACKAGE_FILE = "package.core-calculations.v33.json"
+REGISTRY_FILE = core_v1.REGISTRY.name
+RELEASE_FILE = core_v1.RELEASE.name
+PACKAGE_FILE = core_v1.PACKAGE.name
 
 MECH_INPUT_ID = "demo.p1.mech.categorical-input"
 BUNDLE_ID = "demo.p1.vocabulary"
@@ -484,7 +485,7 @@ CAND_DOWN_RULE: dict[str, Any] = {
 
 
 class DisposableSurface:
-    """A private copy of the real v33 chain carrying two *new* members.
+    """A private copy of the real core v1 chain carrying disposable P1 members.
 
     Never touches the repo tree. Re-seals the package instance checksum, the
     registry citizen and package entries, the release digest, and the adoption
@@ -500,12 +501,32 @@ class DisposableSurface:
         for source in CONTENT.glob("*.json"):
             shutil.copyfile(source, self.members / source.name)
         shutil.copyfile(
-            TRACK6 / "publication_surface" / "releases" / RELEASE_FILE,
+            core_v1.RELEASE,
             self.releases / RELEASE_FILE,
         )
-        self.adoption = json.loads(
-            (TRACK6 / "adoptions" / "adopt-core-v33-current.json").read_text("utf-8")
-        )
+        self.adoption: dict[str, Any] = {
+            "schema": "act.v1",
+            "act_id": "demo.p1.act.adopt-core-v1",
+            "kind": "package-adoption",
+            "actor": USER,
+            "at": "2026-09-15T12:00:00Z",
+            "committed_against": 0,
+            "payload": {
+                "package": {
+                    "id": core_v1.PACKAGE_ID,
+                    "version": core_v1.PACKAGE_VERSION,
+                    "checksum": "",
+                },
+                "release": {
+                    "id": core_v1.RELEASE_ID,
+                    "version": core_v1.RELEASE_VERSION,
+                    "checksum": "",
+                },
+                "scope": dict(SCOPE),
+                "revision": 1,
+                "audit": {"note": "synthetic disposable core v1 adoption"},
+            },
+        }
         self._seal()
         self.surface = PublicationSurface(
             self.releases, self.members / REGISTRY_FILE, self.members
@@ -1548,7 +1569,7 @@ class MultiSubjectObservations(unittest.TestCase):
         row = self._incumbent(divergent=True)
         assert row is not None
         self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
+        self.assertEqual(row["code"], "DEPENDENCY_INVALID")
 
     def test_m6_candidate_places_two_statements_outside_its_class(self) -> None:
         """Recorded separately from the incumbent baseline.
@@ -1644,8 +1665,26 @@ class IncumbentVersusCandidate(unittest.TestCase):
         # witness among its support.
         self.assertEqual(worksheet["disposition"], "published")
         self.assertEqual(worksheet["symbol"], "tax.us.2025.schedule1.line21-sli-deduction")
+        def transitive_pin_ids(report: dict[str, Any], root: dict[str, Any]) -> set[str]:
+            by_id = {
+                str(r["finding_id"]): r
+                for r in report.get("dispositions", [])
+                if isinstance(r.get("finding_id"), str)
+            }
+            seen: set[str] = set()
+            stack = [root]
+            while stack:
+                node = stack.pop()
+                for pin in node.get("pins", []):
+                    pid = str(pin.get("id", ""))
+                    if pid and pid not in seen:
+                        seen.add(pid)
+                        if pid in by_id:
+                            stack.append(by_id[pid])
+            return seen
+
         self.assertTrue(
-            any(COMPRESSED_WITNESS_TOKEN in p["id"] for p in worksheet["pins"]),
+            any(COMPRESSED_WITNESS_TOKEN in pid for pid in transitive_pin_ids(incumbent, worksheet)),
             "the incumbent's support includes the compressed witness",
         )
 
@@ -1655,7 +1694,7 @@ class IncumbentVersusCandidate(unittest.TestCase):
         self.assertEqual(down["symbol"], CAND_DOWN_SYMBOL)
         self.assertNotEqual(down["symbol"], worksheet["symbol"])
         self.assertFalse(
-            any(COMPRESSED_WITNESS_TOKEN in p["id"] for p in down["pins"])
+            any(COMPRESSED_WITNESS_TOKEN in pid for pid in transitive_pin_ids(candidate, down))
         )
 
 

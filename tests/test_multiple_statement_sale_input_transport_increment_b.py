@@ -47,6 +47,7 @@ from packages.tax.f1099k_statement_recording import (
     record_f1099k_statement_durably,
 )
 from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
+from tests import core_v1
 from tests.test_f1099k_personal_item_sale_track1 import (
     ROOT,
     SCOPE,
@@ -66,9 +67,7 @@ class _Graph:
 class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
     def setUp(self) -> None:
         self.content_dir = TAX_CONTENT_DIR
-        self.pkg_v49 = json.loads(
-            (self.content_dir / "package.core-calculations.v49.json").read_text("utf-8")
-        )
+        self.pkg_v1 = json.loads(core_v1.PACKAGE.read_text("utf-8"))
         corpus: dict[tuple[str, str], dict[str, Any]] = {}
         for path in self.content_dir.glob("*.json"):
             if path.name.startswith(("published-packages", "package.")):
@@ -81,30 +80,34 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
                 continue
         self.corpus_members = [
             corpus[(pin["id"], str(pin["version"]))]
-            for pin in self.pkg_v49.get("members", [])
+            for pin in self.pkg_v1.get("members", [])
             if (pin["id"], str(pin["version"])) in corpus
         ]
-        self.graph_v49 = _Graph(self.corpus_members, self.pkg_v49)
+        self.graph_v1 = _Graph(self.corpus_members, self.pkg_v1)
 
     def test_conforming_per_statement_input_transport(self) -> None:
-        """All 16 allowed inputs are discovered into emission_only and excluded from collect_names."""
-        material = _resolved_run_material(self.graph_v49)
+        """All 15 circumstance inputs required by subject-scoped rules are discovered into emission_only and excluded from collect_names."""
+        material = _resolved_run_material(self.graph_v1)
         collect_names = material[6]
         emission_only = set(material.emission_only_names)
 
-        # All 16 allowed inputs must be in emission_only
+        # On core v1, Box 4 withholding moved to its own f1099k.b4 source family; the 15
+        # circumstance inputs required by subject-scoped rules must be in emission_only.
+        expected_emission_only = F1099K_ALLOWED_PER_STATEMENT_INPUTS - {
+            "tax.us.2025.f1099k.box4-federal-withholding",
+        }
         self.assertTrue(
-            F1099K_ALLOWED_PER_STATEMENT_INPUTS.issubset(emission_only),
-            f"Missing inputs: {F1099K_ALLOWED_PER_STATEMENT_INPUTS - emission_only}",
+            expected_emission_only.issubset(emission_only),
+            f"Missing inputs: {expected_emission_only - emission_only}",
         )
 
-        # None of the 16 inputs may be in collect_names
+        # None of the 16 allowed inputs may be in collect_names
         for sym in F1099K_ALLOWED_PER_STATEMENT_INPUTS:
             self.assertNotIn(sym, collect_names)
 
     def test_transport_contract_error_on_alias(self) -> None:
         """TransportContractError is raised if an input binding uses an alias."""
-        pkg = copy.deepcopy(self.pkg_v49)
+        pkg = copy.deepcopy(self.pkg_v1)
         # Point the fact_type id to a different name so symbol != fact_type.id
         for b in pkg["input_bindings"]:
             if b.get("symbol") == "tax.us.2025.f1099k.agreed-item-price":
@@ -118,7 +121,7 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
 
     def test_transport_contract_error_on_non_v1_version(self) -> None:
         """TransportContractError is raised if an input binding fact_type version is not v1."""
-        pkg = copy.deepcopy(self.pkg_v49)
+        pkg = copy.deepcopy(self.pkg_v1)
         for b in pkg["input_bindings"]:
             if b.get("symbol") == "tax.us.2025.f1099k.agreed-item-price":
                 b["fact_type"]["version"] = "v2"
@@ -131,7 +134,7 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
 
     def test_transport_contract_error_on_non_optional_default_mode(self) -> None:
         """TransportContractError is raised if an input binding mode is not optional_default."""
-        pkg = copy.deepcopy(self.pkg_v49)
+        pkg = copy.deepcopy(self.pkg_v1)
         for b in pkg["input_bindings"]:
             if b.get("symbol") == "tax.us.2025.f1099k.agreed-item-price":
                 b["mode"] = "required"
@@ -151,14 +154,14 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
                     if ft.get("id") == "tax.us.2025.f1099k.agreed-item-price":
                         ft["identity_keys"] = [{"name": "payer"}, {"name": "tax-year"}]  # missing statement
 
-        graph = _Graph(members, self.pkg_v49)
+        graph = _Graph(members, self.pkg_v1)
         with self.assertRaises(TransportContractError) as ctx:
             _resolved_run_material(graph)
         self.assertIn("identity keys", str(ctx.exception))
 
     def test_transport_contract_error_on_unpermitted_input_binding(self) -> None:
         """TransportContractError is raised if a subject-scoped rule requires an unpermitted input binding."""
-        pkg = copy.deepcopy(self.pkg_v49)
+        pkg = copy.deepcopy(self.pkg_v1)
         pkg["input_bindings"].append({
             "symbol": "tax.us.2025.f1099k.unpermitted-input",
             "fact_type": {"id": "tax.us.2025.f1099k.unpermitted-input", "version": "v1"},
@@ -289,7 +292,7 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
 
             state = project(log.read().acts, registry)
             currency = compute_currency(state)
-            material = _resolved_run_material(self.graph_v49)
+            material = _resolved_run_material(self.graph_v1)
             rules, parameters, families, mappings, fact_types, bindings, collect_names = material
 
             schemas = DerivationSchemas()
@@ -301,7 +304,7 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
                 parameters=parameters,
                 claim_applicability=[],
                 canon=load_canon(schemas),
-                adoption_pin={"role": "adoption", "id": self.pkg_v49["id"], "version": self.pkg_v49["version"]},
+                adoption_pin={"role": "adoption", "id": self.pkg_v1["id"], "version": self.pkg_v1["version"]},
                 governance_pins=[],
                 family_declarations=families,
                 closure_mappings=mappings,

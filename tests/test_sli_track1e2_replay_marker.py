@@ -34,7 +34,7 @@ from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import project
-from packages.tax.loader import install_domain_scoped_supersession
+from packages.tax.loader import install_domain_scoped_supersession, load_sli_relationship_source_bundle
 from packages.tax.sli_relationship_recording import (
     INCLUSION_APPLICABILITY_UNESTABLISHED,
     SCHOOLING,
@@ -71,9 +71,11 @@ def _coordinator_scenario() -> tuple[tempfile.TemporaryDirectory[str], ActLog, A
     install_domain_scoped_supersession(schemas.registry)
     registry = schemas.registry
     log = ActLog(Path(raw.name) / "workspace", registry)
-    for name in ("f1098e.bundle.json", "sli-relationship-source.bundle.json"):
+    for bundle in (
+        json.loads((track14.CONTENT / "f1098e.bundle.json").read_text("utf-8")),
+        load_sli_relationship_source_bundle(),
+    ):
         revision = log.read().revision
-        bundle = json.loads((track14.CONTENT / name).read_text("utf-8"))
         log.append(act(revision, "bundle-adoption", {"bundle": bundle}), expected_revision=revision)
     subjects: dict[str, Any] = {}
     for tag, amount in (("first", 1250.0), ("second", 850.0)):
@@ -116,8 +118,7 @@ def _coordinator_scenario() -> tuple[tempfile.TemporaryDirectory[str], ActLog, A
 
 
 def _surface() -> PublicationSurface:
-    return PublicationSurface(track17.FIXTURE / "publication_surface/releases", track17.V35_REGISTRY,
-                              ROOT / "packages")
+    return track17._guarded_surface()[0]
 
 
 def _context(acts: tuple[dict[str, Any], ...], run_id: str, *, applicability: bool = True) -> RunContext:

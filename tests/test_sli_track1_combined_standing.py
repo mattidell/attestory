@@ -1,15 +1,12 @@
-"""Track 1: line 21 reads each form's combined standing.
+"""Track 1: line 21 reads each form's combined standing on core v1.
 
-The successor worksheet (``tax.us.2025.rule.sli-worksheet`` v5, core
-calculations v42) publishes from the current answers on each Form 1098-E.
+The current worksheet (``tax.us.2025.rule.sli-worksheet`` v7, core
+calculations v1) publishes from the current answers on each Form 1098-E.
 Favorable combined standing is only ``none``. These cases are the charter
 table. Each one is recorded through the real recorder, or through the
 source-append helper named below for the late member, recovered fresh, and
 run through ``live_coordinate_run`` on both runners. The line 21 section is
 read back from the coordinator's saved presentation.
-
-The "changes" cases are also run on the adopted v41 package. That base
-blocks because the older answer and the loan detail are both present.
 """
 from __future__ import annotations
 
@@ -38,19 +35,20 @@ from packages.kernel.horizons import current_horizon_id
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track4_support_chain as track4
 import tests.test_sli_track5_worksheet_integration as track5
+from tests import core_v1
 from tests.support import act
 from tests.test_form1099g_box1_schedule1_line7 import _attested
 
 pytestmark = pytest.mark.live
 
 ROOT = track5.ROOT
-CONTENT = track5.CONTENT
+CONTENT = core_v1.CONTENT
 USER = track5.USER
 SCOPE = track5.SCOPE
-RELEASE_DIR = track5.RELEASE_DIR
-V40_RELEASE = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v40.json"
-V40_REGISTRY = CONTENT / "published-packages.v40.json"
-V42_PACKAGE = CONTENT / "package.core-calculations.v42.json"
+RELEASE_DIR = core_v1.RELEASE_DIR
+V40_RELEASE = core_v1.RELEASE
+V40_REGISTRY = core_v1.REGISTRY
+V42_PACKAGE = core_v1.PACKAGE
 
 COMBINED = "tax.us.2025.sli.statement-combined-standing"
 OLDER = "tax.us.2025.sli.older-answer"
@@ -549,14 +547,16 @@ def _specs() -> dict[str, Spec]:
 
 
 SPECS = _specs()
-CHANGES = (
-    "K1", "K3", "K5", "K9-before", "K9-after",
-    "L7", "L8b", "L8c", "L8d", "L9a", "L10a", "denied-loan-no",
-)
 
 
 def adopt_v42(ws: track5.Return) -> None:
-    """A second adoption. Revision 2 is the current package; v41 stays in the log."""
+    """Compatibility hook: ``track5.Return`` already adopts core v1 (which carries combined standing)."""
+    if any(
+        row.get("kind") == "package-adoption"
+        and (row.get("payload") or {}).get("package", {}).get("version") == core_v1.PACKAGE_VERSION
+        for row in ws.log.read().acts
+    ):
+        return
     package = json.loads(V42_PACKAGE.read_text("utf-8"))
     release = json.loads(V40_RELEASE.read_text("utf-8"))
     revision = ws.log.read().revision
@@ -569,7 +569,7 @@ def adopt_v42(ws: track5.Return) -> None:
         "scope": SCOPE, "revision": 2,
     })
     item["actor"] = USER
-    item["act_id"] = "demo.track1.adoption.v42"
+    item["act_id"] = "demo.track1.adoption.core-v1"
     ws.log.append(item, expected_revision=revision)
 
 
@@ -634,7 +634,7 @@ class _Ran(track5.Outcome):
 
 
 def run_v42(acts: tuple[dict[str, Any], ...], run_id: str) -> _Ran:
-    """Release resolution on published-packages v40, both runners, saved output reloaded."""
+    """Release resolution on core v1, both runners, saved output reloaded."""
     captured: list[Any] = []
 
     def spy(**kwargs: Any) -> Any:
@@ -651,7 +651,7 @@ def run_v42(acts: tuple[dict[str, Any], ...], run_id: str) -> _Ran:
             surface=PublicationSurface(RELEASE_DIR, V40_REGISTRY, CONTENT), output_name="track1.json",
         )
         if outcome.refusal is not None or outcome.presentation_path is None:
-            raise AssertionError(f"core calculations v42 refused: {outcome.refusal!r}")
+            raise AssertionError(f"core calculations v1 refused: {outcome.refusal!r}")
         model = json.loads(outcome.presentation_path.read_text("utf-8"))
     [context] = captured
     schemas = DerivationSchemas()
@@ -798,34 +798,8 @@ def _run_v42(case: unittest.TestCase, name: str) -> None:
             case.assertIn("line21Explanation", outcome.model)
 
 
-def _run_base(case: unittest.TestCase, name: str) -> None:
-    spec = SPECS[name]
-    ws = track5.Return(wages=spec.wages, amounts=spec.amounts)
-    with ws.raw:
-        spec.populate(ws)
-        outcome = track5.run_live(ws.acts(), f"demo.run.track1.base.{name}")
-        row = outcome.worksheet_row()
-        text = json.dumps(outcome.line21.get("reasons"))
-        _record("v41", name, {
-            "disposition": outcome.line21.get("disposition"),
-            "value": outcome.line21.get("value"),
-            "activeCodes": outcome.line21.get("activeCodes"),
-            "worksheet_code": row.get("code"),
-            "worksheet_missing": row.get("missing"),
-            "reason_names_both_present": "cannot be used together" in text,
-        })
-        case.assertEqual(outcome.line21["disposition"], "blocked")
-        case.assertEqual(row["code"], "DEPENDENCY_INVALID")
-        case.assertIn(BOTH_TOKEN, row["missing"])
-        case.assertIn("cannot be used together", text)
-
-
 class CoverDetail(unittest.TestCase):
     """One method per charter case, so a single case can be run on its own."""
-
-
-class V41Base(unittest.TestCase):
-    """The changes cases still fail on the adopted v41 worksheet."""
 
 
 def _attach(owner: type[unittest.TestCase], prefix: str, names: tuple[str, ...] | dict[str, Spec],
@@ -838,4 +812,3 @@ def _attach(owner: type[unittest.TestCase], prefix: str, names: tuple[str, ...] 
 
 
 _attach(CoverDetail, "test_case_", SPECS, _run_v42)
-_attach(V41Base, "test_base_", CHANGES, _run_base)

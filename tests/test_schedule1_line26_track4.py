@@ -245,30 +245,46 @@ def _sli_statement_witnesses(
 
 
 class Fixture(unittest.TestCase):
-    def setUp(self) -> None:
-        self.schemas = DerivationSchemas()
-        self.canon = load_canon(self.schemas)
-        self.sli_rule = load_content(SLI_RULE_FILE)
-        self.sli_subtotal_rule = load_content(SLI_SUBTOTAL_RULE_FILE)
-        self.ug_subtotal_rule = load_content(UG_SUBTOTAL_RULE_FILE)
-        self.line26_rule = load_content(LINE26_RULE_FILE)
-        self.attachment_rule = load_content(ATTACHMENT_V6_FILE)
-        self.effective_rules = [load_content(name) for name in EFFECTIVE_RULE_FILES]
-        self.answer_status_rules = [load_content(name) for name in ANSWER_STATUS_RULE_FILES]
-        self.combined_standing_rule = _combined_standing_fixture_rule("none")
-        self.f1098e_fact_types = list(load_content("f1098e.bundle.json")["fact_types"])
+    schemas: DerivationSchemas
+    canon: dict[str, dict[str, Any]]
+    sli_rule: dict[str, Any]
+    sli_subtotal_rule: dict[str, Any]
+    ug_subtotal_rule: dict[str, Any]
+    line26_rule: dict[str, Any]
+    attachment_rule: dict[str, Any]
+    effective_rules: list[dict[str, Any]]
+    answer_status_rules: list[dict[str, Any]]
+    combined_standing_rule: dict[str, Any]
+    f1098e_fact_types: list[Any]
+    parameters: dict[str, Any]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        # Loaded and validated once per class: the first validation of these
+        # rules is cold, and pytest times setUpClass as setup, not as a test.
+        cls.schemas = DerivationSchemas()
+        cls.canon = load_canon(cls.schemas)
+        cls.sli_rule = load_content(SLI_RULE_FILE)
+        cls.sli_subtotal_rule = load_content(SLI_SUBTOTAL_RULE_FILE)
+        cls.ug_subtotal_rule = load_content(UG_SUBTOTAL_RULE_FILE)
+        cls.line26_rule = load_content(LINE26_RULE_FILE)
+        cls.attachment_rule = load_content(ATTACHMENT_V6_FILE)
+        cls.effective_rules = [load_content(name) for name in EFFECTIVE_RULE_FILES]
+        cls.answer_status_rules = [load_content(name) for name in ANSWER_STATUS_RULE_FILES]
+        cls.combined_standing_rule = _combined_standing_fixture_rule("none")
+        cls.f1098e_fact_types = list(load_content("f1098e.bundle.json")["fact_types"])
         for rule in (
-            self.sli_rule,
-            self.sli_subtotal_rule,
-            self.ug_subtotal_rule,
-            self.line26_rule,
-            self.attachment_rule,
-            *self.effective_rules,
-            *self.answer_status_rules,
-            self.combined_standing_rule,
+            cls.sli_rule,
+            cls.sli_subtotal_rule,
+            cls.ug_subtotal_rule,
+            cls.line26_rule,
+            cls.attachment_rule,
+            *cls.effective_rules,
+            *cls.answer_status_rules,
+            cls.combined_standing_rule,
         ):
-            self.schemas.validate_declared(rule)
-        self.parameters = {
+            cls.schemas.validate_declared(rule)
+        cls.parameters = {
             p["id"]: p
             for p in [
                 load_content("parameter.sli-interest-cap.json"),

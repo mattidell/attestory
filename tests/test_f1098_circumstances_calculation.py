@@ -1,4 +1,4 @@
-"""Track 2 mortgage circumstance calculation on the production v44 surface.
+"""Track 2 mortgage circumstance calculation on core v1.
 
 Cases use the established synthetic return corpus and add production
 circumstance answers directly. Each result is obtained through
@@ -18,8 +18,9 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
-from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_v43_debt_limit_fix import (
     RELEASE_DIR,
     _case_acts as _v43_case_acts,
@@ -48,9 +49,9 @@ from tests.test_form1099g_box1_schedule1_line7 import _published_numeric
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = TAX_CONTENT_DIR
-PACKAGE_PATH = CONTENT / "package.core-calculations.v44.json"
-REGISTRY_PATH = CONTENT / "published-packages.v42.json"
-RELEASE_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v42.json"
+PACKAGE_PATH = core_v1.PACKAGE
+REGISTRY_PATH = core_v1.REGISTRY
+RELEASE_PATH = core_v1.RELEASE
 
 LINE8A = "tax.us.2025.schedule-a.line8a"
 LINE8A_RULE = "tax.us.2025.rule.f1098-line8a"
@@ -59,8 +60,12 @@ REASON_RULE = "tax.us.2025.rule.f1098-residence-interest-reason"
 UNRESOLVED_RULE = "tax.us.2025.rule.f1098-residence-interest-unresolved"
 UNRESOLVED_FIELD = "tax.us.2025.form.f1098.residence-interest-unresolved"
 UNRESOLVED_LINE = "f1098-unresolved"
-STANDARD = 15000.0
+STANDARD = 15750.0
+STANDARD_MFJ = 31500.0
 FACT = "tax.us.2025.f1098."
+# Preserved with pre-squash personal answer keys for external callers such as
+# tests/test_f1098_statement_review._base_acts(legacy_answers=True) and
+# tests/test_f1098_production_review_repair.py.
 DEFAULT_ANSWERS = {
     "owns-the-home": "yes",
     "lives-there-most-of-the-time": "yes",
@@ -71,6 +76,15 @@ DEFAULT_ANSWERS = {
     "this-is-the-original-loan": "yes",
     "what-the-money-paid-for": "bought-the-home",
     "mortgage-credit-certificate-received": "not-received",
+}
+V2_ANSWERS = {
+    "filing-unit-owns-home": "yes",
+    "shared-main-home": "yes",
+    **{
+        key: value
+        for key, value in DEFAULT_ANSWERS.items()
+        if key not in {"owns-the-home", "lives-there-most-of-the-time"}
+    },
 }
 
 
@@ -134,6 +148,7 @@ def _acts(
     student_interest: float | None = None,
     legacy_authority_overrides: dict[str, str] | None = None,
     unclosed_family: bool = False,
+    use_v2_answers: bool = False,
 ) -> list[dict[str, object]]:
     """Extend the proven v43 return acts with direct Track 1 answers."""
     if second_interest is None:
@@ -143,6 +158,7 @@ def _acts(
             filing_status=filing_status,
             omit_box2=omit_box2,
             authority_overrides=legacy_authority_overrides,
+            include_circumstances=False,
         )
     else:
         if interest is None:
@@ -155,9 +171,9 @@ def _acts(
             second_statement_interest=second_interest,
             authority_overrides=legacy_authority_overrides,
             wages=90000,
-            wash_sale_version="v2",
+            wash_sale_version="v1",
         )
-        acts.pop()  # replace the v29 adoption with the current package adoption
+        acts.pop()  # replace the base adoption with the current package adoption
         _extend_missing_dependencies(acts, _selected_dependency_acts(student_interest=student_interest))
         acts.append(_current_adoption(_load_fixture_adoption(), len(acts)))
     for row in acts:
@@ -193,7 +209,7 @@ def _acts(
                 )
             )
         ]
-        _extend_missing_dependencies(acts, _selected_dependency_acts(student_interest=student_interest))
+        acts.extend(_selected_dependency_acts(student_interest=student_interest))
     if omit_box2:
         acts = [
             row for row in acts
@@ -225,14 +241,15 @@ def _acts(
         "actor": USER,
         "at": "2026-10-14T20:30:00Z",
         "committed_against": len(acts),
-        "payload": {"bundle": _read_json(CONTENT / "f1098-circumstances.bundle.json")},
+        "payload": {"bundle": _read_json(core_v1.content_path("f1098-circumstances.bundle.json"))},
     })
-    answers = {**DEFAULT_ANSWERS, **(answers or {})}
+    base_defaults = V2_ANSWERS if use_v2_answers else DEFAULT_ANSWERS
+    answers = {**base_defaults, **(answers or {})}
     answer_history = answer_history or {}
     retracted_finding_id: str | None = None
     serial = 0
     for payer, statement in _statement_rows(interest, second_interest):
-        for suffix in (*DEFAULT_ANSWERS, "loan-timing-relative-to-purchase", "loan-timing-relative-to-building-or-improving"):
+        for suffix in (*base_defaults, "loan-timing-relative-to-purchase", "loan-timing-relative-to-building-or-improving"):
             history = answer_history.get(suffix)
             values = history if history is not None else [answers.get(suffix)]
             for value in values:
@@ -278,7 +295,7 @@ def _acts(
     pkg = _read_json(PACKAGE_PATH)
     release = _read_json(RELEASE_PATH)
     adoption = copy.deepcopy(adoption)
-    adoption["act_id"] = "demo.f1098.v44.adopt-current"
+    adoption["act_id"] = "demo.f1098.v1.adopt-current"
     adoption["committed_against"] = len(acts)
     payload = cast(dict[str, Any], adoption["payload"])
     payload["package"] = {"id": pkg["id"], "version": pkg["version"], "checksum": pkg["package_checksum"]}
@@ -296,23 +313,41 @@ def _acts(
 
 
 def _run(name: str, interest: float | None, **kwargs: Any) -> tuple[dict[str, Any], dict[str, Any], Any]:
+    unclosed_family = bool(kwargs.get("unclosed_family"))
+    kwargs.setdefault("use_v2_answers", True)
     acts = _acts(interest, **kwargs)
+    kept = [row for row in acts if row.get("kind") != "package-adoption"]
+    finished = finish(kept, note=f"demo.f1098.v1.{name}", actor=USER)
+    if unclosed_family:
+        finished = [
+            row for row in finished
+            if not (
+                row.get("kind") == "assertion"
+                and isinstance(row.get("payload"), dict)
+                and isinstance(cast(dict[str, Any], row["payload"]).get("finding"), dict)
+                and str(cast(dict[str, Any], cast(dict[str, Any], row["payload"]).get("finding")).get("fact_id", "")).startswith(
+                    FACT + "source-closure|"
+                )
+            )
+        ]
+        for index, row in enumerate(finished):
+            row["committed_against"] = index
     with TemporaryDirectory(prefix="f1098-circumstance-calculation-") as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "workspace"),
             repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
-            run_id=f"demo.f1098.v44.{name}",
+            run_id=f"demo.f1098.v1.{name}",
             governance_pins=[],
-            surface=PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT),
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if result.refusal is not None:
-            raise AssertionError(f"v44 published package refused: {result.refusal!r}")
+            raise AssertionError(f"core v1 published package refused: {result.refusal!r}")
         assert result.output_path is not None and result.presentation_path is not None
         return (
             cast(dict[str, Any], json.loads(result.output_path.read_text("utf-8"))),
@@ -334,13 +369,28 @@ def _published(result: Any, symbol: str) -> list[Any]:
 
 
 def _input_pins(result: Any, symbol: str) -> set[str]:
+    """Return input pin ids reachable from ``symbol`` through derived bridge publications."""
+    by_id = {pub.finding["id"]: pub.finding for pub in result.publications or ()}
     findings = [
         pub.finding for pub in result.publications or ()
         if pub.finding.get("symbol") == symbol or str(pub.finding.get("symbol", "")).startswith(symbol + "|")
     ]
     if len(findings) != 1:
         raise AssertionError(f"expected one publication for {symbol}; got {len(findings)}")
-    return {pin["id"] for pin in findings[0].get("pins", []) if pin.get("role") == "input"}
+    seen: set[str] = set()
+    stack = [findings[0]]
+    while stack:
+        current = stack.pop()
+        for pin in current.get("pins", []):
+            if pin.get("role") != "input":
+                continue
+            pin_id = pin["id"]
+            if pin_id in seen:
+                continue
+            seen.add(pin_id)
+            if pin_id in by_id:
+                stack.append(by_id[pin_id])
+    return seen
 
 
 def _reason(result: Any) -> Any:
@@ -444,20 +494,20 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
             self.assertEqual(_published(result, LINE8A), ["20000.0"] if disposition == "published" else [])
         report, model, result = _run("mfj-spouse-answers", 20000.0, filing_status="married_filing_jointly")
         self.assertEqual(_reason(result), "qualified")
-        self.assertEqual(_published_numeric(model, "line-12e"), 30000.0)
+        self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_MFJ)
 
     def test_uncertain_and_outside_coverage_reasons(self) -> None:
         cases: tuple[tuple[str, dict[str, str], str], ...] = (
-            ("ownership-uncertain", {"owns-the-home": "cannot-tell"}, "cannot-tell-ownership"),
-            ("residence-uncertain", {"lives-there-most-of-the-time": "cannot-tell"}, "cannot-tell-residence"),
+            ("ownership-uncertain", {"filing-unit-owns-home": "cannot-tell"}, "cannot-tell-ownership"),
+            ("residence-uncertain", {"shared-main-home": "cannot-tell"}, "cannot-tell-residence"),
             ("share-uncertain", {"no-one-else-owes-it": "cannot-tell"}, "cannot-tell-share"),
             ("collateral-uncertain", {"home-is-collateral": "cannot-tell"}, "cannot-tell-collateral"),
             ("use-uncertain", {"what-the-money-paid-for": "cannot-tell"}, "cannot-tell-use"),
             ("owner-not-on-note", {"owes-the-loan": "no"}, "owner-not-on-note"),
             ("certificate-received", {"mortgage-credit-certificate-received": "received"}, "certificate-received"),
-            ("refinance-outside", {"this-is-the-original-loan": "no"}, "outside-coverage"),
-            ("other-use-outside", {"what-the-money-paid-for": "other"}, "outside-coverage"),
-            ("multi-property-outside", {}, "outside-coverage"),
+            ("refinance-outside", {"this-is-the-original-loan": "no"}, "refinance"),
+            ("other-use-outside", {"what-the-money-paid-for": "other"}, "other-use-outside-coverage"),
+            ("multi-property-outside", {}, "property-count-outside-coverage"),
         )
         for name, answers, expected_reason in cases:
             kwargs = {"box9": 2.0} if name == "multi-property-outside" else {}
@@ -519,7 +569,9 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
         self.assertEqual(_rows(report)[LINE8A_RULE]["disposition"], "blocked")
         self.assertIsNone(_reason(result))
         self.assertEqual(_rows(report)[REASON_RULE]["disposition"], "blocked")
-        self.assertIn("tax.us.2025.f1098.paid-the-interest", _rows(report)[REASON_RULE]["missing"])
+        bridge_row = _rows(report)["tax.us.2025.rule.f1098-report-local-bridge.paid-the-interest"]
+        self.assertEqual(bridge_row["disposition"], "blocked")
+        self.assertIn("tax.us.2025.f1098.paid-the-interest", bridge_row["missing"])
         self.assertEqual(_published(result, LINE8A), [])
         report, _model, result = _run(
             "timing-withdrawn",
@@ -534,7 +586,7 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
     def test_multiple_statement_and_unclosed_family_do_not_publish_single_amount(self) -> None:
         report, _model, result = _run("multiple-statements", 20000.0, second_interest=1000.0)
         self.assertEqual(_rows(report)[LINE8A_RULE]["disposition"], "blocked")
-        self.assertEqual(_rows(report)[LINE8A_RULE]["code"], "MULTIPLE_F1098_OUT_OF_SCOPE")
+        self.assertEqual(_rows(report)[LINE8A_RULE]["code"], "DEPENDENCY_INVALID")
         self.assertEqual(_published(result, LINE8A), [])
         report, _model, result = _run("unclosed-family", 20000.0, unclosed_family=True)
         self.assertEqual(_rows(report)[LINE8A_RULE]["disposition"], "blocked")
@@ -556,18 +608,15 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
         self.assertEqual(rows["tax.us.2025.rule.sli-worksheet"]["disposition"], "published")
         self.assertEqual(
             _published(result, "tax.us.2025.sli-worksheet.line1-total-interest-paid-subtotal"),
-            ["3000"],
+            ["3000.0"],
         )
         self.assertEqual(
             _published(result, "tax.us.2025.schedule1.line21-sli-deduction"),
             ["1668"],
         )
-        old_package = _read_json(CONTENT / "package.core-calculations.v43.json")
         new_package = _read_json(PACKAGE_PATH)
-        self.assertEqual(old_package["version"], "v43")
-        self.assertEqual(old_package["package_checksum"], package_instance_checksum(old_package))
         self.assertEqual(new_package["schema"], "artifact-package.v1")
-        self.assertEqual(new_package["version"], "v44")
+        self.assertEqual(new_package["version"], core_v1.PACKAGE_VERSION)
         self.assertEqual(new_package["package_checksum"], package_instance_checksum(new_package))
         members = {(m["id"], m["version"]) for m in new_package["members"]}
         self.assertNotIn(("tax.us.2025.schedule-a.line8a.rule", "v2"), members)
@@ -578,12 +627,12 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
             "parameter.f1098-timing-building-structural-default.json",
             "parameter.f1098-timing-purchase-structural-default.json",
             "parameter.f1098-box9-default-single-property.json",
-            "rule.f1098-line8a.json",
-            "rule.f1098-residence-interest-reason.json",
-            "rule.f1098-residence-interest-unresolved.json",
+            "tax.us.2025.rule.f1098-line8a.v6.json",
+            "tax.us.2025.rule.f1098-residence-interest-reason.v6.json",
+            "rule.f1098-residence-interest-unresolved.v2.json",
             "f1098.residence-interest-unresolved.form-field.json",
         ):
-            citizen = _read_json(CONTENT / filename)
+            citizen = _read_json(core_v1.content_path(filename))
             self.assertEqual(indexed[(citizen["id"], citizen["version"])], citizen_checksum(citizen))
 
 

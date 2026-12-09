@@ -1,5 +1,5 @@
 """Track 2 repair: denial attribution scoped to its borrowing (defect 1),
-and a corrected borrowing answer's history (defect 2), under v42.
+and a corrected borrowing answer's history (defect 2), on core v1.
 
 Each case is run through ``live_coordinate_run`` with both runners, with the
 saved presentation reloaded from disk, mirroring

@@ -26,7 +26,9 @@ opened is opened and closed as the base does (with the entities, members and
 statement facts on it), and a return-level answer (keyed on the tax year
 only) the scenario does not give is given as the base gives it. A statement
 fact keyed on the scenario's own entities is never invented. A scenario that
-leaves a return-level answer out on purpose names it in ``withhold``. A joint
+leaves a return-level answer out on purpose names it in ``withhold``; the
+completion can otherwise supply the very fact or bundle a test is about, so a
+test of an absence should withhold it and assert it stayed absent. A joint
 return that never states the spouse's age and blindness states them false
 (the base return is single, so it has no answer to copy).
 

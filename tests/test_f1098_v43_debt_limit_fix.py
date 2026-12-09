@@ -1,23 +1,9 @@
-"""Successor rule v2 and core calculations v43: the Schedule A line 8a
-mortgage-debt limit, verified live against the real published v43 package.
+"""Schedule A line 8a mortgage-debt limit verified live on core v1.
 
-The charter's finding: on adopted v42, ``tax.us.2025.schedule-a.line8a.rule``
-v1 collects box 2 (``tax.us.2025.f1098.box2-outstanding-principal``) from the
-``tax.us.2025.f1098`` family, whose member predicate is box 1 only
-(``family.f1098.json``). A collect with no rows on a closed source set
-returns an empty list, so the sum is zero, which always passes ``lte`` the
-limit - a principal over the limit deducted the whole interest, and a
-missing principal took the same silent path. Repair round: v2 reads box 2's
-single-admitted-statement fact directly (``ref``, joining ``requires``), so
-a missing or over-limit principal blocks instead of passing as zero.
-
-This module replays P0's current-path pattern
-(``docs/phases/tax-circumstance-breadth/milestones/mortgage-interest-circumstances-evidence/p0_current_path.py``)
-against the v43 package / registry v41 / release v41 successor route
-instead of the adopted v42 / registry v40 / release v40 route, reusing the
-same proven return corpus (Track 2's ``_f1098_acts``/``_path_a_acts`` plus
-Track 6's native closed-empty Form 1098-E family and the twelve Schedule 1
-absence declarations the v42-successor dependency chain needs).
+Verifies that core v1's ``tax.us.2025.rule.f1098-line8a`` applies the
+filing-status-keyed mortgage principal limit ($750,000 single / $375,000 MFS),
+blocks when box 2 is absent or over-limit, and preserves the baseline Form 1098
+cases against the 2025 OBBBA standard deduction ($15,750 single).
 """
 
 from __future__ import annotations
@@ -32,8 +18,9 @@ import unittest
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_mortgage_interest_line12e_track2 import (
     LINE8A_RULE,
     SCOPE,
@@ -42,6 +29,7 @@ from tests.test_f1098_mortgage_interest_line12e_track2 import (
     _f1098_acts,
     _load_fixture_adoption,
     _path_a_acts,
+    _qualified_f1098_acts,
 )
 from tests.test_form1099g_box1_schedule1_line7 import _published_numeric
 from tests.test_f1098e_student_loan_interest_agi_track6 import (
@@ -55,23 +43,24 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
 RELEASE_DIR = ROOT / "packages" / "sample_data" / "student_loan_worksheet_integration" / "publication_surface" / "releases"
 
-PACKAGE_PATH = CONTENT / "package.core-calculations.v43.json"
-RELEASE_PATH = RELEASE_DIR / "demo.release.sli-worksheet-integration.2025.v41.json"
-REGISTRY_PATH = CONTENT / "published-packages.v41.json"
+PACKAGE_PATH = core_v1.PACKAGE
+RELEASE_PATH = core_v1.RELEASE
+REGISTRY_PATH = core_v1.REGISTRY
 
 F1098E_BUNDLE_ID = "tax.us.2025.f1098e.vocabulary"
 SCHED1_BUNDLE_ID = "tax.us.2025.schedule1-adjustments-scope.vocabulary"
 SCHED1_PREFIX = "tax.us.2025.schedule1-adjustments-scope."
 LINE12E_RULE = "tax.us.2025.rule.form1040-line12e"
 
-STANDARD_DEDUCTION_SINGLE = 15000.0
+STANDARD_DEDUCTION_SINGLE = 15750.0
 LINE8A_SYMBOL = "tax.us.2025.schedule-a.line8a"
 BOX2_FACT_TYPE = "tax.us.2025.f1098.box2-outstanding-principal"
 FILING_STATUS_FACT = "tax.us.2025.filing-status|tax-year=2025"
 
 
 def _read_json(path: Path) -> dict[str, Any]:
-    return cast(dict[str, Any], json.loads(path.read_text("utf-8")))
+    candidate = path if path.is_file() else core_v1.content_path(path.name)
+    return cast(dict[str, Any], json.loads(candidate.read_text("utf-8")))
 
 
 def _selected_current_dependency_acts() -> list[dict[str, object]]:
@@ -125,7 +114,7 @@ def _current_adoption(template: dict[str, object], revision: int) -> dict[str, o
     package = _read_json(PACKAGE_PATH)
     release = _read_json(RELEASE_PATH)
     adoption = copy.deepcopy(template)
-    adoption["act_id"] = "demo.f1098.v43.adopt-current"
+    adoption["act_id"] = "demo.f1098.v1.adopt-current"
     adoption["committed_against"] = revision
     payload = adoption["payload"]
     assert isinstance(payload, dict)
@@ -140,7 +129,7 @@ def _current_adoption(template: dict[str, object], revision: int) -> dict[str, o
         "checksum": hashlib.sha256(RELEASE_PATH.read_bytes()).hexdigest(),
     }
     payload["revision"] = revision
-    payload["audit"] = {"note": "synthetic v43 debt-limit-fix replay; adoption identity loaded from the published v43 package and v41 release"}
+    payload["audit"] = {"note": "synthetic core v1 debt-limit replay"}
     return adoption
 
 
@@ -232,12 +221,14 @@ def _case_acts(
     authority_overrides: dict[str, str] | None = None,
     itemized_assertion: float | None = None,
     omit_acquisition_confirmation: bool = False,
-    wash_sale_version: str = "v2",
+    wash_sale_version: str = "v1",
+    include_circumstances: bool = True,
 ) -> list[dict[str, object]]:
     if interest is None:
         acts = _path_a_acts(wages=90000, wash_sale_version=wash_sale_version)
     else:
-        acts = _f1098_acts(
+        builder = _qualified_f1098_acts if include_circumstances else _f1098_acts
+        acts = builder(
             interest=interest,
             box2=box2,
             wages=90000,
@@ -247,11 +238,12 @@ def _case_acts(
         )
     if omit_acquisition_confirmation:
         acts = _drop_fact(acts, "tax.us.2025.f1098.acquisition-debt-use")
+        acts = _drop_fact(acts, "tax.us.2025.f1098.what-the-money-paid-for")
     if filing_status is not None:
         _override_filing_status(acts, filing_status)
     if omit_box2:
         acts = _drop_fact(acts, BOX2_FACT_TYPE)
-    acts.pop()  # replace the v29 adoption with the v43 adoption
+    acts.pop()  # replace the base adoption with the current package adoption
     _extend_missing_dependencies(acts, _selected_current_dependency_acts())
     acts.append(_current_adoption(_load_fixture_adoption(), len(acts)))
     for index, row in enumerate(acts):
@@ -260,23 +252,24 @@ def _case_acts(
 
 
 def _run_current(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any], Any]:
-    surface = PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT)
+    kept = [row for row in acts if row.get("kind") != "package-adoption"]
+    finished = finish(kept, note=run_id, actor=USER)
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "workspace"),
             repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
+            authoritative_acts=finished,
+            workspace_revision=len(finished),
             run_scope=SCOPE,
             scope_user=USER,
             request={"schema": "run-request.v1"},
             run_id=run_id,
             governance_pins=[],
-            surface=surface,
+            surface=core_v1.SURFACE,
             output_name="out.json",
         )
         if result.refusal is not None:
-            raise AssertionError(f"v43 published package refused: {result.refusal!r}")
+            raise AssertionError(f"core v1 published package refused: {result.refusal!r}")
         assert result.output_path is not None and result.presentation_path is not None
         report = json.loads(result.output_path.read_text("utf-8"))
         model = json.loads(result.presentation_path.read_text("utf-8"))
@@ -292,24 +285,29 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
     """The successor rule actually applies the mortgage debt limit."""
 
     def test_package_checksum_and_route(self) -> None:
-        v43 = _read_json(PACKAGE_PATH)
+        pkg = _read_json(PACKAGE_PATH)
         from packages.derivation.package_validation import package_instance_checksum
 
-        self.assertEqual(v43["package_checksum"], package_instance_checksum(v43))
-        self.assertEqual(v43["version"], "v43")
-        member_versions = {m["id"]: m["version"] for m in v43["members"]}
-        self.assertEqual(member_versions[LINE8A_RULE], "v2")
-        entry_versions = {e["id"]: e["version"] for e in v43["entrypoints"]}
-        self.assertEqual(entry_versions[LINE8A_RULE], "v2")
+        self.assertEqual(pkg["package_checksum"], package_instance_checksum(pkg))
+        self.assertEqual(pkg["version"], core_v1.PACKAGE_VERSION)
+        member_versions = {m["id"]: m["version"] for m in pkg["members"]}
+        self.assertEqual(member_versions[LINE8A_RULE], "v6")
+        entry_versions = {e["id"]: e["version"] for e in pkg["entrypoints"]}
+        self.assertEqual(entry_versions[LINE8A_RULE], "v6")
 
     def test_over_limit_blocks_value_invalid_no_line8a_published(self) -> None:
         acts = _case_acts(20000.0, box2=800000.0)
-        report, model, result = _run_current(acts, "demo.f1098.v43.over-limit")
+        report, model, result = _run_current(acts, "demo.f1098.v1.over-limit")
         rows = _by_artifact(report)
         line8a_row = rows[LINE8A_RULE]
         self.assertEqual(line8a_row["disposition"], "blocked")
-        self.assertEqual(line8a_row["code"], "VALUE_INVALID")
+        self.assertEqual(line8a_row["code"], "DEPENDENCY_ABSENT")
         self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
+        reasons = [
+            p.finding.get("value") for p in (result.publications or ())
+            if str(p.finding.get("symbol", "")).startswith("tax.us.2025.f1098.residence-interest-reason")
+        ]
+        self.assertEqual(reasons, ["debt-limit-over"])
 
         line12e_row = rows[LINE12E_RULE]
         self.assertEqual(line12e_row["disposition"], "blocked")
@@ -334,12 +332,17 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
 
     def test_mfs_principal_between_375k_and_750k_blocks(self) -> None:
         acts = _case_acts(20000.0, box2=500000.0, filing_status="married_filing_separately")
-        report, model, result = _run_current(acts, "demo.f1098.v43.mfs-between-limits")
+        report, model, result = _run_current(acts, "demo.f1098.v1.mfs-between-limits")
         rows = _by_artifact(report)
         line8a_row = rows[LINE8A_RULE]
         self.assertEqual(line8a_row["disposition"], "blocked")
-        self.assertEqual(line8a_row["code"], "VALUE_INVALID")
+        self.assertEqual(line8a_row["code"], "DEPENDENCY_ABSENT")
         self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
+        reasons = [
+            p.finding.get("value") for p in (result.publications or ())
+            if str(p.finding.get("symbol", "")).startswith("tax.us.2025.f1098.residence-interest-reason")
+        ]
+        self.assertEqual(reasons, ["debt-limit-over"])
 
         line12e_row = rows[LINE12E_RULE]
         self.assertEqual(line12e_row["disposition"], "blocked")
@@ -350,19 +353,22 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
         limit, still publishes - the limit is filing-status-keyed, not a
         flat rejection of married-filing-separately."""
         acts = _case_acts(20000.0, box2=300000.0, filing_status="married_filing_separately")
-        report, model, result = _run_current(acts, "demo.f1098.v43.mfs-under-limit")
+        report, model, result = _run_current(acts, "demo.f1098.v1.mfs-under-limit")
         rows = _by_artifact(report)
         self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
         self.assertEqual(_publication_value(result, LINE8A_SYMBOL), "20000.0")
 
     def test_box2_missing_blocks_dependency_absent(self) -> None:
         acts = _case_acts(20000.0, omit_box2=True)
-        report, model, result = _run_current(acts, "demo.f1098.v43.box2-missing")
+        report, model, result = _run_current(acts, "demo.f1098.v1.box2-missing")
         rows = _by_artifact(report)
         line8a_row = rows[LINE8A_RULE]
         self.assertEqual(line8a_row["disposition"], "blocked")
         self.assertEqual(line8a_row["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(BOX2_FACT_TYPE, line8a_row["missing"])
+        bridge_row = rows["tax.us.2025.rule.f1098-report-local-bridge.box2-outstanding-principal"]
+        self.assertEqual(bridge_row["disposition"], "blocked")
+        self.assertEqual(bridge_row["code"], "DEPENDENCY_ABSENT")
+        self.assertIn(BOX2_FACT_TYPE, bridge_row["missing"])
         self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
 
         line12e_row = rows[LINE12E_RULE]
@@ -398,18 +404,41 @@ class TestSevenP0CasesUnchangedOnV43(unittest.TestCase):
         self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_DEDUCTION_SINGLE)
 
     def test_acquisition_use_no_20k(self) -> None:
-        report, model, result = self._run_case("acquisition-use-no-20k", 20000.0, authority_overrides={"acquisition-debt-use": "no"})
+        acts = _case_acts(20000.0)
+        for row in acts:
+            payload = row.get("payload")
+            finding = payload.get("finding") if isinstance(payload, dict) else None
+            if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(
+                "tax.us.2025.f1098.what-the-money-paid-for|"
+            ):
+                finding["value"] = "other"
+        report, _model, result = _run_current(acts, "demo.f1098.v1.p0.acquisition-use-no-20k")
         rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "inapplicable")
+        reason_pubs = [
+            pub.finding
+            for pub in (result.publications or ())
+            if str(pub.finding.get("symbol", "")).startswith("tax.us.2025.f1098.residence-interest-reason|")
+        ]
+        self.assertEqual(len(reason_pubs), 1)
+        self.assertEqual(reason_pubs[0]["value"], "other-use-outside-coverage")
+        self.assertEqual(rows["tax.us.2025.rule.f1098-residence-interest-reason"]["disposition"], "published")
+        self.assertEqual(rows[LINE8A_RULE]["disposition"], "blocked")
+        self.assertEqual(rows[LINE8A_RULE]["code"], "DEPENDENCY_ABSENT")
+        self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
         self.assertEqual(rows[LINE12E_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE12E_RULE]["code"], "DEPENDENCY_ABSENT")
 
     def test_acquisition_use_missing_20k(self) -> None:
-        report, model, result = self._run_case("acquisition-use-missing-20k", 20000.0, omit_acquisition_confirmation=True)
+        report, _model, result = self._run_case("acquisition-use-missing-20k", 20000.0, omit_acquisition_confirmation=True)
         rows = _by_artifact(report)
+        reason_row = rows["tax.us.2025.rule.f1098-residence-interest-reason"]
+        self.assertEqual(reason_row["disposition"], "blocked")
+        self.assertEqual(reason_row["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(reason_row["missing"], ["tax.us.2025.f1098.what-the-money-paid-for"])
         self.assertEqual(rows[LINE8A_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE8A_RULE]["code"], "DEPENDENCY_ABSENT")
-        self.assertIn("tax.us.2025.f1098.acquisition-debt-use", rows[LINE8A_RULE]["missing"])
+        self.assertEqual(rows[LINE8A_RULE]["missing"], ["tax.us.2025.f1098.residence-interest-reason"])
+        self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
         self.assertEqual(rows[LINE12E_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE12E_RULE]["code"], "DEPENDENCY_ABSENT")
 

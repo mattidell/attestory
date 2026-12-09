@@ -150,6 +150,7 @@ def test_correct_sale_checks_the_whole_sale_before_append(tmp_path: Path, change
     assert log.read() == before
 
 
+@pytest.mark.live  # Measured 3.3s > 3.0s on 4-core Linux CI runners: full ActLog.append_batch jsonschema validation on ~300 acts.
 def test_correct_sale_appends_one_superseding_sale_and_refuses_a_stale_revision(tmp_path: Path) -> None:
     log = _log(tmp_path / "log")
     before = log.read()
@@ -179,6 +180,7 @@ def _amount_question(sale: Json) -> Json:
     }
 
 
+@pytest.mark.live  # Measured 3.8–4.0s > 3.0s on 4-core Linux CI runners: full ActLog.append_batch jsonschema validation on ~300 acts.
 def test_correct_sale_field_checks_the_answer_in_the_whole_sale(tmp_path: Path) -> None:
     log = _log(tmp_path / "log")
     before = log.read()

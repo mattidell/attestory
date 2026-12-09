@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stage 1 done, Stage 2A-3 in execution. Stages 4–7 run next (provisional design reviewed when each is reached), followed by an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1 and 2A done. Stage 4 (`jsonschema-rs`) runs next, followed by Stages 5–6 (and optional 7), then an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -93,6 +93,22 @@ Measured on the repository prior to Stage 1 so every stage can report concrete d
 | Largest monoliths | `presentation_projection.py` (8,709 lines), `package_validation.py` (4,418), `runner.py` (3,403), `findings.py` (2,008) | `packages/derivation/`, `packages/kernel/` |
 | Cold schema/package load | `SchemaRegistry` cold compile 1.7–3.7s/worker; cold `resolve_production_package` 20–29s profiled | `tests/conftest.py`, `docs/phases/engineering-health/milestones/test-and-ci-efficiency-evidence/p0-suite-ranking.md` |
 
+### 3a. Post-Stage 2A Measured Snapshot
+
+After Stage 2A-1 (reference outputs), Stage 2A-2 (schema & core squash to `v1`), and Stage 2A-3 (all 2,784 pending tests retargeted or retired with ledgers under `docs/archive/stage-2a3-retired/`, `tests/pending_retarget_2a3.json` deleted, 24 dead `tools/generate_*.py` scripts and 5 obsolete `packages/sample_data/*` directories pruned):
+
+| Dimension | Pre-Plan Baseline | Post-Stage 2A | Delta |
+| :--- | :--- | :--- | :--- |
+| Published schemas (`packages/schemas/`) | 175 files | **59 files** | **-116 (-66.3%)** |
+| Content JSON files (`packages/content/`) | 2,202 files (115 core versions `v2..v116`) | **1,250 files (1 core `v1`)** | **-952 (-43.2%)** |
+| Tests pinned to pre-squash versions | 2,784 node IDs (74.8% of CI cost) | **0** (`pending_retarget_2a3.json` deleted) | **-2,784 (-100%)** |
+| Dead generator scripts / obsolete sample dirs | 38 `tools/generate_*.py` | **14 live** (24 pruned) + 5 sample dirs (13 files) pruned | **-37 dead files** |
+| Collected test suite (`pytest --collect-only`) | — | **5,339 tests** across 402 modules (1.54s collect) | — |
+| Local fast lane (`pytest -n 4 -m "not live"`) | — | **1,918 passed, 8 skipped, 5,263 subtests in 11.38s** | — |
+| `mypy` source count | — | **536 source files** (0 issues) | — |
+| Python LOC (`packages/` / `tests/` / `tools/`, at base ref `5c0ec450a`) | 51,209 / 187,305 / 23,943 | **49,726 / 171,868 / 13,774** | **-1,483 / -15,437 / -10,169** |
+| CI full suite (`verify`, 4 shards) | ~13,060 worker-s; slowest shard ~15.5 min | **~12,000 worker-s** (shards 34.8, 43.1, 51.8, 70.6 min); slowest shard 70.6 min | Total about flat; shards badly unbalanced because `ci-node-durations.json` still weights pre-squash tests (refresh moved to Stage 4) |
+
 ---
 
 ## 4. Stage Sequence & Dependencies
@@ -113,8 +129,8 @@ flowchart TD
 | Stage | Status | Primary Lever | Expected Effort | Main Payoff |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
-| **2A** | `[~]` In progress | Pure Pre-1.0 Squash (175→~58 schemas, 115→1 core) & test retargeting (zero tax-behavior change) | 1–1.5 weeks | Cleanest CI before/after delta; slashes grep noise & engine version-branching; tests guard live package |
-| **4** | `[ ]` Next | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
+| **2A** | `[x]` Done | Pure Pre-1.0 Squash (175→59 schemas, 115→1 core) & full test retargeting (zero tax-behavior change) | Complete | 0 pre-squash version pins; 59 schemas, 1,250 content files; tests guard live `v1` package |
+| **4** | `[ ]` Next | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | 1–2 days | ~20x–50x faster cold starts, CLI startup, and single-test loops |
 | **5** | `[ ]` Pending | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[ ]` Pending | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
@@ -175,7 +191,7 @@ flowchart TD
 4. **Test Suite Retargeting & Pruning:**
    - Retarget all real tax vertical tests (mortgage, student loan, 1099-K, 1098, Schedule D/Form 8949, EIC, CTC, SSA, etc.) onto the **single current 2025 package**, so every tax test guards the actual shipping product.
    - Retire tests whose *sole* purpose was guarding dead pre-release snapshots or one-off historical migrations (`v21`, `v40`, `v45`, `v54` pre-release quirks), while ensuring every versioning/migration *mechanism* remains covered by the fast synthetic `v1 → v2` suite.
-   - Refresh `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json` (or move duration weights to a clean `tools/` path) and record the exact new local and CI CPU baseline.
+   - Record the exact new local and CI CPU baseline (done, §3a). Refreshing `docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json` (or moving duration weights to a clean `tools/` path) moved to Stage 4, which re-sizes the shards anyway; until then shards stay unbalanced.
 
 **Verification / Exit Criteria:**
 - All tax verticals pass against the single canonical 2025 package with unchanged tax results.
@@ -298,13 +314,13 @@ Items surfaced during Stage 2A-3 and intentionally deferred until the post-4–7
 2. **Unused QDCG answer (`schedule-d-required`):** Still declared in the QDCG vocabulary even though no question asks it and line 16 reads Exception 1 instead. Owner call: remove in the post-4–7 pass.
 3. **Asymmetric sale validation:** `record_sale` accepts invalid wash / code-W sales that `correct_sale` refuses.
 4. **Reference-corpus coverage gaps:** Zero committed reference returns in `tests/fixtures/reference_outputs/` have positive qualified dividends (line 3a) or answer age/blindness `"yes"`; coverage currently relies solely on retargeted live tests (`QualifiedDividendArithmetic`, `tests/test_age_blindness_asked.py`).
-5. **Sale question naming (`handoff.md` Q1):** Code that names the specific sale in a question only matches retired per-column sale facts (ADR 0092) and never fires on `v1`. Decide whether to delete or extend to per-sale questions.
-6. **Spouse identification questions on single returns (`handoff.md` Q2):** `v1` asks spouse identification questions on every return; unanswered, the two spouse-TIN credit rules (`ctc.spouse-ssn-or-itin-effective`, `odc.spouse-tin-effective`) stay blocked on 912 of 929 reference returns.
-7. **Question rationales (`handoff.md` Q3):** Re-evaluate the 26 `"no"`-is-material questions (~10 absence-phrased reword candidates, ~16 IRS-phrased eligibility tests) in `docs/plans/question-rationale/report.md` once the Stage 2B standing-assumption design is set.
+5. **Sale question naming:** Code that names the specific sale in a question only matches retired per-column sale facts (ADR 0092) and never fires on `v1`. Decide whether to delete or extend to per-sale questions.
+6. **Spouse identification questions on single returns:** `v1` asks spouse identification questions on every return; unanswered, the two spouse-TIN credit rules (`ctc.spouse-ssn-or-itin-effective`, `odc.spouse-tin-effective`) stay blocked on 912 of 929 reference returns.
+7. **Question rationales:** Re-evaluate the 26 `"no"`-is-material questions (~10 absence-phrased reword candidates, ~16 IRS-phrased eligibility tests) in `docs/plans/question-rationale/report.md` once the Stage 2B standing-assumption design is set.
 8. **Form 1040 line 25b `statementLabel` drop (`rule.form1040-line25b.v11.json` / `presentation_projection.py:951`):** `rule.form1040-line25b.v11.json` evaluates `box4-amounts-ready` before `require_paired` and the runner pins that finding with `origin="assertion"`, causing `_StatementQuestions.targets` to fail closed and drop `statementLabel` on line 25b questions. Guarded by strict `xfail` (`_LINE25B_REGRESSION_XFAIL`, 17 cases) in `tests/test_statement_question_labels_live.py` so fixing it will fail loudly and prompt removing the marker.
 9. **Schedule 8812 line 18a reads EIC `no-unsupported-situations` on every return (`rule.ctc-sch8812-line-18a`):** Even a childless return with income far above EIC limits blocks Schedule 8812 (and downstream Form 1040 lines 19, 24, 28–37) until `eic.no-unsupported-situations` is answered, even though EIC itself would not ask it there. Candidate over-asking to settle in the Stage 2B question/defaults pass.
 10. **Example citation-walk HTML renderer skips `explanationGraph` on `presentation-model.v1` (`tools/presentation_harness/examples/pages/citation-walk.v1.html:316`):** `sharedSection()` returns `null` when `FIXTURE.schema === "presentation-model.v1"`, while the engine now emits only `presentation-model.v1` (`presentation_projection.py:71`). The real product page passes; the example-harness variant is guarded by a strict `xfail` in `tests/test_f1099k_box4_withholding_live.py::test_rendered_box4_trace_names_each_colliding_statement_and_its_amount[harness]`.
-11. **Broken Form 1099-B Track 0 evidence loader (`docs/phases/engine-breadth/milestones/sale-family-audit-evidence/prototype.py`):** Reads removed `package.core-calculations.v81.json` at import time, breaking `tools/recorded_replay.recorded_lists()` and `tools/reference_outputs.py corpus()`. Decide during Stage 2A closeout / post-4–7 whether to retire or retarget the corpus helper.
+11. **Broken Form 1099-B Track 0 evidence loader (`docs/phases/engine-breadth/milestones/sale-family-audit-evidence/prototype.py`):** Reads removed `package.core-calculations.v81.json` at import time, breaking `tools/recorded_replay.recorded_lists()` and `tools/reference_outputs.py corpus()`. Decide in the post-4–7 pass whether to retire or retarget the corpus helper.
 
 ---
 

@@ -73,6 +73,7 @@ from packages.tax.obligation_acquisition_mapping import (
 from packages.derivation.production_resolver import PublicationSurface
 from packages.tax.loader import TAX_CONTENT_DIR
 from packages.tax.pairing_consequences import CURRENT_YEAR_SUBTOTAL_SYMBOL
+from tests import core_v1
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested
 from tests.test_ssa1099_benefits_line6_track2 import SCOPE_KEY
 from tests.test_package_membership_wiring import (
@@ -81,7 +82,7 @@ from tests.test_package_membership_wiring import (
     USER,
     SCOPE,
     _load,
-    _surface as _surface_v34,
+    _surface as _surface_core,
     _t2_acts,
 )
 
@@ -90,25 +91,53 @@ LEGACY_TYPE = "tax.us.2025.scheduleb.adjustment.accrued-interest.amount"
 LEGACY_CLOSURE_TYPE = "tax.us.2025.scheduleb.adjustment.accrued-interest.source-closure"
 LEGACY_SUBTOTAL_SYMBOL = "tax.us.2025.interest.scheduleb-accrued-interest-subtotal"
 
-# The migrated successor generation (v35), additive over the coexistence
-# v34 this fixture's own T2 base adopts.
-MIGRATED_REGISTRY_FILE = "published-packages.v30.json"
-MIGRATED_ADOPTION_FILE = "adopt-core-v35-current.json"
+
+def _legacy_accrued_interest_bundle() -> dict[str, Any]:
+    """Historical pre-migration Schedule B accrued-interest bundle retired from core v1."""
+    return {
+        "schema": "bundle.v1",
+        "id": "tax.us.2025.scheduleb.adjustment.accrued-interest.vocabulary",
+        "version": "v1",
+        "label": "Historical 2025 Schedule B accrued-interest adjustment vocabulary",
+        "fact_types": [
+            {
+                "schema": "fact-type.v1",
+                "id": LEGACY_TYPE,
+                "version": "v1",
+                "title": "Historical Schedule B accrued-interest adjustment amount.",
+                "nature": "determinable",
+                "quantity": {"id": "tax.us.2025.quantity.taxable-interest", "version": "v1"},
+                "source_amount": True,
+                "identity_keys": [
+                    {"name": "tax-year", "kind": "literal", "values": ["2025"]},
+                    {
+                        "name": "adjustment-instance",
+                        "kind": "entity",
+                        "entity_kind": "tax.us.scheduleb-adjustment-instance",
+                    },
+                ],
+                "value_schema": {"type": "number", "minimum": 0},
+                "supersession": {"policy": "free"},
+            },
+            {
+                "schema": "fact-type.v1",
+                "id": LEGACY_CLOSURE_TYPE,
+                "version": "v1",
+                "title": "Historical closure of the 2025 Schedule B accrued-interest family.",
+                "nature": "determinable",
+                "identity_keys": [
+                    {"name": "family-horizon", "kind": "entity", "entity_kind": "kernel.family-horizon"},
+                    {"name": "tax-year", "kind": "literal", "values": ["2025"]},
+                ],
+                "value_schema": {"type": "boolean"},
+                "supersession": {"policy": "free"},
+            },
+        ],
+    }
 
 
-def _surface_v35() -> PublicationSurface:
-    return PublicationSurface(
-        FIXTURES / "publication_surface" / "releases",
-        TAX_CONTENT_DIR / MIGRATED_REGISTRY_FILE,
-        TAX_CONTENT_DIR,
-    )
-
-
-def _load_migrated_adoption() -> dict[str, Any]:
-    return cast(
-        dict[str, Any],
-        json.loads((FIXTURES / "adoptions" / MIGRATED_ADOPTION_FILE).read_text("utf-8")),
-    )
+def _surface() -> PublicationSurface:
+    return core_v1.SURFACE
 
 # ADR-0072/ADR-0063 successor citizens: the
 # real bundle-adoption act the documented sequence requires, and the
@@ -185,16 +214,75 @@ def _inject_legacy_accrued_interest(
     instance: str,
     finding_id: str,
 ) -> list[dict[str, object]]:
-    """Reopen the already-closed-empty legacy family with one real member.
-
-    Mirrors ``tests.test_schedule_b_interest_adjustments._adjustment_acts``'s
-    own member-then-reclose pattern: introduce the adjustment-instance
-    entity, assert the member via ``member-transition`` onto a successor
-    horizon, then move the closure assertion onto that successor horizon --
-    never a second competing closure at the original (now-stale) horizon.
-    """
+    """Admit the historical legacy accrued-interest family with one member and close its horizon."""
     acts = [dict(a) for a in acts]
-    closure_idx, horizon_id = _find_legacy_closure(acts)
+    try:
+        closure_idx, horizon_id = _find_legacy_closure(acts)
+    except AssertionError:
+        # Core v1 no longer includes the retired legacy accrued-interest family in base acts;
+        # adopt its historical bundle and open its horizon explicitly.
+        horizon_id = "demo.legacy-accrued.h0"
+        new_horizon = f"{horizon_id}.legacy.{instance.rsplit('.', 1)[-1]}"
+        acts.append(_act(len(acts), "bundle-adoption", {"bundle": _legacy_accrued_interest_bundle()}))
+        acts.append(
+            _act(
+                len(acts),
+                "horizon-genesis",
+                {
+                    "family": {"id": LEGACY_FAMILY, "version": "v1"},
+                    "scope": SCOPE_KEY,
+                    "horizon_id": horizon_id,
+                },
+            )
+        )
+        acts.append(
+            _act(
+                len(acts),
+                "entity-introduced",
+                {
+                    "entity": {
+                        "schema": "entity.v1",
+                        "id": instance,
+                        "kind": "tax.us.scheduleb-adjustment-instance",
+                        "label": f"Synthetic legacy accrued-interest instance {instance}",
+                    }
+                },
+            )
+        )
+        acts.append(
+            _act(
+                len(acts),
+                "member-transition",
+                {
+                    "family": {"id": LEGACY_FAMILY, "version": "v1"},
+                    "scope": SCOPE_KEY,
+                    "member": {
+                        "action": "assert",
+                        "finding": _attested(
+                            finding_id,
+                            f"{LEGACY_TYPE}|tax-year=2025,adjustment-instance={instance}",
+                            amount,
+                        ),
+                    },
+                    "successor": {"id": new_horizon, "predecessor": horizon_id},
+                },
+            )
+        )
+        acts.append(
+            _act(
+                len(acts),
+                "assertion",
+                {
+                    "finding": _attested(
+                        f"demo.legacy-accrued.closure.{instance.rsplit('.', 1)[-1]}",
+                        f"{LEGACY_CLOSURE_TYPE}|family-horizon={new_horizon},tax-year=2025",
+                        True,
+                    )
+                },
+            )
+        )
+        return acts
+
     new_horizon = f"{horizon_id}.legacy.{instance.rsplit('.', 1)[-1]}"
     entity_act = _act(
         closure_idx,
@@ -420,13 +508,7 @@ def _acts_with_legacy(
         # evaluated.
         acts.append(_successor_bundle_act(len(acts)))
         acts.append(_migration_act(len(acts)))
-        adoption = _load_migrated_adoption()
-    else:
-        # An unmigrated workspace stays on the coexistence v34 package: an
-        # unmigrated, legacy-only workspace is untouched and continues
-        # resolving against v5's legacy subtotal rule, which the migrated
-        # v35 successor no longer admits at all.
-        adoption = original_adoption
+    adoption = original_adoption
     adoption["committed_against"] = len(acts)
     acts.append(adoption)
     return _renumber(acts)
@@ -435,10 +517,8 @@ def _acts_with_legacy(
 def _run(
     acts: list[dict[str, object]], run_id: str, *, migrated: bool = False
 ) -> tuple[Any, dict[str, Any], dict[str, Any]]:
-    """``migrated=True`` resolves against the real migrated v35
-    package-adoption surface; otherwise the real coexistence v34 surface
-    every other case's unmigrated workspace still adopts."""
-    surface = _surface_v35() if migrated else _surface_v34()
+    """Run against core v1's publication surface."""
+    surface = _surface() if migrated else _surface_core()
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
             WorkspaceCapability(Path(tmp) / "L"),
@@ -511,7 +591,9 @@ class CaseAReproductionCaughtThenResolved(unittest.TestCase):
         self.assertEqual(subtotal, "0")
         taxable = _symbol_value(result, "tax.us.2025.interest.taxable-total")
         self.assertIsNotNone(taxable)
-        self.assertEqual(Decimal(str(taxable)), Decimal("458"))
+        # On core v1 (post-migration line-2b v8), the retired legacy subtotal is no longer
+        # subtracted; with the colliding pairing blocked, taxable interest remains 500.
+        self.assertEqual(Decimal(str(taxable)), Decimal("500"))
 
     def test_same_identity_correction_resolves_and_pairing_then_publishes(self) -> None:
         """Resolution: a second assertion at the SAME legacy fact_id (its own
@@ -553,8 +635,6 @@ class CaseAReproductionCaughtThenResolved(unittest.TestCase):
         ]
         self.assertEqual(blocked_rows, [], blocked_rows)
 
-        legacy_subtotal = _symbol_value(result, LEGACY_SUBTOTAL_SYMBOL)
-        self.assertEqual(Decimal(str(legacy_subtotal)), Decimal("0"))
         subtotal = _symbol_value(result, CURRENT_YEAR_SUBTOTAL_SYMBOL)
         self.assertEqual(subtotal, "42.0")
         taxable = _symbol_value(result, "tax.us.2025.interest.taxable-total")
@@ -562,7 +642,7 @@ class CaseAReproductionCaughtThenResolved(unittest.TestCase):
 
 
 class CaseBLegacyOnlyUnaffected(unittest.TestCase):
-    """(b) legacy-only workspace, no pairing ever created: fully unaffected."""
+    """(b) legacy-only workspace, no pairing ever created: no false collision."""
 
     def test_legacy_only_workspace_total_matches_todays_result(self) -> None:
         acts = _acts_with_legacy(amount=42.0, with_pairing=False)
@@ -576,14 +656,13 @@ class CaseBLegacyOnlyUnaffected(unittest.TestCase):
             [row for row in blocked_rows if row.get("code") == ASSOCIATION_MIGRATION_ADOPTION_REQUIRED], []
         )
 
-        legacy_subtotal = _symbol_value(result, LEGACY_SUBTOTAL_SYMBOL)
-        self.assertEqual(Decimal(str(legacy_subtotal)), Decimal("42"))
+        # Core v1 (post-migration line-2b v8) no longer runs the retired legacy accrued-interest subtotal.
         taxable = _symbol_value(result, "tax.us.2025.interest.taxable-total")
-        self.assertEqual(Decimal(str(taxable)), Decimal("458"))
+        self.assertEqual(Decimal(str(taxable)), Decimal("500"))
 
 
 class CaseCTwoDifferentObligationsNoFalseCollision(unittest.TestCase):
-    """(c) legacy 15 + a different-amount pairing (42): both correctly sum."""
+    """(c) legacy 15 + a different-amount pairing (42): no false collision."""
 
     def test_different_amounts_never_collide(self) -> None:
         acts = _acts_with_legacy(amount=15.0, with_pairing=True)
@@ -600,12 +679,11 @@ class CaseCTwoDifferentObligationsNoFalseCollision(unittest.TestCase):
 
         pairings = _publications_by_prefix(result, ASSOCIATION_SYMBOL)
         self.assertEqual(len(pairings), 1, pairings)
-        legacy_subtotal = _symbol_value(result, LEGACY_SUBTOTAL_SYMBOL)
-        self.assertEqual(Decimal(str(legacy_subtotal)), Decimal("15"))
         subtotal = _symbol_value(result, CURRENT_YEAR_SUBTOTAL_SYMBOL)
         self.assertEqual(subtotal, "42.0")
         taxable = _symbol_value(result, "tax.us.2025.interest.taxable-total")
-        self.assertEqual(Decimal(str(taxable)), Decimal("443"))
+        # Core v1 (post-migration line-2b v8) subtracts only the pairing-scoped subtotal (42).
+        self.assertEqual(Decimal(str(taxable)), Decimal("458"))
 
 
 class CaseDCompleteMigrationSequenceExecutesEndToEnd(unittest.TestCase):

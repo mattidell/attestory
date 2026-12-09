@@ -1,7 +1,7 @@
 # Stage 2A-3 retarget ledger: income-a
 
-Batch `income-a`: the first twenty non-deferred files of
-`docs/plans/stage-2a3/batches/income.txt`. Tests that still hold on the
+Batch `income-a`: the first twenty non-deferred files of the
+income batch. Tests that still hold on the
 current core read it through `tests/core_v1.py`. The reference outputs
 (`tests/test_reference_outputs.py`) are the oracle for a full return.
 

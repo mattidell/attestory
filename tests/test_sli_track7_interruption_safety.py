@@ -242,10 +242,14 @@ class InterruptedSaves(unittest.TestCase):
                    expected="blocked", tag="inclusion-withdrawn")
 
     def test_correcting_the_only_link_beside_old_answers(self) -> None:
-        # Both paths present blocks. The corrected link keeps the new path
-        # present; an interruption that dropped it would let the old path deduct.
+        # On core v1 (combined standing), an adverse borrowing answer overrides an
+        # older yes on the statement. Correcting the link keeps an adverse-linked
+        # borrowing on the statement; an interruption that dropped the link would
+        # leave no current link and let the older yes deduct.
         ws = t5.Return(amounts={"cedar": 1500.0})
         ws.old_answers("cedar")
+        ws.answer("loan", "autumn", "no")
+        ws.answer("loan", "spring", "no")
         ws.link("statement-inclusion", "autumn", "cedar")
 
         def save(ws: t5.Return) -> None:

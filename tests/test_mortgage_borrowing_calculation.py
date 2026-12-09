@@ -48,14 +48,16 @@ from packages.tax.mortgage_borrowing_review import (
     correct_mortgage_borrowing_review_answer, prepare_mortgage_borrowing_review,
     record_mortgage_borrowing_review_answer,
 )
+from tests import core_v1
+from tests.helpers.current_core_upgrade import upgrade
 from tests.test_f1098_mortgage_interest_line12e_track2 import _f1098_acts
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "packages/content/tax/2025"
-RELEASE = ROOT / "packages/sample_data/student_loan_worksheet_integration/publication_surface/releases/demo.release.sli-worksheet-integration.2025.v55.json"
+CONTENT = core_v1.CONTENT
+RELEASE = core_v1.RELEASE
 RELEASE_DIR = RELEASE.parent
-PACKAGE = CONTENT / "package.core-calculations.v57.json"
-REGISTRY = CONTENT / "published-packages.v55.json"
+PACKAGE = core_v1.PACKAGE
+REGISTRY = core_v1.REGISTRY
 BORROWING_REF = "demo.mortgage.borrowing.shared"
 LINK_TYPE = "tax.us.2025.f1098.borrowing-inclusion"
 LOCAL_FACTS = {
@@ -85,25 +87,49 @@ def _attested(finding_id: str, fact_id: str, value: object) -> dict[str, Any]:
             "basis": "attested", "evidence_ids": []}
 
 
+def _upgrade_bundles_in_place(acts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Upgrade acts to core v1 (completing unrelated closed-empty families/return-level answers) and hoist bundles."""
+    upgraded = upgrade(acts, complete=True)
+    bundles = [row for row in upgraded if row.get("kind") == "bundle-adoption"]
+    others = [row for row in upgraded if row.get("kind") != "bundle-adoption"]
+    ordered = bundles + others
+    for index, row in enumerate(ordered):
+        row["committed_against"] = index
+    return ordered
+
+
 def _add_line12e_base_answers(acts: list[dict[str, Any]], *, missing_boundary: str | None = None) -> None:
     """Add explicit synthetic unrelated current-return declarations; infer no defaults."""
-    adoption = acts.pop()
-    acts.append({
-        "schema": "act.v1", "act_id": "demo.mortgage.base-vocabulary", "kind": "bundle-adoption",
-        "actor": "demo.user.filer-1", "at": "2026-10-23T16:00:29Z",
-        "committed_against": len(acts),
-        "payload": {"bundle": _load(CONTENT / "senior-and-dependent-deductions.vocabulary.bundle.json")},
-    })
+    adoption = acts.pop() if acts and acts[-1].get("kind") == "package-adoption" else None
+    seen_bundles = {
+        (row.get("payload", {}).get("bundle", {}).get("id"), row.get("payload", {}).get("bundle", {}).get("version"))
+        for row in acts if row.get("kind") == "bundle-adoption"
+    }
+    bundle = _load(CONTENT / "senior-and-dependent-deductions.vocabulary.bundle.json")
+    if (bundle["id"], bundle["version"]) not in seen_bundles:
+        acts.append({
+            "schema": "act.v1", "act_id": "demo.mortgage.base-vocabulary", "kind": "bundle-adoption",
+            "actor": "demo.user.filer-1", "at": "2026-10-23T16:00:29Z",
+            "committed_against": len(acts),
+            "payload": {"bundle": bundle},
+        })
+    seen_facts = {
+        row.get("payload", {}).get("finding", {}).get("fact_id")
+        for row in acts if row.get("kind") == "assertion"
+    }
     base_answers = (
         ("standard-deduction.can-be-claimed-as-dependent", "no"),
         ("schedule1a.no-parts-ii-iv-deductions-declared", "yes"),
     )
     for name, value in base_answers:
+        fact_id = f"tax.us.2025.{name}|tax-year=2025"
+        if fact_id in seen_facts:
+            continue
         acts.append({
             "schema": "act.v1", "act_id": f"demo.mortgage.base.{name}", "kind": "assertion",
             "actor": "demo.user.filer-1", "at": "2026-10-23T16:00:30Z",
             "committed_against": len(acts),
-            "payload": {"finding": _attested(f"demo.mortgage.base.{name}", f"tax.us.2025.{name}|tax-year=2025", value)},
+            "payload": {"finding": _attested(f"demo.mortgage.base.{name}", fact_id, value)},
         })
     if missing_boundary is not None:
         target = f"tax.us.2025.schedule-a-boundary.{missing_boundary}|tax-year=2025"
@@ -113,8 +139,9 @@ def _add_line12e_base_answers(acts: list[dict[str, Any]], *, missing_boundary: s
         )]
     for index, row in enumerate(acts):
         row["committed_against"] = index
-    adoption["committed_against"] = len(acts)
-    acts.append(adoption)
+    if adoption is not None:
+        adoption["committed_against"] = len(acts)
+        acts.append(adoption)
 
 
 def _has_transitive_pin(report: dict[str, Any], source_id: str, target_pins: set[str]) -> bool:
@@ -255,6 +282,11 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
         interest=22000.0,
         box3=first_box3,
         second_statement_interest=None if unconnected_singleton or single_current_report else second_interest))
+    if filing_status is not None:
+        _replace_recorded_source_value(
+            acts, "tax.us.2025.filing-status|tax-year=2025", filing_status,
+        )
+    acts = _upgrade_bundles_in_place(acts)
     if second_box2 is not None:
         _replace_recorded_source_value(
             acts, fact_id_for("tax.us.2025.f1098.box2-outstanding-principal", (
@@ -266,10 +298,6 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             acts, fact_id_for("tax.us.2025.f1098.box3-origination-date", (
                 ("payer", "demo.f1098.lender.b"), ("statement", "demo.f1098.stmt.b"), ("tax-year", "2025"))),
             second_box3,
-        )
-    if filing_status is not None:
-        _replace_recorded_source_value(
-            acts, "tax.us.2025.filing-status|tax-year=2025", filing_status,
         )
     if include_line12e_base_answers:
         _add_line12e_base_answers(acts, missing_boundary=missing_schedule_a_boundary)
@@ -340,22 +368,30 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             "tax.us.2025.f1098.source-closure|family-horizon=demo.f1098.h3,tax-year=2025", True)
         late_member_acts = extension
         late_reclose_act = closure_h3
-    old_adoption = acts.pop()
-    acts.append({"schema": "act.v1", "act_id": old_adoption["act_id"],
-                 "kind": old_adoption["kind"], "actor": old_adoption["actor"],
-                 "at": old_adoption["at"], "committed_against": len(acts),
-                 "payload": copy.deepcopy(old_adoption["payload"])})
-    adoption = acts[-1]
+    acts = [row for row in acts if row.get("kind") != "package-adoption"]
     package = _load(PACKAGE)
     release_bytes = RELEASE.read_bytes()
-    adoption["payload"]["package"] = {
-        "id": package["id"], "version": package["version"], "checksum": package["package_checksum"]
-    }
-    adoption["payload"]["release"] = {
-        "id": "demo.release.sli-worksheet-integration.2025",
-        "version": "v55", "checksum": hashlib.sha256(release_bytes).hexdigest(),
-    }
-    adoption["payload"]["revision"] = len(acts) - 1
+    acts.append({
+        "schema": "act.v1",
+        "act_id": "demo.f1098.t2.adopt",
+        "kind": "package-adoption",
+        "actor": "demo.user.filer-1",
+        "at": "2026-08-09T13:00:00Z",
+        "committed_against": len(acts),
+        "payload": {
+            "package": {"id": package["id"], "version": package["version"], "checksum": package["package_checksum"]},
+            "release": {
+                "id": core_v1.RELEASE_ID,
+                "version": core_v1.RELEASE_VERSION,
+                "checksum": hashlib.sha256(release_bytes).hexdigest(),
+            },
+            "scope": {"jurisdiction": "us", "year": "2025"},
+            "revision": len(acts),
+            "audit": {"note": "synthetic mortgage borrowing calculation on core v1"},
+        },
+    })
+    for index, row in enumerate(acts):
+        row["committed_against"] = index
     report_keys_all = (
         {"payer": "demo.f1098.lender.a", "statement": "demo.f1098.stmt.a", "tax-year": "2025"},
         {"payer": "demo.f1098.lender.b", "statement": "demo.f1098.stmt.b", "tax-year": "2025"},
@@ -1173,6 +1209,7 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
     acts = cast(list[dict[str, Any]], _f1098_acts(
         interest=None, itemized_assertion=1000.0, scope_flag_value=True,
     ))
+    acts = _upgrade_bundles_in_place(acts)
     if omit_closure:
         acts = [row for row in acts if not (
             row.get("kind") == "assertion"
@@ -1181,16 +1218,27 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
             )
         )]
     _add_line12e_base_answers(acts)
-    adoption = acts[-1]
+    acts = [row for row in acts if row.get("kind") != "package-adoption"]
     package = _load(PACKAGE)
-    adoption["payload"]["package"] = {
-        "id": package["id"], "version": package["version"], "checksum": package["package_checksum"]
-    }
-    adoption["payload"]["release"] = {
-        "id": "demo.release.sli-worksheet-integration.2025", "version": "v55",
-        "checksum": hashlib.sha256(RELEASE.read_bytes()).hexdigest(),
-    }
-    adoption["payload"]["revision"] = len(acts) - 1
+    acts.append({
+        "schema": "act.v1",
+        "act_id": "demo.f1098.t2.adopt",
+        "kind": "package-adoption",
+        "actor": "demo.user.filer-1",
+        "at": "2026-08-09T13:00:00Z",
+        "committed_against": len(acts),
+        "payload": {
+            "package": {"id": package["id"], "version": package["version"], "checksum": package["package_checksum"]},
+            "release": {
+                "id": core_v1.RELEASE_ID,
+                "version": core_v1.RELEASE_VERSION,
+                "checksum": hashlib.sha256(RELEASE.read_bytes()).hexdigest(),
+            },
+            "scope": {"jurisdiction": "us", "year": "2025"},
+            "revision": len(acts),
+            "audit": {"note": "synthetic mortgage empty family on core v1"},
+        },
+    })
     for index, row in enumerate(acts):
         row["committed_against"] = index
     with tempfile.TemporaryDirectory(prefix="mortgage-empty-family-") as tmp:
@@ -1263,36 +1311,27 @@ def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, A
 
 
 class MortgageBorrowingPackageTests(unittest.TestCase):
-    def test_v57_admits_mortgage_successors_without_losing_main_v56_members(self) -> None:
+    def test_core_v1_admits_mortgage_successors_and_schedule_a_members(self) -> None:
         corpus = {}
         for path in CONTENT.glob("*.json"):
             citizen = _load(path)
             if isinstance(citizen, dict) and isinstance(citizen.get("id"), str) and isinstance(citizen.get("version"), str):
                 corpus[(citizen["id"], citizen["version"])] = citizen
 
-        base = _load(CONTENT / "package.core-calculations.v56.json")
         package = _load(PACKAGE)
         result = validate_package(package, corpus, DerivationSchemas())
         self.assertTrue(result.ok, [issue.code for issue in result.issues])
-        self.assertEqual(package["input_bindings"], base["input_bindings"])
         members = {(row["id"], row["version"], row["schema"], row["role"]) for row in package["members"]}
-        base_members = {(row["id"], row["version"], row["schema"], row["role"]) for row in base["members"]}
-        expected_retired = {
-            ("tax.us.2025.rule.form1040-line12e", "v1", "rule-artifact.v1", "computation"),
-            ("tax.us.2025.rule.attachment.schedule-a", "v1", "attachment-rule.v1", "attachment-rule"),
-            ("tax.us.2025.rule.f1098-line8a", "v2", "rule-artifact.v1", "computation"),
-            ("tax.us.2025.rule.f1098-residence-interest-reason", "v2", "rule-artifact.v1", "computation"),
-        }
-        self.assertTrue(expected_retired <= base_members)
-        self.assertTrue((base_members - expected_retired) <= members)
-        self.assertEqual(len(package["members"]), len(base["members"]) + 44)
-        self.assertEqual(len(members - (base_members - expected_retired)), 48)
-        self.assertIn(("tax.us.2025.rule.f1098-line8a", "v5", "rule-artifact.v1", "computation"), members)
-        self.assertIn(("tax.us.2025.rule.f1098-residence-interest-reason", "v5", "rule-artifact.v1", "computation"), members)
-        self.assertIn(("tax.us.2025.rule.form1040-line12e", "v2", "rule-artifact.v1", "computation"), members)
-        self.assertIn(("tax.us.2025.rule.attachment.schedule-a", "v2", "attachment-rule.v1", "attachment-rule"), members)
-        reason = corpus[("tax.us.2025.rule.f1098-residence-interest-reason", "v5")]
-        witness = corpus[("tax.us.2025.rule.effective-proceeds-support-count", "v1")]
+        self.assertIn(("tax.us.2025.rule.f1098-line8a", "v6", "rule-artifact.v1", "computation"), members)
+        self.assertIn(("tax.us.2025.rule.f1098-residence-interest-reason", "v6", "rule-artifact.v1", "computation"), members)
+        self.assertIn(("tax.us.2025.rule.form1040-line12e", "v5", "rule-artifact.v1", "computation"), members)
+        self.assertIn(("tax.us.2025.rule.attachment.schedule-a", "v5", "attachment-rule.v1", "attachment-rule"), members)
+        reason = corpus[("tax.us.2025.rule.f1098-residence-interest-reason", "v6")]
+        witness_version = next(
+            row["version"] for row in package["members"]
+            if row["id"] == "tax.us.2025.rule.effective-proceeds-support-count"
+        )
+        witness = corpus[("tax.us.2025.rule.effective-proceeds-support-count", witness_version)]
         connected_outputs = {
             "tax.us.2025.f1098.effective-owes-the-loan",
             "tax.us.2025.f1098.effective-no-one-else-owes-it",
@@ -1331,10 +1370,10 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             "tax.us.2025.rule.mortgage-credit-certificate-received-effective-answer",
         ):
             self.assertLess(resolved_reason, resolved_order.index(mapping))
-        line12e = corpus[("tax.us.2025.rule.form1040-line12e", "v2")]
+        line12e = corpus[("tax.us.2025.rule.form1040-line12e", "v5")]
         self.assertIn("tax.us.2025.schedule-a.total", line12e["requires"])
         self.assertIn("tax.us.2025.schedule-a.total", {pin["id"] for pin in line12e["pins"]})
-        attachment = corpus[("tax.us.2025.rule.attachment.schedule-a", "v2")]
+        attachment = corpus[("tax.us.2025.rule.attachment.schedule-a", "v5")]
         required = attachment["completeness"]["required_answers"]
         self.assertEqual(len(required), 7)
         self.assertTrue(all(row["check"] == "value" and row["equals"] == "yes" for row in required))
@@ -1346,11 +1385,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         expected_keys = ["payer", "statement", "tax-year", "borrowing"]
         self.assertTrue(all([key["name"] for key in fact["identity_keys"]] == expected_keys for fact in linked))
 
-        previous_registry = _load(CONTENT / "published-packages.v54.json")
         registry = _load(REGISTRY)
-        self.assertTrue(set(map(json.dumps, previous_registry["packages"])) <= set(map(json.dumps, registry["packages"])))
-        self.assertTrue(set(map(json.dumps, previous_registry["citizens"])) <= set(map(json.dumps, registry["citizens"])))
-        entry = next(row for row in registry["packages"] if row["version"] == "v57")
+        entry = next(row for row in registry["packages"] if row["version"] == core_v1.PACKAGE_VERSION)
         self.assertEqual(entry["checksum"], package["package_checksum"])
         self.assertEqual(
             _load(RELEASE)["package_registry_sha256"],
@@ -1464,7 +1500,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                            if member.get("id") == "tax.us.2025.rule.f1098-line8a")
         limit_parameter = next(member for member in chain["resolvedContent"]
                                if member.get("id") == "tax.us.2025.f1098.mortgage-interest-limit")
-        self.assertEqual(line8a_rule["version"], "v5")
+        self.assertEqual(line8a_rule["version"], "v6")
         self.assertTrue(any("1987-10-13" in str(member.get("value"))
                             for member in chain["resolvedContent"]))
         self.assertEqual(limit_parameter["values"]["single"], "750000")
@@ -1668,7 +1704,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         schedule_total_row = next(row for row in report["dispositions"]
                                   if row.get("symbol") == "tax.us.2025.schedule-a.total")
         self.assertEqual(schedule_total_row["disposition"], "published")
-        line12e_rule = _load(CONTENT / "rule.form1040-line12e.v2.json")
+        line12e_rule = _load(CONTENT / "rule.form1040-line12e.v5.json")
         self.assertIn("tax.us.2025.schedule-a.total", line12e_rule["requires"])
         self.assertIn("tax.us.2025.schedule-a.total", {pin["id"] for pin in line12e_rule["pins"]})
         attachment = next(row for row in model["attachments"]

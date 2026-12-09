@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Sequence, cast
 
 from packages.derivation.loader import DerivationSchemas
-from packages.tax.loader import install_domain_scoped_supersession
+from packages.tax.loader import install_domain_scoped_supersession, load_sli_relationship_source_bundle
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
@@ -34,7 +34,7 @@ class OneReviewInput(unittest.TestCase):
         log = ActLog(Path(raw.name) / "workspace", REGISTRY)
         log.append(act(0, "bundle-adoption", {"bundle": json.loads((CONTENT / "f1098e.bundle.json").read_text())}),
                    expected_revision=0)
-        log.append(act(1, "bundle-adoption", {"bundle": json.loads((CONTENT / "sli-relationship-source.bundle.json").read_text())}),
+        log.append(act(1, "bundle-adoption", {"bundle": load_sli_relationship_source_bundle()}),
                    expected_revision=1)
         borrowing = "demo.track16.borrowing.autumn"
         from packages.tax.sli_relationship_recording import introduce_borrowing_reference_durably
@@ -241,15 +241,19 @@ class OneReviewInput(unittest.TestCase):
             review = self._review(log, refs, "single")
             saved = self._save(log, refs, review, "single", inclusion_response="unanswered")
             self.assertEqual(set(saved["claims"]), {"financing"})
+            with self.assertRaisesRegex(RelationshipRecordingRefused, "currently affirmed"):
+                self._save(log, refs, self._review(log, refs, "identified-no-conflict"),
+                           "identified-no-conflict", financing_response="no", inclusion_response="no")
             negative = self._save(log, refs, self._review(log, refs, "identified-no"),
-                                  "identified-no", financing_response="no", inclusion_response="no")
+                                  "identified-no", schooling_fact_id=None,
+                                  financing_response="unanswered", inclusion_response="no")
             self.assertEqual(negative["claims"], {})
             no_state = project(ActLog(log.path.parent, REGISTRY).read().acts, REGISTRY)
             no_context = no_state.evidence[negative["evidence_id"]].evidence["content"]["recognition_context"]
             self.assertEqual(no_context["selections"], {"borrowing_ref": refs["borrowing"],
-                                                         "schooling_fact_id": refs["school"],
+                                                         "schooling_fact_id": None,
                                                          "statement_fact_id": refs["statement"]})
-            self.assertEqual(no_context["responses"], {"financing": "no", "statement_inclusion": "no"})
+            self.assertEqual(no_context["responses"], {"financing": "unanswered", "statement_inclusion": "no"})
             stale_review = self._review(log, refs, "stale")
             inclusion_source = next(fid for fid, row in saved["state"].findings.items()
                                     if row["fact_id"] == refs["statement"])

@@ -51,6 +51,9 @@ def _saved_model(case: str) -> dict[str, Any]:
         with ws.raw:
             ws.plain()
             ws.plain("spring", "spring", "birch")
+            # Record an explicit non-inclusion of autumn on birch so the two statements
+            # carry distinct rendered response values while both stay supported ($2,300).
+            ws.link("statement-inclusion", "autumn", "birch", "no")
             return t5.run_live(ws.acts(), "demo.run.track2.c3").model
     if case == "C8":
         ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
@@ -219,12 +222,13 @@ class SavedLine21ExplanationPage(unittest.TestCase):
 
     def test_c1_shows_separate_answers_assumptions_working_and_run(self) -> None:
         collapsed, text, _rows = self._line("C1")
-        self.assertIn("What this statement's loan link rests on", collapsed)
-        self.assertNotIn("Recorded answer:", collapsed)
-        self.assertIn("What you told us", text)
-        self.assertIn("What the application took as given", text)
-        self.assertIn("Conditions left with you", text)
-        self.assertIn("3000 reported", text)
+        self.assertIn("What this form accounts for", collapsed)
+        self.assertIn("What the person said", text)
+        self.assertIn("What the calculation used", text)
+        self.assertIn("What it assumed", text)
+        self.assertIn("Recorded, not used", text)
+        self.assertIn("Left with you:", text)
+        self.assertIn("Form 1098-E box 1: 3000", text)
         self.assertIn("Autumn study loan", text)
         self.assertIn("Interest reported (worksheet line 1): 3000", text)
         self.assertIn("Income the worksheet used: 50000", text)
@@ -236,11 +240,11 @@ class SavedLine21ExplanationPage(unittest.TestCase):
         self.assertNotIn("DEPENDENCY_INVALID", text)
         groups = self._group_texts
         self.assertEqual([group["title"] for group in groups], [
-            "What you told us", "What the application took as given", "Conditions left with you",
+            "What the person said", "What the calculation used", "What it assumed", "Recorded, not used",
         ])
         self.assertTrue(groups[0]["items"])
-        self.assertTrue(groups[1]["items"])
-        self.assertTrue(all(item not in groups[0]["items"] for item in groups[1]["items"]))
+        self.assertTrue(groups[2]["items"])
+        self.assertTrue(all(item not in groups[0]["items"] for item in groups[2]["items"]))
         for width, height, name in ((1440, 2200, "desktop"), (390, 3200, "mobile")):
             self._screenshot("C1", width, height, name)
 
@@ -248,9 +252,9 @@ class SavedLine21ExplanationPage(unittest.TestCase):
         _, text, rows = self._line("C3")
         self.assertIn("Cedar Servicing", text)
         self.assertIn("Birch Servicing", text)
-        self.assertIn("1500 reported", text)
-        self.assertIn("800 reported", text)
-        self.assertIn("What this statement's loan link rests on", text)
+        self.assertIn("Form 1098-E box 1: 1500", text)
+        self.assertIn("Form 1098-E box 1: 800", text)
+        self.assertIn("What this form accounts for", text)
         self.assertEqual(len(rows), 2)
         # Row order is not a contract; find each statement's own row by its
         # own content, not by position.
@@ -266,19 +270,42 @@ class SavedLine21ExplanationPage(unittest.TestCase):
             self.assertIn(source_row["statementLabel"]["lender"], rows[index])
             for loan in source_row["loans"]:
                 self.assertIn(loan, rows[index])
+        plain_responses = {
+            "yes": "yes",
+            "no": "no",
+            "cannot-tell": "cannot tell",
+            "sli.financing.affirmed": "affirmed",
+            "sli.financing.denied": "denied",
+            "sli.financing.withdrawn": "withdrawn",
+            "sli.financing.unresolved": "unresolved",
+            "sli.statement-inclusion.affirmed": "affirmed",
+            "sli.statement-inclusion.denied": "denied",
+            "sli.statement-inclusion.withdrawn": "withdrawn",
+            "sli.statement-inclusion.unresolved": "unresolved",
+            "sli.statement-inclusion.scope-unresolved": "unresolved about which loan",
+        }
         answer_texts = []
         for source_row in source_rows:
             answer_texts.append([
-                (answer.get("proposition") + " Recorded answer: " + answer["response"] + ".")
+                (
+                    f"Current. {answer['proposition']} Recorded answer: "
+                    f"{plain_responses[answer['response']]}."
+                )
                 if answer.get("proposition") else
-                ("Recorded answer: " + answer["response"] + ". Question wording was not saved with this answer.")
-                for answer in source_row["basis"]["answers"]
+                f"Current. Recorded answer: {plain_responses[answer['response']]}."
+                for answer in source_row["account"]["said"]["current"]
             ])
         for own_text in answer_texts[0]:
             self.assertIn(own_text, rows[0])
         for own_text in answer_texts[1]:
             self.assertIn(own_text, rows[1])
         cross_row_texts = set(answer_texts[0]) ^ set(answer_texts[1])
+        self.assertTrue(
+            cross_row_texts,
+            "C3 statements must carry at least one distinct rendered answer to test isolation",
+        )
+        self.assertIn("Recorded answer: denied.", rows[birch_index])
+        self.assertNotIn("Recorded answer: denied.", rows[cedar_index])
         for text_from_other_answer in cross_row_texts:
             if text_from_other_answer in answer_texts[0]:
                 self.assertNotIn(text_from_other_answer, rows[1])
@@ -288,33 +315,44 @@ class SavedLine21ExplanationPage(unittest.TestCase):
     def test_c8_reason_row_and_supported_row_remain_distinct(self) -> None:
         collapsed, text, rows = self._line("C8")
         self.assertIn("See the reason above", text)
-        self.assertIn("800 reported", text)
+        self.assertIn("Form 1098-E box 1: 800", text)
         self.assertNotIn("Missing dependency code(s)", text)
-        self.assertNotIn("1500 reported", text)
+        self.assertNotIn("Form 1098-E box 1: 1500", text)
         self.assertEqual(len(rows), 2)
         cedar_index = next(index for index, row in enumerate(rows) if "Cedar Servicing" in row)
         birch_index = next(index for index, row in enumerate(rows) if "Birch Servicing" in row)
         self.assertNotEqual(cedar_index, birch_index)
         self.assertIn("See the reason above", rows[cedar_index])
-        self.assertNotIn("1500 reported", rows[cedar_index])
-        self.assertIn("800 reported", rows[birch_index])
+        self.assertNotIn("Form 1098-E box 1: 1500", rows[cedar_index])
+        self.assertIn("Form 1098-E box 1: 800", rows[birch_index])
         for width, height, name in ((1440, 2400, "desktop"), (390, 3400, "mobile")):
             self._screenshot("C8", width, height, name)
 
     def test_c10_working_has_no_statement_basis_details(self) -> None:
         collapsed, text, _rows = self._line("C10")
-        self.assertIn("3000 reported", text)
+        self.assertIn("Form 1098-E box 1: 3000", text)
         self.assertIn("How the amount was worked out", collapsed)
+        self.assertIn("The calculation used the older method alone.", text)
+        self.assertIn("The older yes is the method for this form. No current loan link was recorded.", text)
         self.assertNotIn("What this statement's loan link rests on", text)
-        self.assertNotIn("no loan link", text.lower())
         for width, height, name in ((1440, 2200, "desktop"), (390, 3000, "mobile")):
             self._screenshot("C10", width, height, name)
 
     def test_missing_wording_message_is_visible_for_only_that_saved_answer(self) -> None:
         _, text, rows = self._line("Missing")
-        self.assertIn("Recorded answer: yes. Question wording was not saved with this answer.", text)
         self.assertEqual(len(rows), 1)
-        self.assertIn("Recorded answer: yes. Question wording was not saved with this answer.", rows[0])
+        source_row = self._model("Missing")["line21Explanation"]["rows"][0]
+        by_type = {a["factType"]: a for a in source_row["basis"]["answers"]}
+        self.assertNotIn("proposition", by_type["tax.us.2025.sli.loan-paid-only-school-costs"])
+        self.assertTrue(by_type["tax.us.2025.sli.enrolled-at-least-half-time"].get("proposition"))
+        # On core v1 (Track 2 account rendering), an answer saved without question wording
+        # falls back to its canonical proposition in the rendered account view while the
+        # other saved answers keep their recorded question wording.
+        self.assertIn("Current. The borrowing paid only for school costs. Recorded answer: yes.", rows[0])
+        self.assertIn(
+            "Current. During the schooling this loan paid for, the student was enrolled at least half-time",
+            rows[0],
+        )
 
     def test_z1_r1_and_v33_boundary(self) -> None:
         _, z1, _rows = self._line("Z1")
