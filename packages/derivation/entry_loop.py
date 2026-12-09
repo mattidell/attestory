@@ -32,7 +32,7 @@ from time import monotonic
 from typing import Any, Mapping, Sequence
 from urllib.parse import urlsplit
 
-import jsonschema
+from packages.kernel import json_schema
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import (
@@ -251,17 +251,17 @@ def _load_w2_box1_format(repo_root: Path) -> dict[str, Any]:
     return spec
 
 
-def _entry_field_validator(repo_root: Path) -> jsonschema.Draft202012Validator:
+def _entry_field_validator(repo_root: Path) -> json_schema.Validator:
     path = repo_root / ENTRY_FIELD_SCHEMA
     try:
         document = json.loads(path.read_text("utf-8"))
     except (OSError, json.JSONDecodeError):
         raise EntryLoopError("entry-field-unavailable") from None
     try:
-        jsonschema.Draft202012Validator.check_schema(document)
-    except jsonschema.SchemaError:
+        json_schema.check_schema(document)
+    except json_schema.SchemaDocumentError:
         raise EntryLoopError("entry-field-unavailable") from None
-    return jsonschema.Draft202012Validator(document)
+    return json_schema.Validator(document)
 
 
 def _load_w2_box1_field(

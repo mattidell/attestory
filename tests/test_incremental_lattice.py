@@ -15,10 +15,10 @@ from unittest.mock import patch
 import weakref
 
 import pytest
-import jsonschema
+import jsonschema_rs
 
 from packages.derivation.loader import DerivationSchemas
-from packages.kernel import currency, facts, findings
+from packages.kernel import currency, facts, findings, json_schema
 from packages.kernel import schema_registry
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import (
@@ -48,45 +48,18 @@ def _ordered(lattice: Mapping[str, facts.Fact]) -> bytes:
     return _canonical([(key, asdict(row)) for key, row in lattice.items()])
 
 
-# Only the loader's unextended validator class/default instance configuration
-# is a reusable phase. This is a bounded library configuration assumption, not
-# a fingerprint for arbitrary executable validator policies.
-_STANDARD_VALIDATOR = jsonschema.Draft202012Validator
+# Only the loader's unextended validator class, wrapping the library's
+# compiled draft 2020-12 validator, is a reusable phase. This is a bounded
+# library configuration assumption, not a fingerprint for arbitrary executable
+# validator policies.
+_STANDARD_VALIDATOR = json_schema.Validator
 _STANDARD_CLASS_STATE = dict(vars(_STANDARD_VALIDATOR))
-_STANDARD_HANDLERS = dict(_STANDARD_VALIDATOR.VALIDATORS)
-_STANDARD_META_SCHEMA = _canonical(_STANDARD_VALIDATOR.META_SCHEMA)
-_STANDARD_FORMATS = dict(_STANDARD_VALIDATOR.FORMAT_CHECKER.checkers)
 
 
 def _supported_validator(value: Any) -> bool:
     if type(value) is not _STANDARD_VALIDATOR:
         return False
-    names = ("_ref_resolver","_registry","_resolver","_validators")
-    if not all(hasattr(value,name) for name in names):
-        return False
-    if value.format_checker is not None or getattr(value,"_ref_resolver") is not None:
-        return False
-    try:
-        default = _STANDARD_VALIDATOR(value.schema)
-    except (TypeError, ValueError, AttributeError):
-        return False
-    if not all(hasattr(default,name) for name in names):
-        return False
-    if getattr(value,"_registry") is not getattr(default,"_registry"):
-        return False
-    resolver, default_resolver = getattr(value,"_resolver"),getattr(default,"_resolver")
-    if type(resolver) is not type(default_resolver) or resolver != default_resolver:
-        return False
-    actual_handlers, expected_handlers = getattr(value,"_validators"),getattr(default,"_validators")
-    if type(actual_handlers) is not list or len(actual_handlers) != len(expected_handlers):
-        return False
-    try:
-        return all(type(actual) is tuple and len(actual) == 3
-            and actual[0] is expected[0]
-            and _canonical(actual[1:]) == _canonical(expected[1:])
-            for actual,expected in zip(actual_handlers,expected_handlers))
-    except (TypeError, ValueError):
-        return False
+    return type(getattr(value, "_compiled", None)) is jsonschema_rs.Draft202012Validator
 
 
 def _state_bytes(state: findings.FindingState, lattice_bytes: tuple[bytes, bytes] | None = None) -> tuple[bytes, ...]:
@@ -214,10 +187,7 @@ def _registry_phase(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry
     if type(registry) is not SchemaRegistry:
         return None
     try:
-        standard_policy = (dict(vars(_STANDARD_VALIDATOR)) == _STANDARD_CLASS_STATE
-            and dict(_STANDARD_VALIDATOR.VALIDATORS) == _STANDARD_HANDLERS
-            and _canonical(_STANDARD_VALIDATOR.META_SCHEMA) == _STANDARD_META_SCHEMA
-            and dict(_STANDARD_VALIDATOR.FORMAT_CHECKER.checkers) == _STANDARD_FORMATS)
+        standard_policy = dict(vars(_STANDARD_VALIDATOR)) == _STANDARD_CLASS_STATE
     except (TypeError, ValueError, AttributeError):
         return None
     if not standard_policy or type(registry._validators) is not dict:
@@ -378,11 +348,10 @@ def test_forward_harness_transient_unknown_validator_policy_matches_cold_refusal
             self.original = original
             self.refuse = False
 
-        def iter_errors(self, instance: Any) -> Iterator[jsonschema.ValidationError]:
+        def errors(self, instance: Any) -> list[json_schema.InstanceError]:
             if self.refuse:
-                yield jsonschema.ValidationError("demo changed validator policy")
-            else:
-                yield from self.original.iter_errors(instance)
+                return [json_schema.InstanceError((), "demo changed validator policy")]
+            return cast(list[json_schema.InstanceError], self.original.errors(instance))
 
     registry = _registry()
     validator = DemoValidator(registry._validators["bundle.v1"])
@@ -427,13 +396,10 @@ def test_registry_phase_rejects_nondefault_standard_validator_runtime_policy() -
             install_domain_declaration_signal_contradictions(registry)
         assert _registry_phase((),registry) is not None
         validator = registry._validators["bundle.v1"]
-        for name,value in (("format_checker",jsonschema.FormatChecker()),
-                           ("_registry",object()), ("_resolver",object()),
-                           ("_validators",[])):
-            with patch.object(validator,name,value):
-                assert _registry_phase((),registry) is None, name
+        with patch.object(validator,"_compiled",object()):
+            assert _registry_phase((),registry) is None
         assert _registry_phase((),registry) is not None
-    with patch.object(_STANDARD_VALIDATOR,"VALIDATORS",{}):
+    with patch.object(_STANDARD_VALIDATOR,"errors",lambda self, instance: []):
         assert _registry_phase((),registry) is None
 
 

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
-import jsonschema
+from packages.kernel import json_schema
 
 from packages.kernel import facts, horizons
 from packages.kernel.schema_registry import SchemaRegistry
@@ -787,12 +787,7 @@ def _validate_finding(
     if fact is None:
         raise FindingModelError(f"finding references unknown fact: {finding['fact_id']}")
     fact_type = state.fact_state.fact_types[fact.fact_type_id]
-    value_errors = sorted(
-        jsonschema.Draft202012Validator(fact_type["value_schema"]).iter_errors(
-            finding["value"]
-        ),
-        key=lambda e: list(e.absolute_path),
-    )
+    value_errors = json_schema.Validator(fact_type["value_schema"]).errors(finding["value"])
     if value_errors:
         first = value_errors[0]
         raise FindingModelError(

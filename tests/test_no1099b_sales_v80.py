@@ -1398,7 +1398,7 @@ def test_current_box_c_and_f_cases(world: SimpleNamespace, group: str, name: str
     error, lines, attachments, questions = EXPECTED[group, name]
     assert result.get("error") == error, result.get("message")
     if error == "FindingModelError":
-        assert "'basis' is a required property" in result["message"]
+        assert '"basis" is a required property' in result["message"]
         return
     if error == "HorizonModelError":
         assert "demo.ns.p0b.shared.h0" in result["message"]

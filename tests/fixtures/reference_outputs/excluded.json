@@ -7,12 +7,12 @@
     },
     "recorded/v81/case/a_corrected_basis_missing": {
       "error": "FindingModelError",
-      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property",
+      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: \"corrected_basis\" is a required property",
       "stage": "migration"
     },
     "recorded/v81/v80/carried_probe_e_basis_object_missing": {
       "error": "FindingModelError",
-      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property",
+      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: \"basis\" is a required property",
       "stage": "migration"
     },
     "recorded/v82/p0_d1_codeb_negative_proceeds/honest": {
@@ -42,7 +42,7 @@
     },
     "recorded/v83/returns/case/a_corrected_basis_missing/recorded": {
       "error": "FindingModelError",
-      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: 'corrected_basis' is a required property",
+      "message": "finding demo.cb.nocb.code-b-st.member value does not conform to tax.us.2025.f1099b.code-b-st-txn: \"corrected_basis\" is a required property",
       "stage": "migration"
     },
     "recorded/v83/returns/v80/carried_duplicate_horizon/recorded": {
@@ -52,12 +52,12 @@
     },
     "recorded/v83/returns/v80/carried_probe_e_basis_object_missing/recorded": {
       "error": "FindingModelError",
-      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: 'basis' is a required property",
+      "message": "finding demo.ns.objnob.noncovered-lt.member value does not conform to tax.us.2025.f1099b.noncovered-lt-txn: \"basis\" is a required property",
       "stage": "migration"
     },
     "recorded/v83/returns/v80/v80_c_basis_object_missing/recorded": {
       "error": "FindingModelError",
-      "message": "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: 'basis' is a required property",
+      "message": "finding demo.cf.noobj.no1099b-st.member value does not conform to tax.us.2025.f8949.no1099b-st-txn: \"basis\" is a required property",
       "stage": "migration"
     }
   }

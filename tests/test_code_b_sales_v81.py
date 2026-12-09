@@ -85,8 +85,8 @@ REJECTED = {
     # The sale removed while its amount rows stay: a row without its sale (ADR-0082).
     "x_remove_sale_keep_rows": "companion presence violated",
     "carried_duplicate_horizon": "horizon id already recorded",
-    "carried_probe_e_basis_object_missing": "'basis' is a required property",
-    "v80_c_basis_object_missing": "'basis' is a required property",
+    "carried_probe_e_basis_object_missing": '"basis" is a required property',
+    "v80_c_basis_object_missing": '"basis" is a required property',
     "v80_d3_b_orphan_basis": "companion presence violated",
 }
 # Track 0 cases not run here: each has the same act list as the case named.

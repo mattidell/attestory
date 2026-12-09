@@ -51,7 +51,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-import jsonschema
+from packages.kernel import json_schema
 
 from packages.kernel import facts, findings
 from packages.kernel.act_log import ActLog
@@ -195,7 +195,7 @@ def _reject_non_finite_amount(answers: Mapping[str, Any]) -> None:
         )
 
 
-_VALIDATOR = jsonschema.Draft202012Validator(NOMINEE_ALLOCATION_ANSWERS_SCHEMA)
+_VALIDATOR = json_schema.Validator(NOMINEE_ALLOCATION_ANSWERS_SCHEMA)
 
 
 def validate_nominee_allocation_answers(answers: Mapping[str, Any]) -> None:
@@ -210,7 +210,7 @@ def validate_nominee_allocation_answers(answers: Mapping[str, Any]) -> None:
     satisfy this schema's ``circumstance`` const plus its closed field set.
     """
     _reject_non_finite_amount(answers)
-    errors = sorted(_VALIDATOR.iter_errors(dict(answers)), key=lambda e: e.path)
+    errors = _VALIDATOR.errors(dict(answers))
     if errors:
         first = errors[0]
         raise NomineeAllocationInputError(

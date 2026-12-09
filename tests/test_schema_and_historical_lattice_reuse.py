@@ -10,12 +10,11 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import jsonschema
-
-from packages.kernel import facts
+from packages.kernel import facts, json_schema
 from packages.kernel.currency import CurrencyView, compute_currency
 from packages.kernel.facts import FactModelError, apply_bundle_adoption, initial_state
 from packages.kernel.findings import apply_act, project
+from packages.kernel.schema_registry import SchemaValidationError
 from tests.support import (
     act,
     demo_bundle,
@@ -66,8 +65,9 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
         )
 
     def test_a_tuple_twin_of_a_cached_valid_schema_is_still_refused(self) -> None:
-        # json.dumps writes a tuple like a list, but Draft 2020-12 requires an
-        # array. A cached success for the list form must not admit the tuple.
+        # json.dumps writes a tuple like a list, but a tuple is not JSON. A
+        # cached success for the list form must not admit the tuple: bundle
+        # admission refuses it before the value-schema check is reached.
         listed = demo_fact_type_payment()
         listed["value_schema"] = {
             "type": "object",
@@ -82,12 +82,11 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
             "$comment": "track2-tuple-twin",
         }
         state = self._adopt(initial_state(), listed)
-        with self.assertRaisesRegex(
-            FactModelError, "demo.tuple-form: value_schema is not valid JSON Schema"
-        ):
-            self._adopt(state, twin)
-        with self.assertRaisesRegex(FactModelError, "demo.tuple-form"):
-            self._adopt(state, twin)
+        for _ in range(2):
+            with self.assertRaisesRegex(
+                SchemaValidationError, "fact_types/0/value_schema/required: .* is not a JSON value"
+            ):
+                self._adopt(state, twin)
 
     def test_a_collected_state_leaves_no_entry_and_a_recycled_id_is_rebuilt(self) -> None:
         memo = facts._HISTORICAL_LATTICES
@@ -114,14 +113,14 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
 
     def test_invalid_value_schema_is_refused_on_every_fold(self) -> None:
         checks = 0
-        original = jsonschema.Draft202012Validator.check_schema
+        original = json_schema.check_schema
 
         def counted(schema: Any) -> None:
             nonlocal checks
             checks += 1
             original(schema)
 
-        with patch.object(jsonschema.Draft202012Validator, "check_schema", counted):
+        with patch.object(json_schema, "check_schema", counted):
             for fact_id in ("demo.bad-one", "demo.bad-two"):
                 fact_type = demo_fact_type_payment()
                 fact_type["id"] = fact_id
@@ -137,7 +136,7 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
     ) -> None:
         checks = 0
         declared = 0
-        original_check = jsonschema.Draft202012Validator.check_schema
+        original_check = json_schema.check_schema
         original_declared = self.registry.validate_declared
 
         def counted_check(schema: Any) -> None:
@@ -165,7 +164,7 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
         ]
 
         with patch.object(
-            jsonschema.Draft202012Validator, "check_schema", counted_check
+            json_schema, "check_schema", counted_check
         ), patch.object(self.registry, "validate_declared", counted_declared):
             state = self._adopt(initial_state(), payment)
             self.assertEqual(checks, 1)
