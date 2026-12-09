@@ -131,7 +131,7 @@ jobs:
           DEMO_CHROME_TRACE: test-results/chrome-startup.jsonl
         run: |
           mkdir -p test-results
-          python3 -m tools.ci_gate run-shard --index ${{ matrix.shard }} --count 4 --durations docs/phases/engineering-health/milestones/test-cost-remaining-evidence/ci-node-durations.json --results-dir test-results
+          python3 -m tools.ci_gate run-shard --index ${{ matrix.shard }} --count 4 --durations tools/ci-node-durations.json --results-dir test-results
 
       - name: Observe isolated and parallel Chrome startup
         if: ${{ !cancelled() }}

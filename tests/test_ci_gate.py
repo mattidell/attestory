@@ -227,11 +227,34 @@ class AssignmentTests(unittest.TestCase):
             path.write_text(junit, encoding="utf-8")
             matched, missing, stale, session = durations_from_junit(
                 ["tests/test_a.py::test_one", "tests/test_a.py::test_new"],
-                path,
+                [path],
             )
         self.assertEqual(matched, {"tests/test_a.py::test_one": 1.5})
         self.assertEqual(missing, ["tests/test_a.py::test_new"])
         self.assertEqual(stale, 1)
+        self.assertAlmostEqual(session, 3.5)
+
+    def test_junit_join_merges_shard_files_and_refuses_a_row_in_two(self) -> None:
+        shard = """<?xml version="1.0" encoding="utf-8"?>
+<testsuite name="pytest" tests="1" failures="0" errors="0" skipped="0" time="{time}">
+  <testcase classname="tests.test_a" name="{name}" time="{time}" />
+</testsuite>
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second, again = (Path(tmp) / f"junit-{i}.xml" for i in range(3))
+            first.write_text(shard.format(name="test_one", time="1.5"), encoding="utf-8")
+            second.write_text(shard.format(name="test_two", time="2.0"), encoding="utf-8")
+            again.write_text(shard.format(name="test_one", time="1.0"), encoding="utf-8")
+            matched, missing, stale, session = durations_from_junit(
+                ["tests/test_a.py::test_one", "tests/test_a.py::test_two"],
+                [first, second],
+            )
+            with self.assertRaisesRegex(ValueError, "duplicate junit row"):
+                durations_from_junit(["tests/test_a.py::test_one"], [first, again])
+        self.assertEqual(
+            matched, {"tests/test_a.py::test_one": 1.5, "tests/test_a.py::test_two": 2.0}
+        )
+        self.assertEqual((missing, stale), ([], 0))
         self.assertAlmostEqual(session, 3.5)
 
 
@@ -344,14 +367,16 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertNotIn("MacBook", raw)
         data = json.loads(raw)
         self.assertEqual(data["format"], 1)
-        self.assertEqual(data["source_run"], "40515157618")
-        self.assertEqual(data["source_commit"], "a0bc250a67449a347f609550906f229fdd872daa")
-        self.assertEqual(len(data["durations"]), 3544)
-        self.assertAlmostEqual(sum(data["durations"].values()), 13059.8, delta=0.2)
-        self.assertAlmostEqual(data["source_session_seconds"], 3298.893, delta=0.01)
-        for node_id in data["durations"]:
+        # A refresh changes the run, the commit and every number, so this
+        # checks provenance is recorded, not which run it was.
+        self.assertRegex(data["source_run"], r"^[0-9]+$")
+        self.assertRegex(data["source_commit"], r"^[0-9a-f]{40}$")
+        self.assertGreater(data["source_session_seconds"], 0)
+        self.assertTrue(data["durations"])
+        for node_id, seconds in data["durations"].items():
             self.assertIn("::", node_id)
             self.assertFalse(node_id.startswith("/"))
+            self.assertGreaterEqual(seconds, 0)
 
 
 if __name__ == "__main__":
