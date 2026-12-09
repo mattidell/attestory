@@ -3,7 +3,7 @@
 How work moves from an idea to `main`. The safety and test rules this relies on
 are in `AGENTS.md`; this file does not repeat them.
 
-## The loop: Plan, Build, Independent Review, Merge
+## The loop: Plan, Build, Independent Review, Curate, Merge
 
 ### 1. Plan
 
@@ -44,10 +44,55 @@ the author's summary.
   findings.
 - Review again. Repeat until a review is clean. There is no limit on rounds.
 
-### 4. Merge
+### 4. Curate the PR
 
-- Mark the PR ready only when the work is complete and the last review was
-  clean. Marking ready runs `verify` in full.
+Before the PR is marked ready, make the branch read as the change it
+publishes, not as the record of how it was built. `main` is the curated
+history. Keep the PR in draft (return it to draft if it was marked ready),
+rewrite the branch, force-push it with `--force-with-lease`, and say so on the
+PR, since a reviewer has read it.
+
+Curation changes no behavior. If it uncovers a defect, or a conflict that
+needs a product decision, stop: repair it through Build and Review, then
+curate again.
+
+- **Keep a safety ref.** Rewrite only with a clean `git status` and no other
+  agent working on the branch, and hold the commit lock (see "Commits") for
+  the whole rewrite. Before rewriting, put a local branch at the old head
+  (`snapshot/<branch>-pre-curation`). After rewriting, diff the new head
+  against it: the only differences are the edits you meant. Delete the
+  snapshot after the merge.
+- **History.** Rebuild on the branch's base (`main`, or `main-ui` for UI
+  work) with no merge commits. The plan (when the PR
+  carries one) is its own commit. Each completed unit of work is one commit,
+  with its review repairs, fix-ups, regenerated goldens and test or type fixes
+  folded in. Closeout is its own commit. Do not squash the whole PR into one
+  commit.
+- **Remove working records.** Charters, briefs, handoffs, batch lists,
+  interim reviews, repair notes, process logs, raw probe or replay output and
+  scratch scripts do not reach `main`. First move what matters to where the
+  next reader looks: decisions to the spec or plan, behavior to tests, open
+  owner questions to the plan, a reusable lesson to the doc or code it is
+  about. Keep anything a test loads (`git grep` under `tests/` before
+  deleting) and evidence a durable decision cites. Retirement ledgers and
+  similar records that explain removed tests stay, under `docs/archive/`.
+- **Messages and documents.** No agent-session URLs, generated-by footers,
+  working commit hashes or debugging narration. Commit trailers are
+  `Co-Authored-By` only. Documents cite paths and PR numbers, not commits
+  that curation rewrites.
+- **PR body.** Describe the curated branch: what it changes, what it removes
+  or retires, how it was verified, and what is left open. Not the
+  intermediate states. No session URLs or generated-by footers here either.
+
+Curation changes the candidate, so an independent review reads the curated
+range (`main..HEAD`) before the PR is marked ready. A clean review of content
+that curation only regrouped still holds when the files are byte-identical;
+tell the reviewer which commits that covers and which it does not.
+
+### 5. Merge
+
+- Mark the PR ready only when the work is complete, curated, and the last
+  review of the curated range was clean. Marking ready runs `verify` in full.
 - Merge on a green `verify` for the exact PR head, with a merge commit.
 - After merge, update the stage status and any measured numbers in the plan.
 
@@ -97,7 +142,7 @@ Commit messages:
 - Body: why, and anything a reviewer needs that the diff does not show.
 - Keep planning and implementation in separate commits.
 - Fold fix-up commits into the commit they repair before the final review,
-  so history shows working changes, not debugging.
+  so history shows working changes, not debugging (see "Curate the PR").
 - Never commit with `--no-verify`.
 
 ## Using sub-agents without wasting tokens

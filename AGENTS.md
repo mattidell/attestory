@@ -1,9 +1,9 @@
 # Agent Guide
 
 Read this file and `OWNER_MODEL.md` on boot. How work moves (plan, build,
-review, merge) is in `docs/workflow.md`. Everything else, read when the work
-needs it. Any document in the repository may be read or edited when the work
-calls for it.
+review, curate, merge) is in `docs/workflow.md`. Everything else, read when
+the work needs it. Any document in the repository may be read or edited when
+the work calls for it.
 
 ## Data safety
 
