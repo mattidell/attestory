@@ -16,7 +16,9 @@ draft's default vocabulary, so ``format`` is never asserted.
 from __future__ import annotations
 
 import math
-from typing import Any, NamedTuple
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Callable, Iterator, NamedTuple
 
 import jsonschema_rs
 
@@ -38,8 +40,26 @@ class InstanceError(NamedTuple):
     message: str
 
 
+_document_check: ContextVar[Callable[[], None] | None] = ContextVar(
+    "schema_document_check", default=None
+)
+
+
+@contextmanager
+def observing_schema_checks(before_check: Callable[[], None]) -> Iterator[None]:
+    """Observe document check attempts within this scope, including refusals."""
+    token = _document_check.set(before_check)
+    try:
+        yield
+    finally:
+        _document_check.reset(token)
+
+
 def check_schema(document: object) -> None:
     """Raise :class:`SchemaDocumentError` unless ``document`` is a valid schema."""
+    before_check = _document_check.get()
+    if before_check is not None:
+        before_check()
     if not isinstance(document, (dict, bool)):
         raise SchemaDocumentError(f"{document!r} is not of type 'object', 'boolean'")
     try:
@@ -53,13 +73,18 @@ def check_schema(document: object) -> None:
 
 
 class Validator:
-    """A compiled draft 2020-12 schema."""
+    """A compiled schema with strict JSON input handling."""
 
     __slots__ = ("schema", "_compiled")
 
-    def __init__(self, schema: dict[str, Any] | bool) -> None:
+    def __init__(
+        self,
+        schema: dict[str, Any] | bool,
+        *,
+        backend: type[jsonschema_rs.Validator] = jsonschema_rs.Draft202012Validator,
+    ) -> None:
         self.schema = schema
-        self._compiled = jsonschema_rs.Draft202012Validator(schema, validate_formats=False)
+        self._compiled = backend(schema, validate_formats=False)
 
     def errors(self, instance: object) -> list[InstanceError]:
         """Every way ``instance`` fails the schema, ordered by path."""
