@@ -849,7 +849,7 @@ class SyntheticW2EntryRuntime:
         ]
         if len(matches) > 1:
             raise EntryLoopError("entry-state-unavailable")
-        return matches[0] if matches else None
+        return matches[0].to_json() if matches else None
 
     def _contribution_template(self, revision: int) -> dict[str, Any]:
         nonce = token_urlsafe(18)

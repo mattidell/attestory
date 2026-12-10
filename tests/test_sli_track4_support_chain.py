@@ -107,7 +107,7 @@ def _current_source_finding(acts: tuple[dict[str, Any], ...], registry: Any, fac
     state = project(acts, registry)
     current = compute_currency(state).current_finding_ids
     [finding] = [state.findings[fid] for fid in current if state.findings[fid].get("fact_id") == fact_id]
-    return finding
+    return finding.to_json()
 
 
 class Workspace:

@@ -8,7 +8,7 @@ from typing import Any
 
 from packages.kernel.currency import DECLARED_EDGE_KINDS, compute_currency
 from packages.kernel.facts import FactModelError, facts_of
-from packages.kernel.findings import FindingModelError, project
+from packages.kernel.findings import FindingModelError, FindingRecord, project
 from packages.kernel.schema_registry import SchemaRegistry
 from tests.support import act, demo_evidence, demo_finding
 
@@ -176,7 +176,7 @@ class MigrationSupersessionRootTests(unittest.TestCase):
             basis="attested",
         )
         derived["pins"] = {"finding_ids": ["f-yes"], "artifact_ids": ["demo-rule.v1"]}
-        state = replace(state, findings={**state.findings, "derived-consumer": derived})
+        state = replace(state, findings={**state.findings, "derived-consumer": FindingRecord(derived)})
         view = compute_currency(state)
         self.assertIn("derived-consumer", view.displaced_finding_ids)
         self.assertEqual(view.reasons["derived-consumer"][0].kind, "derivation")

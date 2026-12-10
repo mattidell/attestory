@@ -23,7 +23,7 @@ class CurrencyMaterializationError(Exception):
     """A materialized current/superseded view disagrees with recomputation."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DisplacementReason:
     """Why a citizen is displaced from current state."""
 
@@ -31,7 +31,7 @@ class DisplacementReason:
     by: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class CurrencyView:
     """Derived current/displaced finding and evidence IDs."""
 
@@ -86,7 +86,7 @@ def _finding_corrections(
     displaced: set[str] = set()
     reasons: dict[str, list[DisplacementReason]] = {}
     for finding_id, finding in state.findings.items():
-        fact_id = finding["fact_id"]
+        fact_id = finding.fact_id
         previous = latest_by_fact.get(fact_id)
         if previous is not None:
             displaced.add(previous)
@@ -109,10 +109,10 @@ def _member_withdrawals(
     displaced: set[str] = set()
     reasons: dict[str, list[DisplacementReason]] = {}
     for finding_id, finding in state.findings.items():
-        if finding["fact_id"] in state.withdrawn_fact_ids:
+        if finding.fact_id in state.withdrawn_fact_ids:
             displaced.add(finding_id)
             reasons.setdefault(finding_id, []).append(
-                DisplacementReason(kind="withdrawal", by=finding["fact_id"])
+                DisplacementReason(kind="withdrawal", by=finding.fact_id)
             )
     return displaced, reasons
 
@@ -155,7 +155,7 @@ def _finding_retractions(
 def _declared_edges(state: FindingState) -> dict[str, dict[str, set[str]]]:
     edges: dict[str, dict[str, set[str]]] = {"derivation": {}, "individuation": {}}
     for finding_id, finding in state.findings.items():
-        for pinned_id in finding.get("pins", {}).get("finding_ids", []):
+        for pinned_id in finding.pinned_finding_ids:
             _add_edge(edges, "derivation", pinned_id, finding_id)
 
     # Individuation edges come from the full historical lattice: a fact
@@ -166,7 +166,7 @@ def _declared_edges(state: FindingState) -> dict[str, dict[str, set[str]]]:
     # immutable lattice inputs are shared with other states.
     lattice = _historical_lattice_for_currency(state.fact_state)
     for finding_id, finding in state.findings.items():
-        fact = lattice.get(finding["fact_id"])
+        fact = lattice.get(finding.fact_id)
         if fact is None:
             continue
         for citizen_id in fact.individuated_by:
@@ -191,7 +191,7 @@ def _migration_supersessions(
     displaced: set[str] = set()
     reasons: dict[str, list[DisplacementReason]] = {}
     for finding_id, finding in state.findings.items():
-        fact_id = finding["fact_id"]
+        fact_id = finding.fact_id
         type_id = fact_id.split("|", 1)[0] if "|" in fact_id else ""
         if type_id not in retired:
             continue

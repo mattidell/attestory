@@ -35,7 +35,7 @@ LOGS = sorted((ROOT / "packages/sample_data").glob("**/acts*.jsonl"))
 
 def _canonical(value: Any) -> bytes:
     def tree(item: Any) -> Any:
-        if isinstance(item, facts.FactTypeDeclaration):
+        if isinstance(item, (facts.FactTypeDeclaration, findings.FindingRecord, findings.EvidenceRecord)):
             return tree(item.to_json())
         if isinstance(item, facts.EntityLifecycle):
             return tree({"entity": item.entity_json(), "status": item.status,

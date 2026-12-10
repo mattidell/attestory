@@ -15,7 +15,7 @@ from packages.derivation.presentation_projection import (
     _validate_resolved,
 )
 from packages.kernel.facts import EntityLifecycle, FactTypeDeclaration, KernelState, fact_id_for
-from packages.kernel.findings import FindingState
+from packages.kernel.findings import FindingRecord, FindingState
 from packages.tax.loader import withholding_statement_question_entities
 
 TAX = "tax.us.2025."
@@ -108,7 +108,7 @@ class WalkCase:
         identity = self.keys(index, fact_type, **(keys or {}))
         fact_id = fact_id_for(fact_type, tuple(identity.items()))
         fid = f"demo.finding-{len(self.state.findings)}"
-        self.state.findings[fid] = {"fact_id": fact_id, "version": "v1", "value": 0}
+        self.state.findings[fid] = FindingRecord({"fact_id": fact_id, "version": "v1", "value": 0})
         self.current.add(fid)
         if pinned:
             self.row["pins"].append({"role": "input", "id": fid, "version": "v1", "origin": "assertion"})

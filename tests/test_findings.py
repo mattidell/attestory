@@ -1,11 +1,14 @@
 """Finding model tests: evidence lifecycle and asserted findings."""
 
+import json
 import tempfile
 import unittest
+from copy import copy, deepcopy
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from packages.kernel.facts import FactTypeDeclaration
+from packages.kernel.facts import FactTypeDeclaration, facts_of
 from packages.kernel.findings import (
     FindingModelError,
     apply_act,
@@ -84,6 +87,53 @@ class TestEvidenceLifecycle(FindingsFixture):
 
 
 class TestAssertionFindings(FindingsFixture):
+    def test_admitted_records_own_json_and_survive_copies_with_history(self) -> None:
+        bundle = demo_bundle()
+        bundle["fact_types"][0]["value_schema"] = {"type": "object"}
+        finding = demo_finding(value={"items": ["demo-claim"]}, captured=True)
+        evidence = demo_evidence(content={"items": [{"id": "demo-source"}]})
+        state = project((
+            act(0, "bundle-adoption", {"bundle": bundle}),
+            self.base_acts()[1],
+            act(2, "evidence-submitted", {"evidence": evidence}),
+            act(3, "assertion", {"finding": finding}),
+        ), self.registry)
+        history = facts_of(state.fact_state, include_displaced=True)
+        assert history
+        row = state.findings[finding["id"]]
+        record = state.evidence[evidence["id"]].evidence
+        finding_bytes = json.dumps(finding)
+        evidence_bytes = json.dumps(evidence)
+
+        duplicates = (copy(state), deepcopy(state), replace(state))
+        for duplicate in duplicates:
+            assert duplicate == state
+            assert repr(duplicate) == repr(state)
+            assert duplicate.findings[finding["id"]] is row
+            assert duplicate.evidence[evidence["id"]].evidence is record
+        copied_fact_states = (
+            copy(state.fact_state), duplicates[1].fact_state, replace(state.fact_state),
+        )
+        for fact_copy in copied_fact_states:
+            assert fact_copy == state.fact_state
+            assert repr(fact_copy) == repr(state.fact_state)
+            assert fact_copy._historical is None
+            duplicate_history = facts_of(fact_copy, include_displaced=True)
+            assert duplicate_history == history
+            assert duplicate_history is not history
+        assert state.fact_state._historical is history
+
+        finding["value"]["items"].append("demo-edited-input")
+        evidence["content"]["items"].clear()
+        row["evidence_ids"].clear()
+        row.to_json()["capture"].clear()
+        record["content"]["items"].clear()
+        record.to_json()["content"].clear()
+        assert json.dumps(row.to_json()) == finding_bytes
+        assert json.dumps(record.to_json()) == evidence_bytes
+        assert repr(row) == repr(json.loads(finding_bytes))
+        assert repr(record) == repr(json.loads(evidence_bytes))
+
     def test_assertion_creates_immutable_finding(self) -> None:
         finding = demo_finding(value=1200)
         state = project(

@@ -16,7 +16,7 @@ from packages.kernel.act_log import ActLog, LogContents
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
-from packages.kernel.findings import project
+from packages.kernel.findings import EvidenceRecord, project
 from packages.tax.sli_relationship_recording import (
     BORROWING_KIND,
     BORROWING_QUESTIONS,
@@ -518,9 +518,9 @@ def _amounts_equal(left: object, right: object) -> bool:
 def _bound_scope_correction(state: Any, scope_evidence_id: str) -> dict[str, Any]:
     """Return the statement-correction object one scope evidence recorded."""
     lifecycle = state.evidence.get(scope_evidence_id)
-    body = lifecycle.evidence if lifecycle is not None and isinstance(
-        getattr(lifecycle, "evidence", None), dict) else None
-    content = body.get("content") if isinstance(body, dict) else None
+    recorded = getattr(lifecycle, "evidence", None)
+    body = recorded if isinstance(recorded, (dict, EvidenceRecord)) else None
+    content = body.get("content") if body is not None else None
     context = content.get("recognition_context") if isinstance(content, dict) else None
     correction = context.get("statement_correction") if isinstance(context, dict) else None
     if body is None or body.get("kind") != "tax.student-loan.relationship-answer" or not isinstance(correction, dict):
@@ -586,7 +586,7 @@ def _stage_statement_source_correction(staged: list[dict[str, Any]], registry: A
     all_facts = facts_of(state.fact_state, include_displaced=True)
     already_authorized = [
         finding_id for finding_id, finding in state.findings.items()
-        if isinstance(finding, dict) and scope_evidence_id in (finding.get("evidence_ids") or [])
+        if scope_evidence_id in (finding.get("evidence_ids") or [])
         and getattr(all_facts.get(finding.get("fact_id", "")), "fact_type_id", None) == STATEMENT_TYPE
     ]
     if already_authorized:
@@ -681,7 +681,7 @@ def borrowing_recognition_clues(contents: LogContents, registry: Any, borrowing_
     forms: list[dict[str, Any]] = []
     financing: list[dict[str, Any]] = []
     for finding_id, row in state.findings.items():
-        if finding_id not in current_ids or not isinstance(row, dict):
+        if finding_id not in current_ids or not isinstance(row, Mapping):
             continue
         fact = lattice.get(row.get("fact_id", ""))
         if fact is None:

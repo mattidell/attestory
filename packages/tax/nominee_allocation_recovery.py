@@ -167,7 +167,7 @@ def unique_current_finding_id(
     matching = sorted(
         finding_id
         for finding_id in currency.current_finding_ids
-        if state.findings.get(finding_id, {}).get("fact_id") == fact_id
+        if (finding := state.findings.get(finding_id)) is not None and finding.fact_id == fact_id
     )
     if len(matching) > 1:
         raise NomineeAllocationInvariantError(

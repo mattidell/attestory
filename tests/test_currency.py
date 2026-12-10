@@ -12,7 +12,7 @@ from packages.kernel.currency import (
     compute_currency,
     displacement_closure,
 )
-from packages.kernel.findings import project
+from packages.kernel.findings import FindingRecord, project
 from tests.support import (
     act,
     demo_bundle,
@@ -69,7 +69,7 @@ class TestFindingCurrency(CurrencyFixture):
             basis="attested",
         )
         derived["pins"] = {"finding_ids": ["finding-old"], "artifact_ids": ["demo-rule.v1"]}
-        state = replace(state, findings={**state.findings, "derived-stand-in": derived})
+        state = replace(state, findings={**state.findings, "derived-stand-in": FindingRecord(derived)})
 
         view = compute_currency(state)
         self.assertIn("derived-stand-in", view.displaced_finding_ids)

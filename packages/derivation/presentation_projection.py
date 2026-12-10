@@ -6945,10 +6945,10 @@ def _declared_adjustment_active(
         prefix = f"{fact_type_id}|"
         return any(
             finding_id in current_finding_ids
-            and isinstance(state.findings.get(finding_id, {}).get("fact_id"), str)
+            and (finding := state.findings.get(finding_id)) is not None
+            and isinstance(fact_id := finding.get("fact_id"), str)
             and (
-                state.findings[finding_id]["fact_id"] == fact_type_id
-                or state.findings[finding_id]["fact_id"].startswith(prefix)
+                fact_id == fact_type_id or fact_id.startswith(prefix)
             )
             for finding_id in current_finding_ids
         )
@@ -6987,10 +6987,10 @@ def _current_adjustment_contributor_ids(
         return frozenset(
             finding_id
             for finding_id in current_finding_ids
-            if isinstance(state.findings.get(finding_id, {}).get("fact_id"), str)
+            if (finding := state.findings.get(finding_id)) is not None
+            and isinstance(fact_id := finding.get("fact_id"), str)
             and (
-                state.findings[finding_id]["fact_id"] == fact_type_id
-                or state.findings[finding_id]["fact_id"].startswith(f"{fact_type_id}|")
+                fact_id == fact_type_id or fact_id.startswith(f"{fact_type_id}|")
             )
         )
     if rows_spec.get("op") == "enumerate_published":

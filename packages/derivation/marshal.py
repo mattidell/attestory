@@ -28,7 +28,7 @@ from packages.derivation.source_authority import (
 )
 from packages.kernel import facts as kernel_facts
 from packages.kernel.currency import CurrencyView
-from packages.kernel.findings import FindingState
+from packages.kernel.findings import FindingRecord, FindingState
 
 if TYPE_CHECKING:
     from packages.derivation.runner import RunContext
@@ -435,9 +435,12 @@ def marshal_run_context(
     emission_names = collect_names | emission_only
 
     current_findings = [
-        state.findings[fid]
-        for fid in sorted(currency.current_finding_ids)
-        if fid in state.findings
+        row.to_json() if isinstance(row, FindingRecord) else row
+        for row in (
+            state.findings[fid]
+            for fid in sorted(currency.current_finding_ids)
+            if fid in state.findings
+        )
     ]
     # Structured identity bindings for every current fact. ``fact_id`` is a
     # lossy join (see SourceFact.keys); consumers that need a component read

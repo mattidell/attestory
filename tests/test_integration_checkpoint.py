@@ -286,7 +286,7 @@ def _admit_acquisition(
             confirmed_report_fact_id=confirmed_report_fact_id,
             committed_against=4,
         )
-        return result.state.findings[finding_id]
+        return result.state.findings[finding_id].to_json()
     finally:
         tmp.cleanup()
 
