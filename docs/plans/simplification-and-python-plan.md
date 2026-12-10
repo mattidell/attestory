@@ -356,8 +356,11 @@ flowchart TD
    - Replace reflection-based `dataclasses.replace(state, ...)` in fold loops (`packages/kernel/facts.py`, `packages/kernel/findings.py`) with direct copy/transition methods.
    - Parse validated JSON dicts (`fact_type`, `entity`, `finding`, `evidence`) *once* at admission into typed slotted records (retaining raw payloads only where serialization/audit requires them); update `_project_fact_lattice` and `packages/kernel/currency.py` to read typed fields instead of string-keyed dicts.
    - Stop rebuilding lattice metadata on every view: `_lattice_metadata` (`packages/kernel/facts.py`) copies every fact-type declaration and current entity per `view` call (32,110 calls in one profiled mortgage test), the largest remaining test cost after PR #365. Rebuild only when declarations or entities change, keeping the guarantee its docstring protects (callers that mutate nested dictionaries cannot change a cached view).
+     *Done (PRs #369, #370):* declarations and entity lifecycles are sealed at admission, `_LatticeIndex.view` reuses metadata for identical map pairs, current and historical replay share declaration metadata, and the independent full projector sorts entities once. The profiled mortgage test fell from 54.5 s to 28.7 s across both PRs; #369 cut its metadata scans from 32,110 to 4,808.
    - Rewrite the tests that patch kernel internals (Stage 5's group B: `tests/test_incremental_lattice.py`, the lattice-reuse tests, the admission-enforcer and new-write-step spies, the fold counting in `tests/test_sli_replay_requires_applicability.py` and `tests/test_projection_reuse_track2.py`, and the schema-check counters in the lattice tests) against the new design through explicit seams, not `mock.patch` on its internals.
+     *Progress:* #370 retired 5 (lattice observer), #371 retired 7 (schema-check and new-write seams), #372 retired 18 (scoped fold session). Unit U5 takes the remaining 6 kernel sites (admission enforcers, fold counting, including one reached through a test helper).
    - Replace `weakref.ref(KernelState)` in `_HistoricalLatticeMemo` (`packages/kernel/facts.py`) with a non-weakref design (explicit bounded cache or fold-scoped holder) so `KernelState` is `mypyc`-compatible.
+     *Done (PR #372):* each `KernelState` owns its exact historical lattice in a private memo cell, outside its value; no weak references or global table.
 2. **Stage 6B — Derivation Typing & Monolith Split (`packages/derivation/`):**
    - Immediately after `DerivationSchemas` validates a citizen against its published schema, parse it *once* into a closed union of slotted dataclasses (`ParsedRuleArtifact`, `ParsedAttachmentRule`, `RefExpr`, `CollectExpr`, `CompareExpr`, etc.).
    - Pre-compute `referenced_symbols`, `source_sets`, and `required_symbols` on parse, retiring repeated recursive `_iter_ref_names` / `_iter_source_sets` dict walks in `marshal.py` and `package_validation.py`.
@@ -367,6 +370,14 @@ flowchart TD
    - Topic code in the engine (audit, 2026-12-09): `presentation_projection.py` names 96 distinct `tax.us.2025.*` ids (on 132 lines) and hand-builds per-topic explanations (student loans ~990 lines, mortgage ~1,280, Form 1099-B ~500, Form 1099-K ~400); each topic also has its own recording and review modules in `packages/tax/` (student loans 2,257 lines, Form 1099-K 3,121). Splitting the file should not just move this code: decide, with the Stage 2B design pass and the dynamic-UI direction, whether explanations become declared content or one shared mechanism, so a new topic stops costing 2–3k lines of Python.
 
 Stage 6A and Stage 6B run as separate stages, with Stage 4b between them.
+
+**Stage 6A measurements (2026-12-10).** Full local suite after #372: 18.0 min wall, 8,330 s user CPU, down from 24.8 min and 11,975 s before #369 (5,341 passed). Internal test patches left: 21, counted as Stage 5 counted them (19 direct calls, plus a helper's `patch.object(module, ...)` and a worker's `setattr`): U5 takes 6, Stage 6B 13, Stage 4b 2. The Stage 5 inventory found 84 call sites before its seams.
+
+**Measured costs outside Stage 6A's units (candidates, not yet scheduled).** From the cProfile runs taken while planning 6A (local, `-n 0`; profiler overhead inflates every figure, so each needs an unprofiled measurement before a decision):
+- Test harness: `tests/test_incremental_lattice.py`'s every-prefix oracle spent most of its profiled time (about 243 s inclusive) canonicalizing and snapshotting rows in the test code itself; that module was about 9% of CI worker-seconds after #365.
+- Kernel: `json_schema._not_json` (`packages/kernel/json_schema.py`, the strictness walk Stage 4 added before every validation) had the largest own time in both profiled live tests (about 3 s each, profiled). It is kernel code and could join 6A.
+- Derivation: the reference runner (`packages/derivation/reference_runner.py`) took 8.7 s of a 25.5 s profiled student-loan case, 6.5 s of it under `runner.demand_names`; unprofiled, one reference run was about 1.6 s after #365, so its real share is unmeasured.
+Decide on these after 6A, from unprofiled measurements.
 
 **Decision Gate (Mandatory Before Stage 7):**
 Re-measure local full `pytest` wall time, CI total CPU, and slowest CI shard wall time.
