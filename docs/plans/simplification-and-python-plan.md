@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4 and 5 done. Order (owner, 2026-12-09, after the reference-runner measurement in §3b): Stage 6A (kernel typing) next, Stage 4b (test layering), Stage 6B (derivation typing and split), optional Stage 7, then an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5 and 6A done. Order (owner, 2026-12-09, after the reference-runner measurement in §3b): Stage 4b (test layering) next, Stage 6B (derivation typing and split), optional Stage 7, then an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -158,9 +158,9 @@ flowchart TD
 | **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
 | **2A** | `[x]` Done | Pure Pre-1.0 Squash (175→59 schemas, 115→1 core) & full test retargeting (zero tax-behavior change) | Complete | 0 pre-squash version pins; 59 schemas, 1,250 content files; tests guard live `v1` package |
 | **4** | `[x]` Done | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | Complete | Cold registry + package validation 50.1s → 0.58s; shard weights refreshed (§3b) |
-| **4b** | `[ ]` Pending (after 6A) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | Cuts the `live`-marked share of CI (90% at Stage 4) before Stage 6B rewrites the derivation code those tests drive; otherwise test quality |
+| **4b** | `[ ]` Next | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | Cuts the `live`-marked share of CI (90% at Stage 4) before Stage 6B rewrites the derivation code those tests drive; otherwise test quality |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
-| **6** | `[ ]` 6A next; 6B after 4b | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
+| **6** | `[~]` 6A done (PRs #369-#375); 6B after 4b | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
@@ -353,12 +353,15 @@ flowchart TD
 **Deliverables:**
 1. **Stage 6A — Kernel Typing (`packages/kernel/`):**
    - Convert hot value types (`Fact`, `KernelState`, `FindingState`, `EvidenceLifecycle`, `DisplacementReason`, `CurrencyView`, etc.) to `@dataclass(frozen=True, slots=True)` (or `NamedTuple` for small immutable records).
+     *Done (PRs #369, #375):* `Fact`, `KernelState`, `FindingState`, `EvidenceLifecycle`, `DisplacementReason` and `CurrencyView` are frozen and slotted; declarations, entities, findings and evidence are typed records after admission, with detached plain JSON at strict boundaries. Standalone `dataclasses.asdict()` and `pickle` of an `EvidenceLifecycle` raise `TypeError`; nothing reaches either.
    - Replace reflection-based `dataclasses.replace(state, ...)` in fold loops (`packages/kernel/facts.py`, `packages/kernel/findings.py`) with direct copy/transition methods.
+     *Done (PR #374):* fold paths build successor states with direct typed constructors; `replace` still works for fixture callers.
    - Parse validated JSON dicts (`fact_type`, `entity`, `finding`, `evidence`) *once* at admission into typed slotted records (retaining raw payloads only where serialization/audit requires them); update `_project_fact_lattice` and `packages/kernel/currency.py` to read typed fields instead of string-keyed dicts.
+     *Done (PRs #369, #375):* fact types and entity lifecycles (#369) and findings and evidence (#375) are parsed once at admission; `_project_fact_lattice` and `currency.py` read typed fields.
    - Stop rebuilding lattice metadata on every view: `_lattice_metadata` (`packages/kernel/facts.py`) copies every fact-type declaration and current entity per `view` call (32,110 calls in one profiled mortgage test), the largest remaining test cost after PR #365. Rebuild only when declarations or entities change, keeping the guarantee its docstring protects (callers that mutate nested dictionaries cannot change a cached view).
      *Done (PRs #369, #370):* declarations and entity lifecycles are sealed at admission, `_LatticeIndex.view` reuses metadata for identical map pairs, current and historical replay share declaration metadata, and the independent full projector sorts entities once. The profiled mortgage test fell from 54.5 s to 28.7 s across both PRs; #369 cut its metadata scans from 32,110 to 4,808.
    - Rewrite the tests that patch kernel internals (Stage 5's group B: `tests/test_incremental_lattice.py`, the lattice-reuse tests, the admission-enforcer and new-write-step spies, the fold counting in `tests/test_sli_replay_requires_applicability.py` and `tests/test_projection_reuse_track2.py`, and the schema-check counters in the lattice tests) against the new design through explicit seams, not `mock.patch` on its internals.
-     *Progress:* #370 retired 5 (lattice observer), #371 retired 7 (schema-check and new-write seams), #372 retired 18 (scoped fold session). Unit U5 takes the remaining 6 kernel sites (admission enforcers, fold counting, including one reached through a test helper).
+     *Progress:* #370 retired 5 (lattice observer), #371 retired 7 (schema-check and new-write seams), #372 retired 18 (scoped fold session). #374 retired the last 6 (admission observation, fold, currency and live-applicability observation). No Stage 6A patch remains.
    - Replace `weakref.ref(KernelState)` in `_HistoricalLatticeMemo` (`packages/kernel/facts.py`) with a non-weakref design (explicit bounded cache or fold-scoped holder) so `KernelState` is `mypyc`-compatible.
      *Done (PR #372):* each `KernelState` owns its exact historical lattice in a private memo cell, outside its value; no weak references or global table.
 2. **Stage 6B — Derivation Typing & Monolith Split (`packages/derivation/`):**
@@ -371,7 +374,7 @@ flowchart TD
 
 Stage 6A and Stage 6B run as separate stages, with Stage 4b between them.
 
-**Stage 6A measurements (2026-12-10).** Full local suite after #372: 18.0 min wall, 8,330 s user CPU, down from 24.8 min and 11,975 s before #369 (5,341 passed). Internal test patches left: 21, counted as Stage 5 counted them (19 direct calls, plus a helper's `patch.object(module, ...)` and a worker's `setattr`): U5 takes 6, Stage 6B 13, Stage 4b 2. The Stage 5 inventory found 84 call sites before its seams.
+**Stage 6A measurements (2026-12-10).** Full local suite (one run each, this machine): 24.8 min wall / 11,975 s user CPU before #369; 18.0 min / 8,330 s after #372; 18.0 min / 8,314 s after #374; 19.2 min / 8,529 s after #375 (about 3% more on a single run; #375's paired node timings were flat or faster, and the full-suite step is within this machine's run-to-run noise but not shown to be noise). 5,342 passed after #375. Internal test patches left: 15 (14 direct calls, plus a worker's `setattr`): Stage 6B 13, Stage 4b 2; the Stage 5 inventory found 84 call sites before its seams. CI timings after these merges are not yet refreshed.
 
 **Measured costs outside Stage 6A's units (candidates, not yet scheduled).** From the cProfile runs taken while planning 6A (local, `-n 0`; profiler overhead inflates every figure, so each needs an unprofiled measurement before a decision):
 - Test harness: `tests/test_incremental_lattice.py`'s every-prefix oracle spent most of its profiled time (about 243 s inclusive) canonicalizing and snapshotting rows in the test code itself; that module was about 9% of CI worker-seconds after #365.
