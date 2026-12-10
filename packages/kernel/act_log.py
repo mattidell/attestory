@@ -59,6 +59,9 @@ class SaveObserver:
     def on_save(self, kind: str, acts: Sequence[dict[str, Any]]) -> None:
         """Called when ``append`` (``kind`` "append") or ``append_batch`` ("batch") starts."""
 
+    def before_new_write_check(self) -> None:
+        """Called after projecting the prefix, immediately before the new-write check."""
+
     def write_line(self, handle: IO[bytes], line: bytes, index: int) -> None:
         """Write the ``index``-th act line of a batch to its pending file."""
         handle.write(line)
@@ -77,7 +80,7 @@ def current_save_observer() -> SaveObserver:
 
 @contextmanager
 def observing_saves(observer: SaveObserver) -> Iterator[SaveObserver]:
-    """Install ``observer`` for every act log in this process, then restore the previous one."""
+    """Install an observer for every act log in this process within the scope."""
     global _observer
     previous, _observer = _observer, observer
     try:
@@ -395,6 +398,7 @@ class ActLog:
         proj: FindingState | None = None
         if new_write_invariants_may_apply(act, self._registry):
             proj = self._projection(prefix, fold)
+            _observer.before_new_write_check()
             enforce_new_write_invariants(proj, act, self._registry)
         if act["kind"] in LIFECYCLE_ACT_KINDS:
             if proj is None:
