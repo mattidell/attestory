@@ -14,7 +14,7 @@ from packages.derivation.presentation_projection import (
     _expand_withholding_reasons,
 )
 from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
-from packages.kernel.findings import FindingState
+from packages.kernel.findings import FindingRecord, FindingState
 from packages.tax.loader import withholding_statement_question_entities
 
 KIND = "demo.statement"
@@ -60,7 +60,7 @@ def _walk(
             sources[finding_id] = answer_id
             current_answers.add(finding_id)
         for finding_id, fact_id in sources.items():
-            state.findings[finding_id] = {"fact_id": fact_id, "value": "no"}
+            state.findings[finding_id] = FindingRecord({"fact_id": fact_id, "value": "no"})
             pins.append({"role": "input", "id": finding_id})
         if needs is not None:
             result_id = f"demo.need-{index}"
@@ -209,7 +209,7 @@ def test_line25b_withholding_attribution_fails_closed(case: str) -> None:
         declaration = state.fact_state.fact_types[fact_type]
         identity = tuple((key["name"], keys[key["name"]]) for key in declaration["identity_keys"])
         finding = f"demo.finding-{len(pins)}"
-        state.findings[finding] = {"fact_id": fact_id_for(fact_type, identity), "value": 0}
+        state.findings[finding] = FindingRecord({"fact_id": fact_id_for(fact_type, identity), "value": 0})
         pins.append({"role": "input", "id": finding})
         current.add(finding)
 

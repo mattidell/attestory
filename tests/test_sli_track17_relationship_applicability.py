@@ -229,7 +229,7 @@ def _current_source_finding(acts: tuple[dict[str, Any], ...], registry: Any, fac
             if finding_id in current and finding.get("fact_id") == fact_id]
     if len(rows) != 1:
         raise AssertionError(f"expected one current source finding for {fact_id}, got {len(rows)}")
-    return rows[0]
+    return rows[0].to_json()
 
 
 def _expected_pins(package_version: str, rule_id: str, relation_finding: str,

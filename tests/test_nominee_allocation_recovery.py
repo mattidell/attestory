@@ -31,7 +31,7 @@ from packages.derivation.marshal import marshal_run_context
 from packages.derivation.runner import RunContext, RunResult, run
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import CurrencyView, compute_currency
-from packages.kernel.findings import project
+from packages.kernel.findings import FindingRecord, project
 from packages.tax import nominee_allocation_recording as nar
 from packages.tax.coverage import untranslated_source_findings
 from packages.tax.loader import TAX_CONTENT_DIR, load_nominee_allocation_bundle, tax_registry
@@ -622,7 +622,7 @@ class DuplicateCurrentReportTests(unittest.TestCase):
         duplicate_finding["id"] = "demo.box1.a.duplicate"
         duplicated_state = replace(
             state,
-            findings={**state.findings, "demo.box1.a.duplicate": duplicate_finding},
+            findings={**state.findings, "demo.box1.a.duplicate": FindingRecord(duplicate_finding)},
         )
         # Standing is still defined by a CurrencyView: this case is the
         # invariant the join must refuse if that view ever names two current

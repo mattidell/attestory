@@ -128,7 +128,7 @@ def _current_sale(log: ActLog, contents: LogContents, fact_id: str) -> tuple[Fin
     ]
     if len(current) != 1 or not isinstance(current[0]["value"], dict):
         raise ActLogError("amount correction needs exactly one current sale")
-    return state, current[0]
+    return state, current[0].to_json()
 
 
 def _append_correction(

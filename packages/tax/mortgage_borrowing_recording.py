@@ -418,7 +418,7 @@ def withdraw_mortgage_borrowing_claim_durably(
             state = project(_read(log, expected_revision).acts, registry)
             finding = state.findings.get(finding_id)
             predecessor_evidence_id = (finding.get("evidence_ids", [None])[0]
-                                       if isinstance(finding, dict) else None)
+                                       if finding is not None else None)
             evidence_row = state.evidence.get(predecessor_evidence_id) if predecessor_evidence_id else None
             content = evidence_row.evidence.get("content", {}) if evidence_row is not None else {}
             inherited_peer = content.get("peer_statement") if isinstance(content, Mapping) else None

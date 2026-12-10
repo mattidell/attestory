@@ -14,7 +14,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from typing import Any, Mapping
+from types import MappingProxyType
+from typing import Any, Mapping, Self
 
 from packages.kernel import json_schema
 
@@ -44,13 +45,101 @@ class FindingModelError(Exception):
 MIGRATION_UNRESOLVED_PREDECESSOR_CLAIM = "MIGRATION_UNRESOLVED_PREDECESSOR_CLAIM"
 
 
-@dataclass(frozen=True)
+def _copy_json(value: Any) -> Any:
+    """Detach plain JSON containers while preserving keys and scalar values."""
+    if isinstance(value, dict):
+        return {key: _copy_json(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_copy_json(item) for item in value]
+    return value
+
+
+class _CitizenRecord(Mapping[str, Any]):
+    """Own the ordered JSON body and detach mutable values on read."""
+
+    __slots__ = ()
+    _body: Mapping[str, Any]
+
+    def __getitem__(self, key: str) -> Any:
+        return _copy_json(self._body[key])
+
+    def get(self, key: str, default: Any = None) -> Any:
+        try:
+            value = self._body[key]
+        except KeyError:
+            return default
+        return _copy_json(value)
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._body)
+
+    def __len__(self) -> int:
+        return len(self._body)
+
+    def __repr__(self) -> str:
+        return repr(dict(self._body))
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, _CitizenRecord):
+            return self._body == other._body
+        return super().__eq__(other)
+
+    def __copy__(self) -> Self:
+        return self
+
+    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+        return self
+
+    def to_json(self) -> dict[str, Any]:
+        return {key: _copy_json(value) for key, value in self._body.items()}
+
+
+@dataclass(frozen=True, slots=True, eq=False, repr=False, init=False)
+class FindingRecord(_CitizenRecord):
+    """An admitted finding with its currency inputs parsed once."""
+
+    _body: Mapping[str, Any]
+    fact_id: str
+    pinned_finding_ids: tuple[str, ...]
+
+    def __init__(self, body: Mapping[str, Any]) -> None:
+        object.__setattr__(self, "_body", MappingProxyType({
+            key: _copy_json(value) for key, value in body.items()
+        }))
+        object.__setattr__(self, "fact_id", body["fact_id"])
+        object.__setattr__(self, "pinned_finding_ids", tuple(body.get("pins", {}).get("finding_ids", ())))
+
+
+@dataclass(frozen=True, slots=True, eq=False, repr=False, init=False)
+class EvidenceRecord(_CitizenRecord):
+    """An admitted evidence citizen with opaque JSON content."""
+
+    _body: Mapping[str, Any]
+    kind: str | None
+
+    def __init__(self, body: Mapping[str, Any]) -> None:
+        object.__setattr__(self, "_body", MappingProxyType({
+            key: _copy_json(value) for key, value in body.items()
+        }))
+        object.__setattr__(self, "kind", body.get("kind"))
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class EvidenceLifecycle:
     """Derived lifecycle for one evidence citizen."""
 
-    evidence: dict[str, Any]
+    evidence: EvidenceRecord
     status: str
     successor_id: str | None = None
+
+    def __init__(
+        self, evidence: Mapping[str, Any], status: str, successor_id: str | None = None
+    ) -> None:
+        if not isinstance(evidence, EvidenceRecord):
+            evidence = EvidenceRecord(evidence)
+        object.__setattr__(self, "evidence", evidence)
+        object.__setattr__(self, "status", status)
+        object.__setattr__(self, "successor_id", successor_id)
 
 
 @dataclass(frozen=True)
@@ -70,13 +159,19 @@ class FindingStanding:
     evidence: tuple[EvidenceReferenceStanding, ...]
 
 
-@dataclass(frozen=True)
+class _FindingRecords(dict[str, FindingRecord]):
+    """An ordered fold collection whose rows have already been parsed."""
+
+    __slots__ = ()
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class FindingState:
     """Fold state for evidence, asserted findings, and horizon chains."""
 
     fact_state: facts.KernelState = field(default_factory=facts.initial_state)
     evidence: dict[str, EvidenceLifecycle] = field(default_factory=dict)
-    findings: dict[str, dict[str, Any]] = field(default_factory=dict)
+    findings: dict[str, FindingRecord] = field(default_factory=_FindingRecords)
     # Contribution citizens (ADR-0032): provenance anchors, never standing edges.
     contributions: dict[str, dict[str, Any]] = field(default_factory=dict)
     horizon_state: horizons.HorizonState = field(default_factory=horizons.initial_state)
@@ -115,12 +210,46 @@ class FindingState:
     # beside the membership set it annotates, never a second currency model.
     retraction_acts: dict[str, str] = field(default_factory=dict)
 
+    def __init__(
+        self,
+        fact_state: facts.KernelState | None = None,
+        evidence: dict[str, EvidenceLifecycle] | None = None,
+        findings: Mapping[str, Mapping[str, Any]] | None = None,
+        contributions: dict[str, dict[str, Any]] | None = None,
+        horizon_state: horizons.HorizonState | None = None,
+        withdrawn_fact_ids: frozenset[str] = frozenset(),
+        withdrawal_horizons: dict[str, str] | None = None,
+        withdrawal_correspondence: dict[str, str] | None = None,
+        presented_successor_claims: tuple[dict[str, Any], ...] = (),
+        retracted_finding_ids: frozenset[str] = frozenset(),
+        retraction_acts: dict[str, str] | None = None,
+    ) -> None:
+        if isinstance(findings, _FindingRecords):
+            records = findings
+        else:
+            records = _FindingRecords(
+                (key, row if isinstance(row, FindingRecord) else FindingRecord(row))
+                for key, row in (findings or {}).items()
+            )
+        set_field = object.__setattr__
+        set_field(self, "fact_state", facts.initial_state() if fact_state is None else fact_state)
+        set_field(self, "evidence", {} if evidence is None else evidence)
+        set_field(self, "findings", records)
+        set_field(self, "contributions", {} if contributions is None else contributions)
+        set_field(self, "horizon_state", horizons.initial_state() if horizon_state is None else horizon_state)
+        set_field(self, "withdrawn_fact_ids", withdrawn_fact_ids)
+        set_field(self, "withdrawal_horizons", {} if withdrawal_horizons is None else withdrawal_horizons)
+        set_field(self, "withdrawal_correspondence", {} if withdrawal_correspondence is None else withdrawal_correspondence)
+        set_field(self, "presented_successor_claims", presented_successor_claims)
+        set_field(self, "retracted_finding_ids", retracted_finding_ids)
+        set_field(self, "retraction_acts", {} if retraction_acts is None else retraction_acts)
+
     def _transition(
         self,
         *,
         fact_state: facts.KernelState | None = None,
         evidence: dict[str, EvidenceLifecycle] | None = None,
-        findings: dict[str, dict[str, Any]] | None = None,
+        findings: dict[str, FindingRecord] | None = None,
         contributions: dict[str, dict[str, Any]] | None = None,
         horizon_state: horizons.HorizonState | None = None,
         withdrawn_fact_ids: frozenset[str] | None = None,
@@ -171,11 +300,9 @@ def current_evidence_ids(state: FindingState) -> set[str]:
     }
 
 
-def _current_evidence(state: FindingState) -> dict[str, EvidenceLifecycle]:
-    return {
-        evidence_id: state.evidence[evidence_id]
-        for evidence_id in current_evidence_ids(state)
-    }
+def _evidence_is_current(state: FindingState, evidence_id: str) -> bool:
+    lifecycle = state.evidence.get(evidence_id)
+    return lifecycle is not None and lifecycle.status == "current"
 
 
 def _validate_evidence(evidence: dict[str, Any], registry: SchemaRegistry) -> None:
@@ -294,7 +421,7 @@ def _current_value_for_fact(
     latest_id: str | None = None
     latest_value: Any = _NO_CURRENT_VALUE
     for finding_id, existing in state.findings.items():
-        if existing["fact_id"] == fact_id:
+        if existing.fact_id == fact_id:
             latest_id = finding_id
             latest_value = existing["value"]
     if latest_id is None or latest_id not in view.current_finding_ids:
@@ -304,7 +431,7 @@ def _current_value_for_fact(
 
 def _enforce_closed_on_attestation(
     state: FindingState,
-    finding: dict[str, Any],
+    finding: Mapping[str, Any],
     fact: facts.Fact,
     fact_type: facts.FactTypeDeclaration,
     view: Any = None,
@@ -694,9 +821,9 @@ def _current_values_for_fact_type(
         view = _compute_view(state)
     prefix = f"{fact_type_id}|"
     fact_ids = {
-        finding["fact_id"]
+        finding.fact_id
         for finding in state.findings.values()
-        if finding["fact_id"] == fact_type_id or finding["fact_id"].startswith(prefix)
+        if finding.fact_id == fact_type_id or finding.fact_id.startswith(prefix)
     }
     values: dict[str, Any] = {}
     for fact_id in fact_ids:
@@ -863,7 +990,7 @@ def _validate_finding(
     # closed to three values, each a state predicate over data the
     # kernel already tracks - never an identity check.
     already_answered = any(
-        existing["fact_id"] == finding["fact_id"]
+        existing.fact_id == fact.fact_id
         for existing in state.findings.values()
     )
     if already_answered:
@@ -884,9 +1011,8 @@ def _validate_finding(
         raise FindingModelError(
             f"documentary finding {finding['id']} names no evidence"
         )
-    current_evidence = _current_evidence(state)
     for evidence_id in finding["evidence_ids"]:
-        if evidence_id not in current_evidence:
+        if not _evidence_is_current(state, evidence_id):
             raise FindingModelError(
                 f"finding {finding['id']} references non-current evidence: "
                 f"{evidence_id}"
@@ -919,7 +1045,7 @@ def _apply_assertion(
     fact = lattice.get(finding["fact_id"])
     if fact and hasattr(registry, "family_member_predicates") and fact.fact_type_id in registry.family_member_predicates:
         fact_is_member = (
-            any(f["fact_id"] == finding["fact_id"] for f in state.findings.values())
+            any(f.fact_id == fact.fact_id for f in state.findings.values())
             and finding["fact_id"] not in state.withdrawn_fact_ids
         )
         if not fact_is_member:
@@ -928,8 +1054,8 @@ def _apply_assertion(
                 f"must use a member-transition instead"
             )
 
-    findings = dict(state.findings)
-    findings[finding["id"]] = finding
+    findings = _FindingRecords(state.findings)
+    findings[finding["id"]] = FindingRecord(finding)
     new_state = state._transition(findings=findings)
     _enforce_admission_invariants(new_state, registry, (finding["fact_id"],))
     return new_state
@@ -949,7 +1075,7 @@ def apply_contribution(
     if contribution_id in state.contributions:
         raise FindingModelError(f"contribution already exists: {contribution_id}")
     evidence_id = contribution["evidence_id"]
-    if evidence_id not in _current_evidence(state):
+    if not _evidence_is_current(state, evidence_id):
         raise FindingModelError(
             f"contribution {contribution_id} references non-current evidence: "
             f"{evidence_id}"
@@ -1110,7 +1236,7 @@ def _apply_member_transition(
     )
 
     member = payload["member"]
-    findings = dict(state.findings)
+    findings = _FindingRecords(state.findings)
     withdrawn = state.withdrawn_fact_ids
     withdrawal_horizons = dict(state.withdrawal_horizons)
     withdrawal_correspondence = state.withdrawal_correspondence
@@ -1124,7 +1250,7 @@ def _apply_member_transition(
         # Same-member value corrections belong on the ordinary assertion path instead.
         fact_id = finding["fact_id"]
         is_member = (
-            any(f["fact_id"] == fact_id for f in state.findings.values())
+            any(f.fact_id == fact_id for f in state.findings.values())
             and fact_id not in state.withdrawn_fact_ids
         )
         if is_member:
@@ -1139,7 +1265,7 @@ def _apply_member_transition(
             # eligible to be removed again by the same reclassification.
             reclassified_withdrawn = _withdraw_member_fact(state, member["fact_id"])
 
-        findings[finding["id"]] = finding
+        findings[finding["id"]] = FindingRecord(finding)
         if reclassified_withdrawn is not None:
             withdrawn = reclassified_withdrawn
         # Restore only on the removal's recorded horizon lineage. The prior
@@ -1239,9 +1365,9 @@ def _present_successor_claims(
         else lattice_holder.for_state(state.fact_state)
     )
     claims: list[dict[str, Any]] = []
-    last_by_fact: dict[str, dict[str, Any]] = {}
+    last_by_fact: dict[str, FindingRecord] = {}
     for finding in state.findings.values():
-        last_by_fact[finding["fact_id"]] = finding
+        last_by_fact[finding.fact_id] = finding
     successor_by_predecessor = {
         pair["predecessor"]: pair["successor"] for pair in migration["pairs"]
     }
@@ -1429,9 +1555,9 @@ def _refuse_unresolved_nonzero_noncurrent_predecessors(
         if lattice_holder is None
         else lattice_holder.for_state(state.fact_state)
     )
-    last_by_fact: dict[str, dict[str, Any]] = {}
+    last_by_fact: dict[str, FindingRecord] = {}
     for finding in state.findings.values():
-        last_by_fact[finding["fact_id"]] = finding
+        last_by_fact[finding.fact_id] = finding
     unresolved = sorted(
         fact.fact_id
         for fact in lattice.values()
@@ -1488,7 +1614,7 @@ def _apply_migration_adoption(
 
 
 def _retraction_refused_by_supersession_policy(
-    state: FindingState, finding: dict[str, Any], fact: facts.Fact
+    state: FindingState, finding: FindingRecord, fact: facts.Fact
 ) -> None:
     """Gate a retraction on exactly the predicate that gates a correction.
 
@@ -1829,7 +1955,7 @@ def evidentiary_standing(state: FindingState) -> dict[str, FindingStanding]:
                 )
             )
         standing[finding_id] = FindingStanding(
-            finding=finding,
+            finding=finding.to_json(),
             evidence=tuple(refs),
         )
     return standing
@@ -1981,11 +2107,11 @@ def _numbers_equal(left: Any, right: Any) -> bool:
     return isinstance(left, (int, float)) and isinstance(right, (int, float)) and left == right
 
 
-def _evidence_body(state: FindingState, evidence_id: Any) -> dict[str, Any] | None:
+def _evidence_body(state: FindingState, evidence_id: Any) -> EvidenceRecord | None:
     if not isinstance(evidence_id, str):
         return None
     lifecycle = state.evidence.get(evidence_id)
-    if lifecycle is None or not isinstance(lifecycle.evidence, dict):
+    if lifecycle is None:
         return None
     return lifecycle.evidence
 
@@ -2015,7 +2141,7 @@ def _is_bound_successor(
         return False
     successor_evidence = [
         body for body in (_evidence_body(state, evidence_id) for evidence_id in cited)
-        if body is not None and body.get("kind") == scope["successor_evidence_kind"]
+        if body is not None and body.kind == scope["successor_evidence_kind"]
     ]
     if len(successor_evidence) != 1:
         return False
@@ -2030,7 +2156,7 @@ def _is_bound_successor(
     predecessor = predecessors[0] if len(predecessors) == 1 else None
     for evidence_id in cited:
         body = _evidence_body(state, evidence_id)
-        if body is None or body.get("kind") != scope["evidence_kind"]:
+        if body is None or body.kind != scope["evidence_kind"]:
             continue
         correction: Any = body.get("content")
         for step in scope["correction_path"]:

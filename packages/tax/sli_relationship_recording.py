@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
-from packages.kernel.findings import apply_act, project
+from packages.kernel.findings import EvidenceRecord, FindingRecord, apply_act, project
 from packages.kernel.act_log import ActLog, ActLogError, LogContents
 
 
@@ -101,7 +101,7 @@ def _schooling_links(state: Any, current_ids: Any) -> dict[str, frozenset[str]]:
     lattice = facts_of(state.fact_state, include_displaced=True)
     links: dict[str, set[str]] = {}
     for finding_id, row in state.findings.items():
-        if finding_id not in current_ids or not isinstance(row, dict):
+        if finding_id not in current_ids or not isinstance(row, (dict, FindingRecord)):
             continue
         fact = lattice.get(row.get("fact_id", ""))
         if fact is None or fact.fact_type_id != FINANCING:
@@ -135,7 +135,7 @@ def _stage_enrollment_follows_schooling(before: Sequence[dict[str, Any]], staged
     lattice = facts_of(state.fact_state, include_displaced=True)
     # Only an answer current before this save can name an earlier schooling.
     answers = {finding_id: row["fact_id"] for finding_id, row in state.findings.items()
-               if finding_id in current_before and isinstance(row, dict)
+               if finding_id in current_before and isinstance(row, (dict, FindingRecord))
                and getattr(lattice.get(row.get("fact_id", "")), "fact_type_id", None) == ENROLLMENT}
     if not answers:
         return []
@@ -173,12 +173,12 @@ def _act(index: int, kind: str, payload: dict[str, Any], actor: str, at: str,
             "actor": actor, "at": at, "committed_against": index, "payload": payload}
 
 
-def _current(acts: Sequence[dict[str, Any]], registry: Any) -> tuple[Any, Any, dict[str, dict[str, Any]], Any]:
+def _current(acts: Sequence[dict[str, Any]], registry: Any) -> tuple[Any, Any, dict[str, Mapping[str, Any]], Any]:
     state = project(tuple(copy.deepcopy(row) for row in acts), registry)
     return _current_from_state(state)
 
 
-def _current_from_state(state: Any) -> tuple[Any, Any, dict[str, dict[str, Any]], Any]:
+def _current_from_state(state: Any) -> tuple[Any, Any, dict[str, Mapping[str, Any]], Any]:
     """``_current``'s own reading of an already-folded ``state``, without folding again.
 
     A caller that has already projected the exact acts and registry ``state``
@@ -205,14 +205,12 @@ def _evidence_content(state: Any, evidence_id: object) -> dict[str, Any] | None:
     lifecycle = state.evidence.get(evidence_id)
     if lifecycle is None:
         return None
-    body = lifecycle.evidence if isinstance(getattr(lifecycle, "evidence", None), dict) else None
-    if body is None:
-        return None
-    content = body.get("content")
+    body = getattr(lifecycle, "evidence", None)
+    content = body.get("content") if isinstance(body, (dict, EvidenceRecord)) else None
     return content if isinstance(content, dict) else None
 
 
-def _confirmed_statement_finding_id(state: Any, finding: dict[str, Any]) -> str | None:
+def _confirmed_statement_finding_id(state: Any, finding: Mapping[str, Any]) -> str | None:
     """Return the box-1 finding an inclusion was affirmed against, when recorded."""
     evidence_ids = finding.get("evidence_ids")
     if not isinstance(evidence_ids, list):
@@ -246,7 +244,7 @@ def _confirmed_statement_finding_at_admission(acts: Sequence[dict[str, Any]], re
         admitted_state = project(tuple(acts[:index + 1]), registry)
         admitted_current = compute_currency(admitted_state).current_finding_ids
         matches = [fid for fid, row in admitted_state.findings.items()
-                   if isinstance(fid, str) and fid in admitted_current and isinstance(row, dict)
+                   if isinstance(fid, str) and fid in admitted_current and isinstance(row, (dict, FindingRecord))
                    and row.get("fact_id") == statement_fact_id]
         if len(matches) == 1:
             return matches[0]
@@ -273,7 +271,7 @@ def _predecessor_statement_finding_id(acts: Sequence[dict[str, Any]], registry: 
         prior = project(tuple(acts[:index]), registry)
         prior_current = compute_currency(prior).current_finding_ids
         matches = [fid for fid, row in prior.findings.items()
-                   if isinstance(fid, str) and fid in prior_current and isinstance(row, dict)
+                   if isinstance(fid, str) and fid in prior_current and isinstance(row, (dict, FindingRecord))
                    and row.get("fact_id") == statement_fact_id]
         if len(matches) == 1:
             return matches[0]
@@ -281,7 +279,7 @@ def _predecessor_statement_finding_id(acts: Sequence[dict[str, Any]], registry: 
     return None
 
 
-def _cited_source_correction_id(state: Any, finding: dict[str, Any]) -> str | None:
+def _cited_source_correction_id(state: Any, finding: Mapping[str, Any]) -> str | None:
     """Return the one corrected-statement correction id this finding cites."""
     evidence_ids = finding.get("evidence_ids")
     if not isinstance(evidence_ids, list):
@@ -291,9 +289,8 @@ def _cited_source_correction_id(state: Any, finding: dict[str, Any]) -> str | No
         if not isinstance(evidence_id, str):
             continue
         lifecycle = state.evidence.get(evidence_id)
-        body = lifecycle.evidence if lifecycle is not None and isinstance(
-            getattr(lifecycle, "evidence", None), dict) else None
-        if not isinstance(body, dict) or body.get("kind") != "tax.form-1098e-corrected-statement-source":
+        body = getattr(lifecycle, "evidence", None)
+        if not isinstance(body, (dict, EvidenceRecord)) or body.get("kind") != "tax.form-1098e-corrected-statement-source":
             continue
         content = body.get("content")
         correction_id = content.get("source_correction_id") if isinstance(content, dict) else None
@@ -314,7 +311,7 @@ def _finding_ids_citing(state: Any, evidence_id: str) -> list[str]:
     cited: list[str] = []
     all_facts = facts_of(state.fact_state, include_displaced=True)
     for finding_id, row in state.findings.items():
-        if not isinstance(finding_id, str) or not isinstance(row, dict):
+        if not isinstance(finding_id, str) or not isinstance(row, (dict, FindingRecord)):
             continue
         fact = all_facts.get(row.get("fact_id", ""))
         if fact is None or fact.fact_type_id != STATEMENT_TYPE:
@@ -325,7 +322,7 @@ def _finding_ids_citing(state: Any, evidence_id: str) -> list[str]:
     return cited
 
 
-def _reviewed_correction_refreshes(state: Any, statement_finding: dict[str, Any],
+def _reviewed_correction_refreshes(state: Any, statement_finding: Mapping[str, Any],
                                    statement_fact_id: str, *,
                                    acts: Sequence[dict[str, Any]], registry: Any) -> bool:
     """Refresh only the one finding a scope evidence binds.
@@ -345,9 +342,8 @@ def _reviewed_correction_refreshes(state: Any, statement_finding: dict[str, Any]
         if not isinstance(evidence_id, str):
             continue
         lifecycle = state.evidence.get(evidence_id)
-        body = lifecycle.evidence if lifecycle is not None and isinstance(
-            getattr(lifecycle, "evidence", None), dict) else None
-        if not isinstance(body, dict) or body.get("kind") != "tax.student-loan.relationship-answer":
+        body = getattr(lifecycle, "evidence", None)
+        if not isinstance(body, (dict, EvidenceRecord)) or body.get("kind") != "tax.student-loan.relationship-answer":
             continue
         content = body.get("content")
         if not isinstance(content, dict):
@@ -382,7 +378,7 @@ def _reviewed_correction_refreshes(state: Any, statement_finding: dict[str, Any]
     return False
 
 
-def _inclusion_applies_to_current_statement(state: Any, current_ids: Any, finding: dict[str, Any],
+def _inclusion_applies_to_current_statement(state: Any, current_ids: Any, finding: Mapping[str, Any],
                                             statement_fact_id: str, *,
                                             acts: Sequence[dict[str, Any]], registry: Any,
                                             inclusion_finding_id: str) -> bool:
@@ -395,7 +391,7 @@ def _inclusion_applies_to_current_statement(state: Any, current_ids: Any, findin
     ambiguous current box-1 support fails closed.
     """
     current_sources = [(source_id, source) for source_id, source in state.findings.items()
-                       if source_id in current_ids and isinstance(source, dict)
+                       if source_id in current_ids and isinstance(source, (dict, FindingRecord))
                        and source.get("fact_id") == statement_fact_id]
     if len(current_sources) != 1:
         return False
@@ -426,7 +422,7 @@ def _claim_applicability_from_current(
         fact = lattice.get(finding.get("fact_id")) if finding is not None else None
         if fact is None or fact.fact_type_id not in {FINANCING, STATEMENT_INCLUSION}:
             continue
-        if not isinstance(finding, dict):
+        if not isinstance(finding, (dict, FindingRecord)):
             continue
         keys = tuple((key, value) for key, value in fact.keys if key != "borrowing")
         source_type = SCHOOLING if fact.fact_type_id == FINANCING else STATEMENT_TYPE
@@ -485,7 +481,7 @@ def _current_link_outcomes(state: Any, current_ids: Any, relation_type: str,
     """Current outcome findings of one link pair, as (finding id, fact id)."""
     fact_ids = {fact_id_for(fact_type, pairs) for fact_type, _value in LINK_OUTCOMES[relation_type].values()}
     return sorted((finding_id, row["fact_id"]) for finding_id, row in state.findings.items()
-                  if finding_id in current_ids and isinstance(row, dict) and row.get("fact_id") in fact_ids)
+                  if finding_id in current_ids and isinstance(row, (dict, FindingRecord)) and row.get("fact_id") in fact_ids)
 
 
 def _stage_link_outcome(staged: list[dict[str, Any]], registry: Any, *, relation_type: str, outcome: str,
@@ -570,9 +566,8 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
     active_facts = {row["fact_id"] for row in findings.values()}
     if evidence_id in state.evidence:
         raise RelationshipRecordingRefused("evidence identity has already been used")
-    if any(isinstance(lifecycle.evidence.get("content"), dict) and
-           lifecycle.evidence["content"].get("submission_id") == submission_id
-           for lifecycle in state.evidence.values()):
+    if any(isinstance(content, dict) and content.get("submission_id") == submission_id
+           for content in (lifecycle.evidence.get("content") for lifecycle in state.evidence.values())):
         raise RelationshipRecordingRefused("submission identity has already been used")
 
     # Preserve every response, including unresolved choices, as source evidence.
@@ -1166,9 +1161,8 @@ def _record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: st
         raise RelationshipRecordingRefused("correction does not name this borrowing's current answer")
     if evidence_id in state.evidence:
         raise RelationshipRecordingRefused("evidence identity has already been used")
-    if any(isinstance(lifecycle.evidence.get("content"), dict) and
-           lifecycle.evidence["content"].get("submission_id") == submission_id
-           for lifecycle in state.evidence.values()):
+    if any(isinstance(content, dict) and content.get("submission_id") == submission_id
+           for content in (lifecycle.evidence.get("content") for lifecycle in state.evidence.values())):
         raise RelationshipRecordingRefused("submission identity has already been used")
     evidence = {"schema": "evidence.v1", "id": evidence_id, "kind": BORROWING_ANSWER_EVIDENCE_KIND,
                 "label": "Student loan borrowing answer",
@@ -1283,7 +1277,7 @@ def _v1_link_answers_without_a_current_fact(state: Any) -> bool:
     corrected: set[str] = set()
     for lifecycle in state.evidence.values():
         body = getattr(lifecycle, "evidence", None)
-        if not isinstance(body, dict) or body.get("kind") != "tax.student-loan.relationship-answer":
+        if not isinstance(body, (dict, EvidenceRecord)) or body.get("kind") != "tax.student-loan.relationship-answer":
             continue
         content = body.get("content")
         if not isinstance(content, dict):
@@ -1299,7 +1293,7 @@ def _v1_link_answers_without_a_current_fact(state: Any) -> bool:
     current_ids = compute_currency(state).current_finding_ids
     all_facts = facts_of(state.fact_state, include_displaced=True)
     for finding_id, row in state.findings.items():
-        if not isinstance(row, dict) or finding_id in current_ids or finding_id in corrected:
+        if not isinstance(row, (dict, FindingRecord)) or finding_id in current_ids or finding_id in corrected:
             continue
         fact = all_facts.get(row.get("fact_id", ""))
         if fact is not None and fact.fact_type_id in {FINANCING, STATEMENT_INCLUSION}:

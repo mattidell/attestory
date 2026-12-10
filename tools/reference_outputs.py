@@ -821,7 +821,7 @@ def person_acts(prepared: Acts) -> Json:
             at = max(float(position), start)
             plan.append((at, 2, {"act_id": f"{ids[index + 1]}.member", "kind": "member-transition", "payload": {
                 "family": {"id": family_id}, "scope": scope,
-                "member": {"action": "assert", "finding": finding},
+                "member": {"action": "assert", "finding": finding.to_json()},
                 "successor": {"id": ids[index + 1], "predecessor": ids[index]}}}))
             created_at[ids[index + 1]] = at
             kept.add(fid)
@@ -842,7 +842,7 @@ def person_acts(prepared: Acts) -> Json:
                 dropped["keyed on a retired horizon"] = dropped.get("keyed on a retired horizon", 0) + 1
                 continue
             at = max(at, created_at[horizon.group(1)] + 0.5)
-        plan.append((at, 3, {"act_id": f"{fid}.assert", "kind": "assertion", "payload": {"finding": finding}}))
+        plan.append((at, 3, {"act_id": f"{fid}.assert", "kind": "assertion", "payload": {"finding": finding.to_json()}}))
     # Evidence and contributions the kept findings name (or a kept
     # contribution names) stay at their recorded positions.
     wanted: set[str] = set()

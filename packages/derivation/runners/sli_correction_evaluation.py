@@ -28,7 +28,7 @@ from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 from threading import Event
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from packages.derivation.correction_session import (
     LOAN_COST_QUESTION,
@@ -96,7 +96,7 @@ def _current_loan_cost_target(acts: Sequence[Any], registry: Any, *, borrowing_l
     entities = state.fact_state.entities
     matches: list[tuple[str, str]] = []
     for finding_id, row in state.findings.items():
-        if finding_id not in current_ids or not isinstance(row, dict):
+        if finding_id not in current_ids or not isinstance(row, Mapping):
             continue
         fact = lattice.get(str(row.get("fact_id", "")))
         if fact is None or fact.fact_type_id != _HISTORICAL_FACT_TYPE:

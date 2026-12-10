@@ -61,7 +61,7 @@ def prepare_f1098_statement_review(
     state = project(tuple(copy.deepcopy(row) for row in contents.acts), registry)
     current_ids = compute_currency(state).current_finding_ids
     lattice = facts_of(state.fact_state, include_displaced=True)
-    statement_rows: list[tuple[str, dict[str, Any]]] = []
+    statement_rows: list[tuple[str, Mapping[str, Any]]] = []
     for finding_id, finding in state.findings.items():
         if finding_id not in current_ids:
             continue

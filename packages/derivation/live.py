@@ -42,7 +42,7 @@ from packages.derivation.subject_dispatch import (
 from packages.kernel.currency import CurrencyView
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import Fact
-from packages.kernel.findings import FindingState, companion_registry_for_package, project
+from packages.kernel.findings import FindingRecord, FindingState, companion_registry_for_package, project
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import (
     domain_companion_presence_pairs,
@@ -658,7 +658,7 @@ def _statement_inclusion_applicability(
 
     prefix = f"{STATEMENT_INCLUSION}|"
     if not any(
-        isinstance(row, dict) and str(row.get("fact_id", "")).startswith(prefix)
+        isinstance(row, (dict, FindingRecord)) and str(row.get("fact_id", "")).startswith(prefix)
         for finding_id, row in state.findings.items()
         if finding_id in currency.current_finding_ids
     ):
@@ -750,7 +750,7 @@ def live_coordinate_run(
     currency = compute_currency(state)
     retired_amounts = retired_sale_companions(resolved.package["id"], resolved.package["version"])
     if retired_amounts and any(
-        state.findings[fid]["fact_id"].partition("|")[0] in retired_amounts
+        state.findings[fid].fact_id.partition("|")[0] in retired_amounts
         for fid in currency.current_finding_ids if fid in state.findings
     ):
         return LiveCoordinatorOutcome(

@@ -759,7 +759,7 @@ class TestRealContributionThroughProductionAssociation(unittest.TestCase):
                 confirmed_report_fact_id=confirmed_report_fact_id,
             )
             self.assertEqual(result.terminal_record["phase"], "completed")
-            return result.state.findings["demo.finding.acq.real"]
+            return result.state.findings["demo.finding.acq.real"].to_json()
 
     def test_real_contribution_with_a_named_target_associates_normally(self) -> None:
         r1 = _example("finding.v2.box1-s1.json")

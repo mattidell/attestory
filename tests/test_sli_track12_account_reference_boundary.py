@@ -510,7 +510,7 @@ class AccountReferenceBoundary(unittest.TestCase):
                 if account_finding is not None:
                     target_ids = {account_finding["value"].get("schooling_reference"),
                                   account_finding["value"].get("statement_reference")}
-                    contextual_findings = {finding_id: row for finding_id, row in current_findings.items()
+                    contextual_findings = {finding_id: row.to_json() for finding_id, row in current_findings.items()
                                            if row["fact_id"] in target_ids}
                 saved_doc = capture(
                     run_id=outcome.run_id or "", package=package_pin,

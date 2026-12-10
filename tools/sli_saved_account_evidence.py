@@ -11,6 +11,8 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
+from packages.kernel.findings import EvidenceRecord, FindingRecord
+
 
 FORMAT = "sli-saved-account-evidence.v1"
 
@@ -20,6 +22,8 @@ class SavedEvidenceError(ValueError):
 
 
 def _json_copy(value: Any, label: str) -> Any:
+    if isinstance(value, (FindingRecord, EvidenceRecord)):
+        value = value.to_json()
     try:
         return json.loads(json.dumps(value, sort_keys=True, separators=(",", ":")))
     except (TypeError, ValueError) as exc:
@@ -186,7 +190,8 @@ def capture(
             unresolved.append({"owner_type": "lineage-finding", "owner_id": finding_id,
                                "target": "structured-fact-identity"})
             keys = {}
-        evidence = [evidence_by_id[item] for item in finding.get("evidence_ids", []) if item in evidence_by_id]
+        evidence = [_json_copy(evidence_by_id[item], "lineage evidence")
+                    for item in finding.get("evidence_ids", []) if item in evidence_by_id]
         lineage.append({"finding": finding,
                         "status": "current" if finding_id in current_ids else "displaced",
                         "displacement_reasons": _json_copy((displacement_reasons or {}).get(finding_id, []),
@@ -194,7 +199,7 @@ def capture(
                         "fact": {"fact_id": fact_id, "fact_type_id": keys.get("fact_type_id"),
                                  "bindings": _json_copy(keys.get("bindings", {}), "lineage fact keys"),
                                  "individuated_by": _json_copy(keys.get("individuated_by", []), "lineage individuality")},
-                        "evidence": _json_copy(evidence, "lineage evidence")})
+                        "evidence": evidence})
 
     return {
         "format": FORMAT,
