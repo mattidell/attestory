@@ -16,7 +16,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import subprocess
 import threading
 import unittest
@@ -31,7 +30,6 @@ from tests import core_v1
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track17_relationship_applicability as track17
 import packages.derivation.correction_session as correction_session_mod
-import packages.derivation.live as live_module
 from packages.derivation.correction_session import (
     CorrectionRuntime,
     CorrectionSessionServer,
@@ -73,6 +71,7 @@ from packages.tax.sli_relationship_recording import (
     RelationshipRecordingRefused,
     introduce_borrowing_reference_durably,
 )
+from tests.helpers.lost_responses import lose_first
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -1007,7 +1006,7 @@ class Repair3HonestOutcomes(unittest.TestCase):
         runtime, token, _cedar = self._runtime_with_token()
         refusal = Refusal(reason="demo-refusal", detail="synthetic")
         fake = LiveCoordinatorOutcome(refusal=refusal, output_path=None, run_id="demo", presentation_path=None)
-        with mock.patch.object(correction_session_mod, "live_coordinate_run", return_value=fake):
+        with mock.patch.object(runtime, "coordinate_run", return_value=fake):
             result = runtime.confirm(token, "no")
         self.assertEqual(result.get("outcome"), "saved-not-calculated")
         self.assertIsNotNone(result.get("predecessor_finding_id"))
@@ -1015,7 +1014,7 @@ class Repair3HonestOutcomes(unittest.TestCase):
 
     def test_exception_in_live_coordinate_run_reports_saved_not_calculated(self) -> None:
         runtime, token, _cedar = self._runtime_with_token()
-        with mock.patch.object(correction_session_mod, "live_coordinate_run",
+        with mock.patch.object(runtime, "coordinate_run",
                                side_effect=RuntimeError("synthetic recalculation failure")):
             result = runtime.confirm(token, "no")
         self.assertEqual(result.get("outcome"), "saved-not-calculated")
@@ -1028,7 +1027,7 @@ class Repair3HonestOutcomes(unittest.TestCase):
         bad_path = Path(runtime._repo_root) / "does-not-exist" / "presentation.json"
         fake = LiveCoordinatorOutcome(
             refusal=None, output_path=bad_path, run_id="demo", presentation_path=bad_path)
-        with mock.patch.object(correction_session_mod, "live_coordinate_run", return_value=fake):
+        with mock.patch.object(runtime, "coordinate_run", return_value=fake):
             result = runtime.confirm(token, "no")
         self.assertEqual(result.get("outcome"), "saved-not-calculated")
         self.assertNotEqual(result.get("outcome"), "not-saved")
@@ -1355,7 +1354,7 @@ class _FailFirstRecalculationRuntime(CorrectionRuntime):
                      attempt: int = 0) -> dict[str, Any]:
         if attempt != 0:
             return super()._recalculate(predecessor, successor, attempt=attempt)
-        real = live_module.live_coordinate_run
+        real = self.coordinate_run
 
         def stale_revision(*args: Any, **kwargs: Any) -> Any:
             kwargs["workspace_revision"] = 0
@@ -1364,7 +1363,7 @@ class _FailFirstRecalculationRuntime(CorrectionRuntime):
             self.first_refusal_reason = None if refusal is None else refusal.reason
             return outcome
 
-        with mock.patch.object(correction_session_mod, "live_coordinate_run", stale_revision):
+        with mock.patch.object(self, "coordinate_run", stale_revision):
             return super()._recalculate(predecessor, successor, attempt=attempt)
 
 
@@ -2041,39 +2040,6 @@ class _StaleAfterChooseRuntime(CorrectionRuntime):
         return result
 
 
-_ORIGINAL_DO_POST = correction_session_mod._CorrectionRequestHandler.do_POST
-
-
-def _do_post_dropping_first_confirm_response(self: Any) -> None:
-    """Test-only (Track 1 corrections, correction 3): let the real
-    ``confirm()`` run and durably save server-side, exactly as it would for
-    any other request, then drop the TCP connection before any response
-    byte is written. This is a genuine transport-level failure -- the
-    browser's fetch() call rejects -- not an HTTP error status, and it only
-    ever fires for the first ``/api/confirm`` request this handler class
-    sees; every other request (including a second confirm, if the page
-    were to send one) is served normally."""
-    target = self._target()
-    if (target is not None and target[1] == "api/confirm"
-            and not getattr(self.server, "_confirm_response_dropped", False)):
-        self.server._confirm_response_dropped = True
-        body = self._read_body()
-        if isinstance(body, dict):
-            token, response = body.get("token"), body.get("response")
-            if isinstance(token, str) and isinstance(response, str):
-                try:
-                    self.server.runtime.confirm(token, response)
-                except correction_session_mod.CorrectionSessionError:
-                    pass
-        try:
-            self.connection.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
-        self.close_connection = True
-        return
-    _ORIGINAL_DO_POST(self)
-
-
 @unittest.skipUnless(_NODE and _BROWSER, "needs Node and a local Chrome/Chromium")
 class BrowserIntegration(unittest.TestCase):
     def test_choose_confirm_calculated_shows_before_and_after_explanation(self) -> None:
@@ -2180,10 +2146,8 @@ class BrowserIntegration(unittest.TestCase):
                 saved_run_id="demo.correction.test.shared", seed_acts=acts,
             )
             dist = build_correction_surface(WorkspaceCapability(Path(session_dir) / "L"), repo_root=REPO)
-            with mock.patch.object(correction_session_mod._CorrectionRequestHandler, "do_POST",
-                                   _do_post_dropping_first_confirm_response):
-                with CorrectionSessionServer(runtime, dist) as server:
-                    observed = _drive_page(server.url, "unconfirmed")
+            with CorrectionSessionServer(runtime, dist, alter_response=lose_first("/api/confirm")) as server:
+                observed = _drive_page(server.url, "unconfirmed")
             self.assertEqual(observed, {
                 "complete": True,
                 "outcomeShowsCurrentNo": True,
@@ -2598,7 +2562,7 @@ class RecoveryRuntime(unittest.TestCase):
 
         revision = runtime._log.read().revision
         acts_after = runtime._log.read().acts
-        with mock.patch.object(correction_session_mod, "live_coordinate_run") as run:
+        with mock.patch.object(runtime, "coordinate_run") as run:
             refused = runtime.retry(first_token)
         self.assertFalse(run.called)
         self.assertEqual(refused["outcome"], "refused")
@@ -2750,10 +2714,8 @@ class RecoveryPage(unittest.TestCase):
                 saved_run_id="demo.correction.test.shared", seed_acts=acts,
             )
             dist = build_correction_surface(WorkspaceCapability(Path(session_dir) / "L"), repo_root=REPO)
-            with mock.patch.object(correction_session_mod._CorrectionRequestHandler, "do_POST",
-                                   _do_post_dropping_first_confirm_response):
-                with CorrectionSessionServer(runtime, dist) as server:
-                    observed = _drive_page(server.url, "dropped-not-calculated")
+            with CorrectionSessionServer(runtime, dist, alter_response=lose_first("/api/confirm")) as server:
+                observed = _drive_page(server.url, "dropped-not-calculated")
             self.assertEqual(len(_correction_evidence(runtime._log.read().acts)), 1)
             self.assertEqual(runtime.first_refusal_reason, "ADOPTION_NONE_CURRENT")
         self.assertEqual(observed, {

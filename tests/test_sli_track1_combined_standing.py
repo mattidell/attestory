@@ -17,14 +17,11 @@ import unittest
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
-from unittest import mock
 
 import pytest
 
-import packages.derivation.live as live_module
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.marshal import marshal_live_run_context
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.reference_runner import run_reference
@@ -38,6 +35,7 @@ import tests.test_sli_track5_worksheet_integration as track5
 from tests import core_v1
 from tests.support import act
 from tests.test_form1099g_box1_schedule1_line7 import _attested
+from tests.helpers.live_run_probes import capturing_contexts
 
 pytestmark = pytest.mark.live
 
@@ -635,14 +633,7 @@ class _Ran(track5.Outcome):
 
 def run_v42(acts: tuple[dict[str, Any], ...], run_id: str) -> _Ran:
     """Release resolution on core v1, both runners, saved output reloaded."""
-    captured: list[Any] = []
-
-    def spy(**kwargs: Any) -> Any:
-        marshalled = marshal_live_run_context(**kwargs)
-        captured.append(marshalled._context)
-        return marshalled
-
-    with mock.patch.object(live_module, "marshal_live_run_context", side_effect=spy), \
+    with capturing_contexts() as captured, \
             tempfile.TemporaryDirectory(prefix="sli-track1-live-") as work:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(work) / "workspace"), repo_root=ROOT, authoritative_acts=acts,

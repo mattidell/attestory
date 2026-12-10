@@ -34,14 +34,15 @@ from pathlib import Path, PurePosixPath
 from secrets import token_hex, token_urlsafe
 from threading import Lock, Thread, current_thread
 from time import monotonic
-from typing import Any, Mapping, Protocol, Sequence
+from typing import Any, Callable, Mapping, Protocol, Sequence
 from urllib.parse import urlsplit
 
-from packages.derivation.live import live_coordinate_run
+from packages.derivation.live import LiveCoordinatorOutcome, live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability, bootstrap_workspace
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.production_resolver import PublicationSurface, Refusal, resolve_adopted_surface
 from packages.derivation.records import RecordStream, RecordStreamCorruption
+from packages.derivation.response_seam import ResponseAlteration, send_altered
 from packages.derivation.surface_resolver import ResolvedSurface, resolve_surface_artifact
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
@@ -758,6 +759,11 @@ class CorrectionRuntime:
         self._workspace = bootstrap_workspace(capability, repo_root=repo_root)
         self._log = ActLog(self._workspace.location, self._schemas.registry)
         self._lock = Lock()
+        # Every calculation after the opening one: after a confirmed save, a
+        # retry or calculate(). Tests replace it to make that calculation fail
+        # or return a chosen outcome; initialize(coordinate_run=...) also uses
+        # it for the opening run.
+        self.coordinate_run: Callable[..., LiveCoordinatorOutcome] = live_coordinate_run
         self._seed(seed_acts if seed_acts is not None else load_seed_acts(repo_root))
         try:
             loaded = json.loads(saved_presentation_path.read_text("utf-8"))
@@ -811,6 +817,8 @@ class CorrectionRuntime:
         repo_root: Path,
         state: str = STATE_BASE,
         schemas: DerivationSchemas | None = None,
+        surface_for: Callable[..., PublicationSurface | Refusal] = adopted_core_surface,
+        coordinate_run: Callable[..., LiveCoordinatorOutcome] | None = None,
     ) -> "CorrectionRuntime":
         """Seed a directory that has no log, then calculate its opening result.
 
@@ -819,6 +827,9 @@ class CorrectionRuntime:
         The opening run id and output name stay ``demo.correction.run.initial``
         and ``initial.json``. A directory whose log already exists is refused
         and nothing is written.
+
+        ``surface_for`` and ``coordinate_run`` are test seams: the core lookup
+        and the calculation (opening and later) the runtime uses.
         """
         schemas = schemas or DerivationSchemas()
         install_domain_scoped_supersession(schemas.registry)
@@ -833,12 +844,12 @@ class CorrectionRuntime:
                 raise CorrectionSessionError("correction-fixture-invalid")
             log.append(body, expected_revision=expected)
         contents = log.read()
-        surface = adopted_core_surface(
-            repo_root, contents.acts, contents.revision, schemas=schemas)
+        surface = surface_for(repo_root, contents.acts, contents.revision, schemas=schemas)
         if isinstance(surface, Refusal):
             raise CorrectionSessionError("correction-opening-calculation-refused")
+        coordinate = coordinate_run or live_coordinate_run
         try:
-            outcome = live_coordinate_run(
+            outcome = coordinate(
                 capability, repo_root=repo_root, authoritative_acts=contents.acts,
                 workspace_revision=contents.revision, run_scope=RUN_SCOPE,
                 scope_user=SCOPE_USER, request={"schema": "run-request.v1"},
@@ -855,11 +866,13 @@ class CorrectionRuntime:
             raise CorrectionSessionError("correction-opening-calculation-refused") from exc
         if not isinstance(model, dict):
             raise CorrectionSessionError("correction-opening-calculation-refused")
-        return cls._adopt(
+        runtime = cls._adopt(
             capability, repo_root=repo_root, surface=None, schemas=schemas,
             saved_presentation=model, saved_run_id="demo.correction.run.initial",
             awaiting_calculation=False,
         )
+        runtime.coordinate_run = coordinate
+        return runtime
 
     @classmethod
     def open(
@@ -912,6 +925,7 @@ class CorrectionRuntime:
         self._workspace = bootstrap_workspace(capability, repo_root=repo_root)
         self._log = ActLog(self._workspace.location, self._schemas.registry)
         self._lock = Lock()
+        self.coordinate_run = live_coordinate_run
         self._saved_presentation = saved_presentation
         self._saved_run_id = saved_run_id
         self._is_historical = False
@@ -1289,7 +1303,7 @@ class CorrectionRuntime:
             if surface is None:
                 return {"calculated": False}
             try:
-                outcome = live_coordinate_run(
+                outcome = self.coordinate_run(
                     self._capability, repo_root=self._repo_root, authoritative_acts=acts,
                     workspace_revision=revision, run_scope=self._run_scope,
                     scope_user=self._scope_user, request={"schema": "run-request.v1"},
@@ -1344,7 +1358,7 @@ class CorrectionRuntime:
         if surface is None:
             return saved_not_calculated
         try:
-            run_outcome = live_coordinate_run(
+            run_outcome = self.coordinate_run(
                 self._capability, repo_root=self._repo_root, authoritative_acts=contents.acts,
                 workspace_revision=contents.revision, run_scope=self._run_scope,
                 scope_user=self._scope_user, request={"schema": "run-request.v1"},
@@ -1517,10 +1531,14 @@ class _CorrectionHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 128
 
-    def __init__(self, runtime: CorrectionRuntimeLike, static_root: Path, route: str) -> None:
+    def __init__(
+        self, runtime: CorrectionRuntimeLike, static_root: Path, route: str,
+        alter_response: ResponseAlteration | None = None,
+    ) -> None:
         self.runtime = runtime
         self.static_root = static_root.resolve(strict=True)
         self.route = route.rstrip("/")
+        self.alter_response = alter_response
         self._active_handlers: set[Thread] = set()
         self._active_handlers_lock = Lock()
         super().__init__(("127.0.0.1", 0), _CorrectionRequestHandler)
@@ -1569,6 +1587,8 @@ class _CorrectionRequestHandler(BaseHTTPRequestHandler):
         return
 
     def _json(self, status: int, body: Mapping[str, Any]) -> None:
+        if send_altered(self, self.server.alter_response, status, body):
+            return
         encoded = _canonical_bytes(body)
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -1709,9 +1729,12 @@ class _CorrectionRequestHandler(BaseHTTPRequestHandler):
 class CorrectionSessionServer(AbstractContextManager["CorrectionSessionServer"]):
     """Owned loopback server for one synthetic correction runtime."""
 
-    def __init__(self, runtime: CorrectionRuntimeLike, static_root: Path) -> None:
+    def __init__(
+        self, runtime: CorrectionRuntimeLike, static_root: Path, *, alter_response: ResponseAlteration | None = None,
+    ) -> None:
+        """``alter_response`` may lose or replace an API response (a test seam; see ``response_seam``)."""
         route = f"/correction/{token_urlsafe(32)}"
-        self._http = _CorrectionHTTPServer(runtime, static_root, route)
+        self._http = _CorrectionHTTPServer(runtime, static_root, route, alter_response)
         self._thread = Thread(
             target=self._http.serve_forever, name="synthetic-correction-loopback", daemon=True)
         self._thread.start()

@@ -284,11 +284,12 @@ class SessionOutcomes(unittest.TestCase):
                 self.assertEqual(ws.runtime.calculate(), {"calculated": False})
 
     def test_initialize_refuses_with_the_existing_message_when_no_core_resolves(self) -> None:
+        def no_core(*_args: Any, **_kwargs: Any) -> Refusal:
+            return Refusal("X", "x")
+
         with TemporaryDirectory() as tmp, self.assertRaises(CorrectionSessionError) as ctx:
-            from unittest import mock
-            from packages.derivation import correction_session as cs
-            with mock.patch.object(cs, "adopted_core_surface", return_value=Refusal("X", "x")):
-                CorrectionRuntime.initialize(WorkspaceCapability(Path(tmp) / "L"), repo_root=ROOT)
+            CorrectionRuntime.initialize(
+                WorkspaceCapability(Path(tmp) / "L"), repo_root=ROOT, surface_for=no_core)
         self.assertEqual(str(ctx.exception), "correction-opening-calculation-refused")
 
 

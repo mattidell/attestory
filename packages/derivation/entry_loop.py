@@ -29,12 +29,12 @@ from pathlib import Path, PurePosixPath
 from secrets import token_urlsafe
 from threading import Lock, Thread, current_thread
 from time import monotonic
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from packages.kernel import json_schema
 
-from packages.derivation.live import live_coordinate_run
+from packages.derivation.live import LiveCoordinatorOutcome, live_coordinate_run
 from packages.derivation.live_workspace import (
     WorkspaceCapability,
     bootstrap_workspace,
@@ -46,6 +46,7 @@ from packages.derivation.production_resolver import (
     resolve_adopted_surface,
     select_current_adoption,
 )
+from packages.derivation.response_seam import ResponseAlteration, send_altered
 from packages.derivation.surface_resolver import (
     ResolvedSurface,
     resolve_surface_artifact,
@@ -806,6 +807,9 @@ class SyntheticW2EntryRuntime:
             raise EntryLoopError("entry-core-profile-unsupported")
         self._capability = capability
         self._repo_root = repo_root
+        # The calculation after each save. Tests replace it to make that
+        # calculation fail.
+        self.coordinate_run: Callable[..., LiveCoordinatorOutcome] = live_coordinate_run
         self._seed_profile = seed_profile
         self._schemas = DerivationSchemas()
         self._lock = Lock()
@@ -891,7 +895,7 @@ class SyntheticW2EntryRuntime:
             schemas=self._schemas,
         )
         output_name = f"entry-state-{revision}.json"
-        outcome = live_coordinate_run(
+        outcome = self.coordinate_run(
             self._capability,
             repo_root=self._repo_root,
             authoritative_acts=contents.acts,
@@ -1207,10 +1211,12 @@ class _EntryHTTPServer(ThreadingHTTPServer):
         runtime: SyntheticW2EntryRuntime,
         static_root: Path,
         route: str,
+        alter_response: ResponseAlteration | None = None,
     ) -> None:
         self.runtime = runtime
         self.static_root = static_root.resolve(strict=True)
         self.route = route.rstrip("/")
+        self.alter_response = alter_response
         self._active_handlers: set[Thread] = set()
         self._active_handlers_lock = Lock()
         super().__init__(("127.0.0.1", 0), _EntryRequestHandler)
@@ -1259,6 +1265,8 @@ class _EntryRequestHandler(BaseHTTPRequestHandler):
         return
 
     def _json(self, status: int, body: Mapping[str, Any]) -> None:
+        if send_altered(self, self.server.alter_response, status, body):
+            return
         encoded = _canonical_bytes(body)
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -1374,9 +1382,12 @@ class EntryLoopServer(AbstractContextManager["EntryLoopServer"]):
         self,
         runtime: SyntheticW2EntryRuntime,
         static_root: Path,
+        *,
+        alter_response: ResponseAlteration | None = None,
     ) -> None:
+        """``alter_response`` may lose or replace an API response (a test seam; see ``response_seam``)."""
         route = f"/entry/{token_urlsafe(32)}"
-        self._http = _EntryHTTPServer(runtime, static_root, route)
+        self._http = _EntryHTTPServer(runtime, static_root, route, alter_response)
         self._thread = Thread(
             target=self._http.serve_forever,
             name="synthetic-entry-loopback",

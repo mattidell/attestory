@@ -19,11 +19,9 @@ from pathlib import Path
 import re
 import subprocess
 from typing import Any, cast
-from unittest.mock import patch
 
 import pytest
 
-from packages.derivation import live
 from packages.derivation.live_session import PresentationSessionError, _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import (
@@ -35,6 +33,7 @@ from packages.derivation.runner import Publication, _content_id, _sorted_pins, d
 from tests import core_v1, evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.test_sli_line21_explanation_page import BROWSER
+from tests.helpers.live_run_probes import capturing_presentation_inputs
 
 EVIDENCE = Path(__file__).resolve().parents[1] / (
     "docs/phases/engine-breadth/milestones/f8949-row-codes-evidence"
@@ -67,15 +66,9 @@ HEADING = re.compile(r"Part I{1,2} box ([A-F]) column \(([deg])\)(, code B)?: ")
 def _run_and_build_inputs() -> tuple[tuple[dict[str, Any], Any, bytes, bytes], dict[str, Any]]:
     """The census run, with the inputs the coordinator handed the projector."""
     census = evidence_loader.load(EVIDENCE / "census.py", "census")
-    seen: dict[str, Any] = {}
-
-    def observe(**kwargs: Any) -> Any:
-        seen.update(deepcopy(kwargs))
-        return build_presentation_model(**kwargs)
-
-    with patch.object(live, "build_presentation_model", observe):
+    with capturing_presentation_inputs() as inputs:
         result = census.synthetic_run(core_v1.PACKAGE_VERSION, distinguish_box_b=True)
-    return cast(tuple[dict[str, Any], Any, bytes, bytes], result), seen
+    return cast(tuple[dict[str, Any], Any, bytes, bytes], result), inputs[-1]
 
 
 @pytest.fixture(scope="module")

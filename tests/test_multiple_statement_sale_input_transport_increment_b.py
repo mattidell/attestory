@@ -56,6 +56,7 @@ from tests.test_f1099k_personal_item_sale_track1 import (
     _finish_acts,
     _make_base_acts,
 )
+from tests.helpers.live_run_probes import failing_material
 
 
 @dataclass(frozen=True)
@@ -186,12 +187,8 @@ class MultipleStatementSaleInputTransportIncrementBTests(unittest.TestCase):
             acts = _make_base_acts()
             finish_acts = _finish_acts(acts)
 
-            # Patch _resolved_run_material to raise TransportContractError
-            from unittest.mock import patch
-            with patch(
-                "packages.derivation.live._resolved_run_material",
-                side_effect=TransportContractError("Simulated contract violation"),
-            ):
+            # Turning the resolved package into run material raises TransportContractError
+            with failing_material(TransportContractError("Simulated contract violation")):
                 outcome = live_coordinate_run(
                     capability,
                     repo_root=ROOT,

@@ -14,7 +14,6 @@ import queue
 import re
 import shutil
 import signal
-import socket
 import subprocess
 import sys
 import threading
@@ -27,7 +26,6 @@ from tempfile import TemporaryDirectory
 from typing import Any, Mapping
 from unittest import mock
 
-import packages.derivation.correction_session as correction_session_mod
 from packages.derivation.correction_session import (
     LOAN_COST_FACT_TYPE,
     CorrectionRuntime,
@@ -43,6 +41,7 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import project
 from packages.tax.loader import install_domain_scoped_supersession
+from tests.helpers.lost_responses import lose_first
 
 REPO = Path(__file__).resolve().parent.parent
 _RUNNER = [sys.executable, "-m", "packages.derivation.runners.sli_correction_evaluation"]
@@ -1124,10 +1123,8 @@ class SavedAccountResumption(unittest.TestCase):
             runtime = CorrectionRuntime.open(WorkspaceCapability(workspace), repo_root=REPO)
             dist = build_correction_surface(
                 WorkspaceCapability(workspace), repo_root=REPO, opening_id="demo-dropped-calculate")
-            with mock.patch.object(correction_session_mod._CorrectionRequestHandler, "do_POST",
-                                   _do_post_dropping_first_calculate_response):
-                with CorrectionSessionServer(runtime, dist) as server:
-                    observed = _drive_scenario(server.url, "calculate-dropped", workspace)
+            with CorrectionSessionServer(runtime, dist, alter_response=lose_first("/api/calculate")) as server:
+                observed = _drive_scenario(server.url, "calculate-dropped", workspace)
             self.assertEqual(observed, {
                 "complete": True,
                 "recoveredHeading": True,
@@ -1159,7 +1156,7 @@ class SavedAccountResumption(unittest.TestCase):
             runtime = CorrectionRuntime.open(WorkspaceCapability(workspace), repo_root=REPO)
             dist = build_correction_surface(
                 WorkspaceCapability(workspace), repo_root=REPO, opening_id="demo-refused-calculate")
-            with mock.patch.object(correction_session_mod, "live_coordinate_run",
+            with mock.patch.object(runtime, "coordinate_run",
                                    side_effect=RuntimeError("demo refusal")):
                 with CorrectionSessionServer(runtime, dist) as server:
                     observed = _drive_scenario(server.url, "calculate-refused", workspace)
@@ -1261,30 +1258,6 @@ def _drive_scenario(url: str, scenario: str, workspace: Path, token: str = "") -
 
 def _drive_resume(url: str, token: str, workspace: Path) -> dict[str, Any]:
     return _drive_scenario(url, "resume-completed", workspace, token)
-
-
-_ORIGINAL_DO_POST = correction_session_mod._CorrectionRequestHandler.do_POST
-
-
-def _do_post_dropping_first_calculate_response(self: Any) -> None:
-    """Test-only: let the real ``calculate()`` run to completion server-side,
-    then drop the TCP connection before any response byte is written. The
-    page's fetch() rejects -- a transport failure, not an HTTP status. Only
-    the first ``/api/calculate`` is dropped; a second one, if the page sent
-    it, would be served and counted."""
-    target = self._target()
-    if (target is not None and target[1] == "api/calculate"
-            and not getattr(self.server, "_calculate_response_dropped", False)):
-        self.server._calculate_response_dropped = True
-        self._read_body()
-        self.server.runtime.calculate()
-        try:
-            self.connection.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
-        self.close_connection = True
-        return
-    _ORIGINAL_DO_POST(self)
 
 
 def _completed_run_ids(workspace: Path) -> list[str]:

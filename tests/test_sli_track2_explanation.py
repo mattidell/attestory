@@ -12,11 +12,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, cast
-from unittest import mock
 
 import pytest
 
-import packages.derivation.live as live_module
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track1_combined_standing as track1
 import tests.test_sli_track4_support_chain as track4
@@ -25,12 +23,12 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.marshal import marshal_live_run_context
 from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import run
 from packages.kernel.facts import fact_id_for
 from tests.support import act, demo_entity
+from tests.helpers.live_run_probes import capturing_contexts
 
 pytestmark = pytest.mark.live
 
@@ -51,15 +49,8 @@ DENIED = "tax.us.2025.sli.statement-inclusion-denied"
 
 def _run(ws: track5.Return, name: str) -> track5.Outcome:
     """Core v1, both runners, presentation reloaded, page rendered from that model."""
-    captured: list[Any] = []
-
-    def spy(**kwargs: Any) -> Any:
-        marshalled = marshal_live_run_context(**kwargs)
-        captured.append(marshalled._context)
-        return marshalled
-
     acts = tuple(ws.acts())
-    with mock.patch.object(live_module, "marshal_live_run_context", side_effect=spy), \
+    with capturing_contexts() as captured, \
             tempfile.TemporaryDirectory(prefix="sli-track2-live-") as work:
         capability = WorkspaceCapability(Path(work) / "workspace")
         outcome = live_coordinate_run(

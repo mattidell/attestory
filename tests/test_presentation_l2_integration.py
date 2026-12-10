@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import unittest
-import unittest.mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -37,6 +36,7 @@ from packages.derivation.runner import Publication
 from packages.kernel.findings import EvidenceLifecycle, FindingState
 from tests import core_v1
 from tools import generate_presentation_l2_golden as golden
+from tests.helpers.live_run_probes import failing_presentation
 
 REPO = Path(__file__).resolve().parent.parent
 CONTENT = core_v1.CONTENT
@@ -423,15 +423,10 @@ class CoordinatorIntegration(unittest.TestCase):
         ``live_coordinate_run`` (not only a direct ``build_presentation_model``
         call) must propagate unchanged while leaving neither the reserved
         result nor the reserved presentation artifact behind."""
-        import packages.derivation.live as live_module
-
         acts = golden.canonical_acts()
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with unittest.mock.patch.object(
-                live_module, "build_presentation_model",
-                side_effect=PresentationModelError("synthetic projector rejection"),
-            ):
+            with failing_presentation(PresentationModelError("synthetic projector rejection")):
                 with self.assertRaises(PresentationModelError):
                     live_coordinate_run(
                         WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
