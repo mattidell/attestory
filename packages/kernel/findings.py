@@ -11,7 +11,8 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass, field, replace
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
@@ -114,6 +115,48 @@ class FindingState:
     # beside the membership set it annotates, never a second currency model.
     retraction_acts: dict[str, str] = field(default_factory=dict)
 
+    def _transition(
+        self,
+        *,
+        fact_state: facts.KernelState | None = None,
+        evidence: dict[str, EvidenceLifecycle] | None = None,
+        findings: dict[str, dict[str, Any]] | None = None,
+        contributions: dict[str, dict[str, Any]] | None = None,
+        horizon_state: horizons.HorizonState | None = None,
+        withdrawn_fact_ids: frozenset[str] | None = None,
+        withdrawal_horizons: dict[str, str] | None = None,
+        withdrawal_correspondence: dict[str, str] | None = None,
+        presented_successor_claims: tuple[dict[str, Any], ...] | None = None,
+        retracted_finding_ids: frozenset[str] | None = None,
+        retraction_acts: dict[str, str] | None = None,
+    ) -> FindingState:
+        """Share unchanged fields and carry explicit empty replacements through."""
+        return FindingState(
+            fact_state=self.fact_state if fact_state is None else fact_state,
+            evidence=self.evidence if evidence is None else evidence,
+            findings=self.findings if findings is None else findings,
+            contributions=self.contributions if contributions is None else contributions,
+            horizon_state=self.horizon_state if horizon_state is None else horizon_state,
+            withdrawn_fact_ids=(
+                self.withdrawn_fact_ids if withdrawn_fact_ids is None else withdrawn_fact_ids
+            ),
+            withdrawal_horizons=(
+                self.withdrawal_horizons if withdrawal_horizons is None else withdrawal_horizons
+            ),
+            withdrawal_correspondence=(
+                self.withdrawal_correspondence
+                if withdrawal_correspondence is None else withdrawal_correspondence
+            ),
+            presented_successor_claims=(
+                self.presented_successor_claims
+                if presented_successor_claims is None else presented_successor_claims
+            ),
+            retracted_finding_ids=(
+                self.retracted_finding_ids if retracted_finding_ids is None else retracted_finding_ids
+            ),
+            retraction_acts=self.retraction_acts if retraction_acts is None else retraction_acts,
+        )
+
 
 def initial_state() -> FindingState:
     return FindingState()
@@ -149,7 +192,7 @@ def apply_evidence_submitted(
         raise FindingModelError(f"evidence already exists: {evidence_id}")
     lifecycles = dict(state.evidence)
     lifecycles[evidence_id] = EvidenceLifecycle(evidence=evidence, status="current")
-    return replace(state, evidence=lifecycles)
+    return state._transition(evidence=lifecycles)
 
 
 def apply_evidence_replaced(
@@ -181,7 +224,7 @@ def apply_evidence_replaced(
         status="replaced" if successor_id is not None else "withdrawn",
         successor_id=successor_id,
     )
-    return replace(state, evidence=lifecycles)
+    return state._transition(evidence=lifecycles)
 
 
 _NO_CURRENT_VALUE = object()
@@ -887,12 +930,8 @@ def _apply_assertion(
 
     findings = dict(state.findings)
     findings[finding["id"]] = finding
-    new_state = replace(state, findings=findings)
-    view = _admission_view_if_declared(new_state, registry)
-    _enforce_subset_invariants(new_state, registry, (finding["fact_id"],), view)
-    _enforce_declaration_signal_contradictions(new_state, registry, (finding["fact_id"],), view)
-    _enforce_companion_presence(new_state, registry, (finding["fact_id"],), view)
-    _enforce_companion_equalities(new_state, registry, (finding["fact_id"],), view)
+    new_state = state._transition(findings=findings)
+    _enforce_admission_invariants(new_state, registry, (finding["fact_id"],))
     return new_state
 
 
@@ -917,7 +956,7 @@ def apply_contribution(
         )
     contributions = dict(state.contributions)
     contributions[contribution_id] = contribution
-    return replace(state, contributions=contributions)
+    return state._transition(contributions=contributions)
 
 
 def _horizon_entity(citizen: dict[str, Any]) -> dict[str, Any]:
@@ -957,10 +996,9 @@ def apply_horizon_genesis(
     entities = dict(state.fact_state.entities)
     citizen = horizon_state.horizons[payload["horizon_id"]].horizon
     _introduce_horizon_entity(entities, citizen)
-    return replace(
-        state,
+    return state._transition(
         horizon_state=horizon_state,
-        fact_state=replace(state.fact_state, entities=entities),
+        fact_state=state.fact_state.with_entities(entities),
     )
 
 
@@ -988,10 +1026,9 @@ def apply_family_handover(
         successor_id=succ_id,
     )
 
-    return replace(
-        state,
+    return state._transition(
         horizon_state=horizon_state,
-        fact_state=replace(state.fact_state, entities=entities),
+        fact_state=state.fact_state.with_entities(entities),
     )
 
 
@@ -1135,20 +1172,15 @@ def _apply_member_transition(
         successor_id=payload["successor"]["id"],
     )
 
-    new_state = replace(
-        state,
+    new_state = state._transition(
         horizon_state=horizon_state,
         findings=findings,
         withdrawn_fact_ids=withdrawn,
         withdrawal_horizons=withdrawal_horizons,
         withdrawal_correspondence=withdrawal_correspondence,
-        fact_state=replace(state.fact_state, entities=entities),
+        fact_state=state.fact_state.with_entities(entities),
     )
-    view = _admission_view_if_declared(new_state, registry)
-    _enforce_subset_invariants(new_state, registry, tuple(touched_fact_ids), view)
-    _enforce_declaration_signal_contradictions(new_state, registry, tuple(touched_fact_ids), view)
-    _enforce_companion_presence(new_state, registry, tuple(touched_fact_ids), view)
-    _enforce_companion_equalities(new_state, registry, tuple(touched_fact_ids), view)
+    _enforce_admission_invariants(new_state, registry, tuple(touched_fact_ids))
     return new_state
 
 
@@ -1449,8 +1481,7 @@ def _apply_migration_adoption(
     new_fact_state = facts.apply_migration_adoption(
         state.fact_state, payload, registry
     )
-    return replace(
-        state,
+    return state._transition(
         fact_state=new_fact_state,
         presented_successor_claims=state.presented_successor_claims + claims,
     )
@@ -1491,13 +1522,8 @@ def _retraction_refused_by_supersession_policy(
     )
 
 
-# The four admission enforcers ``apply_assertion`` runs after recording a
-# finding. A retraction runs the identical four over the prospective
-# post-retraction state (T0-C): the kernel already decides that a declared
-# companion may not be left unanswered, so an act that *ends* an answer must
-# land inside the same admissible-state set as an act that supplies one.
-# These are reused, never reimplemented -- a second copy of an enforcer's
-# predicate would be a second contract, free to drift from this one.
+# An act that ends an answer must land inside the same admissible-state set
+# as an assertion or member transition that supplies one.
 _ADMISSION_ENFORCERS = (
     _enforce_subset_invariants,
     _enforce_declaration_signal_contradictions,
@@ -1506,32 +1532,45 @@ _ADMISSION_ENFORCERS = (
 )
 
 
-def _refuse_retraction_violating_admission_invariants(
+AdmissionEnforcer = Callable[[FindingState, SchemaRegistry, tuple[str, ...], Any], None]
+BeforeAdmissionEnforcer = Callable[
+    [AdmissionEnforcer, FindingState, SchemaRegistry, tuple[str, ...]], None
+]
+_BEFORE_ADMISSION_ENFORCER: ContextVar[BeforeAdmissionEnforcer | None] = ContextVar(
+    "before_admission_enforcer", default=None,
+)
+
+
+@contextmanager
+def observing_admission(before_enforcer: BeforeAdmissionEnforcer) -> Iterator[None]:
+    """Observe enforcers in this scope, including under selected registry copies."""
+    token = _BEFORE_ADMISSION_ENFORCER.set(before_enforcer)
+    try:
+        yield
+    finally:
+        _BEFORE_ADMISSION_ENFORCER.reset(token)
+
+
+def _enforce_admission_invariants(
     prospective: FindingState,
     registry: SchemaRegistry,
-    finding_id: str,
-    fact_id: str,
+    touched_fact_ids: tuple[str, ...],
+    *,
+    retracted_finding_id: str | None = None,
 ) -> None:
-    """Sixth refusal: refuse a retraction whose resulting state violates any
-    declared admission invariant.
-
-    The enforcers already run against a fully-updated successor state and
-    read current values through ``_current_value_for_fact``, the single
-    current-standing path, so handing them the prospective post-retraction
-    state is all that is required -- no enforcer changes, and no predicate
-    is restated here. Their own messages already name the violated
-    invariant, so they are carried through verbatim rather than
-    paraphrased. One shared view is computed for the prospective state
-    (if any enforcer has something declared to check) rather than one per
-    enforcer.
-    """
+    """Check the prospective state in order with one shared currency view."""
     view = _admission_view_if_declared(prospective, registry)
+    before_enforcer = _BEFORE_ADMISSION_ENFORCER.get()
     for enforce in _ADMISSION_ENFORCERS:
+        if before_enforcer is not None:
+            before_enforcer(enforce, prospective, registry, touched_fact_ids)
         try:
-            enforce(prospective, registry, (fact_id,), view)
+            enforce(prospective, registry, touched_fact_ids, view)
         except FindingModelError as exc:
+            if retracted_finding_id is None:
+                raise
             raise FindingModelError(
-                f"cannot retract finding {finding_id}: ending this answer would "
+                f"cannot retract finding {retracted_finding_id}: ending this answer would "
                 f"leave a state no assertion could create -- {exc}"
             ) from exc
 
@@ -1618,13 +1657,12 @@ def apply_finding_retracted(
 
     retraction_acts = dict(state.retraction_acts)
     retraction_acts[finding_id] = act_id
-    prospective = replace(
-        state,
+    prospective = state._transition(
         retracted_finding_ids=state.retracted_finding_ids | {finding_id},
         retraction_acts=retraction_acts,
     )
-    _refuse_retraction_violating_admission_invariants(
-        prospective, registry, finding_id, fact_id
+    _enforce_admission_invariants(
+        prospective, registry, (fact_id,), retracted_finding_id=finding_id,
     )
     return prospective
 
@@ -1668,8 +1706,7 @@ def apply_act(
     if kind not in KERNEL_ACT_KINDS:
         return state  # not a kernel act; another family projects it
     if kind in _FACT_ACT_KINDS:
-        return replace(
-            state,
+        return state._transition(
             fact_state=facts.apply_act(state.fact_state, act, registry),
         )
     if kind in _ACT_SCOPED_APPLIERS:
@@ -1698,6 +1735,20 @@ def _apply_project_act(
 
 RegistrySelector = Callable[[Sequence[dict[str, Any]], SchemaRegistry], SchemaRegistry]
 AfterFoldAct = Callable[[dict[str, Any], FindingState], None]
+AfterProjection = Callable[[tuple[dict[str, Any], ...], SchemaRegistry, FindingState], None]
+_AFTER_PROJECTION: ContextVar[AfterProjection | None] = ContextVar(
+    "after_projection", default=None,
+)
+
+
+@contextmanager
+def observing_projections(after_projection: AfterProjection) -> Iterator[None]:
+    """Observe each completed ``project`` with its caller's inputs and exact result."""
+    token = _AFTER_PROJECTION.set(after_projection)
+    try:
+        yield
+    finally:
+        _AFTER_PROJECTION.reset(token)
 
 
 class FoldSession:
@@ -1756,7 +1807,11 @@ def project(
     after_act: AfterFoldAct | None = None,
 ) -> FindingState:
     with fold_session(full_rebuild=full_rebuild, after_act=after_act) as fold:
-        return fold.project(acts, select_registry(acts, registry))
+        state = fold.project(acts, select_registry(acts, registry))
+    after_projection = _AFTER_PROJECTION.get()
+    if after_projection is not None:
+        after_projection(acts, registry, state)
+    return state
 
 
 def evidentiary_standing(state: FindingState) -> dict[str, FindingStanding]:

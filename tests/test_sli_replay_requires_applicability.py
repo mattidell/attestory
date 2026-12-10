@@ -16,27 +16,28 @@ from __future__ import annotations
 import json
 import copy
 import unittest
+from collections.abc import Mapping, Sequence
 from typing import Any
-from unittest import mock
 
 import pytest
 
-import packages.derivation.live as live_module
 from packages.derivation.live import (
     LiveRunError,
+    LiveRunObserver,
     _resolve_run_authorization,
     _resolved_run_material,
     _statement_inclusion_applicability,
     live_run,
+    observing_live_runs,
 )
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.marshal import ClaimApplicabilityMissing, marshal_run_context
 from packages.derivation.package_validation import validate_package
 from packages.derivation.runner import run
-from packages.kernel.currency import compute_currency
-import packages.kernel.facts as kernel_facts
-from packages.kernel.findings import project
-import packages.tax.sli_relationship_recording as sli_recording
+from packages.kernel.currency import CurrencyView, compute_currency, observing_currency
+from packages.kernel.facts import Fact, KernelState, LatticeObserver, observing_lattices
+from packages.kernel.findings import FindingState, observing_projections, project
+from packages.kernel.schema_registry import SchemaRegistry
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
 
@@ -167,92 +168,75 @@ class LiveCoordinateApplicabilityReuse(unittest.TestCase):
             acts = ws.acts()
             original_acts = copy.deepcopy(acts)
 
-            real_coordinator = getattr(t5, "live_coordinate_run")
-            real_live_project = getattr(live_module, "project")
-            real_recording_project = getattr(sli_recording, "project")
-            real_live_currency = getattr(live_module, "compute_currency")
-            real_facts_of = kernel_facts.facts_of
-            real_current = sli_recording._current
-            real_shared = sli_recording._claim_applicability_from_current
-            project_calls: list[tuple[Any, Any, Any]] = []
-            currency_calls: list[tuple[Any, Any]] = []
-            lattice_calls: list[tuple[Any, Any, dict[str, Any]]] = []
-            shared_calls: list[tuple[Any, Any, Any, Any, Any, Any]] = []
-            coordinator_results: list[Any] = []
+            project_calls: list[tuple[tuple[dict[str, Any], ...], SchemaRegistry, FindingState]] = []
+            currency_calls: list[tuple[FindingState, CurrencyView]] = []
+            lattice_calls: list[tuple[KernelState, Mapping[str, Fact], bool]] = []
+            # Admission during the fold and marshalling after the handoff can
+            # legitimately read the same state. Count only the handoff's reads.
+            completed_full_project = False
+            handoffs: list[tuple[
+                Sequence[dict[str, Any]], SchemaRegistry, FindingState,
+                CurrencyView, Mapping[str, Fact], list[dict[str, str]],
+            ]] = []
 
-            def live_project_spy(projected_acts: Any, registry: Any) -> Any:
-                state = real_live_project(projected_acts, registry)
+            def record_project(
+                projected_acts: tuple[dict[str, Any], ...], registry: SchemaRegistry,
+                state: FindingState,
+            ) -> None:
+                nonlocal completed_full_project
                 project_calls.append((projected_acts, registry, state))
-                return state
+                if projected_acts == acts:
+                    completed_full_project = True
 
-            def recording_project_spy(projected_acts: Any, registry: Any) -> Any:
-                state = real_recording_project(projected_acts, registry)
-                project_calls.append((projected_acts, registry, state))
-                return state
+            def record_currency(state: FindingState, view: CurrencyView) -> None:
+                if completed_full_project and not handoffs:
+                    currency_calls.append((state, view))
 
-            def currency_spy(state: Any) -> Any:
-                currency = real_live_currency(state)
-                currency_calls.append((state, currency))
-                return currency
+            class Lattices(LatticeObserver):
+                def on_public_read(
+                    self, state: KernelState, lattice: Mapping[str, Fact], *, include_displaced: bool,
+                ) -> None:
+                    if completed_full_project and not handoffs:
+                        lattice_calls.append((state, lattice, include_displaced))
 
-            def facts_spy(fact_state: Any, **kwargs: Any) -> Any:
-                lattice = real_facts_of(fact_state, **kwargs)
-                lattice_calls.append((fact_state, lattice, kwargs))
-                return lattice
+            class Applicability(LiveRunObserver):
+                def statement_inclusion_applicability(
+                    self, acts: Sequence[dict[str, Any]], registry: SchemaRegistry,
+                    state: FindingState, currency: CurrencyView, lattice: Mapping[str, Fact],
+                    readings: list[dict[str, str]],
+                ) -> None:
+                    handoffs.append((acts, registry, state, currency, lattice, readings))
 
-            def shared_spy(
-                row_acts: Any, registry: Any, state: Any, currency: Any, lattice: Any,
-            ) -> Any:
-                rows = real_shared(row_acts, registry, state, currency, lattice)
-                shared_calls.append((row_acts, registry, state, currency, lattice, rows))
-                return rows
-
-            def coordinator_spy(*args: Any, **kwargs: Any) -> Any:
-                with (
-                    mock.patch.object(live_module, "project", side_effect=live_project_spy),
-                    mock.patch.object(sli_recording, "project", side_effect=recording_project_spy),
-                    mock.patch.object(live_module, "compute_currency", side_effect=currency_spy),
-                    mock.patch.object(kernel_facts, "facts_of", side_effect=facts_spy),
-                    mock.patch.object(sli_recording, "_current", wraps=real_current) as current_read,
-                    mock.patch.object(
-                        sli_recording, "_claim_applicability_from_current", side_effect=shared_spy,
-                    ),
-                ):
-                    result = real_coordinator(*args, **kwargs)
-                self.assertEqual(current_read.call_count, 0)
-                coordinator_results.append(result)
-                return result
-
-            with mock.patch.object(t5, "live_coordinate_run", side_effect=coordinator_spy):
+            with (
+                observing_projections(record_project), observing_currency(record_currency),
+                observing_lattices(Lattices()), observing_live_runs(Applicability()),
+            ):
                 outcome = t5.run_live(acts, "demo.run.replay-requires.live-reuse")
 
             self.assertEqual(acts, original_acts)
-            self.assertEqual(len(shared_calls), 1)
-            self.assertEqual(len(coordinator_results), 1)
-            row_acts, registry, state, currency, lattice, rows = shared_calls[0]
-            matching_full_projects = [
-                (projected_acts, projected_registry, projected_state)
-                for projected_acts, projected_registry, projected_state in project_calls
-                if len(projected_acts) == len(acts) and list(projected_acts) == list(acts)
-            ]
+            self.assertEqual(len(handoffs), 1)
+            row_acts, registry, state, currency, lattice, rows = handoffs[0]
+            # The cold tax reader always projects the complete input too.
+            # Historical admission checks may legitimately fold shorter prefixes.
+            matching_full_projects = [call for call in project_calls if call[0] == acts]
             self.assertEqual(len(matching_full_projects), 1)
             projected_acts, projected_registry, projected_state = matching_full_projects[0]
             self.assertIs(row_acts, projected_acts)
             self.assertIs(registry, projected_registry)
             self.assertIs(state, projected_state)
-            self.assertTrue(any(currency_state is state and run_currency is currency
-                                for currency_state, run_currency in currency_calls))
-            state_lattices = [call for call in lattice_calls
-                              if call[0] is state.fact_state and not call[2] and call[1] is lattice]
+            state_views = [view for source, view in currency_calls if source is state]
+            self.assertEqual(len(state_views), 1)
+            self.assertIs(state_views[0], currency)
+            state_lattices = [view for source, view, displaced in lattice_calls
+                              if source is state.fact_state and not displaced]
             self.assertEqual(len(state_lattices), 1)
-            self.assertEqual(sum(1 for call in project_calls
-                                 if len(call[0]) == len(acts) and list(call[0]) == list(acts)), 1)
+            self.assertIs(state_lattices[0], lattice)
             inclusion_rows = [row for row in rows if row["relationship_type"] == T4.INCL]
             self.assertEqual(len(inclusion_rows), 1)
             current_inclusion_ids = [
                 finding_id for finding_id, finding in state.findings.items()
                 if finding_id in currency.current_finding_ids
-                and lattice.get(finding.get("fact_id")) is not None
+                and lattice.get(finding.get("fact_id", "")) is not None
                 and lattice[finding["fact_id"]].fact_type_id == T4.INCL
             ]
             self.assertEqual(len(current_inclusion_ids), 1)
@@ -262,13 +246,8 @@ class LiveCoordinateApplicabilityReuse(unittest.TestCase):
                 "source_fact_id": ws.statement["cedar"],
                 "applicability": "unresolved-applicability",
             })
-            coordinator_standing = {
-                str(publication.finding["symbol"]).partition("|")[2]:
-                    str(publication.finding["value"])
-                for publication in coordinator_results[0].publications
-                if str(publication.finding["symbol"]).partition("|")[0] == t5.STANDING
-            }
-            self.assertEqual(coordinator_standing,
+            # run_live checks that the coordinator published these exact findings.
+            self.assertEqual(t5.published(outcome.forward, t5.STANDING),
                              {ws.statement["cedar"]: "applicability-unestablished"})
             self.assertEqual(outcome.line21["disposition"], "blocked")
 

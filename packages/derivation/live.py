@@ -41,7 +41,9 @@ from packages.derivation.subject_dispatch import (
 )
 from packages.kernel.currency import CurrencyView
 from packages.kernel.currency import compute_currency
+from packages.kernel.facts import Fact
 from packages.kernel.findings import FindingState, companion_registry_for_package, project
+from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import (
     domain_companion_presence_pairs,
     install_domain_companion_equalities,
@@ -70,6 +72,12 @@ class LiveRunObserver:
 
     def before_material(self, resolved: ResolvedGraph) -> None:
         """Called before the resolved package is turned into run material."""
+
+    def statement_inclusion_applicability(
+        self, acts: Sequence[dict[str, Any]], registry: SchemaRegistry, state: FindingState,
+        currency: CurrencyView, lattice: Mapping[str, Fact], readings: list[dict[str, str]],
+    ) -> None:
+        """See the exact inputs and readings at the statement applicability handoff."""
 
     def mortgage_payment_applicability(self, readings: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """The comparison readings the run will marshal; may return others."""
@@ -630,7 +638,7 @@ def _resolved_run_material(
 
 def _statement_inclusion_applicability(
     acts: Sequence[dict[str, Any]],
-    registry: Any,
+    registry: SchemaRegistry,
     state: FindingState,
     currency: CurrencyView,
 ) -> list[dict[str, str]]:
@@ -656,7 +664,9 @@ def _statement_inclusion_applicability(
     ):
         return []
     lattice = facts_of(state.fact_state)
-    return _claim_applicability_from_current(acts, registry, state, currency, lattice)
+    readings = _claim_applicability_from_current(acts, registry, state, currency, lattice)
+    _observer.statement_inclusion_applicability(acts, registry, state, currency, lattice, readings)
+    return readings
 
 
 def _mortgage_payment_comparison_applicability(

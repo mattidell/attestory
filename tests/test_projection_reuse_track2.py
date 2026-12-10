@@ -8,10 +8,7 @@ state that disagrees with a fresh fold of what was actually committed.
 ``findings.project`` itself is unchanged by this track, so that independent
 fold is a faithful reference.
 
-Call-count checks wrap each module's own ``project`` binding (the same
-technique ``temp/projection-reuse/measure_p0.py`` uses) for the duration of
-one operation and assert the count dropped to the one necessarily-cold fold
-that remains.
+Call-count checks observe completed projections within a single operation.
 """
 from __future__ import annotations
 
@@ -20,19 +17,16 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Callable
-from unittest.mock import patch
 
 import pytest
 
-import packages.derivation.correction_session as cs
-import packages.tax.f1099k_statement_recording as f1099k_rec
-import packages.tax.f1099k_statement_review as f1099k_review
 import packages.tax.sli_relationship_recording as sli_rec
 import packages.tax.sli_relationship_review as sli_review
 from packages.derivation.correction_session import _entity_label, _opened_loan_answers
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.act_log import ActLog
-from packages.kernel.findings import project
+from packages.kernel.findings import FindingState, observing_projections, project
+from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.f1099k_statement_recording import (
     _ensure_bundles,
     record_f1099k_statement_durably,
@@ -53,16 +47,15 @@ CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
 USER = "demo.taxpayer"
 
 
-def _project_call_count(module: Any, call: Callable[[], Any]) -> tuple[Any, list[int]]:
-    """Run ``call`` with ``module.project`` wrapped; return (result, per-call act counts)."""
-    original = module.project
-    calls: list[int] = []
+def _observe_projections(
+    call: Callable[[], Any],
+) -> tuple[Any, list[tuple[dict[str, Any], ...]]]:
+    calls: list[tuple[dict[str, Any], ...]] = []
 
-    def wrapped(acts: Any, registry: Any) -> Any:
-        calls.append(len(tuple(acts)))
-        return original(acts, registry)
+    def record(acts: tuple[dict[str, Any], ...], _registry: SchemaRegistry, _state: FindingState) -> None:
+        calls.append(acts)
 
-    with patch.object(module, "project", wrapped):
+    with observing_projections(record):
         result = call()
     return result, calls
 
@@ -146,7 +139,7 @@ class F1099KReuseTests(unittest.TestCase):
         # Before Track 2: _ensure_bundles's own fold, the caller's re-fold
         # right after it, and _commit's post-write fold -- three. After:
         # only _ensure_bundles's own (necessarily cold) fold.
-        _result, calls = _project_call_count(f1099k_rec, self._record)
+        _result, calls = _observe_projections(self._record)
         self.assertEqual(len(calls), 1)
 
     def test_save_review_reuses_prepare_review_fold_across_modules(self) -> None:
@@ -166,11 +159,10 @@ class F1099KReuseTests(unittest.TestCase):
                 actor=USER, at="2026-10-21T00:02:00Z",
             )
 
-        result, record_calls = _project_call_count(f1099k_rec, _call)
-        # Bundles are already adopted (from the first record), and the
-        # review's own fold -- in the other module -- is reused throughout:
-        # zero folds left inside f1099k_statement_recording for this call.
-        self.assertEqual(len(record_calls), 0)
+        before = self.log.read()
+        result, calls = _observe_projections(_call)
+        # The review's fold of the saved prefix is reused throughout recording.
+        self.assertEqual(calls, [before.acts])
         fresh = project(self.log.read().acts, self.registry)
         self.assertEqual(result["state"], fresh)
 
@@ -185,7 +177,7 @@ class F1099KReuseTests(unittest.TestCase):
                 shown_at="2026-10-21T00:03:00Z", statement_keys=keys,
             )
 
-        result, calls = _project_call_count(f1099k_review, _call)
+        result, calls = _observe_projections(_call)
         self.assertEqual(len(calls), 1)
         self.assertEqual(result["statement"]["box1a"], 880.0)
 
@@ -236,7 +228,7 @@ class SLIReuseTests(unittest.TestCase):
             # five. After: _stage_relationship_v2_adoption's own fold (the
             # first, necessarily cold, bundle check) plus that same untouched
             # enrollment-follows-schooling fold -- two.
-            _result, calls = _project_call_count(sli_rec, _call)
+            _result, calls = _observe_projections(_call)
             self.assertEqual(len(calls), 2)
 
     def test_correct_borrowing_answer_reuses_state_without_extra_fold(self) -> None:
@@ -260,7 +252,7 @@ class SLIReuseTests(unittest.TestCase):
             # _stage_relationship_v2_adoption (a no-op check) plus the
             # untouched enrollment-follows-schooling fold inside
             # _commit_save -- two.
-            result, calls = _project_call_count(sli_rec, _call)
+            result, calls = _observe_projections(_call)
             self.assertEqual(len(calls), 2)
             fresh = project(log.read().acts, registry)
             self.assertEqual(result["state"], fresh)
@@ -311,8 +303,8 @@ class CorrectionSessionReuseTests(unittest.TestCase):
                 actor=USER, at="2026-10-21T00:00:02Z",
             )
             contents = log.read()
-            result, calls = _project_call_count(cs, lambda: _opened_loan_answers(contents, registry))
-            self.assertEqual(len(calls), 1)
+            result, calls = _observe_projections(lambda: _opened_loan_answers(contents, registry))
+            self.assertEqual(calls, [contents.acts])
             [row] = result
             self.assertEqual(row["borrowing_label"], "Borrowing a")
 

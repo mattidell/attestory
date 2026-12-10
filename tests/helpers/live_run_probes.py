@@ -8,11 +8,15 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from copy import deepcopy
-from typing import Any, Callable, Iterator, Mapping
+from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from packages.derivation.live import LiveRunObserver, current_live_run_observer, observing_live_runs
 from packages.derivation.production_resolver import ResolvedGraph
 from packages.derivation.runner import RunContext
+from packages.kernel.currency import CurrencyView
+from packages.kernel.facts import Fact
+from packages.kernel.findings import FindingState
+from packages.kernel.schema_registry import SchemaRegistry
 
 
 class _Passing(LiveRunObserver):
@@ -21,6 +25,12 @@ class _Passing(LiveRunObserver):
 
     def before_material(self, resolved: ResolvedGraph) -> None:
         self.inner.before_material(resolved)
+
+    def statement_inclusion_applicability(
+        self, acts: Sequence[dict[str, Any]], registry: SchemaRegistry, state: FindingState,
+        currency: CurrencyView, lattice: Mapping[str, Fact], readings: list[dict[str, str]],
+    ) -> None:
+        self.inner.statement_inclusion_applicability(acts, registry, state, currency, lattice, readings)
 
     def mortgage_payment_applicability(self, readings: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return self.inner.mortgage_payment_applicability(readings)

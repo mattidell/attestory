@@ -116,7 +116,8 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
         )
 
     def test_populated_history_is_excluded_from_state_value_and_copies(self) -> None:
-        state = self._adopt(initial_state(), demo_fact_type_rate_choice())
+        declaration = demo_fact_type_rate_choice()
+        state = self._adopt(initial_state(), declaration)
         state = replace(state, adopted_migrations=({"id": "demo.migration", "rows": []},))
         value = state.__getstate__()
         display = repr(state)
@@ -135,7 +136,8 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
         self.assertEqual(repr(state), display)
 
         shallow, deep, replaced = copy(state), deepcopy(state), replace(state)
-        for copied in (shallow, deep, replaced):
+        readopted = self._adopt(state, declaration)
+        for copied in (shallow, deep, replaced, readopted):
             self.assertIsNot(copied, state)
             self.assertIsNone(copied._historical)
             self.assertEqual(copied, state)
