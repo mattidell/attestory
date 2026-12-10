@@ -327,8 +327,13 @@ flowchart TD
 1. Inventory all `mock.patch` / `patch.object` / `monkeypatch` calls in `tests/` targeting `packages/kernel/` and `packages/derivation/` (including `ActLog._write_pending_line`, `ActLog.append_batch`, `os.replace`, `validate_package`, `currency._historical_lattice_for_currency`, `marshal_live_run_context`, `_closure_question_reasons`).
 2. Replace patches with small, explicit optional seams (e.g., an optional atomic-commit/write hook on `ActLog` for crash-interruption tests, optional validator/observer protocols at boundary entry points) while keeping default production call sites unchanged.
 
+**Inventory (2026-12-09):** 84 call sites, 38 targets, 31 modules, in three groups:
+- **A. Save interruptions (15 sites):** `ActLog` writes and the commit rename. Done in the first PR: `act_log.SaveObserver` / `observing_saves`, with the faults in `tests/helpers/act_log_faults.py`.
+- **B. Kernel memo internals (~26 sites, mostly `tests/test_incremental_lattice.py` and the lattice-reuse tests):** `_HISTORICAL_LATTICES`, `_replay_lattices`, `_CurrentLatticeHolder.for_state`, counting `Fact`, `facts_of`, `_project_fact_lattice`, `check_schema`, `_apply_project_act`, `companion_registry_in_force`, `_historical_lattice_for_currency`. These test the lattice memo that Stage 6A replaces, so they move to Stage 6A and are rewritten against its new design rather than given seams now.
+- **C. Everything else (~43 sites):** in derivation, `live_coordinate_run` in the correction session and entry loop, request-handler response drops, `marshal_live_run_context` and `build_presentation_model` spies, explanation-builder faults, `validate_package` / `citizen_checksum` / `_MEMBER_CACHE_LIMIT`; in the kernel outside the memo, `act_log.enforce_new_write_invariants` (a spy that the new-write step runs), `findings._ADMISSION_ENFORCERS` and the enforcers it names, and `currency.compute_currency` (the mortgage ordering test). Second PR.
+
 **Verification / Exit Criteria:**
-- Zero `mock.patch` / `patch.object` calls targeting internal symbols of `packages/kernel/` or the hot core of `packages/derivation/`.
+- Zero `mock.patch` / `patch.object` calls targeting internal symbols of `packages/derivation/` or of `packages/kernel/` outside the group B memo tests, which Stage 6A takes.
 - Full CI green.
 
 ---
@@ -343,6 +348,7 @@ flowchart TD
    - Replace reflection-based `dataclasses.replace(state, ...)` in fold loops (`packages/kernel/facts.py`, `packages/kernel/findings.py`) with direct copy/transition methods.
    - Parse validated JSON dicts (`fact_type`, `entity`, `finding`, `evidence`) *once* at admission into typed slotted records (retaining raw payloads only where serialization/audit requires them); update `_project_fact_lattice` and `packages/kernel/currency.py` to read typed fields instead of string-keyed dicts.
    - Stop rebuilding lattice metadata on every view: `_lattice_metadata` (`packages/kernel/facts.py`) copies every fact-type declaration and current entity per `view` call (32,110 calls in one profiled mortgage test), the largest remaining test cost after PR #365. Rebuild only when declarations or entities change, keeping the guarantee its docstring protects (callers that mutate nested dictionaries cannot change a cached view).
+   - Rewrite the lattice-memo tests (Stage 5's group B: `tests/test_incremental_lattice.py`, the lattice-reuse tests) against the new memo through an explicit seam, not `mock.patch` on its internals.
    - Replace `weakref.ref(KernelState)` in `_HistoricalLatticeMemo` (`packages/kernel/facts.py`) with a non-weakref design (explicit bounded cache or fold-scoped holder) so `KernelState` is `mypyc`-compatible.
 2. **Stage 6B — Derivation Typing & Monolith Split (`packages/derivation/`):**
    - Immediately after `DerivationSchemas` validates a citizen against its published schema, parse it *once* into a closed union of slotted dataclasses (`ParsedRuleArtifact`, `ParsedAttachmentRule`, `RefExpr`, `CollectExpr`, `CompareExpr`, etc.).
