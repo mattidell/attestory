@@ -5,8 +5,8 @@ from __future__ import annotations
 import dataclasses
 import tempfile
 import unittest
+from collections.abc import Mapping
 from pathlib import Path
-from unittest.mock import patch
 from typing import Any
 
 from packages.kernel import facts
@@ -29,6 +29,30 @@ from tests.support import (
     demo_payment_fact_id,
     registry_with_demo_kinds,
 )
+
+
+class _LatticeCounts(facts.LatticeObserver):
+    def __init__(self) -> None:
+        self.public_reads: list[Mapping[str, facts.Fact]] = []
+        self.full_builds: list[bool] = []
+        self.metadata_rebuilds: list[tuple[bool, bool, bool]] = []
+        self.delta_updates: list[tuple[bool, int]] = []
+
+    def on_public_read(
+        self, state: facts.KernelState, lattice: Mapping[str, facts.Fact], *, include_displaced: bool
+    ) -> None:
+        self.public_reads.append(lattice)
+
+    def on_full_build(self, state: facts.KernelState, *, include_displaced: bool) -> None:
+        self.full_builds.append(include_displaced)
+
+    def on_metadata_rebuild(
+        self, state: facts.KernelState, *, include_displaced: bool, declarations: bool, entities: bool
+    ) -> None:
+        self.metadata_rebuilds.append((include_displaced, declarations, entities))
+
+    def on_delta_facts(self, count: int, *, include_displaced: bool) -> None:
+        self.delta_updates.append((include_displaced, count))
 
 
 class ProjectionLatticeReuse(unittest.TestCase):
@@ -59,23 +83,13 @@ class ProjectionLatticeReuse(unittest.TestCase):
             )
             for i in range(6)
         )
-        original = facts.facts_of
-        builds = 0
-
-        def counted(
-            state: facts.KernelState, *, include_displaced: bool = False
-        ) -> dict[str, facts.Fact]:
-            nonlocal builds
-            builds += 1
-            return original(state, include_displaced=include_displaced)
-
-        with patch.object(facts, "facts_of", side_effect=counted), \
-                patch.object(facts, "Fact", wraps=facts.Fact) as constructed:
+        with facts.observing_lattices(_LatticeCounts()) as observed:
             optimized = project(rows, self.registry)
         # Replay now uses a private delta view, not the public dictionary path.
         # Both demo Facts are constructed once despite six assertions.
-        self.assertEqual(builds, 0)
-        self.assertEqual(constructed.call_count, 2)
+        self.assertEqual(observed.public_reads, [])
+        self.assertEqual(observed.full_builds, [])
+        self.assertEqual(sum(count for _, count in observed.delta_updates), 2)
         cold = self.uncached_fold(rows)
         self.assertEqual(optimized, cold)
         self.assertEqual(compute_currency(optimized), compute_currency(cold))
@@ -83,19 +97,55 @@ class ProjectionLatticeReuse(unittest.TestCase):
     def test_direct_public_applier_remains_uncached(self) -> None:
         state = self.uncached_fold(self.base())
         row = act(3, "assertion", {"finding": demo_finding()})
-        original = facts.facts_of
-        builds = 0
-
-        def counted(
-            state: facts.KernelState, *, include_displaced: bool = False
-        ) -> dict[str, facts.Fact]:
-            nonlocal builds
-            builds += 1
-            return original(state, include_displaced=include_displaced)
-
-        with patch.object(facts, "facts_of", side_effect=counted):
+        with facts.observing_lattices(_LatticeCounts()) as observed:
             apply_act(state, row, self.registry)
-        self.assertEqual(builds, 2)
+        self.assertEqual(len(observed.public_reads), 2)
+
+    def test_public_reads_expose_exact_dictionary_on_builds_and_hits(self) -> None:
+        state = self.uncached_fold(self.base()).fact_state
+        with facts.observing_lattices(_LatticeCounts()) as observed:
+            current = facts.facts_of(state)
+            historical = facts.facts_of(state, include_displaced=True)
+            fresh = facts.facts_of(state)
+            reused = facts.facts_of(state, include_displaced=True)
+        self.assertEqual(observed.full_builds, [False, True, False])
+        self.assertEqual(len(observed.public_reads), 4)
+        for read, returned in zip(observed.public_reads, (current, historical, fresh, reused)):
+            self.assertIs(read, returned)
+        self.assertIsNot(current, fresh)
+        self.assertIs(historical, reused)
+
+    def test_metadata_rebuilds_follow_mapped_inputs_across_modes(self) -> None:
+        base = project(self.base(), self.registry).fact_state
+        displaced = facts.apply_act(base, act(3, "entity-superseded", {
+            "entity_id": "demo-corp-a",
+        }), self.registry)
+        bundle = demo_bundle()
+        bundle["fact_types"][1]["nature"] = "determinable"
+        bundle["fact_types"][1]["identity_keys"][0]["values"].append("2025")
+        readopted = facts.apply_act(displaced, act(4, "bundle-adoption", {
+            "bundle": bundle,
+        }), self.registry)
+        full = facts._project_fact_lattice(readopted, include_displaced=True)
+
+        with facts.observing_lattices(_LatticeCounts()) as observed, facts._replay_lattices():
+            for state in (base, displaced, readopted):
+                facts._current_lattice_for_replay(state)
+                facts._historical_lattice_for_currency(state)
+            facts._current_lattice_for_replay(readopted)
+            facts._historical_lattice_for_currency(base)
+            # A new state with the same maps returns to the cached source pair.
+            historical = facts._historical_lattice_for_currency(dataclasses.replace(readopted))
+            self.assertEqual(list(historical.items()), list(full.items()))
+        # Count the removal-only update and both constructions of the duplicate id.
+        self.assertEqual([count for mode, count in observed.delta_updates if not mode], [2, 0, 2])
+        self.assertEqual(observed.metadata_rebuilds, [
+            (False, True, True),
+            (True, False, True),
+            (False, False, True),
+            (True, False, True),
+            (False, True, False),
+        ])
 
     def test_bundle_readoption_rebuilds_after_identity_and_nature_change(self) -> None:
         bundle = demo_bundle()
@@ -194,21 +244,13 @@ class ProjectionLatticeReuse(unittest.TestCase):
                 "value": True, "basis": "attested", "evidence_ids": [],
             }}),
         )
-        original = facts.facts_of
-        builds = 0
-
-        def counted(state: facts.KernelState, *, include_displaced: bool = False) -> dict[str, facts.Fact]:
-            nonlocal builds
-            builds += 1
-            return original(state, include_displaced=include_displaced)
-
-        with patch.object(facts, "facts_of", side_effect=counted), \
-                patch.object(facts, "Fact", wraps=facts.Fact) as constructed:
+        with facts.observing_lattices(_LatticeCounts()) as observed:
             optimized = project(rows, self.registry)
         cold = self.uncached_fold(rows)
-        self.assertEqual(builds, 0)
+        self.assertEqual(observed.public_reads, [])
+        self.assertEqual(observed.full_builds, [])
         # One closure Fact per successive horizon, not stale holder reuse.
-        self.assertEqual(constructed.call_count, 2)
+        self.assertEqual(sum(count for _, count in observed.delta_updates), 2)
         self.assertEqual(optimized, cold)
         self.assertEqual(compute_currency(optimized), compute_currency(cold))
         self.assertIn("demo.handover.close.v2", optimized.findings)

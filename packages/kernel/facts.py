@@ -60,6 +60,40 @@ class Fact:
         return self
 
 
+class LatticeObserver:
+    """Optional observation of completed lattice work in the caller's scope."""
+
+    def on_public_read(
+        self, state: KernelState, lattice: Mapping[str, Fact], *, include_displaced: bool
+    ) -> None:
+        """See the exact dictionary returned by ``facts_of``, including memo hits."""
+
+    def on_full_build(self, state: KernelState, *, include_displaced: bool) -> None:
+        """See a completed independent full projection."""
+
+    def on_metadata_rebuild(
+        self, state: KernelState, *, include_displaced: bool, declarations: bool, entities: bool
+    ) -> None:
+        """See which ordered metadata inputs were rebuilt on a source-pair miss."""
+
+    def on_delta_facts(self, count: int, *, include_displaced: bool) -> None:
+        """See each delta update's construction count, including zero and overwritten ids."""
+
+
+_LATTICE_OBSERVER: ContextVar[LatticeObserver | None] = ContextVar("lattice_observer", default=None)
+_Observer = TypeVar("_Observer", bound=LatticeObserver)
+
+
+@contextmanager
+def observing_lattices(observer: _Observer) -> Iterator[_Observer]:
+    """Install an observer for this scope and restore the previous one on exit."""
+    token = _LATTICE_OBSERVER.set(observer)
+    try:
+        yield observer
+    finally:
+        _LATTICE_OBSERVER.reset(token)
+
+
 _Row = TypeVar("_Row")
 
 
@@ -485,16 +519,16 @@ def _project_fact_lattice(
 ) -> dict[str, Fact]:
     """Build one fact lattice from ``state``. No reuse."""
     lattice: dict[str, Fact] = {}
+    entities_by_kind: dict[str, list[str]] = {}
+    for entity_id, lifecycle in sorted(state.entities.items()):
+        if include_displaced or lifecycle.status == "current":
+            entities_by_kind.setdefault(lifecycle.kind, []).append(entity_id)
     for fact_type in state.fact_types.values():
         per_key_bindings: list[list[tuple[str, str, str | None]]] = []
         for key in fact_type.identity_keys:
             bindings: list[tuple[str, str, str | None]] = []
             if key.entity_kind is not None:
-                for entity_id, lifecycle in sorted(state.entities.items()):
-                    if lifecycle.kind != key.entity_kind:
-                        continue
-                    if lifecycle.status != "current" and not include_displaced:
-                        continue
+                for entity_id in entities_by_kind.get(key.entity_kind, ()):
                     bindings.append((key.name, entity_id, entity_id))
             else:
                 for value in key.literals:
@@ -513,6 +547,9 @@ def _project_fact_lattice(
                 keys=keys,
                 individuated_by=individuated_by,
             )
+    observer = _LATTICE_OBSERVER.get()
+    if observer is not None:
+        observer.on_full_build(state, include_displaced=include_displaced)
     return lattice
 
 
@@ -600,26 +637,19 @@ class _LatticeDeclaration(NamedTuple):
     keys: tuple[_LatticeKey, ...]
 
 
-_LatticeMetadata = tuple[
-    tuple[_LatticeDeclaration, ...], tuple[tuple[str, str], ...]
-]
+_DeclarationRows = tuple[_LatticeDeclaration, ...]
+_EntityRows = tuple[tuple[str, str], ...]
+_LatticeMetadata = tuple[_DeclarationRows, _EntityRows]
 _Coordinate = str | int
 _Position = tuple[_Coordinate, ...]
 _Axes = tuple[tuple[_Coordinate, ...], ...]
 
 
-def _lattice_metadata(state: KernelState, include_displaced: bool) -> _LatticeMetadata:
-    """Collect the ordered inputs for this mode's lattice products."""
-    declarations = tuple(
-        _LatticeDeclaration(map_id, ft.type_id, ft.nature, ft.identity_keys)
-        for map_id, ft in state.fact_types.items()
-    )
-    entities = tuple(sorted(
-        (entity_id, lifecycle.kind)
-        for entity_id, lifecycle in state.entities.items()
-        if include_displaced or lifecycle.status == "current"
-    ))
-    return declarations, entities
+@dataclass(slots=True)
+class _LatticeDeclarations:
+    """One exact declaration map and its ordered rows, shared across modes."""
+
+    source: tuple[Mapping[str, FactTypeDeclaration], _DeclarationRows] | None = None
 
 
 class _LatticeProduct:
@@ -666,7 +696,7 @@ class _LatticeProduct:
         if not positions:
             del self.by_id[fact_id]
 
-    def update_axes(self, axes: _Axes) -> None:
+    def update_axes(self, axes: _Axes, *, count_additions: bool) -> int:
         removed = [set(old)-set(new) for old, new in zip(self.axes, axes)]
         added = [set(new)-set(old) for old, new in zip(self.axes, axes)]
         # First changed axis owns a combination, so multi-axis changes produce
@@ -678,6 +708,7 @@ class _LatticeProduct:
                           for i, old in enumerate(self.axes)]
                 for combination in itertools.product(*slices):
                     self._remove(combination)
+        retained = len(self.by_combination) if count_additions else 0
         for axis, values in enumerate(added):
             if values:
                 slices = [tuple(v for v in new if v not in added[i]) if i < axis
@@ -686,6 +717,7 @@ class _LatticeProduct:
                 for combination in itertools.product(*slices):
                     self._add(combination)
         self.axes = axes
+        return len(self.by_combination) - retained if count_additions else 0
 
     def get(self, fact_id: str) -> Fact | None:
         found = self.by_id.get(fact_id)
@@ -699,8 +731,11 @@ class _LatticeProduct:
 class _LatticeIndex:
     """Projection-local delta construction; never owns a public dictionary."""
 
-    def __init__(self, include_displaced: bool = False) -> None:
+    def __init__(
+        self, include_displaced: bool = False, *, declarations: _LatticeDeclarations | None = None
+    ) -> None:
         self.include_displaced = include_displaced
+        self._declarations = declarations if declarations is not None else _LatticeDeclarations()
         self.metadata: _LatticeMetadata | None = None
         # A pending historical snapshot can change the active metadata
         # without changing the last pair of maps read by view().
@@ -715,8 +750,33 @@ class _LatticeIndex:
     def view(self, state: KernelState) -> _LatticeView:
         source = self._source
         if source is None or source[0] is not state.fact_types or source[1] is not state.entities:
-            source = (state.fact_types, state.entities, _lattice_metadata(state, self.include_displaced))
+            declared = self._declarations.source
+            rebuilt_declarations = False
+            if declared is None or declared[0] is not state.fact_types:
+                declared = (state.fact_types, tuple(
+                    _LatticeDeclaration(map_id, ft.type_id, ft.nature, ft.identity_keys)
+                    for map_id, ft in state.fact_types.items()
+                ))
+                self._declarations.source = declared
+                rebuilt_declarations = True
+            rebuilt_entities = True
+            if source is None or source[1] is not state.entities:
+                entities = tuple(sorted(
+                    (entity_id, lifecycle.kind)
+                    for entity_id, lifecycle in state.entities.items()
+                    if self.include_displaced or lifecycle.status == "current"
+                ))
+            else:
+                entities = source[2][1]
+                rebuilt_entities = False
+            source = (state.fact_types, state.entities, (declared[1], entities))
             self._source = source
+            observer = _LATTICE_OBSERVER.get()
+            if observer is not None and (rebuilt_declarations or rebuilt_entities):
+                observer.on_metadata_rebuild(
+                    state, include_displaced=self.include_displaced,
+                    declarations=rebuilt_declarations, entities=rebuilt_entities,
+                )
         return self.view_metadata(source[2])
 
     def view_metadata(self, metadata: _LatticeMetadata) -> _LatticeView:
@@ -729,6 +789,8 @@ class _LatticeIndex:
 
     def update(self, metadata: _LatticeMetadata) -> None:
         declarations, entities = metadata
+        observer = _LATTICE_OBSERVER.get()
+        facts_built = 0
         by_kind: dict[str, list[str]] = {}
         for entity_id, kind in entities:
             by_kind.setdefault(kind, []).append(entity_id)
@@ -741,8 +803,10 @@ class _LatticeIndex:
             prior = self.parts.get(declaration.map_id)
             if prior is None or prior.declaration != declaration:
                 prior = _LatticeProduct(declaration, axes)
+                if observer is not None:
+                    facts_built += len(prior.by_combination)
             elif prior.axes != axes:
-                prior.update_axes(axes)
+                facts_built += prior.update_axes(axes, count_additions=observer is not None)
             parts[declaration.map_id] = prior
         self.parts = parts
         self.by_type_id = {}
@@ -750,6 +814,8 @@ class _LatticeIndex:
             self.by_type_id.setdefault(part.declaration.type_id, []).append(part)
         self.metadata = metadata
         self.generation += 1
+        if observer is not None:
+            observer.on_delta_facts(facts_built, include_displaced=self.include_displaced)
 
 
 class _LatticeView(Mapping[str, Fact]):
@@ -807,8 +873,9 @@ class _HistoricalSnapshot:
 class _ReplayLattices:
     def __init__(self) -> None:
         self.owner_thread = threading.get_ident()
-        self.current = _LatticeIndex()
-        self.historical = _LatticeIndex(include_displaced=True)
+        declarations = _LatticeDeclarations()
+        self.current = _LatticeIndex(declarations=declarations)
+        self.historical = _LatticeIndex(include_displaced=True, declarations=declarations)
 
 
 _REPLAY_LATTICES: ContextVar[_ReplayLattices | None] = ContextVar("replay_lattices", default=None)
@@ -872,8 +939,13 @@ def facts_of(state: KernelState, *, include_displaced: bool = False) -> dict[str
     need it across finding acts keep their own holder.
     """
     if include_displaced:
-        return _HISTORICAL_LATTICES.for_state(state)
-    return _project_fact_lattice(state, include_displaced=False)
+        lattice = _HISTORICAL_LATTICES.for_state(state)
+    else:
+        lattice = _project_fact_lattice(state, include_displaced=False)
+    observer = _LATTICE_OBSERVER.get()
+    if observer is not None:
+        observer.on_public_read(state, lattice, include_displaced=include_displaced)
+    return lattice
 
 
 _APPLIERS = {
