@@ -233,6 +233,21 @@ def _iter_require_paired_fact_types(expr: Any) -> Iterable[str]:
             yield from _iter_require_paired_fact_types(item)
 
 
+@dataclass(frozen=True)
+class RunMaterial:
+    """Runner inputs compiled from one validated package's members."""
+
+    rules: list[dict[str, Any]]
+    parameters: dict[str, dict[str, Any]]
+    families: list[dict[str, Any]]
+    mappings: list[dict[str, Any]]
+    fact_types: list[dict[str, Any]]
+    bindings: list[dict[str, Any]]
+    collect_names: list[str]
+    emission_only_names: tuple[str, ...]
+    parameter_index: dict[str, dict[str, dict[str, Any]]]
+
+
 class _ResolvedRunMaterial(tuple[
     list[dict[str, Any]],
     dict[str, dict[str, Any]],
@@ -322,15 +337,13 @@ def _parameters_by_exact_version(
     return parameters, grouped
 
 
-def _resolved_run_material(
-    graph: Any, companion_pairs: Mapping[str, Any] | None = None
-) -> _ResolvedRunMaterial:
-    """Derive runner material solely from the resolver's exclusive graph.
-
-    ``companion_pairs`` are the presence pairs of the package in force
-    (ADR-0082); omitted, they are the global pairs.
-    """
-    members = list(graph.resolved_members)
+def compile_run_material(
+    resolved_members: Sequence[dict[str, Any]],
+    input_bindings: Sequence[dict[str, Any]],
+    companion_pairs: dict[str, Any],
+) -> RunMaterial:
+    """Compile runner inputs from an exclusive graph and its companion pairs."""
+    members = list(resolved_members)
     # ADR-0036: an attachment citizen is interpreted directly from its
     # declarative requirement/itemizations/completeness structure (by
     # `_Run.attempt_attachment`, not `evaluate()`) but shares the same
@@ -367,14 +380,12 @@ def _resolved_run_material(
     # so derivation pins can form ADR-0010 displacement edges (box-13 / box-9).
     # Fail closed: a loader or pair-map failure must not silently drop companions
     # and leave dependent derivations unpinned (box-9 / box-13 displacement).
-    from packages.tax.loader import domain_companion_presence_pairs
-    pairs = domain_companion_presence_pairs() if companion_pairs is None else companion_pairs
-    if not isinstance(pairs, dict):
+    if not isinstance(companion_pairs, dict):
         raise LiveRunError(
-            f"domain companion-presence pairs must be a mapping; got {type(pairs)!r}"
+            f"domain companion-presence pairs must be a mapping; got {type(companion_pairs)!r}"
         )
     extra: list[str] = []
-    for sub, comp in pairs.items():
+    for sub, comp in companion_pairs.items():
         if sub not in collect_names:
             continue
         companions = [comp] if isinstance(comp, str) else list(comp or ())
@@ -505,7 +516,7 @@ def _resolved_run_material(
     # Form 1099-K preserves its explicit bounded fail-closed contract.
     binding_by_symbol = {
         b.get("symbol"): b
-        for b in (graph.package.get("input_bindings") or [])
+        for b in input_bindings
         if isinstance(b, Mapping) and isinstance(b.get("symbol"), str)
     }
     ft_by_id_version = {
@@ -623,16 +634,32 @@ def _resolved_run_material(
                     emission_only.append(req_sym)
 
     emission_only = [name for name in emission_only if name not in collect_names]
+    return RunMaterial(
+        rules=rules,
+        parameters=parameters,
+        families=families,
+        mappings=mappings,
+        fact_types=fact_types,
+        bindings=list(input_bindings),
+        collect_names=collect_names,
+        emission_only_names=tuple(emission_only),
+        parameter_index=parameter_index,
+    )
+
+
+def _resolved_run_material(
+    graph: Any, companion_pairs: dict[str, Any] | None = None,
+) -> _ResolvedRunMaterial:
+    """Compatibility for test callers that unpack the seven original fields."""
+    material = compile_run_material(
+        graph.resolved_members,
+        graph.package["input_bindings"],
+        domain_companion_presence_pairs() if companion_pairs is None else companion_pairs,
+    )
     return _ResolvedRunMaterial(
-        rules,
-        parameters,
-        families,
-        mappings,
-        fact_types,
-        list(graph.package["input_bindings"]),
-        collect_names,
-        emission_only,
-        parameter_index,
+        material.rules, material.parameters, material.families, material.mappings,
+        material.fact_types, material.bindings, material.collect_names,
+        list(material.emission_only_names), material.parameter_index,
     )
 
 
@@ -761,7 +788,10 @@ def live_coordinate_run(
     validate_projected_source_boundary(state.findings.values(), currency.current_finding_ids)
     try:
         _observer.before_material(resolved)
-        material = _resolved_run_material(resolved, run_registry.companion_presence_pairs)
+        material = compile_run_material(
+            resolved.resolved_members, resolved.package["input_bindings"],
+            run_registry.companion_presence_pairs,
+        )
     except TransportContractError as exc:
         return LiveCoordinatorOutcome(
             refusal=Refusal(reason=exc.reason, detail=exc.detail),
@@ -769,7 +799,7 @@ def live_coordinate_run(
             run_id=None,
             presentation_path=None,
         )
-    rules, parameters, families, mappings, fact_types, bindings, collect_names = material
+    rules, fact_types = material.rules, material.fact_types
     retired = state.fact_state.retired_fact_type_ids
     if retired:
         fact_types = [ft for ft in fact_types if ft.get("id") not in retired]
@@ -790,7 +820,7 @@ def live_coordinate_run(
     reporting_year_str = run_scope.get("year")
     reporting_year = int(reporting_year_str) if reporting_year_str else None
     context = marshal_live_run_context(
-        run_id=run_id, state=state, currency=currency, rules=rules, parameters=parameters,
+        run_id=run_id, state=state, currency=currency, rules=rules, parameters=material.parameters,
         claim_applicability=_statement_inclusion_applicability(
             run_acts, run_registry, state, currency),
         mortgage_payment_applicability=_observer.mortgage_payment_applicability(
@@ -798,8 +828,8 @@ def live_coordinate_run(
         canon=load_canon(schemas),
         adoption_pin={"role": "adoption", "id": resolved.package["id"], "version": resolved.package["version"]},
         governance_pins=[dict(pin) for pin in governance_pins],
-        family_declarations=families, closure_mappings=mappings, fact_types=fact_types,
-        input_bindings=bindings, collect_source_names=collect_names,
+        family_declarations=material.families, closure_mappings=material.mappings, fact_types=fact_types,
+        input_bindings=material.bindings, collect_source_names=material.collect_names,
         emission_only_source_names=list(material.emission_only_names),
         companion_presence_pairs=dict(run_registry.companion_presence_pairs),
         authorization=authorization,
