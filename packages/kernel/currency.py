@@ -7,6 +7,9 @@ record projection each time; it never writes or trusts current flags.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
@@ -202,6 +205,20 @@ def _migration_supersessions(
     return displaced, reasons
 
 
+AfterCurrency = Callable[[FindingState, CurrencyView], None]
+_AFTER_CURRENCY: ContextVar[AfterCurrency | None] = ContextVar("after_currency", default=None)
+
+
+@contextmanager
+def observing_currency(after_currency: AfterCurrency) -> Iterator[None]:
+    """Observe each completed currency view with the exact state it reads."""
+    token = _AFTER_CURRENCY.set(after_currency)
+    try:
+        yield
+    finally:
+        _AFTER_CURRENCY.reset(token)
+
+
 def compute_currency(state: FindingState) -> CurrencyView:
     """Compute currency from a projection, never from stored flags.
 
@@ -238,7 +255,7 @@ def compute_currency(state: FindingState) -> CurrencyView:
     current_evidence = current_evidence_ids(state)
     displaced_evidence = set(state.evidence) - current_evidence
 
-    return CurrencyView(
+    view = CurrencyView(
         current_finding_ids=frozenset(current_findings),
         displaced_finding_ids=frozenset(displaced_findings),
         current_evidence_ids=frozenset(current_evidence),
@@ -249,6 +266,10 @@ def compute_currency(state: FindingState) -> CurrencyView:
             if citizen_id in closure
         },
     )
+    after_currency = _AFTER_CURRENCY.get()
+    if after_currency is not None:
+        after_currency(state, view)
+    return view
 
 
 def assert_materialization_matches(

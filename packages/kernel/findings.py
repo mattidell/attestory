@@ -1735,6 +1735,20 @@ def _apply_project_act(
 
 RegistrySelector = Callable[[Sequence[dict[str, Any]], SchemaRegistry], SchemaRegistry]
 AfterFoldAct = Callable[[dict[str, Any], FindingState], None]
+AfterProjection = Callable[[tuple[dict[str, Any], ...], SchemaRegistry, FindingState], None]
+_AFTER_PROJECTION: ContextVar[AfterProjection | None] = ContextVar(
+    "after_projection", default=None,
+)
+
+
+@contextmanager
+def observing_projections(after_projection: AfterProjection) -> Iterator[None]:
+    """Observe each completed ``project`` with its caller's inputs and exact result."""
+    token = _AFTER_PROJECTION.set(after_projection)
+    try:
+        yield
+    finally:
+        _AFTER_PROJECTION.reset(token)
 
 
 class FoldSession:
@@ -1793,7 +1807,11 @@ def project(
     after_act: AfterFoldAct | None = None,
 ) -> FindingState:
     with fold_session(full_rebuild=full_rebuild, after_act=after_act) as fold:
-        return fold.project(acts, select_registry(acts, registry))
+        state = fold.project(acts, select_registry(acts, registry))
+    after_projection = _AFTER_PROJECTION.get()
+    if after_projection is not None:
+        after_projection(acts, registry, state)
+    return state
 
 
 def evidentiary_standing(state: FindingState) -> dict[str, FindingStanding]:
