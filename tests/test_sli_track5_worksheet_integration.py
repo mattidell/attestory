@@ -14,11 +14,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 import pytest
 
-import packages.derivation.live as live_module
 from packages.derivation.live import (
     _resolve_run_authorization,
     _resolved_run_material,
@@ -43,6 +41,7 @@ import tests.test_sli_track4_support_chain as track4
 from tests.support import act, demo_entity
 from tests import core_v1
 from tests.helpers.current_core_upgrade import upgrade
+from tests.helpers.live_run_probes import capturing_contexts
 
 # The recorded-return cases run the full core on both runners from a saved ActLog.
 pytestmark = pytest.mark.live
@@ -304,14 +303,7 @@ def run_live(acts: tuple[dict[str, Any], ...], run_id: str, *, render_page: bool
     reference runner; both runners must agree. The line 21 presentation is
     the one the coordinator wrote.
     """
-    captured: list[Any] = []
-
-    def spy(**kwargs: Any) -> Any:
-        marshalled = marshal_live_run_context(**kwargs)
-        captured.append(marshalled._context)
-        return marshalled
-
-    with mock.patch.object(live_module, "marshal_live_run_context", side_effect=spy), \
+    with capturing_contexts() as captured, \
             tempfile.TemporaryDirectory(prefix="sli-track5-live-") as work:
         outcome = live_coordinate_run(
             WorkspaceCapability(Path(work) / "workspace"), repo_root=ROOT, authoritative_acts=acts,

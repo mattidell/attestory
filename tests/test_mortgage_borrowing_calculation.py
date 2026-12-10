@@ -51,6 +51,7 @@ from packages.tax.mortgage_borrowing_review import (
 from tests import core_v1
 from tests.helpers.current_core_upgrade import upgrade
 from tests.test_f1098_mortgage_interest_line12e_track2 import _f1098_acts
+from tests.helpers.live_run_probes import altering_mortgage_applicability
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = core_v1.CONTENT
@@ -1979,8 +1980,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             self.assertEqual(row["disposition"], "blocked")
 
     def test_duplicate_current_reading_cannot_cover_unresolved_peer_report(self) -> None:
-        from packages.derivation import live as live_module
-
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_interest=22000.0,
             unresolved_comparison_index=1, include_line12e_base_answers=True)
@@ -1989,11 +1988,9 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             self.assertEqual(next(row for row in report["dispositions"]
                                   if row.get("artifact_id") == artifact_id)["disposition"], "blocked")
 
-        original_reader = live_module._mortgage_payment_comparison_applicability
         observed: list[dict[str, Any]] = []
 
-        def duplicate_a(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
-            readings = original_reader(*args, **kwargs)
+        def duplicate_a(readings: list[dict[str, Any]]) -> list[dict[str, Any]]:
             self.assertEqual(len(readings), 2)
             reading_a = next(row for row in readings if row["statement"]["payer"] == "demo.f1098.lender.a")
             reading_b = next(row for row in readings if row["statement"]["payer"] == "demo.f1098.lender.b")
@@ -2002,7 +1999,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             observed.extend(readings)
             return [reading_a, dict(reading_a), reading_b]
 
-        with patch.object(live_module, "_mortgage_payment_comparison_applicability", side_effect=duplicate_a):
+        with altering_mortgage_applicability(duplicate_a):
             with self.assertRaisesRegex(MortgagePaymentApplicabilityInvalid,
                                         "repeats a current comparison"):
                 _run_connected_case(fully_supported_local=True, second_interest=22000.0,

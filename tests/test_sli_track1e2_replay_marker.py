@@ -16,9 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
-import packages.derivation.live as live_module
 from packages.derivation.live import (
     _resolve_run_authorization,
     _resolved_run_material,
@@ -48,6 +46,7 @@ from packages.tax.sli_relationship_review import apply_statement_correction_revi
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track17_relationship_applicability as track17
 from tests.support import act, demo_entity
+from tests.helpers.live_run_probes import capturing_contexts
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = track17.USER
@@ -336,14 +335,7 @@ class ReplayMarker(unittest.TestCase):
                                    first["statement_keys"], 1800.0, "track1e2-coordinator-unscoped-1800")
             acts = _recovered(log, registry)
             direct = _context(acts, "demo.track1e2.coordinator")
-            captured: list[Any] = []
-
-            def spy(**kwargs: Any) -> Any:
-                marshalled = marshal_live_run_context(**kwargs)
-                captured.append(marshalled._context)
-                return marshalled
-
-            with mock.patch.object(live_module, "marshal_live_run_context", side_effect=spy), \
+            with capturing_contexts() as captured, \
                     tempfile.TemporaryDirectory(prefix="track1e2-live-") as work:
                 outcome = live_coordinate_run(
                     WorkspaceCapability(Path(work) / "workspace"), repo_root=ROOT,

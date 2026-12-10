@@ -13,7 +13,9 @@ import inspect
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
+from contextlib import contextmanager
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping, Sequence
 
 from packages.derivation.authorization import authorization_provenance
 from packages.derivation.authorization_closure import Corpus
@@ -51,9 +53,52 @@ from packages.tax.ssa_benefits import validate_projected_source_boundary
 from packages.derivation.live_workspace import LiveWorkspace, WorkspaceCapability, bootstrap_workspace
 
 if TYPE_CHECKING:
-    from packages.derivation.runner import Publication, RunResult
+    from packages.derivation.production_resolver import ResolvedGraph
+    from packages.derivation.runner import Publication, RunContext, RunResult
 
 RUN_REQUEST_SCHEMA = "run-request.v1"
+
+
+class LiveRunObserver:
+    """Sees what a live run hands between its steps; the default does nothing.
+
+    The seam for tests that read or disturb a run without patching its
+    internals. Production never installs one. Install with
+    :func:`observing_live_runs`. Each hook runs where the step it stands
+    beside runs, so an exception it raises takes that step's path.
+    """
+
+    def before_material(self, resolved: ResolvedGraph) -> None:
+        """Called before the resolved package is turned into run material."""
+
+    def mortgage_payment_applicability(self, readings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The comparison readings the run will marshal; may return others."""
+        return readings
+
+    def context(self, context: RunContext) -> None:
+        """Called with the marshalled run context, before the run starts."""
+
+    def before_presentation(self, inputs: Mapping[str, Any]) -> None:
+        """Called with the presentation projector's inputs, before it builds the model."""
+
+
+_observer = LiveRunObserver()
+
+
+def current_live_run_observer() -> LiveRunObserver:
+    """The observer installed now, so a new one can pass calls on to it."""
+    return _observer
+
+
+@contextmanager
+def observing_live_runs(observer: LiveRunObserver) -> Iterator[LiveRunObserver]:
+    """Install ``observer`` for every ``live_coordinate_run`` in this process, then restore the previous one."""
+    global _observer
+    previous, _observer = _observer, observer
+    try:
+        yield observer
+    finally:
+        _observer = previous
 
 
 class LiveRunError(Exception):
@@ -705,6 +750,7 @@ def live_coordinate_run(
         )
     validate_projected_source_boundary(state.findings.values(), currency.current_finding_ids)
     try:
+        _observer.before_material(resolved)
         material = _resolved_run_material(resolved, run_registry.companion_presence_pairs)
     except TransportContractError as exc:
         return LiveCoordinatorOutcome(
@@ -737,8 +783,8 @@ def live_coordinate_run(
         run_id=run_id, state=state, currency=currency, rules=rules, parameters=parameters,
         claim_applicability=_statement_inclusion_applicability(
             run_acts, run_registry, state, currency),
-        mortgage_payment_applicability=_mortgage_payment_comparison_applicability(
-            run_acts, run_registry, state, currency),
+        mortgage_payment_applicability=_observer.mortgage_payment_applicability(
+            _mortgage_payment_comparison_applicability(run_acts, run_registry, state, currency)),
         canon=load_canon(schemas),
         adoption_pin={"role": "adoption", "id": resolved.package["id"], "version": resolved.package["version"]},
         governance_pins=[dict(pin) for pin in governance_pins],
@@ -751,6 +797,7 @@ def live_coordinate_run(
         parameter_index=material.parameter_index,
         authoritative_acts=run_acts,
     )
+    _observer.context(context._context)
     # The nominee coordinator has a deliberately bounded identity policy.  It
     # consumes only the current report/allocation sources marshalled for the
     # adopted v38 graph, so validate that exact set before reserving outputs or
@@ -797,7 +844,7 @@ def live_coordinate_run(
     # stream may still accurately retain the run it recorded; only these two
     # reserved output files are this repair's concern.
     try:
-        model = build_presentation_model(
+        presentation_inputs: dict[str, Any] = dict(
             run_id=result.run_id,
             resolved_members=resolved.resolved_members,
             state=state,
@@ -811,6 +858,8 @@ def live_coordinate_run(
             current_finding_ids=currency.current_finding_ids,
             authoritative_acts=run_acts,
         )
+        _observer.before_presentation(MappingProxyType(presentation_inputs))
+        model = build_presentation_model(**presentation_inputs)
     except PresentationModelError:
         output_path.unlink(missing_ok=True)
         presentation_path.unlink(missing_ok=True)

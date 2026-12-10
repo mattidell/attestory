@@ -1,8 +1,7 @@
 """Seed a workspace whose opening calculation is honestly refused.
 
-Product code has no failure switch. This process patches
-``correction_session.live_coordinate_run`` in its own interpreter so
-``CorrectionRuntime.initialize``'s own opening call returns a typed
+This process passes ``CorrectionRuntime.initialize`` a ``coordinate_run``
+whose opening call returns a typed
 refusal -- the same ``LiveCoordinatorOutcome`` shape a real resolver
 refusal returns, before any run record is ever written. The seed acts are
 already durably committed by the time ``initialize`` makes that call (the
@@ -19,7 +18,6 @@ _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-import packages.derivation.correction_session as correction_session  # noqa: E402
 from packages.derivation.correction_session import (  # noqa: E402
     CorrectionRuntime,
     CorrectionSessionError,
@@ -41,9 +39,8 @@ def main(argv: list[str]) -> int:
         print("NOT-READY", flush=True)
         return 1
     workspace = Path(argv[1])
-    setattr(correction_session, "live_coordinate_run", _refuse)
     try:
-        CorrectionRuntime.initialize(WorkspaceCapability(workspace), repo_root=_REPO)
+        CorrectionRuntime.initialize(WorkspaceCapability(workspace), repo_root=_REPO, coordinate_run=_refuse)
     except CorrectionSessionError:
         pass
     else:

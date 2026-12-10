@@ -7,7 +7,6 @@ import copy
 import io
 import json
 import shutil
-import socket
 import subprocess
 import sys
 import unittest
@@ -16,10 +15,9 @@ import urllib.request
 from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, cast
+from typing import Any, Mapping, cast
 from unittest.mock import patch
 
-import packages.derivation.live as live_module
 from packages.derivation.authorization import (
     STATUS_ABSENT,
     STATUS_ADMITTED,
@@ -39,7 +37,6 @@ from packages.derivation.entry_loop import (
     ENTRY_SEED_FIXTURES,
     ENTRY_FIELD_SCHEMA,
     EXPECTED_IMPACT_LINES,
-    _EntryRequestHandler,
     EntryLoopError,
     EntryLoopServer,
     SyntheticW2EntryRuntime,
@@ -59,6 +56,7 @@ from packages.derivation.entry_loop import (
 )
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.live import live_coordinate_run
+from packages.derivation.response_seam import LOSE, LostResponse
 from packages.derivation.surface_resolver import ResolvedSurface
 from packages.derivation.production_resolver import (
     PublicationSurface,
@@ -84,6 +82,7 @@ from tools.generate_entry_loop_surface_successor import (
     content_stats as surface_successor_content_stats,
     render_fixture_files as render_surface_successor_fixture_files,
 )
+from tests.helpers.live_run_probes import capturing_contexts
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -218,20 +217,9 @@ def _run_live_with_reporting_year_capture(
     surface: PublicationSurface,
     run_id: str,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], list[Any]]:
-    reporting_years: list[Any] = []
-    original_marshal = getattr(live_module, "marshal_live_run_context")
-
-    def capture_reporting_year(*args: Any, **kwargs: Any) -> Any:
-        reporting_years.append(kwargs.get("reporting_year"))
-        return original_marshal(*args, **kwargs)
-
     with TemporaryDirectory(prefix="demo-entry-auth-run-") as temporary:
         capability = WorkspaceCapability(Path(temporary) / "workspace")
-        with patch.object(
-            live_module,
-            "marshal_live_run_context",
-            side_effect=capture_reporting_year,
-        ):
+        with capturing_contexts() as contexts:
             outcome = live_coordinate_run(
                 capability,
                 repo_root=REPO,
@@ -258,6 +246,7 @@ def _run_live_with_reporting_year_capture(
             "current": outcome.current,
             "status": outcome.authorization_status,
         }
+        reporting_years = [context.reporting_year for context in contexts]
         return report, presentation, outcome_status, reporting_years
 
 
@@ -1156,8 +1145,8 @@ class CorrectionGuidanceOutcomes(unittest.TestCase):
         prior_lines = _lines(entered)
         prior_revision = entered["calculation"]["revision"]
 
-        with patch(
-            "packages.derivation.entry_loop.live_coordinate_run",
+        with patch.object(
+            runtime, "coordinate_run",
             side_effect=RuntimeError("synthetic coordinator failure"),
         ):
             corrected = runtime.contribute(_event(entered, 91000)).payload
@@ -1672,59 +1661,43 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
         dist = build_entry_surface(capability, repo_root=REPO)
         successful_posts = {"value": 0}
         state_reads = {"value": 0}
-        original_json = _EntryRequestHandler._json
-
-        def raw_json(handler: Any, status: int, body: bytes) -> None:
-            handler.send_response(status)
-            handler.send_header("Content-Type", "application/json")
-            handler.send_header("Content-Length", str(len(body)))
-            handler.send_header("Cache-Control", "no-store")
-            handler.end_headers()
-            handler.wfile.write(body)
 
         def malformed_successful_correction(
-            handler: Any, status: int, body: dict[str, Any]
-        ) -> None:
-            if handler.path.endswith("/api/state") and status == 200:
+            path: str, status: int, body: Mapping[str, Any]
+        ) -> bytes | None:
+            if path.endswith("/api/state") and status == 200:
                 state_reads["value"] += 1
                 if state_reads["value"] == 2:
-                    raw_json(handler, 200, b"{")
-                    return
+                    return b"{"
                 if state_reads["value"] == 3:
-                    raw_json(handler, 200, b"{}")
-                    return
-            if handler.path.endswith("/api/contributions") and status == 200:
+                    return b"{}"
+            if path.endswith("/api/contributions") and status == 200:
                 successful_posts["value"] += 1
                 if successful_posts["value"] == 2:
-                    raw_json(handler, 200, b"{")
-                    return
+                    return b"{"
                 if successful_posts["value"] == 3:
-                    raw_json(handler, 200, b'{"unexpected":"demo"}')
-                    return
-            original_json(handler, status, body)
+                    return b'{"unexpected":"demo"}'
+            return None
 
-        with patch.object(
-            _EntryRequestHandler, "_json", new=malformed_successful_correction
-        ):
-            with EntryLoopServer(runtime, dist) as server:
-                result = subprocess.run(
-                    [
-                        _NODE,
-                        str(
-                            REPO
-                            / "tests"
-                            / "helpers"
-                            / "entry_loop_response_boundary_browser_client.mjs"
-                        ),
-                        server.url,
-                    ],
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    text=True,
-                    timeout=180,
-                    check=False,
-                )
+        with EntryLoopServer(runtime, dist, alter_response=malformed_successful_correction) as server:
+            result = subprocess.run(
+                [
+                    _NODE,
+                    str(
+                        REPO
+                        / "tests"
+                        / "helpers"
+                        / "entry_loop_response_boundary_browser_client.mjs"
+                    ),
+                    server.url,
+                ],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=180,
+                check=False,
+            )
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(successful_posts["value"], 3)
@@ -1922,8 +1895,7 @@ try {
         dist = build_entry_surface(capability, repo_root=REPO)
         dropped = {"value": False}
         corrected_runs = {"value": 0}
-        original_json = _EntryRequestHandler._json
-        original_coordinate = live_coordinate_run
+        original_coordinate = runtime.coordinate_run
 
         def fail_second_correction(*args: Any, **kwargs: Any) -> Any:
             if runtime._last_action == "corrected":
@@ -1933,50 +1905,40 @@ try {
             return original_coordinate(*args, **kwargs)
 
         def drop_correction_response(
-            handler: Any, status: int, body: dict[str, Any]
-        ) -> None:
+            path: str, status: int, body: Mapping[str, Any]
+        ) -> LostResponse | None:
             if (
                 not dropped["value"]
-                and handler.path.endswith("/api/contributions")
+                and path.endswith("/api/contributions")
                 and status == 200
                 and runtime.snapshot().payload["last_action"] == "corrected"
             ):
                 dropped["value"] = True
-                handler.close_connection = True
-                try:
-                    handler.connection.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
-                handler.connection.close()
-                return
-            original_json(handler, status, body)
+                return LOSE
+            return None
 
         with (
-            patch(
-                "packages.derivation.entry_loop.live_coordinate_run",
-                new=fail_second_correction,
-            ),
-            patch.object(_EntryRequestHandler, "_json", new=drop_correction_response),
+            patch.object(runtime, "coordinate_run", new=fail_second_correction),
+            EntryLoopServer(runtime, dist, alter_response=drop_correction_response) as server,
         ):
-            with EntryLoopServer(runtime, dist) as server:
-                result = subprocess.run(
-                    [
-                        _NODE,
-                        str(
-                            REPO
-                            / "tests"
-                            / "helpers"
-                            / "entry_loop_guidance_browser_client.mjs"
-                        ),
-                        server.url,
-                    ],
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    text=True,
-                    timeout=180,
-                    check=False,
-                )
+            result = subprocess.run(
+                [
+                    _NODE,
+                    str(
+                        REPO
+                        / "tests"
+                        / "helpers"
+                        / "entry_loop_guidance_browser_client.mjs"
+                    ),
+                    server.url,
+                ],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=180,
+                check=False,
+            )
 
         self.assertTrue(dropped["value"])
         self.assertEqual(result.returncode, 0, result.stderr)

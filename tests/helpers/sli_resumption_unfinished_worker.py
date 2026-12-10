@@ -1,8 +1,8 @@
 """Save one correction whose calculation fails, then wait to be killed.
 
-Product code has no failure switch. This process patches the coordinate
-run so the opening calculation runs and the save-time calculation raises,
-after the recorder has appended. The parent kills this process; it does
+This process passes ``CorrectionRuntime.initialize`` a ``coordinate_run``
+under which the opening calculation runs and the save-time calculation
+raises, after the recorder has appended. The parent kills this process; it does
 not print the workspace directory.
 """
 
@@ -17,7 +17,6 @@ _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-import packages.derivation.correction_session as correction_session  # noqa: E402
 from packages.derivation.correction_session import CorrectionRuntime  # noqa: E402
 from packages.derivation.live import live_coordinate_run  # noqa: E402
 from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
@@ -60,9 +59,8 @@ def main(argv: list[str]) -> int:
                 return live_coordinate_run(*args, **kwargs)
             raise RuntimeError("synthetic recalculation failure")
 
-        setattr(correction_session, "live_coordinate_run", fail_after_opening)
         runtime = CorrectionRuntime.initialize(
-            WorkspaceCapability(workspace), repo_root=_REPO)
+            WorkspaceCapability(workspace), repo_root=_REPO, coordinate_run=fail_after_opening)
         finding_id = _cedar_finding_id(runtime.state())
         chosen = runtime.choose(finding_id)
         token = chosen.get("token")
