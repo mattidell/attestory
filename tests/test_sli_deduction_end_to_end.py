@@ -24,17 +24,16 @@ from __future__ import annotations
 import json
 import unittest
 from typing import Any, Sequence
-from unittest import mock
 
 import pytest
 
-from packages.kernel.act_log import ActLog
 from packages.tax import sli_relationship_review as review_mod
 from tests import core_v1
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
-from tests.test_sli_track7_interruption_safety import _Interrupted, interrupt_at
+from tests.helpers.act_log_faults import Interrupted as _Interrupted
+from tests.helpers.act_log_faults import interrupt_at, recording_saves
 
 # Integration by construction: every step recovers a saved log and runs the
 # whole core calculations package on both runners.
@@ -219,17 +218,11 @@ class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
 
         # They restore it, and the save is interrupted partway through.
         before = ws.acts()
-        sizes: list[int] = []
-        real_batch = ActLog.append_batch
-
-        def counted(log: ActLog, items: Sequence[dict[str, Any]], expected_revision: int) -> int:
-            sizes.append(len(items))
-            return real_batch(log, items, expected_revision)
-
-        with mock.patch.object(ActLog, "append_batch", counted), \
-                interrupt_at(lambda line: line == sizes[-1] // 2, torn=True), \
+        with recording_saves() as saves, \
+                interrupt_at(lambda line: line == len(saves[-1][1]) // 2, torn=True), \
                 self.assertRaises(_Interrupted):
             ws.link("financing", "autumn", "autumn", "yes")
+        sizes = [len(acts) for kind, acts in saves if kind == "batch"]
         self.assertEqual(len(sizes), 1)
         self.assertGreater(sizes[0], 1, "the save wrote one act; nothing was interrupted midway")
         # Recovered fresh, none of the save is there and nothing is more

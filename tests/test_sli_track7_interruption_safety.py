@@ -24,9 +24,8 @@ import hashlib
 import json
 import tempfile
 import unittest
-from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Callable, Iterator, Sequence
+from typing import Any, Callable
 from unittest import mock
 
 import pytest
@@ -44,6 +43,8 @@ from packages.tax.sli_relationship_recording import (
 )
 import tests.test_sli_track4_support_chain as track4
 import tests.test_sli_track5_worksheet_integration as t5
+from tests.helpers.act_log_faults import Interrupted as _Interrupted
+from tests.helpers.act_log_faults import interrupt_at, recording_saves
 from tests.support import act as support_act
 
 # Integration by construction: each case saves, interrupts, recovers fresh and
@@ -53,35 +54,6 @@ pytestmark = pytest.mark.live
 USER = t5.USER
 AT = "2026-10-03T12:00:00Z"
 LOAN_COST = "tax.us.2025.sli.loan-paid-only-school-costs"
-
-
-class _Interrupted(Exception):
-    """A simulated crash. No writer catches it."""
-
-
-@contextmanager
-def interrupt_at(line: Callable[[int], bool], *, torn: bool) -> Iterator[None]:
-    """Crash while ``ActLog.append_batch`` writes a save's act lines.
-
-    ``line(k)`` is asked before the k-th act line (from 0) is written; when it
-    answers yes the process stops there, after half writing that line if
-    ``torn``. The save's earlier lines are already written.
-    """
-    real_line = ActLog._write_pending_line
-    written = 0
-
-    def write(log: ActLog, handle: Any, data: bytes) -> None:
-        nonlocal written
-        if line(written):
-            if torn:
-                handle.write(data[: len(data) // 2])
-                handle.flush()
-            raise _Interrupted
-        written += 1
-        real_line(log, handle, data)
-
-    with mock.patch.object(ActLog, "_write_pending_line", write):
-        yield
 
 
 class Result:
@@ -139,24 +111,12 @@ class InterruptedSaves(unittest.TestCase):
             serial, claims = ws._serial, dict(ws.claims)
             before = self._result(ws, f"{tag}.before")
 
-            batches: list[list[dict[str, Any]]] = []
-            real_batch = ActLog.append_batch
-            last = {"line": -1}
-
-            def spy(log: ActLog, items: Sequence[dict[str, Any]], expected_revision: int) -> int:
-                batches.append([dict(item) for item in items])
-                last["line"] = len(items) - 1
-                return real_batch(log, items, expected_revision)
-
-            def single_append(log: ActLog, act: dict[str, Any], expected_revision: int) -> int:
-                raise AssertionError(f"the save appended a single act: {act['kind']}")
-
             # 1. The writer itself, crashing at its last act with a torn line.
-            with mock.patch.object(ActLog, "append_batch", spy), \
-                    mock.patch.object(ActLog, "append", single_append), \
-                    interrupt_at(lambda k: k == last["line"], torn=True), \
+            with recording_saves(refuse_single_appends=True) as saves, \
+                    interrupt_at(lambda k: k == len(saves[-1][1]) - 1, torn=True), \
                     self.assertRaises(_Interrupted):
                 save(ws)
+            batches = [acts for kind, acts in saves if kind == "batch"]
             self.assertEqual(len(batches), 1, "a save is one batch")
             [items] = batches
             self.assertGreater(len(items), 1, "the save wrote one act; nothing to interrupt")
@@ -461,10 +421,10 @@ class NoClaimWorkspace(unittest.TestCase):
         # Old answers only: written act by act through ActLog.append as before,
         # never through a batch, and line 21 is the v38 result.
         ws = t5.Return(amounts={"cedar": 1500.0})
-        with ws.raw, mock.patch.object(ActLog, "append_batch", side_effect=AssertionError("batch used"),
-                                       create=True):
+        with ws.raw, recording_saves() as saves:
             before = len(ws.acts())
             ws.old_answers("cedar")
+            self.assertEqual([kind for kind, _acts in saves], ["append"] * 15, "15 single appends, no batch")
             self.assertEqual(len(ws.acts()), before + 15)
             self.assertFalse((ws.log.path.parent / "acts.jsonl.pending").exists())
             outcome = t5.run_live(ws.acts(), "demo.run.track7.no-claims")

@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterator
-from unittest import TestCase, mock
+from unittest import TestCase
 
 from packages.kernel.act_log import (
     ACT_ENVELOPE_SCHEMA,
@@ -32,6 +32,7 @@ from packages.kernel.act_log import (
     _enforce_second_genesis_rule,
     _fsync_directory,
     _payload_schema_id,
+    current_save_observer,
 )
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import (
@@ -42,6 +43,7 @@ from packages.kernel.findings import (
     new_write_invariants_may_apply,
     project,
 )
+from tests.helpers.act_log_faults import before_first_line
 from tests.support import (
     act,
     demo_bundle,
@@ -101,6 +103,7 @@ def _fresh_project_append_batch(
     refused_at.clear()
     if log._read_only:
         raise ActLogError("read-only act log: append is refused")
+    current_save_observer().on_save("batch", acts)
     log._check_declaration()
     if not acts:
         raise ActLogError("a batch with no acts is refused")
@@ -155,9 +158,9 @@ def _fresh_project_append_batch(
     pending = log._path.with_name(log._path.name + PENDING_SUFFIX)
     with pending.open("wb") as handle:
         handle.write(raw)
-        for item in acts:
+        for index, item in enumerate(acts):
             line = json.dumps(item, sort_keys=True, separators=(",", ":")).encode("utf-8")
-            ActLog._write_pending_line(log, handle, line + b"\n")
+            current_save_observer().write_line(handle, line + b"\n", index)
         handle.flush()
         os.fsync(handle.fileno())
     on_disk = log._path.stat().st_size if log._path.exists() else 0
@@ -166,6 +169,7 @@ def _fresh_project_append_batch(
         raise ActLogError(
             "stale revision: the act log changed during the save; nothing was written"
         )
+    current_save_observer().before_commit()
     os.replace(pending, log._path)
     _fsync_directory(log._path.parent)
     return current + len(acts)
@@ -243,19 +247,12 @@ class SaveFoldEquivalence(TestCase):
         return fact_id_for("demo.payment-comment", _COMMENT_KEYS)
 
     @contextmanager
-    def _intruding(self, expected_revision: int) -> Iterator[None]:
-        real = ActLog._write_pending_line
-        done = False
+    def _intruding(self, log: ActLog, expected_revision: int) -> Iterator[None]:
+        def intrude() -> None:
+            intruder = ActLog(log.path.parent, self.registry, undeclared_test_log=True)
+            intruder.append(demo_note_act(expected_revision), expected_revision)
 
-        def intrude(log: ActLog, handle: Any, line: bytes) -> None:
-            nonlocal done
-            if not done:
-                done = True
-                intruder = ActLog(log.path.parent, self.registry, undeclared_test_log=True)
-                intruder.append(demo_note_act(expected_revision), expected_revision)
-            real(log, handle, line)
-
-        with mock.patch.object(ActLog, "_write_pending_line", intrude):
+        with before_first_line(intrude):
             yield
 
     def _run(
@@ -269,7 +266,7 @@ class SaveFoldEquivalence(TestCase):
         revision: int | None = None
         try:
             if intrude:
-                with self._intruding(expected_revision):
+                with self._intruding(log, expected_revision):
                     revision = call()
             else:
                 revision = call()
@@ -299,7 +296,7 @@ class SaveFoldEquivalence(TestCase):
         full = self._log(seed)
         try:
             if intrude:
-                with self._intruding(expected_revision):
+                with self._intruding(full, expected_revision):
                     full.append_batch(batch, expected_revision)
             else:
                 full.append_batch(batch, expected_revision)

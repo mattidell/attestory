@@ -7,7 +7,6 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
-from unittest.mock import patch
 
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
@@ -27,6 +26,7 @@ from packages.tax.f1098_statement_review import (
 )
 from packages.tax.loader import tax_registry
 from tests import core_v1
+from tests.helpers.act_log_faults import interrupt_before_commit
 from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_circumstances_calculation import (  # type: ignore[attr-defined]
     ROOT, SCOPE, USER as RUN_USER, _acts,
@@ -239,7 +239,7 @@ class F1098StatementReviewTests(unittest.TestCase):
     def test_first_save_interruption_leaves_no_adoption_or_partial_answers(self) -> None:
         review = _review(self.log, self.registry)
         before = self.log.path.read_bytes()
-        with patch("packages.kernel.act_log.os.replace", side_effect=OSError("simulated interruption before batch rename")):
+        with interrupt_before_commit(OSError("simulated interruption before batch rename")):
             with self.assertRaises(OSError):
                 save_f1098_statement_review(
                     self.log, self.registry, review, answers=BASE_ANSWERS,
@@ -367,7 +367,7 @@ class F1098StatementReviewTests(unittest.TestCase):
             "loan-timing-relative-to-purchase", "loan-timing-relative-to-building-or-improving")))
         start = self.log.read().revision
         before_bytes = self.log.path.read_bytes()
-        with patch("packages.kernel.act_log.os.replace", side_effect=OSError("simulated interruption before batch rename")):
+        with interrupt_before_commit(OSError("simulated interruption before batch rename")):
             with self.assertRaises(OSError):
                 withdraw_f1098_statement_review_answers(
                     self.log, self.registry, restored,
