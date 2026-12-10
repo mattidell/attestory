@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from packages.kernel.act_log import ActLog, ActLogError
-from packages.kernel.schema_registry import SchemaValidationError
+from packages.kernel.schema_registry import SchemaRegistry, SchemaValidationError
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import (
     FindingModelError,
@@ -1465,23 +1465,14 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
 
     def test_both_appliers_run_the_same_four_enforcers(self) -> None:
         """Trace the same real enforcers through assertion, project, and retraction."""
-        from contextlib import ExitStack
-        from unittest.mock import patch
-
         from packages.kernel import findings as findings_module
 
-        enforcer_names = (
-            "_enforce_subset_invariants",
-            "_enforce_declaration_signal_contradictions",
-            "_enforce_companion_presence",
-            "_enforce_companion_equalities",
+        enforcers = (
+            findings_module._enforce_subset_invariants,
+            findings_module._enforce_declaration_signal_contradictions,
+            findings_module._enforce_companion_presence,
+            findings_module._enforce_companion_equalities,
         )
-        originals = tuple(getattr(findings_module, name) for name in enforcer_names)
-        # The retraction tuple must hold the exact public assertion enforcer
-        # function objects; no second implementation may stand in for them.
-        self.assertEqual(len(originals), len(findings_module._ADMISSION_ENFORCERS))
-        for actual, expected in zip(findings_module._ADMISSION_ENFORCERS, originals):
-            self.assertIs(actual, expected)
 
         dominant = "demo.track0.dominant"
         companion = "demo.track0.companion"
@@ -1517,32 +1508,19 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
         base = project(tuple(acts), self.registry)
         target = fnd("demo-four-enforcers", ATTR_PAT, 100)
         payload = {"finding": target}
-        events: list[tuple[str, str, Any, tuple[str, ...]]] = []
+        events: list[tuple[str, findings_module.AdmissionEnforcer,
+                           findings_module.FindingState, tuple[str, ...]]] = []
         active_route = ""
 
-        wrappers = []
-        for name, original in zip(enforcer_names, originals):
-            def recording_wrapper(
-                state: Any,
-                registry: Any,
-                touched_fact_ids: tuple[str, ...],
-                view: Any = None,
-                *,
-                _name: str = name,
-                _original: Any = original,
-            ) -> None:
-                events.append((active_route, _name, state, touched_fact_ids))
-                _original(state, registry, touched_fact_ids, view)
+        def observe(
+            enforcer: findings_module.AdmissionEnforcer,
+            state: findings_module.FindingState,
+            _registry: SchemaRegistry,
+            touched_fact_ids: tuple[str, ...],
+        ) -> None:
+            events.append((active_route, enforcer, state, touched_fact_ids))
 
-            wrappers.append(recording_wrapper)
-
-        with ExitStack() as stack:
-            for name, wrapper in zip(enforcer_names, wrappers):
-                stack.enter_context(patch.object(findings_module, name, wrapper))
-            stack.enter_context(
-                patch.object(findings_module, "_ADMISSION_ENFORCERS", tuple(wrappers))
-            )
-
+        with findings_module.observing_admission(observe):
             active_route = "public-assertion"
             asserted = apply_assertion(base, payload, self.registry)
             active_route = "optimized-project"
@@ -1553,17 +1531,22 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
                 asserted, retraction(12, target["id"]), self.registry
             )
 
-        for route in ("public-assertion", "optimized-project", "retraction"):
+        for route, successor in (
+            ("public-assertion", asserted), ("optimized-project", projected),
+            ("retraction", retracted),
+        ):
             route_events = [
                 event for event in events
                 if event[0] == route and event[3] == (ATTR_PAT,)
             ]
-            self.assertEqual([event[1] for event in route_events], list(enforcer_names))
+            self.assertEqual(len(route_events), len(enforcers))
+            for event, enforcer in zip(route_events, enforcers):
+                self.assertIs(event[1], enforcer)
             self.assertTrue(all(event[3] == (ATTR_PAT,) for event in route_events))
             observed_state = route_events[0][2]
             self.assertTrue(all(event[2] is observed_state for event in route_events))
+            self.assertIs(observed_state, successor)
             if route == "retraction":
-                self.assertIs(observed_state, retracted)
                 self.assertIn(target["id"], observed_state.retracted_finding_ids)
             else:
                 self.assertIn(target["id"], observed_state.findings)
@@ -1984,20 +1967,40 @@ class TestNoAssertionReachableStateBecameUnreachable(Track0Base):
     """
 
     def test_the_sixth_refusal_is_confined_to_the_retraction_applier(self) -> None:
-        """`apply_assertion` does not consult the retraction guard, so no
-        assertion can be refused by it."""
-        import inspect
-
+        """The same enforcer refuses both paths, with a cause only on retraction."""
         from packages.kernel import findings as findings_module
 
-        assertion_source = inspect.getsource(findings_module.apply_assertion)
-        self.assertNotIn(
-            "_refuse_retraction_violating_admission_invariants", assertion_source
+        dominant = "demo.track0.dominant"
+        dominant_id = "demo-finding-dominant"
+        dominant_fact = f"{dominant}|{ATTR_PAT.split('|', 1)[1]}"
+        self.registry.subset_invariant_pairs = {ATTR: dominant}
+        acts = base_acts()
+        acts[0] = act(0, "bundle-adoption", {"bundle": {
+            **BUNDLE_V1, "fact_types": [*BUNDLE_V1["fact_types"],
+                                       ft(dominant, ENTITY_KEYS, {"type": "number"})],
+        }})
+        base = project(tuple(acts), self.registry)
+        payload = {"finding": fnd(F_250, ATTR_PAT, 250)}
+        ready = apply_assertion(
+            base, {"finding": fnd(dominant_id, dominant_fact, 450)}, self.registry
         )
-        retraction_source = inspect.getsource(findings_module.apply_finding_retracted)
-        self.assertIn(
-            "_refuse_retraction_violating_admission_invariants", retraction_source
-        )
+        answered = apply_assertion(ready, payload, self.registry)
+        calls: list[findings_module.AdmissionEnforcer] = []
+
+        def observe(enforcer: findings_module.AdmissionEnforcer, *_: Any) -> None:
+            calls.append(enforcer)
+
+        with findings_module.observing_admission(observe):
+            with self.assertRaisesRegex(FindingModelError, "^subset invariant violated:") as asserted:
+                apply_assertion(base, payload, self.registry)
+            with self.assertRaisesRegex(
+                FindingModelError, f"^cannot retract finding {dominant_id}:"
+            ) as retracted:
+                findings_module.apply_act(answered, retraction(9, dominant_id), self.registry)
+        self.assertIsNone(asserted.exception.__cause__)
+        self.assertIsInstance(retracted.exception.__cause__, FindingModelError)
+        self.assertEqual(str(retracted.exception.__cause__), str(asserted.exception))
+        self.assertEqual(calls, [findings_module._enforce_subset_invariants] * 2)
 
     def test_an_admitted_retraction_matches_never_having_answered(self) -> None:
         """The equivalence that makes 'assertion-reachable' concrete: after

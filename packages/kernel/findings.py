@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
@@ -930,11 +931,7 @@ def _apply_assertion(
     findings = dict(state.findings)
     findings[finding["id"]] = finding
     new_state = state._transition(findings=findings)
-    view = _admission_view_if_declared(new_state, registry)
-    _enforce_subset_invariants(new_state, registry, (finding["fact_id"],), view)
-    _enforce_declaration_signal_contradictions(new_state, registry, (finding["fact_id"],), view)
-    _enforce_companion_presence(new_state, registry, (finding["fact_id"],), view)
-    _enforce_companion_equalities(new_state, registry, (finding["fact_id"],), view)
+    _enforce_admission_invariants(new_state, registry, (finding["fact_id"],))
     return new_state
 
 
@@ -1183,11 +1180,7 @@ def _apply_member_transition(
         withdrawal_correspondence=withdrawal_correspondence,
         fact_state=state.fact_state.with_entities(entities),
     )
-    view = _admission_view_if_declared(new_state, registry)
-    _enforce_subset_invariants(new_state, registry, tuple(touched_fact_ids), view)
-    _enforce_declaration_signal_contradictions(new_state, registry, tuple(touched_fact_ids), view)
-    _enforce_companion_presence(new_state, registry, tuple(touched_fact_ids), view)
-    _enforce_companion_equalities(new_state, registry, tuple(touched_fact_ids), view)
+    _enforce_admission_invariants(new_state, registry, tuple(touched_fact_ids))
     return new_state
 
 
@@ -1529,13 +1522,8 @@ def _retraction_refused_by_supersession_policy(
     )
 
 
-# The four admission enforcers ``apply_assertion`` runs after recording a
-# finding. A retraction runs the identical four over the prospective
-# post-retraction state (T0-C): the kernel already decides that a declared
-# companion may not be left unanswered, so an act that *ends* an answer must
-# land inside the same admissible-state set as an act that supplies one.
-# These are reused, never reimplemented -- a second copy of an enforcer's
-# predicate would be a second contract, free to drift from this one.
+# An act that ends an answer must land inside the same admissible-state set
+# as an assertion or member transition that supplies one.
 _ADMISSION_ENFORCERS = (
     _enforce_subset_invariants,
     _enforce_declaration_signal_contradictions,
@@ -1544,32 +1532,45 @@ _ADMISSION_ENFORCERS = (
 )
 
 
-def _refuse_retraction_violating_admission_invariants(
+AdmissionEnforcer = Callable[[FindingState, SchemaRegistry, tuple[str, ...], Any], None]
+BeforeAdmissionEnforcer = Callable[
+    [AdmissionEnforcer, FindingState, SchemaRegistry, tuple[str, ...]], None
+]
+_BEFORE_ADMISSION_ENFORCER: ContextVar[BeforeAdmissionEnforcer | None] = ContextVar(
+    "before_admission_enforcer", default=None,
+)
+
+
+@contextmanager
+def observing_admission(before_enforcer: BeforeAdmissionEnforcer) -> Iterator[None]:
+    """Observe enforcers in this scope, including under selected registry copies."""
+    token = _BEFORE_ADMISSION_ENFORCER.set(before_enforcer)
+    try:
+        yield
+    finally:
+        _BEFORE_ADMISSION_ENFORCER.reset(token)
+
+
+def _enforce_admission_invariants(
     prospective: FindingState,
     registry: SchemaRegistry,
-    finding_id: str,
-    fact_id: str,
+    touched_fact_ids: tuple[str, ...],
+    *,
+    retracted_finding_id: str | None = None,
 ) -> None:
-    """Sixth refusal: refuse a retraction whose resulting state violates any
-    declared admission invariant.
-
-    The enforcers already run against a fully-updated successor state and
-    read current values through ``_current_value_for_fact``, the single
-    current-standing path, so handing them the prospective post-retraction
-    state is all that is required -- no enforcer changes, and no predicate
-    is restated here. Their own messages already name the violated
-    invariant, so they are carried through verbatim rather than
-    paraphrased. One shared view is computed for the prospective state
-    (if any enforcer has something declared to check) rather than one per
-    enforcer.
-    """
+    """Check the prospective state in order with one shared currency view."""
     view = _admission_view_if_declared(prospective, registry)
+    before_enforcer = _BEFORE_ADMISSION_ENFORCER.get()
     for enforce in _ADMISSION_ENFORCERS:
+        if before_enforcer is not None:
+            before_enforcer(enforce, prospective, registry, touched_fact_ids)
         try:
-            enforce(prospective, registry, (fact_id,), view)
+            enforce(prospective, registry, touched_fact_ids, view)
         except FindingModelError as exc:
+            if retracted_finding_id is None:
+                raise
             raise FindingModelError(
-                f"cannot retract finding {finding_id}: ending this answer would "
+                f"cannot retract finding {retracted_finding_id}: ending this answer would "
                 f"leave a state no assertion could create -- {exc}"
             ) from exc
 
@@ -1660,8 +1661,8 @@ def apply_finding_retracted(
         retracted_finding_ids=state.retracted_finding_ids | {finding_id},
         retraction_acts=retraction_acts,
     )
-    _refuse_retraction_violating_admission_invariants(
-        prospective, registry, finding_id, fact_id
+    _enforce_admission_invariants(
+        prospective, registry, (fact_id,), retracted_finding_id=finding_id,
     )
     return prospective
 
