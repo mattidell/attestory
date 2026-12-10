@@ -13,10 +13,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 from packages.kernel.act_log import ActLog, ActLogError
 from packages.kernel.schema_registry import SchemaValidationError
+from tests.helpers.act_log_faults import before_first_line, interrupt_at, interrupt_before_commit
 from tests.support import demo_note_act, registry_with_demo_kinds
 
 
@@ -66,20 +66,7 @@ class AppendBatch(BatchFixture):
             for torn in (False, True):
                 with self.subTest(lines=lines, torn=torn):
                     self.log.path.write_bytes(self.before)
-                    real = ActLog._write_pending_line
-                    written = 0
-
-                    def crash(log: ActLog, handle: Any, line: bytes) -> None:
-                        nonlocal written
-                        if written >= lines:
-                            if torn:
-                                handle.write(line[: len(line) // 2])
-                                handle.flush()
-                            raise _Interrupted
-                        written += 1
-                        real(log, handle, line)
-
-                    with mock.patch.object(ActLog, "_write_pending_line", crash), \
+                    with interrupt_at(lambda written: written >= lines, torn=torn, error=_Interrupted()), \
                             self.assertRaises(_Interrupted):
                         self.log.append_batch(batch, expected_revision=2)
                     self.assertEqual(self.log.path.read_bytes(), self.before)
@@ -88,13 +75,13 @@ class AppendBatch(BatchFixture):
                     self.assertIsNone(contents.incomplete_tail)
 
     def test_a_crash_after_every_line_but_before_the_rename_leaves_the_log_as_it_was(self) -> None:
-        with mock.patch("packages.kernel.act_log.os.replace", side_effect=_Interrupted), \
+        with interrupt_before_commit(_Interrupted()), \
                 self.assertRaises(_Interrupted):
             self.log.append_batch(self._batch(2, 3), expected_revision=2)
         self.assertEqual(self.log.path.read_bytes(), self.before)
 
     def test_a_leftover_pending_file_does_not_affect_the_next_save(self) -> None:
-        with mock.patch("packages.kernel.act_log.os.replace", side_effect=_Interrupted), \
+        with interrupt_before_commit(_Interrupted()), \
                 self.assertRaises(_Interrupted):
             self.log.append_batch(self._batch(2, 3), expected_revision=2)
         self.assertEqual(self.log.read().revision, 2)
@@ -145,18 +132,11 @@ class AppendBatch(BatchFixture):
         self.assertEqual(self.log.path.read_bytes(), self.before)
 
     def test_a_log_changed_during_the_save_is_refused(self) -> None:
-        real = ActLog._write_pending_line
-        intruded = False
+        def intrude() -> None:
+            ActLog(self.workspace, self.registry, undeclared_test_log=True).append(
+                demo_note_act(2), expected_revision=2)
 
-        def intrude(log: ActLog, handle: Any, line: bytes) -> None:
-            nonlocal intruded
-            if not intruded:
-                intruded = True
-                ActLog(self.workspace, self.registry, undeclared_test_log=True).append(
-                    demo_note_act(2), expected_revision=2)
-            real(log, handle, line)
-
-        with mock.patch.object(ActLog, "_write_pending_line", intrude), \
+        with before_first_line(intrude), \
                 self.assertRaisesRegex(ActLogError, "changed during the save"):
             self.log.append_batch(self._batch(2, 2), expected_revision=2)
         self.assertEqual(self.log.read().revision, 3)

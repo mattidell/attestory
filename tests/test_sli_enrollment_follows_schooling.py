@@ -16,19 +16,18 @@ from __future__ import annotations
 
 import json
 import unittest
-from typing import Any, Sequence
-from unittest import mock
+from typing import Any
 
 import pytest
 
-from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import project
 from packages.tax import sli_relationship_review as review_mod
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
-from tests.test_sli_track7_interruption_safety import _Interrupted, interrupt_at
+from tests.helpers.act_log_faults import Interrupted as _Interrupted
+from tests.helpers.act_log_faults import interrupt_at, recording_saves
 
 # Integration by construction: each case runs core calculations v1 live.
 pytestmark = pytest.mark.live
@@ -152,19 +151,12 @@ class EnrollmentFollowsSchooling(unittest.TestCase):
         financing = ws.claims[("financing", "autumn", "autumn")]
         baseline = self.run_return(ws)
         self.assert_deducts(ws, baseline, 2500)
-        sizes: list[int] = []
-        batches: list[list[dict[str, Any]]] = []
-        real_batch = ActLog.append_batch
-
-        def counted(log: ActLog, items: Sequence[dict[str, Any]], expected_revision: int) -> int:
-            sizes.append(len(items))
-            batches.append(list(items))
-            return real_batch(log, items, expected_revision)
-
         # Learn the save's size, then crash before each of its lines in turn.
-        with mock.patch.object(ActLog, "append_batch", counted), \
+        with recording_saves() as saves, \
                 interrupt_at(lambda line: True, torn=False), self.assertRaises(_Interrupted):
             correct_schooling(ws, "autumn", "autumn", "spring")
+        batches = [acts for kind, acts in saves if kind == "batch"]
+        sizes = [len(acts) for acts in batches]
         self.assertEqual(ws.acts(), before)
         [size] = sizes
         # The end of the enrollment answer is part of the one save.

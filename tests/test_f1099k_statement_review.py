@@ -7,7 +7,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 import unittest
-from unittest.mock import patch
 import pytest
 
 from packages.derivation.live import LiveCoordinatorOutcome, live_coordinate_run
@@ -34,6 +33,7 @@ from packages.tax.f1099k_statement_review import (
 )
 from packages.tax.loader import tax_registry
 from packages.tax.f1099k_box4 import BOX4 as CURRENT_BOX4
+from tests.helpers.act_log_faults import interrupt_before_commit
 from tests.test_form1099g_box1_schedule1_line7 import _act
 from tools.sale_amounts_migration import act_finding
 from tests.test_f1099k_personal_item_sale_track1 import (
@@ -184,7 +184,7 @@ class F1099KStatementReviewUnitTests(unittest.TestCase):
         before_bytes = self.log.path.read_bytes()
         before_rev = self.log.read().revision
 
-        with patch("packages.kernel.act_log.os.replace", side_effect=OSError("simulated interruption")):
+        with interrupt_before_commit(OSError("simulated interruption")):
             with self.assertRaises(OSError):
                 save_f1099k_statement_review(
                     self.log,

@@ -785,9 +785,8 @@ class LinkOutcomes(unittest.TestCase):
     def test_an_interrupted_answer_or_withdrawal_saves_nothing(self) -> None:
         # Track 7: the outcome and the end of the affirmation are one batch. An
         # interruption at the retraction leaves neither: the pair is as before.
-        from unittest import mock
-
         from packages.kernel.act_log import ActLogError
+        from tests.helpers.act_log_faults import interrupt_on_act
 
         for outcome in ("cannot-tell", "no", "withdrawn"):
             with self.subTest(outcome=outcome):
@@ -796,15 +795,12 @@ class LinkOutcomes(unittest.TestCase):
                     affirmed = self._save(ws, "statement-inclusion", "autumn", "cedar", "yes", f"i-{outcome}")
                     predecessor = affirmed["claims"]["statement-inclusion"]["finding_id"]
                     before = ws.log.path.read_bytes()
-                    real_line = ActLog._write_pending_line
 
-                    def fail_retraction(log: ActLog, handle: Any, line: bytes) -> None:
-                        row = json.loads(line)
-                        if row.get("kind") == "finding-retracted" and row["payload"]["finding_id"] == predecessor:
-                            raise ActLogError("synthetic interruption before the affirmation ends")
-                        real_line(log, handle, line)
+                    def ends_affirmation(row: dict[str, Any], predecessor: str = predecessor) -> bool:
+                        return row.get("kind") == "finding-retracted" and row["payload"]["finding_id"] == predecessor
 
-                    with mock.patch.object(ActLog, "_write_pending_line", fail_retraction), \
+                    with interrupt_on_act(ends_affirmation,
+                                          ActLogError("synthetic interruption before the affirmation ends")), \
                             self.assertRaisesRegex(ActLogError, "synthetic interruption"):
                         self._apply_outcome(ws, "statement-inclusion", "autumn", "cedar", outcome, predecessor,
                                             f"i-{outcome}-answer")

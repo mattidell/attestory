@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO, Any, Sequence
+from typing import IO, Any, Iterator, Sequence
 
 from packages.kernel.findings import (
     FindingModelError,
@@ -46,6 +47,43 @@ ACT_LOG_FILENAME = "acts.jsonl"
 PENDING_SUFFIX = ".pending"
 
 LIFECYCLE_ACT_KINDS = frozenset({"horizon-genesis", "member-transition", "family-handover"})
+
+
+class SaveObserver:
+    """Sees every save before it writes; the default does nothing.
+
+    The seam for tests that stop a save part way (a crash, a torn line, another
+    writer). Production never installs one. Install with :func:`observing_saves`.
+    """
+
+    def on_save(self, kind: str, acts: Sequence[dict[str, Any]]) -> None:
+        """Called when ``append`` (``kind`` "append") or ``append_batch`` ("batch") starts."""
+
+    def write_line(self, handle: IO[bytes], line: bytes, index: int) -> None:
+        """Write the ``index``-th act line of a batch to its pending file."""
+        handle.write(line)
+
+    def before_commit(self) -> None:
+        """Called just before a batch's fsynced pending file is renamed over the log."""
+
+
+_observer = SaveObserver()
+
+
+def current_save_observer() -> SaveObserver:
+    """The observer installed now, so a new one can pass calls on to it."""
+    return _observer
+
+
+@contextmanager
+def observing_saves(observer: SaveObserver) -> Iterator[SaveObserver]:
+    """Install ``observer`` for every act log in this process, then restore the previous one."""
+    global _observer
+    previous, _observer = _observer, observer
+    try:
+        yield observer
+    finally:
+        _observer = previous
 
 
 def _enforce_second_genesis_rule(finding_state: Any, payload: dict[str, Any]) -> None:
@@ -241,6 +279,7 @@ class ActLog:
         """
         if self._read_only:
             raise ActLogError("read-only act log: append is refused")
+        _observer.on_save("append", (act,))
         # The registry is mutable; a declaration removed after construction
         # must not let a write skip the step.
         self._check_declaration()
@@ -290,6 +329,7 @@ class ActLog:
         """
         if self._read_only:
             raise ActLogError("read-only act log: append is refused")
+        _observer.on_save("batch", acts)
         self._check_declaration()
         if not acts:
             raise ActLogError("a batch with no acts is refused")
@@ -325,9 +365,9 @@ class ActLog:
         pending = self._path.with_name(self._path.name + PENDING_SUFFIX)
         with pending.open("wb") as handle:
             handle.write(raw)
-            for act in acts:
+            for index, act in enumerate(acts):
                 line = json.dumps(act, sort_keys=True, separators=(",", ":")).encode("utf-8")
-                self._write_pending_line(handle, line + b"\n")
+                _observer.write_line(handle, line + b"\n", index)
             handle.flush()
             os.fsync(handle.fileno())
         # Single writer per workspace (ADR-0002). Another writer that committed
@@ -336,6 +376,7 @@ class ActLog:
         if on_disk != len(raw):
             pending.unlink()
             raise ActLogError("stale revision: the act log changed during the save; nothing was written")
+        _observer.before_commit()
         os.replace(pending, self._path)
         _fsync_directory(self._path.parent)
         return current + len(acts)
@@ -389,10 +430,6 @@ class ActLog:
         if fold is None:
             return project(tuple(prefix), self._registry)
         return fold.through(prefix)
-
-    def _write_pending_line(self, handle: IO[bytes], line: bytes) -> None:
-        """Write one newline-terminated act line of a batch to its pending file."""
-        handle.write(line)
 
 
 def _fsync_directory(directory: Path) -> None:
