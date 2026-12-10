@@ -4,11 +4,10 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.act_log import ActLog
-from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import FindingModelError, project
@@ -19,38 +18,14 @@ from packages.tax.sli_relationship_recording import (
     introduce_borrowing_reference_durably, record_submission_durably,
 )
 from tests import core_v1
-from tests.support import act, demo_entity, demo_evidence
+from tests.helpers.sli_recording import append_source
+from tests.support import act, demo_entity
+
+_append_source = append_source
 
 
 CONTENT = core_v1.CONTENT
 STATEMENT_TYPE = "tax.us.2025.f1098e.box1-student-loan-interest"
-
-
-def _append_source(log: ActLog, registry: Any, fact_type: str, keys: tuple[tuple[str, str], ...],
-                   value: Any, label: str) -> str:
-    before = log.read()
-    evidence_id = f"demo.evidence.track14.{label}"
-    contribution_id = f"demo.contribution.track14.{label}"
-    finding = {"schema": "finding.v1", "id": f"demo.finding.track14.{label}",
-               "fact_id": fact_id_for(fact_type, keys), "value": value, "basis": "attested",
-               "evidence_ids": [evidence_id], "contribution_id": contribution_id}
-    staged = list(before.acts)
-    staged.append(act(len(staged), "evidence-submitted", {"evidence": demo_evidence(
-        evidence_id, "Synthetic Track 14 answer", {"label": label})}))
-    contribution = act(len(staged), "contribution", {"contribution": {
-        "schema": "contribution.v1", "id": contribution_id, "evidence_id": evidence_id,
-        "content": {"mode": "manual-entry", "synthetic": True},
-    }})
-    assertion = act(len(staged) + 1, "assertion", {"finding": finding})
-    base = project(tuple(staged), registry)
-    admitted = apply_contribution_batch(base, contribution_act=contribution,
-                                        successor_acts=[assertion], registry=registry,
-                                        record_id=f"demo.contribution-record.track14.{label}")
-    if admitted.terminal_record["phase"] != "completed":
-        raise AssertionError(admitted.terminal_record)
-    for item in (staged[-1], contribution, assertion):
-        log.append(item, expected_revision=log.read().revision)
-    return cast(str, finding["fact_id"])
 
 
 class OrdinaryRelationshipRecording(unittest.TestCase):
