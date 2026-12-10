@@ -14,14 +14,13 @@ from __future__ import annotations
 
 import itertools
 import json
-import weakref
 import threading
 from bisect import bisect_left, insort
 from collections import OrderedDict
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from importlib.metadata import version
 from types import MappingProxyType
 from typing import Any, Generic, NamedTuple, Self, TypeVar, cast
@@ -236,8 +235,14 @@ class EntityLifecycle:
         return cast(dict[str, Any], _copy_json(self.entity))
 
 
-@dataclass(frozen=True, slots=True, weakref_slot=True, init=False)
-class KernelState:
+class _HistoricalLatticeSlot:
+    # Keep the memo out of dataclass fields, including asdict and pickle.
+    __slots__ = ("_historical",)
+    _historical: _HistoricalSnapshot | dict[str, Fact] | None
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class KernelState(_HistoricalLatticeSlot):
     """The fold state of a workspace projection (grows by track)."""
 
     fact_types: Mapping[str, FactTypeDeclaration]
@@ -269,6 +274,13 @@ class KernelState:
         object.__setattr__(self, "retired_fact_type_ids", retired_fact_type_ids)
         object.__setattr__(self, "retired_by", retired_by)
         object.__setattr__(self, "adopted_migrations", adopted_migrations)
+        object.__setattr__(self, "_historical", None)
+
+    def __setstate__(self, state: list[Any]) -> None:
+        # Keep the dataclass copy/pickle format and start with an empty memo.
+        for field, value in zip(fields(self), state):
+            object.__setattr__(self, field.name, value)
+        object.__setattr__(self, "_historical", None)
 
 
 def initial_state() -> KernelState:
@@ -553,83 +565,6 @@ def _project_fact_lattice(
     return lattice
 
 
-class _HistoricalLatticeMemo:
-    """Historical lattices for live fact states, keyed by object identity.
-
-    Same boundary as ``_CurrentLatticeHolder``: a lattice is reused only
-    when the ``KernelState`` is that object. ``KernelState`` is not
-    hashable, so this is an id plus a weak reference rather than a
-    ``WeakKeyDictionary``. The callback drops the entry when the state
-    is collected, and lookup rejects a recycled id.
-    """
-
-    def __init__(self) -> None:
-        self._entries: dict[
-            int, tuple[weakref.ref[KernelState], dict[str, Fact]]
-        ] = {}
-        self._pending: dict[int, _HistoricalSnapshot] = {}
-
-    def for_state(self, fact_state: KernelState) -> dict[str, Fact]:
-        found = self._get(fact_state)
-        if found is not None:
-            return found
-        pending = self._snapshot(fact_state)
-        if pending is not None:
-            index = pending.index()
-            if (index is None or index.owner_thread != threading.get_ident()
-                    or index.generation != pending.generation):
-                index = _LatticeIndex(include_displaced=True)
-                index.update(pending.metadata)
-            lattice = _LatticeView(index, index.generation, pending.metadata).materialize()
-            self._store(fact_state, lattice)
-            return lattice
-        lattice = _project_fact_lattice(fact_state, include_displaced=True)
-        self._store(fact_state, lattice)
-        return lattice
-
-    def _get(self, fact_state: KernelState) -> dict[str, Fact] | None:
-        entry = self._entries.get(id(fact_state))
-        if entry is None:
-            return None
-        ref, lattice = entry
-        if ref() is not fact_state:
-            self._entries.pop(id(fact_state), None)
-            return None
-        return lattice
-
-    def _store(self, fact_state: KernelState, lattice: dict[str, Fact]) -> None:
-        ident = id(fact_state)
-        self._pending.pop(ident, None)
-
-        def _drop(
-            ref: weakref.ref[KernelState], ident: int = ident
-        ) -> None:
-            current = self._entries.get(ident)
-            if current is not None and current[0] is ref:
-                self._entries.pop(ident, None)
-
-        self._entries[ident] = (weakref.ref(fact_state, _drop), lattice)
-
-    def _snapshot(self, state: KernelState) -> _HistoricalSnapshot | None:
-        entry = self._pending.get(id(state))
-        if entry is not None and entry.state() is not state:
-            self._pending.pop(id(state), None)
-            return None
-        return entry
-
-    def _remember(self, state: KernelState, view: _LatticeView) -> None:
-        ident = id(state)
-
-        def drop(ref: weakref.ref[KernelState]) -> None:
-            current = self._pending.get(ident)
-            if current is not None and current.state is ref:
-                self._pending.pop(ident, None)
-
-        self._pending[ident] = _HistoricalSnapshot(
-            weakref.ref(state, drop), view.metadata, weakref.ref(view.index), view.generation
-        )
-
-
 class _LatticeDeclaration(NamedTuple):
     map_id: str
     type_id: str
@@ -745,7 +680,6 @@ class _LatticeIndex:
         self.parts: dict[str, _LatticeProduct] = {}
         self.by_type_id: dict[str, list[_LatticeProduct]] = {}
         self.generation = 0
-        self.owner_thread = threading.get_ident()
 
     def view(self, state: KernelState) -> _LatticeView:
         source = self._source
@@ -864,62 +798,122 @@ class _LatticeView(Mapping[str, Fact]):
 
 @dataclass(frozen=True)
 class _HistoricalSnapshot:
-    state: weakref.ref[KernelState]
+    owner: object
     metadata: _LatticeMetadata
-    index: weakref.ref[_LatticeIndex]
     generation: int
 
 
 class _ReplayLattices:
-    def __init__(self) -> None:
+    def __init__(self, parent: _ReplayLattices | None) -> None:
         self.owner_thread = threading.get_ident()
+        self.identity = object()
+        self.parent = parent
         declarations = _LatticeDeclarations()
         self.current = _LatticeIndex(declarations=declarations)
         self.historical = _LatticeIndex(include_displaced=True, declarations=declarations)
 
 
-_REPLAY_LATTICES: ContextVar[_ReplayLattices | None] = ContextVar("replay_lattices", default=None)
+class _FullReplay:
+    def __init__(self) -> None:
+        self.owner_thread = threading.get_ident()
+        self.identity = object()
+
+
+_REPLAY_LATTICES: ContextVar[_ReplayLattices | _FullReplay | None] = ContextVar(
+    "replay_lattices", default=None
+)
 
 
 @contextmanager
-def _replay_lattices() -> Iterator[None]:
+def _replay_lattices(*, full_rebuild: bool = False) -> Iterator[object]:
     """Nested calls own independent indexes; exceptions restore the caller."""
-    token = _REPLAY_LATTICES.set(_ReplayLattices())
+    replay = _FullReplay() if full_rebuild else _ReplayLattices(_active_lattices())
+    token = _REPLAY_LATTICES.set(replay)
     try:
-        yield
+        yield replay.identity
     finally:
         _REPLAY_LATTICES.reset(token)
 
 
-def _active_lattices() -> _ReplayLattices | None:
+def _active_replay() -> _ReplayLattices | _FullReplay | None:
     replay = _REPLAY_LATTICES.get()
     if replay is not None and replay.owner_thread == threading.get_ident():
         return replay
     return None
 
 
+def _active_lattices() -> _ReplayLattices | None:
+    replay = _active_replay()
+    return replay if isinstance(replay, _ReplayLattices) else None
+
+
 def _current_lattice_for_replay(state: KernelState) -> Mapping[str, Fact] | None:
+    replay = _active_replay()
+    if isinstance(replay, _ReplayLattices):
+        return replay.current.view(state)
+    if replay is not None:
+        return _project_fact_lattice(state)
+    return None
+
+
+# Serialize publication only. Index construction and observers can run
+# outside the lock, even if two readers materialize the same snapshot.
+_HISTORICAL_PUBLICATION = threading.Lock()
+
+
+def _snapshot_index(snapshot: _HistoricalSnapshot) -> _LatticeIndex:
     replay = _active_lattices()
-    return None if replay is None else replay.current.view(state)
+    while replay is not None:
+        if replay.identity is snapshot.owner:
+            if replay.historical.generation == snapshot.generation:
+                return replay.historical
+            break
+        replay = replay.parent
+    index = _LatticeIndex(include_displaced=True)
+    index.update(snapshot.metadata)
+    return index
+
+
+def _materialize_history(state: KernelState) -> dict[str, Fact]:
+    memo = state._historical
+    while not isinstance(memo, dict):
+        if memo is None:
+            lattice = _project_fact_lattice(state, include_displaced=True)
+        else:
+            index = _snapshot_index(memo)
+            lattice = _LatticeView(index, index.generation, memo.metadata).materialize()
+        with _HISTORICAL_PUBLICATION:
+            if state._historical is memo:
+                object.__setattr__(state, "_historical", lattice)
+                return lattice
+            memo = state._historical
+    return memo
 
 
 def _historical_lattice_for_currency(state: KernelState) -> Mapping[str, Fact]:
-    replay = _active_lattices()
+    replay = _active_replay()
     if replay is None:
         return facts_of(state, include_displaced=True)
-    existing = _HISTORICAL_LATTICES._get(state)
-    if existing is not None:
-        return existing
-    pending = _HISTORICAL_LATTICES._snapshot(state)
-    if pending is not None:
-        return replay.historical.view_metadata(pending.metadata)
+    if isinstance(replay, _FullReplay):
+        return _project_fact_lattice(state, include_displaced=True)
+
+    memo = state._historical
+    if isinstance(memo, dict):
+        return memo
+    if memo is not None:
+        return replay.historical.view_metadata(memo.metadata)
     view = replay.historical.view(state)
-    # Keep this exact state's first-read snapshot for later materialization.
-    _HISTORICAL_LATTICES._remember(state, view)
-    return view
-
-
-_HISTORICAL_LATTICES = _HistoricalLatticeMemo()
+    # Preserve this state's first read without holding a replay index alive.
+    with _HISTORICAL_PUBLICATION:
+        memo = state._historical
+        if memo is None:
+            object.__setattr__(
+                state, "_historical", _HistoricalSnapshot(replay.identity, view.metadata, view.generation)
+            )
+            return view
+    if isinstance(memo, dict):
+        return memo
+    return replay.historical.view_metadata(memo.metadata)
 
 
 def facts_of(state: KernelState, *, include_displaced: bool = False) -> dict[str, Fact]:
@@ -935,13 +929,15 @@ def facts_of(state: KernelState, *, include_displaced: bool = False) -> dict[str
     individuation edges).
 
     The historical projection is reused for the lifetime of that exact
-    ``KernelState`` object. The current projection is not: callers that
-    need it across finding acts keep their own holder.
+    ``KernelState`` object, except inside a full-rebuild fold session,
+    where each read projects afresh and leaves the reused one untouched.
+    The current projection is not reused: callers that need it across
+    finding acts keep their own holder.
     """
-    if include_displaced:
-        lattice = _HISTORICAL_LATTICES.for_state(state)
+    if include_displaced and not isinstance(_active_replay(), _FullReplay):
+        lattice = _materialize_history(state)
     else:
-        lattice = _project_fact_lattice(state, include_displaced=False)
+        lattice = _project_fact_lattice(state, include_displaced=include_displaced)
     observer = _LATTICE_OBSERVER.get()
     if observer is not None:
         observer.on_public_read(state, lattice, include_displaced=include_displaced)

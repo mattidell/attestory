@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from collections import Counter
-from contextlib import ExitStack, contextmanager, nullcontext
+from contextlib import ExitStack
+from contextvars import copy_context
 from copy import deepcopy
 from dataclasses import asdict, dataclass, fields, is_dataclass, replace
 import gc
@@ -79,23 +80,6 @@ def _outcome(call: Callable[[], findings.FindingState], *,
     return ("accepted", _state_bytes(state, rows)), state
 
 
-@contextmanager
-def _full_rebuild(memo: facts._HistoricalLatticeMemo | None = None) -> Iterator[None]:
-    """No candidate context or memo; oracle cannot supply candidate rows."""
-    memo = facts._HistoricalLatticeMemo() if memo is None else memo
-    token = facts._REPLAY_LATTICES.set(None)
-    try:
-        with patch.object(facts, "_replay_lattices", side_effect=nullcontext), \
-                patch.object(facts, "_HISTORICAL_LATTICES", memo), \
-                patch.object(findings._CurrentLatticeHolder, "for_state",
-                             lambda self, state: facts._project_fact_lattice(state)), \
-                patch.object(currency, "_historical_lattice_for_currency",
-                             lambda state: facts._project_fact_lattice(state,include_displaced=True)):
-            yield
-    finally:
-        facts._REPLAY_LATTICES.reset(token)
-
-
 def _assert_private(state: findings.FindingState) -> None:
     replay = facts._active_lattices()
     assert replay is not None
@@ -119,29 +103,6 @@ class _ObservedReplay:
         return self.rows
 
 
-@contextmanager
-def _observe_private(check_at: int) -> Iterator[_ObservedReplay]:
-    original = findings._apply_project_act
-    observed = _ObservedReplay()
-    owner_thread = threading.get_ident()
-    def apply(state: findings.FindingState, entry: dict[str, Any], registry: SchemaRegistry,
-              holder: findings._CurrentLatticeHolder) -> findings.FindingState:
-        result = original(state, entry, registry, holder)
-        if threading.get_ident() == owner_thread:
-            observed.accepted_steps += 1
-            if observed.accepted_steps == check_at:
-                replay = facts._active_lattices()
-                assert replay is not None
-                # Compare these bytes directly with the isolated oracle's rows.
-                # No duplicate candidate-side full rebuild, public fallback or
-                # mock call records retaining every intermediate FindingState.
-                observed.rows = (_ordered(replay.current.view(result.fact_state)),
-                                 _ordered(replay.historical.view(result.fact_state)))
-        return result
-    with patch.object(findings, "_apply_project_act", apply):
-        yield observed
-
-
 def _registry(current: bool = False) -> SchemaRegistry:
     registry = install_domain_scoped_supersession(DerivationSchemas().registry)
     if current:
@@ -158,12 +119,30 @@ def _private_rows(state: findings.FindingState) -> tuple[bytes, bytes]:
             _ordered(replay.historical.view(state.fact_state)))
 
 
-def _cold_pair(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
+def _cold_pair(
+    prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry,
+    *, select_registry: findings.RegistrySelector = findings.companion_registry_in_force,
+) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
     """Actual public entrypoints, fresh contexts and isolated states/memos."""
-    with _full_rebuild():
-        expected, oracle = _outcome(lambda: findings.project(deepcopy(prefix), registry),full_rows=True)
-    with patch.object(facts,"_HISTORICAL_LATTICES",facts._HistoricalLatticeMemo()), _observe_private(len(prefix)) as observed:
-        actual, candidate = _outcome(lambda: findings.project(deepcopy(prefix), registry), lattice_bytes=observed.serialized)
+    with findings.fold_session(full_rebuild=True):
+        expected, oracle = _outcome(
+            lambda: findings.project(deepcopy(prefix), registry, full_rebuild=True,
+                                     select_registry=select_registry),
+            full_rows=True,
+        )
+    observed = _ObservedReplay()
+
+    def after_act(_entry: dict[str, Any], state: findings.FindingState) -> None:
+        observed.accepted_steps += 1
+        if observed.accepted_steps == len(prefix):
+            # Compare the actual private rows directly with the full oracle.
+            observed.rows = _private_rows(state)
+
+    actual, candidate = _outcome(
+        lambda: findings.project(deepcopy(prefix), registry, select_registry=select_registry,
+                                 after_act=after_act),
+        lattice_bytes=observed.serialized,
+    )
     assert actual == expected
     if actual[0] == "accepted":
         assert observed.accepted_steps == len(prefix)
@@ -188,42 +167,37 @@ def _registry_phase(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry
         return None
 
 
-def _forward_prefixes(entries: list[dict[str, Any]], registry: SchemaRegistry) -> Iterator[tuple[int, Any]]:
+def _forward_prefixes(
+    entries: list[dict[str, Any]], registry: SchemaRegistry,
+    *, select_registry: findings.RegistrySelector = findings.companion_registry_in_force,
+) -> Iterator[tuple[int, Any]]:
     """Every prefix, full-rebuild oracle; cold restart on exact registry change."""
-    oracle_memo = facts._HistoricalLatticeMemo()
-    candidate_memo = facts._HistoricalLatticeMemo()
     oracle = candidate = None
     previous_phase = None
-    holder = findings._CurrentLatticeHolder()
-    with patch.object(facts,"_HISTORICAL_LATTICES",candidate_memo), ExitStack() as contexts:
+    with ExitStack() as contexts:
         for length in range(len(entries)+1):
             prefix = tuple(entries[:length])
-            effective = findings.companion_registry_in_force(prefix,registry)
+            effective = select_registry(prefix, registry)
             phase = _registry_phase(prefix,effective)
             if length == 0 or phase is None or phase != previous_phase:
                 contexts.close()
-                contexts.enter_context(facts._replay_lattices())
-                actual, oracle, candidate = _cold_pair(prefix,registry)
-                oracle_memo = facts._HistoricalLatticeMemo()
-                holder = findings._CurrentLatticeHolder()
+                fold = contexts.enter_context(findings.fold_session())
+                actual, oracle, candidate = _cold_pair(prefix, registry, select_registry=select_registry)
                 if candidate is None or oracle is None:
                     yield length, actual
                     return
                 assert _private_rows(candidate) == actual[1][1:3]
             else:
                 assert oracle is not None and candidate is not None
-                def advance_oracle() -> findings.FindingState:
-                    assert oracle is not None
-                    return findings._apply_project_act(oracle,deepcopy(entries[length-1]),effective,findings._CurrentLatticeHolder())
-                with _full_rebuild(oracle_memo):
-                    expected, next_oracle = _outcome(advance_oracle,full_rows=True)
-                # Capture the actual successor inside the context, without a
-                # public facts_of fallback or retained intermediate-state list.
-                def advance() -> findings.FindingState:
-                    assert candidate is not None
-                    return findings._apply_project_act(candidate,deepcopy(entries[length-1]),effective,holder)
+                entry = entries[length - 1]
+                oracle_state = oracle
+                with findings.fold_session(full_rebuild=True) as full:
+                    expected, next_oracle = _outcome(
+                        lambda: full.step(oracle_state, deepcopy(entry), effective), full_rows=True
+                    )
+                # Capture the actual successor without a public facts_of fallback.
                 try:
-                    next_candidate = advance()
+                    next_candidate = fold.step(candidate, deepcopy(entry), effective)
                 except Exception as error:
                     actual = ("refused",type(error).__module__,type(error).__name__,str(error))
                     next_candidate = None
@@ -239,15 +213,15 @@ def _forward_prefixes(entries: list[dict[str, Any]], registry: SchemaRegistry) -
             yield length,actual
         assert candidate is not None
         final = actual
-        cold,_,_ = _cold_pair(tuple(entries),registry)
+        cold,_,_ = _cold_pair(tuple(entries), registry, select_registry=select_registry)
         assert cold == final
         unknown = act(len(entries),"assertion",{"finding":demo_finding(
             finding_id="demo.delta.refused",fact_id="demo.absent|period=2025",basis="attested",evidence_ids=[])})
-        refused,_,_ = _cold_pair(tuple(entries+[unknown]),registry)
-        actual,_ = _outcome(lambda: findings._apply_project_act(candidate,deepcopy(unknown),effective,holder))
+        refused,_,_ = _cold_pair(tuple(entries+[unknown]), registry, select_registry=select_registry)
+        actual,_ = _outcome(lambda: fold.step(candidate, deepcopy(unknown), effective))
         assert actual == refused and actual[0] == "refused"
         assert _state_bytes(candidate,_private_rows(candidate)) == final[1]
-        retried,_,_ = _cold_pair(tuple(entries),registry)
+        retried,_,_ = _cold_pair(tuple(entries), registry, select_registry=select_registry)
         assert retried == final
 
 
@@ -276,6 +250,45 @@ def _demo_state() -> facts.KernelState:
         act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")})), _registry())
 
 
+def test_full_fold_rebuilds_current_and_historical_lookups() -> None:
+    registry = SchemaRegistry()
+    registry.companion_presence_pairs["demo.unused"] = "demo.other"
+    entries = (
+        act(0, "bundle-adoption", {"bundle": demo_bundle()}),
+        act(1, "entity-introduced", {"entity": demo_entity("demo-corp-a", "Demo")}),
+        act(2, "assertion", {"finding": demo_finding(basis="attested", evidence_ids=[])}),
+    )
+    built: list[tuple[facts.KernelState, bool]] = []
+
+    class FullBuilds(facts.LatticeObserver):
+        def on_full_build(self, state: facts.KernelState, *, include_displaced: bool) -> None:
+            built.append((state, include_displaced))
+
+        def on_delta_facts(self, count: int, *, include_displaced: bool) -> None:
+            pytest.fail("Full fold used the delta index")
+
+    with facts.observing_lattices(FullBuilds()):
+        state = findings.project(entries, registry, full_rebuild=True)
+    assert [historical for _, historical in built] == [False, False, True]
+    assert all(source is state.fact_state for source, _ in built)
+    assert state.fact_state._historical is None
+
+
+def test_fold_session_requires_its_own_active_scope() -> None:
+    registry = SchemaRegistry()
+    entry = act(0, "bundle-adoption", {"bundle": demo_bundle()})
+    with findings.fold_session(full_rebuild=True) as full:
+        context = copy_context()
+        with findings.fold_session():
+            with pytest.raises(RuntimeError, match="outside its owning scope"):
+                full.project((), registry)
+            with pytest.raises(RuntimeError, match="outside its owning scope"):
+                full.step(findings.initial_state(), entry, registry)
+        assert full.project((), registry) == findings.initial_state()
+    with pytest.raises(RuntimeError, match="outside its owning scope"):
+        context.run(full.step, findings.initial_state(), entry, registry)
+
+
 # A cold restart re-folds the whole registry; an integration workload that
 # sits at the fast-lane budget on CI runners.
 @pytest.mark.live
@@ -293,13 +306,13 @@ def test_forward_harness_cold_restarts_for_retroactive_registry_change() -> None
         return changed if len(prefix) >= 4 else base
     cold_lengths = []
     original = _cold_pair
-    def cold(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
+    def cold(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry, *,
+             select_registry: findings.RegistrySelector) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
         cold_lengths.append(len(prefix))
-        return original(prefix,registry)
-    with patch.object(findings,"companion_registry_in_force",select), \
-            patch(__name__+"._cold_pair",cold):
-        outcomes = list(_forward_prefixes(entries,base))
-        expected,_,_ = original(tuple(entries),base)
+        return original(prefix, registry, select_registry=select_registry)
+    with patch(__name__+"._cold_pair",cold):
+        outcomes = list(_forward_prefixes(entries, base, select_registry=select))
+    expected,_,_ = original(tuple(entries), base, select_registry=select)
     assert [length for length,_ in outcomes] == list(range(5))
     assert all(outcome[0] == "accepted" for _,outcome in outcomes[:-1])
     assert outcomes[-1][1] == expected and expected[0] == "refused"
@@ -315,9 +328,10 @@ def test_forward_harness_unknown_configuration_forces_cold_prefixes() -> None:
     entries = [act(0,"bundle-adoption",{"bundle":demo_bundle()})]
     lengths = []
     original = _cold_pair
-    def cold(prefix: tuple[dict[str, Any], ...], schemas: SchemaRegistry) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
+    def cold(prefix: tuple[dict[str, Any], ...], schemas: SchemaRegistry, *,
+             select_registry: findings.RegistrySelector) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
         lengths.append(len(prefix))
-        return original(prefix,schemas)
+        return original(prefix, schemas, select_registry=select_registry)
     with patch(__name__+"._cold_pair",cold):
         outcomes = list(_forward_prefixes(entries,registry))
     assert all(outcome[0] == "accepted" for _,outcome in outcomes)
@@ -349,10 +363,9 @@ def test_forward_harness_transient_unknown_validator_policy_matches_cold_refusal
         return registry
 
     try:
-        with patch.object(findings,"companion_registry_in_force",select):
-            observed = list(_forward_prefixes(entries,registry))
-            cold,_,_ = _cold_pair(tuple(entries[:4]),registry)
-            later,_,_ = _cold_pair(tuple(entries),registry)
+        observed = list(_forward_prefixes(entries, registry, select_registry=select))
+        cold,_,_ = _cold_pair(tuple(entries[:4]), registry, select_registry=select)
+        later,_,_ = _cold_pair(tuple(entries), registry, select_registry=select)
         assert len(observed) == 5
         assert all(outcome[0] == "accepted" for _,outcome in observed[:4])
         assert observed[4][0] == 4 and observed[4][1] == cold
@@ -460,6 +473,10 @@ def test_metadata_reuse_follows_map_identity_across_historical_snapshots() -> No
         assert returned.metadata is upstream.metadata
         assert _ordered(returned) == _ordered(first) == left_rows
         assert _ordered(pending) == right_rows
+        published = facts.facts_of(right, include_displaced=True)
+        assert _ordered(published) == right_rows
+        assert replay.historical.metadata is returned.metadata
+        assert facts._historical_lattice_for_currency(right) is published
 
         current = replay.current.view(left)
         assert replay.current.view(replace(left)).metadata is current.metadata
@@ -467,54 +484,64 @@ def test_metadata_reuse_follows_map_identity_across_historical_snapshots() -> No
         assert _ordered(current) == left_rows
 
 
-def test_historical_first_read_snapshot_identity_mutation_and_weak_cleanup() -> None:
-    # This actual demo replay consumes kernel citizens only. Keep its real
-    # validation/policy without compiling unrelated derivation/tax schemas.
+def test_historical_first_read_snapshot_survives_fold_without_retaining_index() -> None:
+    # Use only the real kernel schemas and policies needed for this demo.
     registry = install_domain_scoped_supersession(SchemaRegistry())
     registry.companion_presence_pairs["demo.unused"] = "demo.other"
     entries = (act(0,"bundle-adoption",{"bundle":demo_bundle()}),
         act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")}),
         act(2,"assertion",{"finding":demo_finding(basis="attested",evidence_ids=[])}))
-    with _full_rebuild():
-        oracle = findings.project(deepcopy(entries), registry)
-        expected = _ordered(facts.facts_of(oracle.fact_state, include_displaced=True))
-    memo = facts._HistoricalLatticeMemo()
-    with patch.object(facts, "_HISTORICAL_LATTICES", memo):
-        edited_entries = deepcopy(entries)
-        state = findings.project(edited_entries, registry)
-        assert memo._snapshot(state.fact_state) is not None
-        # No public read before mutation: this fails for the initial Track 1
-        # shortcut that skipped currency's first-read historical side effect.
-        payment = edited_entries[0]["payload"]["bundle"]["fact_types"][0]
-        entity = edited_entries[1]["payload"]["entity"]
-        payment["nature"] = "elective"
-        entity["kind"] = "demo.account"
-        historical = facts.facts_of(state.fact_state, include_displaced=True)
-        assert _ordered(historical) == expected
-        historical.pop(next(iter(historical)))
-        assert facts.facts_of(state.fact_state, include_displaced=True) is historical
-        with facts._replay_lattices():
-            assert facts._historical_lattice_for_currency(state.fact_state) is historical
-        copied = replace(state.fact_state)
-        assert copied.fact_types is state.fact_state.fact_types
-        assert copied.entities is state.fact_state.entities
-        assert memo.for_state(copied) is not historical
-        assert _ordered(memo.for_state(copied)) == expected
-        fresh = replace(state.fact_state,
-            fact_types={**state.fact_state.fact_types, payment["id"]: facts.FactTypeDeclaration(payment)},
-            entities={"demo-corp-a": facts.EntityLifecycle(entity, "current")})
-        assert _ordered(memo.for_state(fresh)) == _ordered(facts._project_fact_lattice(fresh, include_displaced=True))
-        assert _ordered(memo.for_state(fresh)) != expected
-        temporary = findings.project(deepcopy(entries), registry)
-        ident, ref = id(temporary.fact_state), weakref.ref(temporary.fact_state)
-        assert ident in memo._pending
-        del temporary
-        gc.collect()
-        assert ref() is None and ident not in memo._pending
-        ident, ref = id(fresh), weakref.ref(fresh)
-        del fresh
-        gc.collect()
-        assert ref() is None and ident not in memo._entries
+    oracle = findings.project(deepcopy(entries), registry, full_rebuild=True)
+    expected = _ordered(facts.facts_of(oracle.fact_state, include_displaced=True))
+    indexes: list[weakref.ReferenceType[facts._LatticeIndex]] = []
+    snapshots: list[weakref.ReferenceType[facts._HistoricalSnapshot]] = []
+
+    def observe(entry: dict[str, Any], result: findings.FindingState) -> None:
+        if entry["kind"] == "assertion":
+            replay = facts._active_lattices()
+            assert replay is not None
+            snapshot = result.fact_state._historical
+            assert isinstance(snapshot, facts._HistoricalSnapshot)
+            indexes.append(weakref.ref(replay.historical))
+            snapshots.append(weakref.ref(snapshot))
+
+    edited_entries = deepcopy(entries)
+    state = findings.project(edited_entries, registry, after_act=observe)
+    gc.collect()
+    assert len(indexes) == 1 and indexes[0]() is None
+    assert len(snapshots) == 1 and snapshots[0]() is state.fact_state._historical
+    assert snapshots[0]() is not None
+    # No public read before mutation: currency must record the first snapshot.
+    payment = edited_entries[0]["payload"]["bundle"]["fact_types"][0]
+    entity = edited_entries[1]["payload"]["entity"]
+    payment["nature"] = "elective"
+    entity["kind"] = "demo.account"
+    with findings.fold_session(full_rebuild=True):
+        isolated = facts.facts_of(state.fact_state, include_displaced=True)
+    assert _ordered(isolated) == expected
+    assert snapshots[0]() is state.fact_state._historical and snapshots[0]() is not None
+    historical = facts.facts_of(state.fact_state, include_displaced=True)
+    assert historical is not isolated
+    assert _ordered(historical) == expected
+    historical.pop(next(iter(historical)))
+    assert facts.facts_of(state.fact_state, include_displaced=True) is historical
+    assert snapshots[0]() is None
+    with findings.fold_session():
+        assert facts._historical_lattice_for_currency(state.fact_state) is historical
+
+    fresh = replace(state.fact_state,
+        fact_types={**state.fact_state.fact_types, payment["id"]: facts.FactTypeDeclaration(payment)},
+        entities={"demo-corp-a": facts.EntityLifecycle(entity, "current")})
+    fresh_rows = facts.facts_of(fresh, include_displaced=True)
+    assert _ordered(fresh_rows) == _ordered(facts._project_fact_lattice(fresh, include_displaced=True))
+    assert _ordered(fresh_rows) != expected
+
+    temporary = findings.project(deepcopy(entries), registry, after_act=observe)
+    assert len(snapshots) == 2 and snapshots[1]() is temporary.fact_state._historical
+    assert snapshots[1]() is not None
+    del temporary
+    gc.collect()
+    assert snapshots[1]() is None and indexes[1]() is None
 
 
 # Three full projections and a foreign-thread replay take about 1.8s locally
@@ -522,8 +549,7 @@ def test_historical_first_read_snapshot_identity_mutation_and_weak_cleanup() -> 
 @pytest.mark.live
 def test_nested_exception_and_thread_context_cleanup() -> None:
     state = _demo_state()
-    memo = facts._HistoricalLatticeMemo()
-    with patch.object(facts, "_HISTORICAL_LATTICES", memo), facts._replay_lattices():
+    with findings.fold_session() as session:
         outer = facts._active_lattices()
         assert outer is not None
         view = facts._current_lattice_for_replay(state)
@@ -536,19 +562,38 @@ def test_nested_exception_and_thread_context_cleanup() -> None:
         with pytest.raises(facts.FactModelError):
             findings.project((act(0,"entity-superseded",{"entity_id":"demo.absent"}),), _registry())
         assert facts._active_lattices() is outer
-        facts._historical_lattice_for_currency(state)
+        pending = facts._historical_lattice_for_currency(state)
+        assert isinstance(pending, facts._LatticeView)
+        with findings.fold_session():
+            # An unchanged generation may supply the original Fact rows even
+            # when materialization happens inside a nested fold.
+            rows = facts.facts_of(state, include_displaced=True)
+            assert rows and all(row is pending[key] for key, row in rows.items())
+        foreign_state = replace(state)
+        foreign_pending = facts._historical_lattice_for_currency(foreign_state)
+        assert isinstance(foreign_pending, facts._LatticeView)
         expected = _ordered(facts._project_fact_lattice(state, include_displaced=True))
-        results: list[tuple[Any, bytes]] = []
+        results: list[tuple[Any, dict[str, facts.Fact]]] = []
         # Copying a ContextVar does not make a foreign thread its index owner.
-        from contextvars import copy_context
         context = copy_context()
+        registry = SchemaRegistry()
+        scope_errors: list[str] = []
         def worker() -> None:
-            results.append((facts._current_lattice_for_replay(state),
-                _ordered(facts.facts_of(state, include_displaced=True))))
+            results.append((facts._current_lattice_for_replay(foreign_state),
+                facts.facts_of(foreign_state, include_displaced=True)))
+            try:
+                session.project((), registry)
+            except RuntimeError as error:
+                scope_errors.append(str(error))
         thread = threading.Thread(target=lambda: context.run(worker))
         thread.start()
         thread.join()
-        assert results == [(None, expected)]
+        assert len(results) == 1
+        private, foreign_rows = results[0]
+        assert private is None and _ordered(foreign_rows) == expected
+        assert foreign_rows and all(row is not foreign_pending[key] for key, row in foreign_rows.items())
+        assert scope_errors == ["fold session used outside its owning scope"]
+        assert facts.facts_of(foreign_state, include_displaced=True) is foreign_rows
         assert facts._active_lattices() is outer
     assert facts._active_lattices() is None
 
@@ -561,21 +606,28 @@ def test_exception_after_historical_read_drops_pending_state() -> None:
     entries = (act(0,"bundle-adoption",{"bundle":demo_bundle()}),
         act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")}),
         act(2,"assertion",{"finding":demo_finding(basis="attested",evidence_ids=[])}))
-    memo = facts._HistoricalLatticeMemo()
-    original = findings._apply_project_act
-    def fail_after_read(state: findings.FindingState, entry: dict[str, Any], schemas: SchemaRegistry,
-                        holder: findings._CurrentLatticeHolder) -> findings.FindingState:
-        result = original(state,entry,schemas,holder)
+    snapshots: list[weakref.ReferenceType[facts._HistoricalSnapshot]] = []
+    indexes: list[weakref.ReferenceType[facts._LatticeIndex]] = []
+
+    def fail_after_read(entry: dict[str, Any], result: findings.FindingState) -> None:
         if entry["kind"] == "assertion":
-            assert memo._snapshot(result.fact_state) is not None
+            replay = facts._active_lattices()
+            assert replay is not None
+            snapshot = result.fact_state._historical
+            assert isinstance(snapshot, facts._HistoricalSnapshot)
+            snapshots.append(weakref.ref(snapshot))
+            indexes.append(weakref.ref(replay.historical))
             raise RuntimeError("demo exception after historical read")
-        return result
-    with patch.object(facts,"_HISTORICAL_LATTICES",memo), \
-            patch.object(findings,"_apply_project_act",fail_after_read):
-        with pytest.raises(RuntimeError,match="demo exception"):
-            findings.project(deepcopy(entries),registry)
+
+    with findings.fold_session():
+        outer = facts._active_lattices()
+        assert outer is not None
+        with pytest.raises(RuntimeError, match="demo exception"):
+            findings.project(deepcopy(entries), registry, after_act=fail_after_read)
+        assert facts._active_lattices() is outer
     gc.collect()
-    assert not memo._pending
+    assert len(snapshots) == 1 and snapshots[0]() is None
+    assert len(indexes) == 1 and indexes[0]() is None
     assert facts._active_lattices() is None
 
 
@@ -641,15 +693,23 @@ def test_construction_count_is_delta_not_repeated_full_product(axes: int) -> Non
     ft["identity_keys"].append(dict(name="period",kind="literal",values=["a","z"]))
     state = facts.apply_act(facts.initial_state(),act(0,"bundle-adoption",{"bundle":dict(demo_bundle(),fact_types=[ft])}),registry)
     index = facts._LatticeIndex()
-    constructor = facts.Fact
-    with patch.object(facts,"Fact",wraps=constructor) as counted:
+    counts: list[int] = []
+
+    class DeltaCounts(facts.LatticeObserver):
+        def on_full_build(self, state: facts.KernelState, *, include_displaced: bool) -> None:
+            pytest.fail("Delta view used a full build")
+
+        def on_delta_facts(self, count: int, *, include_displaced: bool) -> None:
+            assert not include_displaced
+            counts.append(count)
+
+    with facts.observing_lattices(DeltaCounts()):
         for step in range(16):
             state = facts.apply_act(state,act(step+1,"entity-introduced",{"entity":demo_entity(f"demo-{step:04d}","Demo")}),registry)
             index.view(state)
-        assert counted.call_count == 2*16**axes
-        unchanged = counted.call_count
+        assert len(counts) == 16 and sum(counts) == 2*16**axes
         index.view(state)
-        assert counted.call_count == unchanged
+        assert len(counts) == 16
     assert _ordered(index.view(state)) == _ordered(facts._project_fact_lattice(state))
 
 
@@ -678,16 +738,16 @@ def test_speculative_refusal_then_retry_and_gated_retraction_are_atomic() -> Non
         standing.retraction(13,"demo.atomic.gated"),
         act(13,"entity-superseded",{"entity_id":"demo-corp-a"}),
         act(14,"entity-superseded",{"entity_id":"demo-corp-a"})]
-    memo = facts._HistoricalLatticeMemo()
     outcomes = []
-    with patch.object(facts,"_HISTORICAL_LATTICES",memo), facts._replay_lattices():
+    with findings.fold_session() as fold:
         state = findings.project(deepcopy(tuple(accepted)),registry)
-        holder = findings._CurrentLatticeHolder()
         for entry in attempts:
-            with _full_rebuild():
-                expected,_ = _outcome(lambda: findings.project(deepcopy(tuple(accepted+[entry])),registry))
+            with findings.fold_session(full_rebuild=True):
+                expected,_ = _outcome(lambda: findings.project(
+                    deepcopy(tuple(accepted+[entry])), registry, full_rebuild=True
+                ))
             before = _state_bytes(state)
-            actual, successor = _outcome(lambda: findings._apply_project_act(state,deepcopy(entry),registry,holder))
+            actual, successor = _outcome(lambda: fold.step(state, deepcopy(entry), registry))
             assert actual == expected
             outcomes.append(actual[0])
             if successor is not None:
@@ -768,14 +828,15 @@ def test_seeded_admitted_and_refused_histories_match_full_rebuild(seed: int) -> 
         act(8,"horizon-genesis",{"family":standing.FAMILY,"scope":standing.FAMILY_SCOPE,"horizon_id":"demo.random.h0"})]
     admitted: Counter[str] = Counter()
     refused: Counter[str] = Counter()
-    with patch.object(facts,"_HISTORICAL_LATTICES",facts._HistoricalLatticeMemo()), facts._replay_lattices():
+    with findings.fold_session() as fold:
         state = findings.project(deepcopy(tuple(accepted)),registry)
-        holder = findings._CurrentLatticeHolder()
         for step in range(90):
             entry = _random_entry(rng,seed,step,len(accepted),state,bundle)
-            with _full_rebuild():
-                expected,_ = _outcome(lambda: findings.project(deepcopy(tuple(accepted+[entry])),registry))
-            actual,successor = _outcome(lambda: findings._apply_project_act(state,deepcopy(entry),registry,holder))
+            with findings.fold_session(full_rebuild=True):
+                expected,_ = _outcome(lambda: findings.project(
+                    deepcopy(tuple(accepted+[entry])), registry, full_rebuild=True
+                ))
+            actual,successor = _outcome(lambda: fold.step(state, deepcopy(entry), registry))
             assert actual == expected, (seed,step,entry["kind"])
             if successor is not None:
                 state = successor

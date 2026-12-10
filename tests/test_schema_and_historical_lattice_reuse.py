@@ -4,16 +4,19 @@ from __future__ import annotations
 
 import gc
 import tempfile
-import weakref
+import threading
 import unittest
+import weakref
+from concurrent.futures import ThreadPoolExecutor
+from copy import copy, deepcopy
+from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
 
 from packages.kernel import facts, json_schema
 from packages.kernel.currency import CurrencyView, compute_currency
 from packages.kernel.facts import FactModelError, apply_bundle_adoption, initial_state
-from packages.kernel.findings import apply_act, project
+from packages.kernel.findings import apply_act, fold_session, project
 from packages.kernel.schema_registry import (
     SchemaRegistry,
     SchemaValidationError,
@@ -92,28 +95,90 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
             ):
                 self._adopt(state, twin)
 
-    def test_a_collected_state_leaves_no_entry_and_a_recycled_id_is_rebuilt(self) -> None:
-        memo = facts._HISTORICAL_LATTICES
+    def test_collected_state_releases_its_history(self) -> None:
+        class DemoKey(str):
+            pass
+
         state = initial_state()
-        facts.facts_of(state, include_displaced=True)
-        ident = id(state)
-        self.assertIn(ident, memo._entries)
+        lattice = facts.facts_of(state, include_displaced=True)
+        key = DemoKey("demo.stale")
+        ref = weakref.ref(key)
+        lattice[key] = facts.Fact(key, "demo.stale", "elective", (), ())
+        del lattice, key
+        self.assertIsNotNone(ref())
         del state
         gc.collect()
-        self.assertNotIn(ident, memo._entries)
-
-        # A stale entry whose weak reference no longer names this object must
-        # not be returned for a new object that happens to have the same id.
-        gone = initial_state()
-        dead = weakref.ref(gone)
-        del gone
-        gc.collect()
-        self.assertIsNone(dead())
+        self.assertIsNone(ref())
         fresh = initial_state()
-        memo._entries[id(fresh)] = (dead, {"demo.stale": None})  # type: ignore[dict-item]
-        rebuilt = facts.facts_of(fresh, include_displaced=True)
-        self.assertNotIn("demo.stale", rebuilt)
-        self.assertEqual(rebuilt, facts._project_fact_lattice(fresh, include_displaced=True))
+        self.assertEqual(
+            facts.facts_of(fresh, include_displaced=True),
+            facts._project_fact_lattice(fresh, include_displaced=True),
+        )
+
+    def test_populated_history_is_excluded_from_state_value_and_copies(self) -> None:
+        state = self._adopt(initial_state(), demo_fact_type_rate_choice())
+        state = replace(state, adopted_migrations=({"id": "demo.migration", "rows": []},))
+        value = state.__getstate__()
+        display = repr(state)
+        self.assertEqual(
+            tuple(field.name for field in fields(state)),
+            ("fact_types", "entities", "retired_fact_type_ids", "retired_by", "adopted_migrations"),
+        )
+
+        historical = facts.facts_of(state, include_displaced=True)
+        expected = dict(historical)
+        self.assertTrue(expected)
+        historical["demo.history-marker"] = facts.Fact(
+            "demo.history-marker", "demo.history-marker", "elective", (), ()
+        )
+        self.assertEqual(state.__getstate__(), value)
+        self.assertEqual(repr(state), display)
+
+        shallow, deep, replaced = copy(state), deepcopy(state), replace(state)
+        for copied in (shallow, deep, replaced):
+            self.assertIsNot(copied, state)
+            self.assertIsNone(copied._historical)
+            self.assertEqual(copied, state)
+            self.assertEqual(repr(copied), display)
+            self.assertEqual(copied.__getstate__(), value)
+            self.assertIs(copied.fact_types, state.fact_types)
+            self.assertIs(copied.entities, state.entities)
+            rebuilt = facts.facts_of(copied, include_displaced=True)
+            self.assertIsNot(rebuilt, historical)
+            self.assertEqual(rebuilt, expected)
+        self.assertIs(shallow.adopted_migrations, state.adopted_migrations)
+        self.assertIsNot(deep.adopted_migrations[0]["rows"], state.adopted_migrations[0]["rows"])
+        self.assertIs(facts.facts_of(state, include_displaced=True), historical)
+        self.assertIn("demo.history-marker", historical)
+        successor = facts.apply_act(
+            state, act(0, "entity-introduced", {"entity": demo_entity("demo-copy", "Demo")}),
+            self.registry,
+        )
+        self.assertIsNone(successor._historical)
+        self.assertEqual(facts.facts_of(successor, include_displaced=True), expected)
+
+    def test_concurrent_first_reads_publish_one_dictionary(self) -> None:
+        state = self._adopt(initial_state(), demo_fact_type_rate_choice())
+        both_built = threading.Barrier(2)
+
+        class Overlap(facts.LatticeObserver):
+            def on_full_build(
+                self, fact_state: facts.KernelState, *, include_displaced: bool
+            ) -> None:
+                assert fact_state is state and include_displaced
+                both_built.wait(timeout=5)
+
+        def read() -> dict[str, facts.Fact]:
+            with facts.observing_lattices(Overlap()):
+                return facts.facts_of(state, include_displaced=True)
+
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            first = workers.submit(read)
+            second = workers.submit(read)
+            historical = first.result()
+            self.assertIs(historical, second.result())
+        self.assertIs(historical, facts.facts_of(state, include_displaced=True))
+        self.assertEqual(historical, facts._project_fact_lattice(state, include_displaced=True))
 
     def test_invalid_value_schema_is_refused_on_every_fold(self) -> None:
         checks = 0
@@ -235,24 +300,24 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
         )
         self.assertIsNot(before.fact_state, after.fact_state)
 
-        historical_builds = 0
-        real = facts._project_fact_lattice
+        built: list[facts.KernelState] = []
 
-        def counted(
-            state: facts.KernelState, *, include_displaced: bool = False
-        ) -> dict[str, facts.Fact]:
-            nonlocal historical_builds
-            if include_displaced:
-                historical_builds += 1
-            return real(state, include_displaced=include_displaced)
+        class HistoricalBuilds(facts.LatticeObserver):
+            def on_full_build(
+                self, state: facts.KernelState, *, include_displaced: bool
+            ) -> None:
+                if include_displaced:
+                    built.append(state)
 
-        with patch.object(facts, "_project_fact_lattice", side_effect=counted):
+        with facts.observing_lattices(HistoricalBuilds()):
             compute_currency(before)
             compute_currency(before)
-            self.assertEqual(historical_builds, 1)
+            self.assertEqual(len(built), 1)
+            self.assertIs(built[0], before.fact_state)
             view = compute_currency(after)
             compute_currency(after)
-            self.assertEqual(historical_builds, 2)
+            self.assertEqual(len(built), 2)
+            self.assertIs(built[1], after.fact_state)
 
         before_lattice = facts.facts_of(before.fact_state, include_displaced=True)
         after_lattice = facts.facts_of(after.fact_state, include_displaced=True)
@@ -260,11 +325,19 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
         self.assertIsNot(before_lattice, after_lattice)
         self.assertNotIn(successor, before_lattice)
         self.assertIn(successor, after_lattice)
-        self.assertEqual(after_lattice, real(after.fact_state, include_displaced=True))
+        self.assertEqual(
+            after_lattice, facts._project_fact_lattice(after.fact_state, include_displaced=True)
+        )
 
-        with patch("packages.kernel.currency._historical_lattice_for_currency",
-                   side_effect=lambda state: real(state, include_displaced=True)):
+        with facts.observing_lattices(HistoricalBuilds()), fold_session(full_rebuild=True):
             uncached = compute_currency(after)
+            independent = facts.facts_of(after.fact_state, include_displaced=True)
+        self.assertIsNot(independent, after_lattice)
+        self.assertEqual(independent, after_lattice)
+        self.assertIs(facts.facts_of(after.fact_state, include_displaced=True), after_lattice)
+        self.assertEqual(len(built), 4)
+        self.assertIs(built[2], after.fact_state)
+        self.assertIs(built[3], after.fact_state)
         self.assertIsInstance(view, CurrencyView)
         for field_name in _CURRENCY_FIELDS:
             self.assertEqual(
