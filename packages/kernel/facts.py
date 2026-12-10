@@ -485,16 +485,16 @@ def _project_fact_lattice(
 ) -> dict[str, Fact]:
     """Build one fact lattice from ``state``. No reuse."""
     lattice: dict[str, Fact] = {}
+    entities_by_kind: dict[str, list[str]] = {}
+    for entity_id, lifecycle in sorted(state.entities.items()):
+        if include_displaced or lifecycle.status == "current":
+            entities_by_kind.setdefault(lifecycle.kind, []).append(entity_id)
     for fact_type in state.fact_types.values():
         per_key_bindings: list[list[tuple[str, str, str | None]]] = []
         for key in fact_type.identity_keys:
             bindings: list[tuple[str, str, str | None]] = []
             if key.entity_kind is not None:
-                for entity_id, lifecycle in sorted(state.entities.items()):
-                    if lifecycle.kind != key.entity_kind:
-                        continue
-                    if lifecycle.status != "current" and not include_displaced:
-                        continue
+                for entity_id in entities_by_kind.get(key.entity_kind, ()):
                     bindings.append((key.name, entity_id, entity_id))
             else:
                 for value in key.literals:
@@ -600,26 +600,19 @@ class _LatticeDeclaration(NamedTuple):
     keys: tuple[_LatticeKey, ...]
 
 
-_LatticeMetadata = tuple[
-    tuple[_LatticeDeclaration, ...], tuple[tuple[str, str], ...]
-]
+_DeclarationRows = tuple[_LatticeDeclaration, ...]
+_EntityRows = tuple[tuple[str, str], ...]
+_LatticeMetadata = tuple[_DeclarationRows, _EntityRows]
 _Coordinate = str | int
 _Position = tuple[_Coordinate, ...]
 _Axes = tuple[tuple[_Coordinate, ...], ...]
 
 
-def _lattice_metadata(state: KernelState, include_displaced: bool) -> _LatticeMetadata:
-    """Collect the ordered inputs for this mode's lattice products."""
-    declarations = tuple(
-        _LatticeDeclaration(map_id, ft.type_id, ft.nature, ft.identity_keys)
-        for map_id, ft in state.fact_types.items()
-    )
-    entities = tuple(sorted(
-        (entity_id, lifecycle.kind)
-        for entity_id, lifecycle in state.entities.items()
-        if include_displaced or lifecycle.status == "current"
-    ))
-    return declarations, entities
+@dataclass(slots=True)
+class _LatticeDeclarations:
+    """One exact declaration map and its ordered rows, shared across modes."""
+
+    source: tuple[Mapping[str, FactTypeDeclaration], _DeclarationRows] | None = None
 
 
 class _LatticeProduct:
@@ -699,8 +692,11 @@ class _LatticeProduct:
 class _LatticeIndex:
     """Projection-local delta construction; never owns a public dictionary."""
 
-    def __init__(self, include_displaced: bool = False) -> None:
+    def __init__(
+        self, include_displaced: bool = False, *, declarations: _LatticeDeclarations | None = None
+    ) -> None:
         self.include_displaced = include_displaced
+        self._declarations = declarations if declarations is not None else _LatticeDeclarations()
         self.metadata: _LatticeMetadata | None = None
         # A pending historical snapshot can change the active metadata
         # without changing the last pair of maps read by view().
@@ -715,7 +711,22 @@ class _LatticeIndex:
     def view(self, state: KernelState) -> _LatticeView:
         source = self._source
         if source is None or source[0] is not state.fact_types or source[1] is not state.entities:
-            source = (state.fact_types, state.entities, _lattice_metadata(state, self.include_displaced))
+            declared = self._declarations.source
+            if declared is None or declared[0] is not state.fact_types:
+                declared = (state.fact_types, tuple(
+                    _LatticeDeclaration(map_id, ft.type_id, ft.nature, ft.identity_keys)
+                    for map_id, ft in state.fact_types.items()
+                ))
+                self._declarations.source = declared
+            if source is None or source[1] is not state.entities:
+                entities = tuple(sorted(
+                    (entity_id, lifecycle.kind)
+                    for entity_id, lifecycle in state.entities.items()
+                    if self.include_displaced or lifecycle.status == "current"
+                ))
+            else:
+                entities = source[2][1]
+            source = (state.fact_types, state.entities, (declared[1], entities))
             self._source = source
         return self.view_metadata(source[2])
 
@@ -807,8 +818,9 @@ class _HistoricalSnapshot:
 class _ReplayLattices:
     def __init__(self) -> None:
         self.owner_thread = threading.get_ident()
-        self.current = _LatticeIndex()
-        self.historical = _LatticeIndex(include_displaced=True)
+        declarations = _LatticeDeclarations()
+        self.current = _LatticeIndex(declarations=declarations)
+        self.historical = _LatticeIndex(include_displaced=True, declarations=declarations)
 
 
 _REPLAY_LATTICES: ContextVar[_ReplayLattices | None] = ContextVar("replay_lattices", default=None)
