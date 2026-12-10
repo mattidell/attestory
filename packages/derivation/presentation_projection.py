@@ -55,7 +55,7 @@ from packages.derivation.shapes import (
     takes_subject_selection,
 )
 from packages.kernel.currency import compute_currency
-from packages.kernel.facts import Fact, fact_id_for, facts_of
+from packages.kernel.facts import Fact, FactTypeDeclaration, fact_id_for, facts_of
 from packages.kernel.findings import FindingState
 from packages.presentation.labels import has_sale_label_text, sale_label_key
 from packages.tax.coverage import untranslated_source_findings
@@ -248,9 +248,11 @@ def _recorded_entity_label(entity_id: str, state: FindingState) -> str:
 
 
 def _mortgage_answer_description(fact_type_id: str, value: Any, state: FindingState) -> tuple[str, str | None]:
-    declaration = state.fact_state.fact_types.get(fact_type_id, {})
+    declaration: Mapping[str, Any] = state.fact_state.fact_types.get(fact_type_id, {})
     title = declaration.get("title") if isinstance(declaration, Mapping) else None
     schema = declaration.get("value_schema") if isinstance(declaration, Mapping) else None
+    if isinstance(declaration, FactTypeDeclaration) and schema is not None:
+        schema = declaration.value_schema_json()
     labels = schema.get("oneOf") if isinstance(schema, Mapping) else None
     value_label = next((row.get("description") for row in labels or []
                         if isinstance(row, Mapping) and row.get("const") == value
@@ -761,7 +763,8 @@ class _StatementQuestions:
                 if years:
                     self._broker_years[fact_type_id] = years
             identity = declaration.get("identity_keys") if isinstance(declaration, Mapping) else None
-            if not isinstance(identity, list) or not all(isinstance(key, Mapping) for key in identity):
+            array_type = tuple if isinstance(declaration, FactTypeDeclaration) else list
+            if not isinstance(identity, array_type) or not all(isinstance(key, Mapping) for key in identity):
                 continue
             entity = [key for key in identity if key.get("kind") == "entity"]
             if (len(entity) == 1 and entity[0].get("name") == "statement"
@@ -772,7 +775,8 @@ class _StatementQuestions:
     @staticmethod
     def _identity_years(declaration: Mapping[str, Any] | None, entities: Mapping[str, str]) -> frozenset[str]:
         identity = declaration.get("identity_keys") if declaration is not None else None
-        if not isinstance(identity, list) or not all(isinstance(key, Mapping) for key in identity):
+        array_type = tuple if isinstance(declaration, FactTypeDeclaration) else list
+        if not isinstance(identity, array_type) or not all(isinstance(key, Mapping) for key in identity):
             return frozenset()
         expected = [*((name, "entity", kind) for name, kind in entities.items()), ("tax-year", "literal", None)]
         if len(identity) != len(expected) or not all(
@@ -780,7 +784,7 @@ class _StatementQuestions:
         ) or len({key["name"] for key in identity}) != len(expected):
             return frozenset()
         years = next(key.get("values") for key in identity if key["name"] == "tax-year")
-        return frozenset(years) if isinstance(years, list) and all(isinstance(year, str) for year in years) else frozenset()
+        return frozenset(years) if isinstance(years, array_type) and all(isinstance(year, str) for year in years) else frozenset()
 
     def _declared_source_years(
         self, source: str, entities: Mapping[str, str],
@@ -1402,7 +1406,9 @@ class _SaleQuestions:
                 item for member in self.members for item in member.get("fact_types", ())
                 if item.get("id") == fact_type
             ]
-            effective = self.state.fact_state.fact_types.get(fact_type)
+            effective: Mapping[str, Any] | None = self.state.fact_state.fact_types.get(fact_type)
+            if isinstance(effective, FactTypeDeclaration):
+                effective = effective.to_json()
             self._identities[fact_type] = bool(declarations) and effective is not None and all(
                 d.get("version") == "v1" and d.get("identity_keys") == _SALE_IDENTITY
                 for d in [*declarations, effective]
@@ -3425,7 +3431,7 @@ def _finding_record_label(
         return None
     clause = _plain_title_clause(title)
     if clause is not None and citation_names:
-        fact_type = state.fact_state.fact_types.get(type_id, {})
+        fact_type: Mapping[str, Any] = state.fact_state.fact_types.get(type_id, {})
         version = fact_type.get("version")
         if isinstance(version, str):
             return citation_names.get((type_id, version), clause)
@@ -3687,7 +3693,7 @@ def _calculation_view(
                 if raw is None:
                     continue
                 entity = state.fact_state.entities.get(raw)
-                fact_type = state.fact_state.fact_types.get(fact.fact_type_id, {})
+                fact_type: Mapping[str, Any] = state.fact_state.fact_types.get(fact.fact_type_id, {})
                 key_declaration: Mapping[str, Any] = next((k for k in fact_type.get("identity_keys", []) if k.get("name") == slot), {})
                 if key_declaration.get("kind") == "entity":
                     resolved_label = entity.entity.get("label") if entity and entity.status == "current" else None
@@ -3899,7 +3905,7 @@ def _calculation_view(
                 claims: list[dict[str, Any]] = []
                 for claim_fact_id, claim_fact in fact_map.items():
                     claim_keys = dict(claim_fact.keys)
-                    active_claim_type = state.fact_state.fact_types.get(claim_fact.fact_type_id, {})
+                    active_claim_type: Mapping[str, Any] = state.fact_state.fact_types.get(claim_fact.fact_type_id, {})
                     if (claim_fact.fact_type_id != claim_fact_type
                         or active_claim_type.get("version") != (claim_subject or {}).get("version")
                         or any(claim_keys.get(k) != v for k, v in statement_keys.items())):
@@ -3924,7 +3930,7 @@ def _calculation_view(
                         recorded_label = _evidence_label(claim_findings[0], state)
                         if not (isinstance(recorded_label, str) and recorded_label):
                             claim_key_values = dict(claim_fact.keys)
-                            claim_type = state.fact_state.fact_types.get(claim_fact.fact_type_id, {})
+                            claim_type: Mapping[str, Any] = state.fact_state.fact_types.get(claim_fact.fact_type_id, {})
                             statement_key_names = set(statement_keys)
                             candidate_labels: list[str] = []
                             for key_declaration in claim_type.get("identity_keys", []):

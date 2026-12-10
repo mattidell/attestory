@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+from copy import copy, deepcopy
 from pathlib import Path
 
 from packages.kernel.facts import (
@@ -11,12 +12,14 @@ from packages.kernel.facts import (
     initial_state,
     project,
 )
+from packages.kernel.findings import FindingState
 from packages.kernel.schema_registry import SchemaValidationError
 from tests.support import (
     act,
     demo_bundle,
     demo_entity,
     demo_fact_type_payment,
+    demo_finding,
     registry_with_demo_kinds,
 )
 
@@ -85,6 +88,57 @@ class TestAdoptionAndIndividuation(FactsFixture):
         self.assertEqual(
             state.fact_types["demo.rate-choice"]["title"], "Rate treatment (revised)"
         )
+
+    def test_identical_readoption_shares_maps_after_validation(self) -> None:
+        adoption = act(0, "bundle-adoption", {"bundle": demo_bundle()})
+        state = apply_act(initial_state(), adoption, self.registry)
+        readopted = apply_act(state, adoption, self.registry)
+        self.assertIsNot(readopted, state)
+        self.assertIs(readopted.fact_types, state.fact_types)
+        self.assertIs(readopted.entities, state.entities)
+
+        declaration = state.fact_types["demo.rate-choice"]
+        raw = declaration.to_json()
+        self.assertEqual(raw, demo_bundle()["fact_types"][1])
+        raw["identity_keys"][0]["values"].append("2026")
+        schema = declaration.value_schema_json()
+        schema["enum"].append("demo.new-choice")
+        self.assertEqual(declaration.to_json(), demo_bundle()["fact_types"][1])
+
+        invalid = demo_bundle()
+        invalid["fact_types"].append(invalid["fact_types"][0])
+        with self.assertRaisesRegex(FactModelError, "duplicate fact type demo.counterparty-payment"):
+            apply_act(state, act(1, "bundle-adoption", {"bundle": invalid}), self.registry)
+
+    def test_state_copies_share_immutable_lattice_inputs(self) -> None:
+        state = project((
+            act(0, "bundle-adoption", {"bundle": demo_bundle()}),
+            act(1, "entity-introduced", {"entity": demo_entity("demo-corp-a", "Demo")}),
+        ), self.registry)
+        finding = demo_finding("demo.finding")
+        finding_state = FindingState(fact_state=state, findings={finding["id"]: finding})
+        entity = state.entities["demo-corp-a"]
+        immutable = (
+            state.fact_types, state.entities, state.fact_types["demo.rate-choice"],
+            entity, entity.entity, next(iter(facts_of(state).values())),
+        )
+
+        for copier in (copy, deepcopy):
+            with self.subTest(copier=copier.__name__):
+                copied = copier(state)
+                self.assertEqual(copied, state)
+                self.assertIsNot(copied, state)
+                self.assertIs(copied.fact_types, state.fact_types)
+                self.assertIs(copied.entities, state.entities)
+                for value in immutable:
+                    self.assertIs(copier(value), value)
+
+        copied_findings = deepcopy(finding_state)
+        self.assertEqual(copied_findings, finding_state)
+        self.assertIsNot(copied_findings.fact_state, state)
+        self.assertIs(copied_findings.fact_state.fact_types, state.fact_types)
+        self.assertIs(copied_findings.fact_state.entities, state.entities)
+        self.assertIsNot(copied_findings.findings[finding["id"]], finding)
 
     def test_lattice_is_deterministic(self) -> None:
         acts = (

@@ -229,8 +229,9 @@ class ProjectionLatticeReuse(unittest.TestCase):
 
     def test_projects_do_not_share_holder_after_caller_mutation(self) -> None:
         rows = self.base() + (act(3, "assertion", {"finding": demo_finding()}),)
-        project(rows, self.registry)
+        admitted = project(rows, self.registry)
         rows[0]["payload"]["bundle"]["fact_types"][0]["nature"] = "elective"
+        self.assertEqual(admitted.fact_state.fact_types["demo.counterparty-payment"].nature, "determinable")
         with self.assertRaisesRegex(FindingModelError, "fact .* is elective") as optimized_error:
             project(rows, self.registry)
         with self.assertRaisesRegex(FindingModelError, "fact .* is elective") as cold_error:
@@ -269,7 +270,7 @@ class ProjectionLatticeReuse(unittest.TestCase):
             fact_state=dataclasses.replace(
                 state.fact_state,
                 fact_types={**state.fact_state.fact_types,
-                            "demo.counterparty-payment": locked_type},
+                            "demo.counterparty-payment": facts.FactTypeDeclaration(locked_type)},
             ),
         )
         payload = {"finding": demo_finding("demo.locked.2", value=1300)}

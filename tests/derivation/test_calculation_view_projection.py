@@ -8,10 +8,13 @@ from typing import Any, cast
 from packages.derivation.presentation_projection import (
     PresentationModelError,
     _calculation_view,
+    _mortgage_answer_description,
     _validate_calculation_view,
 )
-from packages.kernel.facts import EntityLifecycle, KernelState
+from packages.kernel.facts import EntityLifecycle, KernelState, project
 from packages.kernel.findings import FindingState
+from packages.kernel.schema_registry import SchemaRegistry
+from tests.support import act, demo_bundle
 
 
 STMT = "demo.tax.reader.statement"
@@ -30,6 +33,23 @@ def _rule(rule_id: str, role: str, publishes: str) -> dict[str, Any]:
 
 
 class CalculationViewProjection(unittest.TestCase):
+    def test_answer_description_matches_structured_json_constants(self) -> None:
+        bundle = demo_bundle()
+        declaration = bundle["fact_types"][1]
+        declaration["value_schema"] = {"oneOf": [
+            {"const": ["demo-choice"], "description": "Demo list choice"},
+            {"const": {"demo": ["demo-choice"]}, "description": "Demo object choice"},
+        ]}
+        state = FindingState(fact_state=project(
+            (act(0, "bundle-adoption", {"bundle": bundle}),), SchemaRegistry(),
+        ))
+
+        for value, label in ((["demo-choice"], "Demo list choice"),
+                             ({"demo": ["demo-choice"]}, "Demo object choice")):
+            with self.subTest(value=value):
+                self.assertEqual(_mortgage_answer_description(declaration["id"], value, state),
+                                 (declaration["title"], label))
+
     def test_exact_key_joins_copy_labels_values_pins_and_rule_text(self) -> None:
         rules = [
             _rule("demo.rule.amount", "statement-amount", AMOUNT),

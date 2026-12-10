@@ -261,7 +261,7 @@ def _enforce_closed_on_attestation(
     state: FindingState,
     finding: dict[str, Any],
     fact: facts.Fact,
-    fact_type: dict[str, Any],
+    fact_type: facts.FactTypeDeclaration,
     view: Any = None,
 ) -> None:
     """ADR-0041 Decision §4: reject correction once the named gate closure
@@ -285,8 +285,8 @@ def _enforce_closed_on_attestation(
     fact type naming a key the gated fact type does not carry is a content
     configuration error, rejected explicitly rather than silently permitted.
     """
-    gate = fact_type["supersession"]["gate"]
-    gate_fact_type_id = gate["fact_type"]
+    gate_fact_type_id = fact_type.supersession_gate
+    assert gate_fact_type_id is not None  # Required by the closed-on-attestation policy.
     gate_fact_type = state.fact_state.fact_types.get(gate_fact_type_id)
     if gate_fact_type is None:
         raise FindingModelError(
@@ -295,8 +295,8 @@ def _enforce_closed_on_attestation(
         )
     own_keys = dict(fact.keys)
     gate_keys: list[tuple[str, str]] = []
-    for key in gate_fact_type["identity_keys"]:
-        name = key["name"]
+    for key in gate_fact_type.identity_keys:
+        name = key.name
         if name not in own_keys:
             raise FindingModelError(
                 f"finding {finding['id']}: cannot project fact {fact.fact_id} "
@@ -787,12 +787,12 @@ def _validate_finding(
     if fact is None:
         raise FindingModelError(f"finding references unknown fact: {finding['fact_id']}")
     fact_type = state.fact_state.fact_types[fact.fact_type_id]
-    value_errors = json_schema.Validator(fact_type["value_schema"]).errors(finding["value"])
+    value_errors = json_schema.Validator(fact_type.value_schema_json()).errors(finding["value"])
     if value_errors:
         first = value_errors[0]
         raise FindingModelError(
             f"finding {finding['id']} value does not conform to "
-            f"{fact_type['id']}: {first.message}"
+            f"{fact_type.type_id}: {first.message}"
         )
 
     # Elective answers are constituted by choice; determinable answers
@@ -822,7 +822,7 @@ def _validate_finding(
         for existing in state.findings.values()
     )
     if already_answered:
-        policy = fact_type["supersession"]["policy"]
+        policy = fact_type.supersession_policy
         if policy == "closed-on-attestation":
             _enforce_closed_on_attestation(state, finding, fact, fact_type)
         elif policy != "free":
@@ -1475,7 +1475,7 @@ def _retraction_refused_by_supersession_policy(
       correction path's own enforcement verbatim.
     """
     fact_type = state.fact_state.fact_types[fact.fact_type_id]
-    policy = fact_type["supersession"]["policy"]
+    policy = fact_type.supersession_policy
     if policy == "free":
         return
     if policy == "closed-on-attestation":

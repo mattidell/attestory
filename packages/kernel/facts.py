@@ -23,7 +23,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from importlib.metadata import version
-from typing import Any, NamedTuple
+from types import MappingProxyType
+from typing import Any, Generic, NamedTuple, Self, TypeVar, cast
 
 from packages.kernel import json_schema
 
@@ -38,7 +39,7 @@ class FactModelError(Exception):
     """An act's content is semantically inadmissible for the workspace."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Fact:
     """A particular question as it applies to this workspace.
 
@@ -52,28 +53,188 @@ class Fact:
     keys: tuple[tuple[str, str], ...]
     individuated_by: tuple[str, ...]
 
+    def __copy__(self) -> Self:
+        return self
 
-@dataclass(frozen=True)
+    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+        return self
+
+
+_Row = TypeVar("_Row")
+
+
+@dataclass(frozen=True, slots=True, eq=False, init=False)
+class _SealedMap(Mapping[str, _Row], Generic[_Row]):
+    """An ordered map with no writable alias to its backing store."""
+
+    _rows: Mapping[str, _Row]
+
+    def __init__(self, rows: Mapping[str, _Row]) -> None:
+        object.__setattr__(self, "_rows", MappingProxyType(dict(rows)))
+
+    def __getitem__(self, key: str) -> _Row:
+        return self._rows[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._rows)
+
+    def __len__(self) -> int:
+        return len(self._rows)
+
+    def __copy__(self) -> Self:
+        return self
+
+    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+        return self
+
+
+def _freeze_json(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_json(item) for item in value)
+    return value
+
+
+def _copy_json(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _copy_json(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_copy_json(item) for item in value]
+    return value
+
+
+def _matches_json(frozen: Any, raw: Any) -> bool:
+    """Test readoption without losing object order or scalar distinctions."""
+    if isinstance(frozen, Mapping):
+        return isinstance(raw, Mapping) and len(frozen) == len(raw) and all(
+            key == other and _matches_json(value, raw_value)
+            for (key, value), (other, raw_value) in zip(frozen.items(), raw.items())
+        )
+    if isinstance(frozen, tuple):
+        return isinstance(raw, list) and len(frozen) == len(raw) and all(
+            _matches_json(value, raw_value) for value, raw_value in zip(frozen, raw)
+        )
+    if type(frozen) is not type(raw):
+        return False
+    return bool(repr(frozen) == repr(raw) if isinstance(frozen, float) else frozen == raw)
+
+
+class _LatticeKey(NamedTuple):
+    name: str
+    entity_kind: str | None
+    literals: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True, eq=False, init=False)
+class FactTypeDeclaration(Mapping[str, Any]):
+    """An admitted declaration, with identity keys parsed for lattice reads."""
+
+    _body: Mapping[str, Any]
+    type_id: str
+    nature: str
+    identity_keys: tuple[_LatticeKey, ...]
+    supersession_policy: str | None
+    supersession_gate: str | None
+
+    def __init__(self, body: Mapping[str, Any]) -> None:
+        frozen = _freeze_json(body)
+        object.__setattr__(self, "_body", frozen)
+        object.__setattr__(self, "type_id", frozen["id"])
+        object.__setattr__(self, "nature", frozen["nature"])
+        object.__setattr__(self, "identity_keys", tuple(
+            _LatticeKey(key["name"], key.get("entity_kind")) if key["kind"] == "entity"
+            else _LatticeKey(key["name"], None, key.get("values", ()))
+            for key in frozen.get("identity_keys", ())
+        ))
+        supersession = frozen.get("supersession", {})
+        object.__setattr__(self, "supersession_policy", supersession.get("policy"))
+        object.__setattr__(self, "supersession_gate", supersession.get("gate", {}).get("fact_type"))
+
+    def __getitem__(self, key: str) -> Any:
+        return self._body[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._body)
+
+    def __len__(self) -> int:
+        return len(self._body)
+
+    def __copy__(self) -> Self:
+        return self
+
+    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+        return self
+
+    def value_schema_json(self) -> dict[str, Any]:
+        return cast(dict[str, Any], _copy_json(self._body["value_schema"]))
+
+    def to_json(self) -> dict[str, Any]:
+        return cast(dict[str, Any], _copy_json(self._body))
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class EntityLifecycle:
     """Derived lifecycle for one entity citizen."""
 
-    entity: dict[str, Any]
+    entity: Mapping[str, Any]
     status: str
-    successor_id: str | None = None
+    successor_id: str | None
+    kind: str = field(init=False, repr=False, compare=False)
+
+    def __init__(
+        self, entity: Mapping[str, Any], status: str, successor_id: str | None = None
+    ) -> None:
+        if not isinstance(entity, _SealedMap):
+            entity = _SealedMap({key: _freeze_json(value) for key, value in entity.items()})
+        object.__setattr__(self, "entity", entity)
+        object.__setattr__(self, "status", status)
+        object.__setattr__(self, "successor_id", successor_id)
+        object.__setattr__(self, "kind", entity["kind"])
+
+    def __copy__(self) -> Self:
+        return self
+
+    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+        return self
+
+    def entity_json(self) -> dict[str, Any]:
+        return cast(dict[str, Any], _copy_json(self.entity))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True, init=False)
 class KernelState:
     """The fold state of a workspace projection (grows by track)."""
 
-    fact_types: dict[str, dict[str, Any]] = field(default_factory=dict)
-    entities: dict[str, EntityLifecycle] = field(default_factory=dict)
+    fact_types: Mapping[str, FactTypeDeclaration]
+    entities: Mapping[str, EntityLifecycle]
     # Type ids retired by an adopted migration artifact. A later bundle
     # adoption that still lists one of these ids does not re-admit it.
-    retired_fact_type_ids: frozenset[str] = field(default_factory=frozenset)
+    retired_fact_type_ids: frozenset[str]
     # (fact_type_id, migration_artifact_id) for each retirement.
-    retired_by: tuple[tuple[str, str], ...] = ()
-    adopted_migrations: tuple[dict[str, Any], ...] = ()
+    retired_by: tuple[tuple[str, str], ...]
+    adopted_migrations: tuple[dict[str, Any], ...]
+
+    def __init__(
+        self,
+        fact_types: Mapping[str, Mapping[str, Any]] | None = None,
+        entities: Mapping[str, EntityLifecycle] | None = None,
+        retired_fact_type_ids: frozenset[str] = frozenset(),
+        retired_by: tuple[tuple[str, str], ...] = (),
+        adopted_migrations: tuple[dict[str, Any], ...] = (),
+    ) -> None:
+        if not isinstance(fact_types, _SealedMap):
+            fact_types = _SealedMap({
+                key: row if isinstance(row, FactTypeDeclaration) else FactTypeDeclaration(row)
+                for key, row in (fact_types or {}).items()
+            })
+        if not isinstance(entities, _SealedMap):
+            entities = _SealedMap(entities if entities is not None else {})
+        object.__setattr__(self, "fact_types", fact_types)
+        object.__setattr__(self, "entities", entities)
+        object.__setattr__(self, "retired_fact_type_ids", retired_fact_type_ids)
+        object.__setattr__(self, "retired_by", retired_by)
+        object.__setattr__(self, "adopted_migrations", adopted_migrations)
 
 
 def initial_state() -> KernelState:
@@ -156,25 +317,31 @@ def apply_bundle_adoption(
 ) -> KernelState:
     bundle = payload["bundle"]
     registry.validate_declared(bundle)
-    fact_types = dict(state.fact_types)
+    changed: dict[str, FactTypeDeclaration] | None = None
     seen: set[str] = set()
     for fact_type in bundle["fact_types"]:
         _validate_fact_type(fact_type, registry)
-        if fact_type["id"] in seen:
+        type_id = fact_type["id"]
+        if type_id in seen:
             raise FactModelError(
-                f"bundle {bundle['id']}: duplicate fact type {fact_type['id']}"
+                f"bundle {bundle['id']}: duplicate fact type {type_id}"
             )
-        seen.add(fact_type["id"])
-        if fact_type["id"] in state.retired_fact_type_ids:
+        seen.add(type_id)
+        if type_id in state.retired_fact_type_ids:
             # Retired by an adopted migration artifact. The bundle may
             # still list the id (a shared vocabulary that also carries
             # types this migration does not name); re-admission would
             # undo the supersession root.
             continue
+        previous = state.fact_types.get(type_id)
+        if previous is not None and _matches_json(previous, fact_type):
+            continue
         # Re-adoption under a revised bundle supersedes the fact type;
         # the earlier declaration remains in the act history.
-        fact_types[fact_type["id"]] = fact_type
-    return replace(state, fact_types=fact_types)
+        if changed is None:
+            changed = dict(state.fact_types)
+        changed[type_id] = FactTypeDeclaration(fact_type)
+    return replace(state, fact_types=state.fact_types if changed is None else changed)
 
 
 def apply_entity_introduced(
@@ -275,9 +442,10 @@ def apply_migration_adoption(
                 f"migration {migration_id}: predecessor type is already retired: "
                 f"{predecessor_id}"
             )
-    fact_types = dict(state.fact_types)
-    for predecessor_id in predecessors:
-        fact_types.pop(predecessor_id, None)
+    fact_types = state.fact_types
+    if any(predecessor_id in fact_types for predecessor_id in predecessors):
+        fact_types = {type_id: row for type_id, row in fact_types.items()
+                      if type_id not in predecessors}
     return replace(
         state,
         fact_types=fact_types,
@@ -319,29 +487,29 @@ def _project_fact_lattice(
     lattice: dict[str, Fact] = {}
     for fact_type in state.fact_types.values():
         per_key_bindings: list[list[tuple[str, str, str | None]]] = []
-        for key in fact_type["identity_keys"]:
+        for key in fact_type.identity_keys:
             bindings: list[tuple[str, str, str | None]] = []
-            if key["kind"] == "entity":
+            if key.entity_kind is not None:
                 for entity_id, lifecycle in sorted(state.entities.items()):
-                    if lifecycle.entity["kind"] != key["entity_kind"]:
+                    if lifecycle.kind != key.entity_kind:
                         continue
                     if lifecycle.status != "current" and not include_displaced:
                         continue
-                    bindings.append((key["name"], entity_id, entity_id))
+                    bindings.append((key.name, entity_id, entity_id))
             else:
-                for value in key["values"]:
-                    bindings.append((key["name"], value, None))
+                for value in key.literals:
+                    bindings.append((key.name, value, None))
             per_key_bindings.append(bindings)
         for combination in itertools.product(*per_key_bindings):
             keys = tuple((name, value) for name, value, _ in combination)
             individuated_by = tuple(
                 entity_id for _, _, entity_id in combination if entity_id is not None
             )
-            fact_id = _fact_id(fact_type["id"], keys)
+            fact_id = _fact_id(fact_type.type_id, keys)
             lattice[fact_id] = Fact(
                 fact_id=fact_id,
-                fact_type_id=fact_type["id"],
-                nature=fact_type["nature"],
+                fact_type_id=fact_type.type_id,
+                nature=fact_type.nature,
                 keys=keys,
                 individuated_by=individuated_by,
             )
@@ -425,12 +593,6 @@ class _HistoricalLatticeMemo:
         )
 
 
-class _LatticeKey(NamedTuple):
-    name: str
-    entity_kind: str | None
-    literals: tuple[str, ...] = ()
-
-
 class _LatticeDeclaration(NamedTuple):
     map_id: str
     type_id: str
@@ -447,20 +609,13 @@ _Axes = tuple[tuple[_Coordinate, ...], ...]
 
 
 def _lattice_metadata(state: KernelState, include_displaced: bool) -> _LatticeMetadata:
-    """Copy construction inputs, including nested mutable declaration fields.
-
-    No identity-only shortcut: callers can mutate nested dictionaries. These
-    metadata scans are growing costs, distinct from changed-product work.
-    """
+    """Collect the ordered inputs for this mode's lattice products."""
     declarations = tuple(
-        _LatticeDeclaration(map_id, ft["id"], ft["nature"], tuple(
-            _LatticeKey(key["name"], key["entity_kind"]) if key["kind"] == "entity"
-            else _LatticeKey(key["name"], None, tuple(key["values"]))
-            for key in ft["identity_keys"]
-        )) for map_id, ft in state.fact_types.items()
+        _LatticeDeclaration(map_id, ft.type_id, ft.nature, ft.identity_keys)
+        for map_id, ft in state.fact_types.items()
     )
     entities = tuple(sorted(
-        (entity_id, lifecycle.entity["kind"])
+        (entity_id, lifecycle.kind)
         for entity_id, lifecycle in state.entities.items()
         if include_displaced or lifecycle.status == "current"
     ))
@@ -547,17 +702,29 @@ class _LatticeIndex:
     def __init__(self, include_displaced: bool = False) -> None:
         self.include_displaced = include_displaced
         self.metadata: _LatticeMetadata | None = None
+        # A pending historical snapshot can change the active metadata
+        # without changing the last pair of maps read by view().
+        self._source: tuple[
+            Mapping[str, FactTypeDeclaration], Mapping[str, EntityLifecycle], _LatticeMetadata
+        ] | None = None
         self.parts: dict[str, _LatticeProduct] = {}
         self.by_type_id: dict[str, list[_LatticeProduct]] = {}
         self.generation = 0
         self.owner_thread = threading.get_ident()
 
     def view(self, state: KernelState) -> _LatticeView:
-        return self.view_metadata(_lattice_metadata(state, self.include_displaced))
+        source = self._source
+        if source is None or source[0] is not state.fact_types or source[1] is not state.entities:
+            source = (state.fact_types, state.entities, _lattice_metadata(state, self.include_displaced))
+            self._source = source
+        return self.view_metadata(source[2])
 
     def view_metadata(self, metadata: _LatticeMetadata) -> _LatticeView:
-        if metadata != self.metadata:
-            self.update(metadata)
+        if metadata is not self.metadata:
+            if metadata == self.metadata:
+                self.metadata = metadata
+            else:
+                self.update(metadata)
         return _LatticeView(self, self.generation, metadata)
 
     def update(self, metadata: _LatticeMetadata) -> None:
@@ -616,8 +783,8 @@ class _LatticeView(Mapping[str, Fact]):
 
     def __len__(self) -> int:
         index = self._index()
-        # Admitted types have unique ids; tolerate duplicate nested mutations
-        # defensively without claiming malformed states as admitted contracts.
+        # Admitted types have unique ids; tolerate duplicate ids in a directly
+        # constructed state without claiming it as an admitted contract.
         if any(len(parts) > 1 for parts in index.by_type_id.values()):
             return len(self.materialize())
         return sum(len(part.by_id) for part in index.parts.values())
@@ -680,8 +847,7 @@ def _historical_lattice_for_currency(state: KernelState) -> Mapping[str, Fact]:
     if pending is not None:
         return replay.historical.view_metadata(pending.metadata)
     view = replay.historical.view(state)
-    # Preserve the incumbent's first-read snapshot side effect, even if the
-    # caller later mutates the retained state's nested declarations/entities.
+    # Keep this exact state's first-read snapshot for later materialization.
     _HISTORICAL_LATTICES._remember(state, view)
     return view
 

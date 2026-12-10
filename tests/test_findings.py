@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from packages.kernel.facts import FactTypeDeclaration
 from packages.kernel.findings import (
     FindingModelError,
     apply_act,
@@ -184,16 +185,13 @@ class TestAssertionFindings(FindingsFixture):
         # the projection: correction must be refused, proving the
         # declaration is read rather than decorative.
         import dataclasses
-        import json as jsonlib
 
         state = project(
             self.base_acts()
             + (act(3, "assertion", {"finding": demo_finding("first")}),),
             self.registry,
         )
-        locked = jsonlib.loads(
-            jsonlib.dumps(state.fact_state.fact_types["demo.counterparty-payment"])
-        )
+        locked = state.fact_state.fact_types["demo.counterparty-payment"].to_json()
         locked["supersession"]["policy"] = "locked"
         state = dataclasses.replace(
             state,
@@ -201,7 +199,7 @@ class TestAssertionFindings(FindingsFixture):
                 state.fact_state,
                 fact_types={
                     **state.fact_state.fact_types,
-                    "demo.counterparty-payment": locked,
+                    "demo.counterparty-payment": FactTypeDeclaration(locked),
                 },
             ),
         )
