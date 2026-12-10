@@ -9,6 +9,8 @@ derived evidentiary-standing view without rewriting findings.
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
@@ -1694,14 +1696,67 @@ def _apply_project_act(
     return apply_act(state, act, registry)
 
 
-def project(acts: tuple[dict[str, Any], ...], registry: SchemaRegistry) -> FindingState:
-    with facts._replay_lattices():
-        registry = companion_registry_in_force(acts, registry)
-        state = initial_state()
-        lattice_holder = _CurrentLatticeHolder()
-        for act in acts:
-            state = _apply_project_act(state, act, registry, lattice_holder)
+RegistrySelector = Callable[[Sequence[dict[str, Any]], SchemaRegistry], SchemaRegistry]
+AfterFoldAct = Callable[[dict[str, Any], FindingState], None]
+
+
+class FoldSession:
+    """Step through acts in one lattice scope with an optional after-act observer."""
+
+    def __init__(self, scope: object, after_act: AfterFoldAct | None) -> None:
+        self._scope: object | None = scope
+        self._holder = _CurrentLatticeHolder()
+        self._after_act = after_act
+
+    def _require_scope(self) -> None:
+        replay = facts._active_replay()
+        if replay is None or replay.identity is not self._scope:
+            raise RuntimeError("fold session used outside its owning scope")
+
+    def step(
+        self, state: FindingState, act: dict[str, Any], registry: SchemaRegistry
+    ) -> FindingState:
+        self._require_scope()
+        return self._step(state, act, registry)
+
+    def _step(
+        self, state: FindingState, act: dict[str, Any], registry: SchemaRegistry
+    ) -> FindingState:
+        state = _apply_project_act(state, act, registry, self._holder)
+        if self._after_act is not None:
+            self._after_act(act, state)
         return state
+
+    def project(self, acts: Sequence[dict[str, Any]], registry: SchemaRegistry) -> FindingState:
+        """Fold from empty under the registry already selected for these acts."""
+        self._require_scope()
+        state = initial_state()
+        for act in acts:
+            state = self._step(state, act, registry)
+        return state
+
+
+@contextmanager
+def fold_session(
+    *, full_rebuild: bool = False, after_act: AfterFoldAct | None = None
+) -> Iterator[FoldSession]:
+    """Open a fold scope, optionally using independent full builds for lookups."""
+    with facts._replay_lattices(full_rebuild=full_rebuild) as scope:
+        session = FoldSession(scope, after_act)
+        try:
+            yield session
+        finally:
+            session._scope = None
+
+
+def project(
+    acts: tuple[dict[str, Any], ...], registry: SchemaRegistry, *,
+    full_rebuild: bool = False,
+    select_registry: RegistrySelector = companion_registry_in_force,
+    after_act: AfterFoldAct | None = None,
+) -> FindingState:
+    with fold_session(full_rebuild=full_rebuild, after_act=after_act) as fold:
+        return fold.project(acts, select_registry(acts, registry))
 
 
 def evidentiary_standing(state: FindingState) -> dict[str, FindingStanding]:
