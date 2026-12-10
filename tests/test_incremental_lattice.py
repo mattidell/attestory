@@ -454,6 +454,43 @@ def test_current_ownership_and_retained_views_survive_nested_mutation() -> None:
     assert _ordered(old) == expected
 
 
+def test_metadata_reuse_follows_map_identity_across_historical_snapshots() -> None:
+    registry = SchemaRegistry()
+    base = facts.project((act(0,"bundle-adoption",{"bundle":demo_bundle()}),
+        act(1,"entity-introduced",{"entity":demo_entity("demo-base","Demo")})), registry)
+    left = facts.apply_act(base, act(2,"entity-introduced",{"entity":demo_entity("demo-left","Demo")}), registry)
+    right = facts.apply_act(base, act(2,"entity-introduced",{"entity":demo_entity("demo-right","Demo")}), registry)
+    left_superseded = facts.apply_act(left, act(3,"entity-superseded",{"entity_id":"demo-left"}), registry)
+    left_rows = _ordered(facts._project_fact_lattice(left, include_displaced=True))
+    right_rows = _ordered(facts._project_fact_lattice(right, include_displaced=True))
+
+    with facts._replay_lattices():
+        replay = facts._active_lattices()
+        assert replay is not None
+        first = replay.historical.view(left)
+        assert replay.historical.view(replace(left)).metadata is first.metadata
+        equal = replay.historical.view(left_superseded)
+        assert equal.metadata is not first.metadata
+        assert equal.generation == first.generation
+        assert replay.historical.metadata is equal.metadata
+
+        pending = facts._historical_lattice_for_currency(right)
+        assert _ordered(pending) == right_rows
+        upstream = replay.historical.view(left)
+        assert _ordered(upstream) == left_rows
+        assert _ordered(facts._historical_lattice_for_currency(right)) == right_rows
+        assert replay.historical.metadata is not upstream.metadata
+        returned = replay.historical.view(left)
+        assert returned.metadata is upstream.metadata
+        assert _ordered(returned) == _ordered(first) == left_rows
+        assert _ordered(pending) == right_rows
+
+        current = replay.current.view(left)
+        assert replay.current.view(replace(left)).metadata is current.metadata
+        assert _ordered(replay.current.view(left_superseded)) == _ordered(facts.facts_of(left_superseded))
+        assert _ordered(current) == left_rows
+
+
 def test_historical_first_read_snapshot_identity_mutation_and_weak_cleanup() -> None:
     # This actual demo replay consumes kernel citizens only. Keep its real
     # validation/policy without compiling unrelated derivation/tax schemas.

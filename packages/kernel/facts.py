@@ -702,17 +702,29 @@ class _LatticeIndex:
     def __init__(self, include_displaced: bool = False) -> None:
         self.include_displaced = include_displaced
         self.metadata: _LatticeMetadata | None = None
+        # A pending historical snapshot can change the active metadata
+        # without changing the last pair of maps read by view().
+        self._source: tuple[
+            Mapping[str, FactTypeDeclaration], Mapping[str, EntityLifecycle], _LatticeMetadata
+        ] | None = None
         self.parts: dict[str, _LatticeProduct] = {}
         self.by_type_id: dict[str, list[_LatticeProduct]] = {}
         self.generation = 0
         self.owner_thread = threading.get_ident()
 
     def view(self, state: KernelState) -> _LatticeView:
-        return self.view_metadata(_lattice_metadata(state, self.include_displaced))
+        source = self._source
+        if source is None or source[0] is not state.fact_types or source[1] is not state.entities:
+            source = (state.fact_types, state.entities, _lattice_metadata(state, self.include_displaced))
+            self._source = source
+        return self.view_metadata(source[2])
 
     def view_metadata(self, metadata: _LatticeMetadata) -> _LatticeView:
-        if metadata != self.metadata:
-            self.update(metadata)
+        if metadata is not self.metadata:
+            if metadata == self.metadata:
+                self.metadata = metadata
+            else:
+                self.update(metadata)
         return _LatticeView(self, self.generation, metadata)
 
     def update(self, metadata: _LatticeMetadata) -> None:
