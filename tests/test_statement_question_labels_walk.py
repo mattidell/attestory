@@ -247,7 +247,7 @@ def test_line25b_withholding_attribution_fails_closed(case: str) -> None:
     by_symbol = {"demo.pair": [pair_row]}
     line = {"disposition": "blocked", "code": "DEPENDENCY_ABSENT",
             "missing": ["demo.pair", answer] if case == "extra unpaired cause" else ["demo.pair"]}
-    answer_declaration = state.fact_state.fact_types[answer]
+    answer_declaration = state.fact_state.fact_types[answer].to_json()
     members: list[dict[str, Any]] = [
         {"schema": "bundle.v1", "fact_types": [answer_declaration]},
         {"schema": "input-question.v1", "fact_type": {

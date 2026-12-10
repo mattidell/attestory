@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from contextlib import ExitStack, contextmanager, nullcontext
 from copy import deepcopy
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, is_dataclass, replace
 import gc
 import json
 from pathlib import Path
@@ -34,7 +34,14 @@ LOGS = sorted((ROOT / "packages/sample_data").glob("**/acts*.jsonl"))
 
 def _canonical(value: Any) -> bytes:
     def tree(item: Any) -> Any:
-        if isinstance(item, dict):
+        if isinstance(item, facts.FactTypeDeclaration):
+            return tree(item.to_json())
+        if isinstance(item, facts.EntityLifecycle):
+            return tree({"entity": item.entity_json(), "status": item.status,
+                         "successor_id": item.successor_id})
+        if is_dataclass(item):
+            return tree({field.name: getattr(item, field.name) for field in fields(item)})
+        if isinstance(item, Mapping):
             return ["mapping", [[tree(k), tree(v)] for k, v in item.items()]]
         if isinstance(item, (tuple, list)):
             return [type(item).__name__, [tree(v) for v in item]]
@@ -66,7 +73,7 @@ def _state_bytes(state: findings.FindingState, lattice_bytes: tuple[bytes, bytes
     if lattice_bytes is None:
         lattice_bytes = (_ordered(facts.facts_of(state.fact_state)),
             _ordered(facts.facts_of(state.fact_state, include_displaced=True)))
-    return (_canonical(asdict(state)), *lattice_bytes,
+    return (_canonical(state), *lattice_bytes,
             _canonical(asdict(currency.compute_currency(state))))
 
 
@@ -407,8 +414,10 @@ def test_current_ownership_and_retained_views_survive_nested_mutation() -> None:
     # Same real two-act demo projection; unrelated derivation/tax schemas do
     # not participate in these kernel-state ownership and nested-mutation reads.
     registry = install_domain_scoped_supersession(SchemaRegistry())
-    state = facts.project((act(0,"bundle-adoption",{"bundle":demo_bundle()}),
-        act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")})), registry)
+    bundle = demo_bundle()
+    entity = demo_entity("demo-corp-a", "Demo")
+    state = facts.project((act(0,"bundle-adoption",{"bundle":bundle}),
+        act(1,"entity-introduced",{"entity":entity})), registry)
     index = facts._LatticeIndex()
     old = index.view(state)
     expected = _ordered(old)
@@ -419,16 +428,30 @@ def test_current_ownership_and_retained_views_survive_nested_mutation() -> None:
     public = facts.facts_of(state)
     public.clear()
     assert _ordered(facts.facts_of(state)) == expected
-    state.fact_types["demo.rate-choice"]["identity_keys"][0]["values"].append("2026")
-    state.fact_types["demo.counterparty-payment"]["nature"] = "elective"
-    state.entities["demo-corp-a"].entity["kind"] = "demo.account"
-    assert _ordered(index.view(state)) == _ordered(facts._project_fact_lattice(state))
+    payment, choice = bundle["fact_types"]
+    choice["identity_keys"][0]["values"].append("2026")
+    payment["nature"] = "elective"
+    entity["kind"] = "demo.account"
+    assert _ordered(index.view(state)) == _ordered(facts._project_fact_lattice(state)) == expected
     assert _ordered(old) == expected
-    state.fact_types["demo.rate-choice"]["id"] = "demo.changed-id"
-    changed = index.view(state)
-    full = facts._project_fact_lattice(state)
+    with pytest.raises(TypeError):
+        state.fact_types["demo.rate-choice"]["identity_keys"][0]["values"][0] = "2026"
+    with pytest.raises(TypeError):
+        cast(dict[str, Any], state.entities["demo-corp-a"].entity)["kind"] = "demo.account"
+
+    revised = facts.apply_act(state, act(2,"bundle-adoption",{"bundle":bundle}), registry)
+    assert _ordered(index.view(revised)) == _ordered(facts._project_fact_lattice(revised))
+    assert index.view(revised)["demo.counterparty-payment|counterparty=demo-corp-a,period=2025"].nature == "elective"
+    choice["id"] = "demo.changed-id"
+    changed_state = replace(revised,
+        fact_types={**revised.fact_types, "demo.rate-choice": facts.FactTypeDeclaration(choice)},
+        entities={"demo-corp-a": facts.EntityLifecycle(entity, "current")})
+    changed = index.view(changed_state)
+    full = facts._project_fact_lattice(changed_state)
     assert _ordered(changed) == _ordered(full)
     assert all(changed.get(key) == row for key, row in full.items())
+    assert list(changed) == ["demo.changed-id|period=2025", "demo.changed-id|period=2026"]
+    assert _ordered(old) == expected
 
 
 def test_historical_first_read_snapshot_identity_mutation_and_weak_cleanup() -> None:
@@ -444,20 +467,31 @@ def test_historical_first_read_snapshot_identity_mutation_and_weak_cleanup() -> 
         expected = _ordered(facts.facts_of(oracle.fact_state, include_displaced=True))
     memo = facts._HistoricalLatticeMemo()
     with patch.object(facts, "_HISTORICAL_LATTICES", memo):
-        state = findings.project(deepcopy(entries), registry)
+        edited_entries = deepcopy(entries)
+        state = findings.project(edited_entries, registry)
         assert memo._snapshot(state.fact_state) is not None
         # No public read before mutation: this fails for the initial Track 1
         # shortcut that skipped currency's first-read historical side effect.
-        state.fact_state.fact_types["demo.counterparty-payment"]["nature"] = "elective"
-        state.fact_state.entities["demo-corp-a"].entity["kind"] = "demo.account"
+        payment = edited_entries[0]["payload"]["bundle"]["fact_types"][0]
+        entity = edited_entries[1]["payload"]["entity"]
+        payment["nature"] = "elective"
+        entity["kind"] = "demo.account"
         historical = facts.facts_of(state.fact_state, include_displaced=True)
         assert _ordered(historical) == expected
         historical.pop(next(iter(historical)))
         assert facts.facts_of(state.fact_state, include_displaced=True) is historical
         with facts._replay_lattices():
             assert facts._historical_lattice_for_currency(state.fact_state) is historical
-        fresh = replace(state.fact_state)
+        copied = replace(state.fact_state)
+        assert copied.fact_types is state.fact_state.fact_types
+        assert copied.entities is state.fact_state.entities
+        assert memo.for_state(copied) is not historical
+        assert _ordered(memo.for_state(copied)) == expected
+        fresh = replace(state.fact_state,
+            fact_types={**state.fact_state.fact_types, payment["id"]: facts.FactTypeDeclaration(payment)},
+            entities={"demo-corp-a": facts.EntityLifecycle(entity, "current")})
         assert _ordered(memo.for_state(fresh)) == _ordered(facts._project_fact_lattice(fresh, include_displaced=True))
+        assert _ordered(memo.for_state(fresh)) != expected
         temporary = findings.project(deepcopy(entries), registry)
         ident, ref = id(temporary.fact_state), weakref.ref(temporary.fact_state)
         assert ident in memo._pending
@@ -572,9 +606,10 @@ def test_collision_order_backtracking_and_duplicate_declared_id_boundary() -> No
     for schema in ("fact-type.v1","fact-type.v1","fact-type.v1"):
         import re
         assert re.fullmatch(registry.get(schema)["properties"]["id"]["pattern"], "demo.bad|id") is None
-    # Defensive malformed nested mutation, not an admitted-state contract.
-    state.fact_types["demo.alias"] = deepcopy(state.fact_types[ft["id"]])
-    state.fact_types["demo.alias"]["nature"] = "determinable"
+    # The duplicate id can only be installed by direct state construction.
+    alias = state.fact_types[ft["id"]].to_json()
+    alias["nature"] = "determinable"
+    state = replace(state, fact_types={**state.fact_types, "demo.alias": facts.FactTypeDeclaration(alias)})
     view = facts._LatticeIndex().view(state)
     full = facts._project_fact_lattice(state)
     assert len(view) == len(full) == len(view.materialize())

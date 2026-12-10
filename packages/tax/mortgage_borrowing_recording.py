@@ -109,7 +109,7 @@ def _adopt(staged: list[dict[str, Any]], registry: Any, actor: str, at: str, suf
 
 def _scoped_fact_id(state: Any, fact_type: str, keys: dict[str, str]) -> str:
     declared = state.fact_state.fact_types[fact_type]
-    ordered = tuple((item["name"], keys[item["name"]]) for item in declared["identity_keys"])
+    ordered = tuple((item.name, keys[item.name]) for item in declared.identity_keys)
     return str(fact_id_for(fact_type, ordered))
 
 
@@ -303,7 +303,7 @@ def mortgage_payment_comparison_applicability_from_projection(
 
 def _validate_borrowing(state: Any, borrowing_ref: str) -> None:
     entity = state.fact_state.entities.get(borrowing_ref)
-    if entity is None or entity.status != "current" or entity.entity.get("kind") != BORROWING_KIND:
+    if entity is None or entity.status != "current" or entity.kind != BORROWING_KIND:
         raise MortgageBorrowingRecordingRefused("borrowing reference is missing, ended, or wrong-kind")
 
 

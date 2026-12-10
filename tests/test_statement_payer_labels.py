@@ -14,7 +14,7 @@ from packages.derivation.presentation_projection import (
     _closure_question_reasons,
     _validate_resolved,
 )
-from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
+from packages.kernel.facts import EntityLifecycle, FactTypeDeclaration, KernelState, fact_id_for
 from packages.kernel.findings import FindingState
 from packages.tax.loader import withholding_statement_question_entities
 
@@ -115,8 +115,10 @@ class WalkCase:
         return fid
 
     def alter_entity(self, entity_id: str, *, status: str = "current", **changes: Any) -> None:
-        original = self.state.fact_state.entities[entity_id]
-        self.state.fact_state.entities[entity_id] = EntityLifecycle({**original.entity, **changes}, status)
+        fact_state = self.state.fact_state
+        original = fact_state.entities[entity_id]
+        entities = {**fact_state.entities, entity_id: EntityLifecycle({**original.entity, **changes}, status)}
+        self.state = replace(self.state, fact_state=replace(fact_state, entities=entities))
 
     def walker(self, *, version: str = "v109", currency: bool = True) -> _StatementQuestions:
         return _StatementQuestions(
@@ -325,6 +327,9 @@ def test_successor_party_names_require_compatible_source_identity(
         ]
     else:
         case.declarations[source_id] = changed
+        case.state = replace(case.state, fact_state=replace(case.state.fact_state, fact_types={
+            **case.state.fact_state.fact_types, source_id: FactTypeDeclaration(changed),
+        }))
     assert case.reasons(case.walker(version="v110")) == [
         {key: value for key, value in reason.items() if key != FIELD} for reason in named
     ]
