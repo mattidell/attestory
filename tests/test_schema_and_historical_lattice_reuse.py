@@ -14,7 +14,11 @@ from packages.kernel import facts, json_schema
 from packages.kernel.currency import CurrencyView, compute_currency
 from packages.kernel.facts import FactModelError, apply_bundle_adoption, initial_state
 from packages.kernel.findings import apply_act, project
-from packages.kernel.schema_registry import SchemaValidationError
+from packages.kernel.schema_registry import (
+    SchemaRegistry,
+    SchemaValidationError,
+    observing_declared_checks,
+)
 from tests.support import (
     act,
     demo_bundle,
@@ -113,14 +117,12 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
 
     def test_invalid_value_schema_is_refused_on_every_fold(self) -> None:
         checks = 0
-        original = json_schema.check_schema
 
-        def counted(schema: Any) -> None:
+        def counted() -> None:
             nonlocal checks
             checks += 1
-            original(schema)
 
-        with patch.object(json_schema, "check_schema", counted):
+        with json_schema.observing_schema_checks(counted):
             for fact_id in ("demo.bad-one", "demo.bad-two"):
                 fact_type = demo_fact_type_payment()
                 fact_type["id"] = fact_id
@@ -136,18 +138,14 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
     ) -> None:
         checks = 0
         declared = 0
-        original_check = json_schema.check_schema
-        original_declared = self.registry.validate_declared
 
-        def counted_check(schema: Any) -> None:
+        def counted_check() -> None:
             nonlocal checks
             checks += 1
-            original_check(schema)
 
-        def counted_declared(instance: dict[str, Any]) -> str:
+        def counted_declared() -> None:
             nonlocal declared
             declared += 1
-            return original_declared(instance)
 
         payment = demo_fact_type_payment()
         payment["value_schema"] = dict(_SCHEMA_A)
@@ -163,9 +161,10 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
             {"name": "period", "kind": "literal", "values": ["2026"]},
         ]
 
-        with patch.object(
-            json_schema, "check_schema", counted_check
-        ), patch.object(self.registry, "validate_declared", counted_declared):
+        with (
+            json_schema.observing_schema_checks(counted_check),
+            observing_declared_checks(self.registry, counted_declared),
+        ):
             state = self._adopt(initial_state(), payment)
             self.assertEqual(checks, 1)
             state = self._adopt(state, rate)
@@ -181,6 +180,34 @@ class SchemaAndHistoricalLatticeReuse(unittest.TestCase):
             with self.assertRaisesRegex(FactModelError, "duplicate identity key"):
                 self._adopt(state, duplicate)
         self.assertEqual(declared, 10)
+
+    def test_declared_checks_follow_package_companion_registry(self) -> None:
+        package_key = ("demo.companion-package", "v1")
+        self.registry.package_companion_declarations[package_key] = {
+            "presence_pairs": {"demo.counterparty-payment": "demo.rate-choice"},
+        }
+        acts = (
+            act(0, "package-adoption", {
+                "package": {"id": package_key[0], "version": package_key[1]},
+                "revision": 0,
+            }),
+            act(1, "bundle-adoption", {"bundle": demo_bundle()}),
+        )
+        unrelated = SchemaRegistry(Path(self.tmp.name))
+        checks = 0
+
+        def counted() -> None:
+            nonlocal checks
+            checks += 1
+
+        with observing_declared_checks(self.registry, counted):
+            project(acts, unrelated)
+            self.assertEqual(checks, 0)
+            state = project(acts, self.registry)
+            self.assertEqual(checks, 3)
+        self.assertEqual(
+            set(state.fact_state.fact_types), {"demo.counterparty-payment", "demo.rate-choice"}
+        )
 
     def test_new_fact_state_rebuilds_the_historical_lattice_and_matches_currency(
         self,

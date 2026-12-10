@@ -55,20 +55,6 @@ def _ordered(lattice: Mapping[str, facts.Fact]) -> bytes:
     return _canonical([(key, asdict(row)) for key, row in lattice.items()])
 
 
-# Only the loader's unextended validator class, wrapping the library's
-# compiled draft 2020-12 validator, is a reusable phase. This is a bounded
-# library configuration assumption, not a fingerprint for arbitrary executable
-# validator policies.
-_STANDARD_VALIDATOR = json_schema.Validator
-_STANDARD_CLASS_STATE = dict(vars(_STANDARD_VALIDATOR))
-
-
-def _supported_validator(value: Any) -> bool:
-    if type(value) is not _STANDARD_VALIDATOR:
-        return False
-    return type(getattr(value, "_compiled", None)) is jsonschema_rs.Draft202012Validator
-
-
 def _state_bytes(state: findings.FindingState, lattice_bytes: tuple[bytes, bytes] | None = None) -> tuple[bytes, ...]:
     if lattice_bytes is None:
         lattice_bytes = (_ordered(facts.facts_of(state.fact_state)),
@@ -185,21 +171,12 @@ def _cold_pair(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry) -> 
 
 
 def _registry_phase(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry) -> tuple[Any, bytes] | None:
-    """Reusable only for the loader's supported class/default validator state.
+    """Reusable only for the loader's registry class and validator policy.
 
-    Unknown registry/validator classes or nondefault runtime policy take the
-    cold path. Supported schemas and registry data are then snapshotted; this
-    is not a guarantee for arbitrary validator code or external global policy.
+    An unknown registry class or a custom validator policy takes the cold path.
+    For the ordinary loader, snapshot the schemas and registry data.
     """
-    if type(registry) is not SchemaRegistry:
-        return None
-    try:
-        standard_policy = dict(vars(_STANDARD_VALIDATOR)) == _STANDARD_CLASS_STATE
-    except (TypeError, ValueError, AttributeError):
-        return None
-    if not standard_policy or type(registry._validators) is not dict:
-        return None
-    if not all(_supported_validator(value) for value in registry._validators.values()):
+    if type(registry) is not SchemaRegistry or not registry.uses_standard_validators:
         return None
     config = dict(vars(registry))
     config["_dirs"] = [str(path) for path in registry._dirs]
@@ -349,30 +326,26 @@ def test_forward_harness_unknown_configuration_forces_cold_prefixes() -> None:
 
 
 def test_forward_harness_transient_unknown_validator_policy_matches_cold_refusal() -> None:
-    class DemoValidator:
-        def __init__(self, original: Any) -> None:
-            self.schema = original.schema
-            self.original = original
-            self.refuse = False
+    refuse = False
 
-        def errors(self, instance: Any) -> list[json_schema.InstanceError]:
-            if self.refuse:
+    class DemoValidator(json_schema.Validator):
+        def errors(self, instance: object) -> list[json_schema.InstanceError]:
+            if refuse:
                 return [json_schema.InstanceError((), "demo changed validator policy")]
-            return cast(list[json_schema.InstanceError], self.original.errors(instance))
+            return super().errors(instance)
 
-    registry = _registry()
-    validator = DemoValidator(registry._validators["bundle.v1"])
-    registry._validators["bundle.v1"] = cast(Any,validator)
+    registry = _registry().with_validator_factory("bundle.v1", DemoValidator)
     assert _registry_phase((),registry) is None
     entries = [act(0,"bundle-adoption",{"bundle":demo_bundle()})] + [
         act(i,"entity-introduced",{"entity":demo_entity(f"demo-{i}","Demo")})
         for i in range(1,5)]
 
     def select(prefix: Any, unused: SchemaRegistry) -> SchemaRegistry:
+        nonlocal refuse
         next_mode = len(prefix) == 4
-        if next_mode != validator.refuse:
+        if next_mode != refuse:
             schema_registry.clear_caches()
-            validator.refuse = next_mode
+            refuse = next_mode
         return registry
 
     try:
@@ -384,17 +357,14 @@ def test_forward_harness_transient_unknown_validator_policy_matches_cold_refusal
         assert all(outcome[0] == "accepted" for _,outcome in observed[:4])
         assert observed[4][0] == 4 and observed[4][1] == cold
         assert cold[0] == "refused" and "demo changed validator policy" in cold[-1]
-        assert later[0] == "accepted" and not validator.refuse
+        assert later[0] == "accepted" and not refuse
         assert facts._active_lattices() is None
     finally:
         schema_registry.clear_caches()
 
 
 def test_registry_phase_rejects_nondefault_standard_validator_runtime_policy() -> None:
-    # Runtime-policy mutations target the real kernel bundle validator. Loading
-    # every unrelated derivation/tax schema adds cold meta-validation work but
-    # no additional validator-policy kind. Keep the actual domain installers
-    # and both policy snapshots; full-catalog positives remain in fixture folds.
+    # Exercise both policy snapshots with the real kernel bundle validator.
     registry = install_domain_scoped_supersession(SchemaRegistry())
     for current in (False,True):
         if current:
@@ -402,12 +372,18 @@ def test_registry_phase_rejects_nondefault_standard_validator_runtime_policy() -
             install_domain_companion_equalities(registry)
             install_domain_declaration_signal_contradictions(registry)
         assert _registry_phase((),registry) is not None
-        validator = registry._validators["bundle.v1"]
-        with patch.object(validator,"_compiled",object()):
-            assert _registry_phase((),registry) is None
+        alternate_backend = registry.with_validator_factory(
+            "bundle.v1", lambda schema: json_schema.Validator(schema, backend=jsonschema_rs.Draft7Validator),
+        )
+        assert _registry_phase((),alternate_backend) is None
         assert _registry_phase((),registry) is not None
-    with patch.object(_STANDARD_VALIDATOR,"errors",lambda self, instance: []):
-        assert _registry_phase((),registry) is None
+
+    class DifferentErrors(json_schema.Validator):
+        def errors(self, instance: object) -> list[json_schema.InstanceError]:
+            return []
+
+    alternate_method = registry.with_validator_factory("bundle.v1", DifferentErrors)
+    assert _registry_phase((),alternate_method) is None
 
 
 def test_current_ownership_and_retained_views_survive_nested_mutation() -> None:

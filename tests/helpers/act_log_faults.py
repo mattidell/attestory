@@ -25,6 +25,9 @@ class _Passing(SaveObserver):
     def on_save(self, kind: str, acts: Sequence[dict[str, Any]]) -> None:
         self.inner.on_save(kind, acts)
 
+    def before_new_write_check(self) -> None:
+        self.inner.before_new_write_check()
+
     def write_line(self, handle: IO[bytes], line: bytes, index: int) -> None:
         self.inner.write_line(handle, line, index)
 

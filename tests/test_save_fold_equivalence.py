@@ -28,11 +28,13 @@ from packages.kernel.act_log import (
     PENDING_SUFFIX,
     ActLog,
     ActLogError,
+    SaveObserver,
     _SaveFold,
     _enforce_second_genesis_rule,
     _fsync_directory,
     _payload_schema_id,
     current_save_observer,
+    observing_saves,
 )
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import (
@@ -135,6 +137,7 @@ def _fresh_project_append_batch(
             proj: Any = None
             if new_write_invariants_may_apply(item, log.registry):
                 proj = project(tuple(staged), log.registry)
+                current_save_observer().before_new_write_check()
                 enforce_new_write_invariants(proj, item, log.registry)
             if item["kind"] in LIFECYCLE_ACT_KINDS:
                 if proj is None:
@@ -482,7 +485,16 @@ class SaveFoldEquivalence(TestCase):
                 fact_id=demo_payment_fact_id(),
                 value=1800,
             )})
-            view, refused = self._compare(seed, [self._note(5), rewritten], 5)
+            batch = [self._note(5), rewritten]
+            view, refused = self._compare(seed, batch, 5)
+
+            def stop_before_check() -> None:
+                raise RuntimeError("demo stop before the new-write check")
+
+            observer = SaveObserver()
+            setattr(observer, "before_new_write_check", stop_before_check)
+            with observing_saves(observer):
+                stopped, stopped_at = self._compare(seed, batch, 5)
         finally:
             del self.registry.scoped_supersession_declarations  # type: ignore[attr-defined]
         self.assertEqual(refused, 1)
@@ -492,6 +504,12 @@ class SaveFoldEquivalence(TestCase):
         self.assertEqual(view.log_bytes, seed)
         self.assertFalse(view.pending)
         self.assertEqual(view.read_revision, 5)
+        self.assertEqual(stopped_at, 1)
+        self.assertEqual(stopped.exc_type, "RuntimeError")
+        self.assertEqual(stopped.message, "demo stop before the new-write check")
+        self.assertEqual(stopped.log_bytes, seed)
+        self.assertFalse(stopped.pending)
+        self.assertEqual(stopped.read_revision, 5)
 
     def test_unchecked_fold_failure_is_admitted_until_a_later_checked_act(self) -> None:
         alone, alone_index = self._compare(b"", [self._bad_contribution(0)], 0)

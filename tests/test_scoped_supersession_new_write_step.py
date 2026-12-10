@@ -13,11 +13,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 from packages.derivation.loader import DerivationSchemas, workspace_registry
-from packages.kernel import act_log as act_log_module
-from packages.kernel.act_log import ActLog, ActLogError
+from packages.kernel.act_log import ActLog, ActLogError, SaveObserver, observing_saves
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import (
@@ -48,6 +46,7 @@ from packages.tax.sli_relationship_review import (
 )
 import tests.test_sli_correction_entry_enforcement as track6
 import tests.test_sli_relationship_recording as track14
+from tests.helpers.act_log_faults import recording_saves
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = "demo.user.filer"
@@ -201,22 +200,29 @@ class RegistryCondition(unittest.TestCase):
         ])
 
 
+class _NewWriteChecks(SaveObserver):
+    def __init__(self) -> None:
+        self.count = 0
+
+    def before_new_write_check(self) -> None:
+        self.count += 1
+
+
 class NewWriteStepBoundary(unittest.TestCase):
     """Where the step runs, and where it never runs."""
 
     def test_project_and_read_never_run_the_step_and_append_does(self) -> None:
         raw, log, registry, refs = track6._affirmed_inclusion()
-        with raw:
-            with mock.patch.object(act_log_module, "enforce_new_write_invariants",
-                                   wraps=enforce_new_write_invariants) as step:
-                acts = ActLog(log.path.parent, registry).read().acts
-                project(acts, registry)
-                current_claim_applicability(acts, registry)
-                self.assertEqual(step.call_count, 0)
-                keys = _statement_keys(log, registry, refs["statement"])
-                with self.assertRaises(FindingModelError):
-                    track14._append_source(log, registry, SOURCE_TYPE, keys, 1800.0, "part5-boundary")
-                self.assertEqual(step.call_count, 1)
+        step = _NewWriteChecks()
+        with raw, observing_saves(step):
+            acts = ActLog(log.path.parent, registry).read().acts
+            project(acts, registry)
+            current_claim_applicability(acts, registry)
+            self.assertEqual(step.count, 0)
+            keys = _statement_keys(log, registry, refs["statement"])
+            with recording_saves(), self.assertRaises(FindingModelError):
+                track14._append_source(log, registry, SOURCE_TYPE, keys, 1800.0, "part5-boundary")
+            self.assertEqual(step.count, 1)
 
     def test_member_transition_assert_is_checked(self) -> None:
         raw, log, registry, refs = track6._affirmed_inclusion()
@@ -267,12 +273,12 @@ class Part5Cases(unittest.TestCase):
     def test_case_1_reviewed_amount_only_is_admitted_through_the_step(self) -> None:
         raw, log, registry, refs = track6._affirmed_inclusion()
         with raw:
-            with mock.patch.object(act_log_module, "enforce_new_write_invariants",
-                                   wraps=enforce_new_write_invariants) as step:
+            step = _NewWriteChecks()
+            with observing_saves(step):
                 track6._reviewed_correction(log, registry, refs, scope="amount-only", amount=1775.0,
                                             correction_id="demo.part5.case1", borrowing_ref=None,
                                             finding_id=None, suffix="part5-case1")
-                self.assertGreater(step.call_count, 0)
+                self.assertGreater(step.count, 0)
             acts = _fresh_acts(log, registry)
             self.assertEqual([value for _fid, value in _box1(acts, registry, refs["statement"])], [1775.0])
             self.assertEqual(set(_box1_history(acts, registry, refs["statement"])), {1250.0, 1775.0})

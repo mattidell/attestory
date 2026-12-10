@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import copy, deepcopy
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Iterator, Sequence
 
 from packages.kernel import json_schema
 
@@ -25,6 +28,22 @@ PUBLISHED_MANIFEST_NAME = "published.json"
 # the memo and takes the full path that raises, the failure
 # `tests/test_schema_registry.py` exists to catch.
 _COMPILED_SCHEMAS: dict[tuple[str, str], tuple[dict[str, Any], json_schema.Validator]] = {}
+_declared_check: ContextVar[tuple[SchemaRegistry, Callable[[], None]] | None] = (
+    ContextVar("declared_schema_check", default=None)
+)
+
+
+@contextmanager
+def observing_declared_checks(
+    registry: SchemaRegistry,
+    before_check: Callable[[], None],
+) -> Iterator[None]:
+    """Observe declared checks on this registry and copies sharing its schema map."""
+    token = _declared_check.set((registry, before_check))
+    try:
+        yield
+    finally:
+        _declared_check.reset(token)
 
 
 def clear_caches() -> None:
@@ -69,6 +88,7 @@ class SchemaRegistry:
             self._dirs = list(schema_dir)
         self._schemas: dict[str, dict[str, Any]] = {}
         self._validators: dict[str, json_schema.Validator] = {}
+        self._uses_standard_validators = True
         self.family_member_predicates: set[str] = set()
         # Domain-declared subset invariants (e.g. ADR-0035 decision 4: 1099-DIV
         # box 1b <= box 1a per statement). Maps a subordinate fact type id to
@@ -183,6 +203,28 @@ class SchemaRegistry:
             raise SchemaRegistryError(f"no published schema version: {schema_id}")
         return self._schemas[schema_id]
 
+    @property
+    def uses_standard_validators(self) -> bool:
+        """Whether all validators come from the published schema loader."""
+        return self._uses_standard_validators
+
+    def with_validator_factory(
+        self,
+        schema_id: str,
+        factory: Callable[[dict[str, Any] | bool], json_schema.Validator],
+    ) -> SchemaRegistry:
+        """Return a registry copy with a custom validator for one published schema.
+
+        The factory receives a detached copy of the document used for validation.
+        """
+        if schema_id not in self._validators:
+            raise SchemaRegistryError(f"no published schema version: {schema_id}")
+        registry = copy(self)
+        registry._validators = self._validators.copy()
+        registry._validators[schema_id] = factory(deepcopy(self._validators[schema_id].schema))
+        registry._uses_standard_validators = False
+        return registry
+
     def validate(self, schema_id: str, instance: object) -> None:
         """Strictly validate ``instance`` against a published schema version.
 
@@ -205,6 +247,9 @@ class SchemaRegistry:
         Every citizen names its schema (Article 9); an instance without
         a declaration is rejected outright.
         """
+        observation = _declared_check.get()
+        if observation is not None and observation[0]._schemas is self._schemas:
+            observation[1]()
         declared = instance.get("schema")
         if not isinstance(declared, str):
             raise SchemaValidationError("<undeclared>", ["instance names no schema version"])
