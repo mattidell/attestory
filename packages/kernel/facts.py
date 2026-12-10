@@ -20,7 +20,7 @@ from collections import OrderedDict
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, field, fields, replace
+from dataclasses import dataclass, field, fields
 from importlib.metadata import version
 from types import MappingProxyType
 from typing import Any, Generic, NamedTuple, Self, TypeVar, cast
@@ -282,6 +282,20 @@ class KernelState(_HistoricalLatticeSlot):
             object.__setattr__(self, field.name, value)
         object.__setattr__(self, "_historical", None)
 
+    def with_entities(self, entities: Mapping[str, EntityLifecycle]) -> KernelState:
+        return KernelState(
+            self.fact_types, entities, self.retired_fact_type_ids,
+            self.retired_by, self.adopted_migrations,
+        )
+
+    def _with_fact_types(
+        self, fact_types: Mapping[str, FactTypeDeclaration] | None,
+    ) -> KernelState:
+        return KernelState(
+            self.fact_types if fact_types is None else fact_types, self.entities,
+            self.retired_fact_type_ids, self.retired_by, self.adopted_migrations,
+        )
+
 
 def initial_state() -> KernelState:
     return KernelState()
@@ -387,7 +401,7 @@ def apply_bundle_adoption(
         if changed is None:
             changed = dict(state.fact_types)
         changed[type_id] = FactTypeDeclaration(fact_type)
-    return replace(state, fact_types=state.fact_types if changed is None else changed)
+    return state._with_fact_types(changed)
 
 
 def apply_entity_introduced(
@@ -399,7 +413,7 @@ def apply_entity_introduced(
         raise FactModelError(f"entity already exists: {entity['id']}")
     entities = dict(state.entities)
     entities[entity["id"]] = EntityLifecycle(entity=entity, status="current")
-    return replace(state, entities=entities)
+    return state.with_entities(entities)
 
 
 def apply_entity_superseded(
@@ -436,7 +450,7 @@ def apply_entity_superseded(
         status="superseded",
         successor_id=successor_id,
     )
-    return replace(state, entities=entities)
+    return state.with_entities(entities)
 
 
 def apply_migration_adoption(
@@ -492,9 +506,9 @@ def apply_migration_adoption(
     if any(predecessor_id in fact_types for predecessor_id in predecessors):
         fact_types = {type_id: row for type_id, row in fact_types.items()
                       if type_id not in predecessors}
-    return replace(
-        state,
+    return KernelState(
         fact_types=fact_types,
+        entities=state.entities,
         retired_fact_type_ids=state.retired_fact_type_ids | frozenset(predecessors),
         retired_by=state.retired_by
         + tuple((predecessor_id, migration_id) for predecessor_id in predecessors),

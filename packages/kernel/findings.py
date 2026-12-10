@@ -11,7 +11,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
@@ -114,6 +114,48 @@ class FindingState:
     # beside the membership set it annotates, never a second currency model.
     retraction_acts: dict[str, str] = field(default_factory=dict)
 
+    def _transition(
+        self,
+        *,
+        fact_state: facts.KernelState | None = None,
+        evidence: dict[str, EvidenceLifecycle] | None = None,
+        findings: dict[str, dict[str, Any]] | None = None,
+        contributions: dict[str, dict[str, Any]] | None = None,
+        horizon_state: horizons.HorizonState | None = None,
+        withdrawn_fact_ids: frozenset[str] | None = None,
+        withdrawal_horizons: dict[str, str] | None = None,
+        withdrawal_correspondence: dict[str, str] | None = None,
+        presented_successor_claims: tuple[dict[str, Any], ...] | None = None,
+        retracted_finding_ids: frozenset[str] | None = None,
+        retraction_acts: dict[str, str] | None = None,
+    ) -> FindingState:
+        """Share unchanged fields and carry explicit empty replacements through."""
+        return FindingState(
+            fact_state=self.fact_state if fact_state is None else fact_state,
+            evidence=self.evidence if evidence is None else evidence,
+            findings=self.findings if findings is None else findings,
+            contributions=self.contributions if contributions is None else contributions,
+            horizon_state=self.horizon_state if horizon_state is None else horizon_state,
+            withdrawn_fact_ids=(
+                self.withdrawn_fact_ids if withdrawn_fact_ids is None else withdrawn_fact_ids
+            ),
+            withdrawal_horizons=(
+                self.withdrawal_horizons if withdrawal_horizons is None else withdrawal_horizons
+            ),
+            withdrawal_correspondence=(
+                self.withdrawal_correspondence
+                if withdrawal_correspondence is None else withdrawal_correspondence
+            ),
+            presented_successor_claims=(
+                self.presented_successor_claims
+                if presented_successor_claims is None else presented_successor_claims
+            ),
+            retracted_finding_ids=(
+                self.retracted_finding_ids if retracted_finding_ids is None else retracted_finding_ids
+            ),
+            retraction_acts=self.retraction_acts if retraction_acts is None else retraction_acts,
+        )
+
 
 def initial_state() -> FindingState:
     return FindingState()
@@ -149,7 +191,7 @@ def apply_evidence_submitted(
         raise FindingModelError(f"evidence already exists: {evidence_id}")
     lifecycles = dict(state.evidence)
     lifecycles[evidence_id] = EvidenceLifecycle(evidence=evidence, status="current")
-    return replace(state, evidence=lifecycles)
+    return state._transition(evidence=lifecycles)
 
 
 def apply_evidence_replaced(
@@ -181,7 +223,7 @@ def apply_evidence_replaced(
         status="replaced" if successor_id is not None else "withdrawn",
         successor_id=successor_id,
     )
-    return replace(state, evidence=lifecycles)
+    return state._transition(evidence=lifecycles)
 
 
 _NO_CURRENT_VALUE = object()
@@ -887,7 +929,7 @@ def _apply_assertion(
 
     findings = dict(state.findings)
     findings[finding["id"]] = finding
-    new_state = replace(state, findings=findings)
+    new_state = state._transition(findings=findings)
     view = _admission_view_if_declared(new_state, registry)
     _enforce_subset_invariants(new_state, registry, (finding["fact_id"],), view)
     _enforce_declaration_signal_contradictions(new_state, registry, (finding["fact_id"],), view)
@@ -917,7 +959,7 @@ def apply_contribution(
         )
     contributions = dict(state.contributions)
     contributions[contribution_id] = contribution
-    return replace(state, contributions=contributions)
+    return state._transition(contributions=contributions)
 
 
 def _horizon_entity(citizen: dict[str, Any]) -> dict[str, Any]:
@@ -957,10 +999,9 @@ def apply_horizon_genesis(
     entities = dict(state.fact_state.entities)
     citizen = horizon_state.horizons[payload["horizon_id"]].horizon
     _introduce_horizon_entity(entities, citizen)
-    return replace(
-        state,
+    return state._transition(
         horizon_state=horizon_state,
-        fact_state=replace(state.fact_state, entities=entities),
+        fact_state=state.fact_state.with_entities(entities),
     )
 
 
@@ -988,10 +1029,9 @@ def apply_family_handover(
         successor_id=succ_id,
     )
 
-    return replace(
-        state,
+    return state._transition(
         horizon_state=horizon_state,
-        fact_state=replace(state.fact_state, entities=entities),
+        fact_state=state.fact_state.with_entities(entities),
     )
 
 
@@ -1135,14 +1175,13 @@ def _apply_member_transition(
         successor_id=payload["successor"]["id"],
     )
 
-    new_state = replace(
-        state,
+    new_state = state._transition(
         horizon_state=horizon_state,
         findings=findings,
         withdrawn_fact_ids=withdrawn,
         withdrawal_horizons=withdrawal_horizons,
         withdrawal_correspondence=withdrawal_correspondence,
-        fact_state=replace(state.fact_state, entities=entities),
+        fact_state=state.fact_state.with_entities(entities),
     )
     view = _admission_view_if_declared(new_state, registry)
     _enforce_subset_invariants(new_state, registry, tuple(touched_fact_ids), view)
@@ -1449,8 +1488,7 @@ def _apply_migration_adoption(
     new_fact_state = facts.apply_migration_adoption(
         state.fact_state, payload, registry
     )
-    return replace(
-        state,
+    return state._transition(
         fact_state=new_fact_state,
         presented_successor_claims=state.presented_successor_claims + claims,
     )
@@ -1618,8 +1656,7 @@ def apply_finding_retracted(
 
     retraction_acts = dict(state.retraction_acts)
     retraction_acts[finding_id] = act_id
-    prospective = replace(
-        state,
+    prospective = state._transition(
         retracted_finding_ids=state.retracted_finding_ids | {finding_id},
         retraction_acts=retraction_acts,
     )
@@ -1668,8 +1705,7 @@ def apply_act(
     if kind not in KERNEL_ACT_KINDS:
         return state  # not a kernel act; another family projects it
     if kind in _FACT_ACT_KINDS:
-        return replace(
-            state,
+        return state._transition(
             fact_state=facts.apply_act(state.fact_state, act, registry),
         )
     if kind in _ACT_SCOPED_APPLIERS:
