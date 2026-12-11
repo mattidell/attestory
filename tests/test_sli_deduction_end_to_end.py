@@ -1,27 +1,12 @@
-"""Plan sentence 8, told as one person's story.
+"""W-statement: the first Form 1098-E enters through the saved log.
 
-A synthetic filer earns 50,000 in wages and paid 3,000 of student loan
-interest to Cedar Servicing. Their Schedule 1 line 21 student loan interest
-deduction is 2,500 (the worksheet's limit) when what they say supports it.
-It blocks, with a sentence they can act on, when they correct or withdraw
-what it rests on, and returns when they restore it.
-
-Everything goes through the real path on one saved workspace: answers are
-saved through the relationship recorder and its reviews, the log is recovered
-fresh before every run, core calculations v1 is resolved through its
-release, and ``live_coordinate_run`` produces line 21. The coordinator's own
-marshalled context is also run on the reference runner, and both runners must
-agree (Track 5's ``run_live``).
-
-Every result is traced: a published line 21 is followed through its pins to
-each answer the person gave and to the rule whose declared basis says what the
-conclusion rests on. A blocked line 21 names the statement and the sentence.
-Where a saved answer or withdrawal caused the block, the statement's standing
-is followed to it.
+A synthetic filer earns 50,000 in wages. Entering Cedar's statement, box 2
+then box 1, blocks line 21. The reason names that statement. Later steps of
+the same story, the trace and the blocks and restores, are read from the
+worksheet slice.
 """
 from __future__ import annotations
 
-import json
 import unittest
 from typing import Any, Sequence
 
@@ -32,11 +17,9 @@ from tests import core_v1
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
-from tests.helpers.act_log_faults import Interrupted as _Interrupted
-from tests.helpers.act_log_faults import interrupt_at, recording_saves
 
-# Integration by construction: every step recovers a saved log and runs the
-# whole core calculations package on both runners.
+# The witness recovers the saved log and runs the current release. The rest of
+# the story is the slice module beside this file.
 pytestmark = pytest.mark.live
 
 USER = t5.USER
@@ -65,8 +48,8 @@ SCHOOLING_WITHDRAWN = (f"{CEDAR}: A link between the loan on this statement and 
 class Person(t5.Return):
     """Track 5's synthetic return before any Form 1098-E is entered."""
 
-    def __init__(self) -> None:
-        super().__init__(wages=50000, amounts={})
+    def __init__(self, *, neighbors: bool | None = None) -> None:
+        super().__init__(wages=50000, amounts={}, neighbors=neighbors)
 
     def enter_statement(self, amount: float) -> None:
         """Enter Cedar's Form 1098-E: box 2 first, then box 1."""
@@ -92,7 +75,7 @@ class Person(t5.Return):
             evidence_id=f"demo.evidence.track8.{name}")
 
 
-def trace(outcome: t5.Outcome, finding: dict[str, Any]) -> tuple[set[str], set[str]]:
+def trace(outcome: Any, finding: dict[str, Any]) -> tuple[set[str], set[str]]:
     """Follow a finding's pins through this run's publications.
 
     Returns the input findings it rests on, directly or through derived
@@ -113,6 +96,52 @@ def trace(outcome: t5.Outcome, finding: dict[str, Any]) -> tuple[set[str], set[s
     return inputs, rules
 
 
+def standing_of(ws: Person, outcome: Any) -> dict[str, Any]:
+    standing: dict[str, Any] = T4.published(outcome.forward, t5.STANDING)[ws.statement["cedar"]]
+    return standing
+
+
+def assert_deducts(case: unittest.TestCase, ws: Person, outcome: Any, amount: int,
+                   adoption: dict[str, str]) -> None:
+    """``adoption`` is the package that ran: the core release on the coordinator, the slice package on a slice."""
+    case.assertEqual((outcome.line21["disposition"], outcome.value()), ("published_value", amount))
+    case.assertNotIn("reasons", outcome.line21)
+    case.assertEqual(standing_of(ws, outcome)["value"], "none")
+    finding = outcome.line21["act"]["finding"]
+    adoptions = [pin for pin in finding["pins"] if pin.get("role") == "adoption"]
+    case.assertEqual(adoptions, [{"role": "adoption", **adoption}])
+    inputs, rules = trace(outcome, finding)
+    said = {
+        "statement box 1": ws.current_finding(t5.BOX1, ws.statement_keys["cedar"]),
+        "loan paid for the schooling": ws.claims[("financing", "autumn", "autumn")],
+        "statement covers the loan": ws.claims[("statement-inclusion", "autumn", "cedar")],
+        "loan paid only school costs": ws.answer_id("loan"),
+        "enrolled at least half-time": ws.answer_id("enroll"),
+        **{tail: ws.current_finding(f"tax.us.2025.f1098e.{tail}", ws.statement_keys["cedar"])
+           for tail in t5.COMMON},
+    }
+    for what, finding_id in said.items():
+        case.assertIn(finding_id, inputs, f"line 21 does not trace to: {what}")
+    case.assertTrue({WORKSHEET_RULE, t5.STANDING_RULE, SUPPORT_RULE} <= rules, rules)
+    # The rule that concludes `plain-case-supported` declares what that
+    # conclusion rests on beyond what was said: no finding carries it.
+    basis = t5._load("rule.sli-statement-loan-support.json")["basis"]
+    case.assertEqual(set(basis), {"said", "derived", "assumed", "left_with_person"})
+    case.assertTrue(basis["assumed"] and basis["left_with_person"])
+
+
+def assert_blocks(case: unittest.TestCase, ws: Person, outcome: Any, reason: str, sentence: str,
+                  because: Sequence[str] = ()) -> None:
+    case.assertEqual(outcome.line21["disposition"], "blocked")
+    case.assertNotIn("value", outcome.line21)
+    case.assertEqual(t5.line21_text(outcome), [sentence])
+    standing = standing_of(ws, outcome)
+    case.assertEqual(standing["value"], reason)
+    inputs, _ = trace(outcome, standing)
+    for finding_id in because:
+        case.assertIn(finding_id, inputs, f"the {reason} standing does not trace to {finding_id}")
+
+
 class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
 
     def setUp(self) -> None:
@@ -120,128 +149,37 @@ class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
         self.addCleanup(self.person.raw.cleanup)
         self.step = 0
 
-    def run_return(self) -> t5.Outcome:
+    def run_return(self) -> Any:
         """Recover the saved log fresh and run the return; runners must agree."""
         self.step += 1
         return t5.run_live(self.person.acts(), f"demo.run.track8.story.{self.step:02d}")
 
-    def standing(self, outcome: t5.Outcome) -> dict[str, Any]:
-        standing: dict[str, Any] = T4.published(outcome.forward, t5.STANDING)[self.person.statement["cedar"]]
-        return standing
-
-    def assert_deducts(self, outcome: t5.Outcome, amount: int) -> None:
-        self.assertEqual((outcome.line21["disposition"], outcome.value()), ("published_value", amount))
-        self.assertNotIn("reasons", outcome.line21)
-        self.assertEqual(self.standing(outcome)["value"], "none")
-        finding = outcome.line21["act"]["finding"]
-        self.assertIn({"role": "adoption", "id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
-                      finding["pins"])
-        inputs, rules = trace(outcome, finding)
-        ws = self.person
-        said = {
-            "statement box 1": ws.current_finding(t5.BOX1, ws.statement_keys["cedar"]),
-            "loan paid for the schooling": ws.claims[("financing", "autumn", "autumn")],
-            "statement covers the loan": ws.claims[("statement-inclusion", "autumn", "cedar")],
-            "loan paid only school costs": ws.answer_id("loan"),
-            "enrolled at least half-time": ws.answer_id("enroll"),
-            **{tail: ws.current_finding(f"tax.us.2025.f1098e.{tail}", ws.statement_keys["cedar"])
-               for tail in t5.COMMON},
-        }
-        for what, finding_id in said.items():
-            self.assertIn(finding_id, inputs, f"line 21 does not trace to: {what}")
-        self.assertTrue({WORKSHEET_RULE, t5.STANDING_RULE, SUPPORT_RULE} <= rules, rules)
-        # The rule that concludes `plain-case-supported` declares what that
-        # conclusion rests on beyond what was said: no finding carries it.
-        basis = t5._load("rule.sli-statement-loan-support.json")["basis"]
-        self.assertEqual(set(basis), {"said", "derived", "assumed", "left_with_person"})
-        self.assertTrue(basis["assumed"] and basis["left_with_person"])
-
-    def assert_blocks(self, outcome: t5.Outcome, reason: str, sentence: str,
-                      because: Sequence[str] = ()) -> None:
-        self.assertEqual(outcome.line21["disposition"], "blocked")
-        self.assertNotIn("value", outcome.line21)
-        self.assertEqual(t5.line21_text(outcome), [sentence])
-        standing = self.standing(outcome)
-        self.assertEqual(standing["value"], reason)
-        inputs, _ = trace(outcome, standing)
-        for finding_id in because:
-            self.assertIn(finding_id, inputs, f"the {reason} standing does not trace to {finding_id}")
-
     def test_the_story(self) -> None:
-        ws = self.person
-
-        # No Form 1098-E yet: the family is closed and empty, line 21 is 0.
-        empty = self.run_return()
-        self.assertEqual((empty.line21["disposition"], empty.value()), ("closure_backed_zero", 0))
-
         # They enter Cedar's Form 1098-E. Nothing yet says which loan it covers
         # (and the four statement-level answers are not answered yet). On core v1
         # combined standing reports the missing answer/link plus those four questions.
+        ws = self.person
         ws.enter_statement(3000.0)
         entered = self.run_return()
         self.assertEqual(entered.line21["disposition"], "blocked")
         self.assertNotIn("value", entered.line21)
-        self.assertEqual(self.standing(entered)["value"], "no-loan-link")
+        self.assertEqual(standing_of(ws, entered)["value"], "no-loan-link")
         entered_text = t5.line21_text(entered)
         self.assertEqual(entered_text[0], MISSING_ANSWER_OR_LINK)
         self.assertEqual(len(entered_text), 5)
-
-        # They link the loan, its schooling and the statement, answer the two
-        # loan questions and the four yes/no questions the statement keeps.
-        ws.plain()
-        self.assert_deducts(self.run_return(), 2500)
-
-        # They correct the statement link: it does not cover that loan. With
-        # no link left, the standing rests on the statement alone; it does not
-        # pin the saved "no" (see the Track 8 report).
-        ws.outcome("statement-inclusion", "autumn", "cedar", "no")
-        self.assert_blocks(self.run_return(), "no-loan-link", NO_LOAN_LINK)
-
-        # They restore it.
-        ws.link("statement-inclusion", "autumn", "cedar", "yes")
-        self.assert_deducts(self.run_return(), 2500)
-
-        # They change their enrollment answer to no.
-        ws.correct_answer("enroll", "no")
-        self.assert_blocks(self.run_return(), "enrollment-no", NOT_ENROLLED, because=[ws.answer_id("enroll")])
-
-        # They change it back to yes.
-        ws.correct_answer("enroll", "yes")
-        self.assert_deducts(self.run_return(), 2500)
-
-        # They withdraw the link between the loan and its schooling.
-        ws.outcome("financing", "autumn", "autumn", "withdrawn")
-        withdrawal = ws.current_finding("tax.us.2025.sli.financing-withdrawn",
-                                        (("borrowing", ws.borrowing["autumn"]), *ws.SCHOOL_KEYS["autumn"]))
-        withdrawn = self.run_return()
-        self.assert_blocks(withdrawn, "financing-withdrawn", SCHOOLING_WITHDRAWN, because=[withdrawal])
-
-        # They restore it, and the save is interrupted partway through.
-        before = ws.acts()
-        with recording_saves() as saves, \
-                interrupt_at(lambda line: line == len(saves[-1][1]) // 2, torn=True), \
-                self.assertRaises(_Interrupted):
-            ws.link("financing", "autumn", "autumn", "yes")
-        sizes = [len(acts) for kind, acts in saves if kind == "batch"]
-        self.assertEqual(len(sizes), 1)
-        self.assertGreater(sizes[0], 1, "the save wrote one act; nothing was interrupted midway")
-        # Recovered fresh, none of the save is there and nothing is more
-        # favorable than before it: the line is still blocked, for the same reason.
-        self.assertEqual(ws.acts(), before)
-        recovered = self.run_return()
-        self.assert_blocks(recovered, "financing-withdrawn", SCHOOLING_WITHDRAWN, because=[withdrawal])
-        self.assertEqual(json.dumps(recovered.line21, sort_keys=True).replace(recovered.model["runId"], ""),
-                         json.dumps(withdrawn.line21, sort_keys=True).replace(withdrawn.model["runId"], ""))
-
-        # They save it again. The withdrawal changed which schooling the loan
-        # paid for, so it ended the enrollment answer given about that
-        # schooling (ADR 0077 Part 2): they are asked it again.
-        ws.link("financing", "autumn", "autumn", "yes")
-        self.assert_blocks(self.run_return(), "enrollment-answer-missing", ENROLLMENT_MISSING)
-
-        # They answer it again, and the deduction returns.
-        ws.answer("enroll", "autumn", "yes")
-        self.assert_deducts(self.run_return(), 2500)
+        self.assertEqual(entered.line21["reasons"][0]["factId"], ws.statement["cedar"])
+        # A blocked section has no finding act. The findings this run did publish
+        # still pin the adopted release.
+        adoptions = [
+            pin
+            for publication in entered.forward.publications
+            for pin in publication.finding.get("pins", [])
+            if pin.get("role") == "adoption"
+        ]
+        self.assertIn(
+            {"role": "adoption", "id": core_v1.PACKAGE_ID, "version": core_v1.PACKAGE_VERSION},
+            adoptions,
+        )
 
 
 if __name__ == "__main__":

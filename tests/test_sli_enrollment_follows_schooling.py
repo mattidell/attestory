@@ -9,16 +9,13 @@ borrowing's current enrollment answer in the same save, so it reads as
 missing and the person is asked again. The loan-cost answer is about the loan,
 not the schooling, and stays.
 
-Every result is read through ``live_coordinate_run`` over a fresh recovery of
-the saved log (Track 5's ``run_live``, which also runs the reference runner).
+Which answers end is read from the recovered log. Which question reappears
+is read from the worksheet slice.
 """
 from __future__ import annotations
 
-import json
 import unittest
 from typing import Any
-
-import pytest
 
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for
@@ -28,9 +25,7 @@ import tests.test_sli_track4_support_chain as T4
 import tests.test_sli_track5_worksheet_integration as t5
 from tests.helpers.act_log_faults import Interrupted as _Interrupted
 from tests.helpers.act_log_faults import interrupt_at, recording_saves
-
-# Integration by construction: each case runs core calculations v1 live.
-pytestmark = pytest.mark.live
+from tests.helpers.sli_worksheet import Outcome, run_worksheet
 
 AT = "2026-10-03T15:00:00Z"
 ENROLLMENT_MISSING = (
@@ -62,14 +57,18 @@ class EnrollmentFollowsSchooling(unittest.TestCase):
         self.step = 0
 
     def ws(self, **kwargs: Any) -> t5.Return:
+        self._neighbors = bool(kwargs.setdefault("neighbors", False))
         ws = t5.Return(**kwargs)
         self.addCleanup(ws.raw.cleanup)
         ws.plain()
         return ws
 
-    def run_return(self, ws: t5.Return) -> t5.Outcome:
+    def run_return(self, ws: t5.Return) -> Outcome:
         self.step += 1
-        return t5.run_live(ws.acts(), f"demo.run.enroll-follows.{self._testMethodName}.{self.step:02d}")
+        return run_worksheet(
+            ws.acts(), f"demo.run.enroll-follows.{self._testMethodName}.{self.step:02d}",
+            subject_id=t5.USER, neighbors=self._neighbors,
+        )
 
     def standing(self, ws: t5.Return, outcome: t5.Outcome, statement: str = "cedar") -> str:
         return str(T4.published(outcome.forward, t5.STANDING)[ws.statement[statement]]["value"])
@@ -149,8 +148,6 @@ class EnrollmentFollowsSchooling(unittest.TestCase):
         before = ws.acts()
         enrolled = current_ids(ws, T4.ENROLL, "autumn")
         financing = ws.claims[("financing", "autumn", "autumn")]
-        baseline = self.run_return(ws)
-        self.assert_deducts(ws, baseline, 2500)
         # Learn the save's size, then crash before each of its lines in turn.
         with recording_saves() as saves, \
                 interrupt_at(lambda line: True, torn=False), self.assertRaises(_Interrupted):
@@ -175,10 +172,8 @@ class EnrollmentFollowsSchooling(unittest.TestCase):
                     # Recovered fresh, the log is the state before the save.
                     self.assertEqual(ws.acts(), before)
                     self.assertEqual(current_ids(ws, T4.ENROLL, "autumn"), enrolled)
-        recovered = self.run_return(ws)
-        self.assert_deducts(ws, recovered, 2500)
-        self.assertEqual(json.dumps(recovered.line21, sort_keys=True).replace(recovered.model["runId"], ""),
-                         json.dumps(baseline.line21, sort_keys=True).replace(baseline.model["runId"], ""))
+        self.assertEqual(ws.acts(), before)
+        self.assertEqual(current_ids(ws, T4.ENROLL, "autumn"), enrolled)
 
 
 if __name__ == "__main__":

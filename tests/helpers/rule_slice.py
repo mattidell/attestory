@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from packages.derivation.authorization import AuthorizationResolution, resolve_for_composition
 from packages.derivation.live import RunMaterial, compile_run_material
 from packages.derivation.loader import DerivationSchemas, load_canon
 from packages.derivation.marshal import marshal_run_context
-from packages.derivation.package_validation import package_instance_checksum, validate_package
+from packages.derivation.package_validation import (
+    PackageValidation,
+    package_instance_checksum,
+    validate_package,
+)
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import RunResult, run
 from packages.kernel.currency import CurrencyView, compute_currency
@@ -57,6 +61,75 @@ class SliceRun:
     authorization: AuthorizationResolution | None
     forward: RunResult
     reference: RunResult
+
+
+def _required_symbols(member: dict[str, Any]) -> list[str]:
+    names: list[str] = []
+    for key in ("requires", "validation_requires"):
+        for name in member.get(key) or []:
+            if isinstance(name, str):
+                names.append(name)
+    return names
+
+
+def slice_from_validation(
+    package: dict[str, Any], validation: PackageValidation, *,
+    keep: Callable[[dict[str, Any]], bool] | None = None,
+    registry_package: Pin | None = None,
+) -> RuleSlice:
+    """Cut a slice from a package validation, never from raw documents.
+
+    The members are ``validation.resolved_members``: the compiled graph, with
+    any injected ``<family>.member-validation`` requirement and its synthesized
+    producer. ``keep`` chooses the members a test reads. The cut then adds every
+    compiled member that publishes a symbol a kept member requires, and the
+    family declaration of any synthesized validation producer, until nothing
+    new is required. So the kept rules run exactly as the validated package
+    compiled them. ``package`` stays the adoption pin: it is the package that
+    was validated.
+    """
+    if not validation.ok:
+        raise AssertionError("\n".join(
+            f"{issue.member_id}@{issue.version} {issue.code}: {issue.detail}"
+            for issue in validation.issues
+        ))
+    if validation.package_id != str(package.get("id")):
+        raise AssertionError(f"validation is for {validation.package_id!r}, not {package.get('id')!r}")
+    resolved = tuple(validation.resolved_members)
+    if keep is None:
+        members = resolved
+    else:
+        producers: dict[str, list[int]] = {}
+        by_id: dict[str, list[int]] = {}
+        for index, member in enumerate(resolved):
+            symbol = member.get("publishes")
+            if isinstance(symbol, str):
+                producers.setdefault(symbol, []).append(index)
+            by_id.setdefault(str(member.get("id")), []).append(index)
+        chosen = {index for index, member in enumerate(resolved) if keep(member)}
+        pending = list(chosen)
+        while pending:
+            member = resolved[pending.pop()]
+            wanted = [index for name in _required_symbols(member) for index in producers.get(name, [])]
+            member_id = str(member.get("id"))
+            if member_id.endswith(".member-validation.synthesized"):
+                wanted.extend(by_id.get(member_id[:-len(".member-validation.synthesized")], []))
+            for index in wanted:
+                if index not in chosen:
+                    chosen.add(index)
+                    pending.append(index)
+        members = tuple(member for index, member in enumerate(resolved) if index in chosen)
+    schemas = DerivationSchemas()
+    install_domain_companion_presence(schemas.registry)
+    install_domain_companion_equalities(schemas.registry)
+    install_domain_declaration_signal_contradictions(schemas.registry)
+    registry = companion_registry_for_package(
+        schemas.registry, registry_package or (str(package["id"]), str(package["version"])),
+    )
+    material = compile_run_material(
+        members, package.get("input_bindings") or [], dict(registry.companion_presence_pairs),
+    )
+    return RuleSlice(package, members, material, schemas, load_canon(schemas), registry)
 
 
 def prepare_slice(
@@ -119,6 +192,7 @@ def assert_run_parity(forward: RunResult, reference: RunResult) -> None:
 def run_slice(
     slice_: RuleSlice, acts: tuple[dict[str, Any], ...], run_id: str, *,
     subject_id: str | None = None, statement_claims: bool = False,
+    check_parity: bool = True,
 ) -> SliceRun:
     package, material = slice_.package, slice_.material
     state = project(acts, slice_.registry)
@@ -148,7 +222,8 @@ def run_slice(
     )
     forward = run(context, slice_.schemas)
     reference = run_reference(context, slice_.schemas)
-    assert_run_parity(forward, reference)
+    if check_parity:
+        assert_run_parity(forward, reference)
     return SliceRun(slice_, acts, len(acts), state, currency, authorization, forward, reference)
 
 

@@ -7,12 +7,16 @@ p1-bounded-executable-comparison.md`` § 2.
 
 **What this establishes.** That a *complete disposable artifact set* — a new
 fact-type bundle and a new rule — can be sealed into a disposable
-package/registry/release, resolved through the real coordinator, and actually
-**executed**, with the seven-step chain observed rather than assumed.
+package/registry/release and actually **executed**, with the seven-step
+chain observed rather than assumed. The disposable rules run on a validated
+package of the worksheet rules plus the disposable members, and their
+publications pin that package. Admission into the sealed core package and the
+checksum checks keep the public resolver.
 
 **What it does not establish.** Nothing about the selected product route, and
 nothing about any artifact having a production route. Every result here is a
-**live run through a disposable package**, never current production behavior.
+run of disposable rules beside the worksheet, never a change to production
+behavior.
 Nothing is adopted into the real ``package.core-calculations``: the member,
 registry and release bytes live only in a per-test temporary directory.
 
@@ -25,12 +29,11 @@ import hashlib
 import json
 import shutil
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.package_validation import package_instance_checksum
 from packages.derivation.production_resolver import (
     PublicationSurface,
@@ -39,6 +42,8 @@ from packages.derivation.production_resolver import (
 from tools.generate_ssa_no_activity_content import _bytes, _citizen_checksum
 
 from tests import core_v1
+from tests.helpers.rule_slice import RuleSlice, prepare_slice, run_slice
+from tests.helpers.sli_worksheet import worksheet_spec
 from tests.test_f1098e_student_loan_interest_agi_track6 import (
     SCOPE,
     USER,
@@ -494,16 +499,10 @@ class DisposableSurface:
     """
 
     def __init__(self, root: Path) -> None:
-        self.members = root / "members"
-        self.releases = root / "releases"
-        self.members.mkdir(parents=True)
-        self.releases.mkdir(parents=True)
-        for source in CONTENT.glob("*.json"):
-            shutil.copyfile(source, self.members / source.name)
-        shutil.copyfile(
-            core_v1.RELEASE,
-            self.releases / RELEASE_FILE,
-        )
+        self._root = root
+        self._ready = False
+        self._files: dict[str, bytes] = {}
+        self._release_bytes = b""
         self.adoption: dict[str, Any] = {
             "schema": "act.v1",
             "act_id": "demo.p1.act.adopt-core-v1",
@@ -528,23 +527,51 @@ class DisposableSurface:
             },
         }
         self._seal()
-        self.surface = PublicationSurface(
-            self.releases, self.members / REGISTRY_FILE, self.members
-        )
+
+    @property
+    def members(self) -> Path:
+        self._materialize()
+        return self._root / "members"
+
+    @property
+    def releases(self) -> Path:
+        self._materialize()
+        return self._root / "releases"
+
+    @property
+    def surface(self) -> PublicationSurface:
+        self._materialize()
+        return PublicationSurface(self.releases, self.members / REGISTRY_FILE, self.members)
+
+    def _materialize(self) -> None:
+        """Write the sealed tree only when a resolver test reads it."""
+        if self._ready:
+            return
+        members = self._root / "members"
+        releases = self._root / "releases"
+        members.mkdir(parents=True)
+        releases.mkdir(parents=True)
+        for source in CONTENT.glob("*.json"):
+            if source.name not in self._files:
+                shutil.copyfile(source, members / source.name)
+        for name, body in self._files.items():
+            (members / name).write_bytes(body)
+        (releases / RELEASE_FILE).write_bytes(self._release_bytes)
+        self._ready = True
 
     def _seal(self) -> None:
-        (self.members / f"{BUNDLE_ID}.json").write_bytes(_bytes(BUNDLE))
-        (self.members / f"{MECH_RULE_ID}.json").write_bytes(_bytes(RULE))
-        (self.members / f"{MECH_DOWNSTREAM_RULE_ID}.json").write_bytes(_bytes(DOWNSTREAM_RULE))
-        (self.members / f"{CAND_BUNDLE_ID}.json").write_bytes(_bytes(CAND_BUNDLE))
-        (self.members / f"{CAND_RULE_ID}.json").write_bytes(_bytes(CAND_RULE))
-        (self.members / f"{CAND_DOWN_RULE_ID}.json").write_bytes(_bytes(CAND_DOWN_RULE))
+        self._files[f"{BUNDLE_ID}.json"] = _bytes(BUNDLE)
+        self._files[f"{MECH_RULE_ID}.json"] = _bytes(RULE)
+        self._files[f"{MECH_DOWNSTREAM_RULE_ID}.json"] = _bytes(DOWNSTREAM_RULE)
+        self._files[f"{CAND_BUNDLE_ID}.json"] = _bytes(CAND_BUNDLE)
+        self._files[f"{CAND_RULE_ID}.json"] = _bytes(CAND_RULE)
+        self._files[f"{CAND_DOWN_RULE_ID}.json"] = _bytes(CAND_DOWN_RULE)
         for citation in CITATIONS:
-            (self.members / f"{citation['id']}.json").write_bytes(_bytes(citation))
-        (self.members / f"{NEGCTL_BUNDLE_ID}.json").write_bytes(_bytes(NEGCTL_BUNDLE))
-        (self.members / f"{NEGCTL_RULE_ID}.json").write_bytes(_bytes(NEGCTL_RULE))
+            self._files[f"{citation['id']}.json"] = _bytes(citation)
+        self._files[f"{NEGCTL_BUNDLE_ID}.json"] = _bytes(NEGCTL_BUNDLE)
+        self._files[f"{NEGCTL_RULE_ID}.json"] = _bytes(NEGCTL_RULE)
 
-        package = json.loads((self.members / PACKAGE_FILE).read_text("utf-8"))
+        package = json.loads((CONTENT / PACKAGE_FILE).read_text("utf-8"))
         package["members"].append(
             {
                 "id": BUNDLE_ID,
@@ -589,9 +616,9 @@ class DisposableSurface:
             )
             package["entrypoints"].append({"id": member_id, "version": "v1"})
         package["package_checksum"] = package_instance_checksum(package)
-        (self.members / PACKAGE_FILE).write_bytes(_bytes(package))
+        self._files[PACKAGE_FILE] = _bytes(package)
 
-        registry = json.loads((self.members / REGISTRY_FILE).read_text("utf-8"))
+        registry = json.loads((CONTENT / REGISTRY_FILE).read_text("utf-8"))
         registry["citizens"].append(
             {"id": BUNDLE_ID, "version": "v1", "checksum": _citizen_checksum(BUNDLE)}
         )
@@ -626,14 +653,14 @@ class DisposableSurface:
             ):
                 entry["checksum"] = package["package_checksum"]
         registry_bytes = _bytes(registry)
-        (self.members / REGISTRY_FILE).write_bytes(registry_bytes)
+        self._files[REGISTRY_FILE] = registry_bytes
 
         # Patch the existing release body. `build_release` hardcodes
         # demo.release.2025 v23 and would not match this v26 fixture.
-        release = json.loads((self.releases / RELEASE_FILE).read_text("utf-8"))
+        release = json.loads(core_v1.RELEASE.read_text("utf-8"))
         release["package_registry_sha256"] = hashlib.sha256(registry_bytes).hexdigest()
         release_bytes = _bytes(release)
-        (self.releases / RELEASE_FILE).write_bytes(release_bytes)
+        self._release_bytes = release_bytes
 
         payload = cast(dict[str, Any], self.adoption["payload"])
         payload["package"]["checksum"] = package["package_checksum"]
@@ -831,65 +858,66 @@ def _candidate_acts(
     return _renumber(acts)
 
 
+SLICE_PACKAGE_ID = "demo.package.sli-bounded-method"
+
+_PREPARED: RuleSlice | None = None
+
+
+def _prepared() -> RuleSlice:
+    """The worksheet package plus the disposable mechanism, candidate and control.
+
+    It is its own validated package, so a disposable member the validator
+    refuses cannot run. Its publications pin this slice package. That the
+    sealed core package admits the same members is
+    ``PathLUpstreamChain.test_members_resolve_by_exact_id_and_version``; that
+    coordinator publications pin the adopted core release is the live
+    witness ``tests/test_sli_deduction_end_to_end.py``.
+    """
+    global _PREPARED
+    if _PREPARED is None:
+        spec, worksheet_corpus = worksheet_spec(neighbors=False)
+        extras: tuple[tuple[dict[str, Any], str], ...] = (
+            (BUNDLE, "fact-type-bundle"), (RULE, "computation"), (DOWNSTREAM_RULE, "computation"),
+            (CAND_BUNDLE, "fact-type-bundle"), *((citation, "citation") for citation in CITATIONS),
+            (CAND_RULE, "computation"), (CAND_DOWN_RULE, "computation"),
+            (NEGCTL_BUNDLE, "fact-type-bundle"), (NEGCTL_RULE, "computation"),
+        )
+        corpus = dict(worksheet_corpus)
+        for citizen, _role in extras:
+            corpus[(citizen["id"], citizen["version"])] = citizen
+        added = tuple((citizen["id"], citizen["version"], role) for citizen, role in extras)
+        spec = replace(
+            spec, package_id=SLICE_PACKAGE_ID, members=spec.members + added,
+            roots=spec.roots + tuple((citizen_id, version) for citizen_id, version, _ in added),
+        )
+        _PREPARED = prepare_slice(
+            spec, corpus, registry_package=(core_v1.PACKAGE_ID, core_v1.PACKAGE_VERSION),
+        )
+    return _PREPARED
+
+
+def _from_slice(acts: list[dict[str, object]], run_id: str) -> dict[str, Any]:
+    outcome = run_slice(
+        _prepared(), tuple(acts), run_id, subject_id=USER, statement_claims=True,
+    )
+    report: dict[str, Any] = {"dispositions": list(outcome.forward.dispositions)}
+    report["_run_values"] = {
+        pub.finding["symbol"]: pub.finding["value"]
+        for pub in outcome.forward.publications
+        if "symbol" in pub.finding
+    }
+    return report
+
+
 def _execute(subject: DisposableSurface, acts: list[dict[str, object]]) -> dict[str, Any]:
-    with TemporaryDirectory() as workspace:
-        result = live_coordinate_run(
-            WorkspaceCapability(Path(workspace) / "L"),
-            repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
-            run_scope=SCOPE,
-            scope_user=USER,
-            request={"schema": "run-request.v1"},
-            run_id="demo.p1.run.candidate",
-            governance_pins=[],
-            surface=subject.surface,
-            output_name="out.json",
-        )
-        assert result.refusal is None, f"live refusal: {result.refusal}"
-        assert result.output_path is not None
-        report = cast(
-            dict[str, Any], json.loads(Path(result.output_path).read_text("utf-8"))
-        )
-        report["_run_values"] = {
-            pub.finding["symbol"]: pub.finding["value"]
-            for pub in (result.publications or ())
-            if "symbol" in pub.finding
-        }
-        return report
+    del subject
+    return _from_slice(acts, "demo.p1.run.candidate")
 
 
 def _run(subject: DisposableSurface, ordinary: str | None) -> dict[str, Any]:
-    acts = _acts(subject, ordinary)
-    with TemporaryDirectory() as workspace:
-        result = live_coordinate_run(
-            WorkspaceCapability(Path(workspace) / "L"),
-            repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
-            run_scope=SCOPE,
-            scope_user=USER,
-            request={"schema": "run-request.v1"},
-            run_id="demo.p1.run.path-l",
-            governance_pins=[],
-            surface=subject.surface,
-            output_name="out.json",
-        )
-        assert result.refusal is None, f"live refusal: {result.refusal}"
-        assert result.output_path is not None
-        report = cast(
-            dict[str, Any], json.loads(Path(result.output_path).read_text("utf-8"))
-        )
-        # `run`-level evidence. The durable disposition row carries no `value`
-        # (derivation-record.v9), so branch values are observed here and are
-        # never claimed as durable.
-        values = {
-            pub.finding["symbol"]: pub.finding["value"]
-            for pub in (result.publications or ())
-            if "symbol" in pub.finding
-        }
-        report["_run_values"] = values
-        return report
+    # Branch values are observed on the run. A durable disposition row carries
+    # no value, so these figures are never claimed as durable.
+    return _from_slice(_acts(subject, ordinary), "demo.p1.run.path-l")
 
 
 def _rule_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
@@ -1342,8 +1370,9 @@ class ProvenanceAndLifecycle(unittest.TestCase):
         self.assertEqual(row["artifact_id"], CAND_RULE_ID)
         cited = {p["id"] for p in row["pins"] if p.get("role") == "citation"}
         self.assertEqual(cited, set(CITATION_IDS))
+        # The pin names the validated package that ran the rule.
         self.assertIn(
-            "tax.us.2025.package.core-calculations", {p["id"] for p in row["pins"]}
+            {"role": "adoption", "id": SLICE_PACKAGE_ID, "version": "v1"}, row["pins"]
         )
 
     def test_l5_the_box1_source_finding_itself_is_preserved(self) -> None:
@@ -1540,11 +1569,10 @@ class MultiSubjectObservations(unittest.TestCase):
         b = Statement(lender="demo.lender.b", stmt="demo.stmt.b", box1=300.0)
         if divergent:
             b.witnesses["no-non-qualified-loan-component"] = "no"
-        report, _, refusal = execute(
+        report, _ = execute(
             _f1098e_acts(statements=[a, b], close=True, wages=50000),
             f"demo.p1.m6.{'divergent' if divergent else 'agreeing'}",
         )
-        self.assertIsNone(refusal, refusal)
         rows = [
             row
             for row in report.get("dispositions", [])
@@ -1633,7 +1661,7 @@ class IncumbentVersusCandidate(unittest.TestCase):
     def test_the_two_routes_name_different_outputs_and_different_support(self) -> None:
         from tests.test_f1098e_student_loan_interest_agi_track6 import execute
 
-        incumbent, _, refusal = execute(
+        incumbent, _ = execute(
             _f1098e_acts(
                 statements=[
                     Statement(lender="demo.lender.a", stmt="demo.stmt.a", box1=BOX1)
@@ -1643,7 +1671,6 @@ class IncumbentVersusCandidate(unittest.TestCase):
             ),
             "demo.p1.avb.incumbent",
         )
-        self.assertIsNone(refusal, refusal)
         with TemporaryDirectory() as tmp:
             subject = DisposableSurface(Path(tmp))
             candidate = _execute(

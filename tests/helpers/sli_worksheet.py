@@ -60,7 +60,16 @@ def current_corpus() -> Corpus:
 
 
 @cache
-def worksheet_slice(*, neighbors: bool = False) -> RuleSlice:
+def worksheet_spec(*, neighbors: bool = False, downstream: bool = False) -> tuple[SliceSpec, Corpus]:
+    """The worksheet package declaration and the corpus it is validated against.
+
+    ``downstream`` adds Form 1040 lines 11a and 11b and the Schedule 1 attachment.
+    Those lines are how the AGI paths read the deduction. The wider return-line
+    slice stays available for the wages and line 10 checks that do not need them.
+    Callers copy the corpus before adding to it.
+    """
+    if downstream:
+        neighbors = True
     core = core_v1.package()
     corpus = current_corpus()
     member_roles = {(pin["id"], pin["version"]): pin["role"] for pin in core["members"]}
@@ -70,6 +79,10 @@ def worksheet_slice(*, neighbors: bool = False) -> RuleSlice:
         _TAX + "citation-name.f1098e.", _TAX + "input-question.f1098e-",
     ))}
     roots.add(_TAX + "schedule1.line-21")
+    if downstream:
+        roots.update(_TAX + name for name in (
+            "form1040.line-11a", "form1040.line-11b", "rule.attachment.schedule-1",
+        ))
     if neighbors:
         roots.update(_TAX + name for name in (
             "form1040.line-1a", "form1040.line-10", "rule.interest-positive-total",
@@ -110,7 +123,9 @@ def worksheet_slice(*, neighbors: bool = False) -> RuleSlice:
     # The income graph can additionally reach aliases in its calculation paths.
     facts = {(fact["id"], fact["version"]) for pin in closure for fact in corpus[pin].get("fact_types", [])}
     spec = SliceSpec(
-        package_id="demo.package.sli-worksheet-and-return-lines" if neighbors else "demo.package.sli-worksheet",
+        package_id=("demo.package.sli-worksheet-agi" if downstream
+                    else "demo.package.sli-worksheet-and-return-lines" if neighbors
+                    else "demo.package.sli-worksheet"),
         scope=core["scope"], members=pins,
         roots=tuple((citizen_id, version) for citizen_id, version, _ in pins),
         input_bindings=tuple(binding for binding in core["input_bindings"]
@@ -118,6 +133,14 @@ def worksheet_slice(*, neighbors: bool = False) -> RuleSlice:
                              and (neighbors or binding["symbol"] in {"filing_status", "rounding.convention"})),
         composition_obligations=tuple(symbol for symbol in core["composition_obligations"] if symbol in symbols),
     )
+    return spec, corpus
+
+
+@cache
+def worksheet_slice(*, neighbors: bool = False, downstream: bool = False) -> RuleSlice:
+    """The validated worksheet package. See ``worksheet_spec``."""
+    spec, corpus = worksheet_spec(neighbors=neighbors, downstream=downstream)
+    core = core_v1.package()
     return prepare_slice(spec, corpus, registry_package=(core["id"], core["version"]))
 
 
@@ -151,10 +174,13 @@ class Outcome:
 
 
 def run_worksheet(
-    acts: tuple[dict[str, Any], ...], run_id: str, *, subject_id: str, neighbors: bool = False,
+    acts: tuple[dict[str, Any], ...], run_id: str, *, subject_id: str,
+    neighbors: bool = False, downstream: bool = False,
 ) -> Outcome:
-    result = run_slice(worksheet_slice(neighbors=neighbors), acts, run_id,
-                       subject_id=subject_id, statement_claims=True)
+    result = run_slice(
+        worksheet_slice(neighbors=neighbors, downstream=downstream), acts, run_id,
+        subject_id=subject_id, statement_claims=True,
+    )
     return Outcome(result.forward, result.reference, build_view_model(result))
 
 

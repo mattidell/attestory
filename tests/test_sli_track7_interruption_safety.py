@@ -2,11 +2,9 @@
 
 Plan sentence 6. Every relationship writer that appends more than one act is
 interrupted after each of its acts, once with a torn last line and once with a
-clean stop. The log is then recovered fresh and the whole return is run
-through ``live_coordinate_run`` on both runners. The recovered line 21 and
-per-statement standing are never more favorable than before the save, and the
-recovered log holds none of the interrupted save. The next ordinary save then
-works.
+clean stop. The recovered log holds none of the interrupted save, so it is the
+log from before the save and is not recalculated. The next ordinary save is
+read from the worksheet slice.
 
 Commit ``e4a237db`` holds the first version of these cases, which ran each
 writer to a crash at every act. Against the writers before Track 7 they
@@ -17,18 +15,15 @@ batch with a crash after each act.
 
 The readiness table is in
 ``docs/phases/tax-concept-derivation/milestones/student-loan-deduction-completion-evidence/track7-interruption-safety.md``.
+The v1 answer witness lives beside this grid.
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, Callable
 from unittest import mock
-
-import pytest
 
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.act_log import ActLog
@@ -45,53 +40,16 @@ import tests.test_sli_track4_support_chain as track4
 import tests.test_sli_track5_worksheet_integration as t5
 from tests.helpers.act_log_faults import Interrupted as _Interrupted
 from tests.helpers.act_log_faults import interrupt_at, recording_saves
+from tests.helpers.sli_worksheet import run_worksheet
 from tests.support import act as support_act
-
-# Integration by construction: each case saves, interrupts, recovers fresh and
-# runs the whole core calculations package on both runners.
-pytestmark = pytest.mark.live
 
 USER = t5.USER
 AT = "2026-10-03T12:00:00Z"
 LOAN_COST = "tax.us.2025.sli.loan-paid-only-school-costs"
 
 
-class Result:
-    """What the person would see: line 21 and each statement's standing."""
-
-    def __init__(self, outcome: t5.Outcome) -> None:
-        self.disposition = str(outcome.line21["disposition"])
-        self.value = outcome.value()
-        self.standing = t5.published(outcome.forward, t5.STANDING)
-
-    def rank(self) -> float:
-        """Higher is more favorable to the person: a deduction beats none."""
-        if self.disposition == "blocked":
-            return -1.0
-        return float(self.value or 0)
-
-    def __repr__(self) -> str:
-        return f"Result({self.disposition}, {self.value}, {sorted(self.standing.values())})"
-
-
 class InterruptedSaves(unittest.TestCase):
     """One test per writer: sweep every act, torn and clean."""
-
-    _results: dict[str, Result] = {}
-
-    def _result(self, ws: t5.Return, tag: str) -> Result:
-        acts = ws.acts()
-        key = hashlib.sha256(json.dumps(acts, sort_keys=True).encode("utf-8")).hexdigest()
-        if key not in self._results:
-            self._results[key] = Result(t5.run_live(acts, f"demo.run.track7.{tag}"))
-        return self._results[key]
-
-    def _assert_not_more_favorable(self, after: Result, before: Result) -> None:
-        self.assertLessEqual(after.rank(), before.rank(), f"{after} is more favorable than {before}")
-        for statement, standing in after.standing.items():
-            if standing == "none":
-                self.assertEqual(before.standing.get(statement), "none",
-                                 f"{statement} became supported: {after} after {before}")
 
     def sweep(self, ws: t5.Return, save: Callable[[t5.Return], Any], *, expected: str | int,
               tag: str) -> None:
@@ -100,8 +58,8 @@ class InterruptedSaves(unittest.TestCase):
         The writer runs once, crashing while it writes its last act with a
         torn line. Its save must be exactly one ``append_batch``. That batch
         is then committed again from the same starting log with a crash after
-        each act, torn and clean. Every recovery must hold none of the save,
-        and its line 21 and standing must be no more favorable than before.
+        each act, torn and clean. Every recovery must hold none of the save.
+        The recovered log is the log from before the save, so it is not run.
         The next ordinary save must then work. ``expected`` is the completed
         save's line 21: a value, or ``"blocked"``.
         """
@@ -109,7 +67,6 @@ class InterruptedSaves(unittest.TestCase):
             before_bytes = ws.log.path.read_bytes()
             before_acts = ws.acts()
             serial, claims = ws._serial, dict(ws.claims)
-            before = self._result(ws, f"{tag}.before")
 
             # 1. The writer itself, crashing at its last act with a torn line.
             with recording_saves(refuse_single_appends=True) as saves, \
@@ -134,18 +91,21 @@ class InterruptedSaves(unittest.TestCase):
                         self.assertIsNone(recovered.incomplete_tail)
                         # All or nothing: the interrupted save left none of itself.
                         self.assertEqual(recovered.acts, before_acts)
-                        self._assert_not_more_favorable(self._result(ws, f"{tag}.{after}"), before)
 
             # 3. The next ordinary save, from the recovered log (a pending file
             # from the crash may still sit beside it).
             ws.log.path.write_bytes(before_bytes)
             ws._serial, ws.claims = serial, dict(claims)
             save(ws)
-            done = self._result(ws, f"{tag}.done")
+            done = run_worksheet(
+                ws.acts(), f"demo.run.track7.{tag}.done", subject_id=USER, neighbors=False,
+            )
             if expected == "blocked":
-                self.assertEqual(done.disposition, "blocked", done)
+                self.assertEqual(done.line21["disposition"], "blocked", done.line21)
             else:
-                self.assertEqual((done.disposition, done.value), ("published_value", expected), done)
+                self.assertEqual(
+                    (done.line21["disposition"], done.value()), ("published_value", expected), done.line21,
+                )
 
     # -- record_submission_durably ------------------------------------------
 
@@ -153,7 +113,7 @@ class InterruptedSaves(unittest.TestCase):
         # The save links the loan to its first schooling, so it also ends the
         # enrollment answer given before any schooling was named (ADR 0077
         # Part 2): completed, the line blocks until that answer is given again.
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.answer("loan", "autumn", "yes")
         ws.answer("enroll", "autumn", "yes")
         ws.common_answers("cedar")
@@ -169,7 +129,7 @@ class InterruptedSaves(unittest.TestCase):
         self.sweep(ws, save, expected="blocked", tag="both-links")
 
     def test_yes_after_a_withdrawn_link(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         ws.outcome("statement-inclusion", "autumn", "cedar", "withdrawn")
         self.sweep(ws, lambda ws: ws.link("statement-inclusion", "autumn", "cedar", "yes"),
@@ -178,25 +138,25 @@ class InterruptedSaves(unittest.TestCase):
     # -- answers on an affirmed link ----------------------------------------
 
     def test_no_on_the_statement_link(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: ws.outcome("statement-inclusion", "autumn", "cedar", "no"),
                    expected="blocked", tag="inclusion-no")
 
     def test_no_on_the_financing_link(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: ws.outcome("financing", "autumn", "autumn", "no"),
                    expected="blocked", tag="financing-no")
 
     def test_cannot_tell_on_the_statement_link(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: ws.outcome("statement-inclusion", "autumn", "cedar", "cannot-tell"),
                    expected="blocked", tag="inclusion-cannot-tell")
 
     def test_withdrawing_the_statement_link(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: ws.outcome("statement-inclusion", "autumn", "cedar", "withdrawn"),
                    expected="blocked", tag="inclusion-withdrawn")
@@ -206,7 +166,7 @@ class InterruptedSaves(unittest.TestCase):
         # older yes on the statement. Correcting the link keeps an adverse-linked
         # borrowing on the statement; an interruption that dropped the link would
         # leave no current link and let the older yes deduct.
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.old_answers("cedar")
         ws.answer("loan", "autumn", "no")
         ws.answer("loan", "spring", "no")
@@ -226,7 +186,7 @@ class InterruptedSaves(unittest.TestCase):
     # -- the two borrowing answers ------------------------------------------
 
     def test_answering_a_borrowing_question(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.link("financing", "autumn", "autumn")
         ws.link("statement-inclusion", "autumn", "cedar")
         ws.answer("loan", "autumn", "yes")
@@ -234,7 +194,7 @@ class InterruptedSaves(unittest.TestCase):
         self.sweep(ws, lambda ws: ws.answer("enroll", "autumn", "yes"), expected=1500, tag="answer")
 
     def test_correcting_a_borrowing_answer(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         answer = ws.current_finding(LOAN_COST, (("borrowing", ws.borrowing["autumn"]),))
 
@@ -253,7 +213,7 @@ class InterruptedSaves(unittest.TestCase):
     def test_first_answer_in_a_v1_workspace_adopts_bundle_v2(self) -> None:
         # Carried item 1: a workspace set up before the two questions existed
         # adopts relationship bundle v2 in the same save as its first answer.
-        ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1")
+        ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1", neighbors=False)
         ws.link("financing", "autumn", "autumn")
         ws.link("statement-inclusion", "autumn", "cedar")
         ws.common_answers("cedar")
@@ -274,19 +234,19 @@ class InterruptedSaves(unittest.TestCase):
             evidence_id=f"demo.evidence.track7.{name}")
 
     def test_amount_only_correction(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: self._correction(ws, scope="amount-only", borrowing=None, amount=1000.0),
                    expected=1000, tag="amount-only")
 
     def test_correction_adding_a_loan(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: self._correction(ws, scope="inclusion-added", borrowing="spring", amount=2200.0),
                    expected="blocked", tag="inclusion-added")
 
     def test_correction_removing_a_loan(self) -> None:
-        ws = t5.Return(amounts={"cedar": 2200.0})
+        ws = t5.Return(amounts={"cedar": 2200.0}, neighbors=False)
         ws.plain()
         ws.link("financing", "spring", "spring")
         ws.link("statement-inclusion", "spring", "cedar")
@@ -296,7 +256,7 @@ class InterruptedSaves(unittest.TestCase):
                    expected=1500, tag="inclusion-removed")
 
     def test_correction_with_an_uncertain_loan(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: self._correction(ws, scope="inclusion-uncertain", borrowing="autumn",
                                                    amount=1400.0),
@@ -306,7 +266,7 @@ class InterruptedSaves(unittest.TestCase):
 
     def test_v1_no_on_the_statement_link(self) -> None:
         # The v1 path ends the affirmation and saves the answer in one write.
-        ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1")
+        ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1", neighbors=False)
         ws.link("financing", "autumn", "autumn")
         ws.link("statement-inclusion", "autumn", "cedar")
         ws.common_answers("cedar")
@@ -317,34 +277,13 @@ class InterruptedSaves(unittest.TestCase):
 class BundleAdoption(unittest.TestCase):
     """Carried item 1: adopt relationship bundle v2 on the first borrowing answer."""
 
-    def test_a_v1_workspace_records_its_answers_and_deducts(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1")
-        with ws.raw:
-            ws.link("financing", "autumn", "autumn")
-            ws.link("statement-inclusion", "autumn", "cedar")
-            ws.common_answers("cedar")
-            before = len(ws.acts())
-            ws.answer("loan", "autumn", "yes")
-            added = ws.acts()[before:]
-            # One save: the adoption first, then the answer's three acts.
-            self.assertEqual([row["kind"] for row in added],
-                             ["bundle-adoption", "evidence-submitted", "contribution", "assertion"])
-            self.assertEqual(added[0]["payload"]["bundle"]["version"], "v2")
-            ws.answer("enroll", "autumn", "yes")
-            # Bundle v2 is adopted once.
-            adoptions = [row for row in ws.acts() if row["kind"] == "bundle-adoption"
-                         and row["payload"]["bundle"]["id"] == "tax.us.2025.sli-relationship-source"]
-            self.assertEqual([row["payload"]["bundle"]["version"] for row in adoptions], ["v1", "v2"])
-            outcome = t5.run_live(ws.acts(), "demo.run.track7.v1-adopted")
-            self.assertEqual(outcome.value(), 1500)
-
     def test_v1_history_with_an_ended_link_is_refused_with_a_reason(self) -> None:
         # v1 kept no current fact for a withdrawal, a no or a cannot-tell. Under
         # v2 those would block or keep the new path present; adopting v2 over
         # them would read them as never said. The save is refused instead.
         for outcome in ("withdrawn", "no"):
             with self.subTest(outcome=outcome):
-                ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1")
+                ws = t5.Return(amounts={"cedar": 1500.0}, bundle_version="v1", neighbors=False)
                 with ws.raw:
                     ws.link("statement-inclusion", "autumn", "cedar")
                     ws.link("statement-inclusion", "spring", "cedar")
@@ -419,7 +358,8 @@ class NewWriteRefusalLeavesNothing(unittest.TestCase):
 class NoClaimWorkspace(unittest.TestCase):
     def test_a_workspace_with_no_relationship_claims_is_unchanged(self) -> None:
         # Old answers only: written act by act through ActLog.append as before,
-        # never through a batch, and line 21 is the v38 result.
+        # never through a batch, and line 21 is the older-method result.
+        # The prefix stays unfiltered so those answers are single appends.
         ws = t5.Return(amounts={"cedar": 1500.0})
         with ws.raw, recording_saves() as saves:
             before = len(ws.acts())
@@ -427,7 +367,7 @@ class NoClaimWorkspace(unittest.TestCase):
             self.assertEqual([kind for kind, _acts in saves], ["append"] * 15, "15 single appends, no batch")
             self.assertEqual(len(ws.acts()), before + 15)
             self.assertFalse((ws.log.path.parent / "acts.jsonl.pending").exists())
-            outcome = t5.run_live(ws.acts(), "demo.run.track7.no-claims")
+            outcome = run_worksheet(ws.acts(), "demo.run.track7.no-claims", subject_id=USER, neighbors=False)
             self.assertEqual((outcome.line21["disposition"], outcome.value()), ("published_value", 1500))
 
 

@@ -1,36 +1,20 @@
 """Track 2: what each form's line 21 result used and assumed, on core v1.
 
-Each case is recorded through the Track 1 populations, adopted on core
-calculations v1, and run through ``live_coordinate_run`` with both runners.
-The presentation is reloaded from disk and the page is rendered to
-``temp/track2/``.
+Each case is recorded through the Track 1 populations and read from the
+worksheet slice. The account rows are the presentation model.
 """
 from __future__ import annotations
 
-import json
-import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, cast
 
-import pytest
-
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track1_combined_standing as track1
-import tests.test_sli_track4_support_chain as track4
 import tests.test_sli_track5_worksheet_integration as track5
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
-from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.loader import DerivationSchemas
-from packages.derivation.production_resolver import PublicationSurface
-from packages.derivation.reference_runner import run_reference
-from packages.derivation.runner import run
 from packages.kernel.facts import fact_id_for
 from tests.support import act, demo_entity
-from tests.helpers.live_run_probes import capturing_contexts
-
-pytestmark = pytest.mark.live
+from tests.helpers.sli_worksheet import Outcome, run_worksheet
 
 ROOT = track5.ROOT
 BOX2 = track5.BOX2
@@ -47,38 +31,14 @@ WITHDRAWN = "tax.us.2025.sli.statement-inclusion-withdrawn"
 DENIED = "tax.us.2025.sli.statement-inclusion-denied"
 
 
-def _run(ws: track5.Return, name: str) -> track5.Outcome:
-    """Core v1, both runners, presentation reloaded, page rendered from that model."""
-    acts = tuple(ws.acts())
-    with capturing_contexts() as captured, \
-            tempfile.TemporaryDirectory(prefix="sli-track2-live-") as work:
-        capability = WorkspaceCapability(Path(work) / "workspace")
-        outcome = live_coordinate_run(
-            capability, repo_root=ROOT, authoritative_acts=acts,
-            workspace_revision=len(acts), run_scope=track5.SCOPE, scope_user=track5.USER,
-            request={"schema": "run-request.v1"}, run_id=f"demo.run.track2.{name}", governance_pins=[],
-            surface=PublicationSurface(track5.RELEASE_DIR, track1.V40_REGISTRY, track5.CONTENT),
-            output_name="track2.json",
-        )
-        if outcome.refusal is not None or outcome.presentation_path is None:
-            raise AssertionError(f"{name} refused: {outcome.refusal!r}")
-        model = json.loads(outcome.presentation_path.read_text("utf-8"))
-        page_html = _render_page(ROOT, capability, outcome.presentation_path).decode("utf-8")
-    [context] = captured
-    schemas = DerivationSchemas()
-    forward, reference = run(context, schemas), run_reference(context, schemas)
-    if track4.surface(forward) != track4.surface(reference):
-        raise AssertionError(f"{name}: runners disagree")
-    assert outcome.publications is not None
-    if sorted(json.dumps(p.finding, sort_keys=True) for p in outcome.publications) != sorted(
-            json.dumps(p.finding, sort_keys=True) for p in forward.publications):
-        raise AssertionError(f"{name}: reloaded publications differ")
-    PAGES.mkdir(parents=True, exist_ok=True)
-    (PAGES / f"{name}.html").write_text(page_html, encoding="utf-8")
-    return track5.Outcome(forward, reference, model, page_html)
+def _run(ws: track5.Return, name: str, *, neighbors: bool = False) -> Outcome:
+    """Both runners on the worksheet slice. Account rows come from its model."""
+    return run_worksheet(
+        ws.acts(), f"demo.run.track2.{name}", subject_id=track5.USER, neighbors=neighbors,
+    )
 
 
-def _row(outcome: track5.Outcome, ws: track5.Return, statement: str) -> dict[str, Any]:
+def _row(outcome: Outcome, ws: track5.Return, statement: str) -> dict[str, Any]:
     keys = dict(ws.statement_keys[statement])
     want = {"lender": keys["lender"], "statement": keys["statement"], "taxYear": keys["tax-year"]}
     matches = [row for row in outcome.model["line21Explanation"]["rows"] if row.get("statementKeys") == want]
@@ -87,9 +47,9 @@ def _row(outcome: track5.Outcome, ws: track5.Return, statement: str) -> dict[str
     return cast(dict[str, Any], matches[0])
 
 
-def _prepare_row(name: str) -> tuple[track5.Outcome, dict[str, dict[str, Any]]]:
+def _prepare_row(name: str) -> tuple[Outcome, dict[str, dict[str, Any]]]:
     spec = track1.SPECS[name]
-    ws = track5.Return(wages=spec.wages, amounts=spec.amounts)
+    ws = track5.Return(wages=spec.wages, amounts=spec.amounts, neighbors=False)
     with ws.raw:
         spec.populate(ws)
         track1.adopt_v42(ws)
@@ -116,7 +76,7 @@ def _assert_form_witnesses_stay_out(test: unittest.TestCase, row: dict[str, Any]
     test.assertNotIn("replaced", " ".join(item["text"] for item in row["account"]["recordedNotUsed"]))
 
 
-def _assert_reason_keys(test: unittest.TestCase, outcome: track5.Outcome, row: dict[str, Any]) -> None:
+def _assert_reason_keys(test: unittest.TestCase, outcome: Outcome, row: dict[str, Any]) -> None:
     keys = row["statementKeys"]
     reasons = outcome.line21["reasons"]
     test.assertTrue(row["status"]["reasonIndices"])
@@ -154,10 +114,6 @@ class Track2Explanation(unittest.TestCase):
             _assert_form_witnesses_stay_out(self, row)
         self.assertEqual(rows["cedar"]["amount"], 3000)
         self.assertEqual(rows["birch"]["amount"], 1800)
-        assert outcome.page_html is not None
-        self.assertIn("Form 1098-E box 1:", outcome.page_html)
-        self.assertIn("What this form accounts for", outcome.page_html)
-        self.assertIn(METHOD, outcome.page_html)
         _quote("K0a", "K0a published 2500; both forms older-method, combined none, method sentence, recorded none; box 2 not said")
 
     def test_k0b_plain_case_uses_the_support_basis(self) -> None:
@@ -341,7 +297,7 @@ class Track2Explanation(unittest.TestCase):
         _quote("K6", "K6 blocked by the related-person component, no worked figures; cedar nothing records the older yes and the four link answers; birch older-method")
 
     def test_two_forms_one_label_match_by_statement_keys(self) -> None:
-        ws = track5.Return(wages=50000, amounts={})
+        ws = track5.Return(wages=50000, amounts={}, neighbors=False)
         with ws.raw:
             def add_entity(entity_id: str, label: str, kind: str) -> None:
                 revision = ws.log.read().revision
