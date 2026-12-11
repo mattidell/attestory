@@ -1,10 +1,8 @@
-"""Track 1a: the line 21 explanation block saved with the presentation.
+"""Track 1a: the line 21 explanation block on the worksheet slice.
 
-Every case runs through the real path (``Return``/``run_live`` from
-``tests.test_sli_track5_worksheet_integration``, which drives
-``live_coordinate_run``) and asserts on the
-``line21Explanation`` block of the presentation reloaded from disk. No case
-hand-builds a presentation model.
+Each case is recorded through the relationship recorder and read from the
+presentation model. Field meaning is the contract. Saved bytes stay with the
+saved-explanation witness.
 """
 
 from __future__ import annotations
@@ -15,6 +13,17 @@ from typing import Any
 import tests.test_sli_track5_worksheet_integration as t5
 from packages.tax.sli_relationship_recording import record_borrowing_answer_durably
 from packages.derivation.presentation_projection import PresentationModelError, _validate_line21_explanation
+from tests.helpers.sli_worksheet import Outcome, run_worksheet
+
+
+def _run(ws: t5.Return, run_id: str, *, neighbors: bool = False) -> Outcome:
+    return run_worksheet(ws.acts(), run_id, subject_id=t5.USER, neighbors=neighbors)
+
+
+def _workspace(**kwargs: Any) -> t5.Return:
+    """The bounded worksheet prefix. Pass neighbors=True when a 1040 line is asserted."""
+    kwargs.setdefault("neighbors", False)
+    return t5.Return(**kwargs)
 
 SUPPORT_RULE_ID = "tax.us.2025.rule.sli-statement-loan-support"
 
@@ -61,10 +70,10 @@ def _assert_reasons_belong_to(test: unittest.TestCase, ws: t5.Return, outcome: t
 
 class C1PlainSupported(unittest.TestCase):
     def test_one_statement_shows_amount_basis_and_working(self) -> None:
-        ws = t5.Return(wages=50000, amounts={"cedar": 3000.0})
+        ws = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws.raw:
             ws.plain()
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c1")
+            outcome = _run(ws, "demo.run.t1a.c1")
             block = outcome.model["line21Explanation"]
             self.assertEqual(block["schema"], "line21-explanation.v1")
             self.assertEqual(block["runId"], outcome.model["runId"])
@@ -110,10 +119,10 @@ class C1PlainSupported(unittest.TestCase):
 
 class C10OldPathOnly(unittest.TestCase):
     def test_old_only_workspace_has_no_basis_but_shows_working(self) -> None:
-        ws = t5.Return(wages=50000, amounts={"cedar": 3000.0})
+        ws = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws.raw:
             ws.old_answers("cedar")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c10")
+            outcome = _run(ws, "demo.run.t1a.c10")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"], {"kind": "no-reason"})
             self.assertEqual(row["amount"], 3000)
@@ -127,7 +136,7 @@ class C10OldPathOnly(unittest.TestCase):
 
 class MissingQuestionWording(unittest.TestCase):
     def test_recorder_context_gap_stays_local_to_one_statement(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
+        ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
@@ -141,7 +150,7 @@ class MissingQuestionWording(unittest.TestCase):
             ws.answer("enroll", "autumn", "yes")
             ws.common_answers("cedar")
             ws.plain("spring", "spring", "birch")
-            outcome = t5.run_live(ws.acts(), "demo.run.track2.missing-wording")
+            outcome = _run(ws, "demo.run.track2.missing-wording")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
             cedar_missing = next(a for a in cedar["basis"]["answers"]
@@ -177,14 +186,14 @@ class MissingQuestionWording(unittest.TestCase):
 
 class R1RetainedAnswerMissing(unittest.TestCase):
     def test_supported_but_blocked_shows_no_basis(self) -> None:
-        ws = t5.Return()
+        ws = _workspace()
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
             ws.answer("loan", "autumn", "yes")
             ws.answer("enroll", "autumn", "yes")
             ws.common_answers("cedar", skip=("no-related-person-interest",))
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.r1")
+            outcome = _run(ws, "demo.run.t1a.r1")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["support"], "plain-case-supported")
@@ -195,12 +204,12 @@ class R1RetainedAnswerMissing(unittest.TestCase):
 
 class C8RemovedStatementBesideSupported(unittest.TestCase):
     def test_removed_statement_is_named_with_no_amount(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
+        ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.plain()
             ws.plain("spring", "spring", "birch")
             ws.retract_source(ws.statement["cedar"])
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c8")
+            outcome = _run(ws, "demo.run.t1a.c8")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
@@ -214,11 +223,11 @@ class C8RemovedStatementBesideSupported(unittest.TestCase):
 
 class C3TwoSupportedStatements(unittest.TestCase):
     def test_each_statement_has_its_own_amount_and_answers(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
+        ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.plain()
             ws.plain("spring", "spring", "birch")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c3")
+            outcome = _run(ws, "demo.run.t1a.c3")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
             self.assertEqual(cedar["amount"], 1500)
@@ -234,7 +243,7 @@ class C3TwoSupportedStatements(unittest.TestCase):
 
 class M1TwoStatementsOneLoan(unittest.TestCase):
     def test_both_rows_named_by_reason_show_the_same_loan(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
+        ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
@@ -243,7 +252,7 @@ class M1TwoStatementsOneLoan(unittest.TestCase):
             ws.answer("enroll", "autumn", "no")
             ws.common_answers("cedar")
             ws.common_answers("birch")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.m1")
+            outcome = _run(ws, "demo.run.t1a.m1")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
@@ -257,27 +266,27 @@ class M1TwoStatementsOneLoan(unittest.TestCase):
 
 class C4C5EnrollmentMissingOrNo(unittest.TestCase):
     def test_missing_enrollment_answer_is_named_by_reason(self) -> None:
-        ws = t5.Return()
+        ws = _workspace()
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
             ws.answer("loan", "autumn", "yes")
             ws.common_answers("cedar")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c4")
+            outcome = _run(ws, "demo.run.t1a.c4")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"]["kind"], "named-by-reason")
             self.assertNotIn("basis", row)
             self.assertNotIn("working", outcome.model["line21Explanation"])
 
     def test_explicit_no_enrollment_is_named_by_reason(self) -> None:
-        ws = t5.Return()
+        ws = _workspace()
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
             ws.link("statement-inclusion", "autumn", "cedar")
             ws.answer("loan", "autumn", "yes")
             ws.answer("enroll", "autumn", "no")
             ws.common_answers("cedar")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c5")
+            outcome = _run(ws, "demo.run.t1a.c5")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"]["kind"], "named-by-reason")
             self.assertNotIn("basis", row)
@@ -286,11 +295,11 @@ class C4C5EnrollmentMissingOrNo(unittest.TestCase):
 
 class C6InclusionCorrectedToNo(unittest.TestCase):
     def test_no_loan_link_and_no_basis(self) -> None:
-        ws = t5.Return()
+        ws = _workspace()
         with ws.raw:
             ws.plain()
             ws.outcome("statement-inclusion", "autumn", "cedar", "no")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c6")
+            outcome = _run(ws, "demo.run.t1a.c6")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"]["kind"], "named-by-reason")
             self.assertEqual(row["loans"], [])
@@ -299,13 +308,13 @@ class C6InclusionCorrectedToNo(unittest.TestCase):
 
 class R2BothPathsPresent(unittest.TestCase):
     def test_both_present_refusal_is_named_by_reason_with_no_basis(self) -> None:
-        ws = t5.Return()
+        ws = _workspace()
         with ws.raw:
             ws.plain()
             # On core v1 (combined standing), an older "no" beside a plain-case-supported
             # statement blocks via older-no while keeping support == "plain-case-supported".
             ws.old_answers("cedar", skip=t5.COMMON, values={t5.REPLACED: "no"})
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.r2")
+            outcome = _run(ws, "demo.run.t1a.r2")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["support"], "plain-case-supported")
@@ -318,13 +327,13 @@ class R3TwoStatementsBothPathsPresent(unittest.TestCase):
     own reason, not both fall to ``no-reason`` with a wrongly shown basis."""
 
     def test_both_rows_named_by_reason_with_no_basis(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
+        ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.plain()
             ws.plain("spring", "spring", "birch")
             ws.old_answers("cedar", skip=t5.COMMON, values={t5.REPLACED: "no"})
             ws.old_answers("birch", skip=t5.COMMON, values={t5.REPLACED: "no"})
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.r3")
+            outcome = _run(ws, "demo.run.t1a.r3")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
@@ -352,7 +361,7 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
         from packages.kernel.facts import fact_id_for
         from tests.support import act, demo_entity
 
-        ws = t5.Return(amounts={})
+        ws = _workspace(amounts={})
         with ws.raw:
             def add_entity(entity_id: str, label: str, kind: str) -> None:
                 revision = ws.log.read().revision
@@ -389,7 +398,7 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
             ws.common_answers("twin2")
             ws.old_answers("twin2", skip=t5.COMMON, values={t5.REPLACED: "no"})
 
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.r4")
+            outcome = _run(ws, "demo.run.t1a.r4")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(len(rows), 2)
@@ -414,12 +423,12 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
 
 class C9ReplayMarkerBesideSupported(unittest.TestCase):
     def test_marked_statement_shows_the_current_pinned_amount(self) -> None:
-        ws = t5.Return(amounts={"cedar": 1500.0, "birch": 800.0})
+        ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
             ws.plain()
             ws.unscoped_rewrite("cedar", 1800.0)
             ws.plain("spring", "spring", "birch")
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.c9")
+            outcome = _run(ws, "demo.run.t1a.c9")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
@@ -437,7 +446,7 @@ class Z1ClaimedAsDependent(unittest.TestCase):
         from tests.support import act
         from tests.test_form1099g_box1_schedule1_line7 import _attested
 
-        ws = t5.Return(wages=50000, amounts={"cedar": 3000.0})
+        ws = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws.raw:
             ws.plain()
             revision = ws.log.read().revision
@@ -448,7 +457,7 @@ class Z1ClaimedAsDependent(unittest.TestCase):
                 )}),
                 expected_revision=revision,
             )
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.z1")
+            outcome = _run(ws, "demo.run.t1a.z1")
             self.assertEqual(outcome.line21["disposition"], "computed_zero")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"], {"kind": "no-reason"})
@@ -465,10 +474,10 @@ class LateMember(unittest.TestCase):
         import tests.test_sli_relationship_recording as track14
         from packages.kernel.facts import fact_id_for
 
-        ws = t5.Return(amounts={"cedar": 1500.0})
+        ws = _workspace(amounts={"cedar": 1500.0})
         with ws.raw:
             ws.plain()
-            first = t5.run_live(ws.acts(), "demo.run.t1a.late1")
+            first = _run(ws, "demo.run.t1a.late1")
             [first_row] = first.model["line21Explanation"]["rows"]
             self.assertEqual(first_row["statementLabel"]["lender"], "Cedar Servicing")
 
@@ -478,7 +487,7 @@ class LateMember(unittest.TestCase):
             ws.statement_keys["birch"] = keys
             ws.statement["birch"] = fact_id_for(t5.BOX1, keys)
             ws.plain("spring", "spring", "birch")
-            second = t5.run_live(ws.acts(), "demo.run.t1a.late2")
+            second = _run(ws, "demo.run.t1a.late2")
 
             # The first saved model, reloaded, is untouched by the later run.
             [first_row_again] = first.model["line21Explanation"]["rows"]
@@ -488,9 +497,9 @@ class LateMember(unittest.TestCase):
 
 class NoStatement(unittest.TestCase):
     def test_no_form_1098e_has_no_block(self) -> None:
-        ws = t5.Return(amounts={})
+        ws = _workspace(amounts={})
         with ws.raw:
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.none")
+            outcome = _run(ws, "demo.run.t1a.none")
             self.assertEqual(outcome.line21["disposition"], "closure_backed_zero")
             self.assertNotIn("line21Explanation", outcome.model)
 
@@ -526,12 +535,12 @@ class GoldensUnchanged(unittest.TestCase):
             validate_presentation_model(projected)
             self.assertNotIn("line21Explanation", projected)
 
-        # Also exercise the live core v1 coordinator and project_presentation_v1 across
-        # all three Track 8 scenarios (below-floor, closed-empty, universal-violation).
-        ws_bf = t5.Return(wages=50000, amounts={"cedar": 3000.0})
+        # The flat reader keeps a current explanation and does not invent one
+        # for a legacy model. The closed-empty absence is the no-statement case.
+        ws_bf = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws_bf.raw:
             ws_bf.old_answers("cedar")
-            bf_outcome = t5.run_live(ws_bf.acts(), "demo.run.t1a.golden-bf")
+            bf_outcome = _run(ws_bf, "demo.run.t1a.golden-bf")
             bf_v1 = project_presentation_v1(bf_outcome.model)
             validate_presentation_model(bf_v1)
             self.assertEqual(bf_v1["schema"], "presentation-model.flat")
@@ -540,20 +549,13 @@ class GoldensUnchanged(unittest.TestCase):
             self.assertEqual(bf_v1["line21Explanation"]["working"]["value"], 2500)
             self.assertEqual(bf_v1["line21Explanation"]["rows"][0]["account"]["used"]["kind"], "older-method")
 
-        ws_empty = t5.Return(wages=90000, amounts={})
-        with ws_empty.raw:
-            empty_outcome = t5.run_live(ws_empty.acts(), "demo.run.t1a.golden-empty")
-            empty_v1 = project_presentation_v1(empty_outcome.model)
-            validate_presentation_model(empty_v1)
-            self.assertEqual(empty_outcome.line21["disposition"], "closure_backed_zero")
-            self.assertNotIn("line21Explanation", empty_v1)
-
-        ws_uv = t5.Return(wages=50000, amounts={"cedar": 1000.0})
+        ws_uv = _workspace(wages=50000, amounts={"cedar": 1000.0})
         with ws_uv.raw:
             ws_uv.old_answers("cedar", values={"no-related-person-interest": "no"})
-            uv_outcome = t5.run_live(ws_uv.acts(), "demo.run.t1a.golden-uv")
+            uv_outcome = _run(ws_uv, "demo.run.t1a.golden-uv")
             uv_v1 = project_presentation_v1(uv_outcome.model)
             validate_presentation_model(uv_v1)
+            self.assertEqual(uv_v1["schema"], "presentation-model.flat")
             self.assertEqual(uv_outcome.line21["disposition"], "blocked")
             [uv_row] = uv_v1["line21Explanation"]["rows"]
             self.assertEqual(uv_row["status"]["kind"], "named-by-reason")
@@ -563,10 +565,10 @@ class GoldensUnchanged(unittest.TestCase):
 
 class UnrelatedSectionsUnaffected(unittest.TestCase):
     def test_line_1a_is_unaffected_and_the_block_is_the_only_addition(self) -> None:
-        ws = t5.Return(wages=50000, amounts={"cedar": 3000.0})
+        ws = _workspace(wages=50000, amounts={"cedar": 3000.0}, neighbors=True)
         with ws.raw:
             ws.plain()
-            outcome = t5.run_live(ws.acts(), "demo.run.t1a.unrelated")
+            outcome = _run(ws, "demo.run.t1a.unrelated", neighbors=True)
             self.assertIn("line21Explanation", outcome.model)
 
             # The wages line (unrelated to student loans) resolves exactly as

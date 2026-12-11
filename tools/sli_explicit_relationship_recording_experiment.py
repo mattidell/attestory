@@ -9,7 +9,7 @@ from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import project
 from tests.support import act, demo_evidence
-from tests.test_sli_track10_saved_account_evidence import FINANCE, MEMBERSHIP, SCHOOL
+from tests.helpers.sli_relationship_chain import FINANCE, MEMBERSHIP, SCHOOL
 
 
 class RecordingRefused(ValueError):

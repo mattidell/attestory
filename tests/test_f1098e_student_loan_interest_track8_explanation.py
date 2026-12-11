@@ -1,32 +1,23 @@
 """Track 8: the explanation walker over the Form 1098-E / SLI pin chain on core v1.
 
 Runs a below-floor Form 1098-E return (single, wages $50,000, Form 1098-E
-box 1 = $3,000, full eligibility) through ``live_coordinate_run`` on core v1,
-then walks ``tax.us.2025.income.agi`` with ``packages.derivation.explanation``
-to prove the explanation recurses through Schedule 1 line 26, the SLI
-worksheet's line 21, the capped line-1 interest subtotal, and the MAGI
-phaseout parameters.
+box 1 = $3,000, full eligibility) on the worksheet slice, then walks
+``tax.us.2025.income.agi`` with ``packages.derivation.explanation`` to prove
+the explanation recurses through Schedule 1 line 26, the SLI worksheet's
+line 21, the capped line-1 interest subtotal, and the MAGI phaseout
+parameters.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 from typing import Any
 
-import pytest
-
 from packages.derivation.explanation import explain_legacy as explain, index_derived, render_text
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
-from tests import core_v1
 from tests.helpers.current_core_upgrade import base_return
+from tests.helpers.sli_worksheet import run_worksheet
 from tests.test_form_1099_withholding import _assert, _close, _head, _introduce, _transition
 from tests.test_refund_or_amount_owed_track1 import USER, _finish
-from tools.reference_outputs import RUN_SCOPE
-
-pytestmark = pytest.mark.live
 
 P = "tax.us.2025."
 FAMILY = P + "f1098e.1"
@@ -78,26 +69,13 @@ def _below_floor_acts() -> list[dict[str, Any]]:
 class ExplanationChainOnV1(unittest.TestCase):
     def test_report_recurses_through_the_route_own_pin_chain(self) -> None:
         acts = _below_floor_acts()
-        with TemporaryDirectory() as raw:
-            outcome = live_coordinate_run(
-                WorkspaceCapability(Path(raw) / "L"),
-                repo_root=core_v1.ROOT,
-                authoritative_acts=acts,
-                workspace_revision=len(acts),
-                run_scope=dict(RUN_SCOPE),
-                scope_user=USER,
-                request={"schema": "run-request.v1"},
-                run_id="demo.f1098e.t8.explain.below-floor",
-                governance_pins=[],
-                surface=core_v1.SURFACE,
-                output_name="explain.json",
-            )
-            self.assertIsNone(outcome.refusal, outcome.refusal)
-            assert outcome.publications is not None
-            derived = index_derived([pub.finding for pub in outcome.publications])
-            target = next(f for f in derived.values() if f["symbol"] == TARGET_SYMBOL)
-            node = explain(target["id"], role="output", derived=derived)
-            out = render_text(node, indent=1)
+        outcome = run_worksheet(
+            tuple(acts), "demo.f1098e.t8.explain.below-floor", subject_id=USER, downstream=True,
+        )
+        derived = index_derived([pub.finding for pub in outcome.forward.publications])
+        target = next(row for row in derived.values() if row["symbol"] == TARGET_SYMBOL)
+        node = explain(target["id"], role="output", derived=derived)
+        out = render_text(node, indent=1)
 
         # AGI itself, produced by the line-11 rule.
         self.assertIn("tax.us.2025.income.agi = 47500  <- tax.us.2025.rule.form1040-line11", out)

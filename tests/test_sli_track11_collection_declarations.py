@@ -1,396 +1,100 @@
-"""Track 11: execute admitted declaration variants over Track 10 sources."""
+"""Track 11: execute admitted declaration variants over Track 10 sources.
+
+Each rewritten declaration is admitted again and read on the reader slice.
+The consumer-first case, where the forward and reference runners disagree,
+is compared with the coordinator in
+``tests/test_sli_track11_declaration_witness.py``.
+"""
 
 from __future__ import annotations
 
-import copy
-import json
-import tempfile
 import unittest
-from pathlib import Path
+from functools import cache
 from typing import Any
 
-from packages.derivation.package_validation import package_instance_checksum, validate_package
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.tax.loader import install_domain_scoped_supersession
-from packages.kernel.act_log import ActLog
-from packages.kernel.facts import facts_of
-from packages.kernel.findings import project
-from packages.kernel.currency import compute_currency
-from packages.derivation.loader import workspace_registry
-from tools.sli_saved_account_evidence import capture, dumps, loads
-from tests.test_sli_track10_saved_account_evidence import (
-    FINANCE, FINANCE_RESULT, FINANCE_RULE, MEMBERSHIP, MEMBERSHIP_RULE, SCHOOL,
-    ROOT, _track10_live_chain,
+from tests.helpers.sli_relationship_chain import (
+    AVAILABLE,
+    AVAILABLE_RULE,
+    EXPECTED,
+    EXPECTED_RULE,
+    FINANCE,
+    FINANCE_RESULT,
+    FINANCE_RULE,
+    MEMBERSHIP_RULE,
+    SCHOOL,
+    Declaration,
+    append_contributed_claim as _append_contributed_claim,
+    corrected_school,
+    current_source_members as _current_source_members,
+    execute_track11 as _execute_track11,
+    reseal_documents as _reseal_documents,
+    reseal_readiness_documents as _reseal_readiness_documents,
+    saved_input_closure as _saved_input_closure,
+    saved_source_closure as _saved_source_closure,
+    track10_documents,
 )
-from tests.test_sli_track8_relationship_evidence import _track6b_generator, _runner_parity
 from tests.support import act
 
-EXPECTED = "demo.sli.track11.financing-expected"
-AVAILABLE = "demo.sli.track11.financing-available"
-EXPECTED_RULE = "demo.rule.sli.track11.financing-expected"
-AVAILABLE_RULE = "demo.rule.sli.track11.financing-available"
-EXPECTED_FAMILY = "demo.family.sli.track11.financing-expected"
-AVAILABLE_FAMILY = "demo.family.sli.track11.financing-available"
+
+@cache
+def _requirement_dropped(reverse: bool) -> Declaration:
+    """The Track 10 package without the finance requirement, admitted once per order."""
+    declaration, acts, _types, _school = track10_documents(equal_pair=True)
+    return _reseal_documents(declaration, acts, reverse=reverse)
 
 
-def _reseal(surface: Any, acts: list[dict[str, Any]], *, reverse: bool) -> tuple[str, ...]:
-    """Change a test-local declaration, then run ordinary package admission."""
-    generator = _track6b_generator()
-    package_path = surface.members / generator.PACKAGE_FILE
-    package = json.loads(package_path.read_text("utf-8"))
-    consumer_path = surface.members / f"{MEMBERSHIP_RULE}.json"
-    consumer = json.loads(consumer_path.read_text("utf-8"))
-    if consumer.get("requires") != [FINANCE_RESULT]:
-        raise AssertionError(f"unexpected Track 10 control declaration: {consumer.get('requires')!r}")
-    consumer["requires"] = []
-    consumer["value"]["value"]["fact_type"] = {"id": SCHOOL, "version": "v1"}
-    consumer_path.write_bytes(generator._bytes(consumer))
-
-    registry_path = surface.members / generator.REGISTRY_FILE
-    registry = json.loads(registry_path.read_text("utf-8"))
-    citizen = next(row for row in registry["citizens"]
-                   if row["id"] == MEMBERSHIP_RULE and row["version"] == "v1")
-    citizen["checksum"] = generator._citizen_checksum(consumer)
-
-    if reverse:
-        package["members"].sort(key=lambda row: 0 if row["id"] == MEMBERSHIP_RULE else 1)
-        package["entrypoints"].sort(key=lambda row: 0 if row["id"] == MEMBERSHIP_RULE else 1)
-    package.pop("package_checksum", None)
-    package["package_checksum"] = package_instance_checksum(package)
-    package_entry = next(row for row in registry["packages"]
-                        if row["id"] == package["id"] and row["version"] == package["version"])
-    package_entry["checksum"] = package["package_checksum"]
-    registry_bytes = generator._bytes(registry)
-    registry_path.write_bytes(registry_bytes)
-    package_path.write_bytes(generator._bytes(package))
-
-    release_path = surface.releases / generator.RELEASE_FILE
-    release = json.loads(release_path.read_text("utf-8"))
-    import hashlib
-    release["package_registry_sha256"] = hashlib.sha256(registry_bytes).hexdigest()
-    release_bytes = generator._bytes(release)
-    release_path.write_bytes(release_bytes)
-    surface.adoption["payload"]["package"]["checksum"] = package["package_checksum"]
-    surface.adoption["payload"]["release"]["checksum"] = hashlib.sha256(release_bytes).hexdigest()
+def _adopt(acts: list[dict[str, Any]], declaration: Declaration) -> None:
+    """Point the log's package adoption at this declaration's checksum."""
     for act_row in acts:
         if act_row.get("kind") == "package-adoption":
-            act_row["payload"]["package"]["checksum"] = package["package_checksum"]
-            act_row["payload"]["release"]["checksum"] = hashlib.sha256(release_bytes).hexdigest()
-
-    corpus: dict[tuple[str, str], dict[str, Any]] = {}
-    for path in surface.members.glob("*.json"):
-        row = json.loads(path.read_text("utf-8"))
-        if isinstance(row, dict) and isinstance(row.get("id"), str) and isinstance(row.get("version"), str):
-            corpus[(row["id"], row["version"])] = row
-    result = validate_package(package, corpus, DerivationSchemas())
-    if not result.ok:
-        raise AssertionError("candidate package admission failed: " + "; ".join(
-            f"{issue.code}: {issue.detail}" for issue in result.issues))
-    return tuple(member["id"] for member in result.resolved_members
-                 if member.get("schema", "").startswith("rule-artifact"))
+            act_row["payload"]["package"]["checksum"] = declaration.package["package_checksum"]
 
 
-def _reseal_readiness_candidate(surface: Any, acts: list[dict[str, Any]], *,
-                                consumer_first: bool) -> tuple[str, ...]:
-    """Add expected/available witnesses using admitted v1 rules and ops."""
-    generator = _track6b_generator()
-    package_path = surface.members / generator.PACKAGE_FILE
-    package = json.loads(package_path.read_text("utf-8"))
-    registry_path = surface.members / generator.REGISTRY_FILE
-    registry = json.loads(registry_path.read_text("utf-8"))
-    bundle_path = surface.members / f"{generator.CLAIM_BUNDLE}.json"
-    bundle = json.loads(bundle_path.read_text("utf-8"))
-    source_types = {row["id"]: row for row in bundle["fact_types"]}
-    witnesses: list[dict[str, Any]] = []
-    for type_id, source_id, title in (
-        (EXPECTED, FINANCE, "Expected synthetic financing member"),
-        (AVAILABLE, FINANCE_RESULT, "Available synthetic financing result"),
-    ):
-        source_type = source_types[source_id]
-        witnesses.append({
-            "schema": "fact-type.v1", "id": type_id, "version": "v1", "title": title,
-            "nature": "determinable", "identity_keys": copy.deepcopy(source_type["identity_keys"]),
-            "value_schema": {"type": "number"}, "supersession": {"policy": "free"},
-        })
-    bundle["fact_types"] = list(bundle["fact_types"]) + witnesses
-    bundle_path.write_bytes(generator._bytes(bundle))
+@cache
+def _readiness_declaration(consumer_first: bool) -> Declaration:
+    """The readiness rewrite of the Track 10 package, admitted once per order.
 
-    expected_rule = generator._reader_rule(EXPECTED_RULE, EXPECTED, subject=FINANCE, value=1)
-    available_rule = generator._reader_rule(
-        AVAILABLE_RULE, AVAILABLE, subject=FINANCE, requires=[FINANCE_RESULT],
-        joined=FINANCE_RESULT, direction="subject_contains_joined",
-        value={
-            "op": "choose",
-            "when": {"op": "categorical_compare", "cmp": "eq",
-                     "left": {"op": "ref", "name": FINANCE_RESULT},
-                     "right": {"op": "ref", "name": FINANCE_RESULT}},
-            "then": 1,
-            "else": {"op": "block", "code": "DEPENDENCY_INVALID"},
-        },
-    )
-    consumer_path = surface.members / f"{MEMBERSHIP_RULE}.json"
-    consumer = json.loads(consumer_path.read_text("utf-8"))
-    consumer["requires"] = [EXPECTED, AVAILABLE]
-    consumer["value"] = {
-        "op": "choose",
-        "when": {"op": "compare", "cmp": "eq",
-                 "left": {"op": "add", "args": [{"op": "collect", "name": EXPECTED,
-                                                       "source_set": EXPECTED_FAMILY}]},
-                 "right": {"op": "add", "args": [{"op": "collect", "name": AVAILABLE,
-                                                        "source_set": AVAILABLE_FAMILY}]}},
-        "then": {"op": "collect_categorical_all_equal", "name": FINANCE_RESULT,
-                 "value": {"op": "category_literal", "fact_type": {"id": SCHOOL, "version": "v1"},
-                           "value": "demo.schooling.same-observation"}},
-        "else": {"op": "block", "code": "DEPENDENCY_INVALID"},
-    }
-    consumer_path.write_bytes(generator._bytes(consumer))
-
-    new_rules = (expected_rule, available_rule)
-    existing_ids = {(row["id"], row["version"]) for row in package["members"]}
-    for rule in new_rules:
-        if (rule["id"], rule["version"]) in existing_ids:
-            raise AssertionError(f"readiness candidate member collision: {rule['id']}")
-        (surface.members / f"{rule['id']}.json").write_bytes(generator._bytes(rule))
-        package["members"].append({"id": rule["id"], "role": "computation",
-                                   "schema": rule["schema"], "version": rule["version"]})
-        entry = {"id": rule["id"], "version": rule["version"]}
-        package["entrypoints"].append(entry)
-    families = (
-        {"schema": "source-family.v1", "id": EXPECTED_FAMILY, "version": "v1",
-         "title": "Synthetic expected financing witness family", "scope": copy.deepcopy(expected_rule["scope"]),
-         "closure_claim": "Contains the expected-witness rows emitted for current financing source claims in this fixture.",
-         "member_predicate": {"fact_type": EXPECTED}, "authorizes_subtotal": EXPECTED},
-        {"schema": "source-family.v1", "id": AVAILABLE_FAMILY, "version": "v1",
-         "title": "Synthetic available financing witness family", "scope": copy.deepcopy(available_rule["scope"]),
-         "closure_claim": "Contains the available-witness rows emitted for financing results in this fixture.",
-         "member_predicate": {"fact_type": AVAILABLE}, "authorizes_subtotal": AVAILABLE},
-    )
-    for family in families:
-        (surface.members / f"{family['id']}.json").write_bytes(generator._bytes(family))
-        package["members"].append({"id": family["id"], "role": "source-family",
-                                   "schema": family["schema"], "version": family["version"]})
-        package["entrypoints"].append({"id": family["id"], "version": family["version"]})
-        registry["citizens"].append({"id": family["id"], "version": family["version"],
-                                     "checksum": generator._citizen_checksum(family)})
-    package["admitted_schemas"] = sorted(set(package["admitted_schemas"]) |
-                                         {"rule-artifact.v1", "source-family.v1"})
-    if not consumer_first:
-        # Put both readiness producers before the consumer in the admitted
-        # declaration sequence. Their meaning and dependencies stay identical.
-        producer_ids = {EXPECTED_RULE, AVAILABLE_RULE}
-        package["members"].sort(key=lambda row: (
-            0 if row["id"] in producer_ids else 2 if row["id"] == MEMBERSHIP_RULE else 1,
-        ))
-        package["entrypoints"].sort(key=lambda row: (
-            0 if row["id"] in producer_ids else 2 if row["id"] == MEMBERSHIP_RULE else 1,
-        ))
-
-    bundle_row = next(row for row in registry["citizens"]
-                      if row["id"] == generator.CLAIM_BUNDLE and row["version"] == "v1")
-    bundle_row["checksum"] = generator._citizen_checksum(bundle)
-    consumer_row = next(row for row in registry["citizens"]
-                        if row["id"] == MEMBERSHIP_RULE and row["version"] == "v1")
-    consumer_row["checksum"] = generator._citizen_checksum(consumer)
-    for rule in new_rules:
-        registry["citizens"].append({"id": rule["id"], "version": rule["version"],
-                                     "checksum": generator._citizen_checksum(rule)})
-    package.pop("package_checksum", None)
-    package["package_checksum"] = package_instance_checksum(package)
-    package_entry = next(row for row in registry["packages"]
-                        if row["id"] == package["id"] and row["version"] == package["version"])
-    package_entry["checksum"] = package["package_checksum"]
-    registry_bytes = generator._bytes(registry)
-    registry_path.write_bytes(registry_bytes)
-    package_path.write_bytes(generator._bytes(package))
-    import hashlib
-    release_path = surface.releases / generator.RELEASE_FILE
-    release = json.loads(release_path.read_text("utf-8"))
-    release["package_registry_sha256"] = hashlib.sha256(registry_bytes).hexdigest()
-    release_bytes = generator._bytes(release)
-    release_path.write_bytes(release_bytes)
-    surface.adoption["payload"]["package"]["checksum"] = package["package_checksum"]
-    surface.adoption["payload"]["release"]["checksum"] = hashlib.sha256(release_bytes).hexdigest()
-    for act_row in acts:
-        if act_row.get("kind") == "package-adoption":
-            act_row["payload"]["package"]["checksum"] = package["package_checksum"]
-            act_row["payload"]["release"]["checksum"] = hashlib.sha256(release_bytes).hexdigest()
-    corpus: dict[tuple[str, str], dict[str, Any]] = {}
-    for path in surface.members.glob("*.json"):
-        row = json.loads(path.read_text("utf-8"))
-        if isinstance(row, dict) and isinstance(row.get("id"), str) and isinstance(row.get("version"), str):
-            corpus[(row["id"], row["version"])] = row
-    result = validate_package(package, corpus, DerivationSchemas())
-    if not result.ok:
-        raise AssertionError("readiness candidate admission failed: " + "; ".join(
-            f"{issue.code}: {issue.detail}" for issue in result.issues))
-    return tuple(member["id"] for member in result.resolved_members
-                 if member.get("schema", "").startswith("rule-artifact"))
+    The declaration does not read the acts; only their adoption checksum
+    follows it.
+    """
+    declaration, acts, _types, _school = track10_documents(equal_pair=True)
+    return _reseal_readiness_documents(declaration, acts, consumer_first=consumer_first)
 
 
-def _current_source_members(acts: list[dict[str, Any]]) -> set[str]:
-    state = project(tuple(copy.deepcopy(row) for row in acts), DerivationSchemas().registry)
-    currency = compute_currency(state)
-    lattice = facts_of(state.fact_state)
-    finance_fact_ids = {fact_id for fact_id, fact in lattice.items() if fact.fact_type_id == FINANCE}
-    return {finding_id for finding_id, finding in state.findings.items()
-            if finding_id in currency.current_finding_ids and finding.get("fact_id") in finance_fact_ids}
+def _prepare_readiness(
+    *, corrected: bool, consumer_first: bool,
+) -> tuple[Declaration, list[dict[str, Any]]]:
+    declaration = _readiness_declaration(consumer_first)
+    _base, acts, _types, school = track10_documents(equal_pair=True)
+    if corrected:
+        correction = corrected_school(school, "track11.readiness")
+        _append_contributed_claim(acts, DerivationSchemas().registry, correction,
+                                  correction["evidence_ids"][0], correction["contribution_id"])
+    _adopt(acts, declaration)
+    return declaration, acts
 
 
-def _source_finance_map(acts: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
-    state = project(tuple(copy.deepcopy(row) for row in acts), DerivationSchemas().registry)
-    currency = compute_currency(state)
-    lattice = facts_of(state.fact_state)
-    return {
-        finding_id: {"fact_id": str(finding["fact_id"]), **dict(lattice[finding["fact_id"]].keys)}
-        for finding_id, finding in state.findings.items()
-        if finding_id in currency.current_finding_ids
-        and finding.get("fact_id") in lattice
-        and lattice[finding["fact_id"]].fact_type_id == FINANCE
-    }
-
-
-def _execute_track11(name: str, acts: list[dict[str, Any]], surface: Any,
-                     resolved_rule_sequence: tuple[str, ...] = ()) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Run actual coordinator and both runners; save under this track's scratch."""
-    helper = __import__("tests.test_sli_track8_relationship_evidence", fromlist=["_track8"])
-    track8 = helper
-    generator = _track6b_generator()
-    scratch = ROOT / "temp" / "track11"
-    scratch.mkdir(parents=True, exist_ok=True)
-    output: dict[str, Any]
-    with tempfile.TemporaryDirectory(prefix=f"track11-{name}-") as raw:
-        authoritative = ActLog(Path(raw) / "authoritative", install_domain_scoped_supersession(workspace_registry()))
-        for act_row in acts:
-            authoritative.append(act_row, expected_revision=act_row["committed_against"])
-        recovered = ActLog(Path(raw) / "authoritative", workspace_registry(), read_only=True).read().acts
-        outcome = live_coordinate_run(
-            WorkspaceCapability(Path(raw) / "workspace"), repo_root=ROOT,
-            authoritative_acts=recovered, workspace_revision=len(recovered),
-            run_scope={"jurisdiction": "us", "year": "2025"},
-            scope_user=generator.USER, request={"schema": "run-request.v1"},
-            run_id=f"demo.track11.{name}", governance_pins=[],
-            surface=track8.generator_surface(surface), output_name=f"{name}.json",
-        )
-        if outcome.refusal is not None or outcome.output_path is None or outcome.publications is None:
-            raise AssertionError(f"Track 11 live coordinator failed: {outcome.refusal!r}")
-        output = json.loads(outcome.output_path.read_text("utf-8"))
-        recovered_rows = [dict(row) for row in recovered]
-        forward, reference = _runner_parity(recovered_rows, surface)
-        source_finance_ids = _current_source_members(recovered_rows)
-        source_finance_map = _source_finance_map(recovered_rows)
-        live_rows = sorted(
-            [(item.finding["symbol"], item.finding.get("value"), item.finding.get("pins"))
-             for item in outcome.publications], key=lambda row: json.dumps(row, sort_keys=True))
-        live_dispositions = [
-            (row.get("artifact_id"), row.get("symbol"), row["disposition"], row.get("finding_id"),
-             row.get("code"), row.get("missing")) for row in output["dispositions"]
-        ]
-        live_dispositions.sort(key=lambda row: json.dumps(row, sort_keys=True))
-        live_matches_forward = live_rows == forward["publications"]
-        live_dispositions_match_forward = live_dispositions == forward["dispositions"]
-        if not live_matches_forward or not live_dispositions_match_forward:
-            raise AssertionError(
-                f"{name}: live coordinator output does not match forward runner "
-                f"(publications={live_matches_forward}, dispositions={live_dispositions_match_forward})"
-            )
-        state = project(tuple(dict(row) for row in recovered), DerivationSchemas().registry)
-        currency = compute_currency(state)
-        lattice = facts_of(state.fact_state)
-        current = {key: row for key, row in state.findings.items() if key in currency.current_finding_ids}
-        keys = {fact_id: {"fact_type_id": fact.fact_type_id, "bindings": dict(fact.keys),
-                          "individuated_by": list(fact.individuated_by)}
-                for fact_id, fact in lattice.items()}
-        evidence = {key: lifecycle.evidence for key, lifecycle in state.evidence.items()}
-        adoption = next(pin for publication in outcome.publications
-                        for pin in publication.finding.get("pins", []) if pin.get("role") == "adoption")
-        saved = capture(
-            run_id=outcome.run_id or "", package=adoption,
-            publications=outcome.publications, dispositions=output["dispositions"],
-            current_findings=current,
-            fact_keys={fact_id: {"fact_type_id": fact.fact_type_id, "bindings": dict(fact.keys),
-                                 "individuated_by": list(fact.individuated_by)}
-                       for fact_id, fact in lattice.items()},
-            evidence_by_id=evidence, selected_producer_ids=(
-                FINANCE_RULE, MEMBERSHIP_RULE, EXPECTED_RULE, AVAILABLE_RULE,
-            ),
-            all_findings=state.findings,
-            displacement_reasons={finding_id: [{"kind": reason.kind, "by": reason.by}
-                                               for reason in reasons]
-                                  for finding_id, reasons in currency.reasons.items()},
-            lineage_acts=[row for row in recovered if row.get("kind") == "finding-retracted"],
-            experiment_metadata={"declaration_order": name, "status": "unadopted"},
-        )
-        save_path = scratch / f"{name}.saved-account.json"
-        save_path.write_bytes(dumps(saved))
-        del outcome
-        del state, current, lattice, evidence, recovered
-    reopened = loads(save_path.read_bytes())
-    path = scratch / f"{name}.execution.json"
-    record = {"forward": forward, "reference": reference, "output": output,
-              "resolved_rule_sequence": list(resolved_rule_sequence),
-              "source_finance_ids": sorted(source_finance_ids),
-              "source_finance_map": source_finance_map,
-              "live_dispositions": live_dispositions,
-              "live_matches_forward": live_matches_forward,
-              "live_dispositions_match_forward": live_dispositions_match_forward,
-              "live_publications": live_rows, "saved": reopened}
-    path.write_text(json.dumps(record, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    return record, forward, reference
-
-
-def _saved_source_closure(saved: dict[str, Any], finding_id: str) -> set[str]:
-    finding = next(row["finding"] for row in saved["publications"]
-                   if row["finding"]["id"] == finding_id)
-    return _saved_input_closure(saved, finding.get("pins", []))
-
-
-def _saved_input_closure(saved: dict[str, Any], pins: list[dict[str, Any]]) -> set[str]:
-    publications = {row["finding"]["id"]: row["finding"] for row in saved["publications"]}
-    support = {row["finding"]["id"] for row in saved["evaluated_support"]}
-    pending = [pin["id"] for pin in pins if pin.get("role") == "input"]
-    visited: set[str] = set()
-    leaves: set[str] = set()
-    while pending:
-        current = pending.pop()
-        if current in visited:
-            continue
-        visited.add(current)
-        if current not in publications:
-            if current in support:
-                leaves.add(current)
-            else:
-                raise AssertionError(f"saved input pin has no publication or evaluated support: {current}")
-            continue
-        finding = publications[current]
-        for pin in finding.get("pins", []):
-            if pin.get("role") != "input":
-                continue
-            target = pin["id"]
-            if target in publications:
-                pending.append(target)
-            elif target in support:
-                leaves.add(target)
-            else:
-                raise AssertionError(f"saved nested input pin has no publication or evaluated support: {target}")
-    return leaves
+def _rule_rows(saved: dict[str, Any], rule_id: str) -> list[dict[str, Any]]:
+    return [row["finding"] for row in saved["publications"]
+            if {"role": "computation", "id": rule_id, "version": "v1"} in row["finding"].get("pins", [])]
 
 
 class Track11CollectionDeclarations(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Admit the shared packages before the timed calls. Each case copies its acts."""
+        track10_documents(equal_pair=True)
+        for order in (True, False):
+            _requirement_dropped(order)
+            _readiness_declaration(order)
+
     def test_removing_requires_preserves_only_actual_results_in_both_orders(self) -> None:
         # Track 10's control uses two finance rows for each of A and B.  Values
         # differ after the shared schooling correction; expected membership is
         # established from current source claims, independently of publications.
-        surface, acts, _types, school = _track10_live_chain(equal_pair=True)
-        correction = dict(school)
-        correction.update({
-            "id": "demo.finding.track11.school.shared.corrected",
-            "value": "demo.schooling.corrected-observation",
-            "evidence_ids": ["demo.evidence.track11.school.shared.corrected"],
-            "contribution_id": "demo.contribution.track11.school.shared.corrected",
-        })
-        from tests.test_sli_track10_saved_account_evidence import _append_contributed_claim
+        declaration, acts, _types, school = track10_documents(equal_pair=True)
+        correction = corrected_school(school, "track11")
         _append_contributed_claim(acts, DerivationSchemas().registry, correction,
                                   correction["evidence_ids"][0], correction["contribution_id"])
         expected_finance = _current_source_members(acts)
@@ -398,7 +102,7 @@ class Track11CollectionDeclarations(unittest.TestCase):
 
         # Run the unchanged required-source declaration as the actual control.
         control, control_forward, control_reference = _execute_track11(
-            "track11-required-control", acts, surface,
+            "track11-required-control", acts, declaration,
         )
         self.assertEqual(control_forward, control_reference)
         control_blocked = [row for row in control["saved"]["recorded_blocked_dependencies"]
@@ -411,18 +115,17 @@ class Track11CollectionDeclarations(unittest.TestCase):
         observed: list[tuple[str, set[str], set[str], set[str]]] = []
         execution_orders: list[tuple[str, ...]] = []
         for reverse, label in ((False, "track11-consumer-last"), (True, "track11-consumer-first")):
-            variant_surface, variant_acts, _types, variant_school = _track10_live_chain(equal_pair=True)
+            _base, variant_acts, _types, variant_school = track10_documents(equal_pair=True)
             variant_correction = dict(variant_school)
             variant_correction.update(correction)
             _append_contributed_claim(variant_acts, DerivationSchemas().registry, variant_correction,
                                       variant_correction["evidence_ids"][0], variant_correction["contribution_id"])
-            ordered_ids = _reseal(variant_surface, variant_acts, reverse=reverse)
-            relevant_order = tuple(item for item in ordered_ids if item in {FINANCE_RULE, MEMBERSHIP_RULE})
+            variant = _requirement_dropped(reverse)
+            _adopt(variant_acts, variant)
+            relevant_order = tuple(item for item in variant.rule_sequence if item in {FINANCE_RULE, MEMBERSHIP_RULE})
             execution_orders.append(relevant_order)
-            record, forward, reference = _execute_track11(label, variant_acts, variant_surface, ordered_ids)
+            record, forward, reference = _execute_track11(label, variant_acts, variant)
             saved = record["saved"]
-            self.assertTrue(record["live_matches_forward"])
-            self.assertTrue(record["live_dispositions_match_forward"])
             self.assertEqual(set(record["source_finance_ids"]), expected_finance)
             publications = [row["finding"] for row in saved["publications"]]
             finance_outputs = [row for row in publications if {"role": "computation", "id": FINANCE_RULE,
@@ -457,7 +160,7 @@ class Track11CollectionDeclarations(unittest.TestCase):
                             "the two package variants must alter actual resolved rule order")
 
     def test_available_subset_does_not_prove_expected_financing_membership(self) -> None:
-        surface, acts, _types, _school = _track10_live_chain(equal_pair=True)
+        _base, acts, _types, _school = track10_documents(equal_pair=True)
         # The two independent-school financing rows for A/B remain current but
         # their producer cannot publish after the schooling source is retracted.
         # C's only financing claim is itself retracted, leaving an empty source
@@ -468,8 +171,9 @@ class Track11CollectionDeclarations(unittest.TestCase):
         acts.append(act(len(acts), "finding-retracted", {
             "finding_id": "demo.finding.track10.financing.3",
         }))
-        ordered_ids = _reseal(surface, acts, reverse=False)
-        record, forward, reference = _execute_track11("track11-partial-and-empty", acts, surface, ordered_ids)
+        declaration = _requirement_dropped(False)
+        _adopt(acts, declaration)
+        record, forward, reference = _execute_track11("track11-partial-and-empty", acts, declaration)
         saved = record["saved"]
         self.assertEqual(forward, reference)
         expected_finance = set(record["source_finance_ids"])
@@ -503,28 +207,6 @@ class Track11CollectionDeclarations(unittest.TestCase):
         self.assertEqual({missing for row in c_block for missing in row.get("missing", [])}, {FINANCE_RESULT})
 
     def test_numeric_expected_and_available_witnesses_preserve_expected_members(self) -> None:
-        from tests.test_sli_track10_saved_account_evidence import _append_contributed_claim
-
-        def prepare(*, corrected: bool, consumer_first: bool) -> tuple[Any, list[dict[str, Any]], tuple[str, ...]]:
-            surface, acts, _types, school = _track10_live_chain(equal_pair=True)
-            if corrected:
-                correction = dict(school)
-                correction.update({
-                    "id": "demo.finding.track11.readiness.school.shared.corrected",
-                    "value": "demo.schooling.corrected-observation",
-                    "evidence_ids": ["demo.evidence.track11.readiness.school.shared.corrected"],
-                    "contribution_id": "demo.contribution.track11.readiness.school.shared.corrected",
-                })
-                _append_contributed_claim(acts, DerivationSchemas().registry, correction,
-                                          correction["evidence_ids"][0], correction["contribution_id"])
-            return surface, acts, _reseal_readiness_candidate(surface, acts,
-                                                               consumer_first=consumer_first)
-
-        def rule_rows(saved: dict[str, Any], rule_id: str) -> list[dict[str, Any]]:
-            return [row["finding"] for row in saved["publications"]
-                    if {"role": "computation", "id": rule_id, "version": "v1"}
-                    in row["finding"].get("pins", [])]
-
         def assert_positive(record: dict[str, Any], borrowing: str,
                             value: str) -> dict[str, Any]:
             saved = record["saved"]
@@ -541,11 +223,11 @@ class Track11CollectionDeclarations(unittest.TestCase):
                                  {key: val for key, val in source_map[finding_id].items()
                                   if key != "fact_id"})
 
-            finance_rows = [row for row in rule_rows(saved, FINANCE_RULE)
+            finance_rows = [row for row in _rule_rows(saved, FINANCE_RULE)
                             if any(pin.get("id") in source_ids for pin in row.get("pins", []))]
-            expected_rows = [row for row in rule_rows(saved, EXPECTED_RULE)
+            expected_rows = [row for row in _rule_rows(saved, EXPECTED_RULE)
                              if any(pin.get("id") in source_ids for pin in row.get("pins", []))]
-            available_rows = [row for row in rule_rows(saved, AVAILABLE_RULE)
+            available_rows = [row for row in _rule_rows(saved, AVAILABLE_RULE)
                               if any(pin.get("id") in source_ids for pin in row.get("pins", []))]
             self.assertEqual((len(finance_rows), len(expected_rows), len(available_rows)),
                              (len(source_ids), len(source_ids), len(source_ids)))
@@ -580,7 +262,7 @@ class Track11CollectionDeclarations(unittest.TestCase):
                                     if any(pin.get("id") in raw_source for pin in item.get("pins", []))}
                 self.assertEqual(direct, raw_source | matching_finance)
 
-            consumer = next(row for row in rule_rows(saved, MEMBERSHIP_RULE)
+            consumer = next(row for row in _rule_rows(saved, MEMBERSHIP_RULE)
                             if f"borrowing={borrowing}" in row["symbol"])
             member_source = next(pin["id"] for pin in consumer.get("pins", [])
                                  if pin.get("role") == "input"
@@ -599,40 +281,34 @@ class Track11CollectionDeclarations(unittest.TestCase):
                              {member_source, *source_ids, *school_ids})
             return consumer
 
-        equal_surface, equal_acts, equal_order = prepare(corrected=False, consumer_first=True)
+        equal_declaration, equal_acts = _prepare_readiness(corrected=False, consumer_first=True)
         equal, equal_forward, equal_reference = _execute_track11(
-            "track11-readiness-equal", equal_acts, equal_surface, equal_order,
+            "track11-readiness-equal", equal_acts, equal_declaration,
         )
         self.assertEqual(equal_forward, equal_reference)
-        self.assertTrue(equal["live_matches_forward"])
-        self.assertTrue(equal["live_dispositions_match_forward"])
         self.assertEqual(set(equal["source_finance_ids"]), _current_source_members(equal_acts))
-        self.assertEqual(len(rule_rows(equal["saved"], EXPECTED_RULE)), 5)
-        self.assertEqual(len(rule_rows(equal["saved"], AVAILABLE_RULE)), 5)
+        self.assertEqual(len(_rule_rows(equal["saved"], EXPECTED_RULE)), 5)
+        self.assertEqual(len(_rule_rows(equal["saved"], AVAILABLE_RULE)), 5)
         equal_a = assert_positive(equal, "demo.track8.borrowing.a", "true")
         equal_b = assert_positive(equal, "demo.track8.borrowing.b", "true")
         equal_c = assert_positive(equal, "demo.track10.borrowing.c", "true")
 
-        corrected_first_surface, corrected_first_acts, corrected_first_order = prepare(
+        corrected_first_declaration, corrected_first_acts = _prepare_readiness(
             corrected=True, consumer_first=True)
         corrected_first, first_forward, first_reference = _execute_track11(
-            "track11-readiness-corrected-consumer-first", corrected_first_acts,
-            corrected_first_surface, corrected_first_order,
+            "track11-readiness-corrected-consumer-first", corrected_first_acts, corrected_first_declaration,
         )
         self.assertEqual(first_forward, first_reference)
-        self.assertTrue(corrected_first["live_matches_forward"])
         corrected_first_a = assert_positive(corrected_first, "demo.track8.borrowing.a", "false")
         corrected_first_b = assert_positive(corrected_first, "demo.track8.borrowing.b", "false")
         corrected_first_c = assert_positive(corrected_first, "demo.track10.borrowing.c", "true")
 
-        corrected_last_surface, corrected_last_acts, corrected_last_order = prepare(
+        corrected_last_declaration, corrected_last_acts = _prepare_readiness(
             corrected=True, consumer_first=False)
         corrected_last, last_forward, last_reference = _execute_track11(
-            "track11-readiness-corrected-producer-first", corrected_last_acts,
-            corrected_last_surface, corrected_last_order,
+            "track11-readiness-corrected-producer-first", corrected_last_acts, corrected_last_declaration,
         )
         self.assertEqual(last_forward, last_reference)
-        self.assertTrue(corrected_last["live_matches_forward"])
         corrected_last_a = assert_positive(corrected_last, "demo.track8.borrowing.a", "false")
         corrected_last_b = assert_positive(corrected_last, "demo.track8.borrowing.b", "false")
         corrected_last_c = assert_positive(corrected_last, "demo.track10.borrowing.c", "true")
@@ -656,8 +332,7 @@ class Track11CollectionDeclarations(unittest.TestCase):
         })
         corrected_last_acts.append(retract_shared)
         retracted, retract_forward, retract_reference = _execute_track11(
-            "track11-readiness-shared-retracted", corrected_last_acts,
-            corrected_last_surface, corrected_last_order,
+            "track11-readiness-shared-retracted", corrected_last_acts, corrected_last_declaration,
         )
         self.assertEqual(retract_forward, retract_reference)
         retracted_c = assert_positive(retracted, "demo.track10.borrowing.c", "true")
@@ -670,16 +345,16 @@ class Track11CollectionDeclarations(unittest.TestCase):
             self.assertEqual((blocked["code"], blocked["missing"]), ("DEPENDENCY_INVALID", []))
             source_ids = {finding_id for finding_id, keys in retracted["source_finance_map"].items()
                           if keys.get("borrowing") == borrowing}
-            expected_for_subject = {row["id"] for row in rule_rows(retracted["saved"], EXPECTED_RULE)
+            expected_for_subject = {row["id"] for row in _rule_rows(retracted["saved"], EXPECTED_RULE)
                                     if any(pin.get("id") in source_ids for pin in row.get("pins", []))}
-            available_for_subject = {row["id"] for row in rule_rows(retracted["saved"], AVAILABLE_RULE)
+            available_for_subject = {row["id"] for row in _rule_rows(retracted["saved"], AVAILABLE_RULE)
                                      if any(pin.get("id") in source_ids for pin in row.get("pins", []))}
             membership_source = next(pin["id"] for pin in blocked["pins"]
                                      if pin.get("role") == "input"
                                      and pin["id"].startswith("demo.finding.track10.membership."))
             direct_ids = {pin["id"] for pin in blocked["pins"] if pin.get("role") == "input"}
             self.assertEqual(direct_ids, {membership_source, *expected_for_subject, *available_for_subject})
-            self.assertFalse(direct_ids & {row["id"] for row in rule_rows(retracted["saved"], FINANCE_RULE)})
+            self.assertFalse(direct_ids & {row["id"] for row in _rule_rows(retracted["saved"], FINANCE_RULE)})
             situations = {retracted["source_finance_map"][item]["situation"] for item in source_ids}
             support_rows = {row["finding"]["id"]: row for row in retracted["saved"]["evaluated_support"]}
             schools = {finding_id for finding_id, row in support_rows.items()
@@ -691,13 +366,13 @@ class Track11CollectionDeclarations(unittest.TestCase):
                          {pin["id"] for row in retracted["saved"]["publications"]
                           for pin in row["finding"].get("pins", []) if pin.get("role") == "input"})
 
-        partial_surface, partial_acts, partial_order = prepare(corrected=False, consumer_first=False)
+    def test_partial_and_empty_readiness_sources_block_without_proving_membership(self) -> None:
+        partial_declaration, partial_acts = _prepare_readiness(corrected=False, consumer_first=False)
         partial_acts.append(act(len(partial_acts), "finding-retracted", {
             "finding_id": "demo.finding.track10.school.independent",
         }))
         partial, partial_forward, partial_reference = _execute_track11(
-            "track11-readiness-independent-school-retracted", partial_acts,
-            partial_surface, partial_order,
+            "track11-readiness-independent-school-retracted", partial_acts, partial_declaration,
         )
         self.assertEqual(partial_forward, partial_reference)
         partial_blocked = [row for row in partial["saved"]["recorded_blocked_dependencies"]
@@ -711,17 +386,17 @@ class Track11CollectionDeclarations(unittest.TestCase):
             self.assertTrue(pins)
             input_ids = {pin["id"] for pin in pins}
             self.assertNotIn("demo.finding.track10.school.independent", input_ids)
-            self.assertEqual(len(input_ids & {row["id"] for row in rule_rows(partial["saved"], EXPECTED_RULE)}), 2)
-            self.assertEqual(len(input_ids & {row["id"] for row in rule_rows(partial["saved"], AVAILABLE_RULE)}), 1)
-            self.assertFalse(input_ids & {row["id"] for row in rule_rows(partial["saved"], FINANCE_RULE)})
+            self.assertEqual(len(input_ids & {row["id"] for row in _rule_rows(partial["saved"], EXPECTED_RULE)}), 2)
+            self.assertEqual(len(input_ids & {row["id"] for row in _rule_rows(partial["saved"], AVAILABLE_RULE)}), 1)
+            self.assertFalse(input_ids & {row["id"] for row in _rule_rows(partial["saved"], FINANCE_RULE)})
             self.assertTrue(input_ids & support_ids)
             source_ids = {finding_id for finding_id, keys in partial["source_finance_map"].items()
                           if keys.get("borrowing") == borrowing}
             member_source = next(pin["id"] for pin in pins
                                  if pin["id"].startswith("demo.finding.track10.membership."))
-            expected_for_subject = {row["id"] for row in rule_rows(partial["saved"], EXPECTED_RULE)
+            expected_for_subject = {row["id"] for row in _rule_rows(partial["saved"], EXPECTED_RULE)
                                     if any(pin.get("id") in source_ids for pin in row.get("pins", []))}
-            available_for_subject = {row["id"] for row in rule_rows(partial["saved"], AVAILABLE_RULE)
+            available_for_subject = {row["id"] for row in _rule_rows(partial["saved"], AVAILABLE_RULE)
                                      if any(pin.get("id") in source_ids for pin in row.get("pins", []))}
             self.assertEqual(input_ids, {member_source, *expected_for_subject, *available_for_subject})
             situations = {partial["source_finance_map"][finding_id]["situation"] for finding_id in source_ids}
@@ -735,12 +410,12 @@ class Track11CollectionDeclarations(unittest.TestCase):
         self.assertEqual((c_block["code"], c_block["missing"]),
                          ("DEPENDENCY_ABSENT", [AVAILABLE]))
 
-        empty_surface, empty_acts, empty_order = prepare(corrected=False, consumer_first=False)
+        empty_declaration, empty_acts = _prepare_readiness(corrected=False, consumer_first=False)
         empty_acts.append(act(len(empty_acts), "finding-retracted", {
             "finding_id": "demo.finding.track10.financing.3",
         }))
         empty, empty_forward, empty_reference = _execute_track11(
-            "track11-readiness-empty-c", empty_acts, empty_surface, empty_order,
+            "track11-readiness-empty-c", empty_acts, empty_declaration,
         )
         self.assertEqual(empty_forward, empty_reference)
         c_block = next(row for row in empty["saved"]["recorded_blocked_dependencies"]
@@ -772,6 +447,7 @@ class Track11CollectionDeclarations(unittest.TestCase):
                 self.assertEqual(len(source_pins), 2)
                 self.assertTrue(any(item.startswith("demo.finding.track10.financing.") for item in source_pins))
                 self.assertTrue(source_pins.issubset(support_ids))
+
 
 
 if __name__ == "__main__":

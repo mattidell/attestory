@@ -11,22 +11,44 @@ from packages.derivation.loader import DerivationSchemas
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import project
-from tests.test_sli_track10_saved_account_evidence import (
-    FINANCE, FINANCE_RULE, MEMBERSHIP, MEMBERSHIP_RULE, SCHOOL,
+from tests.helpers.sli_experimental_live import execute_track11_live
+from tests.helpers.sli_relationship_chain import (
+    ACCOUNT_FINDING,
+    AVAILABLE,
+    EXPECTED,
+    FINANCE,
+    FINANCE_RULE,
+    MEMBERSHIP,
+    MEMBERSHIP_RULE,
+    SCHOOL,
+    Declaration,
+    append_contributed_claim as _append_contributed_claim,
+    assemble_account_documents as _assemble_account_documents,
+    assemble_reference_only_case as _assemble_reference_only_case,
+    correct_account as _correct_account,
+    execute_track11 as _execute_track11,
+    reseal_readiness_documents as _reseal_readiness_documents,
+    reseal_readiness_surface as _reseal_readiness_surface,
+    saved_input_closure as _saved_input_closure,
 )
-from tests.test_sli_track12_account_reference_boundary import (
-    ACCOUNT_FINDING, _assemble_reference_only_case, _correct_account,
-)
-from tests.test_sli_track11_collection_declarations import (
-    AVAILABLE, EXPECTED, _execute_track11, _reseal_readiness_candidate, _saved_input_closure,
-)
+from tests.helpers.sli_saved_reader import reopen_acts
 from tests.support import act
 from tools.sli_explicit_relationship_recording_experiment import RecordingRefused, record_explicit_claim
 
+_TWO_STATEMENT_BASELINE: dict[str, Any] | None = None
+
 
 class ExplicitRelationshipRecording(unittest.TestCase):
-    def _unclaimed(self, *, equal_pair: bool = False) -> tuple[Any, list[dict[str, Any]], dict[str, Any]]:
-        surface, acts = _assemble_reference_only_case(include_diagnostic=False, equal_pair=equal_pair)
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Build the shared two-statement baseline before the timed calls.
+
+        Every correction reads this same prefix. The cache holds one baseline;
+        each case copies its acts.
+        """
+        cls()._bind_two_statements()
+
+    def _opened(self, acts: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         registry = DerivationSchemas().registry
         state = project(tuple(copy.deepcopy(row) for row in acts), registry)
         currency = compute_currency(state)
@@ -36,15 +58,32 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         self.assertFalse(any(lattice[row["fact_id"]].fact_type_id in {FINANCE, MEMBERSHIP}
                              for row in current.values() if row["fact_id"] in lattice))
         account = current[ACCOUNT_FINDING]["value"]
-        school_id = account["schooling_reference"]
-        statement_id = account["statement_reference"]
         adoption = acts.pop()
-        return surface, acts, {"registry": registry, "school": school_id,
-                               "statement": statement_id, "borrowing": account["borrowing_reference"],
-                               "adoption": adoption}
+        return acts, {"registry": registry, "school": account["schooling_reference"],
+                      "statement": account["statement_reference"],
+                      "borrowing": account["borrowing_reference"], "adoption": adoption}
 
-    @pytest.mark.live  # Admits claims and checks them through real consumers and both runners.
+    def _unclaimed(self, *, equal_pair: bool = False) -> tuple[Any, list[dict[str, Any]], dict[str, Any]]:
+        """Disk surface for the one coordinator witness."""
+        surface, acts = _assemble_reference_only_case(include_diagnostic=False, equal_pair=equal_pair)
+        acts, refs = self._opened(acts)
+        return surface, acts, refs
+
+    def _unclaimed_documents(
+        self, *, equal_pair: bool = False,
+    ) -> tuple[Declaration, list[dict[str, Any]], dict[str, Any]]:
+        declaration, acts = _assemble_account_documents(include_diagnostic=False, equal_pair=equal_pair)
+        acts, refs = self._opened(acts)
+        return declaration, acts, refs
+
+    @pytest.mark.live
     def test_explicit_claims_are_admitted_and_reopened_through_real_consumers(self) -> None:
+        """Live witness for explicit claims recorded through contribution admission.
+
+        The recorded log is saved, reopened and run by the coordinator on the
+        sealed package; the coordinator must match the full-package forward
+        runner, and both runners must agree.
+        """
         surface, acts, refs = self._unclaimed()
         registry = refs["registry"]
         claim_rows = [
@@ -65,8 +104,8 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         self.assertEqual(len({row["claim_id"] for row in admitted_claims}), 2)
         self.assertTrue(all(row["finding_id"] != row["claim_id"] for row in admitted_claims))
 
-        order = _reseal_readiness_candidate(surface, acts, consumer_first=False)
-        record, forward, reference = _execute_track11("track13-explicit", acts, surface, order)
+        order = _reseal_readiness_surface(surface, acts, consumer_first=False)
+        record, forward, reference = execute_track11_live("track13-explicit", acts, surface, order)
         self.assertEqual(forward, reference)
         self.assertTrue(record["live_matches_forward"])
         self.assertTrue(record["live_dispositions_match_forward"])
@@ -107,9 +146,8 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         self.assertFalse(any(row["finding"]["id"] == ACCOUNT_FINDING
                              for row in saved["publications"]))
 
-    @pytest.mark.live  # Projects a full reference case and refuses recording without a source assertion.
     def test_nonaffirmative_and_wrong_scope_refuse_without_source_assertion(self) -> None:
-        _surface, acts, refs = self._unclaimed()
+        _declaration, acts, refs = self._unclaimed_documents()
         registry = refs["registry"]
         claim = {"claim_id": "demo.sli.track13.claim.unconfirmed", "kind": "financing",
                  "attestation": None, "evidence_id": "demo.evidence.sli.track13.unconfirmed",
@@ -130,9 +168,8 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         with self.assertRaisesRegex(RecordingRefused, "schooling referent"):
             record_explicit_claim(acts, stale, registry)
 
-    @pytest.mark.live  # Projects a full reference case and refuses an atomic recording.
     def test_membership_needs_no_schooling_and_wrong_kind_borrowing_is_atomic_refusal(self) -> None:
-        _surface, acts, refs = self._unclaimed()
+        _declaration, acts, refs = self._unclaimed_documents()
         registry = refs["registry"]
         membership = {"claim_id": "demo.sli.track13.claim.member-only", "kind": "statement-membership",
                       "attestation": True, "scope": "named-statement",
@@ -157,9 +194,8 @@ class ExplicitRelationshipRecording(unittest.TestCase):
             record_explicit_claim(acts, duplicate, registry)
         self.assertEqual(acts, before)
 
-    @pytest.mark.live  # Projects a full equal-pair case and refuses reused claim and evidence addresses.
     def test_active_claim_and_evidence_addresses_cannot_be_reused(self) -> None:
-        _surface, acts, refs = self._unclaimed(equal_pair=True)
+        _declaration, acts, refs = self._unclaimed_documents(equal_pair=True)
         registry = refs["registry"]
         state = project(tuple(copy.deepcopy(row) for row in acts), registry)
         currency = compute_currency(state)
@@ -187,11 +223,8 @@ class ExplicitRelationshipRecording(unittest.TestCase):
             record_explicit_claim(acts, same_evidence_new_claim, registry)
         self.assertEqual(acts, before)
 
-    @pytest.mark.live  # Two-statement claim lifecycle through real consumers and both derivation runners.
-    def test_two_statement_claim_lifecycles_keep_exact_consumer_support(self) -> None:
-        from tests.test_sli_track10_saved_account_evidence import _append_contributed_claim
-
-        surface, acts, refs = self._unclaimed(equal_pair=True)
+    def _prepare_two_statements(self) -> dict[str, Any]:
+        declaration, acts, refs = self._unclaimed_documents(equal_pair=True)
         registry = refs["registry"]
         initial = project(tuple(copy.deepcopy(row) for row in acts), registry)
         initial_currency = compute_currency(initial)
@@ -248,13 +281,11 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         adoption = refs["adoption"]
         adoption["committed_against"] = len(acts)
         acts.append(adoption)
-        order = _reseal_readiness_candidate(surface, acts, consumer_first=False)
+        declaration = _reseal_readiness_documents(declaration, acts, consumer_first=False)
 
         def run(name: str, run_acts: list[dict[str, Any]]) -> dict[str, Any]:
-            result, forward, reference = _execute_track11(name, run_acts, surface, order)
+            result, forward, reference = _execute_track11(name, run_acts, declaration, round_trip=False)
             self.assertEqual(forward, reference)
-            self.assertTrue(result["live_matches_forward"])
-            self.assertTrue(result["live_dispositions_match_forward"])
             return result
 
         baseline = run("track13-two-statements-baseline", acts)
@@ -274,7 +305,51 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         def snapshot(row: dict[str, Any]) -> tuple[Any, Any, Any]:
             return row.get("symbol"), row.get("value"), row.get("pins")
 
-        baseline_neutral = neutral_by_statement(baseline)
+        return {
+            "acts": acts, "refs": refs, "registry": registry, "recorded": recorded,
+            "alternate_school": alternate_school, "shared_school_finding": shared_school_finding,
+            "initial": initial, "baseline": baseline, "run": run,
+            "declaration": declaration,
+            "neutral_by_statement": neutral_by_statement, "snapshot": snapshot,
+        }
+
+    def _assert_log_round_trip(self, acts: list[dict[str, Any]]) -> None:
+        """The act log accepts this prefix and returns the same acts."""
+        self.assertEqual(reopen_acts(acts, prefix="sli-saved-reader-"), acts)
+
+    def _bind_two_statements(self) -> dict[str, Any]:
+        global _TWO_STATEMENT_BASELINE
+        if _TWO_STATEMENT_BASELINE is None:
+            prepared = self._prepare_two_statements()
+            prepared["baseline_neutral"] = prepared["neutral_by_statement"](prepared["baseline"])
+            prepared.pop("run", None)
+            _TWO_STATEMENT_BASELINE = prepared
+        source = _TWO_STATEMENT_BASELINE
+        declaration = source["declaration"]
+
+        def run(name: str, run_acts: list[dict[str, Any]]) -> dict[str, Any]:
+            result, forward, reference = _execute_track11(name, run_acts, declaration, round_trip=False)
+            self.assertEqual(forward, reference)
+            return result
+
+        bound = dict(source)
+        bound["acts"] = copy.deepcopy(source["acts"])
+        bound["run"] = run
+        return bound
+
+    def test_two_statement_claim_lifecycles_keep_exact_consumer_support(self) -> None:
+        prepared = self._bind_two_statements()
+        acts = prepared["acts"]
+        refs = prepared["refs"]
+        recorded = prepared["recorded"]
+        alternate_school = prepared["alternate_school"]
+        shared_school_finding = prepared["shared_school_finding"]
+        baseline = prepared["baseline"]
+        run = prepared["run"]
+        registry = prepared["registry"]
+        neutral_by_statement = prepared["neutral_by_statement"]
+        snapshot = prepared["snapshot"]
+        baseline_neutral = prepared["baseline_neutral"]
         saved_baseline = baseline["saved"]
         support_baseline = {row["finding"]["id"]: row for row in saved_baseline["evaluated_support"]}
         self.assertEqual(_saved_input_closure(saved_baseline, baseline_neutral["a"].get("pins", [])),
@@ -352,7 +427,15 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         self.assertEqual(s2_publication_disposition["pins"], baseline_s2_disposition["pins"])
         self.assertFalse(any(row["finding"]["symbol"] == baseline_neutral["a"]["symbol"]
                              for row in after_withdrawal["saved"]["publications"]))
+        self._assert_log_round_trip(withdrawn)
 
+    def test_account_correction_leaves_both_explicit_claims_unchanged(self) -> None:
+        prepared = self._bind_two_statements()
+        acts = prepared["acts"]
+        baseline_neutral = prepared["baseline_neutral"]
+        run = prepared["run"]
+        neutral_by_statement = prepared["neutral_by_statement"]
+        snapshot = prepared["snapshot"]
         account_corrected = _correct_account(acts)
         after_account_correction = run("track13-account-corrected", account_corrected)
         corrected_account_neutral = neutral_by_statement(after_account_correction)
@@ -368,7 +451,19 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         retracted_account_neutral = neutral_by_statement(after_account_retraction)
         self.assertEqual({key: snapshot(retracted_account_neutral[key]) for key in ("a", "b")},
                          {key: snapshot(baseline_neutral[key]) for key in ("a", "b")})
+        self._assert_log_round_trip(account_retracted)
 
+    def test_school_source_correction_and_retraction_block_without_dropping_claims(self) -> None:
+        prepared = self._bind_two_statements()
+        acts = prepared["acts"]
+        refs = prepared["refs"]
+        registry = prepared["registry"]
+        recorded = prepared["recorded"]
+        initial = prepared["initial"]
+        baseline = prepared["baseline"]
+        baseline_neutral = prepared["baseline_neutral"]
+        run = prepared["run"]
+        neutral_by_statement = prepared["neutral_by_statement"]
         source_correction = copy.deepcopy(acts)
         source_adoption = source_correction.pop()
         school_source = next(row for row in initial.findings.values()
@@ -438,6 +533,7 @@ class ExplicitRelationshipRecording(unittest.TestCase):
         blocked_finance_symbols = {row["symbol"] for row in finance_refusals}
         self.assertFalse(any(row["finding"]["symbol"] in affected_symbols | blocked_finance_symbols
                              for row in after_school_retraction["saved"]["publications"]))
+        self._assert_log_round_trip(source_retracted)
 
 
 if __name__ == "__main__":

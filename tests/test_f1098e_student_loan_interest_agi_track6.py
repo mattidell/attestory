@@ -1,41 +1,30 @@
-"""Track 6: the ten synthetic end-to-end disposition-path models
-(integration-surface artifact 6) and presentation-model probes for the
-Form 1098-E Student Loan Interest Deduction / AGI milestone.
+"""Track 6: the ten synthetic end-to-end disposition paths for Form 1098-E
+and adjusted gross income.
 
-Closes ``docs/phases/engine-breadth/milestones/f1098e-student-loan-interest-agi.md``
-Track 0's ``PENDING`` "Integration surface" row: every path here is *run*
-through the real coordinator (``live_coordinate_run``) against the current
-core (``tests/core_v1.py``). A return recorded the way the removed core asked
-is upgraded and completed first (``tests/helpers/current_core_upgrade.py``).
+Paths (a)-(d) and (f)-(j) read the worksheet slice, including Form 1040
+lines 10, 11a and 11b and the Schedule 1 attachment. A return recorded the
+way the removed core asked is upgraded and completed first
+(``tests/helpers/current_core_upgrade.py``). Path (e) stays at kernel
+admission: a checked box 2 is refused before a run.
 
-Paths (a)-(i) are the nine disposition paths named in artifact 6's own
-"Synthetic end-to-end models required" paragraph. Path (j) is the tenth
-case the foreman chartered on review of Track 3: a multi-statement family
-whose two statements *disagree* on a per-statement universal eligibility
-witness, exercising the known ``packages/derivation/marshal.py`` unkeyed-ref
-limitation Track 3 carried forward, live, for the first time.
+Paths (a)-(i) are the nine disposition paths named in artifact 6. Path (j)
+is the multi-statement disagreement the foreman chartered on review of
+Track 3.
 """
 
 from __future__ import annotations
 
-import json
 import unittest
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.production_resolver import PublicationSurface
-from packages.kernel.findings import FindingModelError
-from packages.tax.loader import TAX_CONTENT_DIR
+from packages.derivation.presentation_projection import validate_presentation_model
+from packages.kernel.findings import FindingModelError, project
+from packages.tax.loader import tax_registry
 from tests.test_form1099g_box1_schedule1_line7 import _act, _attested, _disposition, _published_numeric
 from tests.test_ssa1099_benefits_line6_track2 import _ssa_acts
+from tests.helpers.sli_worksheet import run_worksheet
 from tests import core_v1
 
-ROOT = Path(__file__).resolve().parent.parent
-CONTENT = TAX_CONTENT_DIR
-FIXTURES = ROOT / "packages" / "sample_data" / "f1098e_student_loan_interest_track6"
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 SCOPE_KEY = {"tax-year": "2025", "subject": "demo.primary"}
@@ -78,11 +67,6 @@ SECTIONS = ("line-10", "line-11a", "line-11b", "line-sch1-21")
 
 def _load(name: str) -> dict[str, Any]:
     return core_v1.load_content(name)
-
-
-def _surface() -> PublicationSurface:
-    """The current publication surface. The v28 fixture surface is gone."""
-    return core_v1.SURFACE
 
 
 def _load_fixture_adoption() -> dict[str, object]:
@@ -291,32 +275,15 @@ def _renumber(acts: list[dict[str, object]]) -> list[dict[str, object]]:
     return acts
 
 
-def execute(
-    acts: list[dict[str, object]], run_id: str
-) -> tuple[dict[str, Any], dict[str, Any] | None, str | None]:
-    acts = _finished(acts, run_id)
-    with TemporaryDirectory() as tmp:
-        result = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "L"),
-            repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
-            run_scope=SCOPE,
-            scope_user=USER,
-            request={"schema": "run-request.v1"},
-            run_id=run_id,
-            governance_pins=[],
-            surface=_surface(),
-            output_name="out.json",
-        )
-        if result.refusal is not None:
-            return {}, None, str(result.refusal)
-        assert result.output_path is not None and result.presentation_path is not None
-        return (
-            json.loads(result.output_path.read_text("utf-8")),
-            json.loads(result.presentation_path.read_text("utf-8")),
-            None,
-        )
+def execute(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run the finished return on the worksheet slice and return its model.
+
+    A slice has no refusal path. A coordinator refusal fails every student-loan
+    live witness (``tests/helpers/sli_live.py::run_live``).
+    """
+    finished = _finished(acts, run_id)
+    outcome = run_worksheet(tuple(finished), run_id, subject_id=USER, downstream=True)
+    return {"dispositions": list(outcome.forward.dispositions)}, outcome.model
 
 
 def _by_artifact(report: dict[str, Any], artifact_id: str) -> list[dict[str, Any]]:
@@ -343,8 +310,7 @@ def _assert_valid_model_and_cardinality(model: dict[str, Any] | None) -> None:
 class TestPathAClosedEmpty(unittest.TestCase):
     def test_closed_empty_family_computes_zero_line21_attachment_unaffected(self) -> None:
         acts = _f1098e_acts(statements=[], close=True, wages=90000)
-        report, model, refusal = execute(acts, "t6.a.closed-empty")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.a.closed-empty")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         rows = _line21_rows(report)
@@ -352,7 +318,8 @@ class TestPathAClosedEmpty(unittest.TestCase):
         self.assertEqual(rows[0]["disposition"], "published")
         self.assertEqual(_published_numeric(model, "line-sch1-21"), 0)
         self.assertEqual(_disposition(model, "line-sch1-21"), "closure_backed_zero")
-        # Line 26/AGI unaffected by this route's presence at $0.
+        # Line 10 stays a zero adjustment, and line 11a still publishes.
+        self.assertEqual(_published_numeric(model, "line-10"), 0)
         self.assertEqual(_disposition(model, "line-11a"), "published_value")
 
 
@@ -365,14 +332,17 @@ class TestPathBFullyEligibleBelowFloor(unittest.TestCase):
         # income well under the $85000 single threshold -> ratio 0, full cap.
         statements = [Statement(lender="demo.f1098e.lender.b", stmt="demo.f1098e.stmt.b", box1=3000.0)]
         acts = _f1098e_acts(statements=statements, close=True, wages=50000)
-        report, model, refusal = execute(acts, "t6.b.below-floor")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.b.below-floor")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         self.assertEqual(_published_numeric(model, "line-sch1-21"), 2500)
         self.assertEqual(_disposition(model, "line-sch1-21"), "published_value")
+        self.assertEqual(_published_numeric(model, "line-10"), 2500)
+        self.assertEqual(_published_numeric(model, "line-11a"), 47500)
+        self.assertEqual(_published_numeric(model, "line-11b"), _published_numeric(model, "line-11a"))
         attachment = next(a for a in model["attachments"] if a["id"] == "tax.us.2025.rule.attachment.schedule-1")
         self.assertEqual(attachment["resolved"]["disposition"], "published")
+        validate_presentation_model(model)
 
 
 # --- (c) single statement, MAGI inside the phaseout band ----------------
@@ -384,8 +354,7 @@ class TestPathCPhaseoutBand(unittest.TestCase):
         # 15000 -> ratio 5000/15000 = 0.333 -> line9 = 2000 - 666 = 1334.
         statements = [Statement(lender="demo.f1098e.lender.c", stmt="demo.f1098e.stmt.c", box1=2000.0)]
         acts = _f1098e_acts(statements=statements, close=True, wages=90000)
-        report, model, refusal = execute(acts, "t6.c.phaseout-band")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.c.phaseout-band")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         self.assertEqual(_published_numeric(model, "line-sch1-21"), 1334)
@@ -399,8 +368,7 @@ class TestPathDAtOrAboveCeiling(unittest.TestCase):
     def test_magi_at_or_above_ceiling_computes_zero_not_blocked(self) -> None:
         statements = [Statement(lender="demo.f1098e.lender.d", stmt="demo.f1098e.stmt.d", box1=1000.0)]
         acts = _f1098e_acts(statements=statements, close=True, wages=110000)
-        report, model, refusal = execute(acts, "t6.d.at-ceiling")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.d.at-ceiling")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         rows = _line21_rows(report)
@@ -414,36 +382,14 @@ class TestPathDAtOrAboveCeiling(unittest.TestCase):
 
 class TestPathEBox2Checked(unittest.TestCase):
     def test_box2_checked_is_rejected_at_kernel_admission(self) -> None:
-        """Per rule.sli-worksheet.json's own notes (T0-3, component 8): box 2's
-        value_schema admits only null/false and box-1 is registered as its
-        companion-presence pair, so a checked box 2 is rejected at kernel
-        admission before any box-1 finding bearing it could ever become
-        current -- a *harder* block than a runtime ``blocked`` disposition,
-        never a silent full-box-1 pass-through. Observed directly, not
-        assumed: this raises ``FindingModelError`` inside ``live_coordinate_
-        run`` itself. The actual rejection point observed is even earlier
-        than the companion-presence check the box-1/box-4 pair exercises
-        (``test_form1099g_box1_schedule1_line7.py::test_n2_nonzero_box4_rejected``):
-        box 2's own ``value_schema`` (``anyOf`` null/false) rejects the
-        finding outright before companion-presence admission is ever
-        reached."""
+        """Box 2's value schema admits only null or false, so a checked box is
+        rejected when the finding is admitted, before a box 1 finding bearing
+        it can become current. The message names that fact type. Track 2's
+        kernel case records the same refusal on a shorter log."""
         statements = [Statement(lender="demo.f1098e.lender.e", stmt="demo.f1098e.stmt.e", box1=1000.0, box2=True)]
         acts = _finished(_f1098e_acts(statements=statements, close=True, wages=50000), "t6.e.box2-checked")
         with self.assertRaises(FindingModelError) as ctx:
-            with TemporaryDirectory() as tmp:
-                live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "L"),
-                    repo_root=ROOT,
-                    authoritative_acts=acts,
-                    workspace_revision=len(acts),
-                    run_scope=SCOPE,
-                    scope_user=USER,
-                    request={"schema": "run-request.v1"},
-                    run_id="t6.e.box2-checked",
-                    governance_pins=[],
-                    surface=_surface(),
-                    output_name="out.json",
-                )
+            project(tuple(acts), tax_registry())
         message = str(ctx.exception)
         # Observed: box 2's own value_schema (anyOf null/false) rejects the
         # assertion before the companion-presence check is ever reached --
@@ -465,14 +411,18 @@ class TestPathFUniversalComponentViolation(unittest.TestCase):
             )
         ]
         acts = _f1098e_acts(statements=statements, close=True, wages=50000)
-        report, model, refusal = execute(acts, "t6.f.universal-violation")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.f.universal-violation")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         rows = _line21_rows(report)
         self.assertEqual(rows[0]["disposition"], "blocked")
         self.assertEqual(rows[0]["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
         self.assertEqual(_disposition(model, "line-sch1-21"), "blocked")
+        line21 = next(section for section in model["sections"] if section["id"] == "line-sch1-21")
+        self.assertEqual(line21["resolved"]["activeCodes"], ["SLI_UNIVERSAL_COMPONENT_VIOLATION"])
+        self.assertEqual(_disposition(model, "line-10"), "blocked")
+        line10 = next(section for section in model["sections"] if section["id"] == "line-10")
+        self.assertEqual(line10["resolved"]["activeCodes"], ["DEPENDENCY_ABSENT"])
 
 
 # --- (g) legal-zero component answered against deduction -----------------
@@ -485,8 +435,7 @@ class TestPathGLegalZero(unittest.TestCase):
             statements=statements, close=True, wages=50000,
             sli_scope_overrides={"not-claimed-as-dependent": "no"},
         )
-        report, model, refusal = execute(acts, "t6.g.legal-zero")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.g.legal-zero")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         rows = _line21_rows(report)
@@ -502,8 +451,7 @@ class TestPathHUnclosed(unittest.TestCase):
     def test_unclosed_family_blocks_source_set_unclosed(self) -> None:
         statements = [Statement(lender="demo.f1098e.lender.h", stmt="demo.f1098e.stmt.h", box1=1000.0)]
         acts = _f1098e_acts(statements=statements, close=False, wages=50000)
-        report, model, refusal = execute(acts, "t6.h.unclosed")
-        self.assertIsNone(refusal)
+        report, model = execute(acts, "t6.h.unclosed")
         _assert_valid_model_and_cardinality(model)
         assert model is not None
         rows = _line21_rows(report)
@@ -571,8 +519,7 @@ class TestPathILateMember(unittest.TestCase):
         h0 = "demo.f1098e.hi.0"
         h1 = "demo.f1098e.hi.1"
         acts0 = _f1098e_acts(statements=base_statements, close=True, wages=50000, horizon_prefix="demo.f1098e.hi.")
-        report0, model0, refusal0 = execute(acts0, "t6.i.base")
-        self.assertIsNone(refusal0)
+        report0, model0 = execute(acts0, "t6.i.base")
         assert model0 is not None
         self.assertEqual(_line21_rows(report0)[0]["disposition"], "published")
         self.assertEqual(_published_numeric(model0, "line-sch1-21"), 1000)
@@ -584,8 +531,7 @@ class TestPathILateMember(unittest.TestCase):
         late = Statement(lender="demo.f1098e.lender.i1", stmt="demo.f1098e.stmt.i1", box1=500.0)
         late_unclosed = _late_member_extension(late, predecessor_horizon=h0, successor_horizon=h1, reclose=False)
         acts1 = _f1098e_acts(statements=base_statements, close=True, wages=50000, horizon_prefix="demo.f1098e.hi.", extra=late_unclosed)
-        report1, model1, refusal1 = execute(acts1, "t6.i.late-unclosed")
-        self.assertIsNone(refusal1)
+        report1, model1 = execute(acts1, "t6.i.late-unclosed")
         assert model1 is not None
         rows1 = _line21_rows(report1)
         self.assertEqual(rows1[0]["disposition"], "blocked")
@@ -595,8 +541,7 @@ class TestPathILateMember(unittest.TestCase):
         # Reclose on the new horizon: recomputes with both members.
         late_reclosed = _late_member_extension(late, predecessor_horizon=h0, successor_horizon=h1, reclose=True)
         acts2 = _f1098e_acts(statements=base_statements, close=True, wages=50000, horizon_prefix="demo.f1098e.hi.", extra=late_reclosed)
-        report2, model2, refusal2 = execute(acts2, "t6.i.reclosed")
-        self.assertIsNone(refusal2)
+        report2, model2 = execute(acts2, "t6.i.reclosed")
         _assert_valid_model_and_cardinality(model2)
         assert model2 is not None
         rows2 = _line21_rows(report2)
@@ -654,8 +599,7 @@ class TestPathJMultiStatementDisagreement(unittest.TestCase):
         )
         statements = [violating, clean] if violation_first else [clean, violating]
         acts = _f1098e_acts(statements=statements, close=True, wages=50000)
-        report, model, refusal = execute(acts, run_id)
-        self.assertIsNone(refusal)
+        report, model = execute(acts, run_id)
         _assert_valid_model_and_cardinality(model)
         return report, model
 
