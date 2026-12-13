@@ -15,6 +15,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
 from packages.derivation.runner import RunResult
@@ -154,6 +156,7 @@ class InclusionSupport(unittest.TestCase):
             self.assertIn(school, pin_ids(link))
             self.assertIn(reason["id"], pin_ids(published(result, SUPPORT)[incl]))
 
+    @pytest.mark.live  # rule-slice case: 2.1 s per call on CI runners; runs in verify
     def test_missing_answers_are_named_missing_never_no(self) -> None:
         for answered, expected in ((("enroll",), "loan-cost-answer-missing"),
                                    (("loan",), "enrollment-answer-missing"),
@@ -167,6 +170,7 @@ class InclusionSupport(unittest.TestCase):
                         ws.answer(question, "autumn", "yes")
                     self.assertEqual(self._reason(ws, self._run(ws, f"missing-{expected}")), (expected, "0"))
 
+    @pytest.mark.live  # rule-slice case: 2.6 s per call on CI runners; runs in verify
     def test_no_and_cannot_tell_answers_do_not_support(self) -> None:
         for question, label in (("loan", "loan-cost"), ("enroll", "enrollment")):
             for response in ("no", "cannot-tell"):
@@ -189,6 +193,7 @@ class InclusionSupport(unittest.TestCase):
             result = self._run(ws, "two-schoolings")
             self.assertEqual(self._reason(ws, result), ("more-than-one-schooling", "0"))
 
+    @pytest.mark.live  # rule-slice case: 1.9 s per call on CI runners; runs in verify
     def test_financing_outcomes_beside_a_remaining_affirmation(self) -> None:
         # Track 0d evidence 8: a second schooling's cannot-tell or withdrawal
         # keeps the loan out; an explicit no closes that pair and does not.
@@ -313,6 +318,7 @@ class StatementSupport(unittest.TestCase):
             self.assertEqual({value for value, _ in (self._statement(ws, result, name) for name in ws.statement)},
                              {"not-supported"})
 
+    @pytest.mark.live  # rule-slice case: 3.7 s per call on CI runners; runs in verify
     def test_mixed_financing_scope_beside_an_unrelated_statement(self) -> None:
         self._mixed_scope("financing", (
             ("cannot-tell", ("not-supported", "financing-cannot-tell")),
@@ -321,6 +327,7 @@ class StatementSupport(unittest.TestCase):
             ("absence", ("plain-case-supported", "none")),
         ))
 
+    @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_mixed_inclusion_scope_beside_an_unrelated_statement(self) -> None:
         self._mixed_scope("statement-inclusion", (
             ("cannot-tell", ("not-supported", "inclusion-cannot-tell")),

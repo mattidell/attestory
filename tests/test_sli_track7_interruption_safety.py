@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import Any, Callable
 from unittest import mock
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
@@ -128,6 +130,7 @@ class InterruptedSaves(unittest.TestCase):
 
         self.sweep(ws, save, expected="blocked", tag="both-links")
 
+    @pytest.mark.live  # rule-slice case: 1.8 s per call on CI runners; runs in verify
     def test_yes_after_a_withdrawn_link(self) -> None:
         ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
@@ -239,12 +242,14 @@ class InterruptedSaves(unittest.TestCase):
         self.sweep(ws, lambda ws: self._correction(ws, scope="amount-only", borrowing=None, amount=1000.0),
                    expected=1000, tag="amount-only")
 
+    @pytest.mark.live  # rule-slice case: 2.1 s per call on CI runners; runs in verify
     def test_correction_adding_a_loan(self) -> None:
         ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
         self.sweep(ws, lambda ws: self._correction(ws, scope="inclusion-added", borrowing="spring", amount=2200.0),
                    expected="blocked", tag="inclusion-added")
 
+    @pytest.mark.live  # rule-slice case: 3.2 s per call on CI runners; runs in verify
     def test_correction_removing_a_loan(self) -> None:
         ws = t5.Return(amounts={"cedar": 2200.0}, neighbors=False)
         ws.plain()
@@ -255,6 +260,7 @@ class InterruptedSaves(unittest.TestCase):
         self.sweep(ws, lambda ws: self._correction(ws, scope="inclusion-removed", borrowing="autumn", amount=1500.0),
                    expected=1500, tag="inclusion-removed")
 
+    @pytest.mark.live  # rule-slice case: 1.8 s per call on CI runners; runs in verify
     def test_correction_with_an_uncertain_loan(self) -> None:
         ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
@@ -355,6 +361,7 @@ class NewWriteRefusalLeavesNothing(unittest.TestCase):
             self.assertEqual(values, [1300.0])
 
 
+@pytest.mark.live  # rule-slice case: 2.9 s per call on CI runners; runs in verify
 class NoClaimWorkspace(unittest.TestCase):
     def test_a_workspace_with_no_relationship_claims_is_unchanged(self) -> None:
         # Old answers only: written act by act through ActLog.append as before,

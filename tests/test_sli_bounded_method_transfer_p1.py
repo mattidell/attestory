@@ -34,6 +34,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
+import pytest
+
 from packages.derivation.package_validation import package_instance_checksum
 from packages.derivation.production_resolver import (
     PublicationSurface,
@@ -936,6 +938,7 @@ def _rows(report: dict[str, Any], rule_id: str, symbol: str) -> list[dict[str, A
     ]
 
 
+@pytest.mark.live  # rule-slice case: 2.4 s per call on CI runners; runs in verify
 class PathLUpstreamChain(unittest.TestCase):
     """Path-L feasibility for a complete disposable artifact set.
 
@@ -996,6 +999,7 @@ class NeutralHarness(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls._tmp.cleanup()
 
+    @pytest.mark.live  # rule-slice case: 1.8 s per call on CI runners; runs in verify
     def test_h0_absent_input_blocks(self) -> None:
         """An absent input blocks. No tax meaning attaches to this."""
         rows = _rows(self.h0, MECH_RULE_ID, MECH_SYMBOL)
@@ -1005,6 +1009,7 @@ class NeutralHarness(unittest.TestCase):
         self.assertIn(MECH_INPUT_ID, rows[0].get("missing", []))
         self.assertNotIn(MECH_SYMBOL, self.h0["_run_values"])
 
+    @pytest.mark.live  # rule-slice case: 1.9 s per call on CI runners; runs in verify
     def test_h1_token_a_yields_the_first_value(self) -> None:
         """`run`-level value evidence: the durable row carries no `value`.
 
@@ -1182,6 +1187,7 @@ class CandidateBRoute(unittest.TestCase):
         self.assertEqual(row["disposition"], "published")
         self.assertEqual(float(report["_run_values"][CAND_SYMBOL]), 0.0)
 
+    @pytest.mark.live  # rule-slice case: 2.4 s per call on CI runners; runs in verify
     def test_a_negative_premise_is_supported_adverse_evidence_not_unknown(self) -> None:
         """Presence and truth are separate dimensions.
 
@@ -1585,6 +1591,7 @@ class MultiSubjectObservations(unittest.TestCase):
         assert row is not None
         self.assertEqual(row["disposition"], "published")
 
+    @pytest.mark.live  # rule-slice case: 2.7 s per call on CI runners; runs in verify
     def test_m6_incumbent_divergent_witnesses_block_the_whole_route(self) -> None:
         """O3, not O1.
 
@@ -1651,6 +1658,7 @@ class MultiSubjectObservations(unittest.TestCase):
         self.assertEqual(box1["value_schema"]["type"], "number")
 
 
+@pytest.mark.live  # rule-slice case: 1.8 s per call on CI runners; runs in verify
 class IncumbentVersusCandidate(unittest.TestCase):
     """A vs B -- **behavioral only**. Many variables differ; nothing causal.
 

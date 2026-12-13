@@ -135,6 +135,7 @@ def test_record_sale_appends_one_member_at_the_current_horizon(tmp_path: Path) -
     assert (recorded["fact_id"], recorded["value"]) == (sale["fact_id"], sale["value"])
 
 
+@pytest.mark.live  # 1.6-2.8 s per call on CI runners: full ActLog validation on ~300 acts; runs in verify.
 @pytest.mark.parametrize(("change", "code"), [
     ({"wash_disallowed": 1300}, "ADJUSTMENT_EXCEEDS_LOSS"),
     ({"proceeds": 3000}, "CODE_W_ON_GAIN"),
