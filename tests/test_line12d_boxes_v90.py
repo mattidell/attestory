@@ -19,8 +19,10 @@ import pytest
 from tests import core_v1, evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.helpers.current_core_returns import state_taxpayer_facts
-from tests.test_sli_line21_page_reasons import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tools.sale_page_observation import _new_owned_chrome_tempdir
+
+BROWSER = dump_chrome()
 
 
 pytestmark = pytest.mark.live

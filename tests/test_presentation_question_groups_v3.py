@@ -30,7 +30,7 @@ from packages.kernel.findings import FindingState
 from packages.kernel.horizons import HORIZON_ENTITY_KIND, HorizonState
 from tests import evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.test_sli_line21_explanation_page import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tests.test_presentation_l2_integration import FIELD as L2_FIELD
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +41,7 @@ LINE9_EXPLANATION = (
     "whose basis was not reported to the IRS, or for a recorded long-term sale of that kind "
     "to pass its checks."
 )
+BROWSER = dump_chrome()
 AUDIT_HARNESS = ROOT / "docs/phases/engine-breadth/milestones/sale-family-audit-evidence/audit_harness.py"
 
 

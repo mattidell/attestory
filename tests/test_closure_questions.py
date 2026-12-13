@@ -33,9 +33,11 @@ from tests import core_v1
 from tests import test_collect_closure as cc
 from tests import test_w2g_gambling as w2g
 from tests.test_interest_cents import IRun, _interest
-from tests.test_sli_line21_explanation_page import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tests.test_refund_or_amount_owed_track1 import _finish
 from tests.test_withholding_closure import _strip_closure
+
+BROWSER = dump_chrome()
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS_TABLE = ROOT / "docs/phases/engine-breadth/milestones/closure-questions-evidence/questions.md"

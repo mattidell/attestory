@@ -8,20 +8,30 @@ from pathlib import Path
 
 import pytest
 
+from tests.helpers import browsers
 from tests.helpers import correction_browser_owner as owner
-import tests.test_sli_correction_session as correction
+import tests.test_correction_page_mechanics as page
 
 
-@pytest.mark.skipif(not (correction._BROWSER and correction._NODE), reason="needs Node and a local Chrome/Chromium")
+def _journey(name: str) -> None:
+    """Run one correction-page journey and its cleanups outside a test runner."""
+    case = page.CorrectionPageMechanics(name)
+    try:
+        getattr(case, name)()
+    finally:
+        case.doCleanups()
+
+
+@pytest.mark.skipif(not browsers.journeys_available(), reason="needs Node and a local Chrome/Chromium")
 def test_two_real_correction_scenarios_share_one_browser(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     owner.close()
     trace = tmp_path / "launches.jsonl"
     monkeypatch.setenv("DEMO_CHROME_TRACE", str(trace))
     try:
         started = time.monotonic()
-        correction.BrowserIntegration("test_choose_confirm_calculated_shows_before_and_after_explanation").test_choose_confirm_calculated_shows_before_and_after_explanation()
+        _journey("test_choose_then_confirm_and_a_refusal_offers_nothing_further")
         first = time.monotonic()
-        correction.BrowserIntegration("test_indistinguishable_choice_is_refused_with_nothing_saved").test_indistinguishable_choice_is_refused_with_nothing_saved()
+        _journey("test_calculate_again_starts_one_request")
         second = time.monotonic()
         records = [json.loads(line) for line in trace.read_text().splitlines()]
         assert len(records) == 1
@@ -37,7 +47,7 @@ def test_python_and_node_share_startup_slot(tmp_path: Path, monkeypatch: pytest.
     import subprocess
     from tests.helpers.chrome_startup_slot import browser_startup_slot
 
-    node = correction._NODE
+    node = browsers.node()
     if not node:
         pytest.skip("Node is unavailable")
     monkeypatch.setenv("DEMO_CHROME_STARTUP_DIR", str(tmp_path))
@@ -69,11 +79,12 @@ def test_python_and_node_share_startup_slot(tmp_path: Path, monkeypatch: pytest.
 def test_node_browser_resource_controls() -> None:
     import subprocess
 
-    if not correction._NODE:
+    node = browsers.node()
+    if not node:
         pytest.skip("Node is unavailable")
     root = Path(__file__).resolve().parents[1]
     result = subprocess.run(
-        [correction._NODE, "--test",
+        [node, "--test",
          "tools/presentation_harness/tests/startup-coordinator.test.mjs",
          "tools/presentation_harness/tests/shared-browser-context.test.mjs",
          "tools/presentation_harness/tests/correction-owner.test.mjs"],
@@ -82,7 +93,7 @@ def test_node_browser_resource_controls() -> None:
     assert result.returncode == 0, f"browser resource controls failed\n{result.stdout[-16000:]}\n{result.stderr[-4000:]}"
 
 
-@pytest.mark.skipif(not correction._NODE, reason="needs Node")
+@pytest.mark.skipif(not browsers.node(), reason="needs Node")
 def test_hard_owner_death_reaps_browser_and_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import os
     import signal
@@ -119,7 +130,7 @@ def test_hard_owner_death_reaps_browser_and_profile(tmp_path: Path, monkeypatch:
 
 @pytest.mark.parametrize("known", [True, False])
 def test_owner_failure_preserves_safe_structured_evidence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, known: bool) -> None:
-    if not correction._NODE:
+    if not browsers.node():
         pytest.skip("needs Node")
     owner.close()
     fake = tmp_path / "demo-failing-chrome"
@@ -157,7 +168,7 @@ def test_unknown_owner_protocol_values_are_normalized() -> None:
 
 
 def test_owner_without_trace_fails_at_injected_allowance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    if not correction._NODE:
+    if not browsers.node():
         pytest.skip("needs Node")
     owner.close()
     fake = tmp_path / "demo-never-ready"

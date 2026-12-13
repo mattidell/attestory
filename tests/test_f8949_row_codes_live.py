@@ -32,8 +32,10 @@ from packages.derivation.presentation_projection import (
 from packages.derivation.runner import Publication, _content_id, _sorted_pins, derived_finding_id
 from tests import core_v1, evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.test_sli_line21_explanation_page import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tests.helpers.live_run_probes import capturing_presentation_inputs
+
+BROWSER = dump_chrome()
 
 EVIDENCE = Path(__file__).resolve().parents[1] / (
     "docs/phases/engine-breadth/milestones/f8949-row-codes-evidence"
