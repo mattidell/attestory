@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5 and 6A done. Order (owner, 2026-12-09, after the reference-runner measurement in §3b): Stage 4b (test layering) next, Stage 6B (derivation typing and split), optional Stage 7, then an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5 and 6A done. Order (owner, 2026-12-09, after the reference-runner measurement in §3b): Stage 4b (test layering) in progress (pilot done; deliverable 2 next), Stage 6B (derivation typing and split), optional Stage 7, then an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -158,7 +158,7 @@ flowchart TD
 | **1** | `[x]` Done | Governance, ADR → Living Specs, Lean `AGENTS.md`, retire capsule/statutory tools | 2–4 days | Cuts agent boot tokens ~75%; removes legalistic drag |
 | **2A** | `[x]` Done | Pure Pre-1.0 Squash (175→59 schemas, 115→1 core) & full test retargeting (zero tax-behavior change) | Complete | 0 pre-squash version pins; 59 schemas, 1,250 content files; tests guard live `v1` package |
 | **4** | `[x]` Done | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | Complete | Cold registry + package validation 50.1s → 0.58s; shard weights refreshed (§3b) |
-| **4b** | `[ ]` Next | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | Cuts the `live`-marked share of CI (90% at Stage 4) before Stage 6B rewrites the derivation code those tests drive; otherwise test quality |
+| **4b** | `[~]` Pilot done (PRs #378-#381); deliverable 2 next | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | Cuts the `live`-marked share of CI (90% at Stage 4) before Stage 6B rewrites the derivation code those tests drive; otherwise test quality |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[~]` 6A done (PRs #369-#375); 6B after 4b | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
@@ -308,6 +308,13 @@ flowchart TD
 2. **Extend (after the pilot is measured):** mortgage (`test_mortgage_borrowing_calculation`, 11% of CI time at Stage 4, 15% after PR #365), the 42 presentation-model goldens in `packages/sample_data/` (463k lines), and the remaining browser modules (including the two browser-harness patches Stage 5 assigned here: `live_session.PAGE_RELATIVE_PATH`, `live_viewing._wait_for_devtools`). Decide whether the recorded-replay corpus (`tools/recorded_replay.py`, the v82–v86 fixtures) is kept as a reference corpus or retired. Record an inventory of the other topics with `live`-marked tests (Form 1099-B and 1099-K, child tax credit, SSA, dependent tie-breaker and the rest) with each one's CI worker-seconds, so their layering is chosen by measured payoff rather than done wholesale.
 
 **Not in scope:** product, rule, schema or content changes; the factoring of topic code in `presentation_projection.py` and `packages/tax/` (Stage 6 or the Stage 2B design pass).
+
+**Pilot outcome (PRs #378-#381, 2026-12-13).**
+- Harnesses: `tests/helpers/rule_slice.py` (every slice from a passing package validation, compiled members) and `tests/helpers/view_model.py` (`build_presentation_model` with the arguments `live.py` passes); one production change, `live.compile_run_material`. Ledgers: `docs/archive/stage-4b-retired/pr1.md`, `pr2.md`, `pr3.md`.
+- Live witnesses kept: W-links, W-statement-amendment, W-statement, W-answers, W-replay, W-save, W-experimental-claim, W-session, W-reopen, plus coordinator witnesses comparing the slice with the coordinator (Track 10 saved account, Track 11 consumer-first, the correction stand-in). Seven tax-free browser journeys remain; the line 21 page modules are retired. The two Stage 4b browser-harness patches are retired.
+- Measured: CI run 49159659745 on `main` after #381: **15,155 worker-s** (from 19,356 after Stage 6A, −22%); the student-loan and correction family **4,713 → 916 worker-s** (−81%, about 3,800 saved). Shards 13.3, 13.0, 22.7, 17.6 min (shards 0-3) on the post-6A weights; weights re-imported from that run pack to about 15.8 min. Full local suite 19.2 min before the pilot (after #375) → 15.5 min after #380. The largest modules are now `tests/test_incremental_lattice.py` (22%) and `tests/test_mortgage_borrowing_calculation.py` (13%).
+- Lesson: slice tests at 1.5–2.5 s locally ran 3–13 s on GitHub runners, so the CI `quick` job failed on `main` after #378–#380 although every local fast-lane run passed; #381 marked the 89 fast-lane tests CI measured at ≥ 1.5 s as `live` with their CI time. A PR that moves tests into the fast lane checks its own `quick` job before merge, not only a local run.
+- Open items: `run_reference` does not return on a filtered act prefix the coordinator handles (reproduction in `docs/archive/stage-4b-retired/pr2.md`; check whether it predates #365); `tests/helpers/sli_reader_surface.py` still imports six builder functions from two older test modules (`tests/test_form_1099_withholding.py`, `tests/test_refund_or_amount_owed_track1.py`).
 
 **Sequencing:** runs after Stage 6A (owner, 2026-12-09): once the reference runner stopped dominating, most per-case cost was kernel replay, which 6A removes for every test, and end-to-end tests go through public paths that survive kernel refactors. Its remaining value is test quality. Stage 4b closes when deliverable 2 is merged; Stage 6B starts after.
 
