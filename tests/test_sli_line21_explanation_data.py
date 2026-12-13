@@ -10,6 +10,8 @@ from __future__ import annotations
 import unittest
 from typing import Any
 
+import pytest
+
 import tests.test_sli_track5_worksheet_integration as t5
 from packages.tax.sli_relationship_recording import record_borrowing_answer_durably
 from packages.derivation.presentation_projection import PresentationModelError, _validate_line21_explanation
@@ -135,6 +137,7 @@ class C10OldPathOnly(unittest.TestCase):
 
 
 class MissingQuestionWording(unittest.TestCase):
+    @pytest.mark.live  # rule-slice case: 2.4 s per call on CI runners; runs in verify
     def test_recorder_context_gap_stays_local_to_one_statement(self) -> None:
         ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
@@ -202,6 +205,7 @@ class R1RetainedAnswerMissing(unittest.TestCase):
             self.assertNotIn("working", outcome.model["line21Explanation"])
 
 
+@pytest.mark.live  # rule-slice case: 1.9 s per call on CI runners; runs in verify
 class C8RemovedStatementBesideSupported(unittest.TestCase):
     def test_removed_statement_is_named_with_no_amount(self) -> None:
         ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
@@ -221,6 +225,7 @@ class C8RemovedStatementBesideSupported(unittest.TestCase):
             self.assertIn("basis", birch)
 
 
+@pytest.mark.live  # rule-slice case: 1.7 s per call on CI runners; runs in verify
 class C3TwoSupportedStatements(unittest.TestCase):
     def test_each_statement_has_its_own_amount_and_answers(self) -> None:
         ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
@@ -322,6 +327,7 @@ class R2BothPathsPresent(unittest.TestCase):
             self.assertNotIn("basis", row)
 
 
+@pytest.mark.live  # rule-slice case: 1.7 s per call on CI runners; runs in verify
 class R3TwoStatementsBothPathsPresent(unittest.TestCase):
     """Two statements each with both a plain case and a blocking older answer must each name their
     own reason, not both fall to ``no-reason`` with a wrongly shown basis."""
@@ -351,6 +357,7 @@ class R3TwoStatementsBothPathsPresent(unittest.TestCase):
             _assert_reasons_belong_to(self, ws, outcome, birch, "birch")
 
 
+@pytest.mark.live  # rule-slice case: 3.1 s per call on CI runners; runs in verify
 class R4IdenticalLabelsStayDistinct(unittest.TestCase):
     """Two distinct statements whose recorded labels read identically must
     not be merged by the refusal's reason matching, which is identity-only
@@ -563,6 +570,7 @@ class GoldensUnchanged(unittest.TestCase):
             self.assertNotIn("working", uv_v1["line21Explanation"])
 
 
+@pytest.mark.live  # rule-slice case: 5.5 s per call on CI runners; runs in verify
 class UnrelatedSectionsUnaffected(unittest.TestCase):
     def test_line_1a_is_unaffected_and_the_block_is_the_only_addition(self) -> None:
         ws = _workspace(wages=50000, amounts={"cedar": 3000.0}, neighbors=True)

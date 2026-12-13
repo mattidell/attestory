@@ -38,6 +38,7 @@ from tools.sli_explicit_relationship_recording_experiment import RecordingRefuse
 _TWO_STATEMENT_BASELINE: dict[str, Any] | None = None
 
 
+@pytest.mark.live  # rule-slice case: 2.5-9.1 s per call on CI runners; runs in verify
 class ExplicitRelationshipRecording(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

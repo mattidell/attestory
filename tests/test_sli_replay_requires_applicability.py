@@ -17,6 +17,8 @@ import json
 import unittest
 from typing import Any
 
+import pytest
+
 from packages.derivation.live import (
     LiveRunError,
     _resolve_run_authorization,
@@ -123,6 +125,7 @@ class ReplayRequiresApplicability(unittest.TestCase):
         self.assertNotIn("1900", json.dumps([pub.finding.get("value") for pub in result.publications
                                              if str(pub.finding["symbol"]).startswith("tax.us.2025.schedule1")]))
 
+    @pytest.mark.live  # rule-slice case: 2.2 s per call on CI runners; runs in verify
     def test_a_current_link_needs_the_reading_even_when_it_would_be_kept(self) -> None:
         ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         self.addCleanup(ws.raw.cleanup)
@@ -135,6 +138,7 @@ class ReplayRequiresApplicability(unittest.TestCase):
         result = run(marshal(acts, "demo.run.replay-requires.plain-read", reading(acts)), DerivationSchemas())
         self.assertEqual(t5.published(result, t5.STANDING), {ws.statement["cedar"]: "none"})
 
+    @pytest.mark.live  # rule-slice case: 5.2 s per call on CI runners; runs in verify
     def test_a_state_with_no_current_link_marshals_as_before(self) -> None:
         for case in ("no-claims", "link-withdrawn"):
             with self.subTest(case=case):

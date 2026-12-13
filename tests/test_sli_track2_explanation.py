@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
+
 import tests.test_sli_relationship_recording as track14
 import tests.test_sli_track1_combined_standing as track1
 import tests.test_sli_track5_worksheet_integration as track5
@@ -116,6 +118,7 @@ class Track2Explanation(unittest.TestCase):
         self.assertEqual(rows["birch"]["amount"], 1800)
         _quote("K0a", "K0a published 2500; both forms older-method, combined none, method sentence, recorded none; box 2 not said")
 
+    @pytest.mark.live  # rule-slice case: 2.4 s per call on CI runners; runs in verify
     def test_k0b_plain_case_uses_the_support_basis(self) -> None:
         outcome, rows = _prepare_row("K0b")
         self.assertEqual(outcome.line21["value"], 2500)
@@ -296,6 +299,7 @@ class Track2Explanation(unittest.TestCase):
         self.assertEqual(_kind(rows["birch"]), "older-method")
         _quote("K6", "K6 blocked by the related-person component, no worked figures; cedar nothing records the older yes and the four link answers; birch older-method")
 
+    @pytest.mark.live  # rule-slice case: 2.5 s per call on CI runners; runs in verify
     def test_two_forms_one_label_match_by_statement_keys(self) -> None:
         ws = track5.Return(wages=50000, amounts={}, neighbors=False)
         with ws.raw:

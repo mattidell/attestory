@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import unittest
 
+import pytest
+
 from tests.helpers.act_log_faults import Interrupted as _Interrupted
 from tests.helpers.act_log_faults import interrupt_at, recording_saves
 from tests.helpers.sli_worksheet import run_worksheet
@@ -44,11 +46,13 @@ class DeductionStory(unittest.TestCase):
             subject_id=t5.USER, neighbors=False,
         )
 
+    @pytest.mark.live  # rule-slice case: 1.6 s per call on CI runners; runs in verify
     def test_a_supported_return_traces_every_answer(self) -> None:
         ws = self.person()
         ws.plain()
         assert_deducts(self, ws, self.run_return(ws), 2500, SLICE_PACKAGE)
 
+    @pytest.mark.live  # rule-slice case: 2.9 s per call on CI runners; runs in verify
     def test_removing_the_statement_link_blocks_and_restoring_it_deducts(self) -> None:
         ws = self.person()
         ws.plain()
@@ -91,6 +95,7 @@ class DeductionStory(unittest.TestCase):
         self.assertGreater(sizes[0], 1, "the save wrote one act; nothing was interrupted midway")
         self.assertEqual(ws.acts(), before)
 
+    @pytest.mark.live  # rule-slice case: 1.9 s per call on CI runners; runs in verify
     def test_restoring_the_schooling_asks_enrollment_and_answering_deducts(self) -> None:
         ws = self.person()
         ws.plain()

@@ -12,6 +12,8 @@ from __future__ import annotations
 import unittest
 from typing import Any
 
+import pytest
+
 import tests.test_sli_track1_combined_standing as track1
 import tests.test_sli_track2_explanation as track2
 import tests.test_sli_track5_worksheet_integration as track5
@@ -138,6 +140,7 @@ class Defect1DenialAttribution(unittest.TestCase):
             "enrollment is the cover; birch older-method",
         )
 
+    @pytest.mark.live  # rule-slice case: 1.7 s per call on CI runners; runs in verify
     def test_d1b_control_without_spring_matches_autumns_explanation(self) -> None:
         _outcome_d1, rows_d1, _ids_d1 = _run_case("D1", _d1_populate, capture=_d1_capture)
         outcome_b, rows_b, _ids_b = _run_case("D1b", _d1b_populate)
@@ -204,6 +207,7 @@ class Defect2CorrectedAnswerHistory(unittest.TestCase):
             "correction's no is current",
         )
 
+    @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_h2_unrelated_statements_borrowing_stays_out_of_cedars_account(self) -> None:
         def populate(ws: track5.Return) -> None:
             ws.old_answers("cedar")

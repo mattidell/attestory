@@ -17,6 +17,8 @@ from __future__ import annotations
 import unittest
 from typing import Any, cast
 
+import pytest
+
 from packages.derivation.presentation_projection import validate_presentation_model
 from packages.kernel.findings import FindingModelError, project
 from packages.tax.loader import tax_registry
@@ -307,6 +309,7 @@ def _assert_valid_model_and_cardinality(model: dict[str, Any] | None) -> None:
 # --- (a) closed-empty family --------------------------------------------
 
 
+@pytest.mark.live  # worksheet-slice case: 2.3 s per call on CI runners; runs in verify
 class TestPathAClosedEmpty(unittest.TestCase):
     def test_closed_empty_family_computes_zero_line21_attachment_unaffected(self) -> None:
         acts = _f1098e_acts(statements=[], close=True, wages=90000)
@@ -326,6 +329,7 @@ class TestPathAClosedEmpty(unittest.TestCase):
 # --- (b) single statement, full eligibility, MAGI below phaseout floor --
 
 
+@pytest.mark.live  # worksheet-slice case: 2.3 s per call on CI runners; runs in verify
 class TestPathBFullyEligibleBelowFloor(unittest.TestCase):
     def test_single_statement_below_floor_full_capped_deduction_attachment_required(self) -> None:
         # box1 = 3000 (over cap) -> line1 = 2500 capped; wages 50000 total
@@ -348,6 +352,7 @@ class TestPathBFullyEligibleBelowFloor(unittest.TestCase):
 # --- (c) single statement, MAGI inside the phaseout band ----------------
 
 
+@pytest.mark.live  # worksheet-slice case: 1.7 s per call on CI runners; runs in verify
 class TestPathCPhaseoutBand(unittest.TestCase):
     def test_single_statement_in_phaseout_band_reduces_deduction(self) -> None:
         # box1 = 2000 (under cap); wages 90000 single threshold 85000, range
@@ -364,6 +369,7 @@ class TestPathCPhaseoutBand(unittest.TestCase):
 # --- (d) single statement, MAGI at/above ceiling -------------------------
 
 
+@pytest.mark.live  # worksheet-slice case: 1.9 s per call on CI runners; runs in verify
 class TestPathDAtOrAboveCeiling(unittest.TestCase):
     def test_magi_at_or_above_ceiling_computes_zero_not_blocked(self) -> None:
         statements = [Statement(lender="demo.f1098e.lender.d", stmt="demo.f1098e.stmt.d", box1=1000.0)]
@@ -447,6 +453,7 @@ class TestPathGLegalZero(unittest.TestCase):
 # --- (h) unclosed family ---------------------------------------------------
 
 
+@pytest.mark.live  # worksheet-slice case: 1.5 s per call on CI runners; runs in verify
 class TestPathHUnclosed(unittest.TestCase):
     def test_unclosed_family_blocks_source_set_unclosed(self) -> None:
         statements = [Statement(lender="demo.f1098e.lender.h", stmt="demo.f1098e.stmt.h", box1=1000.0)]
@@ -513,6 +520,7 @@ def _late_member_extension(
     return [{"schema": "act.v1", "act_id": "", "actor": USER, "at": "2026-08-15T12:00:00Z", "committed_against": 0, **e} for e in ext]
 
 
+@pytest.mark.live  # worksheet-slice case: 5.1 s per call on CI runners; runs in verify
 class TestPathILateMember(unittest.TestCase):
     def test_late_member_displaces_closure_and_reclosure_recomputes(self) -> None:
         base_statements = [Statement(lender="demo.f1098e.lender.i0", stmt="demo.f1098e.stmt.i0", box1=1000.0)]
@@ -603,6 +611,7 @@ class TestPathJMultiStatementDisagreement(unittest.TestCase):
         _assert_valid_model_and_cardinality(model)
         return report, model
 
+    @pytest.mark.live  # worksheet-slice case: 1.5 s per call on CI runners; runs in verify
     def test_violation_asserted_last_correctly_blocks(self) -> None:
         report, model = self._run_pair(violation_first=False, run_id="t6.j.violation-last")
         assert model is not None

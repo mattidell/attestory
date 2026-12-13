@@ -12,6 +12,8 @@ import unittest
 from functools import cache
 from typing import Any
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from tests.helpers.sli_relationship_chain import (
     AVAILABLE,
@@ -80,6 +82,7 @@ def _rule_rows(saved: dict[str, Any], rule_id: str) -> list[dict[str, Any]]:
             if {"role": "computation", "id": rule_id, "version": "v1"} in row["finding"].get("pins", [])]
 
 
+@pytest.mark.live  # rule-slice case: 5.6-7.5 s per call on CI runners; runs in verify
 class Track11CollectionDeclarations(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

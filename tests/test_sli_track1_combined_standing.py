@@ -4,6 +4,8 @@ from __future__ import annotations
 import unittest
 from typing import Any, Callable
 
+import pytest
+
 from packages.derivation.runner import RunResult
 from tests import core_v1
 from tests.helpers.rule_slice import pin_ids, subject_publications
@@ -220,12 +222,20 @@ class CoverDetail(unittest.TestCase):
     """One method per charter case, so a single case can be run on its own."""
 
 
+# Rule-slice cases that take 1.6-4.0 s per call on CI runners; they run in verify.
+LIVE_CASES = frozenset({
+    "K0a", "K0b", "K1", "K2", "K7-phaseout", "K13", "L7", "M1", "empty", "late-unclosed",
+})
+
+
 def _attach(owner: type[unittest.TestCase], prefix: str, names: tuple[str, ...] | dict[str, Spec],
             runner: Callable[[unittest.TestCase, str], None]) -> None:
     for name in names:
         def test(self: unittest.TestCase, name: str = name) -> None:
             runner(self, name)
         test.__name__ = prefix + name.replace("-", "_")
+        if name in LIVE_CASES:
+            test = pytest.mark.live(test)
         setattr(owner, test.__name__, test)
 
 

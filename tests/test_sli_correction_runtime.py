@@ -324,6 +324,7 @@ class RelationshipMeaning(_Opened):
     """Each relationship outcome has its own plain words in the clues, and a
     change after the review was shown refuses the confirmation."""
 
+    @pytest.mark.live  # rule-slice case: 3.7 s per call on CI runners; runs in verify
     def test_every_outcome_shows_its_own_plain_word_phrase(self) -> None:
         cases = ([("statement-inclusion", name, phrase) for name, phrase in _INCLUSION_PHRASES.items()]
                  + [("financing", name, phrase) for name, phrase in _FINANCING_PHRASES.items()])
@@ -334,6 +335,7 @@ class RelationshipMeaning(_Opened):
                 self.assertEqual(chosen.get("status"), "current")
                 self.assertIn(phrase, " ".join(chosen["confirmation"]["recognition_clues"]))
 
+    @pytest.mark.live  # rule-slice case: 2.5 s per call on CI runners; runs in verify
     def test_outcome_change_after_prepare_refuses_without_writing(self) -> None:
         cases = [(kind, outcome) for kind in ("statement-inclusion", "financing")
                  for outcome in ("denied", "unresolved", "withdrawn")]

@@ -7,6 +7,8 @@ import unittest
 from functools import cache
 from typing import Any
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of, fact_id_for
@@ -73,6 +75,7 @@ def _explicit_control() -> tuple[Declaration, list[dict[str, Any]]]:
     return _reseal_readiness_documents(declaration, acts, consumer_first=False), acts
 
 
+@pytest.mark.live  # rule-slice case: 2.5-8.7 s per call on CI runners; runs in verify
 class AccountReferenceBoundary(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

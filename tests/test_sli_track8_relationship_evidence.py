@@ -14,6 +14,8 @@ import json
 import unittest
 from typing import Any
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.production_resolver import Refusal, resolve_production_package
 from packages.kernel.findings import FindingModelError, project
@@ -43,6 +45,7 @@ def _route_publication(snapshot: dict[str, Any], generator: Any, statement: str)
 
 
 class CurrentStatementPath(unittest.TestCase):
+    @pytest.mark.live  # rule-slice case: 2.3 s per call on CI runners; runs in verify
     def test_two_equal_manual_link_rows_correct_and_recover_with_statement_isolation(self) -> None:
         generator = track6b_generator()
         case, initial_acts, corrected_acts, retracted_finding = prototype_relationship_acts(generator)

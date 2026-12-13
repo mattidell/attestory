@@ -8,6 +8,8 @@ from __future__ import annotations
 import unittest
 from typing import Any
 
+import pytest
+
 from tests import core_v1
 from tests.helpers.rule_slice import blocks, pin_ids, subject_publications
 from tests.helpers.sli_live import run_live
@@ -109,6 +111,7 @@ class WorksheetSelection(unittest.TestCase):
             self.assertEqual(outcome.line21["disposition"], "blocked")
             self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "no-loan-link"})
 
+    @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_a_missing_retained_answer_cannot_be_bypassed_by_link_support(self) -> None:
         for tail in COMMON:
             with self.subTest(tail=tail):
@@ -127,6 +130,7 @@ class WorksheetSelection(unittest.TestCase):
                     self.assertEqual(blocks(outcome.forward, STATUS_RULE[tail]),
                                      {ws.statement["cedar"]: ("DEPENDENCY_ABSENT", [f"tax.us.2025.f1098e.{tail}"])})
 
+    @pytest.mark.live  # rule-slice case: 2.8 s per call on CI runners; runs in verify
     def test_a_negative_retained_answer_cannot_be_bypassed_by_link_support(self) -> None:
         for tail in COMMON:
             with self.subTest(tail=tail):
@@ -141,6 +145,7 @@ class WorksheetSelection(unittest.TestCase):
                     self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "none"})
                     self.assertEqual(outcome.worksheet_row()["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
 
+    @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_a_second_statement_beside_a_supported_one_needs_its_own_retained_answers(self) -> None:
         ws = Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
@@ -181,6 +186,7 @@ class WorksheetSelection(unittest.TestCase):
             self.assertEqual(outcome.worksheet_row()["code"], "DEPENDENCY_INVALID")
             self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "no-loan-link"})
 
+    @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_an_unrelated_supported_statement_never_rescues_a_blocked_one(self) -> None:
         ws = Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
@@ -196,6 +202,7 @@ class WorksheetSelection(unittest.TestCase):
             ws.answer("enroll", "spring", "yes")
             self.assertEqual(self._run(ws, "unrelated-answered").value(), 2300)
 
+    @pytest.mark.live  # rule-slice case: 1.8 s per call on CI runners; runs in verify
     def test_a_stale_schooling_refuses_naming_its_statement(self) -> None:
         ws = Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
@@ -214,6 +221,7 @@ class LinkLifecycle(unittest.TestCase):
     def _run(self, ws: Return, tag: str) -> Outcome:
         return run_worksheet(ws.acts(), f"demo.run.track5.{tag}", subject_id=USER)
 
+    @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
     def test_plain_case_and_phase_out(self) -> None:
         for wages, amount, expected in ((50000, 3000.0, 2500), (90000, 2000.0, 1334)):
             with self.subTest(wages=wages):
@@ -244,6 +252,7 @@ class LinkLifecycle(unittest.TestCase):
             ws.link("statement-inclusion", "autumn", "cedar", "yes")
             self.assertEqual(self._run(ws, "link-restored").value(), 2500)
 
+    @pytest.mark.live  # rule-slice case: 1.6 s per call on CI runners; runs in verify
     def test_withdrawing_a_link_blocks_and_restoring_it_returns_the_deduction(self) -> None:
         ws = Return(neighbors=False)
         with ws.raw:
@@ -255,6 +264,7 @@ class LinkLifecycle(unittest.TestCase):
             ws.link("statement-inclusion", "autumn", "cedar", "yes")
             self.assertEqual(self._run(ws, "withdrawn-restored").value(), 2500)
 
+    @pytest.mark.live  # rule-slice case: 1.6 s per call on CI runners; runs in verify
     def test_missing_borrowing_answer_vocabulary_blocks(self) -> None:
         ws = Return(neighbors=False, bundle_version="v1")
         with ws.raw:
@@ -343,6 +353,7 @@ class LineReasons(unittest.TestCase):
             self.assertIn(ws.claims[("statement-inclusion", "autumn", "cedar")], pin_ids(row))
             self._reasons(outcome, statement_reason(ws, "cedar", rule["wording"], fact_id=statement))
 
+    @pytest.mark.live  # rule-slice case: 1.8 s per call on CI runners; runs in verify
     def test_a_stale_schooling_names_only_its_statement(self) -> None:
         with (ws := Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})).raw:
             ws.plain()
@@ -350,6 +361,7 @@ class LineReasons(unittest.TestCase):
             ws.retract_source(ws.school["autumn"])
             self._reasons(self._run(ws, "stale"), statement_reason(ws, "cedar", _load(COMBINED_STANDING_FILE)["wording"]))
 
+    @pytest.mark.live  # rule-slice case: 2.6 s per call on CI runners; runs in verify
     def test_a_retained_answer_missing_or_no_on_a_second_statement(self) -> None:
         tail = "no-related-person-interest"
         with (ws := Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})).raw:

@@ -17,6 +17,8 @@ from __future__ import annotations
 import unittest
 from typing import Any
 
+import pytest
+
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import project
@@ -51,6 +53,7 @@ def correct_schooling(ws: t5.Return, borrowing: str, old: str, new: str) -> None
         submission_id=f"demo.enroll-follows.submission.{name}", evidence_id=f"demo.evidence.enroll-follows.{name}")
 
 
+@pytest.mark.live  # rule-slice case: 1.8-2.7 s per call on CI runners; runs in verify
 class EnrollmentFollowsSchooling(unittest.TestCase):
 
     def setUp(self) -> None:

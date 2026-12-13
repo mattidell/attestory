@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas, workspace_registry
 from packages.tax.loader import install_domain_scoped_supersession
 from packages.derivation.presentation_projection import PresentationModelError
@@ -207,6 +209,7 @@ class UnresolvedAccountRecovery(unittest.TestCase):
             sections = build_view_model(outcome)["sections"]
             self.assertFalse(any("demo.sli.track9.account-evidence" in json.dumps(section) for section in sections))
 
+    @pytest.mark.live  # rule-slice case: 2.3 s per call on CI runners; runs in verify
     def test_field_binding_attempts_retain_exact_suffix_and_base_failures(self) -> None:
         """Record the two attempted field-binding routes for this subject rule."""
         repo_root = Path(__file__).resolve().parent.parent

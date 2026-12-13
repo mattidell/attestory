@@ -15,6 +15,8 @@ import unittest
 from functools import cache
 from typing import Any
 
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import Publication
 from packages.kernel.contribution import apply_contribution_batch
@@ -149,6 +151,7 @@ def _prototype_case() -> tuple[PreparedCase, list[dict[str, Any]], list[dict[str
     return case, copy.deepcopy(before), copy.deepcopy(corrected), retracted
 
 
+@pytest.mark.live  # rule-slice case: 1.6-13.1 s per call on CI runners; runs in verify
 class SavedAccountEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
