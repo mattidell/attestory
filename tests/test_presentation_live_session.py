@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from packages.derivation import live_session, live_viewing
+from packages.derivation import live_session
 from packages.derivation.live_session import PresentationSessionError, open_presentation_session
 from packages.derivation.live_viewing import (
     LiveViewingError,
@@ -59,12 +59,12 @@ def _browser(root: Path) -> Path:
     return browser
 
 
-def _open(root: Path, *, probes: PreflightProbes, vehicle: Any) -> Any:
+def _open(root: Path, *, probes: PreflightProbes, vehicle: Any, repo_root: Path = REPO) -> Any:
     (root / "L").mkdir()
     return open_presentation_session(
         WorkspaceCapability(root / "L"),
         probes=probes,
-        repo_root=REPO,
+        repo_root=repo_root,
         authoritative_acts=golden.canonical_acts(),
         workspace_revision=len(golden.canonical_acts()),
         run_scope=golden.SCOPE,
@@ -151,26 +151,33 @@ class SessionTests(unittest.TestCase):
     def test_a_page_declaring_synthetic_provenance_is_refused(self) -> None:
         # Serving the evaluation fixture page would put "synthetic demo-* data
         # only" in the title and header of the screen the owner reads while
-        # forming the attestation. The refusal is on the declaration, so
-        # re-pointing PAGE_RELATIVE_PATH at the fixture cannot quietly succeed.
+        # forming the attestation. The refusal is on the declaration, so a
+        # repository whose product page is the fixture cannot quietly succeed.
+        # The repository here is synthetic: the fixture sits at the normal
+        # page path, the workspace is its sibling, and the publication surface
+        # is passed separately, as it always is.
         fixture_page = (REPO / "tools/presentation_harness/examples/pages/citation-walk.v1.html").read_text(
             encoding="utf-8"
         )
         self.assertTrue(any(marker in fixture_page for marker in live_session._PROVENANCE_CLAIM_MARKERS))
         with tempfile.TemporaryDirectory(prefix="demo-live-session-") as raw:
             root = Path(raw)
-            with mock.patch.object(
-                live_session,
-                "PAGE_RELATIVE_PATH",
-                Path("tools/presentation_harness/examples/pages/citation-walk.v1.html"),
-            ):
-                with self.assertRaises(PresentationSessionError) as caught:
-                    _open(
-                        root,
-                        probes=PreflightProbes(False, False, False),
-                        vehicle=LiveViewingVehicle(process_factory=_SyntheticProcess),
-                    )
+            synthetic_repo = root / "repo"
+            page = synthetic_repo / live_session.PAGE_RELATIVE_PATH
+            page.parent.mkdir(parents=True)
+            page.write_text(fixture_page, encoding="utf-8")
+            with self.assertRaises(PresentationSessionError) as caught:
+                _open(
+                    root,
+                    probes=PreflightProbes(False, False, False),
+                    vehicle=LiveViewingVehicle(process_factory=_SyntheticProcess),
+                    repo_root=synthetic_repo,
+                )
             self.assertEqual(caught.exception.reason, "presentation-page-declares-provenance")
+            # The model was calculated into the sibling workspace before the
+            # page was refused, so the refusal is the page's, not the run's.
+            self.assertTrue(
+                (root / "L" / "outputs" / "demo.presentation-live-session.presentation.json").is_file())
 
     def test_the_product_page_carries_no_provenance_claim(self) -> None:
         page = (REPO / live_session.PAGE_RELATIVE_PATH).read_text(encoding="utf-8")
@@ -283,31 +290,42 @@ class SessionTests(unittest.TestCase):
             processes: list[Any] = []
 
             class InterruptedProcess(_SyntheticProcess):
+                """Writes its DevTools port, then the owner presses Ctrl-C.
+
+                The launch reads the port and then polls the process; that
+                first poll raises the interrupt. Every later call answers
+                normally, so the cleanup path runs as it would for Chrome.
+                """
+
                 def __init__(self, args: list[str], **kwargs: Any) -> None:
                     super().__init__(args, **kwargs)
+                    self.profile = Path(next(
+                        value for value in args if value.startswith("--user-data-dir=")).split("=", 1)[1])
+                    self.interrupted = False
                     processes.append(self)
 
-            class InterruptingVehicle(LiveViewingVehicle):
+                def poll(self) -> int | None:
+                    if not self.interrupted:
+                        self.interrupted = True
+                        raise KeyboardInterrupt
+                    return super().poll()
+
+            class UrlCapturingVehicle(LiveViewingVehicle):
                 def launch(self, *args: Any, **kwargs: Any) -> Any:
                     captured.append(str(kwargs["initial_url"]))
-                    original = live_viewing._wait_for_devtools
-
-                    def interrupt(*inner: Any, **inner_kwargs: Any) -> str:
-                        original(*inner, **inner_kwargs)
-                        raise KeyboardInterrupt
-
-                    with mock.patch.object(live_viewing, "_wait_for_devtools", interrupt):
-                        return super().launch(*args, **kwargs)
+                    return super().launch(*args, **kwargs)
 
             with self.assertRaises(KeyboardInterrupt):
                 _open(
                     root,
                     probes=PreflightProbes(False, False, False),
-                    vehicle=InterruptingVehicle(process_factory=InterruptedProcess),
+                    vehicle=UrlCapturingVehicle(process_factory=InterruptedProcess),
                 )
 
             self.assertEqual(len(processes), 1)
+            self.assertTrue(processes[0].interrupted)              # interrupted after the port was read
             self.assertIsNotNone(processes[0].poll())              # browser stopped
+            self.assertFalse(processes[0].profile.exists())        # profile deleted
             self.assertFalse((root / "L" / ".live-view").exists())  # session dir gone
             with self.assertRaises(URLError):                      # socket released
                 urlopen(captured[0], timeout=2)

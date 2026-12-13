@@ -290,7 +290,7 @@ test("correction client exposes only sanitized startup diagnostics", async () =>
     const client = new URL("../../../tests/helpers/correction_browser_client.mjs", import.meta.url);
     const env = { ...process.env, PRESENTATION_HARNESS_CHROME: binary, DEMO_CHROME_TRACE: join(root, "unexpected-trace") };
     delete env.DEMO_CHROME_TRACE;
-    const child = spawn(process.execPath, [client.pathname, "http://127.0.0.1:1", "calculate-dropped"], {
+    const child = spawn(process.execPath, [client.pathname, "http://127.0.0.1:1", "calculate"], {
       env, stdio: ["ignore", "ignore", "pipe"],
     });
     let stderr = ""; child.stderr.on("data", chunk => { stderr += chunk; });

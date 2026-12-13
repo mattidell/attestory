@@ -45,9 +45,11 @@ from tests.test_form_1099_withholding import (
     _w2_withholding,
 )
 from tests.test_refund_or_amount_owed_track1 import _finish
-from tests.test_sli_line21_explanation_page import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tools import recorded_replay as rr
 from tools.sale_amounts_migration import act_finding, registry
+
+BROWSER = dump_chrome()
 
 pytestmark = pytest.mark.live
 

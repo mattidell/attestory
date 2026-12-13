@@ -2,23 +2,16 @@ import { CDPClient } from "../../tools/presentation_harness/lib/cdp.mjs";
 import { launchChrome } from "../../tools/presentation_harness/lib/chrome.mjs";
 import { createObservation } from "../../tools/presentation_harness/lib/chrome-observation.mjs";
 
-// Visible-interaction evidence for Track 1 (plan, "account-review-correction",
-// Track 1 integrated review and repairs, and Track 1 corrections): a
-// headless-Chrome client, modelled on entry_loop_browser_client.mjs, that
-// drives the real served page and reads its DOM back. It makes no admission
-// or recorder call directly -- the page's own fetch calls do. Four scenarios
-// (argv[3], default "confirmed") drive the four browser-level paths the plan
-// names: a normal choose/confirm/calculated correction; an indistinguishable
-// choice, refused with nothing saved; a financing change discovered stale at
-// confirm, not saved; and an unconfirmed (transport-failed) confirm that
-// recovers the outcome for that correction's token and never resubmits.
+// Interaction mechanics of the correction page: a headless-Chrome client
+// that drives the real served page and reads its DOM back. It makes no API
+// call itself -- the page's own fetch calls do. The journeys run against a
+// scripted session that serves synthetic, tax-free replies
+// (tests/test_correction_page_mechanics.py); they read element visibility,
+// outcome classes and control state, never tax text. Python counts the
+// requests the page sent.
 
 const pageUrl = process.argv[2];
 const scenario = process.argv[3] || "confirmed";
-// Set only by the resumption test. A new process binds a new origin, so
-// this client places the previous process's token into that origin's
-// storage. The page did not carry it.
-const plantedToken = process.argv[4] || "";
 if (!pageUrl) {
   process.stderr.write("correction-browser-probe-failed\n");
   process.exit(1);
@@ -58,19 +51,6 @@ async function waitUntil(expression, sessionId) {
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
   throw new Error("browser-state-timeout: " + expression);
-}
-
-async function clickFirstChoice(sessionId) {
-  await waitUntil(`document.querySelector("#choice-list button") !== null`, sessionId);
-  await evaluate(
-    `(() => {
-      const button = document.querySelector("#choice-list button");
-      if (!button) throw new Error("no-choice");
-      button.click();
-      return true;
-    })()`,
-    sessionId,
-  );
 }
 
 async function clickNamedChoice(name, sessionId) {
@@ -114,112 +94,20 @@ async function choiceTexts(sessionId) {
   );
 }
 
-async function leaksOf(sessionId) {
-  const leaked = await findLeakedCodePatterns(sessionId);
-  return { noLeakedCodePatterns: leaked.length === 0, leakedCodePatterns: leaked };
-}
-
-// Track 1 explanation parity: no text node anywhere on the page may match
-// an internal code pattern -- an sli./tax.us./demo. identifier, a standing
-// token such as "loan-cost-no" or the bare word "none" used as a standing,
-// or "plain-case-supported". Checked case-sensitively against the whole
-// body's text, which is a strictly stronger check than any one text node:
-// if the combined text carries none of these, no single node can.
-const INTERNAL_CODE_PATTERNS = [/sli\./, /tax\.us\./, /demo\./, /loan-cost-no/, /plain-case-supported/, /\bnone\b/];
-
-async function findLeakedCodePatterns(sessionId) {
-  // ``innerText``, not ``textContent``: the latter also walks the page's
-  // own <script> element, whose source text legitimately contains these
-  // same substrings (the declared wording tables themselves) without ever
-  // rendering them to a reader. ``innerText`` reflects only what a person
-  // actually sees.
-  const bodyText = await evaluate(`document.body.innerText`, sessionId);
-  return INTERNAL_CODE_PATTERNS.filter((pattern) => pattern.test(bodyText)).map(String);
-}
-
-async function runConfirmed(sessionId) {
-  // Before choosing: the earlier result's explanation is already visible,
-  // naming the borrowing's answer and a support/block sentence -- not just
-  // a form label and a standing code.
-  await waitUntil(
-    `document.querySelector("#choice-list button") !== null &&
-      document.getElementById("saved-rows").textContent.includes("Recorded answer")`,
-    sessionId,
-  );
-  const beforeText = await evaluate(`document.getElementById("saved-rows").textContent`, sessionId);
-  const beforeLeaks = await findLeakedCodePatterns(sessionId);
-  await clickNamedChoice("Cedar", sessionId);
-  const clueText = await submitConfirmation(sessionId);
-  await waitUntil(
-    `document.getElementById("outcome").hidden === false &&
-      document.getElementById("outcome").className.includes("saved-and-calculated")`,
-    sessionId,
-  );
-  const afterText = await evaluate(`document.getElementById("outcome-rows").textContent`, sessionId);
-  const savedStillText = await evaluate(`document.getElementById("saved-rows").textContent`, sessionId);
-  const afterLeaks = await findLeakedCodePatterns(sessionId);
-  return {
-    complete: true,
-    beforeShowsRecordedAnswer: beforeText.includes("Recorded answer"),
-    clueShown: clueText.length > 0,
-    afterShowsCurrentAndHistory: afterText.includes("Current.") && afterText.includes("History, not current."),
-    afterShowsLine21Value: afterText.includes("Line 21:"),
-    earlierResultUnchangedAfter: savedStillText === beforeText,
-    // Cedar's correction (yes -> no) blocks the row; the new explanation
-    // must name the reason, resolved from the saved presentation's own
-    // line 21 section (plan, Track 1 explanation parity; defect 4).
-    afterShowsReasonSentence: afterText.includes("did not pay only for school costs"),
-    afterShowsWhatItAssumed: afterText.includes("What it assumed"),
-    afterShowsRecordedNotUsed: afterText.includes("Recorded, not used"),
-    noLeakedCodePatternsBefore: beforeLeaks.length === 0,
-    noLeakedCodePatternsAfter: afterLeaks.length === 0,
-    leakedCodePatterns: beforeLeaks.concat(afterLeaks),
-  };
-}
-
-async function runIndistinguishable(sessionId) {
-  // One choice is shown (an otherwise-unresolvable, confusable borrowing);
-  // choosing it is refused by the backend as "indistinguishable". The page
-  // must show an error and never show a confirmation or an outcome.
-  await clickFirstChoice(sessionId);
-  await waitUntil(`document.getElementById("error").hidden === false`, sessionId);
-  const errorText = await evaluate(`document.getElementById("error").textContent`, sessionId);
-  const confirmationHidden = await evaluate(`document.getElementById("confirmation").hidden`, sessionId);
-  const outcomeHidden = await evaluate(`document.getElementById("outcome").hidden`, sessionId);
-  return {
-    complete: true,
-    errorShown: errorText.length > 0,
-    confirmationStayedHidden: confirmationHidden === true,
-    outcomeStayedHidden: outcomeHidden === true,
-  };
-}
-
-async function runStaleFinancing(sessionId) {
-  // The confirmation is shown correctly, then (server-side, before this
-  // script's confirm click) the financing relationship it showed changes.
-  // The page's own confirm click must come back "not saved".
-  await clickNamedChoice("Cedar", sessionId);
-  await submitConfirmation(sessionId);
-  await waitUntil(`document.getElementById("outcome").hidden === false`, sessionId);
-  const outcomeClasses = await evaluate(
-    `Array.from(document.getElementById("outcome").classList)`, sessionId);
-  const title = await evaluate(`document.getElementById("outcome-title").textContent`, sessionId);
-  return {
-    complete: true,
-    outcomeShowsNotSaved: outcomeClasses.includes("not-saved"),
-    titleText: title,
-  };
-}
-
-function currentRegion(text) {
-  const historyAt = text.indexOf("History, not current.");
-  return historyAt < 0 ? text : text.slice(0, historyAt);
-}
-
-function showsLoanAnswer(region, answer) {
-  return region.includes(
-    "This loan paid only for school costs. Recorded answer: " + answer + ".",
-  );
+function outcomeState() {
+  return `(() => {
+    const outcome = document.getElementById("outcome");
+    const retry = document.getElementById("retry-btn");
+    const checkAgain = document.getElementById("check-again-btn");
+    return {
+      outcomeShown: outcome.hidden === false,
+      outcomeClass: outcome.className,
+      confirmationHidden: document.getElementById("confirmation").hidden === true,
+      retryHidden: retry.hidden === true,
+      checkAgainHidden: checkAgain === null || checkAgain.hidden === true,
+      errorShown: document.getElementById("error").hidden === false,
+    };
+  })()`;
 }
 
 async function reloadPage(sessionId) {
@@ -228,520 +116,125 @@ async function reloadPage(sessionId) {
   await loaded;
 }
 
-async function outcomeView(sessionId) {
-  const outcomeText = await evaluate(`document.getElementById("outcome-rows").textContent`, sessionId);
-  const earlierText = await evaluate(`document.getElementById("saved-rows").textContent`, sessionId);
-  const outcomeClass = await evaluate(`document.getElementById("outcome").className`, sessionId);
-  const title = await evaluate(`document.getElementById("outcome-title").textContent`, sessionId);
-  const retryHidden = await evaluate(`document.getElementById("retry-btn").hidden`, sessionId);
-  const checkAgainHidden = await evaluate(
-    `document.getElementById("check-again-btn") === null || document.getElementById("check-again-btn").hidden`,
-    sessionId,
-  );
-  return { outcomeText, earlierText, outcomeClass, title, retryHidden, checkAgainHidden };
+async function confirmNamedChoice(name, response, sessionId) {
+  await clickNamedChoice(name, sessionId);
+  await submitConfirmation(sessionId, response);
 }
 
-function recoveryFlags(view) {
-  const current = currentRegion(view.outcomeText);
-  const history = view.outcomeText.slice(current.length);
-  return {
-    showsCurrentNo: current.includes("Current.") && showsLoanAnswer(current, "no"),
-    showsHistoryYes: history.includes("History, not current.") && showsLoanAnswer(history, "yes"),
-    showsLine21Blocked: view.outcomeText.includes("Line 21: blocked"),
-  };
-}
+const OUTCOME_IS = (kind) => `document.getElementById("outcome").className.split(" ").includes(${JSON.stringify(kind)})`;
 
-async function runUnconfirmed(sessionId) {
-  // The confirm response is dropped after the server has saved. The page
-  // must recover that correction's calculated outcome -- current "no",
-  // history "yes", line 21 blocked -- leave the earlier result byte-for-byte
-  // the text it showed before confirmation, including 2300, and show the
-  // same recovery again after a reload in this tab. It never resubmits.
-  await waitUntil(
-    `document.querySelector("#choice-list button") !== null &&
-      document.getElementById("saved-rows").textContent.includes("2300")`,
-    sessionId,
-  );
-  const beforeEarlier = await evaluate(`document.getElementById("saved-rows").textContent`, sessionId);
-  await clickNamedChoice("Cedar", sessionId);
-  await submitConfirmation(sessionId, "no");
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated")`,
-    sessionId,
-  );
-  const after = await outcomeView(sessionId);
-  const afterFlags = recoveryFlags(after);
+async function runConfirmed(sessionId) {
+  // A refused choice shows an error and no further action; the other choice
+  // shows its clue before it is chosen, opens the confirmation, and its
+  // confirm shows the outcome. A reload shows the same outcome again.
+  const buttons = await choiceTexts(sessionId);
+  await clickNamedChoice("Demo item two", sessionId);
+  await waitUntil(`document.getElementById("error").hidden === false`, sessionId);
+  const refused = await evaluate(outcomeState(), sessionId);
+  const clueText = await (async () => {
+    await clickNamedChoice("Demo item one", sessionId);
+    return submitConfirmation(sessionId, "no");
+  })();
+  await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
+  const confirmed = await evaluate(outcomeState(), sessionId);
   await reloadPage(sessionId);
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated") &&
-      document.getElementById("saved-rows").textContent.includes("2300")`,
-    sessionId,
-  );
-  const reloaded = await outcomeView(sessionId);
-  const reloadedFlags = recoveryFlags(reloaded);
-  const leaks = await leaksOf(sessionId);
+  await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
+  const reloaded = await evaluate(outcomeState(), sessionId);
   return {
     complete: true,
-    outcomeShowsCurrentNo: afterFlags.showsCurrentNo,
-    outcomeShowsHistoryYes: afterFlags.showsHistoryYes,
-    outcomeShowsLine21Blocked: afterFlags.showsLine21Blocked,
-    earlierUnchanged: after.earlierText === beforeEarlier && beforeEarlier.includes("2300"),
-    reloadedShowsCurrentNo: reloadedFlags.showsCurrentNo,
-    reloadedShowsHistoryYes: reloadedFlags.showsHistoryYes,
-    reloadedShowsLine21Blocked: reloadedFlags.showsLine21Blocked,
-    reloadedEarlierUnchanged: reloaded.earlierText === beforeEarlier,
-    retryHidden: after.retryHidden === true && reloaded.retryHidden === true,
-    ...leaks,
+    clueShownBeforeChoosing: buttons.some((text) => text.includes("Demo item one") && text.includes("demo clue")),
+    refusalShowsError: refused.errorShown,
+    refusalHidesConfirmation: refused.confirmationHidden,
+    refusalHidesOutcome: !refused.outcomeShown,
+    confirmationShowedClue: clueText.includes("demo clue"),
+    confirmShowsOutcome: confirmed.outcomeShown && confirmed.confirmationHidden,
+    confirmHidesRetry: confirmed.retryHidden,
+    reloadShowsOutcome: reloaded.outcomeShown,
   };
 }
 
-async function runDroppedNotCalculated(sessionId) {
-  // The confirm response is dropped after a real save whose calculation
-  // refused. "Calculate again" recalculates that same correction.
-  await clickNamedChoice("Cedar", sessionId);
-  await submitConfirmation(sessionId, "no");
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-not-calculated") &&
-      document.getElementById("retry-btn").hidden === false &&
-      document.getElementById("retry-btn").textContent.includes("Calculate again")`,
-    sessionId,
-  );
-  const title = await evaluate(`document.getElementById("outcome-title").textContent`, sessionId);
-  await evaluate(`document.getElementById("retry-btn").click()`, sessionId);
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated") &&
-      document.getElementById("retry-btn").hidden === true`,
-    sessionId,
-  );
-  const afterText = await evaluate(`document.getElementById("outcome-rows").textContent`, sessionId);
-  const current = currentRegion(afterText);
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    calculateAgainVisible: true,
-    titleSaysCouldNotCalculate: title.includes("could not be calculated"),
-    afterShowsCurrentNo: current.includes("Current.") && showsLoanAnswer(current, "no"),
-    afterShowsHistory: afterText.includes("History, not current."),
-    afterShowsLine21: afterText.includes("Line 21:"),
-    ...leaks,
-  };
-}
-
-async function runUnknownToken(sessionId) {
-  // A token this session never issued. The page says it cannot determine
-  // the outcome, offers no retry, and does not resubmit.
-  await waitUntil(`document.getElementById("saved-rows").textContent.length > 0`, sessionId);
-  await evaluate(`sessionStorage.setItem("sli-correction-token", "unknown-token")`, sessionId);
+async function runLostConfirm(sessionId) {
+  // The confirm reply is lost after the session recorded the outcome. The
+  // page recovers it by its token, shows it again after a reload, and never
+  // confirms twice. A token this session never issued, planted before a
+  // reload, leaves no outcome and no action, and is dropped.
+  await confirmNamedChoice("Demo item one", "no", sessionId);
+  await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
+  const recovered = await evaluate(outcomeState(), sessionId);
   await reloadPage(sessionId);
-  await waitUntil(
-    `document.getElementById("outcome-title").textContent.toLowerCase().includes("cannot determine") &&
-      document.getElementById("retry-btn").hidden === true &&
-      (document.getElementById("check-again-btn") === null ||
-        document.getElementById("check-again-btn").hidden === true)`,
-    sessionId,
-  );
-  const view = await outcomeView(sessionId);
-  return {
-    complete: true,
-    statesUnknown: view.title.toLowerCase().includes("cannot determine"),
-    retryHidden: view.retryHidden === true,
-    checkAgainHidden: view.checkAgainHidden === true,
-  };
-}
-
-async function runRefreshCalculated(sessionId) {
-  // A normal calculated confirm, then a reload in the same tab, shows that
-  // outcome again. The earlier result stays the original, including 2300.
-  await waitUntil(
-    `document.querySelector("#choice-list button") !== null &&
-      document.getElementById("saved-rows").textContent.includes("2300")`,
-    sessionId,
-  );
-  const beforeEarlier = await evaluate(`document.getElementById("saved-rows").textContent`, sessionId);
-  await clickNamedChoice("Cedar", sessionId);
-  await submitConfirmation(sessionId, "no");
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated")`,
-    sessionId,
-  );
-  const before = await outcomeView(sessionId);
+  await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
+  const reloaded = await evaluate(outcomeState(), sessionId);
+  await evaluate(`sessionStorage.setItem("sli-correction-token", "demo-foreign-token")`, sessionId);
   await reloadPage(sessionId);
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated") &&
-      document.getElementById("saved-rows").textContent.includes("2300")`,
-    sessionId,
-  );
-  const after = await outcomeView(sessionId);
-  const flags = recoveryFlags(after);
-  const leaks = await leaksOf(sessionId);
+  await waitUntil(OUTCOME_IS("unknown"), sessionId);
+  const foreign = await evaluate(outcomeState(), sessionId);
+  const stored = await evaluate(`sessionStorage.getItem("sli-correction-token")`, sessionId);
   return {
     complete: true,
-    showedCalculatedBeforeReload: before.outcomeClass.includes("saved-and-calculated"),
-    showedCalculatedAfterReload: after.outcomeClass.includes("saved-and-calculated"),
-    afterShowsCurrentNo: flags.showsCurrentNo,
-    afterShowsHistoryYes: flags.showsHistoryYes,
-    earlierUnchanged: after.earlierText === beforeEarlier && beforeEarlier.includes("2300"),
-    outcomeTextStable: before.outcomeText === after.outcomeText,
-    ...leaks,
+    recoveredOutcome: recovered.outcomeShown && recovered.retryHidden,
+    reloadRecoveredOutcome: reloaded.outcomeShown,
+    foreignTokenHidesActions: foreign.retryHidden && foreign.checkAgainHidden,
+    foreignTokenDropped: stored === null,
   };
 }
 
 async function runRetry(sessionId) {
-  await clickNamedChoice("Cedar", sessionId);
-  await submitConfirmation(sessionId, "no");
-  await waitUntil(
-    `document.getElementById("outcome").hidden === false &&
-      document.getElementById("outcome").className.includes("saved-not-calculated") &&
-      document.getElementById("retry-btn").hidden === false`,
-    sessionId,
-  );
-  const title = await evaluate(`document.getElementById("outcome-title").textContent`, sessionId);
-  const beforeRetryText = await evaluate(`document.body.innerText`, sessionId);
+  // Saved but not calculated: the page offers "Calculate again"; one click
+  // starts one request and the calculated outcome replaces the offer.
+  await confirmNamedChoice("Demo item one", "no", sessionId);
+  await waitUntil(OUTCOME_IS("saved-not-calculated"), sessionId);
+  const offered = await evaluate(outcomeState(), sessionId);
   await evaluate(`document.getElementById("retry-btn").click()`, sessionId);
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated") &&
-      document.getElementById("retry-btn").hidden === true`,
-    sessionId,
-  );
-  const afterText = await evaluate(`document.getElementById("outcome-rows").textContent`, sessionId);
-  const afterBody = await evaluate(`document.body.innerText`, sessionId);
-  const refusalShown = [beforeRetryText, afterBody].some((text) =>
-    text.includes("ADOPTION_NONE_CURRENT") || text.includes("no current user adoption in scope"));
-  const leaks = await leaksOf(sessionId);
+  await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
+  const after = await evaluate(outcomeState(), sessionId);
   return {
     complete: true,
-    titleSaysCouldNotCalculate: title.includes("could not be calculated"),
-    afterShowsRecordedNo: afterText.includes("Recorded answer: no"),
-    afterShowsHistory: afterText.includes("History, not current."),
-    afterShowsReasonSentence: afterText.includes("did not pay only for school costs"),
-    refusalTextAbsent: !refusalShown,
-    ...leaks,
+    retryOffered: offered.outcomeShown && !offered.retryHidden,
+    retryReplacedByOutcome: after.outcomeShown && after.retryHidden,
   };
 }
 
-async function runHistorical(sessionId) {
-  await waitUntil(`document.getElementById("historical-banner").hidden === false`, sessionId);
-  const banner = await evaluate(`document.getElementById("historical-banner").textContent`, sessionId);
-  const heading = await evaluate(`document.getElementById("saved-heading").textContent`, sessionId);
-  const buttons = await choiceTexts(sessionId);
-  await clickNamedChoice("this answer has since changed", sessionId);
-  await waitUntil(`document.getElementById("conf-superseded-note").hidden === false`, sessionId);
-  const note = await evaluate(`document.getElementById("conf-superseded-note").textContent`, sessionId);
-  const current = await evaluate(`document.getElementById("conf-current").textContent`, sessionId);
-  const leaks = await leaksOf(sessionId);
+const CALCULATE_VIEW = `(() => {
+  const note = document.getElementById("calculate-note");
   return {
-    complete: true,
-    bannerSaysEarlierNotCurrent: banner.includes("earlier result") && banner.includes("not the current"),
-    headingSaysNotCurrent: heading.includes("not current"),
-    choiceSaysChanged: buttons.some((text) => text.includes("this answer has since changed")),
-    noteSaysChangedFromYesToNo: note.includes("has since changed") && note.includes("from yes")
-      && note.includes("to no") && note.includes("current answer"),
-    currentAnswerIsNo: current.trim() === "no",
-    ...leaks,
+    openedShown: document.getElementById("opened").hidden === false,
+    savedShown: document.getElementById("saved").hidden === false,
+    noteShown: note.hidden === false,
+    noteText: note.hidden ? "" : note.textContent,
+    buttonEnabled: document.getElementById("calculate-btn").disabled === false,
+    errorShown: document.getElementById("error").hidden === false,
+    choicesShown: document.querySelector("#choice-list button") !== null,
   };
-}
+})()`;
 
-async function runWithdrawn(sessionId) {
-  await waitUntil(
-    `document.getElementById("historical-banner").hidden === false &&
-      document.getElementById("choice-list").textContent.includes("nothing to correct")`,
-    sessionId,
-  );
-  const note = await evaluate(`document.getElementById("choice-list").innerText`, sessionId);
-  const buttons = await evaluate(
-    `Array.from(document.querySelectorAll("#choice-list button")).map((b) => b.textContent)`,
-    sessionId,
-  );
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    showsNothingToCorrect: note.includes("nothing to correct"),
-    namesWithdrawnBorrowing: note.includes("Autumn study loan"),
-    noReviewButtonForWithdrawn: !buttons.some((text) => text.includes("Autumn study loan")),
-    ...leaks,
-  };
-}
-
-async function runShared(sessionId) {
-  const buttons = await choiceTexts(sessionId);
-  await clickFirstChoice(sessionId);
-  await waitUntil(`document.getElementById("confirmation").hidden === false`, sessionId);
-  const forms = await evaluate(`document.getElementById("conf-forms").textContent`, sessionId);
-  await submitConfirmation(sessionId, "no");
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated")`,
-    sessionId,
-  );
-  const afterText = await evaluate(`document.getElementById("outcome-rows").textContent`, sessionId);
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    oneChoiceListsBothForms: buttons.length === 1
-      && buttons[0].includes("Cedar") && buttons[0].includes("Birch"),
-    confirmationListsBothForms: forms.includes("Cedar") && forms.includes("Birch"),
-    bothRowsShowRecordedNo: afterText.includes("Cedar Servicing") && afterText.includes("Birch Servicing")
-      && afterText.split("Recorded answer: no").length - 1 >= 2,
-    bothRowsNameTheSameBorrowing: afterText.includes("Autumn study loan"),
-    ...leaks,
-  };
-}
-
-async function runDuplicateLabels(sessionId) {
-  const buttons = await choiceTexts(sessionId);
-  const starlight = buttons.filter((text) => text.includes("Starlight study loan"));
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    twoStarlightChoices: starlight.length === 2,
-    cluesDiffer: starlight.length === 2 && starlight[0] !== starlight[1]
-      && starlight.every((text) => text.includes("(")),
-    twinNotOffered: !buttons.some((text) => text.includes("Twin study loan")),
-    ...leaks,
-  };
-}
-
-async function runUnblock(sessionId) {
-  await waitUntil(`document.getElementById("saved-rows").textContent.includes("blocked")`, sessionId);
-  const before = await evaluate(`document.getElementById("saved-rows").textContent`, sessionId);
-  await clickNamedChoice("Cedar", sessionId);
-  await waitUntil(`document.getElementById("confirmation").hidden === false`, sessionId);
-  const current = await evaluate(`document.getElementById("conf-current").textContent`, sessionId);
-  await submitConfirmation(sessionId, "yes");
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated")`,
-    sessionId,
-  );
-  const afterText = await evaluate(`document.getElementById("outcome-rows").textContent`, sessionId);
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    earlierResultBlocked: before.includes("blocked"),
-    currentAnswerIsNo: current.trim() === "no",
-    afterShowsRecordedYes: afterText.includes("Recorded answer: yes"),
-    afterShowsHistory: afterText.includes("History, not current."),
-    afterLine21Calculated: afterText.includes("Line 21:") && !afterText.includes("blocked"),
-    ...leaks,
-  };
-}
-
-async function runResumeCompleted(sessionId) {
-  // The reopened account. The previous process's token is planted by this
-  // client after the correction; the page did not carry it across origins.
-  // Sequential waits, including the initial navigation in main: opened,
-  // after calculate, the choice button, the confirmation panel, the
-  // calculated outcome, the reload, and the undetermined sentence. Eight.
-  if (!plantedToken) throw new Error("resume-completed-needs-planted-token");
-  await waitUntil(
-    `document.getElementById("opened").hidden === false &&
-      document.getElementById("opened-answers").innerText.includes("Current answer:") &&
-      document.getElementById("opened-answers").innerText.includes("Earlier answer:") &&
-      document.getElementById("earlier-statement").textContent.includes("This is an earlier result.")`,
-    sessionId,
-  );
-  const blocks = await evaluate(
-    `Array.from(document.querySelectorAll("#opened-answers .explanation-row")).map((node) => node.innerText)`,
-    sessionId,
-  );
-  const earlierStatement = await evaluate(
-    `document.getElementById("earlier-statement").textContent`, sessionId);
-  const earlierRows = await evaluate(
-    `document.getElementById("earlier-rows").innerText`, sessionId);
-  const openedText = await evaluate(`document.getElementById("opened").innerText`, sessionId);
-  const bannerHidden = await evaluate(
-    `document.getElementById("historical-banner").hidden`, sessionId);
-  const leaksBefore = await findLeakedCodePatterns(sessionId);
+async function runCalculate(sessionId) {
+  // An opened account offers Calculate. The first answer is an explicit
+  // "did not calculate": the page says so, keeps the account and offers
+  // Calculate again. The second calculation's reply is lost: the page reads
+  // the session state once and shows the calculated result with no failure
+  // note. Waits: navigation, opened, note, result.
+  await waitUntil(`document.getElementById("opened").hidden === false`, sessionId);
   await evaluate(`document.getElementById("calculate-btn").click()`, sessionId);
-  await waitUntil(
-    `document.getElementById("opened").hidden === true &&
-      document.getElementById("saved").hidden === false &&
-      document.getElementById("saved-rows").textContent.includes("Line 21:") &&
-      document.querySelector("#choice-list button") !== null`,
-    sessionId,
-  );
-  const afterCalculate = await evaluate(
-    `document.getElementById("saved-rows").textContent`, sessionId);
-  await clickNamedChoice("Cedar", sessionId);
-  await submitConfirmation(sessionId, "yes");
-  await waitUntil(
-    `document.getElementById("outcome").className.includes("saved-and-calculated")`,
-    sessionId,
-  );
-  const outcomeTitle = await evaluate(
-    `document.getElementById("outcome-title").textContent`, sessionId);
-  await evaluate(
-    `sessionStorage.setItem("sli-correction-token", ${JSON.stringify(plantedToken)})`,
-    sessionId,
-  );
-  await reloadPage(sessionId);
-  await waitUntil(
-    `document.getElementById("outcome-title").textContent.toLowerCase().includes("cannot determine") &&
-      !document.getElementById("outcome-title").textContent.includes("Not saved")`,
-    sessionId,
-  );
-  const title = await evaluate(`document.getElementById("outcome-title").textContent`, sessionId);
-  const stored = await evaluate(`sessionStorage.getItem("sli-correction-token")`, sessionId);
-  const leaksAfter = await findLeakedCodePatterns(sessionId);
-  const autumn = blocks.find((text) => text.includes("Autumn study loan")) || "";
-  const spring = blocks.find((text) => text.includes("Spring study loan")) || "";
-  return {
-    complete: true,
-    showsCedarCorrected: autumn.includes("Current answer: no") && autumn.includes("Earlier answer: yes"),
-    showsBirchUnchanged: spring.includes("Current answer: yes") && !spring.includes("Earlier answer"),
-    earlierResultNamed: earlierStatement.includes("This is an earlier result."),
-    earlierResultBlocked: earlierRows.includes("Line 21: blocked"),
-    noDidNotFinishClaim: !openedText.includes("did not finish"),
-    bannerHidden: bannerHidden === true,
-    calculateShowsLine21: afterCalculate.includes("Line 21:"),
-    correctionConfirmed: outcomeTitle.includes("Saved and recalculated"),
-    undetermined: title.toLowerCase().includes("cannot determine"),
-    notShownAsNotSaved: !title.includes("Not saved"),
-    tokenDropped: stored === null,
-    noLeakedCodePatterns: leaksBefore.length === 0 && leaksAfter.length === 0,
-    leakedCodePatterns: leaksBefore.concat(leaksAfter),
-  };
-}
-
-async function runD1Visible(sessionId) {
-  await waitUntil(
-    `document.getElementById("saved-rows").textContent.includes("Spring study loan")`,
-    sessionId,
-  );
-  const bodyText = await evaluate(`document.body.innerText`, sessionId);
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    showsAutumn: bodyText.includes("Autumn study loan"),
-    showsSpringDenied: bodyText.includes("Spring study loan") && bodyText.includes("denied"),
-    showsRecordedNotUsed: bodyText.includes("Recorded, not used"),
-    ...leaks,
-  };
-}
-
-async function waitForOpened(sessionId) {
-  await waitUntil(
-    `document.getElementById("opened").hidden === false &&
-      document.getElementById("opened-answers").innerText.includes("Current answer:")`,
-    sessionId,
-  );
-}
-
-async function calculateNoteView(sessionId) {
-  return evaluate(
-    `(() => {
-      const note = document.getElementById("calculate-note");
-      const error = document.getElementById("error");
-      return {
-        noteShown: note.hidden === false,
-        noteText: note.hidden ? "" : note.textContent,
-        errorShown: error.hidden === false,
-        buttonEnabled: document.getElementById("calculate-btn").disabled === false,
-      };
-    })()`,
-    sessionId,
-  );
-}
-
-async function runCalculateDropped(sessionId) {
-  // The calculate response is dropped after the session calculated and
-  // saved the presentation. The page reads the session's state once and
-  // shows the calculated result it holds. It claims no failure and sends
-  // no second calculation. Waits: navigation, opened, recovered. Three.
-  await waitForOpened(sessionId);
+  await waitUntil(`document.getElementById("calculate-note").hidden === false`, sessionId);
+  const refused = await evaluate(CALCULATE_VIEW, sessionId);
   await evaluate(`document.getElementById("calculate-btn").click()`, sessionId);
-  await waitUntil(
-    `document.getElementById("opened").hidden === true &&
-      document.getElementById("saved").hidden === false &&
-      document.getElementById("saved-heading").textContent.includes("calculated from the saved answers in this session") &&
-      document.getElementById("saved-rows").textContent.includes("Line 21:") &&
-      document.querySelector("#choice-list button") !== null`,
-    sessionId,
-  );
-  const note = await calculateNoteView(sessionId);
-  const leaks = await leaksOf(sessionId);
+  await waitUntil(`document.getElementById("opened").hidden === true`, sessionId);
+  const recovered = await evaluate(CALCULATE_VIEW, sessionId);
   return {
     complete: true,
-    recoveredHeading: true,
-    noFailureClaim: !note.noteShown && !note.errorShown,
-    ...leaks,
-  };
-}
-
-async function runCalculateRefused(sessionId) {
-  // The session answers that it did not calculate. That explicit answer is
-  // stated as such, not as an unconfirmed outcome, and the opened account
-  // stays. Waits: navigation, opened, the note. Three.
-  await waitForOpened(sessionId);
-  await evaluate(`document.getElementById("calculate-btn").click()`, sessionId);
-  await waitUntil(
-    `document.getElementById("calculate-note").hidden === false &&
-      document.getElementById("calculate-btn").disabled === false`,
-    sessionId,
-  );
-  const note = await calculateNoteView(sessionId);
-  const openedShown = await evaluate(
-    `document.getElementById("opened").hidden === false &&
-      document.getElementById("saved").hidden === true &&
-      document.getElementById("opened-answers").innerText.includes("Current answer:")`,
-    sessionId,
-  );
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    saysDidNotCalculate: note.noteText === "This session did not calculate.",
-    openedAccountShown: openedShown === true,
-    calculateStillOffered: note.buttonEnabled === true,
-    ...leaks,
-  };
-}
-
-async function runOpenedUninterpretable(sessionId) {
-  // An earlier result's explanation cannot be interpreted. The account is
-  // shown, the explanation is not shown in part, and calculating is still
-  // offered. Waits: navigation, opened. Two.
-  await waitForOpened(sessionId);
-  const view = await evaluate(
-    `(() => ({
-      statement: document.getElementById("earlier-statement").textContent,
-      rows: document.getElementById("earlier-rows").textContent,
-      answers: Array.from(document.querySelectorAll("#opened-answers .explanation-row")).map((node) => node.innerText),
-      calculateShown: document.getElementById("calculate-btn").offsetParent !== null,
-    }))()`,
-    sessionId,
-  );
-  const autumn = view.answers.find((text) => text.includes("Autumn study loan")) || "";
-  const spring = view.answers.find((text) => text.includes("Spring study loan")) || "";
-  const leaks = await leaksOf(sessionId);
-  return {
-    complete: true,
-    explanationUnavailable:
-      view.statement === "An earlier result was recorded, but its explanation could not be read.",
-    noPartialExplanation: view.rows === "",
-    showsCedarCorrected: autumn.includes("Current answer: no") && autumn.includes("Earlier answer: yes"),
-    showsBirchUnchanged: spring.includes("Current answer: yes"),
-    calculateOffered: view.calculateShown === true,
-    ...leaks,
+    saysDidNotCalculate: refused.noteText === "This session did not calculate.",
+    refusalKeepsAccount: refused.openedShown && !refused.savedShown,
+    refusalOffersCalculateAgain: refused.buttonEnabled,
+    lostReplyShowsResult: recovered.savedShown && recovered.choicesShown,
+    lostReplyClaimsNoFailure: !recovered.noteShown && !recovered.errorShown,
   };
 }
 
 const SCENARIOS = {
   confirmed: runConfirmed,
-  indistinguishable: runIndistinguishable,
-  "stale-financing": runStaleFinancing,
-  unconfirmed: runUnconfirmed,
-  "dropped-not-calculated": runDroppedNotCalculated,
-  "unknown-token": runUnknownToken,
-  "refresh-calculated": runRefreshCalculated,
+  "lost-confirm": runLostConfirm,
   retry: runRetry,
-  historical: runHistorical,
-  withdrawn: runWithdrawn,
-  shared: runShared,
-  "duplicate-labels": runDuplicateLabels,
-  unblock: runUnblock,
-  "d1-visible": runD1Visible,
-  "resume-completed": runResumeCompleted,
-  "calculate-dropped": runCalculateDropped,
-  "calculate-refused": runCalculateRefused,
-  "opened-uninterpretable": runOpenedUninterpretable,
+  calculate: runCalculate,
 };
 
 try {
@@ -749,7 +242,7 @@ try {
   if (!run) throw new Error("unknown-scenario: " + scenario);
 
   const observer = process.env.DEMO_CHROME_TRACE ? createObservation({
-    label: scenario === "calculate-dropped" ? "correction-calculate-dropped" : "correction-other",
+    label: scenario === "calculate" ? "correction-calculate-dropped" : "correction-other",
     output: process.env.DEMO_CHROME_TRACE,
   }) : null;
   if (!sharedEndpoint) chrome = await launchChrome(null, { observer });

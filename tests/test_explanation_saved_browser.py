@@ -21,8 +21,10 @@ from packages.derivation.presentation_projection import PresentationModelError, 
 from tests import core_v1
 from tests.helpers.current_core_returns import base_return
 from tests.helpers.current_core_upgrade import finish
-from tests.test_sli_line21_explanation_page import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tests.test_withholding_closure import _drop_repeat_genesis
+
+BROWSER = dump_chrome()
 from tools import recorded_replay as rr
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -33,11 +33,13 @@ import pytest
 
 from tests import evidence_loader
 from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.test_sli_line21_page_reasons import BROWSER
+from tests.helpers.browsers import dump_chrome
 from tools.sale_page_observation import _new_owned_chrome_tempdir
 
 
 pytestmark = pytest.mark.live
+
+BROWSER = dump_chrome()
 
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/page-alerts-evidence"
