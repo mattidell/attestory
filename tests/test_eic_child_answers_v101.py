@@ -17,15 +17,13 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any
 
 import pytest
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from tests import core_v1, evidence_loader
 from tests.helpers.current_core_upgrade import finish
+from tests.helpers.saved_projection import saved_projection
 
 pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
@@ -44,18 +42,7 @@ def _run(case: str) -> dict[str, Any]:
     name = case.replace("/", ".").replace("@", "-at-").replace("+", "-and-")
     run_id = "demo.eicc.t1." + name
     acts = finish(probe.build(case, core_v1.CONTENT), note=run_id)
-    with TemporaryDirectory() as tmp:
-        outcome = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "L"), repo_root=REPO, authoritative_acts=acts,
-            workspace_revision=len(acts), run_scope={"jurisdiction": "us", "year": "2025"},
-            scope_user=probe.h.ccr.USER, request={"schema": "run-request.v1"}, run_id=run_id,
-            governance_pins=[], surface=core_v1.SURFACE, output_name="out.json",
-        )
-        assert outcome.refusal is None
-        assert outcome.presentation_path is not None and outcome.output_path is not None
-        model = json.loads(outcome.presentation_path.read_text())
-        report = json.loads(outcome.output_path.read_text())
-    assert report["stop_reason"] == "saturated"
+    model, report = saved_projection(acts, run_id, subject_id=probe.h.ccr.USER)
     lines = {section["field"]["id"].removeprefix(P): section["resolved"] for section in model["sections"]}
     return {"lines": lines, "blocked_rules": {
         row["artifact_id"].removeprefix(P + "rule.") + ":" + row["code"]

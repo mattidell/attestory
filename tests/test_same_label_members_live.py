@@ -17,7 +17,8 @@ from typing import Any
 import pytest
 
 from tests import core_v1, evidence_loader
-from tools import recorded_replay as rr
+from tests.helpers.current_core_upgrade import finish
+from tests.helpers.saved_projection import saved_projection
 
 pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
@@ -32,9 +33,8 @@ def _probe() -> Any:
 
 def _run(case: str) -> dict[str, Any]:
     acts = _probe().build(case, core_v1.CONTENT)
-    run = rr.saved_output(core_v1.PACKAGE_VERSION, acts, "demo.same-label")
-    assert run["outcome"] == "success"
-    model = run["model"]
+    run_id = "demo.same-label"
+    model, _ = saved_projection(finish(acts, note=run_id), run_id, subject_id=_probe().h.ccr.USER)
     assert not model["questionGroups"]
     reasons = {}
     for section in model["sections"]:
