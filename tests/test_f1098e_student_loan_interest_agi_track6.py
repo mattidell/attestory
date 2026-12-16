@@ -409,6 +409,7 @@ class TestPathEBox2Checked(unittest.TestCase):
 
 
 class TestPathFUniversalComponentViolation(unittest.TestCase):
+    @pytest.mark.live  # slice case: 1.4 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_related_person_interest_present_blocks_whole_route(self) -> None:
         statements = [
             Statement(
@@ -435,6 +436,7 @@ class TestPathFUniversalComponentViolation(unittest.TestCase):
 
 
 class TestPathGLegalZero(unittest.TestCase):
+    @pytest.mark.live  # slice case: 1.0 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_claimed_as_dependent_computes_zero_not_blocked(self) -> None:
         statements = [Statement(lender="demo.f1098e.lender.g", stmt="demo.f1098e.stmt.g", box1=1000.0)]
         acts = _f1098e_acts(
@@ -621,6 +623,7 @@ class TestPathJMultiStatementDisagreement(unittest.TestCase):
         self.assertEqual(rows[0]["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
         self.assertEqual(_disposition(model, "line-sch1-21"), "blocked")
 
+    @pytest.mark.live  # slice case: 1.1 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_violation_asserted_first_also_correctly_blocks(self) -> None:
         """Track 6b repair, reproved live: the same real-world facts (one
         statement has a related-person-interest violation) as the test

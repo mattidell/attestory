@@ -307,6 +307,7 @@ class TwoOrdinaryQuestions(unittest.TestCase):
             self.assertEqual([card["shown_as"] for card in review["borrowing_choices"]],
                              ["Autumn study loan", "Spring study loan"])
 
+    @pytest.mark.live  # slice case: 1.0 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_each_answer_is_its_own_fact_with_its_own_evidence(self) -> None:
         for question, fact_type_id in QUESTIONS.items():
             for response in ("yes", "no", "cannot-tell"):

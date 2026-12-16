@@ -429,6 +429,7 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
 
 
 class C9ReplayMarkerBesideSupported(unittest.TestCase):
+    @pytest.mark.live  # slice case: 1.7 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_marked_statement_shows_the_current_pinned_amount(self) -> None:
         ws = _workspace(amounts={"cedar": 1500.0, "birch": 800.0})
         with ws.raw:
@@ -477,6 +478,7 @@ class Z1ClaimedAsDependent(unittest.TestCase):
 
 
 class LateMember(unittest.TestCase):
+    @pytest.mark.live  # slice case: 2.2 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_first_saved_model_is_unchanged_when_a_second_statement_is_added(self) -> None:
         import tests.test_sli_relationship_recording as track14
         from packages.kernel.facts import fact_id_for

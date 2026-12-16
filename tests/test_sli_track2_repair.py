@@ -95,6 +95,7 @@ def _d1_capture(ws: track5.Return) -> dict[str, str]:
 
 
 class Defect1DenialAttribution(unittest.TestCase):
+    @pytest.mark.live  # slice case: 1.9 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_d1_denial_wording_is_scoped_to_spring(self) -> None:
         outcome, rows, ids = _run_case("D1", _d1_populate, capture=_d1_capture)
         self.assertEqual(outcome.line21["value"], 2500)
@@ -163,6 +164,7 @@ def _h1_populate(ws: track5.Return) -> None:
 
 
 class Defect2CorrectedAnswerHistory(unittest.TestCase):
+    @pytest.mark.live  # slice case: 1.5 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_h1_corrected_enrollment_enters_history(self) -> None:
         ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
         with ws.raw:

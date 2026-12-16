@@ -22,6 +22,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 # Codes the record keeps that an earlier record schema collapsed to
 # DEPENDENCY_INVALID.
 KEPT_BLOCK_CODES = frozenset({
@@ -322,6 +324,7 @@ def test_emitted_disposition_codes_are_recorded_or_a_named_collapse() -> None:
     assert missing == []
 
 
+@pytest.mark.live  # source scan: 1.1 s on a CI verify shard, up to 3x that in quick; runs in verify
 def test_every_recorded_code_is_found_by_the_scan() -> None:
     # RECORD_CODES lists codes some path emits. A recorded code the scan
     # does not find is a path the scan cannot see, except the two below.

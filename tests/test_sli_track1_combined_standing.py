@@ -223,8 +223,10 @@ class CoverDetail(unittest.TestCase):
 
 
 # Rule-slice cases that take 1.6-4.0 s per call on CI runners; they run in verify.
+# The second row took 1.0-2.1 s on a verify shard and up to 3x that in quick.
 LIVE_CASES = frozenset({
     "K0a", "K0b", "K1", "K2", "K7-phaseout", "K13", "L7", "M1", "empty", "late-unclosed",
+    "K12", "K7-below", "L8b", "M3", "M5", "U8a", "both-contrary", "mfs", "shared-borrowing", "two-form",
 })
 
 
