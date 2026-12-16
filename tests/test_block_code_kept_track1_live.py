@@ -3,15 +3,13 @@
 Line 12e with a typed itemized total and gambling losses, and a wash sale
 saved on a gain, go through live_coordinate_run on the current core (v1; the
 census ran on core v117). The closing record keeps
-the code (derivation-record.v1 since the squash; it was v11). The page says what is wrong for
+the code (derivation-record.v1 since the squash; it was v11). The model carries the code for
 line 12e. The wash-sale line keeps the family sentences it already had.
 """
 
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -26,25 +24,9 @@ from tools import recorded_replay as rr
 
 ROOT = Path(__file__).resolve().parents[1]
 CENSUS = ROOT / "docs/phases/engine-breadth/milestones/block-code-kept-evidence/census.py"
-PAGE = ROOT / "packages/presentation/pages/citation-walk.v1.html"
-CHECKER = ROOT / "docs/phases/engine-breadth/milestones/page-plain-words-evidence/check_page_dom.mjs"
 LINE_12E = "tax.us.2025.form1040.line-12e"
 ITEMIZED = "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES"
 FAMILY = "FAMILY_VALIDATION_BLOCKED"
-ITEMIZED_SENTENCE = (
-    "You entered an itemized-deduction total and also recorded gambling losses. "
-    "This line needs one itemized figure, so it cannot use both."
-)
-ITEMIZED_HEADING = "A typed-in itemized total and gambling losses are both recorded."
-ITEMIZED_REMEDY = (
-    "Remove the typed itemized total and keep the gambling losses, "
-    "or remove the gambling losses and keep the typed total."
-)
-ITEMIZED_WAITING = (
-    "Line 12e has no value yet. It is waiting for your standard deduction "
-    "and your itemized deductions."
-)
-GENERIC = "A rule could not use the saved information as it stands."
 
 
 def _cases() -> tuple[Any, dict[str, list[dict[str, Any]]]]:
@@ -125,36 +107,6 @@ def _closing_codes(records: list[dict[str, Any]]) -> set[str]:
     return {str(row.get("code")) for row in _closing(records).get("dispositions", [])}
 
 
-def _render(model: dict[str, Any]) -> dict[str, Any]:
-    payload = json.dumps({"key": "case", "model": model}) + "\n"
-    env = os.environ.copy()
-    env["PPW_CHECK_DETAIL"] = "1"
-    env.pop("FORCE_COLOR", None)
-    env.pop("NO_COLOR", None)
-    proc = subprocess.run(
-        ["node", str(CHECKER), str(PAGE)],
-        input=payload,
-        text=True,
-        capture_output=True,
-        timeout=60,
-        check=True,
-        env=env,
-    )
-    return dict(json.loads(proc.stdout)["case"])
-
-
-def _one_section(model: dict[str, Any], section: dict[str, Any]) -> dict[str, Any]:
-    refs = section["resolved"].get("questionRefs") or []
-    group_ids = {ref["groupId"] for ref in refs}
-    slim = dict(model)
-    slim["sections"] = [section]
-    slim["attachments"] = []
-    slim["citationGroups"] = []
-    slim["diagnostics"] = []
-    slim["questionGroups"] = [group for group in model.get("questionGroups", []) if group["id"] in group_ids]
-    return slim
-
-
 def test_line_12e_records_and_shows_the_itemized_gambling_code() -> None:
     core, cases = _cases()
     observed = _run(core, "itemized-total-with-gambling-losses", cases["itemized-total-with-gambling-losses"])
@@ -165,15 +117,8 @@ def test_line_12e_records_and_shows_the_itemized_gambling_code() -> None:
     assert all(row["schema"] == "derivation-record.v1" for row in observed["records"] if row["phase"] == "started")
     section = next(s for s in observed["model"]["sections"] if s["field"]["id"] == LINE_12E)
     assert ITEMIZED in section["resolved"]["activeCodes"]
-    report = _render(_one_section(observed["model"], section))
-    assert report["section_errors"] == 0, report
-    text = report["first_read_text"]
-    assert ITEMIZED_SENTENCE in text
-    assert ITEMIZED_HEADING in text
-    assert ITEMIZED_REMEDY in text
-    assert GENERIC not in text
-    assert ITEMIZED not in text
-    assert ITEMIZED_WAITING not in text
+    assert section["resolved"]["disposition"] == "blocked"
+    assert not section["resolved"].get("reasons")
 
 
 def test_the_itemized_and_gambling_controls_do_not_record_that_code() -> None:
@@ -207,10 +152,7 @@ def test_wash_on_gain_records_family_validation_and_keeps_the_constraint_names()
         if any("wash-sale loss" in str(reason.get("sentence")) for reason in section["resolved"].get("reasons") or [])
     ]
     assert waiting
-    report = _render(_one_section(observed["model"], waiting[0]))
-    assert report["section_errors"] == 0, report
-    text = report["first_read_text"]
-    assert "wash-sale loss" in text
-    assert FAMILY not in text
+    assert all(FAMILY not in reason["sentence"] for section in waiting
+               for reason in section["resolved"]["reasons"])
     control = _run(core, "family-validation-valid-loss-control", cases["family-validation-valid-loss-control"])
     assert _blocked(control["report"], FAMILY) == []

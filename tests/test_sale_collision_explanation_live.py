@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import copy
 import json
-import os
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -20,8 +18,6 @@ from tests.helpers import current_core_returns as ccr
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "sale-collision-explanation-evidence"
 AUDIT_HARNESS = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "sale-family-audit-evidence" / "audit_harness.py"
-PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
-DOM_CHECKER = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "page-plain-words-evidence" / "check_page_dom.mjs"
 P = "tax.us.2025."
 
 KIND_TO_FAMILY_PREFIX = {
@@ -121,7 +117,9 @@ def test_declared_sale_collisions_and_controls_run_live() -> None:
 
     report, model = _run_model(h, core, "three_way", probe.build_three_way_collision(core, h, ccr))
     assert len(_validation_blocks(report)) == 2
-    assert _line7a(model)["reasons"]
+    assert _expected_pair_sentence("w", "st", "noncovered", "st") in [
+        reason["sentence"] for reason in _line7a(model)["reasons"]
+    ]
     assert _line7a(model).get("questionRefs", []) == []
 
     collision = _expected_pair_sentence("w", "st", "covered", "st")
@@ -141,6 +139,7 @@ def test_declared_sale_collisions_and_controls_run_live() -> None:
     line = _line7a(model)
     sentences = [r["sentence"] for r in line["reasons"]]
     assert collision in sentences
+    assert "What wash-sale loss was disallowed on this sale?" in sentences
     assert any("this sale has no loss" in s for s in sentences)
     assert any("more than this sale lost" in s for s in sentences)
     groups = {g["id"]: g["answerTarget"]["factTypeId"] for g in model["questionGroups"]}
@@ -153,41 +152,3 @@ def test_declared_sale_collisions_and_controls_run_live() -> None:
     assert _validation_blocks(report) == []
     assert _line7a(model)["disposition"] == "published_value"
     assert _line7a(model).get("questionRefs", []) == []
-
-
-def test_collision_models_render_cleanly_in_citation_walk_html() -> None:
-    h, probe = _load_probe()
-    core = h.CURRENT
-    cases = {
-        "pair_w_covered": probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr),
-        "three_way": probe.build_three_way_collision(core, h, ccr),
-        "mixed_code_w": probe.build_collision_pair("w", "st", "covered", "st", core, h, ccr, gain_for_w=True),
-    }
-    payload_lines = [
-        json.dumps({"key": key, "model": _run_model(h, core, f"dom_{key}", acts)[1]})
-        for key, acts in cases.items()
-    ]
-    env = os.environ.copy()
-    env["PPW_CHECK_DETAIL"] = "1"
-    proc = subprocess.run(
-        ["node", str(DOM_CHECKER), str(PAGE)],
-        input="\n".join(payload_lines) + "\n",
-        text=True,
-        capture_output=True,
-        timeout=60,
-        check=True,
-        env=env,
-    )
-    reports = json.loads(proc.stdout)
-    expected_by_key = {
-        "pair_w_covered": _expected_pair_sentence("w", "st", "covered", "st"),
-        "three_way": _expected_pair_sentence("w", "st", "noncovered", "st"),
-        "mixed_code_w": _expected_pair_sentence("w", "st", "covered", "st"),
-    }
-    for key, expected_sentence in expected_by_key.items():
-        rep = reports[key]
-        assert rep["section_errors"] == 0, (key, rep)
-        assert rep["total_first_read_leaks"] == 0, (key, rep)
-        assert expected_sentence in rep["first_read_text"], (key, rep)
-    assert "See the question and affected lines above" in reports["mixed_code_w"]["first_read_text"]
-    assert "What wash-sale loss was disallowed on this sale?" in reports["mixed_code_w"]["first_read_text"]

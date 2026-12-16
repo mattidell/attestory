@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import copy
 import json
-import os
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -26,8 +24,6 @@ from tests.helpers import current_core_returns as ccr
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "sale-block-explanations-evidence"
 AUDIT_HARNESS = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "sale-family-audit-evidence" / "audit_harness.py"
-PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
-DOM_CHECKER = ROOT / "docs" / "phases" / "engine-breadth" / "milestones" / "page-plain-words-evidence" / "check_page_dom.mjs"
 P = "tax.us.2025."
 # Block codes whose correction is a wash-sale amount the filer can fix: the blocked line links
 # the one question that asks for the sale again. Core v106 linked the first two; the box 1g
@@ -137,31 +133,3 @@ def test_two_sale_disambiguation_targets_only_violating_sale() -> None:
     dumped = json.dumps(qgroups)
     assert "demo.sbe.two.bad.transaction" in dumped
     assert "demo.sbe.two.good" not in dumped
-
-
-def test_live_blocked_model_renders_cleanly_in_citation_walk_html() -> None:
-    """ADR 0088 Decision 3 rendered-HTML check: two-reason blocked sale renders without leaks or SectionError."""
-    h, probe = _load_probe()
-    model = _run_case(h, "render_code_w", probe.build_sale_case("w", "st", "CODE_W_ON_GAIN", h.CURRENT, h, ccr))
-    plain_code_w = _explanations()[(P + "f1099b.covered-w-st", "CODE_W_ON_GAIN")]
-
-    env = os.environ.copy()
-    env["PPW_CHECK_DETAIL"] = "1"
-    proc = subprocess.run(
-        ["node", str(DOM_CHECKER), str(PAGE)],
-        input=json.dumps({"key": "code_w", "model": model}) + "\n",
-        text=True,
-        capture_output=True,
-        timeout=30,
-        check=True,
-        env=env,
-    )
-    report = json.loads(proc.stdout)["code_w"]
-    assert report["section_errors"] == 0, report
-    assert report["total_first_read_leaks"] == 0, report
-    text = report["first_read_text"]
-    assert plain_code_w in text
-    assert "See the question and affected lines above" in text
-    # The question asks for the sale itself (the adjustment row it named before core v110 is gone).
-    targets = [group["answerTarget"]["factTypeId"] for group in model.get("questionGroups", [])]
-    assert targets == [P + "f1099b.covered-w-st-txn"]

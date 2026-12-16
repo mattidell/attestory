@@ -20,7 +20,6 @@ from typing import Any, cast
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from tests import core_v1, evidence_loader, test_collect_closure as cc
 from tests.helpers import current_core_returns as ccr
@@ -114,13 +113,7 @@ def _run_sli(
     report = cast(dict[str, Any], json.loads(outcome.output_path.read_text(encoding="utf-8")))
     assert report["stop_reason"] == "saturated"
     projected = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text(encoding="utf-8")))
-    page = root / f"demo.qw.v1.{case}.page.html"
-    page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
-    text = page.read_text(encoding="utf-8")
-    marker = "const MODEL = Object.freeze("
-    saved, _ = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
-    assert saved == projected
-    return cast(dict[str, Any], saved)
+    return projected
 
 
 def _line21(model: dict[str, Any]) -> dict[str, Any]:

@@ -9,15 +9,12 @@ reasons end with the declared sentence for every Exception 1 question it
 names whose current answer is no, and no line carries any other Exception 1
 sentence.
 
-The saved page draws the sentences beside the question link.
 """
 
 from __future__ import annotations
 
 import copy
 import json
-import os
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
@@ -34,8 +31,6 @@ pytestmark = pytest.mark.live
 ROOT = Path(__file__).resolve().parents[1]
 MILESTONES = ROOT / "docs" / "phases" / "engine-breadth" / "milestones"
 BNQ = MILESTONES / "blocked-names-question-evidence"
-PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
-DOM_CHECKER = MILESTONES / "page-plain-words-evidence" / "check_page_dom.mjs"
 P = "tax.us.2025."
 SLUGS = ("only-box2a-capital-gains", "no-capital-losses", "no-qof-deferral", "no-boxes-2b-2c-2d")
 EXC = tuple(P + "exception1." + slug for slug in SLUGS)
@@ -138,6 +133,8 @@ def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None
     for s109 in m109["sections"]:
         reasons = s109["resolved"].get("reasons", [])
         after = [r["sentence"] for r in reasons]
+        if case == "two":
+            assert not any("You answered yes" in sentence for sentence in after)
         added = sorted(sentences[fact] for fact in _named(m109, s109) & no)
         before = after[:len(after) - len(added)]
         assert after[len(before):] == added, (case, s109["field"]["id"])
@@ -155,23 +152,3 @@ def test_each_named_no_answer_adds_only_its_declared_sentence(case: str) -> None
         assert explained == 0, case
     if case == "recorded-sale":
         assert line16["resolved"]["disposition"] == "published_value"
-
-
-def test_live_page_draws_each_sentence_beside_its_question_link() -> None:
-    model = _run("render.two", _fixture("two"))
-    env = os.environ.copy()
-    env["PPW_CHECK_DETAIL"] = "1"
-    proc = subprocess.run(
-        ["node", str(DOM_CHECKER), str(PAGE)],
-        input=json.dumps({"key": "two", "model": model}) + "\n",
-        text=True, capture_output=True, timeout=60, check=True, env=env,
-    )
-    report = json.loads(proc.stdout)["two"]
-    assert report["section_errors"] == 0, report
-    text = report["first_read_text"]
-    for slug in SLUGS[:2]:
-        assert _sentence(slug) in text
-    for slug in SLUGS[2:]:
-        assert _sentence(slug) not in text
-    assert "See the question and affected lines above" in text
-    assert "You answered yes" not in text

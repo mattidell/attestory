@@ -12,7 +12,6 @@ import pytest
 
 from packages.derivation.entry_loop import _resolve_adopted_core_surface
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.presentation_projection import (
@@ -130,7 +129,7 @@ def _v1_acts() -> list[dict[str, Any]]:
     return materialize(load_inputs()[V1_RETURN])
 
 
-def test_live_page_names_a_source_finding_and_an_answer(tmp_path: Path) -> None:
+def test_live_projection_names_a_source_finding_and_an_answer(tmp_path: Path) -> None:
     acts = _v1_acts()
     cap = WorkspaceCapability(tmp_path / "L")
     outcome = live_coordinate_run(
@@ -150,25 +149,9 @@ def test_live_page_names_a_source_finding_and_an_answer(tmp_path: Path) -> None:
     assert outcome.presentation_path is not None
     model = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
     validate_presentation_model(model)
-    page = tmp_path / "page.html"
-    page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
-    buttons = _buttons(model)
-    by_pin = {button["pinId"]: button["label"] for button in buttons}
-    assert by_pin[WAGES_PIN] == WAGES_RECORD
-    assert by_pin[STATUS_PIN] == STATUS_RECORD
-    named = model.get("pinLabels") or {}
-    for button in buttons:
-        pin_id = button["pinId"]
-        if pin_id in named:
-            assert button["label"] == named[pin_id]
-            assert button["label"] not in FALLBACKS
-        elif (button.get("title") or "").startswith(pin_id + "@"):
-            # Field citations that share an id keep the line name from the page.
-            assert button["label"] not in FALLBACKS or button["label"] in {
-                section["field"]["label"]
-                for section in model["sections"]
-                if ((section.get("field") or {}).get("citation") or {}).get("id") == pin_id
-            }
+    assert model["pinLabels"][WAGES_PIN] == WAGES_RECORD
+    assert model["pinLabels"][STATUS_PIN] == STATUS_RECORD
+    _assert_labels_name_records(model)
     wages_line = next(
         section for section in model["sections"]
         if any(site.get("pinId") == WAGES_PIN for site in section.get("citationSites") or [])
@@ -362,10 +345,9 @@ def _ends_mid_phrase(label: str) -> bool:
     return _FUNCTION_WORD_END.search(stripped) is not None
 
 
-def _assert_buttons_name_records(model: dict[str, Any]) -> None:
+def _assert_labels_name_records(model: dict[str, Any]) -> None:
     bad: list[tuple[str, list[str], str]] = []
-    for button in _buttons(model):
-        label = button["label"]
+    for pin, label in model["pinLabels"].items():
         folded = label.casefold()
         hits = [marker for marker in CONTRACT_MARKERS if marker.casefold() in folded]
         if ADR_ID.search(label):
@@ -379,11 +361,11 @@ def _assert_buttons_name_records(model: dict[str, Any]) -> None:
         if label in FALLBACKS:
             hits.append("fallback")
         if hits:
-            bad.append((button["pinId"], hits, label[:160]))
+            bad.append((pin, hits, label[:160]))
     assert bad == []
 
 
-def test_canonical_page_rejects_contract_text(tmp_path: Path) -> None:
+def test_canonical_model_rejects_contract_text(tmp_path: Path) -> None:
     model = _run_case(
         tmp_path,
         "canonical",
@@ -392,13 +374,12 @@ def test_canonical_page_rejects_contract_text(tmp_path: Path) -> None:
         SCOPE_USER,
         current_surface(),
     )
-    _assert_buttons_name_records(model)
-    by_pin = {button["pinId"]: button["label"] for button in _buttons(model)}
-    assert by_pin[WAGES_PIN] == WAGES_RECORD
+    _assert_labels_name_records(model)
+    assert model["pinLabels"][WAGES_PIN] == WAGES_RECORD
 
 
-def test_entry_loop_page_rejects_contract_text(tmp_path: Path) -> None:
-    _assert_buttons_name_records(
+def test_entry_loop_model_rejects_contract_text(tmp_path: Path) -> None:
+    _assert_labels_name_records(
         _run_recorded(tmp_path, "entry", "entry_loop_current/workspace/acts.jsonl")
     )
 

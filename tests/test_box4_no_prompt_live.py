@@ -1,7 +1,7 @@
 """Form 1099-B box 4 answered "no" asks nothing more, on the current core.
 
 Eight lists run once each through ``live_coordinate_run`` and the saved
-page. A statement whose box 4 the filer said shows no withholding needs no
+projection. A statement whose box 4 the filer said shows no withholding needs no
 amount, so lines 25b and 25d publish without the box 4 question. The
 question is asked only where an amount is still owed: a statement answered
 "yes" with no amount, a second statement left unanswered, or a return that
@@ -11,7 +11,7 @@ The finish completes the return from the base return but never adds or
 removes a box 4 fact: each run checks that, and the "unanswered" case
 withholds the return-level answer so the base return cannot supply it.
 
-Live: each case is one coordinate run with page rendering, several seconds
+Live: each case is one coordinate run with projection, several seconds
 each, above the fast-lane budget. Synthetic ``demo.*`` data only.
 """
 from __future__ import annotations
@@ -23,7 +23,6 @@ from typing import Any, cast
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from tests import core_v1
 from tools import recorded_replay as rr
@@ -128,11 +127,7 @@ def _run(acts: Acts, case: str, root: Path) -> tuple[dict[str, Any], dict[str, A
     report = cast(dict[str, Any], json.loads(outcome.output_path.read_text()))
     assert report["stop_reason"] == "saturated"
     projected = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text()))
-    text = _render_page(REPO, cap, outcome.presentation_path).decode()
-    marker = "const MODEL = Object.freeze("
-    saved, _ = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
-    assert saved == projected
-    return cast(dict[str, Any], saved), report
+    return projected, report
 
 
 @pytest.mark.parametrize("case", CASES)

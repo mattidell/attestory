@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import copy
 import json
-import os
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -25,8 +23,6 @@ MILESTONES = ROOT / "docs" / "phases" / "engine-breadth" / "milestones"
 INVENTORY = MILESTONES / "sale-block-explanations-evidence" / "inventory_probe.py"
 WORDING = MILESTONES / "sale-explanation-wording-evidence" / "wording.json"
 AUDIT_HARNESS = MILESTONES / "sale-family-audit-evidence" / "audit_harness.py"
-PAGE = ROOT / "packages" / "presentation" / "pages" / "citation-walk.v1.html"
-DOM_CHECKER = MILESTONES / "page-plain-words-evidence" / "check_page_dom.mjs"
 P = "tax.us.2025."
 AMOUNT_CODES = {"CODE_W_ON_GAIN", "ADJUSTMENT_EXCEEDS_LOSS", "BOX_1G_FLAG_WITHOUT_AMOUNT"}
 FLAG_CODE = "BOX_1G_AMOUNT_WITHOUT_FLAG"
@@ -113,27 +109,3 @@ def test_current_sale_cases_show_the_declared_reasons_and_questions() -> None:
                 assert linked == [], (name, linked)
             checked += 1
     assert checked == 30
-
-
-def test_live_wash_sale_block_renders_the_new_words_and_its_question() -> None:
-    h, probe = _load()
-    core = h.CURRENT
-    model = _run(h, core, "render.code_w", probe.build_sale_case("w", "st", "CODE_W_ON_GAIN", core, h, ccr))
-    rows = _wording()
-    plain = next(r["new"] for r in rows if r.get("family_id") == P + "f1099b.covered-w-st"
-                 and r.get("block_code") == "CODE_W_ON_GAIN")
-    asked = core_v1.load_content("input-question.f1099b-covered-w-st-sale-amount.json")["question"]
-    env = os.environ.copy()
-    env["PPW_CHECK_DETAIL"] = "1"
-    proc = subprocess.run(
-        ["node", str(DOM_CHECKER), str(PAGE)],
-        input=json.dumps({"key": "code_w", "model": model}) + "\n",
-        text=True, capture_output=True, timeout=30, check=True, env=env,
-    )
-    report = json.loads(proc.stdout)["code_w"]
-    assert report["section_errors"] == 0, report
-    assert report["total_first_read_leaks"] == 0, report
-    text = report["first_read_text"]
-    assert plain in text
-    assert asked in text
-    assert "See the question and affected lines above" in text

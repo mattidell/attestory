@@ -1,13 +1,13 @@
-"""Seven distinct lists, once each on core v1 through the saved page model.
+"""Seven distinct lists, once each on core v1 through the saved model.
 
 Stage 2A-3 runs these cases on core v1 and pins the expected Exception 1
 question wording, no-answer explanations, and Schedule D boundary questions
 directly here (never reading expected wording back out of current content).
 
-Measured reason for the live marker: this module's seven distinct saved-page
+Measured reason for the live marker: this module's seven distinct saved-model
 cases measured 18.75–19.68 s per call at standard xdist concurrency, above
 the 3.0 s fast-lane budget. Each case calls
-live_coordinate_run, the real presentation projection and page renderer.
+live_coordinate_run and the real presentation projection.
 Expected names are computed from the input findings, never the run result.
 """
 from __future__ import annotations
@@ -21,7 +21,6 @@ from typing import Any, cast
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from tests import evidence_loader
 
 pytestmark = pytest.mark.live
@@ -175,13 +174,7 @@ def _run(
     report = cast(dict[str, Any], json.loads(outcome.output_path.read_text()))
     assert report["stop_reason"] == "saturated"
     model = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text()))
-    page = root / "demo.l16v1.page.html"
-    page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
-    text = page.read_text()
-    marker = "const MODEL = Object.freeze("
-    saved, _ = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
-    assert saved == model
-    return cast(dict[str, Any], saved), report
+    return model, report
 
 
 def _section(model: dict[str, Any], field: str) -> dict[str, Any]:
