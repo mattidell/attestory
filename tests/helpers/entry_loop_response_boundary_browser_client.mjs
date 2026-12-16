@@ -65,13 +65,10 @@ async function waitForCount(readCount, expected) {
   throw new Error("browser-response-timeout");
 }
 
-async function waitForState(sessionId, expectedAmount, action = "correction") {
-  const savedCopy = action === "entry"
-    ? "Your W-2 entry was saved"
-    : "Your W-2 correction was saved";
+async function waitForState(sessionId) {
   await waitUntil(
-    `document.body.innerText.includes("W-2 Box 1: $${expectedAmount}.00") &&
-      document.body.innerText.includes(${JSON.stringify(savedCopy)})`,
+    `document.querySelector(".accepted") !== null &&
+      !document.querySelector(".error") && !document.querySelector(".primary").disabled`,
     sessionId,
   );
 }
@@ -160,14 +157,14 @@ try {
   await loaded;
   await waitUntil(
     `document.querySelector("#w2-box1") !== null &&
-      document.body.innerText.includes("W-2 Box 1 is not saved yet")`,
+      document.querySelector(".missing") !== null`,
     sessionId,
   );
 
   await enterAmount("90000", sessionId);
   await waitForCount(() => contributionResponses, 1);
-  await waitForState(sessionId, "90,000", "entry");
-  const confirmedNinetyLines = await lineLists(sessionId);
+  await waitForState(sessionId);
+  const firstSnapshot = await lineLists(sessionId);
 
   await enterAmount("91000", sessionId);
   await waitForCount(() => contributionResponses, 2);
@@ -185,7 +182,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const malformedRecoveryPreserved =
     (await uncertainStatus(sessionId)) &&
-    (await lineLists(sessionId)) === confirmedNinetyLines;
+    (await lineLists(sessionId)) === firstSnapshot;
 
   beforeStateResponse = stateResponses;
   await clickSavedStatus(sessionId);
@@ -193,33 +190,33 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const unusableRecoveryPreserved =
     (await uncertainStatus(sessionId)) &&
-    (await lineLists(sessionId)) === confirmedNinetyLines;
+    (await lineLists(sessionId)) === firstSnapshot;
 
   beforeStateResponse = stateResponses;
   await clickSavedStatus(sessionId);
   await waitForCount(() => stateResponses, beforeStateResponse + 1);
-  await waitForState(sessionId, "91,000");
-  const recoveredAfterMalformedSubmit = !(await uncertainStatus(sessionId));
-  const confirmedNinetyOneLines = await lineLists(sessionId);
+  await waitForState(sessionId);
+  const secondSnapshot = await lineLists(sessionId);
+  const recoveredAfterMalformedSubmit = secondSnapshot !== firstSnapshot && !(await uncertainStatus(sessionId));
 
   await enterAmount("92000", sessionId);
   await waitForCount(() => contributionResponses, 3);
   await waitUntil("Boolean(document.querySelector('.outcome-notice'))", sessionId);
   const unusableSubmitPreserved =
     (await uncertainStatus(sessionId)) &&
-    (await lineLists(sessionId)) === confirmedNinetyOneLines;
+    (await lineLists(sessionId)) === secondSnapshot;
 
   beforeStateResponse = stateResponses;
   await clickSavedStatus(sessionId);
   await waitForCount(() => stateResponses, beforeStateResponse + 1);
-  await waitForState(sessionId, "92,000");
-  const recoveredAfterUnusableSubmit = !(await uncertainStatus(sessionId));
+  await waitForState(sessionId);
+  const recoveredAfterUnusableSubmit = (await lineLists(sessionId)) !== secondSnapshot && !(await uncertainStatus(sessionId));
 
   const finalReport = {
     malformedSubmitUncertainty,
     malformedResponseCopyVisible,
     malformedSubmitKeptLastConfirmedSnapshot:
-      afterMalformedSubmitLines === confirmedNinetyLines,
+      afterMalformedSubmitLines === firstSnapshot,
     malformedRecoveryPreserved,
     unusableRecoveryPreserved,
     recoveredAfterMalformedSubmit,

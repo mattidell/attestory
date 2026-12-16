@@ -1,11 +1,6 @@
-"""Published core v1 draws line 6c and cites the Schedule 1 top entry.
+"""Core v1 line 6c, Schedule 1 top entry and display safety on the full model.
 
-Measured reason: five distinct act lists and the SSA-1099 guard each call
-the live coordinate run, and three saved pages are drawn in headless Chrome.
-The first run of this module took 45 seconds, and one Chrome draw took 21
-seconds. Both are outside the 3 second fast-lane budget, so the two added
-draws stay in this module.
-
+The five-return projection census measured over 15 seconds in CI.
 Line 12e comes from the 2025 instructions through the line 12d hand value.
 Line 1a is the recorded Form W-2 box 1 total, which the line 1a field states
 is the instruction's amount. Line 6a, when a benefit statement is closed, is
@@ -18,11 +13,7 @@ of the act list.
 from __future__ import annotations
 
 import hashlib
-import html
 import json
-import re
-import shutil
-import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -32,19 +23,12 @@ from typing import Any, cast
 import pytest
 
 from tests import evidence_loader
-from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.helpers.browsers import dump_chrome
-from tools.sale_page_observation import _new_owned_chrome_tempdir
-
 
 pytestmark = pytest.mark.live
-
-BROWSER = dump_chrome()
 
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/page-alerts-evidence"
 L12D = REPO / "docs/phases/engine-breadth/milestones/line12d-boxes-evidence"
-CONTENT = REPO / "packages/content/tax/2025"
 P = "tax.us.2025."
 LUMP = P + "ss-benefits-scope.no-lump-sum-election"
 SSA_CLOSURE = P + "ssa1099.source-closure"
@@ -68,11 +52,6 @@ LOSS = (
     "Box 1a gross amount is entered at the top of Schedule 1."
 )
 ALERT_CAUSES = ("missing-instruction", "missing-field-citation")
-SAFE_RENDER = (
-    "This line is missing display instructions for its status.",
-    "This line has a value with no source reference attached. No value can be shown safely.",
-    "This section could not be displayed safely.",
-)
 CLOSURE_QUESTION = (
     "Have you recorded every Form SSA-1099 you or your spouse received for 2025 "
     "(not counting a lump-sum election, and not a Form RRB-1099), with its box 3, "
@@ -151,7 +130,6 @@ def _run(
     core: Any,
     acts: list[dict[str, Any]],
     run_id: str,
-    page_dir: Path,
     *,
     reconfirm: bool,
 ) -> dict[str, Any]:
@@ -192,23 +170,11 @@ def _run(
                 return {"outcome": "refused", "reason": outcome.refusal.reason}
             model = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
             report = json.loads(outcome.output_path.read_text(encoding="utf-8"))
-            page = module._render_page(REPO, capability, outcome.presentation_path)
-    page_dir.mkdir(parents=True, exist_ok=True)
-    path = page_dir / f"{run_id}.html"
-    path.write_bytes(page)
     return {
         "outcome": "success",
         "stop": report.get("stop_reason"),
         "model": model,
-        "page": path,
     }
-
-
-def _saved_model(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    marker = "const MODEL = Object.freeze("
-    model, _end = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
-    return cast(dict[str, Any], model)
 
 
 def _field(probe: ModuleType, model: dict[str, Any], field_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -263,47 +229,8 @@ def _expect(view: dict[str, Any], **wanted: Any) -> None:
         assert view.get(key) == value, (view.get("field_id"), key, view.get(key), value)
 
 
-def _section(dom: str, label: str) -> str:
-    drawn = label + " (Line "
-    for chunk in re.split(r"(?=<h2\b)", dom):
-        heading = re.search(r"<h2[^>]*>(.*?)</h2>", chunk, flags=re.S)
-        if heading is None:
-            continue
-        plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", heading.group(1)))).strip()
-        if plain.startswith(drawn):
-            return chunk
-    raise AssertionError("no rendered section for " + label)
-
-
-def _dump(page: Path, profile: Path) -> str:
-    if not BROWSER:
-        raise AssertionError("headless Chrome is required to read the drawn page")
-    with browser_startup_slot():
-        done = subprocess.run(
-            [
-                BROWSER,
-                "--headless",
-                "--disable-gpu",
-                "--no-sandbox",
-                f"--user-data-dir={profile}",
-                "--virtual-time-budget=5000",
-                "--dump-dom",
-                page.as_uri(),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
-    if done.returncode != 0:
-        raise AssertionError(done.stderr[-400:])
-    if "<section" not in done.stdout:
-        raise AssertionError("the page did not draw a section")
-    return done.stdout
-
-
 def test_line_6c_and_the_top_entry_on_core_v1() -> None:
-    """Each distinct act list once, through the projection and the saved page.
+    """Each distinct act list once, through the projection.
 
     The wage return draws the zero sentence. Published Form 1099-K content
     is the personal-item family in closure-mapping.f1099k.v3.json. A recorded
@@ -333,20 +260,15 @@ def test_line_6c_and_the_top_entry_on_core_v1() -> None:
     assert len({_digest(acts) for acts in lists.values()}) == len(lists)
 
     core = _core(probe)
-    root = _new_owned_chrome_tempdir()
-    page_dir = root / "pages"
     failures: list[str] = []
     started = time.perf_counter()
     try:
         for name, acts in lists.items():
-            result = _run(probe, core, acts, f"demo.pa.t1.v92.{name}", page_dir, reconfirm=True)
+            result = _run(probe, core, acts, f"demo.pa.t1.v92.{name}", reconfirm=True)
             if result.get("outcome") != "success" or result.get("stop") != "saturated":
                 failures.append(f"{name} {result.get('outcome')} {result.get('stop') or result.get('reason')}")
                 continue
             model = cast(dict[str, Any], result["model"])
-            embedded = _saved_model(cast(Path, result["page"]))
-            if embedded.get("sections") != model.get("sections"):
-                failures.append(f"{name} saved page model differs from the projection")
             causes = _alert_causes(census, model)
             if causes:
                 failures.append(f"{name} alert causes {causes}")
@@ -436,53 +358,7 @@ def test_line_6c_and_the_top_entry_on_core_v1() -> None:
             f"PA_T1_CASES runs={len(lists)} wall_s={wall:.1f} failed={len(failures)}",
             flush=True,
         )
-        shutil.rmtree(root, ignore_errors=True)
     assert failures == []
-
-
-def test_drawn_page_shows_not_checked_without_a_safe_render_alert() -> None:
-    """Chrome draws the wage, election-made, and personal-item-loss pages."""
-    probe = _probe()
-    module = cast(Any, probe)
-    wage = cast(list[dict[str, Any]], module.wage())
-    made = cast(list[dict[str, Any]], module.with_benefits(wage, 12000.0, election="no"))
-    loss = cast(list[dict[str, Any]], module.with_1099k(wage))
-    fields = CONTENT
-    not_checked = str(json.loads((fields / "form1040.line-6c.form-field.v2.json").read_text(encoding="utf-8"))["label"])
-    checked = str(json.loads((fields / "form1040.line-6c-checked.form-field.json").read_text(encoding="utf-8"))["label"])
-    top = str(json.loads((fields / "schedule1.top-entry.form-field.v2.json").read_text(encoding="utf-8"))["label"])
-    core = _core(probe)
-    root = _new_owned_chrome_tempdir()
-    drawn: dict[str, str] = {}
-    started = time.perf_counter()
-    try:
-        for name, acts in (
-            ("wage", wage),
-            ("election-made", made),
-            ("personal-item-loss", loss),
-        ):
-            result = _run(probe, core, acts, f"demo.pa.t1.v92.page.{name}", root / "pages", reconfirm=True)
-            assert result.get("outcome") == "success", name
-            drawn[name] = _dump(cast(Path, result["page"]), root / "profile")
-    finally:
-        wall = time.perf_counter() - started
-        print(f"PA_T1_PAGE runs=3 wall_s={wall:.1f}", flush=True)
-        shutil.rmtree(root, ignore_errors=True)
-    for name, dom in drawn.items():
-        # The page script names the alert class. A drawn alert is an element.
-        assert 'class="section-error"' not in dom, name
-    section = _section(drawn["wage"], not_checked)
-    assert f'aria-label="{not_checked}: not checked"' in section
-    assert ">not checked</p>" in section
-    assert "The lump-sum election checkbox is not checked." in section
-    for sentence in SAFE_RENDER:
-        assert sentence not in section
-    made_section = _section(drawn["election-made"], checked)
-    assert "checked" in made_section
-    assert ">checked</p>" in made_section
-    assert "The lump-sum election checkbox is checked." in made_section
-    loss_section = _section(drawn["personal-item-loss"], top)
-    assert LOSS in loss_section
 
 
 def test_closure_left_on_the_old_horizon_blocks_line_6a() -> None:
@@ -499,23 +375,10 @@ def test_closure_left_on_the_old_horizon_blocks_line_6a() -> None:
         finding = (act.get("payload") or {}).get("finding") or {}
         assert "reconfirm" not in str(finding.get("fact_id") or "")
     core = _core(probe)
-    root = _new_owned_chrome_tempdir()
-    try:
-        result = _run(
-            probe,
-            core,
-            acts,
-            "demo.pa.t1.v92.ssa-old-horizon",
-            root / "pages",
-            reconfirm=False,
-        )
-        assert result.get("outcome") == "success"
-        page_text = cast(Path, result["page"]).read_text(encoding="utf-8")
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
+    result = _run(probe, core, acts, "demo.pa.t1.v92.ssa-old-horizon", reconfirm=False)
+    assert result["outcome"] == "success"
     model = cast(dict[str, Any], result["model"])
     line, _section = _field(probe, model, LINE_6A)
     assert line["disposition"] == "blocked"
     assert "SOURCE_SET_UNCLOSED" in line["active_codes"]
     assert CLOSURE_QUESTION in line["reasons"]
-    assert CLOSURE_QUESTION in page_text

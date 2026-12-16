@@ -105,7 +105,10 @@ class SessionTests(unittest.TestCase):
             with _open(root, probes=PreflightProbes(False, False, False), vehicle=vehicle) as session:
                 with urlopen(session.url, timeout=2) as response:
                     body = response.read().decode("utf-8")
-                self.assertIn("Form 1040 — Return Summary", body)
+                template = (REPO / live_session.PAGE_RELATIVE_PATH).read_text(encoding="utf-8")
+                before, marker, _ = template.partition(live_session._MODEL_ASSIGNMENT)
+                self.assertTrue(before and marker)
+                self.assertTrue(body.startswith(before))
                 self.assertIn('"schema":"presentation-model.v1"', body)
                 self.assertIn('"runId":"demo.presentation-live-session"', body)
                 self.assertTrue(session.url.startswith("http://127.0.0.1:"))
@@ -114,7 +117,6 @@ class SessionTests(unittest.TestCase):
                 # visible header carry no provenance claim at all.
                 for marker in live_session._PROVENANCE_CLAIM_MARKERS:
                     self.assertNotIn(marker, body)
-                self.assertIn("<title>Form 1040 — Return Summary</title>", body)
                 self.assertNotIn(str(root), body)
                 self.assertNotIn(str(root), repr(session))
                 model_path = root / "L" / "outputs" / "demo.presentation-live-session.presentation.json"

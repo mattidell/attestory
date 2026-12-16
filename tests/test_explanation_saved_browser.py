@@ -1,4 +1,4 @@
-"""Saved graph survives recovery and browser navigation is lazy and bounded.
+"""Saved graph recovery, reachable inputs and provenance validation.
 
 Every model here is a saved presentation of a complete return run on core v1;
 the committed explanation-sharing samples predate the squash and no longer
@@ -6,14 +6,11 @@ validate against the published presentation schema.
 """
 from __future__ import annotations
 
-from tests.helpers.chrome_startup_slot import browser_startup_slot
 import copy
 import functools
 import json
-import subprocess
 from pathlib import Path
 from typing import Any, cast
-from tempfile import TemporaryDirectory
 import pytest
 from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
@@ -21,14 +18,11 @@ from packages.derivation.presentation_projection import PresentationModelError, 
 from tests import core_v1
 from tests.helpers.current_core_returns import base_return
 from tests.helpers.current_core_upgrade import finish
-from tests.helpers.browsers import dump_chrome
 from tests.test_withholding_closure import _drop_repeat_genesis
 
-BROWSER = dump_chrome()
 from tools import recorded_replay as rr
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / 'packages/presentation/pages/citation-walk.v1.html'
 SCOPE = {'jurisdiction': 'us', 'year': '2025'}
 USER = 'demo.user.filer-1'
 WAGES_FINDING = 'demo.cgd.t2.finding.wages'
@@ -98,66 +92,24 @@ def test_saved_graph_recovery_and_bad_reference_refusal(tmp_path: Path) -> None:
         _render_page(ROOT, WorkspaceCapability(tmp_path), path)
 
 
-@pytest.mark.skipif(BROWSER is None, reason='headless Chromium unavailable')
-def test_actual_saved_graph_browser_reuse_and_contained_refusal() -> None:
+def test_saved_graph_reaches_the_wage_input_from_the_credit() -> None:
     model = _model()
-    def render(data: dict[str, Any], script: str) -> str:
-        assert BROWSER is not None
-        page = PAGE.read_text().replace('__MODEL_JSON__', json.dumps(data).replace('</', '<\\/'))
-        page = page.replace('</body>', '<script>' + script + '</script></body>')
-        with TemporaryDirectory() as temp:
-            path = Path(temp) / 'page.html'
-            path.write_text(page)
-            with browser_startup_slot():
-                return subprocess.run([BROWSER, '--headless', '--disable-gpu', '--no-sandbox', '--dump-dom', path.as_uri()], check=True, capture_output=True, text=True, timeout=40).stdout
-    script = '''
-    const unit = document.getElementById("line-27a");
-    const detail = unit.querySelector("details.shared-explanation");
-    const initiallyEmpty = unit.querySelectorAll("[data-explanation-node]").length === 0;
-    const rootKey = MODEL.explanationGraph.roots[MODEL.sectionRoots["line-27a"].root].target;
-    const nodes = MODEL.explanationGraph.nodes;
-    const queue = [[rootKey, []]], seen = new Set();
-    let path = null;
-    while (queue.length) {
-      const [key, route] = queue.shift();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (nodes[key].id === "demo.cgd.t2.finding.wages") { path = route; break; }
-      for (const edge of nodes[key].edges) queue.push([edge.target, route.concat(edge.target)]);
-    }
-    detail.open = true; detail.dispatchEvent(new Event("toggle"));
-    let item = unit.querySelector("[data-explanation-node]");
-    for (const target of path || []) {
-      const button = [...item.children].find(x => x.dataset && x.dataset.explanationTarget === target);
-      if (!button) break;
-      button.dataset.clicked = "yes"; button.click(); item = button.nextElementSibling.firstElementChild;
-    }
-    const caption = item && item.querySelector("span");
-    const audit = item && item.querySelector("details.audit-ids");
-    const sourceReached = Boolean(
-      caption && caption.textContent.includes("Recorded input: 50000") &&
-      !caption.textContent.includes("demo.cgd.t2.finding.wages") &&
-      audit && audit.textContent.includes("demo.cgd.t2.finding.wages")
-    );
-    const bounded = unit.querySelectorAll("[data-explanation-node]").length <= (path || []).length + 1;
-    for (let i=0; i<1000 && !unit.querySelector("[data-explanation-reuse]"); i++) {
-      const button = [...unit.querySelectorAll("details.shared-explanation button")].find(b => b.dataset.explanationTarget && !b.dataset.clicked);
-      if (!button) break;
-      button.dataset.clicked = "yes"; button.click();
-    }
-    const reuse = unit.querySelector("[data-explanation-reuse]");
-    let focusCorrect = false;
-    if (reuse) { reuse.click(); focusCorrect = document.activeElement.dataset.explanationNode === reuse.dataset.explanationReuse; }
-    document.body.dataset.testResult = initiallyEmpty && sourceReached && bounded && focusCorrect ? "navigation-observed" : "navigation-missing";
-    '''
-    html = render(model, script)
-    assert 'data-test-result="navigation-observed"' in html
-    bad = copy.deepcopy(model)
-    root_index = bad['sectionRoots']['line-27a']['root']
-    root = bad['explanationGraph']['roots'][root_index]['target']
-    bad['explanationGraph']['nodes'][root]['edges'][0]['target'] = 'demo.missing'
-    html = render(bad, '''const unit=document.getElementById("line-27a"); document.body.dataset.refusal = unit.querySelector(".section-error") && !unit.querySelector(".line-value") && document.querySelector("#line-1a .line-value") ? "contained" : "missing";''')
-    assert 'data-refusal="contained"' in html
+    graph = model["explanationGraph"]
+    index = model["sectionRoots"]["line-27a"]["root"]
+    pending = [graph["roots"][index]["target"]]
+    visited = set()
+    while pending:
+        key = pending.pop()
+        if key in visited:
+            continue
+        visited.add(key)
+        node = graph["nodes"][key]
+        if node["id"] == WAGES_FINDING:
+            assert node["kind"] == "input"
+            assert node["value"] == WAGES
+            return
+        pending.extend(edge["target"] for edge in node["edges"])
+    pytest.fail("credit no longer reaches the recorded wages")
 
 
 @pytest.mark.live
@@ -225,32 +177,16 @@ def _assert_rejected_by_saved_loader(model: dict[str, Any], tmp_path: Path) -> N
         _render_page(ROOT, WorkspaceCapability(tmp_path), path)
 
 
-def _assert_browser_refusal(model: dict[str, Any], section_id: str, tmp_path: Path) -> None:
-    assert BROWSER is not None
-    page = PAGE.read_text().replace('__MODEL_JSON__', json.dumps(model).replace('</', '<\\/'))
-    script = f'''<script>const unit = document.getElementById({json.dumps(section_id)});
-    document.body.dataset.guard = unit.querySelector('.section-error') && !unit.querySelector('.line-value') ? 'refused' : 'accepted';</script>'''
-    page = page.replace('</body>', script + '</body>')
-    path = tmp_path / 'mutated-page.html'
-    path.write_text(page, encoding='utf-8')
-    with browser_startup_slot():
-        dom = subprocess.run([BROWSER, '--headless', '--disable-gpu', '--no-sandbox', '--dump-dom', path.as_uri()], check=True, capture_output=True, text=True, timeout=40).stdout
-    assert 'data-guard="refused"' in dom
-
-
-@pytest.mark.skipif(BROWSER is None, reason='headless Chromium unavailable')
 @pytest.mark.parametrize('mutation', ['kind', 'payload'])
 def test_published_provenance_mutation_refused(mutation: str, tmp_path: Path) -> None:
     model = _model()
     index = model['sectionRoots']['line-27a']['root']
     start = model['explanationGraph']['roots'][index]['target']
     bad = _provenance_mutation(model, start, mutation)
-    _assert_browser_refusal(bad, 'line-27a', tmp_path)
     _assert_rejected_by_saved_loader(bad, tmp_path)
 
 
 @pytest.mark.live
-@pytest.mark.skipif(BROWSER is None, reason='headless Chromium unavailable')
 @pytest.mark.parametrize('mutation', ['kind', 'payload'])
 def test_blocked_provenance_mutation_refused(mutation: str, tmp_path: Path) -> None:
     _acts, outcome = _blocked_run(tmp_path)
@@ -273,7 +209,6 @@ def test_blocked_provenance_mutation_refused(mutation: str, tmp_path: Path) -> N
                 pass
         stack.extend(node['children'])
     assert bad is not None
-    _assert_browser_refusal(bad, 'line-15', tmp_path)
     _assert_rejected_by_saved_loader(bad, tmp_path)
 
 

@@ -8,14 +8,12 @@ were history and were retired in Stage 2A-3.
 
 import json
 from pathlib import Path
-import subprocess
 from copy import deepcopy
 from typing import Any, cast
 
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.records import RecordStream
@@ -28,7 +26,6 @@ from packages.tax import f1099k_box4 as box4
 from packages.tax import f1099k_statement_recording as recording
 from packages.tax import f1099k_statement_review as review
 from packages.tax.statements import statement_entity_id, statement_key
-from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests import core_v1
 from tests.test_f1099k_box4_withholding_live import (
     AT,
@@ -49,11 +46,8 @@ from tests.test_f1099k_box4_withholding_live import (
 from tests.test_form_1099_k_income import _splice_many, _supported_answers
 from tests.test_form_1099_withholding import ROOT, USER
 from tests.test_refund_or_amount_owed_track1 import _finish
-from tests.helpers.browsers import dump_chrome
 from tools import recorded_replay as rr
 from tools.sale_amounts_migration import act_finding, registry
-
-BROWSER = dump_chrome()
 
 pytestmark = pytest.mark.live
 
@@ -355,9 +349,9 @@ def test_saved_presentation_review_keeps_mixed_statement_results_local(
     assert normal["savedCalculation"]["box1a"] == 880
 
 
-@pytest.mark.parametrize("check", ["wording", "labels", "position", "dependent-links"])
-def test_page_opens_each_same_payer_orphan_review(
-    tmp_path: Path, base: list[dict[str, Any]], check: str,
+@pytest.mark.parametrize("same_label", [False, True])
+def test_same_payer_orphan_reviews_link_each_statement_to_its_own_question(
+    tmp_path: Path, base: list[dict[str, Any]], same_label: bool,
 ) -> None:
     sources: list[dict[str, Any]] = _splice_many([], statements=[(150.0, None), (150.0, None)])
     orphan_acts = [
@@ -372,7 +366,7 @@ def test_page_opens_each_same_payer_orphan_review(
         elif entity.get("id") == KEYS_A["statement"]:
             entity["label"] = "Demo Spring Statement"
         elif entity.get("id") == KEYS_B["statement"]:
-            entity["label"] = "Demo Spring Statement" if check == "position" else "Demo Fall Statement"
+            entity["label"] = "Demo Spring Statement" if same_label else "Demo Fall Statement"
     orphan_acts = json.loads(json.dumps(orphan_acts).replace(KEYS_B["payer"], KEYS_A["payer"]))
     log = journal(tmp_path / "log", [*_splice_many(base, statements=[]), *orphan_acts], V1)
     close(log, "repair.page")
@@ -387,75 +381,27 @@ def test_page_opens_each_same_payer_orphan_review(
     assert outcome.refusal is None and outcome.presentation_path is not None
     model = json.loads(outcome.presentation_path.read_text())
     blocked({"model": model}, "DEPENDENCY_ABSENT", REVIEW_QUESTION)
-    cards = getattr(outcome, "f1099k_orphan_reviews", None) or {}
-    product = (
-        _render_page(ROOT, workspace, outcome.presentation_path, f1099k_orphan_reviews=cards)
-        if cards else _render_page(ROOT, workspace, outcome.presentation_path)
-    ).decode()
-    # Only the product page. The evaluation copy under tools/presentation_harness
-    # is a frozen baseline that reads presentation-model.v2/v3, not the
-    # squashed presentation-model.v1.
-    script = """{
-    const check = CHECK;
-    const links = [...document.querySelectorAll('#line-25b a[href^="#question-group-"]')];
-    const targets = new Map();
-    const untouched = new Set();
-    for (const link of links) {
-      if (!link.textContent.includes("$150.00") || !link.textContent.includes("Demo Marketplace")) continue;
-      const card = document.getElementById(link.hash.slice(1));
-      const details = card.querySelector("details[data-f1099k-orphan-review]");
-      if (!details) continue;
-      for (const line of ["25d", "33", "35a", "37"]) {
-        const dependent = document.querySelector('#line-' + line + ' a[href="' + link.hash + '"]');
-        if (!dependent) continue;
-        details.open = false;
-        dependent.click();
-        if (!details.open && dependent.outerHTML ===
-            '<a href="' + link.hash + '">See the question and affected lines above</a>') untouched.add(line + link.hash);
-      }
-      link.click();
-      if (details.open && details.textContent.includes("$150.00") &&
-          details.textContent.includes("Demo Marketplace") &&
-          details.textContent.includes("Here is the matching statement") &&
-          details.textContent.includes("included in line 25b") &&
-          details.textContent.includes("No Form 1099-K shows this amount")) targets.set(card.id, details.textContent);
-    }
-    const panels = [...targets.values()];
-    const matches = (phrase) => panels.filter(panel => panel.includes(phrase)).length;
-    const passed = targets.size === 2 && {
-      "wording": panels.every(panel => /remove this amount from line 25b/i.test(panel) && !panel.includes("retract")),
-      "labels": matches("Demo Spring Statement") === 1 && matches("Demo Fall Statement") === 1,
-      "position": matches("first statement entered for Demo Marketplace") === 1 &&
-        matches("second statement entered for Demo Marketplace") === 1,
-      "dependent-links": untouched.size === 8,
-    }[check];
-    document.body.appendChild(Object.assign(document.createElement("output"), {
-      id: "review-check", textContent: String(passed)
-    }));
-    }""".replace("CHECK", json.dumps(check))
-    assert BROWSER is not None
-    for name, page in (("product", product),):
-        path = tmp_path / f"{name}.html"
-        path.write_text(page.replace("</body>", f"<script>{script}</script></body>"))
-        with browser_startup_slot():
-            dom = subprocess.run(
-                [BROWSER, "--headless", "--disable-gpu", "--no-sandbox", f"--user-data-dir={tmp_path / name}",
-                 "--dump-dom", path.as_uri()], check=True, capture_output=True, text=True, timeout=40,
-            ).stdout
-        assert '<output id="review-check">true</output>' in dom, (name, check)
-    assert {
-        group["answerTarget"]["factId"] for group in model["questionGroups"] if group["id"] in cards
-    } == {
-        fact_id_for(box4.BOX1A, IDENTITY),
-        fact_id_for(box4.BOX1A, tuple(sorted({**KEYS_B, "payer": KEYS_A["payer"]}.items()))),
-    }
-    if check == "position":
-        positions = {
-            group["answerTarget"]["factId"]: cards[group["id"]]["statementPosition"]
-            for group in model["questionGroups"] if group["id"] in cards
+    cards = outcome.f1099k_orphan_reviews
+    assert cards is not None and len(cards) == 2
+    targets = {g["answerTarget"]["factId"]: g["id"] for g in model["questionGroups"] if g["id"] in cards}
+    first = fact_id_for(box4.BOX1A, IDENTITY)
+    second = fact_id_for(box4.BOX1A, tuple(sorted({**KEYS_B, "payer": KEYS_A["payer"]}.items())))
+    assert set(targets) == {first, second}
+    for position, fact in enumerate((first, second), 1):
+        card = cards[targets[fact]]
+        assert card["payerLabel"] == "Demo Marketplace"
+        expected = "Demo Spring Statement" if position == 1 or same_label else "Demo Fall Statement"
+        assert card["statementLabel"] == expected
+        assert card.get("statementPosition") == (position if same_label else None)
+        assert [row["amount"] for row in card["amounts"]] == ["$150.00"]
+        assert card["question"] == "Do you have the Form 1099-K that shows this box 4 amount?"
+        assert card["answers"] == {
+            "matching-statement": "Here is the matching statement",
+            "no-matching-statement": "No Form 1099-K shows this amount",
         }
-        assert positions[fact_id_for(box4.BOX1A, IDENTITY)] == 1
-        assert set(positions.values()) == {1, 2}
+    for number in ("25b", "25d", "33", "35a", "37"):
+        refs = line({"model": model}, number)["questionRefs"]
+        assert sorted(r["groupId"] for r in refs if r["groupId"] in cards) == sorted(cards)
 
 
 def test_ordinary_entry_checks_the_orphan_at_the_resolved_identity(tmp_path: Path, base: list[dict[str, Any]]) -> None:

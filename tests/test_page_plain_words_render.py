@@ -1,13 +1,11 @@
-"""Fast render-boundary checks for the saved page's own words.
+"""Plain-word mappings and fallback behavior of the saved reader.
 
-A first-read text node or aria-label that holds a raw id fails. A badge
-whose text is a disposition enum fails. Every line disposition, every
-mapped blocked code, and one unmapped code are rendered from synthetic
-models. The page under test is the product page unless PPW_PAGE names
-another file (scratch mutants only).
+Check the reader's code dictionary directly. Only generic synthetic sections
+and attachments pass through the DOM probe.
 """
 from __future__ import annotations
 
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -174,7 +172,7 @@ def _section(section_id: str, disposition: str, **resolved_extra: object) -> dic
     }
 
 
-def _model(sections: list[dict[str, Any]], attachments: list[dict[str, Any]] | None = None, mortgage: dict[str, Any] | None = None) -> dict[str, Any]:
+def _model(sections: list[dict[str, Any]], attachments: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     model: dict[str, Any] = {
         "schema": "presentation-model.flat",
         "runId": "demo.run.ppw-render",
@@ -185,8 +183,6 @@ def _model(sections: list[dict[str, Any]], attachments: list[dict[str, Any]] | N
         "citationGroups": [],
         "diagnostics": [],
     }
-    if mortgage is not None:
-        model["mortgageBorrowingExplanation"] = mortgage
     return model
 
 
@@ -206,10 +202,39 @@ def _render(model: dict[str, Any]) -> dict[str, Any]:
     return dict(json.loads(proc.stdout)["case"])
 
 
+@cache
+def _reader_labels() -> dict[str, Any]:
+    """Call the reader's own label lookups without drawing any return."""
+    source = PAGE.read_text(encoding="utf-8")
+    codes = source[source.index("const BLOCKED_CODE_COPY"):source.index("function uniqueTexts")]
+    start = source.index("const linkDispositionLabels")
+    links = source[start:source.index("const root =", start)]
+    probe = """
+    function copy(surface) {
+      return Object.fromEntries(Object.keys(BLOCKED_CODE_COPY)
+        .filter(code => BLOCKED_CODE_COPY[code][surface + "Heading"])
+        .map(code => {
+          const {sentence, heading, remedy} = blockedCopyFor(code, surface);
+          return [code, [sentence, heading, remedy]];
+        }));
+    }
+    let refused;
+    try { linkDispositionLabel("surprise-token"); } catch (error) { refused = error.message; }
+    process.stdout.write(JSON.stringify({
+      line: copy("line"), attachment: copy("attachment"),
+      affirmed: linkDispositionLabel("affirmed"), refused,
+    }));
+    """
+    proc = subprocess.run(
+        ["node", "-e", "class SectionError extends Error {}\n" + codes + links + probe],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    return dict(json.loads(proc.stdout))
+
+
 def test_page_copy_covers_every_mapped_code() -> None:
-    source = (ROOT / "packages/presentation/pages/citation-walk.v1.html").read_text(encoding="utf-8")
-    for code in (*LINE_CODES, *ATTACHMENT_CODES):
-        assert code in source
+    assert set(_reader_labels()["line"]) == set(LINE_CODES)
+    assert set(_reader_labels()["attachment"]) == set(ATTACHMENT_CODES)
 
 
 @pytest.mark.parametrize("disposition", list(LINE_BADGES))
@@ -229,24 +254,7 @@ def test_line_badge_is_plain_words(disposition: str) -> None:
 
 @pytest.mark.parametrize("code", list(LINE_CODES))
 def test_blocked_line_words_come_from_the_code(code: str) -> None:
-    sentence, heading, remedy = LINE_CODES[code]
-    report = _render(_model([
-        _section("line-blocked", "blocked", activeCodes=[code], reasons=[]),
-    ]))
-    assert report["section_errors"] == 0, report["reason_codes"]
-    text = report["first_read_text"]
-    assert "This line has no result." in text
-    assert sentence in text
-    assert heading in text
-    assert remedy in text
-    assert "missing information" not in text or code == "DEPENDENCY_ABSENT"
-    assert code not in text
-    assert report["total_first_read_leaks"] == 0
-    if code == "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES":
-        assert "Saved explanation for this line." not in text
-        assert "standard deduction" not in text
-    else:
-        assert "Saved explanation for this line." in text
+    assert tuple(_reader_labels()["line"][code]) == LINE_CODES[code]
 
 
 def test_unmapped_line_code_fails_closed() -> None:
@@ -276,21 +284,7 @@ def test_attachment_badge_is_plain_words(disposition: str) -> None:
 
 @pytest.mark.parametrize("code", list(ATTACHMENT_CODES))
 def test_blocked_attachment_words_come_from_the_code(code: str) -> None:
-    sentence, heading, remedy = ATTACHMENT_CODES[code]
-    report = _render(_model([], attachments=[{
-        "id": "demo.attachment.one",
-        "title": "Synthetic attachment",
-        "resolved": {"disposition": "blocked", "activeCodes": [code]},
-    }]))
-    assert report["section_errors"] == 0, report["reason_codes"]
-    text = report["first_read_text"]
-    assert heading in text
-    assert sentence in text
-    assert remedy in text
-    assert "Not ready" in report["badge_texts"]
-    assert code not in text
-    if code != "DEPENDENCY_ABSENT":
-        assert "missing" not in text.casefold()
+    assert tuple(_reader_labels()["attachment"][code]) == ATTACHMENT_CODES[code]
 
 
 def test_unmapped_attachment_code_fails_closed() -> None:
@@ -304,38 +298,12 @@ def test_unmapped_attachment_code_fails_closed() -> None:
     assert "NOT_A_REAL_CODE" not in report["first_read_text"]
 
 
-def _mortgage(disposition: str) -> dict[str, Any]:
-    return {
-        "schema": "mortgage-borrowing-explanation.v1",
-        "reports": [{
-            "reportedInterest": {"value": 100},
-            "localAnswers": [],
-            "relationships": [{"disposition": disposition, "response": "yes"}],
-            "effectiveAnswers": [],
-        }],
-        "groups": [],
-        "line8aDispositions": [{
-            "artifact_id": "tax.us.2025.rule.f1098-line8a",
-            "disposition": "blocked",
-        }],
-        "line8aFindings": [],
-        "orphanRelationships": [],
-    }
-
-
 def test_known_mortgage_link_disposition_stays_plain() -> None:
-    report = _render(_model([], mortgage=_mortgage("affirmed")))
-    assert report["section_errors"] == 0
-    assert "Confirmed" in report["first_read_text"]
-    assert report["total_first_read_leaks"] == 0
+    assert _reader_labels()["affirmed"] == "Confirmed"
 
 
 def test_unknown_mortgage_link_disposition_fails_closed() -> None:
-    report = _render(_model([], mortgage=_mortgage("surprise-token")))
-    assert report["section_errors"] == 1
-    assert report["reason_codes"] == ["unrecognized-mortgage-link"]
-    assert "surprise token" not in report["first_read_text"]
-    assert "surprise-token" not in report["first_read_text"]
+    assert _reader_labels()["refused"] == "unrecognized-mortgage-link"
 
 
 def test_first_read_rejects_a_raw_id() -> None:

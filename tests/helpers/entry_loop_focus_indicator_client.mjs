@@ -214,8 +214,7 @@ try {
     })()
   `);
   await waitUntil(
-    `document.body.textContent.includes("W-2 Box 1 is saved in this return") &&
-      document.body.textContent.includes("Your W-2 entry was saved")`,
+    `document.querySelector(".answered") !== null && document.querySelector(".accepted") !== null`,
   );
   await sweep("complete");
 

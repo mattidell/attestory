@@ -15,7 +15,6 @@ import pytest
 
 from tests.helpers import current_core_returns as ccr
 from tests.test_answer_explanations_live import _run
-from tests.test_blocked_text_with_questions_t1 import _line_text, _render_batch, _slice_blocked_line
 
 pytestmark = pytest.mark.live
 
@@ -41,7 +40,7 @@ def _section(model: dict[str, Any]) -> dict[str, Any]:
     return found[0]
 
 
-def test_draws_the_age_box_sentence() -> None:
+def test_age_box_explanation_targets_the_missing_answer() -> None:
     # The age answer is withheld, so the finish does not copy it from the base return.
     model = _run("bps.age-box", _acts(), withhold=(AGE,))
     section = _section(model)
@@ -49,7 +48,7 @@ def test_draws_the_age_box_sentence() -> None:
     assert section["resolved"].get("questionRefs")
     assert section["field"]["dispositions"]["blocked"]["explain"] == NEW
 
-    reports = _render_batch([("v1", _slice_blocked_line(model, section))])
-    assert reports["v1"]["section_errors"] == 0, reports["v1"]
-    assert NEW in _line_text(reports["v1"])
-    assert OLD not in _line_text(reports["v1"])
+    ref, = section["resolved"]["questionRefs"]
+    group, = (g for g in model["questionGroups"] if g["id"] == ref["groupId"])
+    assert group["answerTarget"]["factTypeId"] == AGE
+    assert OLD not in [reason["sentence"] for reason in section["resolved"]["reasons"]]

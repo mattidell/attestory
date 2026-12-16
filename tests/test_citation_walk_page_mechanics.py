@@ -1,11 +1,10 @@
 """Rendering mechanics of the saved citation-walk page, on a synthetic model.
 
-The page is the product page, filled by ``live_session._render_page`` as a
-live session fills it, and read back from a headless Chrome DOM dump. The
-model is a synthetic flat presentation model with two demo lines and no
-tax content. The checks are about what the renderer does with what the model
-says, not about any line's wording:
+The product page receives synthetic flat and shared models. The example
+page is checked separately for the known v1 disclosure regression.
 
+- shared branches expand lazily, reuse a node and focus the original;
+- links to independent reviews open only their own disclosure;
 - a blocked line that carries reasons shows those reasons in place of its
   field's generic blocked sentence and remedy; a blocked line without
   reasons keeps the generic sentence and remedy;
@@ -29,8 +28,17 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from packages.derivation.live_session import _render_page
-from packages.derivation.presentation_projection import validate_presentation_model
+from packages.derivation.presentation_projection import (
+    _question_group_id,
+    build_presentation_model,
+    validate_presentation_model,
+)
+from packages.derivation.runner import Publication
+from packages.kernel.facts import fact_id_for
+from packages.kernel.findings import FindingState
 from tests.helpers.browsers import dump_chrome
 from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.helpers.correction_runtime import session_workspace
@@ -86,41 +94,121 @@ def _model() -> dict[str, Any]:
     }
 
 
+def _shared_model() -> dict[str, Any]:
+    """A diamond with two routes to the same input, plus a blocked neighbour."""
+    raw = {"schema": "finding.v1", "id": "demo.raw", "fact_id": "demo.fact",
+           "value": 1, "basis": "attested", "evidence_ids": []}
+    publications = []
+    for name, inputs in (("left", ["raw"]), ("right", ["raw"]), ("line-a", ["left", "right"])):
+        finding = {
+            "schema": "derived-finding.v1", "id": "demo." + name, "version": "v1",
+            "symbol": "demo.symbol." + name, "value": "1",
+            "pins": [{"role": "input", "id": "demo." + item, "version": "v1"} for item in inputs],
+        }
+        publications.append(Publication(act={}, finding=finding))
+    rules = [{"schema": "rule-artifact.v1", "id": "demo.rule." + line,
+              "publishes": "demo.symbol.line-" + line} for line in ("a", "b")]
+    return build_presentation_model(
+        run_id="demo.run.walk", resolved_members=[_field("a"), _field("b"), *rules],
+        state=FindingState(findings={"demo.raw": raw}), publications=publications,
+        dispositions=[
+            {"artifact_id": "demo.rule.a", "symbol": "demo.symbol.line-a", "disposition": "published",
+             "finding_id": "demo.line-a", "pins": finding["pins"]},
+            {"artifact_id": "demo.rule.b", "symbol": "demo.symbol.line-b", "disposition": "blocked",
+             "code": "DEPENDENCY_ABSENT", "missing": ["demo.missing"], "pins": []},
+        ],
+    )
+
+
+def _review_model() -> tuple[dict[str, Any], dict[str, Any]]:
+    """The page binds its two special link handlers by section id."""
+    model = _model()
+    model["schema"] = "presentation-model.v1"
+    model["questionGroups"] = []
+    model["explanationGraph"] = {"schema": "explanation-graph.v1", "run_id": model["runId"], "roots": [], "nodes": {}}
+    model["sections"] = []
+    model["sectionRoots"] = {}
+    model["dispositionNodes"] = {}
+    question = "Demo question?"
+    reviews = {}
+    refs = []
+    for name in ("first", "second"):
+        kind = "demo.target"
+        keys = [{"name": "item", "value": "demo." + name}]
+        group = _question_group_id(kind, "v1", keys)
+        fact = fact_id_for(kind, (("item", "demo." + name),))
+        model["questionGroups"].append({
+            "id": group, "question": question,
+            "answerTarget": {"factTypeId": kind, "factTypeVersion": "v1", "identityKeys": keys, "factId": fact},
+            "producers": [{"schema": "input-question.v1", "id": "demo.producer", "version": "v1"}],
+        })
+        refs.append({"groupId": group, "reasonIndices": [0],
+                     "scopes": [{"kind": "fact", "id": fact, "status": "unanswered"}]})
+        reviews[group] = {"question": question, "answers": {}, "amounts": [{"amount": "Demo"}],
+                          "payerLabel": "Demo", "statementLabel": "Demo " + name}
+    for line in ("25b", "sch1-21"):
+        field = _field(line)
+        symbol = field["binds_symbol"]
+        model["sections"].append({
+            "id": "line-" + line, "field": field, "citationSites": [],
+            "resolved": {"disposition": "blocked", "act": None, "activeCodes": ["DEPENDENCY_ABSENT"],
+                         "reasons": [{"sentence": question}], "questionRefs": refs},
+        })
+        model["sectionRoots"]["line-" + line] = {"kind": "disposition", "root": symbol}
+        model["dispositionNodes"][symbol] = {
+            "symbol": symbol, "records": [{"disposition": "blocked", "artifact_id": "demo.rule"}], "children": [],
+        }
+    model["line21Explanation"] = {
+        "schema": "line21-explanation.v1", "runId": model["runId"], "workspaceRevision": 1,
+        "rows": [{"statementLabel": {"statement": "Demo item"}, "loans": ["Demo"],
+                  "status": {"kind": "named-by-reason", "reasonIndices": [0]}}],
+    }
+    return model, reviews
+
+
+def _observe(
+    model: dict[str, Any], *, payload: dict[str, Any] | None = None,
+    probe: str = _PROBE, reviews: dict[str, Any] | None = None, example: bool = False,
+) -> dict[str, Any]:
+    """Render ``model`` and read the two sections back. ``payload``, when
+    given, replaces the model inside the page after validation, as a
+    damaged saved block would arrive."""
+    validate_presentation_model(model)
+    with tempfile.TemporaryDirectory(prefix="demo-citation-walk-") as raw:
+        work = Path(raw)
+        capability = session_workspace(work)
+        capability.location.mkdir()
+        model_path = capability.location / "model.json"
+        model_path.write_text(json.dumps(model), "utf-8")
+        if example:
+            template = ROOT / "tools/presentation_harness/examples/pages/citation-walk.v1.html"
+            page = template.read_text().replace("__FIXTURE_JSON__", json.dumps(model))
+        else:
+            page = _render_page(ROOT, capability, model_path, f1099k_orphan_reviews=reviews).decode("utf-8")
+        if payload is not None:
+            embedded = json.dumps(model, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+            assert embedded in page
+            page = page.replace(embedded, json.dumps(payload, ensure_ascii=True, separators=(",", ":"),
+                                                     sort_keys=True))
+        path = work / "page.html"
+        path.write_text(page.replace("</body>", probe + "</body>"), "utf-8")
+        with browser_startup_slot():
+            done = subprocess.run(
+                [str(dump_chrome()), "--headless", "--disable-gpu", "--no-sandbox",
+                 f"--user-data-dir={work / 'profile'}", "--virtual-time-budget=5000",
+                 "--dump-dom", path.as_uri()],
+                capture_output=True, text=True, timeout=60, check=True)
+    match = re.search(r'<pre id="demo-mechanics">(.*?)</pre>', done.stdout, re.S)
+    if match is None:
+        raise RuntimeError("the page did not report its sections")
+    observed: dict[str, Any] = json.loads(html.unescape(match.group(1)))
+    return observed
+
+
 @unittest.skipIf(dump_chrome() is None, "no headless Chromium available")
 class CitationWalkPageMechanics(unittest.TestCase):
-    def _observe(self, model: dict[str, Any], *, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        """Render ``model`` and read the two sections back. ``payload``, when
-        given, replaces the model inside the page after validation, as a
-        damaged saved block would arrive."""
-        validate_presentation_model(model)
-        with tempfile.TemporaryDirectory(prefix="demo-citation-walk-") as raw:
-            work = Path(raw)
-            capability = session_workspace(work)
-            capability.location.mkdir()
-            model_path = capability.location / "model.json"
-            model_path.write_text(json.dumps(model), "utf-8")
-            page = _render_page(ROOT, capability, model_path).decode("utf-8")
-            if payload is not None:
-                embedded = json.dumps(model, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
-                self.assertIn(embedded, page)
-                page = page.replace(embedded, json.dumps(payload, ensure_ascii=True, separators=(",", ":"),
-                                                         sort_keys=True))
-            path = work / "page.html"
-            path.write_text(page.replace("</body>", _PROBE + "</body>"), "utf-8")
-            with browser_startup_slot():
-                done = subprocess.run(
-                    [str(dump_chrome()), "--headless", "--disable-gpu", "--no-sandbox",
-                     f"--user-data-dir={work / 'profile'}", "--virtual-time-budget=5000",
-                     "--dump-dom", path.as_uri()],
-                    capture_output=True, text=True, timeout=60, check=True)
-        match = re.search(r'<pre id="demo-mechanics">(.*?)</pre>', done.stdout, re.S)
-        self.assertIsNotNone(match, "the page did not report its sections")
-        assert match is not None
-        observed: dict[str, Any] = json.loads(html.unescape(match.group(1)))
-        return observed
-
     def test_supplied_reasons_replace_the_generic_explanation_and_disclosures_open(self) -> None:
-        observed = self._observe(_model())
+        observed = _observe(_model())
         with_reason, without = observed["a"], observed["b"]
         self.assertIn(REASON, with_reason["collapsed"])
         self.assertNotIn(GENERIC, with_reason["opened"])
@@ -139,11 +227,133 @@ class CitationWalkPageMechanics(unittest.TestCase):
         model = _model()
         damaged = json.loads(json.dumps(model))
         damaged["sections"][0]["resolved"]["reasons"] = [None, {"sentence": "not drawn"}]
-        observed = self._observe(model, payload=damaged)
+        observed = _observe(model, payload=damaged)
         self.assertTrue(observed["a"]["error"])
         self.assertNotIn("not drawn", observed["a"]["opened"])
         self.assertFalse(observed["b"]["error"])
         self.assertIn(GENERIC, observed["b"]["collapsed"])
+
+    def test_shared_branches_are_lazy_and_reuse_focuses_the_first_visit(self) -> None:
+        probe = """<script>(() => {
+          const line = document.getElementById("line-a");
+          const details = line.querySelector("details.shared-explanation");
+          const count = () => line.querySelectorAll("[data-explanation-node]").length;
+          const counts = [count()];
+          details.open = true;
+          details.dispatchEvent(new Event("toggle"));
+          counts.push(count());
+          for (const id of ["demo.left", "demo.right"]) {
+            const branch = line.querySelector('button[data-pin-id="' + id + '"]');
+            branch.click();
+            const child = branch.nextElementSibling.querySelector("button[data-pin-id='demo.raw']");
+            child.click();
+            child.click(); // Opening an expanded branch must not append another copy.
+            counts.push(count());
+          }
+          const reuse = line.querySelector("[data-explanation-reuse]");
+          reuse.click();
+          const original = line.querySelector("[data-explanation-node='" + reuse.dataset.explanationReuse + "']");
+          const focused = document.activeElement === original && !original.contains(reuse);
+          const audit = original.querySelector("details.audit-ids");
+          const privateId = !original.innerText.includes("demo.raw") && audit.textContent.includes("demo.raw");
+          const out = document.createElement("pre"); out.id = "demo-mechanics";
+          out.textContent = JSON.stringify({counts, focused, privateId}); document.body.appendChild(out);
+        })();</script>"""
+        self.assertEqual(_observe(_shared_model(), probe=probe), {
+            "counts": [0, 1, 3, 5], "focused": True, "privateId": True,
+        })
+
+    def test_bad_shared_reference_is_contained(self) -> None:
+        model = _shared_model()
+        damaged = json.loads(json.dumps(model))
+        graph = damaged["explanationGraph"]
+        root = graph["roots"][damaged["sectionRoots"]["line-a"]["root"]]["target"]
+        graph["nodes"][root]["edges"][0]["target"] = "demo.missing"
+        observed = _observe(model, payload=damaged)
+        self.assertTrue(observed["a"]["error"])
+        self.assertFalse(observed["b"]["error"])
+
+    def test_an_unmapped_decision_is_contained(self) -> None:
+        model = _model()
+        damaged = json.loads(json.dumps(model))
+        damaged["sections"][0]["tieBreakerDecisions"] = [{
+            "childLabel": "Demo item", "factType": "demo.decision", "answer": "yes", "path": "demo.unknown",
+        }]
+        observed = _observe(model, payload=damaged)
+        self.assertTrue(observed["a"]["error"])
+        self.assertFalse(observed["b"]["error"])
+
+    def test_linked_questions_do_not_duplicate_an_existing_reason(self) -> None:
+        model, reviews = _review_model()
+        first, second = model["sections"]
+        explanation = "Demo item is waiting for a response."
+        first["field"]["dispositions"]["blocked"]["explain"] = explanation
+        first["resolved"]["reasons"].append({"sentence": explanation})
+        second["field"]["dispositions"]["blocked"]["explain"] = explanation
+        probe = """<script>(() => {
+          const out = document.createElement("pre"); out.id = "demo-mechanics";
+          const read = id => document.getElementById(id).innerText;
+          out.textContent = JSON.stringify({first: read("line-25b"), second: read("line-sch1-21")});
+          document.body.appendChild(out);
+        })();</script>"""
+        observed = _observe(model, probe=probe, reviews=reviews)
+        self.assertEqual(observed["first"].count(explanation), 1)
+        self.assertEqual(observed["second"].count(explanation), 1)
+
+    def test_review_links_open_only_their_target_and_other_links_only_navigate(self) -> None:
+        model, reviews = _review_model()
+        probe = """<script>(() => {
+          const links = [...document.querySelectorAll('#line-25b a[href^="#question-group-"]')];
+          const anchor = document.querySelector("#line-sch1-21 .line21-explanation a[href='#line21-reason-0']");
+          const targets = document.querySelectorAll("#line21-reason-0");
+          const other = [...targets[0].querySelectorAll('a[href^="#question-group-"]')];
+          const panels = links.map(link => document.querySelector(link.hash + " details"));
+          const navigation = other.every(link => {
+            link.click(); return panels.every(panel => !panel.open);
+          });
+          const independent = links.every((link, i) => {
+            link.click();
+            const ok = panels.every((panel, j) => panel.open === (i === j));
+            panels[i].open = false;
+            return ok;
+          });
+          const out = document.createElement("pre"); out.id = "demo-mechanics";
+          out.textContent = JSON.stringify({navigation, independent, anchor: !!anchor,
+            targets: targets.length, unique: new Set(panels).size, other: other.length,
+            matching: other.every(link => links.some(primary => primary.hash === link.hash))});
+          document.body.appendChild(out);
+        })();</script>"""
+        self.assertEqual(_observe(model, probe=probe, reviews=reviews), {
+            "navigation": True, "independent": True, "anchor": True, "targets": 1,
+            "unique": 2, "other": 2, "matching": True,
+        })
+
+
+class _MissingDisclosure(AssertionError):
+    """The example's v1-specific failure, after the section itself drew."""
+
+
+@pytest.mark.skipif(dump_chrome() is None, reason="no headless Chromium available")
+@pytest.mark.parametrize("example", [
+    False,
+    pytest.param(True, marks=pytest.mark.xfail(
+        strict=True, raises=_MissingDisclosure,
+        reason="Section 5a item 10: the example skips the v1 shared explanation graph.",
+    )),
+])
+def test_shared_explanation_disclosure_is_available(example: bool) -> None:
+    probe = """<script>(() => {
+      const out = document.createElement("pre"); out.id = "demo-mechanics";
+      out.textContent = JSON.stringify({
+        drawn: !!document.querySelector("#line-a") && !document.querySelector("#line-a .section-error"),
+        available: !!document.querySelector("#line-a details.shared-explanation")
+      });
+      document.body.appendChild(out);
+    })();</script>"""
+    observed = _observe(_shared_model(), probe=probe, example=example)
+    assert observed["drawn"]
+    if not observed["available"]:
+        raise _MissingDisclosure("v1 shared explanation unavailable")
 
 
 if __name__ == "__main__":

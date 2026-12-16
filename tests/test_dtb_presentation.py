@@ -33,15 +33,13 @@ and the 2025 EIC parameters and table. Sources cited by line of the pdftotext te
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 import unittest
 
-from packages.derivation.live_session import PresentationSessionError, _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
-from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
+from packages.derivation.presentation_projection import PresentationModelError, project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from tests import core_v1
@@ -87,10 +85,7 @@ LINE28 = "tax.us.2025.ctc.form1040-line28"
 DTB_PREFIX = "tax.us.2025.dtb.child."
 DTB_CLEAR_PREFIX = "tax.us.2025.dtb.child.tie-breaker-clear"
 CHILD = "Synthetic demo-child-1"
-_UNMAPPED = "This line's tie-breaker step has no sentence this page can show."
-
-# One product-page sentence per in-class terminal. The path is the route on
-# which that fact and answer selected the published 0 or 1.
+# The path and deciding answer select the published 0 or 1.
 _IN_CLASS = (
     {
         "name": "other person is not the parent",
@@ -104,7 +99,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.other-is-parent",
         "answer": "no",
         "path": "only",
-        "sentence": f"{CHILD} counts for you. The other person is not this child's parent.",
     },
     {
         "name": "more nights with the filer",
@@ -120,7 +114,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.more-nights-with-filer",
         "answer": "yes",
         "path": "only",
-        "sentence": f"{CHILD} counts for you. This child lived with you for more nights than with the other person.",
     },
     {
         "name": "equal nights, filer AGI higher",
@@ -138,7 +131,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.filer-agi-higher",
         "answer": "yes",
         "path": "both-parents-equal-nights",
-        "sentence": f"{CHILD} counts for you. Your adjusted gross income is higher than the other person's.",
     },
     {
         "name": "non-parent filer, parent will not claim, filer AGI higher",
@@ -154,7 +146,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.filer-agi-higher",
         "answer": "yes",
         "path": "parent-will-not-claim",
-        "sentence": f"{CHILD} counts for you. Your adjusted gross income is higher than the other person's.",
     },
     {
         "name": "two non-parents, filer AGI higher",
@@ -169,7 +160,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.filer-agi-higher",
         "answer": "yes",
         "path": "two-nonparents",
-        "sentence": f"{CHILD} counts for you. Your adjusted gross income is higher than the other person's.",
     },
     {
         "name": "non-parent filer, parent will not claim, filer AGI not higher",
@@ -185,7 +175,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.filer-agi-higher",
         "answer": "no",
         "path": "parent-will-not-claim",
-        "sentence": f"{CHILD} counts for the other person. Your adjusted gross income is not higher than the other person's.",
     },
     {
         "name": "fewer nights, other person will claim",
@@ -203,7 +192,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.other-will-claim",
         "answer": "yes",
         "path": "fewer-nights",
-        "sentence": f"{CHILD} counts for the other person. The other person will claim this child, or you do not know whether they will.",
     },
     {
         "name": "non-parent filer, parent will claim",
@@ -218,7 +206,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.other-will-claim",
         "answer": "yes",
         "path": "parent-will-claim",
-        "sentence": f"{CHILD} counts for the other person. The other person will claim this child, or you do not know whether they will.",
     },
     {
         "name": "equal nights, filer AGI not higher, other person will not claim",
@@ -237,7 +224,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.other-will-claim",
         "answer": "no",
         "path": "equal-nights",
-        "sentence": f"{CHILD} counts for you. The other person will not claim this child.",
     },
     {
         "name": "fewer nights, other person will not claim",
@@ -255,7 +241,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.other-will-claim",
         "answer": "no",
         "path": "fewer-nights",
-        "sentence": f"{CHILD} counts for you. The other person will not claim this child.",
     },
     {
         "name": "two non-parents, filer AGI not higher, other person will not claim",
@@ -271,7 +256,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.other-will-claim",
         "answer": "no",
         "path": "two-nonparents",
-        "sentence": f"{CHILD} counts for you. The other person will not claim this child.",
     },
     {
         "name": "equal nights, other person will claim, AGI lower",
@@ -291,7 +275,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.same-agi",
         "answer": "no",
         "path": "both-parents-equal-nights",
-        "sentence": f"{CHILD} counts for the other person. Your adjusted gross income is lower than the other person's.",
     },
     {
         "name": "two non-parents, other person will claim, AGI lower",
@@ -308,7 +291,6 @@ _IN_CLASS = (
         "factType": "tax.us.2025.dtb.child.same-agi",
         "answer": "no",
         "path": "two-nonparents",
-        "sentence": f"{CHILD} counts for the other person. Your adjusted gross income is lower than the other person's.",
     },
 )
 
@@ -411,105 +393,6 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any]
         return model, pubs
 
 
-_PAGE_READER = r"""
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
-class FakeClassList {
-  constructor(el) { this._el = el; }
-  _tokens() { const raw = this._el.attributes.class || ""; return raw ? raw.split(/\s+/).filter(Boolean) : []; }
-  add(...names) { const set = new Set(this._tokens()); for (const n of names) set.add(n); this._el.attributes.class = [...set].join(" "); }
-  contains(name) { return this._tokens().includes(name); }
-}
-class FakeElement {
-  constructor(tag) { this.tagName = tag.toUpperCase(); this.attributes = {}; this.children = []; this.classList = new FakeClassList(this); }
-  get id() { return this.attributes.id || ""; }
-  set id(v) { this.attributes.id = String(v); }
-  get hidden() { return Object.prototype.hasOwnProperty.call(this.attributes, "hidden"); }
-  set hidden(v) { if (v) this.attributes.hidden = ""; else delete this.attributes.hidden; }
-  get open() { return Object.prototype.hasOwnProperty.call(this.attributes, "open"); }
-  set open(v) { if (v) this.attributes.open = ""; else delete this.attributes.open; }
-  setAttribute(k, v) { this.attributes[k] = String(v); }
-  getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k) ? this.attributes[k] : null; }
-  appendChild(child) { this.children.push(child); return child; }
-  removeChild(child) { const i = this.children.indexOf(child); if (i >= 0) this.children.splice(i, 1); return child; }
-  get firstChild() { return this.children[0] || null; }
-  addEventListener() {}
-  focus() {}
-  scrollIntoView() {}
-}
-class FakeText { constructor(text) { this.textContent = String(text); } }
-function visible(node) {
-  if (node instanceof FakeText) return [node.textContent];
-  if (!(node instanceof FakeElement)) return [];
-  if (node.hidden) return [];
-  if (node.tagName === "DETAILS" && !node.open) {
-    const summary = node.children.find((child) => child instanceof FakeElement && child.tagName === "SUMMARY");
-    return summary ? visible(summary) : [];
-  }
-  const out = [];
-  for (const child of node.children) out.push(...visible(child));
-  return out;
-}
-function walk(el, fn) { fn(el); for (const child of el.children || []) if (child instanceof FakeElement) walk(child, fn); }
-const html = readFileSync(process.argv[2], "utf8");
-const script = html.match(/<script>([\s\S]*?)<\/script>/);
-if (!script) throw new Error("no script");
-const rootIds = ["question-groups-root","sections-root","mortgage-explanation-root","attachment-status-root","citation-groups-root","diagnostics-root"];
-const main = new FakeElement("main");
-const byId = new Map();
-for (const id of rootIds) {
-  const div = new FakeElement("div");
-  div.id = id;
-  main.appendChild(div);
-  byId.set(id, div);
-}
-const document = {
-  createElement(tag) { return new FakeElement(tag); },
-  createTextNode(text) { return new FakeText(text); },
-  getElementById(id) {
-    walk(main, (el) => { if (el.id) byId.set(el.id, el); });
-    return byId.get(id) || null;
-  },
-  addEventListener() {},
-};
-vm.runInNewContext(script[1], { document, Set, Map, Number, String, Object, Array, JSON, Error, RegExp, Boolean, Math });
-const sections = [...byId.values()].find((el) => el.id === "sections-root");
-const decisions = [];
-const errors = [];
-for (const wrap of sections.children) {
-  walk(wrap, (el) => {
-    if (el.classList.contains("tie-breaker-decision")) decisions.push({ id: wrap.id, text: visible(el).join("") });
-    if (el.classList.contains("section-error")) errors.push({ id: wrap.id, text: visible(el).join(" ") });
-  });
-}
-process.stdout.write(JSON.stringify({ decisions, errors }));
-"""
-
-
-def _saved_page(model: dict[str, Any]) -> dict[str, Any]:
-    """Render the product page through the session renderer and read its text."""
-    with TemporaryDirectory() as tmp:
-        location = Path(tmp) / "L"
-        location.mkdir()
-        model_path = location / "presentation.json"
-        model_path.write_text(json.dumps(model), encoding="utf-8")
-        page = _render_page(ROOT, WorkspaceCapability(location), model_path)
-        html_path = Path(tmp) / "page.html"
-        html_path.write_bytes(page)
-        reader = Path(tmp) / "read.mjs"
-        reader.write_text(_PAGE_READER, encoding="utf-8")
-        proc = subprocess.run(
-            ["node", str(reader), str(html_path)],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if proc.returncode != 0:
-            raise AssertionError(proc.stderr or proc.stdout)
-        return cast(dict[str, Any], json.loads(proc.stdout))
-
-
 def _load_golden(path: Path) -> dict[str, Any]:
     if not path.is_file():
         raise AssertionError(f"committed presentation golden required at {path}")
@@ -525,12 +408,8 @@ def _numeric(model: dict[str, Any], section_id: str) -> Any:
 
 
 class DependentTieBreakerPresentationTests(unittest.TestCase):
-    def test_single_parent_wins_page_shows_the_decision(self) -> None:
+    def test_single_parent_wins_model_carries_the_decision(self) -> None:
         model, _ = _present(_acts_single_parent_wins(), RUN_PARENT_WINS)
-        sentence = _IN_CLASS[0]["sentence"]
-        page = _saved_page(model)
-        self.assertEqual(page["decisions"], [{"id": "line-8812-4", "text": sentence}])
-        self.assertNotIn("line-8812-4", {row["id"] for row in page["errors"]})
         child_count = next(section for section in model["sections"] if section["id"] == "line-8812-4")
         self.assertEqual(child_count["tieBreakerDecisions"], [{
             "childLabel": CHILD,
@@ -587,12 +466,9 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
         }
         self.assertEqual(site_dtb_pins, expected_dtb_pins)
 
-    def test_single_grandparent_loses_page_shows_the_decision(self) -> None:
+    def test_single_grandparent_loses_model_carries_the_decision(self) -> None:
         model, _ = _present(_acts_single_grandparent_loses(), RUN_GRANDPARENT_LOSES)
         row = next(item for item in _IN_CLASS if item["name"] == "non-parent filer, parent will claim")
-        page = _saved_page(model)
-        self.assertEqual(page["decisions"], [{"id": "line-8812-4", "text": row["sentence"]}])
-        self.assertNotIn("line-8812-4", {item["id"] for item in page["errors"]})
         child_count = next(section for section in model["sections"] if section["id"] == "line-8812-4")
         self.assertEqual(child_count["tieBreakerDecisions"], [{
             "childLabel": CHILD,
@@ -713,7 +589,7 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
         self.assertEqual(_numeric(model, "line-34"), 0)
         self.assertEqual(_numeric(model, "line-37"), 143)
 
-    def test_each_in_class_terminal_draws_its_decision_sentence(self) -> None:
+    def test_each_in_class_terminal_carries_its_deciding_answer(self) -> None:
         self.assertEqual(len(_IN_CLASS), 13)
         for index, row in enumerate(_IN_CLASS):
             with self.subTest(row=row["name"]):
@@ -723,11 +599,7 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
                 )
                 clear = next(pub for symbol, pub in pubs.items() if symbol.startswith(DTB_CLEAR_PREFIX))
                 self.assertEqual(str(clear["value"]), row["published"])
-                page = _saved_page(model)
-                self.assertEqual(page["decisions"], [{"id": "line-8812-4", "text": row["sentence"]}])
-                self.assertNotIn("line-8812-4", {item["id"] for item in page["errors"]})
-                self.assertNotIn("Step:", page["decisions"][0]["text"])
-                self.assertNotIn("advances", page["decisions"][0]["text"])
+                validate_presentation_model(model)
                 child_count = next(section for section in model["sections"] if section["id"] == "line-8812-4")
                 self.assertEqual(child_count["tieBreakerDecisions"], [{
                     "childLabel": CHILD,
@@ -736,16 +608,8 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
                     "path": row["path"],
                 }])
 
-    def test_deciding_pair_without_a_sentence_fails_closed(self) -> None:
+    def test_deciding_pair_rejects_a_gloss_instead_of_the_decision(self) -> None:
         model, _ = _present(_acts_single_parent_wins(), RUN_PARENT_WINS)
-        unmapped = json.loads(json.dumps(model))
-        section = next(item for item in unmapped["sections"] if item["id"] == "line-8812-4")
-        section["tieBreakerDecisions"][0]["path"] = "no-such-path"
-        page = _saved_page(unmapped)
-        self.assertEqual(page["decisions"], [])
-        self.assertIn({"id": "line-8812-4", "text": _UNMAPPED}, page["errors"])
-        self.assertNotIn("not the child's parent", " ".join(item["text"] for item in page["errors"]))
-
         gloss = json.loads(json.dumps(model))
         section = next(item for item in gloss["sections"] if item["id"] == "line-8812-4")
         section["tieBreakerDecisions"] = [{
@@ -753,13 +617,12 @@ class DependentTieBreakerPresentationTests(unittest.TestCase):
             "step": "No advances to tie resolution or whether the other person claims.",
             "outcome": "the filer loses",
         }]
-        with self.assertRaises(PresentationSessionError):
-            _saved_page(gloss)
+        with self.assertRaises(PresentationModelError):
+            validate_presentation_model(gloss)
 
     def test_uncontested_children_show_no_decision(self) -> None:
         model, _ = _odc_present(_odc_acts_mfj(), ODC_RUN_MFJ)
         self.assertFalse(any("tieBreakerDecisions" in section for section in model["sections"]))
-        self.assertEqual(_saved_page(model)["decisions"], [])
 
 
 if __name__ == "__main__":

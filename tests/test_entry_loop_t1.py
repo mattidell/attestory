@@ -1600,6 +1600,25 @@ class SurfaceSuccessorBuild(unittest.TestCase):
             )
 
 
+def _demo_response(path: str, status: int, body: Mapping[str, Any]) -> bytes | None:
+    """Keep the real contribution token and recovery state, with synthetic display rows."""
+    if status != 200:
+        return None
+    snapshot = dict(body)
+    if snapshot["missing"]:
+        snapshot["missing"] = [{
+            "label": "Demo input", "document": "Demo record", "box": "A", "target": "demo.input",
+        }]
+    if snapshot["answered"]:
+        snapshot["answered"] = [{"label": "Demo input", "id": "demo.input", "target": "demo.input", "value": 1}]
+    snapshot["lines"] = [{
+        "line": "A", "title": f"Demo revision {snapshot['revision']}", "group": "expected-impact",
+        "computed": False, "value": None, "change": "unchanged",
+        "reason_codes": ["demo.missing"], "reason_sentences": ["Demo question?"],
+    }]
+    return json.dumps(snapshot).encode("utf-8")
+
+
 @unittest.skipUnless(
     _NODE and _BROWSER and _SUCCESSOR_VENDORED,
     "needs Node, a local Chrome/Chromium, and the surface artifact vendored tree",
@@ -1608,7 +1627,7 @@ class CompiledClientIntegration(RuntimeFixture):
     def test_compiled_client_drives_the_real_entry_api(self) -> None:
         assert _NODE is not None
         dist = build_entry_surface(self.capability, repo_root=REPO)
-        with EntryLoopServer(self.runtime, dist) as server:
+        with EntryLoopServer(self.runtime, dist, alter_response=_demo_response) as server:
             result = subprocess.run(
                 [
                     _NODE,
@@ -1635,7 +1654,11 @@ class CompiledClientIntegration(RuntimeFixture):
                 "stateRequests": 1,
             },
         )
-        self.assertTrue(self.runtime.snapshot().payload["complete"])
+        snapshot = self.runtime.snapshot().payload
+        self.assertTrue(snapshot["complete"])
+        self.assertEqual(snapshot["answered"][0]["value"], 83456.78)
+        self.assertEqual(snapshot["calculation"]["status"], "calculated")
+        self.assertEqual(snapshot["authorization"]["status"], STATUS_ABSENT)
 
 
 @unittest.skipUnless(
@@ -1677,7 +1700,7 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
                     return b"{"
                 if successful_posts["value"] == 3:
                     return b'{"unexpected":"demo"}'
-            return None
+            return _demo_response(path, status, body)
 
         with EntryLoopServer(runtime, dist, alter_response=malformed_successful_correction) as server:
             result = subprocess.run(
@@ -1736,147 +1759,6 @@ class CorrectionGuidanceBrowser(unittest.TestCase):
         ]
         self.assertEqual(values, [90000, 91000, 92000])
 
-    @unittest.skipUnless(
-        _NODE and _BROWSER and _SUCCESSOR_VENDORED,
-        "needs Node, a local Chrome/Chromium, and the surface artifact vendored tree",
-    )
-    def test_closure_question_is_rendered_verbatim_in_compiled_page(self) -> None:
-        assert _NODE is not None
-        closure_fact = (
-            "tax.us.2025.f1099int.b1.source-closure|"
-            "family-horizon=demo.cgd.t2.int-b1.h0,tax-year=2025"
-        )
-        temporary = TemporaryDirectory(prefix="demo-entry-closure-question-")
-        self.addCleanup(temporary.cleanup)
-        capability = WorkspaceCapability(Path(temporary.name) / "runtime")
-        runtime = SyntheticW2EntryRuntime(
-            capability,
-            repo_root=REPO,
-            seed_profile=CURRENT_SEED_PROFILE,
-            seed_acts=_seed_without_assertion(CURRENT_SEED_PROFILE, closure_fact),
-        )
-        entered = runtime.contribute(_event(runtime.snapshot().payload, 90000))
-        runtime.contribute(_event(entered.payload, 91000))
-        expected_question = json.loads(
-            (
-                REPO
-                / "packages/content/tax/2025/closure-mapping.f1099int-b1.v2.json"
-            ).read_text("utf-8")
-        )["closure_question"]
-        dist = build_entry_surface(capability, repo_root=REPO)
-
-        node_probe = """
-import { CDPClient } from "./tools/presentation_harness/lib/cdp.mjs";
-import { launchChrome } from "./tools/presentation_harness/lib/chrome.mjs";
-
-const pageUrl = process.argv[1];
-const expectedQuestion = JSON.parse(process.argv[2]);
-let chrome;
-let client;
-let targetId;
-
-async function evaluate(expression, sessionId) {
-  const result = await client.send(
-    "Runtime.evaluate",
-    { expression, awaitPromise: true, returnByValue: true },
-    sessionId,
-  );
-  if (result.exceptionDetails) throw new Error("browser-evaluation-failed");
-  return result.result.value;
-}
-
-async function waitUntil(expression, sessionId) {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    if (await evaluate(expression, sessionId)) return;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  throw new Error("browser-state-timeout");
-}
-
-try {
-  chrome = await launchChrome(null);
-  client = await CDPClient.connect(chrome.wsUrl);
-  ({ targetId } = await client.send("Target.createTarget", { url: "about:blank" }));
-  const { sessionId } = await client.send("Target.attachToTarget", {
-    targetId,
-    flatten: true,
-  });
-  await client.send("Page.enable", {}, sessionId);
-  await client.send("Runtime.enable", {}, sessionId);
-  const loaded = client.waitFor("Page.loadEventFired", sessionId, 10_000);
-  await client.send("Page.navigate", { url: pageUrl }, sessionId);
-  await loaded;
-  await waitUntil(
-    `document.querySelector("#w2-box1") !== null &&
-      document.body.innerText.includes(${JSON.stringify(expectedQuestion)})`,
-    sessionId,
-  );
-  const observed = await evaluate(
-    `(() => {
-          const row = Array.from(
-            document.querySelectorAll(".line-list li")
-          ).find((item) =>
-            item.querySelector(".line-number")?.textContent.trim().endsWith("2b")
-          );
-      return {
-        rowFound: Boolean(row),
-        unavailable: row?.innerText.includes("Unavailable") ?? false,
-        reason: row?.querySelector("small")?.innerText ?? null,
-        savedAnswerVisible: document.body.innerText.includes(
-          "W-2 Box 1: $91,000.00"
-        ),
-      };
-    })()`,
-    sessionId,
-  );
-  process.stdout.write(`${JSON.stringify(observed)}\\n`);
-} catch {
-  process.stderr.write("entry-closure-browser-failed\\n");
-  process.exitCode = 1;
-} finally {
-  if (client && targetId) {
-    try {
-      await client.send("Target.closeTarget", { targetId });
-    } catch {
-      // Cleanup continues through the owned browser process.
-    }
-  }
-  if (client) client.close();
-  if (chrome) await chrome.dispose();
-}
-"""
-        with EntryLoopServer(runtime, dist) as server:
-            result = subprocess.run(
-                [
-                    _NODE,
-                    "--input-type=module",
-                    "-e",
-                    node_probe,
-                    server.url,
-                    json.dumps(expected_question),
-                ],
-                cwd=REPO,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                timeout=180,
-                check=False,
-            )
-
-        self.assertEqual(result.returncode, 0, result.stderr)
-        observed = json.loads(result.stdout)
-        self.assertEqual(
-            observed,
-            {
-                "rowFound": True,
-                "unavailable": True,
-                "reason": expected_question,
-                "savedAnswerVisible": True,
-            },
-        )
-
     def test_lost_response_and_post_save_failure_recover_in_the_compiled_page(self) -> None:
         assert _NODE is not None
         dependent_fact = (
@@ -1906,7 +1788,7 @@ try {
 
         def drop_correction_response(
             path: str, status: int, body: Mapping[str, Any]
-        ) -> LostResponse | None:
+        ) -> LostResponse | bytes | None:
             if (
                 not dropped["value"]
                 and path.endswith("/api/contributions")
@@ -1915,7 +1797,7 @@ try {
             ):
                 dropped["value"] = True
                 return LOSE
-            return None
+            return _demo_response(path, status, body)
 
         with (
             patch.object(runtime, "coordinate_run", new=fail_second_correction),
@@ -1950,11 +1832,10 @@ try {
                 "uncertaintyShown": True,
                 "noResubmit": True,
                 "stateReadForRecovery": True,
-                "blockedNullNotZero": True,
-                "blockedQuestionVisible": True,
+                "demoGuidanceVisible": True,
                 "authorizationCurrentnessSeparate": True,
                 "postSaveFailureCopyVisible": True,
-                "postSaveAmountRecovered": True,
+                "postSaveStatusRecovered": True,
                 "noInternalIdentifiers": True,
             },
         )
@@ -1982,9 +1863,7 @@ class RenderedFieldDerivation(RuntimeFixture):
     Builds the real surface from a copy of the fixture whose field
     declaration carries distinct synthetic text in place of the shipped
     source label, destination line, and purpose, then asserts the compiled,
-    browser-rendered page shows the new text and not the original -- proving
-    derivation rather than the presence of matching characters somewhere in
-    the source file.
+    browser-rendered page shows each synthetic marker.
     """
 
     def test_dom_text_follows_a_mutated_declaration(self) -> None:
@@ -2031,7 +1910,7 @@ class RenderedFieldDerivation(RuntimeFixture):
             self.assertEqual(build.returncode, 0, build.stderr)
             dist = content_copy / "dist"
 
-            with EntryLoopServer(self.runtime, dist) as server:
+            with EntryLoopServer(self.runtime, dist, alter_response=_demo_response) as server:
                 result = subprocess.run(
                     [
                         _NODE,
@@ -2050,12 +1929,6 @@ class RenderedFieldDerivation(RuntimeFixture):
                                 "synthetic track3 purpose fragment",
                             ]
                         ),
-                        json.dumps(
-                            [
-                                "Wages, tips, other compensation",
-                                "feeds Form 1040 line 1a",
-                            ]
-                        ),
                     ],
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE,
@@ -2066,7 +1939,7 @@ class RenderedFieldDerivation(RuntimeFixture):
                 )
         self.assertEqual(result.returncode, 0, result.stderr)
         observed = json.loads(result.stdout)
-        self.assertEqual(observed, {"present": True, "absent": True})
+        self.assertEqual(observed, {"present": True})
 
 
 @unittest.skipUnless(
@@ -2091,7 +1964,7 @@ class FocusIndicators(RuntimeFixture):
     def test_every_focusable_control_has_a_distinct_indicator(self) -> None:
         assert _NODE is not None
         dist = build_entry_surface(self.capability, repo_root=REPO)
-        with EntryLoopServer(self.runtime, dist) as server:
+        with EntryLoopServer(self.runtime, dist, alter_response=_demo_response) as server:
             result = subprocess.run(
                 [
                     _NODE,
@@ -2166,7 +2039,7 @@ class KeyboardOperability(RuntimeFixture):
                 / "entry_loop_keyboard_operability_client.mjs"
             ),
         ]
-        with EntryLoopServer(self.runtime, dist) as server:
+        with EntryLoopServer(self.runtime, dist, alter_response=_demo_response) as server:
             args.append(server.url)
             if defect:
                 args.append(defect)

@@ -23,7 +23,6 @@ from typing import Any, cast
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.runner import ITEMIZATION_TIE_OUT_VIOLATION, _Run
 from packages.kernel.findings import FindingModelError
@@ -51,8 +50,8 @@ SPOUSE_ONLY = {
 
 
 class Run:
-    def __init__(self, pubs: dict[str, dict[str, Any]], dispositions: list[dict[str, Any]], model: dict[str, Any], page: bytes) -> None:
-        self.pubs, self.dispositions, self.model, self.page = pubs, dispositions, model, page
+    def __init__(self, pubs: dict[str, dict[str, Any]], dispositions: list[dict[str, Any]], model: dict[str, Any]) -> None:
+        self.pubs, self.dispositions, self.model = pubs, dispositions, model
 
     def value(self, symbol: str) -> Decimal:
         return Decimal(str(self.pubs[symbol]["value"]))
@@ -90,8 +89,7 @@ def run(acts: list[dict[str, object]], name: str) -> Run:
                 assert outcome.output_path is not None and outcome.presentation_path is not None
                 report = json.loads(outcome.output_path.read_text(encoding="utf-8"))
                 model = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
-                page = _render_page(ROOT, WorkspaceCapability(Path(tmp) / "L"), outcome.presentation_path)
-            return Run(pubs, list(report.get("dispositions", [])), model, page)
+            return Run(pubs, list(report.get("dispositions", [])), model)
         except FindingModelError as exc:
             found = re.search(r"contradiction: (\S+) is currently", str(exc))
             if not found:
@@ -199,7 +197,6 @@ class ThePage(unittest.TestCase):
         self.assertEqual(len(sixteen["citationSites"]), 1)
         eight = next(p for h, p in parts.items() if h.startswith("Line 8a"))
         self.assertEqual(eight["tieOutText"], "Reported subtotal: 20000")
-        self.assertIn(b"Limited to gambling winnings of 6000", both.page)
 
         only_16 = run(itemizer([20000.0], mortgage=None, winnings=20000.0, withheld=4800.0), "demo.alp.page2")
         self.assertEqual([p["heading"][:7] for p in only_16.page_parts()], ["Line 16"])

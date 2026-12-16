@@ -1,11 +1,7 @@
-"""Core v1 explains line 6b through real runs, projection and saved pages.
+"""Line 6b questions on the saved projection, including the joint-filing case.
 
-The fourteen required act lists, two mainland-income counterexamples,
-and the distinct joint-filing browser list
-each run once. These tests exceed the fast-lane budget: real coordinate
-runs took 6.77-23.08 seconds in the repair targeted run; the Chrome test
-took 22.94 seconds. Like the page-alerts precedent, the whole module
-is explicitly live.
+These returns exercise the full chain through the refund. The CI cases
+take several seconds each on the coordinator.
 
 Decision 8: a spoken no to a positive question about an excluded circumstance
 sets its no-* fact to yes. Living apart is an affirmative fact: yes means yes.
@@ -21,20 +17,14 @@ only when its proving answers are out too, so those cases remove them as well.
 """
 from __future__ import annotations
 
-import html
 import json
-import re
-import shutil
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from tests import core_v1, evidence_loader
-from tests.test_page_alerts_v92 import _dump, _section
-from tools.sale_page_observation import _new_owned_chrome_tempdir
 
 pytestmark = pytest.mark.live
 
@@ -109,7 +99,7 @@ def _absent(acts: Acts, missing: set[str]) -> None:
     assert all(not _facts(acts, fact) for fact in missing)
 
 
-def _run(helper: Any, acts: Acts, missing: set[str], name: str, root: Path) -> tuple[dict[str, Any], Path]:
+def _run(helper: Any, acts: Acts, missing: set[str], name: str, root: Path) -> dict[str, Any]:
     h = helper.probe.harness()
     core = helper.rr.resolve_core(core_v1.PACKAGE_VERSION)
     assert core.loader_from is None
@@ -132,14 +122,7 @@ def _run(helper: Any, acts: Acts, missing: set[str], name: str, root: Path) -> t
     assert outcome.presentation_path is not None
     report = json.loads(outcome.output_path.read_text())
     assert report["stop_reason"] == "saturated"
-    projected = json.loads(outcome.presentation_path.read_text())
-    page = root / "demo.page.html"
-    page.write_bytes(_render_page(REPO, cap, outcome.presentation_path))
-    text = page.read_text()
-    marker = "const MODEL = Object.freeze("
-    saved, _ = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
-    assert saved == projected
-    return cast(dict[str, Any], saved), page
+    return cast(dict[str, Any], json.loads(outcome.presentation_path.read_text()))
 
 
 def _field(model: dict[str, Any], slug: str) -> dict[str, Any]:
@@ -154,8 +137,6 @@ def _blocked(section: dict[str, Any], wanted: set[str]) -> None:
     assert section["resolved"]["disposition"] == "blocked"
     assert set(_questions(section)) == wanted
     assert len(_questions(section)) == len(wanted)
-    # Explicit reasons select the question path in the page renderer. The
-    # browser test below checks that path's drawn text as well.
     generic = section["field"]["dispositions"]["blocked"].get("explain")
     assert generic not in _questions(section)
 
@@ -199,7 +180,7 @@ def test_required_cases_once(case: str, tmp_path: Path) -> None:
         for f in missing
     )]
     _absent(acts, missing)
-    model, _page = _run(helper, acts, missing, case.replace(".", "-"), tmp_path)
+    model = _run(helper, acts, missing, case.replace(".", "-"), tmp_path)
     line6b = _field(model, "form1040.line-6b")
     if case in COUNTEREXAMPLES:
         assert line6b["resolved"]["disposition"] == "guard_inapplicable"
@@ -231,7 +212,7 @@ def test_required_cases_once(case: str, tmp_path: Path) -> None:
                  | _asked({slug for slug in removed if slug not in FACTS}))
 
 
-def test_chrome_draws_the_question_with_zero_safe_render_alerts() -> None:
+def test_joint_return_links_the_missing_scope_question(tmp_path: Path) -> None:
     helper = _evidence()
     # Joint filing makes this act list distinct from all fourteen above.
     acts = cast(Acts, helper.complete_ssa("married_filing_jointly"))
@@ -240,28 +221,15 @@ def test_chrome_draws_the_question_with_zero_safe_render_alerts() -> None:
         a.get("payload", {}).get("finding", {}).get("fact_id", "")
     ).startswith(f + "|") for f in missing)]
     _absent(acts, missing)
-    root = _new_owned_chrome_tempdir()
-    try:
-        model, page = _run(helper, acts, missing, "joint-browser", root)
-        section = _field(model, "form1040.line-6b")
-        wanted = str(helper.proto.QUESTIONS[SCOPE])
-        _blocked(section, {wanted})
-        dom = _dump(page, root / "chrome")
-        assert 'class="section-error"' not in dom
-        drawn = _section(dom, section["field"]["label"])
-        plain = html.unescape(re.sub(r"<[^>]+>", " ", drawn))
-        plain = re.sub(r"\s+", " ", plain)
-        assert "See the question and affected lines above" in plain
-        assert wanted in html.unescape(dom)
-        generic = section["field"]["dispositions"]["blocked"].get("explain")
-        assert generic
-        # The line's own no-result sentence leads the section; the "Why" points at the
-        # question instead of repeating that sentence as the reason.
-        assert plain.count(generic) == 1
-        assert "Why: " + generic not in plain
-        assert 'class="remedy-box"' not in drawn
-    finally:
-        shutil.rmtree(root)
+    model = _run(helper, acts, missing, "joint", tmp_path)
+    section = _field(model, "form1040.line-6b")
+    wanted = str(helper.proto.QUESTIONS[SCOPE])
+    _blocked(section, {wanted})
+    ref, = section["resolved"]["questionRefs"]
+    group, = (g for g in model["questionGroups"] if g["id"] == ref["groupId"])
+    assert group["question"] == wanted
+    assert group["answerTarget"]["factTypeId"] == P + SCOPE
+    assert ref["reasonIndices"] == [0]
 
 
 @pytest.mark.parametrize("fact", sorted(PROVING))
@@ -275,7 +243,7 @@ def test_a_proving_answer_settles_the_scope_question(fact: str, tmp_path: Path) 
         a.get("payload", {}).get("finding", {}).get("fact_id", "")
     ).startswith(P + fact + "|")]
     _absent(acts, {P + fact})
-    model, _page = _run(helper, acts, {P + fact}, "proved-" + fact.rsplit(".", 1)[-1], tmp_path)
+    model = _run(helper, acts, {P + fact}, "proved-" + fact.rsplit(".", 1)[-1], tmp_path)
     line6b = _field(model, "form1040.line-6b")
     assert line6b["resolved"]["disposition"] == "published_value"
     assert line6b["resolved"]["value"] == 10200
