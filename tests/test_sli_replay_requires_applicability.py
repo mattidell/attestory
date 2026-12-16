@@ -106,6 +106,7 @@ class ReplayRequiresApplicability(unittest.TestCase):
         ws.unscoped_rewrite("cedar", 1900.0)
         return ws
 
+    @pytest.mark.live  # slice case: 1.8 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_an_unreviewed_rewrite_without_the_reading_is_refused(self) -> None:
         acts = self.rewritten().acts()
         with self.assertRaises(ClaimApplicabilityMissing) as caught:
@@ -115,6 +116,7 @@ class ReplayRequiresApplicability(unittest.TestCase):
         with self.assertRaises(LiveRunError):
             call_live_run(acts, "demo.run.replay-requires.rewrite-live")
 
+    @pytest.mark.live  # slice case: 1.6 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_with_the_reading_the_rewrite_blocks_on_the_marker(self) -> None:
         ws = self.rewritten()
         acts = ws.acts()

@@ -240,6 +240,7 @@ class LinkLifecycle(unittest.TestCase):
             ws.reviewed_amount_only("cedar", 1000.0)
             self.assertEqual(self._run(ws, "amount-only").value(), 1000)
 
+    @pytest.mark.live  # slice case: 1.2 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_correcting_a_link_away_blocks_and_restoring_it_returns_the_deduction(self) -> None:
         ws = Return(neighbors=False)
         with ws.raw:
@@ -325,6 +326,7 @@ class LineReasons(unittest.TestCase):
             ws.old_answers("cedar", skip=COMMON, values={REPLACED: "no"})
             self._reasons(self._run(ws, "older-no"), statement_reason(ws, "cedar", _standing_reason("older-no")))
 
+    @pytest.mark.live  # slice case: 1.0 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_unlinked_statement_and_denied_link_have_named_reasons(self) -> None:
         with (ws := Return(neighbors=False)).raw:
             ws.common_answers()

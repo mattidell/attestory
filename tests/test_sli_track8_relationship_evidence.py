@@ -120,6 +120,7 @@ class CurrentStatementPath(unittest.TestCase):
         # but no schooling record or adopted mixed-period tax result. The
         # route meaning "linked" does not imply a tax classification.
 
+    @pytest.mark.live  # slice case: 1.9 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_genuine_silence_differs_from_present_link_without_borrowing_identity(self) -> None:
         generator = track6b_generator()
         case = prepare_case(generator, "ordinary", ROOT)

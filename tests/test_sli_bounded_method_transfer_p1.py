@@ -1036,6 +1036,7 @@ class NeutralHarness(unittest.TestCase):
             float(self.h2["_run_values"][MECH_SYMBOL]),
         )
 
+    @pytest.mark.live  # slice case: 1.4 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_downstream_consumer_depends_on_the_intermediate(self) -> None:
         """The dependent result follows the intermediate, in both directions."""
         for report, expected in ((self.h1, float(MECH_ADVERSE_VALUE)), (self.h2, float(MECH_OTHER_VALUE))):
@@ -1102,6 +1103,7 @@ class CandidateBRoute(unittest.TestCase):
         self.assertEqual(float(self.c2["_run_values"][CAND_SYMBOL]), BOX1)
         self.assertEqual(float(self.c2["_run_values"][SUBTOTAL_SYMBOL]), BOX1)
 
+    @pytest.mark.live  # slice case: 1.6 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_c3_favorable_with_premises_absent_is_unknown_not_adverse(self) -> None:
         """Absence is unknown, and blocks inside the rule's own dependency guard.
 
@@ -1135,6 +1137,7 @@ class CandidateBRoute(unittest.TestCase):
         for premise in ("x1", "x2", "x3"):
             self.assertIn(f"demo.p1.cand.finding.{premise}", pins)
 
+    @pytest.mark.live  # slice case: 1.3 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_downstream_pins_the_derived_intermediate_not_the_ordinary_fact(self) -> None:
         """L4: the consumer depends on the derived consequence, not the answer."""
         intermediate = self._row(self.c2, CAND_RULE_ID, CAND_SYMBOL)
@@ -1145,6 +1148,7 @@ class CandidateBRoute(unittest.TestCase):
         self.assertNotIn(ENROLL_FINDING_ID, pins)
         self.assertEqual(float(self.c2["_run_values"][CAND_DOWN_SYMBOL]), BOX1)
 
+    @pytest.mark.live  # slice case: 1.2 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_published_amount_follows_the_reported_amount(self) -> None:
         """The decisive test that the value is *derived from* the document.
 
@@ -1167,6 +1171,7 @@ class CandidateBRoute(unittest.TestCase):
         self.assertEqual(float(other["_run_values"][CAND_DOWN_SYMBOL]), 850.0)
         self.assertNotEqual(float(other["_run_values"][CAND_SYMBOL]), BOX1)
 
+    @pytest.mark.live  # slice case: 1.0 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_adverse_needs_no_x1_x3_support(self) -> None:
         """P0 § 2.4's asymmetry, as *implemented*.
 
@@ -1586,6 +1591,7 @@ class MultiSubjectObservations(unittest.TestCase):
         ]
         return rows[0] if rows else None
 
+    @pytest.mark.live  # slice case: 1.3 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_m6_incumbent_agreeing_witnesses_publish(self) -> None:
         row = self._incumbent(divergent=False)
         assert row is not None

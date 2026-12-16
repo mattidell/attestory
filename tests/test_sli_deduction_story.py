@@ -61,6 +61,7 @@ class DeductionStory(unittest.TestCase):
         ws.link("statement-inclusion", "autumn", "cedar", "yes")
         assert_deducts(self, ws, self.run_return(ws), 2500, SLICE_PACKAGE)
 
+    @pytest.mark.live  # slice case: 1.2 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_an_enrollment_no_blocks_and_restoring_yes_deducts(self) -> None:
         ws = self.person()
         ws.plain()
@@ -81,6 +82,7 @@ class DeductionStory(unittest.TestCase):
         assert_blocks(self, ws, self.run_return(ws), "financing-withdrawn", SCHOOLING_WITHDRAWN,
                       because=[withdrawal])
 
+    @pytest.mark.live  # slice case: 1.4 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_an_interrupted_relink_leaves_the_withdrawn_log(self) -> None:
         ws = self.person()
         ws.plain()

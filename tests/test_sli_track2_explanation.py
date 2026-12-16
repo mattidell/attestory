@@ -220,6 +220,7 @@ class Track2Explanation(unittest.TestCase):
         self.assertEqual(_kind(rows["birch"]), "older-method")
         _quote("K9-after", "K9-after published 2500; cedar covers the withdrawn inclusion; ended inclusion is history; birch older-method")
 
+    @pytest.mark.live  # slice case: 1.3 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_denied_loan_no_names_the_denial(self) -> None:
         outcome, rows = _prepare_row("denied-loan-no")
         self.assertEqual(outcome.line21["value"], 2500)

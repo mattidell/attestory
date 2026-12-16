@@ -158,6 +158,7 @@ class InterruptedSaves(unittest.TestCase):
         self.sweep(ws, lambda ws: ws.outcome("statement-inclusion", "autumn", "cedar", "cannot-tell"),
                    expected="blocked", tag="inclusion-cannot-tell")
 
+    @pytest.mark.live  # slice case: 1.6 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_withdrawing_the_statement_link(self) -> None:
         ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
@@ -236,6 +237,7 @@ class InterruptedSaves(unittest.TestCase):
             actor=USER, at=AT, submission_id=f"demo.track7.submission.{name}",
             evidence_id=f"demo.evidence.track7.{name}")
 
+    @pytest.mark.live  # slice case: 1.1 s per call on a CI verify shard, up to 3x that in quick; runs in verify
     def test_amount_only_correction(self) -> None:
         ws = t5.Return(amounts={"cedar": 1500.0}, neighbors=False)
         ws.plain()
