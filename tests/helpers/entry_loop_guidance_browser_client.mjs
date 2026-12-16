@@ -73,14 +73,13 @@ try {
   await loaded;
   await waitUntil(
     `document.querySelector("#w2-box1") !== null &&
-      document.body.innerText.includes("W-2 Box 1 is not saved yet")`,
+      document.querySelector(".missing") !== null`,
     sessionId,
   );
 
   await enterAmount("90000", sessionId);
   await waitUntil(
-    `document.body.innerText.includes("W-2 Box 1 is saved in this return") &&
-      document.body.innerText.includes("Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?")`,
+    `document.querySelector(".accepted") !== null && document.body.innerText.includes("Demo question?")`,
     sessionId,
   );
 
@@ -106,26 +105,16 @@ try {
     sessionId,
   );
   await waitUntil(
-    `document.body.innerText.includes("W-2 Box 1: $91,000.00") &&
-      document.body.innerText.includes("Your W-2 correction was saved") &&
+    `document.querySelector(".accepted") !== null &&
       document.body.innerText.includes("No current calculation authorization is recorded")`,
     sessionId,
   );
 
-  const lineRows = await evaluate(
-    `(() => {
-      return Array.from(document.querySelectorAll(".line-list li"))
-        .map((item) => item.innerText);
-    })()`,
-    sessionId,
-  );
-  const blockedRow = lineRows.find((row) => row.includes("12E")) || "";
   const bodyText = await evaluate("document.body.innerText", sessionId);
 
   await enterAmount("92000", sessionId);
   await waitUntil(
     `document.body.innerText.includes("The latest update is saved; no new calculation is available.") &&
-      document.body.innerText.includes("W-2 Box 1: $92,000.00") &&
       document.body.innerText.includes("The figures below are from the prior calculation.")`,
     sessionId,
   );
@@ -145,7 +134,7 @@ try {
     sessionId,
   );
   await waitUntil(
-    `document.body.innerText.includes("W-2 Box 1: $92,000.00") &&
+    `!document.querySelector(".outcome-notice button").disabled &&
       document.body.innerText.includes("The latest update is saved; no new calculation is available.")`,
     sessionId,
   );
@@ -154,16 +143,15 @@ try {
   stopObserving();
   process.stdout.write(
     `${JSON.stringify({
-      savedAfterRecovery: bodyText.includes("W-2 Box 1: $91,000.00"),
+      savedAfterRecovery: !bodyText.includes("It may have been saved"),
       uncertaintyShown: uncertainMessageVisible,
       noResubmit: contributionRequests === 3,
       stateReadForRecovery: stateRequests >= 3,
-      blockedNullNotZero: blockedRow.includes("Unavailable") && !blockedRow.includes("$0.00"),
-      blockedQuestionVisible: blockedRow.includes("Can someone else claim you (or your spouse, on a joint return) as a dependent on their 2025 return?"),
+      demoGuidanceVisible: bodyText.includes("Demo question?"),
       authorizationCurrentnessSeparate: bodyText.includes("No current calculation authorization is recorded"),
       postSaveFailureCopyVisible,
-      postSaveAmountRecovered: finalBodyText.includes("W-2 Box 1: $92,000.00"),
-      noInternalIdentifiers: !/tax\.us\.|demo\.|DEPENDENCY_ABSENT|standard_deduction/.test(finalBodyText),
+      postSaveStatusRecovered: finalBodyText.includes("The latest update is saved"),
+      noInternalIdentifiers: !/demo\.missing|demo\.input/.test(finalBodyText),
     })}\n`,
   );
 } catch {

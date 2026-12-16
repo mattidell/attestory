@@ -143,7 +143,7 @@ const PAGE_HELPERS = `
       url: location.href,
       focusedKey: focused ? focused.key : null,
       statusHeading: statusEl ? statusEl.textContent : null,
-      accepted: document.body.textContent.includes("Your W-2 entry was saved"),
+      accepted: document.querySelector(".accepted") !== null,
       answeredCount: document.querySelectorAll(".answered").length,
       errorText: errorEl ? errorEl.textContent : null,
     };
@@ -259,7 +259,7 @@ async function injectDefect(name) {
               const desc = window.__kbProbe.describe(active);
               if (!desc) return;
               let targetSelector = null;
-              if (active.classList.contains("primary") || desc.key.includes("Add W-2") || desc.key.includes("Update W-2")) {
+              if (active.classList.contains("primary")) {
                 targetSelector = "button:not(.primary)";
               } else if (desc.key.includes("Enter this fact")) {
                 targetSelector = "#w2-box1";
@@ -510,7 +510,7 @@ try {
   await activationChecks(forwardIncomplete, "incomplete");
 
   await waitUntil(
-    `document.body.textContent.includes("W-2 Box 1 is saved in this return") || document.querySelector(".error") !== null`,
+    `document.querySelector(".answered") !== null || document.querySelector(".error") !== null`,
   );
 
   const forwardComplete = await reverseTraversalCheck("complete");

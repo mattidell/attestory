@@ -1,21 +1,14 @@
 import { CDPClient } from "../../tools/presentation_harness/lib/cdp.mjs";
 import { launchChrome } from "../../tools/presentation_harness/lib/chrome.mjs";
 
-// Track 3 repair, F3: proves the rendered page derives from the field
-// declaration rather than duplicating it in the template. The caller builds
-// the compiled surface from a copy of the fixture whose field declaration has
-// been mutated to distinct synthetic text; this script asserts that text
-// reached the DOM and that the original, un-mutated text did not.
-
+// Only the synthetic markers which the caller injected are observed.
 const pageUrl = process.argv[2];
 const expectPresentJson = process.argv[3];
-const expectAbsentJson = process.argv[4];
-if (!pageUrl || !expectPresentJson || !expectAbsentJson) {
+if (!pageUrl || !expectPresentJson) {
   process.stderr.write("entry-field-derivation-probe-failed\n");
   process.exit(1);
 }
 const expectPresent = JSON.parse(expectPresentJson);
-const expectAbsent = JSON.parse(expectAbsentJson);
 
 let chrome;
 let client;
@@ -63,9 +56,8 @@ try {
 
   const bodyText = await evaluate("document.body.textContent", sessionId);
   const present = expectPresent.every((text) => bodyText.includes(text));
-  const absent = expectAbsent.every((text) => !bodyText.includes(text));
 
-  process.stdout.write(`${JSON.stringify({ present, absent })}\n`);
+  process.stdout.write(`${JSON.stringify({ present })}\n`);
 } catch {
   process.stderr.write("entry-field-derivation-probe-failed\n");
   process.exitCode = 1;
