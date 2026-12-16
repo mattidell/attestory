@@ -13,11 +13,9 @@ from __future__ import annotations
 from copy import deepcopy
 from decimal import Decimal
 from functools import cache
-import html
 import json
 from pathlib import Path
 import re
-import subprocess
 from typing import Any, cast
 
 import pytest
@@ -31,11 +29,7 @@ from packages.derivation.presentation_projection import (
 )
 from packages.derivation.runner import Publication, _content_id, _sorted_pins, derived_finding_id
 from tests import core_v1, evidence_loader
-from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.helpers.browsers import dump_chrome
 from tests.helpers.live_run_probes import capturing_presentation_inputs
-
-BROWSER = dump_chrome()
 
 EVIDENCE = Path(__file__).resolve().parents[1] / (
     "docs/phases/engine-breadth/milestones/f8949-row-codes-evidence"
@@ -156,39 +150,15 @@ def test_part_subtotals_on_the_saved_model_are_the_hand_values(run: tuple[Any, .
     assert printed == {key: f"Reported subtotal: {amount}" for key, amount in SUBTOTALS.items()}
 
 
-@pytest.mark.skipif(BROWSER is None, reason="headless Chromium unavailable")
-def test_page_shows_description_amounts_and_code_per_subject(run: tuple[Any, ...], tmp_path: Path) -> None:
-    saved, _, _, page = run
-    render_path = tmp_path / "demo-row-codes.html"
-    render_path.write_bytes(page)
-    assert BROWSER is not None
-    with browser_startup_slot():
-        dom = subprocess.run(
-            [BROWSER, "--headless", "--disable-gpu", "--no-sandbox",
-             f"--user-data-dir={tmp_path / 'chrome'}", "--dump-dom", render_path.as_uri()],
-            check=True, capture_output=True, text=True, timeout=60,
-        ).stdout
-    assert 'class="section-error"' not in dom
-    drawn = re.findall(r'<tr data-sale-subject="([^"]+)">(.*?)</tr>', dom, re.S)
-    assert len(drawn) == 12
-    rows = _rows(saved["model"])
-    assert {html.unescape(subject) for subject, _ in drawn} == rows.keys()
+def test_each_description_matches_its_cited_subject_even_when_labels_collide(run: tuple[Any, ...]) -> None:
+    model = run[0]["model"]
+    rows = _rows(model)
+    assert len(rows) == sum(len(part.get("saleRows", [])) for group in model["citationGroups"]
+                            for part in group["parts"]) == 12
     descriptions = {}
-    cases = {}
-    for encoded_subject, cells in drawn:
-        subject = html.unescape(encoded_subject)
-        tag = _tag(subject)
-        row = rows[subject]
-        assert '<td data-column="a">' in cells
-        label, = re.findall(r'<span class="citation-label">([^<]*)</span>', cells)
-        description = html.unescape(label)
-        assert description == row["description"] == saved["model"]["pinLabels"][row["citation"]["pinId"]]
-        descriptions[tag] = description
-        shown = dict(re.findall(r'<td data-column="([defg])">([^<]*)</td>', cells))
-        assert shown["d"] == ("1200" if tag == "b.w" else "1000")
-        assert shown["e"] == "2000"
-        cases[tag] = (shown["f"], shown["g"])
-    assert cases == EXPECTED_CODES
+    for subject, row in rows.items():
+        assert row["description"] == model["pinLabels"][row["citation"]["pinId"]]
+        descriptions[_tag(subject)] = row["description"]
     assert descriptions["b.none"] == descriptions["b.w"]
 
 

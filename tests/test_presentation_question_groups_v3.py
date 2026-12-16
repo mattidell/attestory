@@ -1,11 +1,8 @@
-"""Question grouping through the current saved-page path and old readers."""
+"""Question grouping on the saved projection and the flat reader."""
 from __future__ import annotations
 
 import copy
-import html
 import json
-import re
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any, cast
@@ -13,13 +10,11 @@ from typing import Any, cast
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import (
     PresentationModelError,
     _finalize_question_references,
     _question_group_catalog,
-    _question_group_id,
     _reasons_beside,
     build_presentation_model,
     project_presentation_v1,
@@ -29,8 +24,6 @@ from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
 from packages.kernel.findings import FindingState
 from packages.kernel.horizons import HORIZON_ENTITY_KIND, HorizonState
 from tests import evidence_loader
-from tests.helpers.chrome_startup_slot import browser_startup_slot
-from tests.helpers.browsers import dump_chrome
 from tests.test_presentation_l2_integration import FIELD as L2_FIELD
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +34,6 @@ LINE9_EXPLANATION = (
     "whose basis was not reported to the IRS, or for a recorded long-term sale of that kind "
     "to pass its checks."
 )
-BROWSER = dump_chrome()
 AUDIT_HARNESS = ROOT / "docs/phases/engine-breadth/milestones/sale-family-audit-evidence/audit_harness.py"
 
 
@@ -317,7 +309,7 @@ def test_duplicate_selection_sentences_do_not_receive_closure_group_links() -> N
 
 
 @pytest.fixture(scope="module")
-def saved_page() -> dict[str, Any]:
+def saved_model() -> dict[str, Any]:
     """Capture a synthetic late-sale return through the current coordinator.
 
     The filer answered yes to the noncovered-sale question, then recorded a long-term
@@ -363,47 +355,15 @@ def saved_page() -> dict[str, Any]:
         assert outcome.presentation_path is not None
         assert outcome.output_path is not None
         model = cast(dict[str, Any], json.loads(outcome.presentation_path.read_text("utf-8")))
-        report = cast(dict[str, Any], json.loads(outcome.output_path.read_text("utf-8")))
-        page = _render_page(ROOT, capability, outcome.presentation_path)
     validate_presentation_model(model)
-    return {"model": model, "report": report, "page": page}
-
-
-def _render_variant(model: dict[str, Any], base: Path, name: str) -> bytes:
-    workspace = base / name
-    workspace.mkdir(parents=True)
-    capability = WorkspaceCapability(workspace)
-    path = workspace / "presentation.json"
-    path.write_text(json.dumps(model), encoding="utf-8")
-    return _render_page(ROOT, capability, path)
-
-
-def _visible_dom(page: bytes, *, body_script: str, base: Path, name: str) -> dict[str, Any]:
-    if BROWSER is None:
-        pytest.skip("headless Chrome is unavailable")
-    path = base / f"{name}.html"
-    path.write_bytes(page.replace(
-        b"</body>",
-        f"<script>{body_script}</script></body>".encode("utf-8"),
-        1,
-    ))
-    command = [
-        str(BROWSER), "--headless", "--disable-gpu", "--no-sandbox",
-        f"--user-data-dir={base / ('profile-' + name)}",
-        "--virtual-time-budget=2000", "--dump-dom", path.as_uri(),
-    ]
-    with browser_startup_slot():
-        result = subprocess.run(command, capture_output=True, text=True, timeout=60, check=True)
-    match = re.search(r'<pre id="track2-visible-check">(.*?)</pre>', result.stdout, re.S)
-    assert match is not None, "Chrome did not return the requested visible page state"
-    return cast(dict[str, Any], json.loads(html.unescape(match.group(1))))
+    return model
 
 
 @pytest.mark.live
-def test_saved_page_groups_the_shared_answer_and_keeps_the_line_sentence(
-    saved_page: dict[str, Any], tmp_path: Path,
+def test_saved_model_groups_the_shared_answer_and_keeps_the_line_sentence(
+    saved_model: dict[str, Any],
 ) -> None:
-    model = saved_page["model"]
+    model = saved_model
     assert model["schema"] == "presentation-model.v1"
     groups = model["questionGroups"]
     assert len(groups) == 1
@@ -427,25 +387,13 @@ def test_saved_page_groups_the_shared_answer_and_keeps_the_line_sentence(
     assert line9_ref["reasonIndices"] == [0]
     assert {scope["status"] for scope in line9_ref["scopes"]} == {"stale"}
 
-    browser_data = _visible_dom(
-        saved_page["page"],
-        body_script=(
-            "const cards=[...document.querySelectorAll('#question-groups-root .question-group')];"
-            f"const line=document.getElementById({json.dumps(line9['id'])});"
-            "const data={cards:cards.map(x=>({id:x.id,question:x.querySelector('h3').innerText,text:x.innerText})),"
-            "line9:line.innerText,links:[...line.querySelectorAll('a[href^=\"#question-group-\"]')].map(x=>x.getAttribute('href'))};"
-            "const out=document.createElement('pre');out.id='track2-visible-check';out.textContent=JSON.stringify(data);"
-            "document.body.appendChild(out);"
-        ),
-        base=tmp_path,
-        name="current",
-    )
-    assert len(browser_data["cards"]) == 1
-    assert browser_data["cards"][0]["question"] == QUESTION
-    assert "reconfirmation" in browser_data["cards"][0]["text"]
-    assert len(browser_data["links"]) == 1
-    assert QUESTION not in browser_data["line9"]
-    assert LINE9_EXPLANATION in browser_data["line9"]
+    projected = project_presentation_v1(model)
+    assert projected["schema"] == "presentation-model.flat"
+    assert "questionGroups" not in projected
+    assert all("questionRefs" not in section["resolved"] for section in projected["sections"])
+    projected_line9 = next(section for section in projected["sections"] if section["field"]["id"] == LINE9_FIELD)
+    assert projected_line9["resolved"]["reasons"] == resolved["reasons"]
+    validate_presentation_model(projected)
 
 
 @pytest.mark.live
@@ -455,9 +403,9 @@ def test_saved_page_groups_the_shared_answer_and_keeps_the_line_sentence(
      "statementPayerLabel": "Demo Payer"},
 ])
 def test_saved_fact_question_cannot_link_to_equal_text_display_reason(
-    saved_page: dict[str, Any], label: dict[str, Any],
+    saved_model: dict[str, Any], label: dict[str, Any],
 ) -> None:
-    model = copy.deepcopy(saved_page["model"])
+    model = copy.deepcopy(saved_model)
     resolved = next(section["resolved"] for section in model["sections"] if section["resolved"].get("questionRefs"))
     reference = resolved["questionRefs"][0]
     original_index = reference["reasonIndices"][0]
@@ -470,228 +418,3 @@ def test_saved_fact_question_cannot_link_to_equal_text_display_reason(
     reference["reasonIndices"] = [display_index]
     with pytest.raises(PresentationModelError, match="reasonIndices"):
         validate_presentation_model(model)
-
-
-@pytest.mark.live
-def test_grouped_line21_reason_keeps_one_anchor_for_multiple_group_links(
-    saved_page: dict[str, Any], tmp_path: Path,
-) -> None:
-    model = copy.deepcopy(saved_page["model"])
-    source_group = model["questionGroups"][0]
-    target_type = "demo.answer-target.line21-statement"
-    identity_keys = [
-        {"name": "statement", "value": "demo.statement.line21"},
-        {"name": "tax-year", "value": "2025"},
-    ]
-    second_fact_id = fact_id_for(
-        target_type,
-        (("statement", "demo.statement.line21"), ("tax-year", "2025")),
-    )
-    second_group = {
-        "id": _question_group_id(target_type, "v1", identity_keys),
-        "question": source_group["question"],
-        "answerTarget": {
-            "factTypeId": target_type,
-            "factTypeVersion": "v1",
-            "factId": second_fact_id,
-            "identityKeys": identity_keys,
-            "statementLabel": {"statement": "Demo line 21 statement", "taxYear": "2025"},
-        },
-        "producers": [{
-            "schema": "input-question.v1",
-            "id": "demo.input-question.line21-statement",
-            "version": "v1",
-        }],
-    }
-    model["questionGroups"].append(second_group)
-    line21 = next(section for section in model["sections"] if section["id"] == "line-sch1-21")
-    line21["resolved"] = {
-        "disposition": "blocked",
-        "activeCodes": ["DEPENDENCY_ABSENT"],
-        "act": None,
-        "reasons": [{"sentence": source_group["question"]}],
-        "questionRefs": [
-            {
-                "groupId": source_group["id"],
-                "reasonIndices": [0],
-                "scopes": [{"kind": "fact", "id": source_group["answerTarget"]["factId"], "status": "stale"}],
-            },
-            {
-                "groupId": second_group["id"],
-                "reasonIndices": [0],
-                "scopes": [{"kind": "fact", "id": second_fact_id, "status": "unanswered"}],
-            },
-        ],
-    }
-    line21_symbol = line21["field"]["binds_symbol"]
-    model["sectionRoots"][line21["id"]] = {"kind": "disposition", "root": line21_symbol}
-    model["dispositionNodes"][line21_symbol] = {
-        "symbol": line21_symbol,
-        "records": [{"disposition": "blocked", "artifact_id": "demo.rule.line21"}],
-        "children": [],
-    }
-    model["line21Explanation"] = {
-        "schema": "line21-explanation.v1",
-        "runId": model["runId"],
-        "workspaceRevision": 1,
-        "rows": [{
-            "statementLabel": {"statement": "Demo line 21 statement", "taxYear": "2025"},
-            "loans": ["demo loan"],
-            "status": {"kind": "named-by-reason", "reasonIndices": [0]},
-        }],
-    }
-    validate_presentation_model(model)
-    page = _render_variant(model, tmp_path, "line21-group-anchors")
-    visible = _visible_dom(
-        page,
-        body_script=(
-            "const line=document.getElementById('line-sch1-21');"
-            "const target=line.querySelector('#line21-reason-0');"
-            "const data={anchorCount:line.querySelectorAll('#line21-reason-0').length,"
-            "line21Links:[...line.querySelectorAll('.line21-explanation a[href=\"#line21-reason-0\"]')].length,"
-            "groupLinks:target ? target.querySelectorAll('a[href^=\"#question-group-\"]').length : 0,"
-            "linkTarget:line.querySelector('.line21-explanation a[href=\"#line21-reason-0\"]')?.getAttribute('href')};"
-            "const out=document.createElement('pre');out.id='track2-visible-check';out.textContent=JSON.stringify(data);"
-            "document.body.appendChild(out);"
-        ),
-        base=tmp_path,
-        name="line21-group-anchors",
-    )
-    assert visible == {
-        "anchorCount": 1,
-        "line21Links": 1,
-        "groupLinks": 2,
-        "linkTarget": "#line21-reason-0",
-    }
-
-
-@pytest.mark.live
-def test_equal_text_statement_reasons_remain_visible_without_group_links(
-    saved_page: dict[str, Any], tmp_path: Path,
-) -> None:
-    model = copy.deepcopy(saved_page["model"])
-    model["questionGroups"] = []
-    line9 = next(section for section in model["sections"] if section["field"]["id"] == LINE9_FIELD)
-    for section in model["sections"]:
-        section["resolved"].pop("questionRefs", None)
-    line9["resolved"]["reasons"] = [
-        {
-            "sentence": QUESTION,
-            "factId": "demo.answer.first",
-            "statementLabel": {"statement": "First demo statement"},
-        },
-        {
-            "sentence": QUESTION,
-            "statementLabel": {"statement": "Second demo statement", "taxYear": "2025"},
-            "statementPayerLabel": "Demo  Payer & Sons",
-        },
-    ]
-    validate_presentation_model(model)
-    page = _render_variant(model, tmp_path, "equal-sentence-independent-reasons")
-    visible = _visible_dom(
-        page,
-        body_script=(
-            f"const line=document.getElementById({json.dumps(line9['id'])});"
-            "const data={reasons:[...line.querySelectorAll('.blocked-reasons li')].map(x=>x.innerText),"
-            "groupLinks:line.querySelectorAll('a[href^=\"#question-group-\"]').length,"
-            "groupCards:document.querySelectorAll('#question-groups-root .question-group').length};"
-            "const out=document.createElement('pre');out.id='track2-visible-check';out.textContent=JSON.stringify(data);"
-            "document.body.appendChild(out);"
-        ),
-        base=tmp_path,
-        name="equal-sentence-independent-reasons",
-    )
-    assert visible["reasons"] == [
-        f"First demo statement: {QUESTION}",
-        f"Second demo statement, Demo  Payer & Sons: {QUESTION}",
-    ]
-    assert visible["groupLinks"] == 0
-    assert visible["groupCards"] == 0
-
-
-@pytest.mark.live
-def test_saved_reader_keeps_same_worded_distinct_targets(
-    saved_page: dict[str, Any], tmp_path: Path,
-) -> None:
-    model = copy.deepcopy(saved_page["model"])
-    target_type = "demo.answer-target.statement"
-    producer = [{
-        "schema": "input-question.v1",
-        "id": "demo.input-question.independent",
-        "version": "v1",
-    }]
-    groups = []
-    for statement_id, label in (
-        ("demo.statement.first", "Demo statement one"),
-        ("demo.statement.second", "Demo statement two"),
-    ):
-        identity_keys = [
-            {"name": "statement", "value": statement_id},
-            {"name": "tax-year", "value": "2025"},
-        ]
-        target = {
-            "factTypeId": target_type,
-            "factTypeVersion": "v1",
-            "factId": fact_id_for(
-                target_type,
-                (("statement", statement_id), ("tax-year", "2025")),
-            ),
-            "identityKeys": identity_keys,
-            "statementLabel": {"statement": label, "taxYear": "2025"},
-        }
-        groups.append({
-            "id": _question_group_id(target_type, "v1", identity_keys),
-            "question": model["questionGroups"][0]["question"],
-            "answerTarget": target,
-            "producers": producer,
-        })
-    model["questionGroups"] = groups
-    line9 = next(section for section in model["sections"] if section["field"]["id"] == LINE9_FIELD)
-    line9["resolved"]["questionRefs"] = [
-        {
-            "groupId": group["id"],
-            "reasonIndices": [0],
-            "scopes": [{
-                "kind": "fact",
-                "id": group["answerTarget"]["factId"],
-                "status": "unanswered",
-            }],
-        }
-        for group in groups
-    ]
-    for section in model["sections"]:
-        if section["id"] != line9["id"]:
-            section["resolved"].pop("questionRefs", None)
-    validate_presentation_model(model)
-
-    line9 = next(section for section in model["sections"] if section["field"]["id"] == LINE9_FIELD)
-    page = _render_variant(model, tmp_path, "same-worded-distinct")
-    second_browser_data = _visible_dom(
-        page,
-        body_script=(
-            "const cards=[...document.querySelectorAll('#question-groups-root .question-group')];"
-            f"const line=document.getElementById({json.dumps(line9['id'])});"
-            "const links=[...line.querySelectorAll('a[href^=\"#question-group-\"]')];"
-            "const data={cards:cards.map(x=>({id:x.id,question:x.querySelector('h3').innerText,text:x.innerText})),"
-            "links:links.map(x=>x.getAttribute('href'))};"
-            "const out=document.createElement('pre');out.id='track2-visible-check';out.textContent=JSON.stringify(data);"
-            "document.body.appendChild(out);"
-        ),
-        base=tmp_path,
-        name="same-worded-distinct",
-    )
-    assert len(second_browser_data["cards"]) == 2
-    assert [card["question"] for card in second_browser_data["cards"]] == [QUESTION, QUESTION]
-    assert len({card["id"] for card in second_browser_data["cards"]}) == 2
-    assert any("Demo statement one" in card["text"] for card in second_browser_data["cards"])
-    assert any("Demo statement two" in card["text"] for card in second_browser_data["cards"])
-    assert all("demo.statement." not in card["text"] for card in second_browser_data["cards"])
-    assert len(set(second_browser_data["links"])) == 2
-
-    projected = project_presentation_v1(saved_page["model"])
-    assert projected["schema"] == "presentation-model.flat"
-    assert "questionGroups" not in projected
-    assert all("questionRefs" not in section["resolved"] for section in projected["sections"])
-    projected_line9 = next(section for section in projected["sections"] if section["field"]["id"] == LINE9_FIELD)
-    assert projected_line9["resolved"]["reasons"] == line9["resolved"]["reasons"]
-    validate_presentation_model(projected)

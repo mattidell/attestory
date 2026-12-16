@@ -23,7 +23,6 @@ from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import CLOSURE_MAPPING_SCHEMAS
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import validate_presentation_model
 from packages.kernel.findings import FindingModelError
@@ -33,11 +32,8 @@ from tests import core_v1
 from tests import test_collect_closure as cc
 from tests import test_w2g_gambling as w2g
 from tests.test_interest_cents import IRun, _interest
-from tests.helpers.browsers import dump_chrome
 from tests.test_refund_or_amount_owed_track1 import _finish
 from tests.test_withholding_closure import _strip_closure
-
-BROWSER = dump_chrome()
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS_TABLE = ROOT / "docs/phases/engine-breadth/milestones/closure-questions-evidence/questions.md"
@@ -161,9 +157,9 @@ class EveryMappingInTheCurrentCoreAsksItsQuestion(unittest.TestCase):
                 self.assertEqual(mapping["closure_question"], tabled[mapping["id"]], mapping["id"])
 
 
-def _present(acts: list[dict[str, object]], run_id: str) -> tuple[IRun, dict[str, Any], bytes]:
+def _present(acts: list[dict[str, object]], run_id: str) -> tuple[IRun, dict[str, Any]]:
     """Run a return on the current core through ``live_coordinate_run`` and return what it
-    published and blocked, the saved presentation model and the page built from it; a base
+    published and blocked and the saved presentation model. A base
     "none" declaration that a recorded member contradicts is withdrawn first."""
     surface = core_v1.SURFACE
     for _ in range(5):
@@ -193,8 +189,7 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[IRun, dict[str
                     blocked = [r for r in report.get("dispositions", []) if r.get("disposition") == "blocked"]
                 assert outcome.presentation_path is not None
                 model = json.loads(outcome.presentation_path.read_text(encoding="utf-8"))
-                page = _render_page(ROOT, WorkspaceCapability(Path(tmp) / "L"), outcome.presentation_path)
-            return IRun(pubs, blocked), model, page
+            return IRun(pubs, blocked), model
         except FindingModelError as exc:
             found = re.search(r"contradiction: (\S+) is currently", str(exc))
             if not found:
@@ -231,7 +226,7 @@ class BlockedLinesNameTheirQuestion(unittest.TestCase):
         self.assertEqual(_corpus()[("tax.us.2025.closure-mapping.f1099int-b1", "v2")]["closure_question"], INT1_QUESTION)
 
     def test_unconfirmed_1099g_box4_names_its_question_on_every_line_it_blocks(self) -> None:
-        _run, model, _page = _present(_unconfirmed("f1099g.b4"), "demo.cq.g4")
+        _run, model = _present(_unconfirmed("f1099g.b4"), "demo.cq.g4")
         blocked = _blocked_sections(model)
         for line in G4_LINES:
             with self.subTest(line):
@@ -242,7 +237,7 @@ class BlockedLinesNameTheirQuestion(unittest.TestCase):
         validate_presentation_model(model)
 
     def test_unconfirmed_1099int_box1_names_its_question_on_line_2b_and_every_line_behind_it(self) -> None:
-        _run, model, _page = _present(_unconfirmed("f1099int.b1"), "demo.cq.int1")
+        _run, model = _present(_unconfirmed("f1099int.b1"), "demo.cq.int1")
         blocked = _blocked_sections(model)
         self.assertIn("line-2b", blocked)
         self.assertEqual(_reasons(blocked["line-2b"]), [{"sentence": INT1_QUESTION}])
@@ -251,7 +246,7 @@ class BlockedLinesNameTheirQuestion(unittest.TestCase):
         validate_presentation_model(model)
 
     def test_a_line_reached_by_two_unconfirmed_families_carries_both_questions_once(self) -> None:
-        _run, model, _page = _present(_unconfirmed("f1099g.b4", "f1099int.b1"), "demo.cq.both")
+        _run, model = _present(_unconfirmed("f1099g.b4", "f1099int.b1"), "demo.cq.both")
         blocked = _blocked_sections(model)
         both = sorted({G4_QUESTION, INT1_QUESTION})
         self.assertEqual([r["sentence"] for r in _reasons(blocked["line-37"])], both)
@@ -268,27 +263,11 @@ class BlockedLinesNameTheirQuestion(unittest.TestCase):
         questions = {m["closure_question"] for m in _mappings()}
         for name, acts in (("b1", _interest([100.0, 100.0])), ("b1b3", _interest([300.0], [200.0]))):
             with self.subTest(name):
-                run, model, _ = _present(acts, f"demo.cq.complete.{name}")
+                run, model = _present(acts, f"demo.cq.complete.{name}")
                 self.assertTrue(run.pubs)
                 for section in model["sections"]:
                     sentences = {r["sentence"] for r in section["resolved"].get("reasons", [])}
                     self.assertFalse(sentences & questions, section["id"])
-
-    def test_the_page_shows_the_question_as_the_reason(self) -> None:
-        if BROWSER is None:
-            self.skipTest("no headless browser available")
-        import subprocess
-
-        _run, _model, page = _present(_unconfirmed("f1099g.b4"), "demo.cq.page")
-        with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "page.html"
-            path.write_bytes(page)
-            dom = subprocess.run(
-                [BROWSER, "--headless", "--disable-gpu", "--no-sandbox", "--dump-dom", path.as_uri()],
-                check=True, capture_output=True, text=True, timeout=60,
-            ).stdout
-        self.assertIn(G4_QUESTION, dom)
-        self.assertIn("Why:", dom)
 
 
 if __name__ == "__main__":

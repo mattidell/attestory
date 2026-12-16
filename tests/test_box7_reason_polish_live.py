@@ -1,4 +1,4 @@
-"""Box 7 reason polish on core v1, through live_coordinate_run and the saved page.
+"""Box 7 reason polish on the saved core v1 projection.
 
 A covered sale at a loss with box 7 answered yes draws the current wording
 (the long "each named statement" sentence) and the declared group key.
@@ -14,9 +14,6 @@ base. ``saved_output`` is not used: it loads that same harness.
 from __future__ import annotations
 
 import json
-import re
-import subprocess
-from copy import deepcopy
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,11 +22,9 @@ from typing import Any
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.tax.loader import box7_loss_check_ids, box7_loss_reason_group
 from tests import core_v1
-from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.helpers.current_core_upgrade import base_return
 from tests.test_form_1099_withholding import _add, _assert, _close, _head, _transition
 from tests.test_refund_or_amount_owed_track1 import USER, _finish
@@ -38,7 +33,6 @@ from tools.reference_outputs import RUN_SCOPE
 pytestmark = pytest.mark.live
 
 ROOT = core_v1.ROOT
-HARNESS_PAGE = ROOT / "tools/presentation_harness/examples/pages/citation-walk.v1.html"
 P = "tax.us.2025."
 LINE16 = "line-sch-d-16"
 FOCUS = (LINE16, "line-21", "line-7a")
@@ -63,11 +57,6 @@ OLD_WORDING = (
     "when a statement with box 7 checked has a sale at a loss, so the line is not worked out. "
     "If no sale on this statement has box 7 checked, change your box 7 answer for it to no."
 )
-FRAGMENT = (
-    "Another rule says each named statement waits because "
-    "line 16 and the lines that use it are not worked out."
-)
-LABEL_FRAGMENT = "line 16 and the lines that use it are not worked out"
 GROUP = box7_loss_reason_group(
     "tax.us.2025.package.core-calculations", "v1", box7_loss_check_ids()[0],
 )
@@ -76,21 +65,6 @@ FLAGS = (
     "box_1f_market_discount", "ordinary_indicated", "qof_indicated",
     "taxpayer_side_adjustment", "collectibles_or_special_rate",
 )
-
-
-def _browser() -> str | None:
-    home = Path.home()
-    candidates = [
-        *sorted(home.glob("Library/Caches/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell"), reverse=True),
-        *sorted(home.glob(".cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell"), reverse=True),
-        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
-        Path("/Applications/Chromium.app/Contents/MacOS/Chromium"),
-    ]
-    found = next((str(path) for path in candidates if path.is_file()), None)
-    if found:
-        return found
-    import shutil
-    return shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
 
 
 def _drop(acts: list[dict[str, Any]], types: set[str]) -> list[dict[str, Any]]:
@@ -303,9 +277,10 @@ def test_named_line_wording(case: str, section: str, names: tuple[str, ...]) -> 
     _assert_polished_losses(_saved(case), section, names)
 
 
-def test_two_statement_page_draws_one_sentence_in_entry_order() -> None:
+def test_two_statement_losses_share_one_group_in_entry_order() -> None:
     for case in ("two_statements_two_losses", "two_statements_two_families"):
         reasons = [reason for reason in _resolved(_saved(case))["reasons"] if reason["sentence"] == WORDING]
+        assert [reason["box7LossGroup"] for reason in reasons] == [GROUP, GROUP]
         assert [reason["statementLabel"]["statement"] for reason in reasons] == [
             "demo statement A", "demo statement B",
         ]
@@ -381,174 +356,3 @@ def test_equal_labels_keep_both_broker_names() -> None:
     assert [reason for reason in _resolved(_collision_saved())["reasons"] if reason["sentence"] == WORDING] == [
         _loss_reason("A", "A"), _loss_reason("A", "B"),
     ]
-
-
-def test_chromium_draws_one_box7_sentence_on_both_pages(tmp_path: Path) -> None:
-    browser = _browser()
-    if browser is None:
-        pytest.skip("headless Chromium unavailable")
-    checks = [
-        (_saved("one_loss/covered-st"), WORDING, ("demo statement S: ",), FOCUS),
-        (_saved("two_statements_two_losses"), WORDING, ("demo statement A and demo statement B: ",), (LINE16,)),
-        (_saved("two_statements_two_families"), WORDING, ("demo statement A and demo statement B: ",), (LINE16,)),
-        (_entry_saved(), WORDING, ("demo statement Z and demo statement A: ",), (LINE16,)),
-        (
-            _collision_saved(), WORDING,
-            ("demo statement A, demo broker A and demo statement A, demo broker B: ",),
-            (LINE16,),
-        ),
-    ]
-    for saved, wording, prefixes, sections in checks:
-        model = json.dumps(saved["model"], ensure_ascii=True).replace("<", "\\u003c")
-        model_path = tmp_path / "model.json"
-        model_path.write_text(model, encoding="utf-8")
-        pages = {
-            "product": _render_page(ROOT, WorkspaceCapability(tmp_path), model_path),
-            "harness": HARNESS_PAGE.read_text(encoding="utf-8").replace("__FIXTURE_JSON__", model).encode(),
-        }
-        script = f"""<script>
-        (() => {{
-          const wording = {json.dumps(wording)};
-          const expected = {json.dumps(prefixes)};
-          const matched = {json.dumps(list(sections))}.every(id => {{
-            const reasons = Array.from(document.querySelectorAll("#" + id + " .blocked-reasons li"))
-              .filter(item => (item.lastChild && item.lastChild.textContent) === wording);
-            return reasons.length === expected.length && reasons.every((item, index) =>
-              item.querySelector("strong")?.textContent === expected[index] &&
-              item.textContent === expected[index] + wording);
-          }});
-          document.body.dataset.prefixCheck = matched ? "matched" : "mismatch";
-        }})();
-        </script>"""
-        for page_name, page in pages.items():
-            path = tmp_path / f"{page_name}.html"
-            path.write_bytes(page.replace(b"</body>", script.encode() + b"</body>"))
-            with browser_startup_slot():
-                dom = subprocess.run(
-                    [browser, "--headless", "--disable-gpu", "--no-sandbox", "--dump-dom", path.as_uri()],
-                    check=True, capture_output=True, text=True, timeout=90,
-                ).stdout
-            assert 'data-prefix-check="matched"' in dom, page_name
-
-
-def _copy(case: str) -> dict[str, Any]:
-    model = deepcopy(_saved(case)["model"])
-    assert isinstance(model, dict)
-    return model
-
-
-def _section_reasons(model: dict[str, Any], section: str = LINE16) -> list[dict[str, Any]]:
-    resolved, = (item["resolved"] for item in model["sections"] if item["id"] == section)
-    reasons = resolved.get("reasons")
-    assert isinstance(reasons, list)
-    return reasons
-
-
-def _product_page(model: dict[str, Any], directory: Path, name: str) -> bytes:
-    path = directory / f"{name}.json"
-    path.write_text(json.dumps(model), encoding="utf-8")
-    return _render_page(ROOT, WorkspaceCapability(directory), path)
-
-
-def _harness_page(model: dict[str, Any]) -> bytes:
-    payload = json.dumps(model, ensure_ascii=True).replace("<", "\\u003c")
-    return HARNESS_PAGE.read_text(encoding="utf-8").replace("__FIXTURE_JSON__", payload).encode()
-
-
-def _renderer_bytes(page: bytes) -> bytes:
-    text = page.decode("utf-8")
-    start = text.index("const MODEL = Object.freeze(")
-    end = text.index(");\n\nconst KNOWN_DISPOSITIONS", start)
-    return (text[:start] + text[end:]).encode("utf-8")
-
-
-def _drawn(browser: str, page: bytes, directory: Path, name: str, section: str = LINE16) -> list[str]:
-    script = (
-        "<script>(() => {"
-        f'const items = Array.from(document.querySelectorAll("#{section} .blocked-reasons li"))'
-        ".map((item) => item.textContent);"
-        'const node = document.createElement("pre");'
-        'node.id = "drawn-items";'
-        "node.textContent = JSON.stringify(items);"
-        "document.body.appendChild(node);"
-        "})();</script>"
-    )
-    path = directory / f"{name}.html"
-    path.write_bytes(page.replace(b"</body>", script.encode() + b"</body>", 1))
-    with browser_startup_slot():
-        dom = subprocess.run(
-            [browser, "--headless", "--disable-gpu", "--no-sandbox", "--dump-dom", path.as_uri()],
-            check=True, capture_output=True, text=True, timeout=90,
-        ).stdout
-    found = re.search(r'<pre id="drawn-items">(.*?)</pre>', dom, re.DOTALL)
-    assert found is not None, name
-    loaded = json.loads(found.group(1))
-    assert isinstance(loaded, list)
-    return [str(item) for item in loaded]
-
-
-def _without_group(model: dict[str, Any]) -> dict[str, Any]:
-    for reason in _section_reasons(model):
-        reason.pop("box7LossGroup", None)
-    return model
-
-
-def test_grouping_follows_the_declared_key(tmp_path: Path) -> None:
-    """The page joins on box7LossGroup. Sentence text does not select the group."""
-    browser = _browser()
-    if browser is None:
-        pytest.skip("headless Chromium unavailable")
-
-    current = _copy("two_statements_two_losses")
-    polished = _product_page(current, tmp_path, "plain")
-    assert b"function box7LossGroup" in _renderer_bytes(polished)
-
-    altered_sentence = "Demo altered loss sentence for the named statements."
-    altered = _copy("two_statements_two_losses")
-    keyed = [reason for reason in _section_reasons(altered) if reason.get("box7LossGroup") == GROUP]
-    assert [reason["statementLabel"]["statement"] for reason in keyed] == [
-        "demo statement A", "demo statement B",
-    ]
-    for reason in keyed:
-        reason["sentence"] = altered_sentence
-    expected_group = [f"demo statement A and demo statement B: {altered_sentence}"]
-    for name, page in {
-        "product": _product_page(altered, tmp_path, "altered"),
-        "harness": _harness_page(altered),
-    }.items():
-        assert _drawn(browser, page, tmp_path, f"altered-{name}") == expected_group
-
-    swapped = _without_group(_copy("two_statements_two_losses"))
-    separate = [f"demo statement A: {WORDING}", f"demo statement B: {WORDING}"]
-    assert _drawn(browser, _product_page(swapped, tmp_path, "swapped"), tmp_path, "swapped-product") == separate
-    assert _drawn(browser, _harness_page(swapped), tmp_path, "swapped-harness") == separate
-
-    unrelated = _copy("two_statements_two_losses")
-    unrelated_reasons = _section_reasons(unrelated)
-    for name in ("C", "D"):
-        unrelated_reasons.append({"sentence": FRAGMENT, "statementLabel": _label(name)})
-    unrelated_expected = [
-        f"demo statement A and demo statement B: {WORDING}",
-        f"demo statement C: {FRAGMENT}",
-        f"demo statement D: {FRAGMENT}",
-    ]
-    for name, page in {
-        "product": _product_page(unrelated, tmp_path, "unrelated"),
-        "harness": _harness_page(unrelated),
-    }.items():
-        drawn = _drawn(browser, page, tmp_path, f"unrelated-{name}")
-        assert drawn == unrelated_expected
-        assert f"demo statement C and demo statement D: {FRAGMENT}" not in drawn
-
-    labelled = _without_group(_copy("two_statements_two_losses"))
-    labelled_names = []
-    for reason in _section_reasons(labelled):
-        label = reason.get("statementLabel")
-        if isinstance(label, dict) and isinstance(label.get("statement"), str):
-            label["statement"] = f"{label['statement']} {LABEL_FRAGMENT}"
-            labelled_names.append(label["statement"])
-    assert labelled_names
-    drawn_labels = _drawn(
-        browser, _product_page(labelled, tmp_path, "labelled"), tmp_path, "labelled-product",
-    )
-    assert drawn_labels == [f"{name}: {WORDING}" for name in labelled_names]

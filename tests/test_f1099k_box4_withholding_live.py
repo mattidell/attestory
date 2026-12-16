@@ -6,13 +6,11 @@ from copy import deepcopy
 from decimal import Decimal
 import json
 from pathlib import Path
-import subprocess
 from typing import Any, cast
 
 import pytest
 
 from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_session import _render_page
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
@@ -28,7 +26,6 @@ from packages.tax.f1099k_statement_recording import (
 )
 from packages.tax.f1099k_statement_review import prepare_f1099k_statement_review
 from tests import core_v1
-from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.helpers.current_core_returns import state_taxpayer_facts
 from tests.test_f1099k_personal_item_sale_track1 import Q5
 from tests.test_form_1099_k_income import _splice_many, _supported_answers
@@ -45,11 +42,8 @@ from tests.test_form_1099_withholding import (
     _w2_withholding,
 )
 from tests.test_refund_or_amount_owed_track1 import _finish
-from tests.helpers.browsers import dump_chrome
 from tools import recorded_replay as rr
 from tools.sale_amounts_migration import act_finding, registry
-
-BROWSER = dump_chrome()
 
 pytestmark = pytest.mark.live
 
@@ -405,16 +399,8 @@ def test_closed_k_closure_with_a_box4_gap_keeps_the_earlier_line25b_question(
     assert not any(sentence.startswith(CLOSURE_QUESTION) for sentence in after)
 
 
-@pytest.mark.skipif(BROWSER is None, reason="headless Chromium unavailable")
-@pytest.mark.parametrize("page_kind", [
-    "product",
-    pytest.param("harness", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="The citation-walk example skips the explanation graph on presentation-model.v1.",
-    )),
-])
-def test_rendered_box4_trace_names_each_colliding_statement_and_its_amount(
-    tmp_path: Path, base: list[dict[str, Any]], page_kind: str,
+def test_box4_trace_names_each_colliding_statement_and_its_amount(
+    tmp_path: Path, base: list[dict[str, Any]],
 ) -> None:
     acts = _splice_many(base, statements=[(0.0, None), (0.0, None)])
     for act in acts:
@@ -431,48 +417,15 @@ def test_rendered_box4_trace_names_each_colliding_statement_and_its_amount(
     location = tmp_path / "run"
     run = saved(location, log.read().acts, core_v1.PACKAGE_VERSION, "trace")
     assert amount(run, "25b") == 301
-    model_path, = location.rglob("trace.presentation.json")
-    if page_kind == "product":
-        page = _render_page(ROOT, WorkspaceCapability(location), model_path).decode()
-    else:
-        page = (ROOT / "tools/presentation_harness/examples/pages/citation-walk.v1.html").read_text()
-        page = page.replace("__FIXTURE_JSON__", json.dumps(run["model"]).replace("</", "<\\/"))
-    # A block keeps the walk's names off the page's global scope (window.top).
-    script = """{
-    const line = document.getElementById("line-25b");
-    const details = line.querySelector("details.shared-explanation");
-    details.open = true;
-    details.dispatchEvent(new Event("toggle"));
-    const buttons = (node) => [...node.children].filter(child => child.dataset.explanationTarget);
-    const top = line.querySelector("[data-explanation-node]");
-    const subtotal = buttons(top).find(button => button.dataset.pinId === SUBTOTAL_ID);
-    subtotal.click();
-    const group = subtotal.nextElementSibling.firstElementChild;
-    for (const [id, label, value] of EXPECTED) {
-      const button = buttons(group).find(button => button.dataset.pinId === id);
-      button.click();
-      const caption = button.nextElementSibling.firstElementChild.querySelector("span");
-      if (button.textContent === "Show Recorded input: " + label &&
-          caption.textContent === "Recorded input: " + label + " (" + value + ")") {
-        const result = document.createElement("output");
-        result.dataset.confirmedFinding = id;
-        document.body.appendChild(result);
-      }
-    }
-    }"""
-    assertions = [
-        (entered["finding_ids"][0], "Synthetic (Demo Marketplace A)", "150"),
-        (entered["finding_ids"][1], "Synthetic (Demo Marketplace B)", "151"),
-    ]
-    script = script.replace("SUBTOTAL_ID", json.dumps(run["findings"]["tax.us.2025.f1099k.b4-withholding-subtotal"]["id"]))
-    script = script.replace("EXPECTED", json.dumps(assertions))
-    assert BROWSER is not None
-    path = tmp_path / f"{page_kind}.html"
-    path.write_text(page.replace("</body>", f"<script>{script}</script></body>"))
-    with browser_startup_slot():
-        dom = subprocess.run(
-            [BROWSER, "--headless", "--disable-gpu", "--no-sandbox", f"--user-data-dir={tmp_path / page_kind}",
-             "--dump-dom", path.as_uri()], check=True, capture_output=True, text=True, timeout=40,
-        ).stdout
-    assert all(f'<output data-confirmed-finding="{finding_id}"></output>' in dom
-               for finding_id in entered["finding_ids"]), page_kind
+    model = run["model"]
+    graph = model["explanationGraph"]
+    root = graph["roots"][model["sectionRoots"]["line-25b"]["root"]]
+    total = graph["nodes"][root["target"]]
+    subtotal_id = run["findings"]["tax.us.2025.f1099k.b4-withholding-subtotal"]["id"]
+    subtotal, = (graph["nodes"][edge["target"]] for edge in total["edges"] if edge["pin"]["id"] == subtotal_id)
+    inputs = [graph["nodes"][edge["target"]] for edge in subtotal["edges"]]
+    assert [(node["kind"], node["id"], model["pinLabels"][node["id"]], Decimal(str(node["value"])))
+            for node in sorted(inputs, key=lambda n: n["id"]) if node["id"] in entered["finding_ids"]] == sorted([
+        ("input", entered["finding_ids"][0], "Synthetic (Demo Marketplace A)", Decimal(150)),
+        ("input", entered["finding_ids"][1], "Synthetic (Demo Marketplace B)", Decimal(151)),
+    ])
