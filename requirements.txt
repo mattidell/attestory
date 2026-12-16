@@ -1,6 +1,6 @@
 jsonschema>=4.0
 jsonschema-rs==0.65.0
-mypy>=1.10
+mypy==2.4.1
 types-jsonschema>=4.0
 pytest>=8.0
 pytest-xdist>=3.5
