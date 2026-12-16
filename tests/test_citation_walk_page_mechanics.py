@@ -283,6 +283,23 @@ class CitationWalkPageMechanics(unittest.TestCase):
         self.assertTrue(observed["a"]["error"])
         self.assertFalse(observed["b"]["error"])
 
+    def test_linked_questions_do_not_duplicate_an_existing_reason(self) -> None:
+        model, reviews = _review_model()
+        first, second = model["sections"]
+        explanation = "Demo item is waiting for a response."
+        first["field"]["dispositions"]["blocked"]["explain"] = explanation
+        first["resolved"]["reasons"].append({"sentence": explanation})
+        second["field"]["dispositions"]["blocked"]["explain"] = explanation
+        probe = """<script>(() => {
+          const out = document.createElement("pre"); out.id = "demo-mechanics";
+          const read = id => document.getElementById(id).innerText;
+          out.textContent = JSON.stringify({first: read("line-25b"), second: read("line-sch1-21")});
+          document.body.appendChild(out);
+        })();</script>"""
+        observed = _observe(model, probe=probe, reviews=reviews)
+        self.assertEqual(observed["first"].count(explanation), 1)
+        self.assertEqual(observed["second"].count(explanation), 1)
+
     def test_review_links_open_only_their_target_and_other_links_only_navigate(self) -> None:
         model, reviews = _review_model()
         probe = """<script>(() => {

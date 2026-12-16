@@ -7,6 +7,7 @@ The synthetic disclosure and remedy controls live in the citation walk tests.
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -101,6 +102,23 @@ def _classified_explains() -> dict[str, str]:
     if not found:
         raise AssertionError("the evidence note classifies no explains")
     return found
+
+
+def test_each_classified_explain_follows_its_decision() -> None:
+    """Check the reader's pure filter against the evidence without building a DOM."""
+    source = (ROOT / "packages/presentation/pages/citation-walk.v1.html").read_text()
+    predicate = source[source.index("function blockedExplainNamesTheWait"):source.index("function renderLine(")]
+    classified = _classified_explains()
+    probe = """
+    const explains = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    process.stdout.write(JSON.stringify(explains.map(blockedExplainNamesTheWait)));
+    """
+    result = subprocess.run(
+        ["node", "-e", predicate + probe], input=json.dumps(list(classified)),
+        text=True, check=True, capture_output=True, timeout=30,
+    )
+    for sentence, keep in zip(classified, json.loads(result.stdout), strict=True):
+        assert keep == (classified[sentence] == "KEEP"), sentence
 
 
 def _probe_models() -> list[tuple[str, dict[str, Any]]]:
