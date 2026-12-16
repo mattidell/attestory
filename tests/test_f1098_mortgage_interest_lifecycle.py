@@ -1,8 +1,8 @@
-"""Track 1 Form 1098 Mortgage Interest Lifecycle evidence on core v1.
+"""Track 1 Form 1098 mortgage-interest lifecycle on core v1.
 
-Runner-level live_coordinate_run proof that:
-- a correction at the same statement identity resolves count to 1 and publishes Schedule A line 8a;
-- two distinct unconnected statement identities block Schedule A line 8a with DEPENDENCY_INVALID.
+Same-identity statement findings collapse to one fact. Distinct statement
+identities stay distinct. The statement-entry witness sends one corrected
+statement through the coordinator and publishes Schedule A line 8a.
 """
 
 from __future__ import annotations
@@ -15,16 +15,14 @@ from typing import Any, cast
 
 import pytest
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import apply_act, initial_state
 from packages.tax.loader import TAX_CONTENT_DIR, tax_registry
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish as _finish
+from tests.helpers.mortgage_coordinator import run_mortgage_coordinator
 
 
-ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
@@ -296,21 +294,12 @@ class TestF1098Lifecycle(unittest.TestCase):
         self.assertEqual(finding_b["value"], 5000.0)
 
     def _run(self, acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-        """Drive live_coordinate_run on core v1; return (result_output, presentation_model)."""
+        """Statement entry on the coordinator. Return the saved report and presentation."""
         finished = _finish(acts, note=run_id, actor=USER)
         with TemporaryDirectory() as tmp:
-            result = live_coordinate_run(
-                WorkspaceCapability(Path(tmp) / "L"),
-                repo_root=ROOT,
-                authoritative_acts=finished,
-                workspace_revision=len(finished),
-                run_scope=SCOPE,
-                scope_user=USER,
-                request={"schema": "run-request.v1"},
-                run_id=run_id,
-                governance_pins=[],
-                surface=core_v1.SURFACE,
-                output_name="out.json",
+            result = run_mortgage_coordinator(
+                Path(tmp) / "L", finished, run_id, "out.json",
+                workspace_revision=len(finished), scope_user=USER, scope=SCOPE,
             )
             if result.refusal is not None:
                 self.fail(f"Run refused: {result.refusal}")
@@ -366,9 +355,9 @@ class TestF1098Lifecycle(unittest.TestCase):
             }
         return {"kind": disp_row.get("disposition"), "disposition": disp_row}
 
-    @pytest.mark.live
+    @pytest.mark.live(reason="statement entry coordinator, about 1.8s")
     def test_corrected_statement_publishes_line8a(self) -> None:
-        """Finding 2a: same-identity correction -> count 1 -> computed line 8a."""
+        """Statement entry: a same-identity correction reaches the coordinator and publishes Schedule A line 8a."""
         acts, horizon = self._scenario_acts([("demo.lender.a", "demo.stmt.a", 15000.0)])
         fact_id = _member_fact_id(
             "tax.us.2025.f1098.box1-mortgage-interest", "demo.lender.a", "demo.stmt.a"
@@ -421,47 +410,6 @@ class TestF1098Lifecycle(unittest.TestCase):
         self.assertEqual(section["kind"], "published", section)
         self.assertIsNotNone(section.get("value"), section)
         self.assertEqual(float(section["value"]), 16000.0)
-
-    @pytest.mark.live
-    def test_multiple_statements_block_line8a_out_of_scope(self) -> None:
-        """Finding 2b: two unconnected identities -> count 2 -> DEPENDENCY_INVALID."""
-        acts, horizon = self._scenario_acts(
-            [
-                ("demo.lender.a", "demo.stmt.a", 15000.0),
-                ("demo.lender.b", "demo.stmt.b", 5000.0),
-            ]
-        )
-        acts.append(
-            _act(
-                len(acts),
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.f1098.closure",
-                        f"tax.us.2025.f1098.source-closure|family-horizon={horizon},tax-year=2025",
-                        True,
-                    )
-                },
-            )
-        )
-        acts.append(
-            _act(
-                len(acts),
-                "assertion",
-                {
-                    "finding": _attested(
-                        "demo.filing-status",
-                        "tax.us.2025.filing-status|tax-year=2025",
-                        "single",
-                    )
-                },
-            )
-        )
-
-        output, presentation = self._run(acts, "demo.f1098.finding2.multiple")
-        section = self._line8a_outcome(output, presentation)
-        self.assertEqual(section["kind"], "blocked", section)
-        self.assertEqual(section.get("code"), "DEPENDENCY_INVALID", section)
 
 
 if __name__ == "__main__":

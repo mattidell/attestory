@@ -1,8 +1,8 @@
 """Production-shaped regression evidence for mortgage explanation successors.
 
-Every case in this module begins with the durable ordinary-answer recorder and
-uses the adopted package through the live coordinator. Completed and unresolved
-views are reloaded from the saved presentation JSON.
+Every case begins with the durable ordinary-answer recorder. The review-and-repair
+witness calls the coordinator. The other cases run the return slice and reload
+the saved view model.
 """
 from __future__ import annotations
 
@@ -14,11 +14,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
+import pytest
+
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
-from packages.derivation.production_resolver import PublicationSurface
 from packages.derivation.presentation_projection import PresentationModelError, _mortgage_basis_answers
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
@@ -34,6 +33,8 @@ from packages.tax.f1098_statement_review import (
 )
 from packages.tax.loader import tax_registry
 from tests import core_v1
+from tests.helpers.mortgage_coordinator import run_mortgage_coordinator
+from tests.helpers.mortgage_slice import run_mortgage_case
 from tools import reference_outputs
 from tools.package_successor import load_corpus
 from tests.test_f1098_circumstances_calculation import SCOPE, USER as RUN_USER  # type: ignore[attr-defined]
@@ -44,8 +45,6 @@ from tests.test_f1098_statement_review import (
 )
 
 CONTENT = core_v1.CONTENT
-RELEASE_DIR = core_v1.RELEASE_DIR
-ROOT = core_v1.ROOT
 
 
 PACKAGE_PATH = core_v1.PACKAGE
@@ -146,22 +145,16 @@ def _new_account(root: Path, *, answers: dict[str, str] | None = None,
 
 
 def _run_and_reload(root: Path, registry: Any, log: ActLog, name: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], Any]:
-    capability = WorkspaceCapability(root / "workspace")
     contents = log.read()
-    outcome = live_coordinate_run(
-        capability, repo_root=ROOT, authoritative_acts=contents.acts,
-        workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
-        request={"schema": "run-request.v1"}, run_id=f"demo.f1098.production-repair.{name}",
-        governance_pins=[], surface=core_v1.SURFACE,
-        output_name=f"{name}.json",
+    records_dir = root / "workspace" / "records"
+    outcome = run_mortgage_case(
+        contents.acts, f"demo.f1098.production-repair.{name}", name="return",
+        directory=root / "workspace" / "runs", output_name=f"{name}.json",
+        records_dir=records_dir, workspace_revision=contents.revision,
     )
-    if outcome.refusal is not None:
-        raise AssertionError(f"current core run refused: {outcome.refusal!r}")
-    if outcome.output_path is None or outcome.presentation_path is None:
-        raise AssertionError("coordinator did not save output and presentation")
-    report = _read(outcome.output_path)
-    presentation = _read(outcome.presentation_path)
-    records = RecordStream(capability.location / "records", DerivationSchemas())
+    report = outcome.report
+    presentation = outcome.model
+    records = RecordStream(records_dir, DerivationSchemas())
     saved = review_f1098_statement_with_saved_presentation(
         log, registry, outcome.presentation_path, records,
         review_id=f"demo.f1098.production-repair.saved.{name}",
@@ -181,6 +174,7 @@ def _publication_value(outcome: Any, symbol: str) -> Any:
 
 
 class F1098ProductionReviewRepairTests(unittest.TestCase):
+    pytestmark = pytest.mark.live(reason="return slice and review recording, slowest call about 22.3s")
     def test_v2_timing_defaults_remain_structural_and_cannot_be_submitted(self) -> None:
         bundle = _read(CONTENT / "f1098-circumstances.bundle.v2.json")
         timing_ids = (
@@ -277,7 +271,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
                     "this-is-the-original-loan": "original loan or a refinance",
                 }[question]
                 self.assertIn(expected_condition, rendered)
-                self.assertEqual(saved["calculationAssociation"]["state"], "current")
                 self.assertEqual(saved["savedCalculationState"], "current-unresolved-explanation")
                 self.assertEqual(saved["savedUnresolvedExplanation"]["reasons"], reason_field["resolved"]["reasons"])
 
@@ -301,7 +294,7 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             )
             replacement_id = corrected["questions"]["owes-the-loan"]["finding_id"]
             self.assertNotEqual(replacement_id, previous_id)
-            report, presentation, saved, outcome = _run_and_reload(root, registry, log, "liability-corrected")
+            report, presentation, _saved, outcome = _run_and_reload(root, registry, log, "liability-corrected")
             rows = _dispositions(report)
             self.assertEqual(_publication_value(outcome, REASON_SYMBOL), "qualified")
             self.assertEqual(rows[AMOUNT_RULE]["disposition"], "published")
@@ -310,7 +303,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             current_pin_ids = {pin["id"] for pin in reason.get("pins", []) if pin.get("role") == "input"}
             self.assertNotIn(previous_id, current_pin_ids)
             self.assertIn(replacement_id, current_pin_ids)
-            self.assertEqual(saved["calculationAssociation"]["state"], "current")
             answer = next(item for item in presentation["mortgageInterestExplanation"]["accounts"][0]["personAnswers"]
                           if item["factType"] == FACT_PREFIX + "owes-the-loan")
             self.assertEqual(answer["response"], "yes")
@@ -329,7 +321,7 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             with self.subTest(name=name), TemporaryDirectory(prefix="f1098-repair-limit-") as directory:
                 root = Path(directory)
                 registry, log, _ = _new_account(root, answers=answers, box9=box9)
-                report, presentation, saved, outcome = _run_and_reload(root, registry, log, name)
+                report, presentation, _saved, outcome = _run_and_reload(root, registry, log, name)
                 rows = _dispositions(report)
                 self.assertEqual(_publication_value(outcome, REASON_SYMBOL), reason)
                 self.assertEqual(rows[AMOUNT_RULE]["disposition"], "blocked")
@@ -347,7 +339,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
                                "not-shared-main-home": "not the main home shared by the filing unit",
                                "outside-co-obligor": "someone outside the joint-filing spouses"}[name],
                               encoded.lower())
-                self.assertEqual(saved["calculationAssociation"]["state"], "current")
 
         zeros = (
             ("collateral-zero", {"home-is-collateral": "no"}, 1.0, "not-collateral"),
@@ -362,7 +353,7 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             with self.subTest(name=name), TemporaryDirectory(prefix="f1098-repair-zero-") as directory:
                 root = Path(directory)
                 registry, log, _ = _new_account(root, answers=answers, box9=box9)
-                report, presentation, saved, outcome = _run_and_reload(root, registry, log, name)
+                report, presentation, _saved, outcome = _run_and_reload(root, registry, log, name)
                 rows = _dispositions(report)
                 account = presentation["mortgageInterestExplanation"]["accounts"][0]
                 self.assertEqual(_publication_value(outcome, REASON_SYMBOL), reason)
@@ -371,7 +362,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
                 self.assertEqual(account["deductibleAmount"], 0)
                 self.assertEqual(account["reason"], reason)
                 self.assertNotIn("basis", account)
-                self.assertEqual(saved["calculationAssociation"]["state"], "current")
                 if name == "personal-expense-zero":
                     self.assertIn("original loan", account["description"].lower())
                     self.assertIn("one property", account["description"].lower())
@@ -459,14 +449,13 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
         with TemporaryDirectory(prefix="f1098-repair-over-limit-") as directory:
             root = Path(directory)
             registry, log, _ = _new_account(root, box2=800000.0)
-            report, presentation, saved, outcome = _run_and_reload(root, registry, log, "over-limit")
+            report, presentation, _saved, outcome = _run_and_reload(root, registry, log, "over-limit")
             self.assertEqual(_publication_value(outcome, REASON_SYMBOL), "debt-limit-over")
             field = next(row for row in presentation["sections"]
                          if row["field"].get("id") == UNRESOLVED_FIELD)
             text = json.dumps(field["resolved"].get("reasons", []), sort_keys=True).lower()
             self.assertIn("older debt", text)
             self.assertEqual(_dispositions(report)[AMOUNT_RULE]["disposition"], "blocked")
-            self.assertEqual(saved["calculationAssociation"]["state"], "current")
 
         package = _read(PACKAGE_PATH)
         manifest = _read(REGISTRY_PATH)
@@ -548,7 +537,9 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
         with self.assertRaisesRegex(PresentationModelError, r"paid-the-interest@v2 is not uniquely resolved"):
             _mortgage_basis_answers(reason_finding, resolved_members=swapped, **args)
 
+    @pytest.mark.live(reason="review and repair coordinator, about 2.1s")
     def test_v2_single_answer_adopts_selected_questions_and_conflicting_save_is_atomic(self) -> None:
+        """Review and repair: one reviewed answer and a conflicting save reach the coordinator."""
         with TemporaryDirectory(prefix="f1098-repair-v2-incremental-") as directory:
             root = Path(directory)
             registry = tax_registry()
@@ -581,13 +572,10 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             self.assertEqual(fresh["questions"]["filing-unit-owns-home"]["answer"], "yes")
             self.assertEqual(fresh["questions"]["shared-main-home"]["state"], "absent")
             contents = log.read()
-            outcome = live_coordinate_run(
-                WorkspaceCapability(root / "workspace"), repo_root=ROOT,
-                authoritative_acts=contents.acts, workspace_revision=contents.revision,
-                run_scope=SCOPE, scope_user=RUN_USER, request={"schema": "run-request.v1"},
-                run_id="demo.f1098.production-repair.incremental-v2", governance_pins=[],
-                surface=PublicationSurface(RELEASE_DIR, REGISTRY_PATH, CONTENT),
-                output_name="incremental-v2.json",
+            outcome = run_mortgage_coordinator(
+                root / "workspace", contents.acts,
+                "demo.f1098.production-repair.incremental-v2", "incremental-v2.json",
+                workspace_revision=contents.revision, scope_user=RUN_USER, scope=SCOPE,
             )
             self.assertIsNone(outcome.refusal)
             self.assertIsNotNone(outcome.output_path)

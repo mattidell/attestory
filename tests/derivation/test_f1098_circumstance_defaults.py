@@ -1,39 +1,25 @@
 """Synthetic consumer for the production Form 1098 circumstance defaults.
 
-This named test-only consumer observes package validation, resolved run
-material, marshalling and both runners. Its synthetic outputs are not a
-mortgage calculation or a live coordinator result.
+The consumer is a validated slice of the circumstance fact types, their
+default parameters, and one rule per bound symbol. Its outputs are not a
+mortgage calculation. ``run_slice`` checks the forward runner against the
+reference runner. A missing pinned parameter stays a package-validation
+failure.
 """
 from __future__ import annotations
 
 import json
 import unittest
-from unittest import mock
 from pathlib import Path
 from typing import Any, cast
 
-from packages.derivation.package_validation import validate_package
+from packages.derivation.package_validation import package_instance_checksum, validate_package
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.live import _resolved_run_material
-from packages.derivation.marshal import marshal_run_context
-from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for
-from packages.kernel.findings import project
 from packages.tax.loader import load_f1098_circumstances_bundle
-from tests.derivation.test_subject_declaration_live_path import (
-    _both_runners,
-    _lattice_type,
-    _live_context,
-    _ordinary_rule,
-    _package,
-    _resolve,
-    _Graph,
-    ADOPTION_PIN,
-    GOVERNANCE_PINS,
-)
-import tests.derivation.test_subject_declaration_live_path as live_path
-from tests.test_f1098_circumstances_vocabulary import _record_answer, _workspace
-from tests.support import act
+from tests.derivation.test_subject_declaration_live_path import _ordinary_rule, _package
+from tests.helpers.rule_slice import SliceSpec, prepare_slice, run_slice
+from tests.support import act, demo_entity
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "packages/content/tax/2025"
@@ -60,31 +46,74 @@ def _parameter(filename: str) -> dict[str, Any]:
     return cast(dict[str, Any], json.loads((CONTENT / filename).read_text("utf-8")))
 
 
-def _context_from_admitted_state(
-    parts: list[tuple[dict[str, Any], str]], bindings: list[dict[str, Any]], state: Any
-) -> Any:
-    entries = [{"id": citizen["id"], "version": citizen["version"]} for citizen, _ in parts]
-    validation, package = _resolve(parts, bindings=bindings, entrypoints=entries)
-    if not validation.ok:
-        raise AssertionError(validation.issues)
-    material = _resolved_run_material(_Graph(list(validation.resolved_members), package))
-    rules, parameters, families, mappings, fact_types, resolved_bindings, collect_names = material
-    return marshal_run_context(
-        run_id="demo.run.f1098.admitted-state",
-        state=state,
-        currency=compute_currency(state),
-        rules=rules,
-        parameters=parameters,
-        canon={},
-        adoption_pin=ADOPTION_PIN,
-        governance_pins=GOVERNANCE_PINS,
-        family_declarations=families,
-        closure_mappings=mappings,
-        fact_types=fact_types,
-        input_bindings=resolved_bindings,
-        collect_source_names=collect_names,
-        emission_only_source_names=list(material.emission_only_names),
+def _prepare(parts: list[tuple[dict[str, Any], str]], bindings: list[dict[str, Any]]) -> Any:
+    corpus: dict[tuple[str, str], dict[str, Any]] = {}
+    members: list[tuple[str, str, str]] = []
+    roots: list[tuple[str, str]] = []
+    for citizen, role in parts:
+        body = dict(citizen)
+        if body.get("schema") == "rule-artifact.v1":
+            body["scope"] = dict(SCOPE)
+        corpus[(str(body["id"]), str(body["version"]))] = body
+        members.append((str(body["id"]), str(body["version"]), role))
+        roots.append((str(body["id"]), str(body["version"])))
+    spec = SliceSpec(
+        package_id="demo.package.f1098-defaults",
+        scope=dict(SCOPE),
+        members=tuple(members),
+        roots=tuple(roots),
+        input_bindings=tuple(bindings),
     )
+    return prepare_slice(spec, corpus)
+
+
+def _keys(payer: str, statement: str) -> tuple[tuple[str, str], ...]:
+    return (("payer", payer), ("statement", statement), ("tax-year", "2025"))
+
+
+def _introduced(index: int, entity_id: str, label: str, kind: str) -> dict[str, Any]:
+    return act(index, "entity-introduced", {"entity": demo_entity(entity_id, label, kind)})
+
+
+def _assertion(
+    index: int, finding_id: str, fact_type: str, keys: tuple[tuple[str, str], ...], value: Any,
+) -> dict[str, Any]:
+    return act(index, "assertion", {"finding": {
+        "schema": "finding.v1", "id": finding_id,
+        "fact_id": fact_id_for(fact_type, keys),
+        "value": value, "basis": "attested", "evidence_ids": [],
+    }})
+
+
+def _vocabulary(fact_types: list[dict[str, Any]]) -> dict[str, Any]:
+    """The circumstance fact types the kernel lattice has to know before an assertion."""
+    return {
+        "schema": "bundle.v1",
+        "id": "demo.bundle.f1098-defaults",
+        "version": "v1",
+        "label": "Synthetic Form 1098 default facts",
+        "fact_types": fact_types,
+    }
+
+
+def _opened(fact_types: list[dict[str, Any]], steps: tuple[dict[str, Any], ...]) -> tuple[dict[str, Any], ...]:
+    adopted = act(0, "bundle-adoption", {"bundle": _vocabulary(fact_types)})
+    shifted = tuple(
+        act(index, step["kind"], step["payload"]) for index, step in enumerate(steps, start=1)
+    )
+    return (adopted, *shifted)
+
+
+def _bound_fact_types(parts: list[tuple[dict[str, Any], str]]) -> list[dict[str, Any]]:
+    """One current declaration per fact-type id. A v1 citizen of the same id stays a package member."""
+    chosen: dict[str, dict[str, Any]] = {}
+    for citizen, role in parts:
+        if role != "fact-type":
+            continue
+        current = chosen.get(str(citizen["id"]))
+        if current is None or str(citizen.get("version", "v1")) > str(current.get("version", "v1")):
+            chosen[str(citizen["id"])] = citizen
+    return list(chosen.values())
 
 
 class SyntheticF1098DefaultConsumer(unittest.TestCase):
@@ -109,6 +138,7 @@ class SyntheticF1098DefaultConsumer(unittest.TestCase):
                 value={"op": "ref", "name": fact_type["id"]},
                 requires=[fact_type["id"]],
             )
+            rule["scope"] = dict(SCOPE)
             parts.append((rule, "computation"))
             bindings.append({
                 "symbol": fact_type["id"],
@@ -119,17 +149,14 @@ class SyntheticF1098DefaultConsumer(unittest.TestCase):
         return parts, bindings
 
     def test_absent_values_resolve_from_exact_declarations_through_both_runners(self) -> None:
-        with mock.patch.object(live_path, "SCOPE", SCOPE):
-            parts, bindings = self._parts()
-            entries = [{"id": citizen["id"], "version": citizen["version"]} for citizen, _ in parts]
-            _material, context = _live_context(parts, {}, {}, bindings=bindings, entrypoints=entries)
-        forward, reference = _both_runners(context)
+        parts, bindings = self._parts()
+        outcome = run_slice(_prepare(parts, bindings), (), "demo.run.f1098.defaults.absent")
         expected = {
             OUTPUTS["box9-number-of-properties"]: "1",
             OUTPUTS["loan-timing-relative-to-purchase"]: "not-asked",
             OUTPUTS["loan-timing-relative-to-building-or-improving"]: "not-asked",
         }
-        for result in (forward, reference):
+        for result in (outcome.forward, outcome.reference):
             publications = {item.finding["symbol"]: item.finding for item in result.publications}
             findings = {item.finding["id"]: item.finding for item in result.publications}
             for symbol, value in expected.items():
@@ -147,35 +174,21 @@ class SyntheticF1098DefaultConsumer(unittest.TestCase):
                 self.assertEqual(parameter_pins, {DEFAULT_PARAMETERS[symbol]})
 
     def test_preexisting_box9_v1_finding_remains_usable_under_v2_binding(self) -> None:
-        with mock.patch.object(live_path, "SCOPE", SCOPE):
-            parts, bindings = self._parts()
-            original = json.loads((CONTENT / "f1098.bundle.json").read_text("utf-8"))
-            box9_v1 = next(
-                item for item in original["fact_types"]
-                if item["id"] == "tax.us.2025.f1098.box9-number-of-properties"
-            )
-            parts.append((box9_v1, "fact-type"))
-            entries = [{"id": citizen["id"], "version": citizen["version"]} for citizen, _ in parts]
-            keys = (
-                ("payer", "demo.f1098.lender.old"),
-                ("statement", "demo.f1098.statement.old"),
-                ("tax-year", "2025"),
-            )
-            fact_id = fact_id_for(box9_v1["id"], keys)
-            lattice = {
-                box9_v1["id"]: _lattice_type(box9_v1["id"], tuple((name, (value,)) for name, value in keys))
-            }
-            findings: dict[str, dict[str, Any]] = {
-                "demo.finding.f1098.old-box9": {
-                    "id": "demo.finding.f1098.old-box9", "fact_id": fact_id,
-                    "value": 2, "basis": "attested",
-                }
-            }
-            _material, context = _live_context(
-                parts, findings, lattice, bindings=bindings, entrypoints=entries
-            )
-        forward, reference = _both_runners(context)
-        for result in (forward, reference):
+        parts, bindings = self._parts()
+        original = json.loads((CONTENT / "f1098.bundle.json").read_text("utf-8"))
+        box9_v1 = next(
+            item for item in original["fact_types"]
+            if item["id"] == "tax.us.2025.f1098.box9-number-of-properties"
+        )
+        parts.append((box9_v1, "fact-type"))
+        keys = _keys("demo.f1098.lender.old", "demo.f1098.statement.old")
+        acts = _opened(_bound_fact_types(parts), (
+            _introduced(0, keys[0][1], "Synthetic lender", "tax.us.mortgage-lender"),
+            _introduced(0, keys[1][1], "Synthetic statement", "tax.us.1098-statement"),
+            _assertion(0, "demo.finding.f1098.old-box9", box9_v1["id"], keys, 2),
+        ))
+        outcome = run_slice(_prepare(parts, bindings), acts, "demo.run.f1098.defaults.box9-v1")
+        for result in (outcome.forward, outcome.reference):
             publications = {item.finding["symbol"]: item.finding for item in result.publications}
             self.assertEqual(
                 publications[OUTPUTS["box9-number-of-properties"]]["value"], "2",
@@ -189,51 +202,35 @@ class SyntheticF1098DefaultConsumer(unittest.TestCase):
             ("loan-timing-relative-to-purchase", "demo.f1098.lender.answer"),
             ("loan-timing-relative-to-building-or-improving", "demo.f1098.lender.building-answer"),
         )
+        parts, bindings = self._parts()
+        prepared = _prepare(parts, bindings)
         for timing_suffix, payer in timing_facts:
             for answer in ("yes", "no", "cannot-tell"):
                 with self.subTest(timing_fact=timing_suffix, answer=answer):
-                    with mock.patch.object(live_path, "SCOPE", SCOPE):
-                        parts, bindings = self._parts()
-                        entries = [{"id": citizen["id"], "version": citizen["version"]} for citizen, _ in parts]
-                        timing_type = f"tax.us.2025.f1098.{timing_suffix}"
-                        keys = (
-                            ("payer", payer),
-                            ("statement", f"demo.f1098.statement.{timing_suffix}.{answer}"),
-                            ("tax-year", "2025"),
-                        )
-                        fact_id = fact_id_for(timing_type, keys)
-                        box9_type = "tax.us.2025.f1098.box9-number-of-properties"
-                        box9_keys = (
-                            ("payer", "demo.f1098.lender.box9-answer"),
-                            ("statement", f"demo.f1098.statement.box9-answer.{timing_suffix}.{answer}"),
-                            ("tax-year", "2025"),
-                        )
-                        box9_fact_id = fact_id_for(box9_type, box9_keys)
-                        lattice = {
-                            timing_type: _lattice_type(
-                                timing_type, tuple((name, (value,)) for name, value in keys)
-                            ),
-                            box9_type: _lattice_type(
-                                box9_type, tuple((name, (value,)) for name, value in box9_keys)
-                            ),
-                        }
-                        findings: dict[str, dict[str, Any]] = {
-                            f"demo.finding.f1098.timing-answer.{timing_suffix}.{answer}": {
-                                "id": f"demo.finding.f1098.timing-answer.{timing_suffix}.{answer}",
-                                "fact_id": fact_id, "value": answer, "basis": "attested",
-                            },
-                            f"demo.finding.f1098.box9-answer.{timing_suffix}.{answer}": {
-                                "id": f"demo.finding.f1098.box9-answer.{timing_suffix}.{answer}",
-                                "fact_id": box9_fact_id, "value": 2, "basis": "attested",
-                            },
-                        }
-                        _material, context = _live_context(
-                            parts, findings, lattice, bindings=bindings, entrypoints=entries
-                        )
-                    forward, reference = _both_runners(context)
+                    timing_type = f"tax.us.2025.f1098.{timing_suffix}"
+                    statement = f"demo.f1098.statement.{timing_suffix}.{answer}"
+                    keys = _keys(payer, statement)
+                    box9_type = "tax.us.2025.f1098.box9-number-of-properties"
+                    box9_statement = f"demo.f1098.statement.box9-answer.{timing_suffix}.{answer}"
+                    box9_keys = _keys("demo.f1098.lender.box9-answer", box9_statement)
+                    acts = _opened(_bound_fact_types(parts), (
+                        _introduced(0, payer, "Synthetic lender", "tax.us.mortgage-lender"),
+                        _introduced(0, "demo.f1098.lender.box9-answer", "Synthetic lender", "tax.us.mortgage-lender"),
+                        _introduced(0, statement, "Synthetic statement", "tax.us.1098-statement"),
+                        _introduced(0, box9_statement, "Synthetic statement", "tax.us.1098-statement"),
+                        _assertion(
+                            0, f"demo.finding.f1098.timing-answer.{timing_suffix}.{answer}",
+                            timing_type, keys, answer,
+                        ),
+                        _assertion(
+                            0, f"demo.finding.f1098.box9-answer.{timing_suffix}.{answer}",
+                            box9_type, box9_keys, 2,
+                        ),
+                    ))
+                    outcome = run_slice(prepared, acts, f"demo.run.f1098.defaults.{timing_suffix}.{answer}")
                     symbol = OUTPUTS[timing_suffix]
                     box9_symbol = OUTPUTS["box9-number-of-properties"]
-                    for result in (forward, reference):
+                    for result in (outcome.forward, outcome.reference):
                         publications = {item.finding["symbol"]: item.finding for item in result.publications}
                         self.assertEqual(publications[symbol]["value"], answer, result.dispositions)
                         self.assertEqual(publications[box9_symbol]["value"], "2", result.dispositions)
@@ -245,38 +242,32 @@ class SyntheticF1098DefaultConsumer(unittest.TestCase):
                         )
 
     def test_retracting_timing_answer_restores_reserved_default(self) -> None:
+        parts, bindings = self._parts()
+        prepared = _prepare(parts, bindings)
         for timing_suffix, statement, answer_id in (
             ("loan-timing-relative-to-purchase", "demo.f1098.statement.a", "purchase"),
             ("loan-timing-relative-to-building-or-improving", "demo.f1098.statement.a", "building"),
         ):
             with self.subTest(timing_fact=timing_suffix):
-                with mock.patch.object(live_path, "SCOPE", SCOPE):
-                    raw, log, registry = _workspace()
-                    with raw:
-                        timing_type = f"tax.us.2025.f1098.{timing_suffix}"
-                        finding_id = _record_answer(
-                            log, registry, timing_type, statement, "yes",
-                            f"withdrawal.timing-answer.{answer_id}",
-                        )
-                        parts, bindings = self._parts()
-                        before = project(log.read().acts, registry)
-                        self.assertIn(finding_id, compute_currency(before).current_finding_ids)
-                        context_before = _context_from_admitted_state(parts, bindings, before)
-                        revision = log.read().revision
-                        log.append(
-                            act(revision, "finding-retracted", {"finding_id": finding_id}),
-                            expected_revision=revision,
-                        )
-                        after = project(log.read().acts, registry)
-                        self.assertNotIn(finding_id, compute_currency(after).current_finding_ids)
-                        context_after = _context_from_admitted_state(parts, bindings, after)
-                    before_results = _both_runners(context_before)
-                    after_results = _both_runners(context_after)
+                timing_type = f"tax.us.2025.f1098.{timing_suffix}"
+                payer = "demo.f1098.lender"
+                keys = _keys(payer, statement)
+                finding_id = f"demo.finding.f1098.withdrawal.{answer_id}"
+                base = _opened(_bound_fact_types(parts), (
+                    _introduced(0, payer, "Synthetic lender", "tax.us.mortgage-lender"),
+                    _introduced(0, statement, "Synthetic statement", "tax.us.1098-statement"),
+                    _assertion(0, finding_id, timing_type, keys, "yes"),
+                ))
+                before = run_slice(prepared, base, f"demo.run.f1098.defaults.retract-before.{answer_id}")
+                retracted = base + (act(len(base), "finding-retracted", {"finding_id": finding_id}),)
+                after = run_slice(prepared, retracted, f"demo.run.f1098.defaults.retract-after.{answer_id}")
+                self.assertIn(finding_id, before.currency.current_finding_ids)
+                self.assertNotIn(finding_id, after.currency.current_finding_ids)
                 symbol = OUTPUTS[timing_suffix]
-                for result in before_results:
+                for result in (before.forward, before.reference):
                     published = next(item.finding for item in result.publications if item.finding["symbol"] == symbol)
                     self.assertEqual(published["value"], "yes")
-                for result in after_results:
+                for result in (after.forward, after.reference):
                     publications = {item.finding["symbol"]: item.finding for item in result.publications}
                     self.assertEqual(publications[symbol]["value"], "not-asked", result.dispositions)
                     defaults = [
@@ -293,15 +284,15 @@ class SyntheticF1098DefaultConsumer(unittest.TestCase):
                     self.assertEqual(parameter_pins, {DEFAULT_PARAMETERS[symbol]})
 
     def test_missing_pinned_parameter_is_a_validation_failure(self) -> None:
-        with mock.patch.object(live_path, "SCOPE", SCOPE):
-            parts, bindings = self._parts()
-            parts = [(citizen, role) for citizen, role in parts
-                     if citizen.get("id") != "tax.us.2025.parameter.f1098-timing-building-structural-default"]
-            entries = [{"id": citizen["id"], "version": citizen["version"]} for citizen, _ in parts]
-            package_parts = [(citizen, role) for citizen, role in parts]
-            package = _package(package_parts, bindings=bindings, entrypoints=entries)
-            corpus = {(citizen["id"], citizen["version"]): citizen for citizen, _ in package_parts}
-            validation = validate_package(package, corpus, DerivationSchemas())
+        parts, bindings = self._parts()
+        parts = [(citizen, role) for citizen, role in parts
+                 if citizen.get("id") != "tax.us.2025.parameter.f1098-timing-building-structural-default"]
+        entries = [{"id": citizen["id"], "version": citizen["version"]} for citizen, _ in parts]
+        package = _package(parts, bindings=bindings, entrypoints=entries)
+        package["scope"] = dict(SCOPE)
+        package["package_checksum"] = package_instance_checksum(package)
+        corpus = {(citizen["id"], citizen["version"]): citizen for citizen, _ in parts}
+        validation = validate_package(package, corpus, DerivationSchemas())
         self.assertFalse(validation.ok)
         self.assertIn("BINDING_DEFAULT_ABSENT", {issue.code for issue in validation.issues}, validation.issues)
 

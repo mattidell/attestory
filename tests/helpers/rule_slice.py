@@ -25,6 +25,9 @@ from packages.tax.loader import (
     install_domain_companion_presence,
     install_domain_declaration_signal_contradictions,
 )
+from packages.tax.mortgage_borrowing_recording import (
+    current_mortgage_payment_comparison_applicability,
+)
 from packages.tax.sli_relationship_recording import current_claim_applicability
 
 Pin = tuple[str, str]
@@ -219,6 +222,9 @@ def run_slice(
         companion_presence_pairs=dict(slice_.registry.companion_presence_pairs),
         reporting_year=tax_year, authorization=authorization, authoritative_acts=acts,
         claim_applicability=current_claim_applicability(acts, slice_.registry) if statement_claims else None,
+        mortgage_payment_applicability=current_mortgage_payment_comparison_applicability(
+            acts, slice_.registry, state=state, currency=currency,
+        ),
     )
     forward = run(context, slice_.schemas)
     reference = run_reference(context, slice_.schemas)

@@ -401,39 +401,24 @@ def mortgage_explanation_acts() -> list[dict[str, Any]]:
     """Synthetic demo.* act list (two Form 1098 statements on one borrowing) that produces the
     mortgage borrowing explanation block.
 
-    The connected-borrowing case of the mortgage calculation tests is built with its own
-    recorder; its package adoption is dropped, so a core's adoption is the only one.
+    The connected-borrowing case of the mortgage calculation tests is recorded through the
+    durable recorders and stopped before its run; its package adoption is dropped, so a
+    core's adoption is the only one.
     """
     from unittest import mock
 
-    from tests import core_v1, test_mortgage_borrowing_calculation as mortgage
+    from tests import test_mortgage_borrowing_calculation as mortgage
     from tests.helpers.current_core_upgrade import finish as _finish_v1
 
-    class _Captured(Exception):
-        pass
-
-    captured: list[list[dict[str, Any]]] = []
+    recorded: list[dict[str, Any]] = []
     real_f1098 = getattr(mortgage, "_f1098_acts")
 
     def upgraded_f1098(*args: Any, **kwargs: Any) -> list[dict[str, Any]]:
         return _finish_v1(real_f1098(*args, **kwargs), note="demo.fsr.mortgage")
 
-    def spy(*args: Any, **kwargs: Any) -> Any:
-        captured.append(copy.deepcopy(list(kwargs["authoritative_acts"])))
-        raise _Captured()
-
-    with (
-        mock.patch.object(mortgage, "PACKAGE", core_v1.PACKAGE),
-        mock.patch.object(mortgage, "REGISTRY", core_v1.REGISTRY),
-        mock.patch.object(mortgage, "RELEASE", core_v1.RELEASE),
-        mock.patch.object(mortgage, "_f1098_acts", upgraded_f1098),
-        mock.patch.object(mortgage, "live_coordinate_run", spy),
-    ):
-        try:
-            mortgage._run_connected_case()
-        except _Captured:
-            pass
-    acts = [row for row in captured[-1] if row["kind"] != "package-adoption"]
+    with mock.patch.object(mortgage, "_f1098_acts", upgraded_f1098):
+        mortgage._run_connected_case(engine="live", stop_before_run=True, recorded_acts=recorded)
+    acts = [copy.deepcopy(row) for row in recorded if row["kind"] != "package-adoption"]
     for index, row in enumerate(acts):
         row["committed_against"] = index
     return acts

@@ -1,9 +1,9 @@
 """Track 2 mortgage circumstance calculation on core v1.
 
 Cases use the established synthetic return corpus and add production
-circumstance answers directly. Each result is obtained through
-``live_coordinate_run``; dispositions are checked in the durable report,
-while published values are checked on the coordinator result and presentation.
+circumstance answers directly. Each result is a validated slice run.
+Dispositions come from that run. Published values are read from its
+publications and from the view model.
 """
 from __future__ import annotations
 
@@ -12,15 +12,15 @@ import hashlib
 import json
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
+
+import pytest
 from typing import Any, cast
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish
+from tests.helpers.mortgage_slice import run_mortgage_case
 from tests.test_f1098_v43_debt_limit_fix import (
     RELEASE_DIR,
     _case_acts as _v43_case_acts,
@@ -54,6 +54,7 @@ REGISTRY_PATH = core_v1.REGISTRY
 RELEASE_PATH = core_v1.RELEASE
 
 LINE8A = "tax.us.2025.schedule-a.line8a"
+LINE12E_RULE = "tax.us.2025.rule.form1040-line12e"
 LINE8A_RULE = "tax.us.2025.rule.f1098-line8a"
 REASON = "tax.us.2025.f1098.residence-interest-reason"
 REASON_RULE = "tax.us.2025.rule.f1098-residence-interest-reason"
@@ -332,28 +333,9 @@ def _run(name: str, interest: float | None, **kwargs: Any) -> tuple[dict[str, An
         ]
         for index, row in enumerate(finished):
             row["committed_against"] = index
-    with TemporaryDirectory(prefix="f1098-circumstance-calculation-") as tmp:
-        result = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "workspace"),
-            repo_root=ROOT,
-            authoritative_acts=finished,
-            workspace_revision=len(finished),
-            run_scope=SCOPE,
-            scope_user=USER,
-            request={"schema": "run-request.v1"},
-            run_id=f"demo.f1098.v1.{name}",
-            governance_pins=[],
-            surface=core_v1.SURFACE,
-            output_name="out.json",
-        )
-        if result.refusal is not None:
-            raise AssertionError(f"core v1 published package refused: {result.refusal!r}")
-        assert result.output_path is not None and result.presentation_path is not None
-        return (
-            cast(dict[str, Any], json.loads(result.output_path.read_text("utf-8"))),
-            cast(dict[str, Any], json.loads(result.presentation_path.read_text("utf-8"))),
-            result,
-        )
+    slice_name = "student-loan" if kwargs.get("student_interest") is not None else "return"
+    outcome = run_mortgage_case(finished, f"demo.f1098.v1.{name}", name=slice_name)
+    return outcome.report, outcome.model, outcome
 
 
 def _rows(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -403,6 +385,7 @@ def _field(model: dict[str, Any]) -> dict[str, Any]:
 
 
 class MortgageCircumstanceCalculation(unittest.TestCase):
+    pytestmark = pytest.mark.live(reason="return slice, slowest call about 6.6s")
     def test_supported_purchase_and_schedule_a_tie_out(self) -> None:
         report, model, result = _run("supported-purchase", 20000.0)
         rows = _rows(report)
@@ -518,6 +501,11 @@ class MortgageCircumstanceCalculation(unittest.TestCase):
             self.assertEqual(_published(result, LINE8A), [])
             self.assertEqual(_published_numeric(model, "line-12e")["disposition"], "blocked")
             self.assertEqual(rows[UNRESOLVED_RULE]["disposition"], "blocked")
+            if name == "other-use-outside":
+                self.assertEqual(rows[REASON_RULE]["disposition"], "published")
+                self.assertEqual(rows[LINE8A_RULE]["code"], "DEPENDENCY_ABSENT")
+                self.assertEqual(rows[LINE12E_RULE]["disposition"], "blocked")
+                self.assertEqual(rows[LINE12E_RULE]["code"], "DEPENDENCY_ABSENT")
 
     def test_missing_new_answer_does_not_borrow_legacy_confirmation(self) -> None:
         report, model, result = _run("missing-new-payment", 20000.0, answers={"paid-the-interest": None})

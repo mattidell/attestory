@@ -16,17 +16,18 @@ from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import project
 from packages.tax.loader import tax_registry
-from tests.test_f1098_statement_review import BASE_ANSWERS, USER, _append_seed, _evidence_ids, _review, _save
+from tests.helpers.mortgage_seed import append_minimal_f1098_seed
+from tests.test_f1098_statement_review import BASE_ANSWERS, USER, _evidence_ids, _review, _save
 
 
-@pytest.mark.live(reason="real durable admission over the complete synthetic Form 1098 workspace exceeds the 3 second fast-lane budget")
+@pytest.mark.live(reason="durable Form 1098 admission, slowest local call 0.10s")
 class F1098StatementRecordingTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = TemporaryDirectory(prefix="f1098-answer-recording-")
         self.addCleanup(self.temp.cleanup)
         self.registry = tax_registry()
         self.log = ActLog(Path(self.temp.name) / "workspace", self.registry)
-        _append_seed(self.log)
+        append_minimal_f1098_seed(self.log)
 
     def test_single_first_ordinary_answer_builds_incomplete_account(self) -> None:
         keys = {"payer": "demo.f1098.lender.a", "statement": "demo.f1098.stmt.a", "tax-year": "2025"}
@@ -63,8 +64,7 @@ class F1098StatementRecordingTests(unittest.TestCase):
 
     def test_direct_save_accepts_exact_statement_among_multiple_current_statements(self) -> None:
         multi = ActLog(Path(self.temp.name) / "multi-workspace", self.registry)
-        from tests.test_f1098_statement_review import _base_acts
-        multi.append_batch(_base_acts(second_interest=5000), expected_revision=0)
+        append_minimal_f1098_seed(multi, second_interest=5000)
         before = multi.read()
         saved = record_f1098_statement_answers_durably(
             multi, self.registry,
@@ -78,8 +78,7 @@ class F1098StatementRecordingTests(unittest.TestCase):
 
     def test_direct_save_refuses_missing_exact_statement_among_multiple_current_statements(self) -> None:
         multi = ActLog(Path(self.temp.name) / "missing-exact-workspace", self.registry)
-        from tests.test_f1098_statement_review import _base_acts
-        multi.append_batch(_base_acts(second_interest=5000), expected_revision=0)
+        append_minimal_f1098_seed(multi, second_interest=5000)
         before = multi.read()
         with self.assertRaises(F1098RecordingRefused):
             record_f1098_statement_answers_durably(
@@ -93,8 +92,7 @@ class F1098StatementRecordingTests(unittest.TestCase):
 
     def test_two_exact_reports_keep_independent_answers_when_one_is_corrected(self) -> None:
         multi = ActLog(Path(self.temp.name) / "independent-workspace", self.registry)
-        from tests.test_f1098_statement_review import _base_acts
-        multi.append_batch(_base_acts(second_interest=5000), expected_revision=0)
+        append_minimal_f1098_seed(multi, second_interest=5000)
         keys_a = {"payer": "demo.f1098.lender.a", "statement": "demo.f1098.stmt.a", "tax-year": "2025"}
         keys_b = {"payer": "demo.f1098.lender.b", "statement": "demo.f1098.stmt.b", "tax-year": "2025"}
         saved_a = record_f1098_statement_answers_durably(

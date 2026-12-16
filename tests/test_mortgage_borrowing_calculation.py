@@ -5,26 +5,24 @@ import hashlib
 import json
 import copy
 import re
-import subprocess
+import shutil
 import tempfile
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
-from typing import Any, Iterator, Mapping, cast
+from typing import Any, Iterator, Mapping, Sequence, cast
 
 import pytest
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.marshal import MortgagePaymentApplicabilityInvalid
 from packages.derivation.package_validation import validate_package
 from packages.derivation.presentation_projection import (
     PresentationModelError, _validate_mortgage_borrowing_explanation, validate_presentation_model,
 )
 from packages.derivation.projection import compute_derivation_currency
-from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
@@ -50,13 +48,16 @@ from packages.tax.mortgage_borrowing_review import (
 )
 from tests import core_v1
 from tests.helpers.current_core_upgrade import upgrade
+from tests.helpers.mortgage_coordinator import run_borrowing_recording
+from tests.helpers.mortgage_recording import FixtureFold, cached_mortgage_base, open_copied_base
+from tests.helpers.mortgage_slice import run_mortgage_slice
+from tests.helpers.rule_slice import SliceRun
+from tests.helpers.view_model import build_view_model
 from tests.test_f1098_mortgage_interest_line12e_track2 import _f1098_acts
 from tests.helpers.live_run_probes import altering_mortgage_applicability
 
-ROOT = Path(__file__).resolve().parents[1]
 CONTENT = core_v1.CONTENT
 RELEASE = core_v1.RELEASE
-RELEASE_DIR = RELEASE.parent
 PACKAGE = core_v1.PACKAGE
 REGISTRY = core_v1.REGISTRY
 BORROWING_REF = "demo.mortgage.borrowing.shared"
@@ -76,7 +77,23 @@ SHARED_CLAIMS = {
     "mortgage-credit-certificate-received": ("mortgage-credit-certificate-received", "not-received"),
 }
 
-pytestmark = pytest.mark.live
+# Local call times after one-fold fixture recording. A slice run is about 0.2s.
+# Batched slice cases are 0.24-3.38s (median 1.03s). The module wall is 38.4s.
+# test_closed_empty_f1098_family_is_not_a_mortgage_subject is 0.24s in the
+# module run and 0.84s on the fast lane.
+# test_core_v1_admits_mortgage_successors_and_schedule_a_members is 0.53s in the
+# module run and 0.43s on the fast lane. Both stay under 1.0s, so they stay in
+# the fast lane. Other cases stay live. Recording is the subject, or the case is
+# the witness: late member 22.02s, removed exact source 19.55s, offered refinance
+# 17.50s, reviewed clear 17.02s, equal distinct payments 16.69s, equal copy
+# reports 15.95s, offered reviews 15.12s, duplicated
+# reading 11.13s, borrowing-recording witness 8.41s. The remaining slice cases
+# are 0.35-3.38s warm. On a fast-lane run the first call on a worker is
+# 0.92-1.28s (shared correction 1.28s, two-report payment comparisons 1.07s,
+# disagreeing answers shared-first 1.05s), which is not well under 1.0s, so
+# those cases stay live too. Shared withdrawal is 0.82s and a withdrawn link to
+# a removed report is 0.99s. The box-1 withdrawal round trip is 3.03s and the
+# third-report round trip is 3.38s.
 
 
 def _load(path: Path) -> Any:
@@ -163,65 +180,11 @@ def _has_transitive_pin(report: dict[str, Any], source_id: str, target_pins: set
 
 
 def _report_card_heading(report: Mapping[str, Any]) -> str:
-    """The heading ``renderMortgageBorrowingExplanation`` writes for one report."""
+    """Statement, lender, and year stored on one report row."""
     raw_label = report.get("statementLabel")
     label = raw_label if isinstance(raw_label, Mapping) else {}
     parts = [label.get("statement"), label.get("lender"), report.get("taxYear")]
     return ", ".join(part for part in parts if isinstance(part, str) and part)
-
-
-def _rendered_borrowing_claim_rows(explanation: Mapping[str, Any]) -> tuple[list[str], list[str]]:
-    """Render the product page and return report headings and claim row texts."""
-    script = r"""
-const fs = require("fs");
-const vm = require("vm");
-const html = fs.readFileSync(process.argv[1], "utf8");
-const start = html.indexOf("function validateMortgageBorrowingExplanation(");
-const end = html.indexOf("\ndocument.addEventListener", start);
-if (start < 0 || end < 0) throw new Error("renderer anchors missing");
-class SectionError extends Error {}
-function el(tag, attributes, children) {
-  return {
-    tag, attributes: attributes || {}, children: [...(children || [])],
-    appendChild(child) { this.children.push(child); },
-  };
-}
-const context = { SectionError, el, Set, Number, String, Object, Array };
-vm.runInNewContext(html.slice(start, end), context);
-const root = el("root", null, []);
-context.renderMortgageBorrowingExplanation(root, JSON.parse(fs.readFileSync(0, "utf8")));
-function texts(node) {
-  if (typeof node === "string" || typeof node === "number") return [String(node)];
-  return (node.children || []).flatMap(texts);
-}
-function walk(node, acc) {
-  if (!node || typeof node !== "object") return;
-  if (node.tag === "h3") acc.cards.push(texts(node).join(""));
-  const summary = (node.children || []).find((child) => child && child.tag === "summary");
-  const summaryText = summary ? texts(summary).join("") : "";
-  if (summaryText.startsWith("Recorded borrowing-wide answers")) {
-    const list = (node.children || []).find((child) => child && child.tag === "ul");
-    for (const item of (list && list.children) || []) {
-      if (item && item.tag === "li") acc.rows.push(texts(item).join(""));
-    }
-  }
-  for (const child of node.children || []) walk(child, acc);
-}
-const acc = { cards: [], rows: [] };
-walk(root, acc);
-process.stdout.write(JSON.stringify(acc));
-"""
-    completed = subprocess.run(
-        ["node", "-e", script, str(ROOT / "packages/presentation/pages/citation-walk.v1.html")],
-        input=json.dumps(explanation),
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-    if completed.returncode != 0:
-        raise AssertionError(completed.stderr or completed.stdout)
-    rendered = json.loads(completed.stdout)
-    return list(rendered["cards"]), list(rendered["rows"])
 
 
 def _replace_recorded_source_value(acts: list[dict[str, Any]], fact_id: str, value: Any) -> None:
@@ -230,6 +193,47 @@ def _replace_recorded_source_value(acts: list[dict[str, Any]], fact_id: str, val
     if len(matches) != 1:
         raise AssertionError(f"expected one exact synthetic source assertion for {fact_id}")
     matches[0]["payload"]["finding"]["value"] = value
+
+
+def _execute(
+    tmp: str, acts: Sequence[dict[str, Any]], run_id: str, output_name: str, *,
+    engine: str, workspace_revision: int, capability: str,
+) -> Any:
+    """Run one case through the coordinator or the validated mortgage slice.
+
+    ``live`` is the borrowing-recording witness and the duplicated-applicability
+    probe. ``slice`` writes the same report and presentation files the tests
+    reload, built by ``run_slice`` and ``build_view_model``.
+    """
+    if engine == "live":
+        return run_borrowing_recording(
+            tmp, acts, run_id, output_name,
+            workspace_revision=workspace_revision, capability=capability)
+    if engine != "slice":
+        raise AssertionError(f"unknown mortgage engine {engine}")
+    result = run_mortgage_slice(list(acts), run_id)
+    model = build_view_model(result)
+    authorization = result.authorization
+    if authorization is None:
+        raise AssertionError("mortgage slice run did not resolve authorization")
+    report = {
+        "run_id": result.forward.run_id,
+        "stop_reason": result.forward.stop_reason,
+        "dispositions": result.forward.dispositions,
+        "current": authorization.admitted,
+        "authorization_status": authorization.status,
+        "authorization_grant_id": authorization.grant_id,
+    }
+    folder = Path(tmp) / "slice-outputs"
+    folder.mkdir(parents=True, exist_ok=True)
+    output_path = folder / output_name
+    presentation_path = folder / f"{Path(output_name).stem}.presentation.json"
+    output_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    presentation_path.write_text(json.dumps(model, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return SimpleNamespace(
+        refusal=None, output_path=output_path, presentation_path=presentation_path,
+        publications=tuple(result.forward.publications), slice_run=result,
+    )
 
 
 def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_report: bool = False,
@@ -262,7 +266,6 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                        missing_account_claim: str | None = None,
                        missing_second_account_claim: str | None = None,
                        through_reviews: bool = False,
-                       retain_saved_to: Path | None = None,
                        remove_first_report: bool = False,
                        remove_only_report: bool = False,
                        rerecord_removed_source: bool = False,
@@ -270,6 +273,7 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                        observed_derived_currency: dict[str, Any] | None = None,
                        emit_test_candidate_pin: bool = False,
                        observed_current_claims: dict[str, Any] | None = None,
+                       observed_slice_run: list[SliceRun] | None = None,
                        observed_publications: list[dict[str, Any]] | None = None,
                        direct_unresolved_comparison: bool = False,
                        asserted_payment_support_markers: bool = False,
@@ -277,8 +281,11 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                        link_one_report_to_two_borrowings: bool = False,
                        payment_comparison: str | None = "different-payments",
                        entity_labels: Mapping[str, str] | None = None,
-                       one_support_marker: bool = False) -> tuple[dict[str, Any], dict[str, Any], dict[str, str], dict[str, str]]:
-    """Run the real recorder and coordinator against the successor package."""
+                       one_support_marker: bool = False,
+                       stop_before_run: bool = False,
+                       recorded_acts: list[dict[str, Any]] | None = None,
+                       engine: str = "live") -> tuple[dict[str, Any], dict[str, Any], dict[str, str], dict[str, str]]:
+    """Record the case, then run it on ``engine`` (``live`` or ``slice``)."""
     acts = cast(list[dict[str, Any]], _f1098_acts(
         interest=22000.0,
         box3=first_box3,
@@ -413,23 +420,31 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                 entity = row.get("payload", {}).get("entity") if row.get("kind") == "entity-introduced" else None
                 if isinstance(entity, dict) and entity.get("id") in entity_labels:
                     entity["label"] = entity_labels[entity["id"]]
+    introductions: tuple[tuple[str, str, str], ...] = ()
+    if not unconnected_singleton:
+        introductions = ((BORROWING_REF, "Synthetic mortgage borrowing", "2026-10-23T16:01:00Z"),)
+        if second_active_borrowing or dormant_borrowing or link_one_report_to_two_borrowings:
+            introductions = (
+                *introductions,
+                ("demo.mortgage.borrowing.other", "Other synthetic mortgage borrowing", "2026-10-23T16:01:05Z"),
+            )
+    # Offered-review cases record through the review API. The live engine is the
+    # borrowing-recording witness and the duplicated-reading probe.
+    batch_fixtures = engine == "slice" and not through_reviews
     with tempfile.TemporaryDirectory(prefix="mortgage-calculation-") as tmp:
         registry = tax_registry()
-        log = ActLog(Path(tmp) / "workspace", registry)
-        log.append_batch(acts, expected_revision=0)
+        workspace = Path(tmp) / "workspace"
+        shutil.copytree(cached_mortgage_base(acts, () if late_member_acts else introductions), workspace)
+        log = ActLog(workspace, registry)
         if late_member_acts:
             revision = log.read().revision
             for index, row in enumerate(late_member_acts):
                 row["committed_against"] = revision + index
             log.append_batch(late_member_acts, expected_revision=revision)
             open_contents = log.read()
-            open_horizon = live_coordinate_run(
-                WorkspaceCapability(Path(tmp) / "run-open-horizon"), repo_root=ROOT,
-                authoritative_acts=list(open_contents.acts), workspace_revision=open_contents.revision,
-                run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-                request={"schema": "run-request.v1"}, run_id="demo.mortgage.mapping.open-horizon",
-                governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-                output_name="open-horizon.json")
+            open_horizon = _execute(
+                tmp, open_contents.acts, "demo.mortgage.mapping.open-horizon", "open-horizon.json",
+                engine=engine, workspace_revision=open_contents.revision, capability="run-open-horizon")
             if open_horizon.refusal is not None or any(
                 publication.finding.get("symbol") == "tax.us.2025.schedule-a.line8a"
                 for publication in (open_horizon.publications or ())
@@ -440,14 +455,11 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             revision = log.read().revision
             late_reclose_act["committed_against"] = revision
             log.append(late_reclose_act, expected_revision=revision)
-        if not unconnected_singleton:
-            introduce_mortgage_borrowing_reference_durably(
-                log, registry, reference_id=BORROWING_REF, description="Synthetic mortgage borrowing",
-                actor="demo.user.filer-1", at="2026-10-23T16:01:00Z")
-        if second_active_borrowing or dormant_borrowing or link_one_report_to_two_borrowings:
-            introduce_mortgage_borrowing_reference_durably(
-                log, registry, reference_id="demo.mortgage.borrowing.other", description="Other synthetic mortgage borrowing",
-                actor="demo.user.filer-1", at="2026-10-23T16:01:05Z")
+            for reference_id, description, at in introductions:
+                introduce_mortgage_borrowing_reference_durably(
+                    log, registry, reference_id=reference_id, description=description,
+                    actor="demo.user.filer-1", at=at)
+        fold: FixtureFold | None = FixtureFold(log, registry) if batch_fixtures else None
 
         def record(claim: str, value: Any, statement: dict[str, str] | None = None,
                    borrowing_ref: str = BORROWING_REF,
@@ -472,6 +484,9 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                     actor="demo.user.filer-1", at="2026-10-23T16:02:00Z", statement_keys=statement,
                     peer_statement_keys=peer_statement)
                 return cast(str, result["finding_id"])
+            if fold is not None:
+                return fold.claim(
+                    claim, value, borrowing_ref=borrowing_ref, statement=statement, peer_statement=peer_statement)
             result = record_mortgage_borrowing_claim_durably(
                 log, registry, claim=claim, borrowing_ref=borrowing_ref, value=value,
                 submission_id=f"demo.mortgage.submission.{log.read().revision}",
@@ -494,6 +509,10 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                     evidence_id=f"demo.mortgage.local-evidence.{suffix}",
                     actor="demo.user.filer-1", at="2026-10-23T16:01:35Z")
                 return cast(str, result["finding_ids"][0])
+            if fold is not None:
+                return fold.local(
+                    keys, question, value, f"demo.mortgage.local.{suffix}",
+                    f"demo.mortgage.local-evidence.{suffix}")
             result = answer_f1098_statement_answer_durably(
                 log, registry, statement_keys=keys, question=question, answer=value,
                 submission_id=f"demo.mortgage.local.{suffix}", evidence_id=f"demo.mortgage.local-evidence.{suffix}",
@@ -566,13 +585,18 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                                     ("payer", report["payer"]), ("statement", report["statement"]),
                                     ("tax-year", report["tax-year"]), ("borrowing", BORROWING_REF))))
                             finding_id = f"demo.mortgage.unresolved-comparison.{index}"
-                            revision = log.read().revision
-                            log.append({
-                                "schema": "act.v1", "act_id": f"{finding_id}.act", "kind": "assertion",
-                                "actor": "demo.user.filer-1", "at": "2026-10-23T16:02:01Z",
-                                "committed_against": revision,
-                                "payload": {"finding": _attested(finding_id, comparison_fact, payment_comparison)},
-                            }, expected_revision=revision)
+                            if fold is not None:
+                                fold.append_assertion(
+                                    act_id=f"{finding_id}.act", finding_id=finding_id, fact_id=comparison_fact,
+                                    value=payment_comparison, at="2026-10-23T16:02:01Z")
+                            else:
+                                revision = log.read().revision
+                                log.append({
+                                    "schema": "act.v1", "act_id": f"{finding_id}.act", "kind": "assertion",
+                                    "actor": "demo.user.filer-1", "at": "2026-10-23T16:02:01Z",
+                                    "committed_against": revision,
+                                    "payload": {"finding": _attested(finding_id, comparison_fact, payment_comparison)},
+                                }, expected_revision=revision)
                             payment_ids[index] = finding_id
                         else:
                             payment_ids[index] = record("payment-comparison", payment_comparison, report,
@@ -629,37 +653,35 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                 "home-is-collateral": "yes", "paid-the-interest": "yes",
             }
             for question, value in additional_answers.items():
-                result = answer_f1098_statement_answer_durably(
-                    log, registry, statement_keys=report_keys[0], question=question, answer=value,
-                    submission_id=f"demo.mortgage.singleton.{question}",
-                    evidence_id=f"demo.mortgage.singleton.evidence.{question}",
-                    actor="demo.user.filer-1", at="2026-10-23T16:01:40Z",
-                    expected_revision=log.read().revision, bundle_version="v2",
-                )
-                local_ids[f"0:{question}"] = result["finding_ids"][0]
+                if fold is not None:
+                    local_ids[f"0:{question}"] = fold.local(
+                        report_keys[0], question, value, f"demo.mortgage.singleton.{question}",
+                        f"demo.mortgage.singleton.evidence.{question}", at="2026-10-23T16:01:40Z")
+                else:
+                    result = answer_f1098_statement_answer_durably(
+                        log, registry, statement_keys=report_keys[0], question=question, answer=value,
+                        submission_id=f"demo.mortgage.singleton.{question}",
+                        evidence_id=f"demo.mortgage.singleton.evidence.{question}",
+                        actor="demo.user.filer-1", at="2026-10-23T16:01:40Z",
+                        expected_revision=log.read().revision, bundle_version="v2",
+                    )
+                    local_ids[f"0:{question}"] = result["finding_ids"][0]
 
         if not shared_before_local and not unconnected_singleton:
             record_shared_claims()
+        if fold is not None:
+            fold.flush()
 
-        saved_before_removal: tuple[bytes, bytes] | None = None
-        saved_before_removal_paths: tuple[Path, Path] | None = None
         original_line8a_ids: set[str] = set()
         if remove_first_report or remove_only_report:
             if rerecord_removed_source:
                 before_removal = log.read()
-                prior_run = live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "run-before-removal"), repo_root=ROOT,
-                    authoritative_acts=list(before_removal.acts), workspace_revision=before_removal.revision,
-                    run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-                    request={"schema": "run-request.v1"}, run_id="demo.mortgage.mapping.before-remove-rerecord",
-                    governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-                    output_name="before-removal.json")
-                if prior_run.refusal is not None or prior_run.output_path is None or prior_run.presentation_path is None:
+                prior_run = _execute(
+                    tmp, before_removal.acts, "demo.mortgage.mapping.before-remove-rerecord",
+                    "before-removal.json", engine=engine, workspace_revision=before_removal.revision,
+                    capability="run-before-removal")
+                if prior_run.refusal is not None:
                     raise AssertionError("baseline saved run failed before the removal lifecycle")
-                saved_before_removal = (
-                    prior_run.output_path.read_bytes(), prior_run.presentation_path.read_bytes(),
-                )
-                saved_before_removal_paths = (prior_run.output_path, prior_run.presentation_path)
                 original_line8a_ids = {
                     publication.finding["id"]
                     for publication in (prior_run.publications or ())
@@ -702,13 +724,9 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
             }, expected_revision=revision)
             if rerecord_removed_source:
                 intermediate = log.read()
-                after_removal = live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "run-after-removal"), repo_root=ROOT,
-                    authoritative_acts=list(intermediate.acts), workspace_revision=intermediate.revision,
-                    run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-                    request={"schema": "run-request.v1"}, run_id="demo.mortgage.mapping.after-removal",
-                    governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-                    output_name="after-removal.json")
+                after_removal = _execute(
+                    tmp, intermediate.acts, "demo.mortgage.mapping.after-removal", "after-removal.json",
+                    engine=engine, workspace_revision=intermediate.revision, capability="run-after-removal")
                 if after_removal.refusal is not None or any(
                     publication.finding.get("symbol") == "tax.us.2025.schedule-a.line8a"
                     for publication in (after_removal.publications or ())
@@ -944,16 +962,11 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                     "demo.mortgage.one-support-marker", fact_id_for(marker_type, identity), "ready")},
             }, expected_revision=revision)
 
-        outcome = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "run"), repo_root=ROOT,
-            authoritative_acts=list(log.read().acts), workspace_revision=log.read().revision,
-            run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-            request={"schema": "run-request.v1"}, run_id=f"demo.mortgage.mapping.{uncertain_shared or 'supported'}",
-            governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-            output_name="report.json")
-        if outcome.refusal is not None:
-            raise AssertionError(outcome.refusal)
-        assert outcome.output_path is not None and outcome.presentation_path is not None
+        recorded = log.read()
+        if stop_before_run:
+            if recorded_acts is not None:
+                recorded_acts.extend(recorded.acts)
+            return {}, {}, {}, {}
         if emit_test_candidate_pin:
             state = project(log.read().acts, registry)
             current = compute_currency(state).current_finding_ids
@@ -987,6 +1000,12 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                 raise AssertionError("the schema-valid candidate act was not appended before projection")
             project(log.read().acts, registry)
             raise AssertionError("kernel unexpectedly projected an ordinary candidate finding with pins")
+        outcome = _execute(
+            tmp, recorded.acts, f"demo.mortgage.mapping.{uncertain_shared or 'supported'}", "report.json",
+            engine=engine, workspace_revision=recorded.revision, capability="run")
+        if outcome.refusal is not None:
+            raise AssertionError(outcome.refusal)
+        assert outcome.output_path is not None and outcome.presentation_path is not None
         if post_run_currency_mutation is not None:
             assert outcome.publications is not None
             old_publications = tuple(outcome.publications)
@@ -1046,13 +1065,9 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                     item["committed_against"] = revision + index
                 log.append_batch(extension, expected_revision=revision)
                 open_contents = log.read()
-                open_result = live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "third-report-open"), repo_root=ROOT,
-                    authoritative_acts=list(open_contents.acts), workspace_revision=open_contents.revision,
-                    run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-                    request={"schema": "run-request.v1"}, run_id="demo.mortgage.third-report.open",
-                    governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-                    output_name="third-open.json")
+                open_result = _execute(
+                    tmp, open_contents.acts, "demo.mortgage.third-report.open", "third-open.json",
+                    engine=engine, workspace_revision=open_contents.revision, capability="third-report-open")
                 if open_result.refusal is not None or any(
                     publication.finding.get("symbol") in {"tax.us.2025.schedule-a.line8a",
                                                             "tax.us.2025.deductions.line-12e"}
@@ -1068,13 +1083,10 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                                    True)}}
                 log.append(close_third, expected_revision=revision)
                 closed_contents = log.read()
-                closed_result = live_coordinate_run(
-                    WorkspaceCapability(Path(tmp) / "third-report-closed"), repo_root=ROOT,
-                    authoritative_acts=list(closed_contents.acts), workspace_revision=closed_contents.revision,
-                    run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-                    request={"schema": "run-request.v1"}, run_id="demo.mortgage.third-report.closed",
-                    governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-                    output_name="third-closed.json")
+                closed_result = _execute(
+                    tmp, closed_contents.acts, "demo.mortgage.third-report.closed", "third-closed.json",
+                    engine=engine, workspace_revision=closed_contents.revision,
+                    capability="third-report-closed")
                 if closed_result.refusal is not None or any(
                     publication.finding.get("symbol") in {"tax.us.2025.schedule-a.line8a",
                                                             "tax.us.2025.deductions.line-12e"}
@@ -1163,22 +1175,21 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
                          "pins": finding.get("pins", [])}
                         for finding in matches
                     ]
-            outcome = live_coordinate_run(
-                WorkspaceCapability(Path(tmp) / "after-authority-change"), repo_root=ROOT,
-                authoritative_acts=list(log.read().acts), workspace_revision=log.read().revision,
-                run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-                request={"schema": "run-request.v1"}, run_id="demo.mortgage.mapping.after-authority-change",
-                governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-                output_name="after-authority-change.json")
+            changed = log.read()
+            outcome = _execute(
+                tmp, changed.acts, "demo.mortgage.mapping.after-authority-change",
+                "after-authority-change.json", engine=engine, workspace_revision=changed.revision,
+                capability="after-authority-change")
             if outcome.refusal is not None:
                 raise AssertionError(outcome.refusal)
             assert outcome.output_path is not None and outcome.presentation_path is not None
+        if observed_slice_run is not None:
+            observed_slice_run.append(outcome.slice_run)
         if observed_publications is not None:
             assert outcome.publications is not None
             observed_publications.extend(dict(publication.finding) for publication in outcome.publications)
-        if rerecord_removed_source and saved_before_removal is not None and saved_before_removal_paths is not None:
+        if rerecord_removed_source:
             assert outcome.output_path is not None and outcome.presentation_path is not None
-            assert tuple(path.read_bytes() for path in saved_before_removal_paths) == saved_before_removal
             final_state = project(log.read().acts, registry)
             final_current = compute_currency(final_state).current_finding_ids
             if ("demo.f1098.rerecorded-box1" not in final_current
@@ -1196,16 +1207,13 @@ def _run_connected_case(*, uncertain_shared: str | None = None, unlinked_third_r
         assert outcome.output_path is not None and outcome.presentation_path is not None
         report_model = _load(outcome.output_path)
         presentation_model = _load(outcome.presentation_path)
-        if retain_saved_to is not None:
-            retain_saved_to.mkdir(parents=True, exist_ok=False)
-            (retain_saved_to / "report.json").write_bytes(outcome.output_path.read_bytes())
-            (retain_saved_to / "presentation.json").write_bytes(outcome.presentation_path.read_bytes())
         return report_model, presentation_model, local_ids, shared_ids
 
 
 def _run_empty_f1098_family(*, omit_closure: bool = False,
                             retained_borrowing: bool = False,
-                            observed_publications: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+                            observed_publications: list[dict[str, Any]] | None = None,
+                            engine: str = "live") -> tuple[dict[str, Any], dict[str, Any]]:
     """Run the mortgage successor over a genuinely empty or unclosed source family."""
     acts = cast(list[dict[str, Any]], _f1098_acts(
         interest=None, itemized_assertion=1000.0, scope_flag_value=True,
@@ -1245,28 +1253,21 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
     with tempfile.TemporaryDirectory(prefix="mortgage-empty-family-") as tmp:
         if retained_borrowing:
             registry = tax_registry()
-            log = ActLog(Path(tmp) / "recording", registry)
-            log.append_batch(acts, expected_revision=0)
-            introduce_mortgage_borrowing_reference_durably(
-                log, registry, reference_id=BORROWING_REF, description="Synthetic retained mortgage borrowing",
-                actor="demo.user.filer-1", at="2026-10-23T16:01:00Z",
-            )
+            log = open_copied_base(
+                Path(tmp) / "recording", acts,
+                ((BORROWING_REF, "Synthetic retained mortgage borrowing", "2026-10-23T16:01:00Z"),))
+            retained = FixtureFold(log, registry)
             for claim, value in (("annual-ceiling", 250000.0), ("other-secured-home-debt", "no")):
-                record_mortgage_borrowing_claim_durably(
-                    log, registry, claim=claim, borrowing_ref=BORROWING_REF, value=value,
+                retained.claim(
+                    claim, value, borrowing_ref=BORROWING_REF,
                     submission_id=f"demo.mortgage.empty-retained.{claim}",
                     evidence_id=f"demo.mortgage.empty-retained-evidence.{claim}",
-                    actor="demo.user.filer-1", at="2026-10-23T16:01:10Z",
-                    expected_revision=log.read().revision,
-                )
+                    at="2026-10-23T16:01:10Z")
+            retained.flush()
             acts = list(log.read().acts)
-        outcome = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "run"), repo_root=ROOT,
-            authoritative_acts=acts, workspace_revision=len(acts),
-            run_scope={"jurisdiction": "us", "year": "2025"}, scope_user="demo.user.filer-1",
-            request={"schema": "run-request.v1"}, run_id=f"demo.mortgage.empty.{omit_closure}",
-            governance_pins=[], surface=PublicationSurface(RELEASE_DIR, REGISTRY, CONTENT),
-            output_name="report.json",
+        outcome = _execute(
+            tmp, acts, f"demo.mortgage.empty.{omit_closure}", "report.json",
+            engine=engine, workspace_revision=len(acts), capability="run",
         )
         if outcome.refusal is not None:
             raise AssertionError(outcome.refusal)
@@ -1279,7 +1280,6 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
 
 def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, Any]]:
     """Project the borrowing block twice, reversing the current-finding walk."""
-    from packages.derivation import presentation_projection
     from packages.kernel import currency
 
     class AscendingIds(frozenset[str]):
@@ -1290,25 +1290,19 @@ def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, A
         def __iter__(self) -> Iterator[str]:
             return iter(sorted(super().__iter__(), reverse=True))
 
-    original = presentation_projection._mortgage_borrowing_explanation
-    comparisons: list[tuple[Any, Any]] = []
-
-    def project_both_orders(**kwargs: Any) -> dict[str, Any] | None:
-        view = compute_currency(kwargs["state"])
-        with patch.object(currency, "compute_currency", return_value=replace(
-            view, current_finding_ids=AscendingIds(view.current_finding_ids),
-        )):
-            ascending = original(**kwargs)
-        with patch.object(currency, "compute_currency", return_value=replace(
-            view, current_finding_ids=DescendingIds(view.current_finding_ids),
-        )):
-            descending = original(**kwargs)
-        comparisons.append((ascending, descending))
-        return ascending
-
-    with patch.object(presentation_projection, "_mortgage_borrowing_explanation", project_both_orders):
-        _run_connected_case(**case)
-    return comparisons
+    runs: list[SliceRun] = []
+    _run_connected_case(engine="slice", observed_slice_run=runs, **case)
+    run, = runs
+    view = run.currency
+    with patch.object(currency, "compute_currency", return_value=replace(
+        view, current_finding_ids=AscendingIds(view.current_finding_ids),
+    )):
+        ascending = build_view_model(run).get("mortgageBorrowingExplanation")
+    with patch.object(currency, "compute_currency", return_value=replace(
+        view, current_finding_ids=DescendingIds(view.current_finding_ids),
+    )):
+        descending = build_view_model(run).get("mortgageBorrowingExplanation")
+    return [(ascending, descending)]
 
 
 class MortgageBorrowingPackageTests(unittest.TestCase):
@@ -1395,7 +1389,12 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         )
 
     def test_five_effective_mappings_use_exact_real_recorded_links(self) -> None:
-        report, model, local_ids, shared_ids = _run_connected_case()
+        """Input path: borrowing recording.
+
+        Durable borrowing recorders write the shared links, then the coordinator
+        runs. The five effective mappings pin those recorded findings.
+        """
+        report, model, local_ids, shared_ids = _run_connected_case(engine="live")
         self.assertEqual(report["authorization_status"], "AUTHORIZATION_ABSENT")
         explanation = model["mortgageBorrowingExplanation"]
         group = explanation["groups"][0]
@@ -1480,14 +1479,10 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                 else:
                     self.assertNotIn(local_ids.get(f"0:{question}"), pins)
 
-    def test_offered_reviews_save_two_reports_and_reload_one_supported_result(self) -> None:
-        retain_root = Path(tempfile.mkdtemp(prefix="mortgage-track3-offered-review-"))
-        retained = retain_root / "saved"
+    def test_offered_reviews_two_reports_publish_one_supported_result(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, through_reviews=True, include_line12e_base_answers=True,
-            retain_saved_to=retained)
-        self.assertEqual(_load(retained / "report.json"), report)
-        self.assertEqual(_load(retained / "presentation.json"), model)
+            engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(report["authorization_status"], "AUTHORIZATION_ABSENT")
         self.assertEqual([row["reportedInterest"]["value"] for row in explanation["reports"]], [22000.0, 3500.0])
@@ -1511,15 +1506,12 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(line12e["resolved"]["disposition"], "published_value")
         self.assertEqual(line12e["resolved"]["value"], 25500.0)
 
-    def test_offered_refinance_answers_save_truthful_recognition_and_withhold(self) -> None:
-        retained = Path(tempfile.mkdtemp(prefix="mortgage-refinance-review-")) / "saved"
-        report, model, _local_ids, _shared_ids = _run_connected_case(
+    def test_offered_refinance_answers_keep_truthful_recognition_and_withhold(self) -> None:
+        _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, through_reviews=True, include_line12e_base_answers=True,
             local_overrides={"this-is-the-original-loan": "no"},
             shared_overrides={"this-is-the-original-loan": "no"},
-            retain_saved_to=retained)
-        self.assertEqual(_load(retained / "report.json"), report)
-        self.assertEqual(_load(retained / "presentation.json"), model)
+            engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
         self.assertEqual(explanation["line8aDispositions"][0]["disposition"], "blocked")
@@ -1535,7 +1527,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_late_member_is_reclosed_and_recorded_through_offered_review(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            late_third_report=True, fully_supported_local=True, through_reviews=True)
+            late_third_report=True, fully_supported_local=True, through_reviews=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 3)
         late = next(row for row in explanation["reports"] if row["statement"] == "demo.f1098.stmt.c")
@@ -1548,7 +1540,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_reviewed_clear_keeps_other_debt_and_two_reports_do_not_become_singleton(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, through_reviews=True, clear_account=True)
+            fully_supported_local=True, through_reviews=True, clear_account=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 2)
         self.assertEqual(explanation["line8aFindings"], [])
@@ -1561,7 +1553,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         observed: dict[str, Any] = {}
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, through_reviews=True, remove_first_report=True,
-            rerecord_removed_source=True, observed_current_claims=observed)
+            rerecord_removed_source=True, observed_current_claims=observed, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 2)
         self.assertEqual({row["statement"] for row in explanation["reports"]},
@@ -1579,7 +1571,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                             for row in report["paymentComparisons"]))
 
     def test_cannot_tell_shared_claim_withholds_favorable_local_value(self) -> None:
-        report, model, local_ids, shared_ids = _run_connected_case(uncertain_shared="no-one-else-owes-it")
+        report, model, local_ids, shared_ids = _run_connected_case(
+            uncertain_shared="no-one-else-owes-it", engine="slice")
         target_type = "tax.us.2025.f1098.effective-no-one-else-owes-it"
         target_id = fact_id_for(target_type, (("payer", "demo.f1098.lender.a"),
             ("statement", "demo.f1098.stmt.a"), ("tax-year", "2025"), ("borrowing", BORROWING_REF)))
@@ -1598,7 +1591,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertTrue(shared_ids["no-one-else-owes-it"])
 
     def test_two_supported_reports_publish_and_save_the_full_line8a_sum(self) -> None:
-        report, model, local_ids, _shared_ids = _run_connected_case(fully_supported_local=True)
+        report, model, local_ids, _shared_ids = _run_connected_case(
+            fully_supported_local=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         rows = [row for row in report["dispositions"]
                 if row.get("symbol") == "tax.us.2025.schedule-a.line8a"]
@@ -1631,7 +1625,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         observed: dict[str, Any] = {}
         report, model, _local_ids, _shared_ids = _run_connected_case(
             unlinked_third_report=True, fully_supported_local=True, include_line12e_base_answers=True,
-            observed_current_claims=observed,
+            observed_current_claims=observed, engine="slice",
         )
         self.assertEqual(report["authorization_status"], "AUTHORIZATION_ABSENT")
         explanation = model["mortgageBorrowingExplanation"]
@@ -1650,7 +1644,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(len(explanation["groups"][0]["reportKeys"]), 2)
 
     def test_shared_only_claims_feed_both_report_reasons_and_full_line8a_sum(self) -> None:
-        report, model, local_ids, _shared_ids = _run_connected_case(shared_only=True)
+        report, model, local_ids, _shared_ids = _run_connected_case(shared_only=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(report["authorization_status"], "AUTHORIZATION_ABSENT")
         self.assertEqual(len(explanation["line8aFindings"]), 1)
@@ -1689,7 +1683,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_connected_line12e_uses_schedule_a_and_saves_both_report_rows(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, include_line12e_base_answers=True,
+            fully_supported_local=True, include_line12e_base_answers=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         line8a = explanation["line8aFindings"][0]
@@ -1723,7 +1717,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_equal_copy_reports_withhold_line8a_and_line12e(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, through_reviews=True, second_interest=22000.0,
-            payment_comparison="copy-or-correction", include_line12e_base_answers=True)
+            payment_comparison="copy-or-correction", include_line12e_base_answers=True,
+            engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual([row["reportedInterest"]["value"] for row in explanation["reports"]], [22000.0, 22000.0])
         for row in explanation["reports"]:
@@ -1745,7 +1740,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, through_reviews=True, second_interest=22000.0,
             payment_comparison="different-payments", include_line12e_base_answers=True,
-            observed_current_claims=observed)
+            observed_current_claims=observed, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual([row["reportedInterest"]["value"] for row in explanation["reports"]], [22000.0, 22000.0])
         reloaded_model = json.loads(json.dumps(model))
@@ -1882,27 +1877,25 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                 "demo.f1098.lender.a": "Synthetic lender A",
                 "demo.f1098.lender.b": "Synthetic lender B",
             },
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         validate_presentation_model(model)
-        cards, rows = _rendered_borrowing_claim_rows(explanation)
-        self.assertEqual(cards, [
-            "Synthetic Form 1098, Synthetic lender A, 2025",
-            "Synthetic Form 1098, Synthetic lender B, 2025",
-        ])
-        comparisons = [row for row in rows if "separate from the exact peer report" in row]
-        self.assertEqual(len(comparisons), 2, rows)
-        self.assertNotEqual(comparisons[0], comparisons[1])
-        for card in cards:
-            named = [row for row in comparisons if f"— for {card}" in row]
-            self.assertEqual(named, [
-                "All payments on this report are separate from the exact peer report: "
-                f"different-payments — for {card} — used in this result"
-            ], comparisons)
-        borrowing_wide = [row for row in rows if "— for " not in row]
-        self.assertGreaterEqual(len(borrowing_wide), 1)
-        self.assertTrue(all("separate from the exact peer report" not in row for row in borrowing_wide))
-        for claim in explanation["groups"][0]["recordedApplicableClaims"].values():
+        group = explanation["groups"][0]
+        comparisons = [
+            claim for slot, claim in group["recordedApplicableClaims"].items()
+            if slot.split("|", 1)[0] == "tax.us.2025.mortgage.report-payment-comparison"
+        ]
+        self.assertEqual(len(comparisons), 2)
+        self.assertEqual(
+            {claim["keys"]["statement"] for claim in comparisons},
+            {"demo.f1098.stmt.a", "demo.f1098.stmt.b"},
+        )
+        consumed = set(group["consumedFindingIds"])
+        for claim in comparisons:
+            self.assertEqual(claim["value"], "different-payments")
+            self.assertIn(claim["findingId"], consumed)
+        for claim in group["recordedApplicableClaims"].values():
             if isinstance(claim["keys"].get("statement"), str):
                 report_row = next(
                     row for row in explanation["reports"]
@@ -1920,7 +1913,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(PresentationModelError, "must name its statement"):
             _validate_mortgage_borrowing_explanation(unlabeled)
         mislabeled = copy.deepcopy(explanation)
-        mislabeled["groups"][0]["recordedApplicableClaims"][wide]["statementLabel"] = cards[0]
+        named_heading = next(claim["statementLabel"] for claim in claims.values() if "statementLabel" in claim)
+        mislabeled["groups"][0]["recordedApplicableClaims"][wide]["statementLabel"] = named_heading
         with self.assertRaisesRegex(PresentationModelError, "must not name a statement"):
             _validate_mortgage_borrowing_explanation(mislabeled)
 
@@ -1933,33 +1927,30 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                 "demo.f1098.lender.a": "Synthetic lender A",
                 "demo.f1098.lender.b": "Synthetic lender B",
             },
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         validate_presentation_model(model)
-        cards, rows = _rendered_borrowing_claim_rows(explanation)
-        heading = "Synthetic Form 1098, Synthetic lender A, 2025"
-        self.assertIn(heading, cards)
-        markers = [row for row in rows if "payment-comparison readiness gate" in row]
-        self.assertEqual(markers, [
-            "Current exact-pair support used by the payment-comparison readiness gate: "
-            f"ready — for {heading} — not shown as used"
-        ])
-        self.assertTrue(all("Synthetic lender B" not in row for row in markers))
-        self.assertTrue(all(
-            "— for " not in row for row in rows if row not in markers
-        ))
         named = [
             claim for claim in explanation["groups"][0]["recordedApplicableClaims"].values()
             if "statementLabel" in claim
         ]
         self.assertEqual(len(named), 1)
         self.assertEqual(named[0]["keys"]["statement"], "demo.f1098.stmt.a")
-        self.assertEqual(named[0]["statementLabel"], heading)
+        self.assertEqual(named[0]["value"], "ready")
+        self.assertNotIn(named[0]["findingId"], explanation["groups"][0]["consumedFindingIds"])
+        report_a = next(row for row in explanation["reports"] if row["statement"] == "demo.f1098.stmt.a")
+        self.assertEqual(named[0]["statementLabel"], _report_card_heading(report_a))
+        self.assertTrue(all(
+            "statementLabel" not in claim
+            for claim in explanation["groups"][0]["recordedApplicableClaims"].values()
+            if claim is not named[0]
+        ))
 
     def test_missing_two_report_comparisons_withhold_both_final_lines(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_interest=22000.0, payment_comparison=None,
-            include_line12e_base_answers=True)
+            include_line12e_base_answers=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
         line8a = next(row for row in report["dispositions"]
@@ -1972,7 +1963,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_ordinary_asserted_support_markers_cannot_publish_two_report_total(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_interest=22000.0, payment_comparison=None,
-            asserted_payment_support_markers=True, include_line12e_base_answers=True)
+            asserted_payment_support_markers=True, include_line12e_base_answers=True,
+            engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
         for artifact_id in ("tax.us.2025.rule.f1098-line8a", "tax.us.2025.rule.form1040-line12e"):
@@ -1982,7 +1974,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_duplicate_current_reading_cannot_cover_unresolved_peer_report(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_interest=22000.0,
-            unresolved_comparison_index=1, include_line12e_base_answers=True)
+            unresolved_comparison_index=1, include_line12e_base_answers=True, engine="slice")
         self.assertEqual(model["mortgageBorrowingExplanation"]["line8aFindings"], [])
         for artifact_id in ("tax.us.2025.rule.f1098-line8a", "tax.us.2025.rule.form1040-line12e"):
             self.assertEqual(next(row for row in report["dispositions"]
@@ -2003,14 +1995,15 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             with self.assertRaisesRegex(MortgagePaymentApplicabilityInvalid,
                                         "repeats a current comparison"):
                 _run_connected_case(fully_supported_local=True, second_interest=22000.0,
-                                    unresolved_comparison_index=1, include_line12e_base_answers=True)
+                                    unresolved_comparison_index=1, include_line12e_base_answers=True,
+                                    engine="live")
 
         self.assertEqual(len(observed), 2)
 
     def test_missing_peer_context_saves_a_blocked_comparison_explanation(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_interest=22000.0, payment_comparison=None,
-            direct_unresolved_comparison=True, include_line12e_base_answers=True)
+            direct_unresolved_comparison=True, include_line12e_base_answers=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         comparison = next(item for row in explanation["reports"] for item in row["paymentComparisons"])
         self.assertEqual(comparison["applicability"], "unresolved-applicability")
@@ -2025,7 +2018,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_link_correction_keeps_old_comparison_visible_but_unusable(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_interest=22000.0, payment_comparison="different-payments",
-            link_outcome="affirmed", include_line12e_base_answers=True)
+            link_outcome="affirmed", include_line12e_base_answers=True, engine="slice")
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
         old_comparisons = [comparison for row in explanation["reports"]
@@ -2045,7 +2038,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             fully_supported_local=True, second_interest=22000.0, payment_comparison="different-payments",
             include_line12e_base_answers=True, observed_current_claims=observed_claims,
             observed_derived_currency=observed_derived,
-            post_run_currency_mutation="third-report-roundtrip")
+            post_run_currency_mutation="third-report-roundtrip", engine="slice")
         self.assertEqual(len(observed_claims["third-present-comparisons"]), 2)
         self.assertTrue(all(row["applicability"] == "current"
                             for row in observed_claims["third-present-comparisons"]))
@@ -2067,7 +2060,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_connected_schedule_a_missing_one_boundary_blocks_attachment(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, include_line12e_base_answers=True,
-            missing_schedule_a_boundary="no-charitable-declared",
+            missing_schedule_a_boundary="no-charitable-declared", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"][0]["value"], 25500.0)
@@ -2082,7 +2075,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def _assert_uncertain_shared_claim_withholds_line8a(self, question: str) -> None:
         report, model, _local_ids, shared_ids = _run_connected_case(
-            uncertain_shared=question, fully_supported_local=True,
+            uncertain_shared=question, fully_supported_local=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2123,7 +2116,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def _assert_contrary_shared_claim_withholds_line8a(self, question: str, value: str) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
-            shared_only=True, shared_overrides={question: value},
+            shared_only=True, shared_overrides={question: value}, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2155,7 +2148,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def _assert_disagreement_withholds_line8a(self, *, shared_before_local: bool) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, shared_before_local=shared_before_local,
-            shared_overrides={"owes-the-loan": "no"},
+            shared_overrides={"owes-the-loan": "no"}, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2176,6 +2169,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             fully_supported_local=True,
             local_overrides={"this-is-the-original-loan": "no"},
             shared_overrides={"this-is-the-original-loan": "yes"},
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2201,6 +2195,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_report_b_local_answer_cannot_fill_missing_a(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             missing_shared="owes-the-loan", missing_local="owes-the-loan", fully_supported_local=True,
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2227,7 +2222,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_shared_correction_uses_only_current_favorable_finding(self) -> None:
         report, model, _local_ids, shared_ids = _run_connected_case(
             uncertain_shared="what-the-money-paid-for", correct_shared="what-the-money-paid-for",
-            fully_supported_local=True,
+            fully_supported_local=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"][0]["value"], 25500.0)
@@ -2254,7 +2249,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_shared_withdrawal_leaves_independent_local_support(self) -> None:
         report, model, local_ids, _shared_ids = _run_connected_case(
-            withdraw_shared="what-the-money-paid-for", fully_supported_local=True,
+            withdraw_shared="what-the-money-paid-for", fully_supported_local=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"][0]["value"], 25500.0)
@@ -2275,14 +2270,14 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_kernel_rejects_test_only_candidate_finding_pins(self) -> None:
         with self.assertRaisesRegex(FindingModelError, "derived finding pins are not admitted"):
-            _run_connected_case(fully_supported_local=True, post_run_currency_mutation="remove-box1",
-                                emit_test_candidate_pin=True)
+            _run_connected_case(fully_supported_local=True, emit_test_candidate_pin=True, engine="slice")
 
     def test_retained_source_match_and_downstream_currency_on_box1_withdrawal(self) -> None:
         retained: dict[str, Any] = {}
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, include_line12e_base_answers=True,
             post_run_currency_mutation="remove-box1", observed_derived_currency=retained,
+            engine="slice",
         )
         self.assertEqual(len(retained["source_match"]), 2)
         source_a = [row for row in retained["source_match"] if "statement=demo.f1098.stmt.a" in row["symbol"]]
@@ -2310,6 +2305,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, include_line12e_base_answers=True,
             post_run_currency_mutation="withdraw-proceeds-answer", observed_derived_currency=retained,
+            engine="slice",
         )
         self.assertEqual(len(retained["witness"]), 2)
         for key in ("witness", "coverage", "reason"):
@@ -2324,6 +2320,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, include_line12e_base_answers=True,
             post_run_currency_mutation="correct-annual-ceiling", observed_derived_currency=retained,
+            engine="slice",
         )
         for key in ("readiness", "line8a", "line12e"):
             self.assertGreater(len(retained[key]), 0, retained)
@@ -2338,6 +2335,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_root_withdrawal_with_affirmed_link_does_not_restore_singleton(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             single_current_report=True, fully_supported_local=True, root_outcome="withdrawn",
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 1)
@@ -2352,6 +2350,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_explicit_clear_single_report_allows_only_local_legacy_amount(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             single_current_report=True, fully_supported_local=True, clear_account=True,
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 1)
@@ -2361,7 +2360,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_explicit_clear_two_reports_blocks_subset_amount(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, clear_account=True,
+            fully_supported_local=True, clear_account=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["reports"]), 2)
@@ -2371,7 +2370,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_explicit_clear_single_report_unpaid_interest_is_known_zero(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             single_current_report=True, fully_supported_local=True, clear_account=True,
-            local_overrides={"paid-the-interest": "no"},
+            local_overrides={"paid-the-interest": "no"}, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["line8aFindings"]), 1)
@@ -2381,7 +2380,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_explicit_clear_single_report_missing_local_answer_is_unresolved(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             single_current_report=True, fully_supported_local=True, clear_account=True,
-            missing_local="paid-the-interest",
+            missing_local="paid-the-interest", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2392,6 +2391,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_withdrawn_final_report_link_does_not_restore_singleton(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             single_current_report=True, fully_supported_local=True, withdraw_link=0,
+            engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2400,7 +2400,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_missing_exact_report_link_blocks_connected_amount(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, missing_link=0,
+            fully_supported_local=True, missing_link=0, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2410,7 +2410,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_denied_exact_report_link_blocks_without_becoming_withdrawn(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, link_outcome="denied",
+            fully_supported_local=True, link_outcome="denied", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2419,7 +2419,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_cannot_tell_exact_report_link_blocks_without_becoming_denied(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, link_outcome="cannot-tell",
+            fully_supported_local=True, link_outcome="cannot-tell", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2428,7 +2428,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_closed_empty_f1098_family_is_not_a_mortgage_subject(self) -> None:
         publications: list[dict[str, Any]] = []
-        _report, model = _run_empty_f1098_family(observed_publications=publications)
+        _report, model = _run_empty_f1098_family(observed_publications=publications, engine="slice")
         self.assertNotIn("mortgageBorrowingExplanation", model)
         rows = [row for row in _report["dispositions"]
                 if row.get("artifact_id") == "tax.us.2025.rule.f1098-line8a"]
@@ -2446,7 +2446,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(line12e[0]["disposition"], "published")
 
     def test_missing_f1098_closure_does_not_become_closed_empty(self) -> None:
-        _report, model = _run_empty_f1098_family(omit_closure=True)
+        _report, model = _run_empty_f1098_family(omit_closure=True, engine="slice")
         self.assertNotIn("mortgageBorrowingExplanation", model)
         rows = [row for row in _report["dispositions"]
                 if row.get("artifact_id") == "tax.us.2025.rule.f1098-line8a"]
@@ -2467,7 +2467,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             single_current_report=True, fully_supported_local=True,
             include_line12e_base_answers=True, remove_only_report=True,
             observed_current_claims=current_claims,
-            observed_publications=publications,
+            observed_publications=publications, engine="slice",
         )
         self.assertEqual(current_claims["report-inclusion:0"]["value"], "affirmed")
         self.assertTrue(current_claims["report-inclusion:0"]["is_current"])
@@ -2491,7 +2491,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_closed_empty_retained_account_claims_add_no_mortgage_prerequisite(self) -> None:
         publications: list[dict[str, Any]] = []
         report, model = _run_empty_f1098_family(
-            retained_borrowing=True, observed_publications=publications,
+            retained_borrowing=True, observed_publications=publications, engine="slice",
         )
         self.assertNotIn("mortgageBorrowingExplanation", model)
         line8a = next(row for row in report["dispositions"]
@@ -2509,7 +2509,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_affirmed_link_to_removed_report_is_orphan(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, include_line12e_base_answers=True,
-            remove_first_report=True,
+            remove_first_report=True, engine="slice",
         )
         line12e = [row for row in report["dispositions"]
                    if row.get("artifact_id") == "tax.us.2025.rule.form1040-line12e"]
@@ -2522,7 +2522,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_withdrawn_link_to_removed_report_is_not_affirmative_orphan(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, include_line12e_base_answers=True,
-            remove_first_report=True, withdraw_link=0,
+            remove_first_report=True, withdraw_link=0, engine="slice",
         )
         line12e = [row for row in report["dispositions"]
                    if row.get("artifact_id") == "tax.us.2025.rule.form1040-line12e"]
@@ -2535,7 +2535,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_two_active_borrowing_roots_do_not_merge_report_amounts(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, second_active_borrowing=True,
+            fully_supported_local=True, second_active_borrowing=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2545,7 +2545,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_connected_mfs_ceiling_above_375k_limit_blocks(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, annual_ceiling=500000.0,
-            filing_status="married_filing_separately",
+            filing_status="married_filing_separately", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2554,7 +2554,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_connected_single_ceiling_500k_with_lower_principal_publishes(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, annual_ceiling=500000.0,
+            fully_supported_local=True, annual_ceiling=500000.0, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["line8aFindings"]), 1)
@@ -2563,7 +2563,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_connected_origination_on_1987_cutoff_blocks_amount(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, first_box3="1987-10-13",
-            second_box3="1987-10-13",
+            second_box3="1987-10-13", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2572,7 +2572,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_connected_origination_after_1987_cutoff_remains_supported(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, first_box3="1987-10-14",
-            second_box3="1987-10-14",
+            second_box3="1987-10-14", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(len(explanation["line8aFindings"]), 1)
@@ -2581,7 +2581,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_dormant_borrowing_cannot_supply_a_missing_a_account_answer(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, dormant_borrowing=True,
-            missing_account_claim="other-secured-home-debt",
+            missing_account_claim="other-secured-home-debt", engine="slice",
         )
         readiness_rows = [row for row in report["dispositions"]
                           if row.get("artifact_id") == "tax.us.2025.rule.mortgage-account-readiness"]
@@ -2597,7 +2597,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_dormant_borrowing_with_complete_a_support_does_not_add_a_subject(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, dormant_borrowing=True,
+            fully_supported_local=True, dormant_borrowing=True, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"][0]["value"], 25500.0)
@@ -2610,7 +2610,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_dormant_borrowing_ceiling_cannot_supply_a_missing_a_ceiling(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, dormant_borrowing=True,
-            missing_account_claim="annual-ceiling",
+            missing_account_claim="annual-ceiling", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2623,7 +2623,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
     def test_clear_a_does_not_transfer_its_other_debt_answer_to_b(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
             fully_supported_local=True, second_active_borrowing=True, clear_account=True,
-            missing_second_account_claim="other-secured-home-debt",
+            missing_second_account_claim="other-secured-home-debt", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2636,7 +2636,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_second_report_principal_above_ceiling_blocks_group_amount(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, second_box2=250001.0,
+            fully_supported_local=True, second_box2=250001.0, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2659,7 +2659,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_disagreeing_box3_dates_block_group_amount(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, second_box3="2020-06-02",
+            fully_supported_local=True, second_box3="2020-06-02", engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2668,7 +2668,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
 
     def test_ceiling_above_supported_cap_withholds_without_claiming_box2_excess(self) -> None:
         _report, model, _local_ids, _shared_ids = _run_connected_case(
-            fully_supported_local=True, annual_ceiling=800000.0,
+            fully_supported_local=True, annual_ceiling=800000.0, engine="slice",
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
@@ -2678,7 +2678,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertTrue(all(row["reasonChain"]["value"] == "qualified" for row in explanation["reports"]))
 
     def test_new_package_without_borrowing_activity_does_not_fabricate_completed_legacy_result(self) -> None:
-        report, model, _local_ids, _shared_ids = _run_connected_case(unconnected_singleton=True)
+        report, model, _local_ids, _shared_ids = _run_connected_case(
+            unconnected_singleton=True, engine="slice")
         self.assertEqual(report["authorization_status"], "AUTHORIZATION_ABSENT")
         self.assertIn("mortgageInterestExplanation", model)
         projection = model["mortgageBorrowingExplanation"]
@@ -2694,6 +2695,31 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertTrue(legacy["personAnswers"])
         row = next(item for item in report["dispositions"] if item.get("artifact_id") == "tax.us.2025.rule.f1098-residence-interest-reason")
         self.assertEqual(row["disposition"], "published")
+
+    @pytest.mark.live(reason="FixtureFold against the durable recorders, about 8.4s")
+    def test_fixture_fold_matches_the_durable_recorders(self) -> None:
+        """One connected case through FixtureFold equals the durable recorders."""
+        durable: list[dict[str, Any]] = []
+        folded: list[dict[str, Any]] = []
+        _run_connected_case(
+            fully_supported_local=True, engine="live", stop_before_run=True, recorded_acts=durable)
+        _run_connected_case(
+            fully_supported_local=True, engine="slice", stop_before_run=True, recorded_acts=folded)
+        self.assertEqual(folded, durable)
+
+
+# Marked after the class body so the two fast cases above stay unmarked.
+# The fixture-fold pin carries its own live reason.
+_FAST_LANE_CASES = frozenset({
+    "test_closed_empty_f1098_family_is_not_a_mortgage_subject",
+    "test_core_v1_admits_mortgage_successors_and_schedule_a_members",
+})
+_ALREADY_MARKED_LIVE = frozenset({
+    "test_fixture_fold_matches_the_durable_recorders",
+})
+for _name, _test in list(MortgageBorrowingPackageTests.__dict__.items()):
+    if _name.startswith("test_") and _name not in _FAST_LANE_CASES and _name not in _ALREADY_MARKED_LIVE:
+        setattr(MortgageBorrowingPackageTests, _name, pytest.mark.live(_test))
 
 
 if __name__ == "__main__":

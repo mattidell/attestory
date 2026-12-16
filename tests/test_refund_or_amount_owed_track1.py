@@ -29,6 +29,7 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.production_resolver import PublicationSurface
 from tests import core_v1
+from tests.helpers.return_act_builders import _finish as _finish
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "packages" / "content" / "tax" / "2025"
@@ -128,31 +129,6 @@ def _elective(finding_id: str, fact_id: str, value: object) -> dict[str, object]
 def _load(name: str) -> dict[str, Any]:
     """A content file by name; a removed version resolves to the current file."""
     return core_v1.load_content(name)
-
-
-def _finish(
-    acts: list[dict[str, object]],
-    *,
-    package_path: Path | None = None,
-    package_version: str | None = None,
-    release_path: Path | None = None,
-    release_version: str | None = None,
-    note: str,
-    withhold: tuple[str, ...] = (),
-) -> list[dict[str, object]]:
-    """``acts`` made runnable on the current core, with its adoption appended.
-
-    Stage 2A squashed the core to v1: the package and release arguments are
-    accepted for importers and ignored; the adoption is always the current
-    core's (``tests/core_v1.py``). A non-empty ``acts`` written for a removed
-    core is first upgraded and completed by
-    ``tests.helpers.current_core_upgrade.upgrade`` (``withhold`` names the
-    return-level answers the scenario leaves out on purpose).
-    """
-    del package_path, package_version, release_path, release_version
-    from tests.helpers.current_core_upgrade import finish
-
-    return cast(list[dict[str, object]], finish(acts, note=note, withhold=withhold, actor=USER))
 
 
 def _finish_v52(

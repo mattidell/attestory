@@ -35,7 +35,8 @@ from packages.tax.mortgage_borrowing_recording import (
     withdraw_mortgage_borrowing_claim_durably,
 )
 from packages.tax.mortgage_borrowing_review import prepare_mortgage_borrowing_review
-from tests.test_f1098_statement_review import BASE_ANSWERS, USER, _append_seed, _evidence_ids
+from tests.helpers.mortgage_seed import append_minimal_f1098_seed
+from tests.test_f1098_statement_review import BASE_ANSWERS, USER, _evidence_ids
 
 KEYS_A = {"payer": "demo.f1098.lender.a", "statement": "demo.f1098.stmt.a", "tax-year": "2025"}
 KEYS_B = {"payer": "demo.f1098.lender.b", "statement": "demo.f1098.stmt.b", "tax-year": "2025"}
@@ -66,14 +67,14 @@ def _bundle_count(acts: list[dict[str, Any]] | tuple[dict[str, Any], ...], bundl
     )
 
 
-@pytest.mark.live(reason="durable Form 1098 and mortgage recording over a synthetic workspace exceeds the fast-lane budget")
+@pytest.mark.live(reason="durable Form 1098 recording, slowest local call 0.10s")
 class F1098ProjectionReuseTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = TemporaryDirectory(prefix="f1098-projection-reuse-")
         self.addCleanup(self.temp.cleanup)
         self.registry = tax_registry()
         self.log = ActLog(Path(self.temp.name) / "workspace", self.registry)
-        _append_seed(self.log)
+        append_minimal_f1098_seed(self.log)
 
     def _answer(self, question: str, answer: str, suffix: str) -> dict[str, Any]:
         return answer_f1098_statement_answer_durably(
@@ -224,14 +225,14 @@ class F1098ProjectionReuseTests(unittest.TestCase):
         self.assertEqual(len(result["finding_ids"]), 9)
 
 
-@pytest.mark.live(reason="durable mortgage review and comparison recording over a synthetic workspace exceeds the fast-lane budget")
+@pytest.mark.live(reason="durable mortgage review recording, slowest local call 0.14s")
 class MortgageProjectionReuseTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = TemporaryDirectory(prefix="mortgage-projection-reuse-")
         self.addCleanup(self.temp.cleanup)
         self.registry = tax_registry()
         self.log = ActLog(Path(self.temp.name) / "workspace", self.registry)
-        _append_seed(self.log, second_interest=5000)
+        append_minimal_f1098_seed(self.log, second_interest=5000)
         load_mortgage_borrowing_bundle(self.registry)
         self.actor = USER
         self.borrowing_a = "demo.mortgage.reuse.a"
