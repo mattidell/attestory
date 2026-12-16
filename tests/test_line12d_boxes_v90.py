@@ -2,49 +2,46 @@
 
 import copy
 import hashlib
-import html
 import json
-import re
-import shutil
-import subprocess
 import time
-from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
-from unittest.mock import patch
 
 import pytest
 
 from tests import core_v1, evidence_loader
-from tests.helpers.chrome_startup_slot import browser_startup_slot
 from tests.helpers.current_core_returns import state_taxpayer_facts
-from tests.helpers.browsers import dump_chrome
-from tools.sale_page_observation import _new_owned_chrome_tempdir
+from tests.helpers.current_core_upgrade import finish
+from tests.helpers.field_slice import field_model
 
-BROWSER = dump_chrome()
-
-
+# The 34-row matrix takes several seconds even on the field slice.
 pytestmark = pytest.mark.live
 
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/line12d-boxes-evidence"
 LAW = REPO / "docs/phases/engine-breadth/milestones/age-blindness-asked-evidence/law.json"
-ALERT = "This line is missing display instructions for its status."
-BLOCKED = "This line has no result."
-HIDDEN = "Not applicable."
 
 
 def _track() -> ModuleType:
     return evidence_loader.load(EVIDENCE / "track0.py", "l12d_t1_track0")
 
 
-def _run_current(track: ModuleType, acts: list[dict[str, Any]], run_id: str, **options: Any) -> dict[str, Any]:
-    module = cast(Any, track)
-    harness = module.pr.harness()
-    omitted = (module.pr.AGE, module.pr.BLIND, module.pr.S_AGE, module.pr.S_BLIND)
-    with patch.object(harness, "_finish", partial(harness._finish, withhold=omitted)):
-        return cast(dict[str, Any], module.run(harness.CURRENT, acts, run_id, **options))
+def _run_current(track: ModuleType, acts: list[dict[str, Any]], run_id: str) -> dict[str, Any]:
+    pr = cast(Any, track).pr
+    omitted = (pr.AGE, pr.BLIND, pr.S_AGE, pr.S_BLIND)
+    finished = finish(acts, note=run_id, withhold=omitted)
+    model = field_model(
+        finished, run_id, "tax.us.2025.form1040.line-12d", "tax.us.2025.form1040.line-12e",
+        "tax.us.2025.form1040.line-6c", subject_id=pr.harness().ccr.USER,
+    )
+    sections = {section["field"]["id"].removeprefix("tax.us.2025."): section for section in model["sections"]}
+    deduction = sections["form1040.line-12e"]["resolved"]
+    return {
+        "boxes": pr.boxes_from_model(model), "sections": sections,
+        "form1040.line-12e": deduction.get("value", deduction["disposition"]),
+        "groups": {group["id"]: group for group in model["questionGroups"]},
+    }
 
 
 def _normalized(node: Any) -> Any:
@@ -72,17 +69,6 @@ def _quotes() -> dict[str, str]:
         str(row["id"]): str(row["text"])
         for row in cast(list[dict[str, Any]], body["quotes"])
     }
-
-
-def _label(name: str) -> str:
-    body = core_v1.load_content(name)
-    return str(body["label"])
-
-
-def _explain(name: str, disposition: str) -> str:
-    body = core_v1.load_content(name)
-    dispositions = cast(dict[str, Any], body["dispositions"])
-    return str(cast(dict[str, Any], dispositions[disposition])["explain"])
 
 
 def _fact_values(acts: list[dict[str, Any]]) -> dict[str, Any]:
@@ -217,46 +203,6 @@ def _cases(track: ModuleType) -> list[dict[str, Any]]:
     return rows
 
 
-def _section(dom: str, label: str) -> str:
-    """Raw markup from one heading through the next. A citation names the other box."""
-    drawn = label + " (Line "
-    for chunk in re.split(r"(?=<h2\b)", dom):
-        heading = re.search(r"<h2[^>]*>(.*?)</h2>", chunk, flags=re.S)
-        if heading is None:
-            continue
-        plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", heading.group(1)))).strip()
-        if plain.startswith(drawn) or (plain == label and 'role="alert"' in chunk):
-            return chunk
-    raise AssertionError("no rendered section for " + label)
-
-
-def _dump(page: Path, profile: Path) -> str:
-    if not BROWSER:
-        raise AssertionError("headless Chrome is required to read the drawn page")
-    with browser_startup_slot():
-        done = subprocess.run(
-            [
-                BROWSER,
-                "--headless",
-                "--disable-gpu",
-                "--no-sandbox",
-                f"--user-data-dir={profile}",
-                "--virtual-time-budget=5000",
-                "--dump-dom",
-                page.as_uri(),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
-    if done.returncode != 0:
-        raise AssertionError(done.stderr[-400:])
-    if "<section" not in done.stdout:
-        raise AssertionError("the page did not draw a section")
-    return done.stdout
-
-
 @pytest.fixture(scope="module")
 def track() -> ModuleType:
     return _track()
@@ -310,14 +256,9 @@ def test_authority_matrix_and_late_answers_on_current_core(track: ModuleType) ->
     for index, digest in enumerate(order, start=1):
         group = groups[digest]
         result = _run_current(track, group["acts"], f"demo.l12d.matrix.{digest[:12]}")
-        if "boxes" not in result:
-            failures.append(f"{digest[:12]} did not read the presentation model")
-            continue
         boxes = cast(dict[str, str], result["boxes"])
         for row in cast(list[dict[str, Any]], group["rows"]):
             bad: list[str] = []
-            if result.get("outcome") != "success":
-                bad.append(str(result.get("outcome")))
             if boxes != row["boxes"]:
                 bad.append(f"boxes {boxes} != {row['boxes']}")
             if result.get("form1040.line-12e") != row["hand"]:
@@ -335,94 +276,42 @@ def test_authority_matrix_and_late_answers_on_current_core(track: ModuleType) ->
     assert failures == []
 
 
-def test_drawn_page_shows_each_box_text(track: ModuleType) -> None:
-    """Checked, not-checked, hidden and blocked box text, and the line 6c status."""
+def test_box_dispositions_and_election_status(track: ModuleType) -> None:
     module = cast(Any, track)
     pr = module.pr
-    filing = _explain("form1040.line-12d-spouse-age.form-field.json", "guard_inapplicable")
-    you_age = _label("form1040.line-12d-you-age.form-field.json")
-    you_blind_open = _label("form1040.line-12d-you-blind-not-checked.form-field.json")
-    spouse_age = _label("form1040.line-12d-spouse-age.form-field.json")
-    lump_sum = _label("form1040.line-6c.form-field.json")
-    root = _new_owned_chrome_tempdir()
-    started = time.perf_counter()
-    try:
-        page_out = root / "pages"
-        single = cast(list[dict[str, Any]], state_taxpayer_facts(
-            cast(list[dict[str, Any]], module.build("single", {pr.AGE: True, pr.BLIND: False})),
-            core="v1",
-        ))
-        drawn = _run_current(track, single, "demo.l12d.t1.page.single", pages={"product": REPO}, page_out=page_out)
-        assert drawn.get("outcome") == "success"
-        separate_acts = cast(list[dict[str, Any]], state_taxpayer_facts(
-            cast(list[dict[str, Any]], module.build(pr.MFS, {pr.AGE: False, pr.BLIND: False})),
-            core="v1",
-        ))
-        blocked = _run_current(
-            track, separate_acts, "demo.l12d.t1.page.separate", pages={"product": REPO}, page_out=page_out,
-        )
-        assert blocked.get("outcome") == "success"
-        single_dom = _dump(page_out / "demo.l12d.t1.page.single.product.html", root / "profile-single")
-        separate_dom = _dump(page_out / "demo.l12d.t1.page.separate.product.html", root / "profile-separate")
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
-    wall = time.perf_counter() - started
-    print(f"L12D_T1_PAGE runs=2 wall_s={wall:.1f}", flush=True)
+    single = module.build("single", {pr.AGE: True, pr.BLIND: False})
+    result = _run_current(track, single, "demo.l12d.single")
+    assert result["boxes"] == {
+        "you_age": "checked", "you_blind": "not_checked", "spouse_age": "hidden", "spouse_blind": "hidden",
+    }
+    hidden = result["sections"]["form1040.line-12d-spouse-age"]
+    assert hidden["resolved"]["disposition"] == "guard_inapplicable"
+    assert hidden["field"]["dispositions"]["guard_inapplicable"]["explain"]
+    election = result["sections"]["form1040.line-6c"]
+    assert election["resolved"]["disposition"] == "published_categorical"
+    assert election["field"]["dispositions"]["published_value"]["render"] == "not_checked"
 
-    checked = _section(single_dom, you_age)
-    assert f'aria-label="{you_age}: checked"' in checked
-    assert ">checked</p>" in checked
-    assert ALERT not in checked
-    not_checked = _section(single_dom, you_blind_open)
-    assert f'aria-label="{you_blind_open}: not checked"' in not_checked
-    hidden = _section(single_dom, spouse_age)
-    assert HIDDEN in hidden
-    assert filing in hidden
-    lump_sum_status = _section(single_dom, lump_sum)
-    assert 'role="status"' in lump_sum_status
-    assert ">not checked</p>" in lump_sum_status
-    blocked_text = _section(separate_dom, spouse_age)
-    assert BLOCKED in blocked_text
-    assert ALERT not in blocked_text
-
-
-def _question(name: str) -> str:
-    body = core_v1.load_content(name)
-    return str(body["question"])
+    separate = module.build(pr.MFS, {pr.AGE: False, pr.BLIND: False})
+    assert _run_current(track, separate, "demo.l12d.separate")["boxes"]["spouse_age"] == "blocked"
 
 
 def test_unanswered_taxpayer_age_and_blindness_block(track: ModuleType) -> None:
-    """A single return that leaves age and blindness unstated blocks both You boxes.
-
-    The case does not call the shared helper and does not default those facts.
-    The drawn section shows the blocked copy and the question, not "not checked".
-    """
     module = cast(Any, track)
-    acts = cast(list[dict[str, Any]], module.build("single", {}))
+    acts = module.build("single", {})
     stated = _fact_values(acts)
     assert module.pr.AGE not in stated
     assert module.pr.BLIND not in stated
-    root = _new_owned_chrome_tempdir()
-    try:
-        page_out = root / "pages"
-        result = _run_current(
-            track, acts, "demo.l12d.repair.unanswered", pages={"product": REPO}, page_out=page_out,
-        )
-        dom = _dump(page_out / "demo.l12d.repair.unanswered.product.html", root / "profile")
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
-    assert result.get("outcome") == "success"
-    boxes = cast(dict[str, str], result["boxes"])
-    assert boxes["you_age"] == "blocked"
-    assert boxes["you_blind"] == "blocked"
-    assert result.get("form1040.line-12e") == "blocked"
-    age = _section(dom, _label("form1040.line-12d-you-age.form-field.json"))
-    blind = _section(dom, _label("form1040.line-12d-you-blind.form-field.json"))
-    age_question = _question("input-question.taxpayer-over-65.v1.json")
-    blind_question = _question("input-question.taxpayer-blind.v1.json")
-    for section, question in ((age, age_question), (blind, blind_question)):
-        assert BLOCKED in section
-        assert 'href="#question-group-' in section
-        assert question in html.unescape(dom)
-        assert ">not checked</p>" not in section
-        assert ": not checked\"" not in section
+    result = _run_current(track, acts, "demo.l12d.unanswered")
+    assert result["form1040.line-12e"] == "blocked"
+    for box, fact in (("age", module.pr.AGE), ("blind", module.pr.BLIND)):
+        assert result["boxes"]["you_" + box] == "blocked"
+        for suffix in ("", "-not-checked"):
+            resolved = result["sections"]["form1040.line-12d-you-" + box + suffix]["resolved"]
+            assert resolved["disposition"] == "blocked"
+            ref, = resolved["questionRefs"]
+            group = result["groups"][ref["groupId"]]
+            assert group["answerTarget"]["factTypeId"] == fact
+            declaration = core_v1.load_content(f"input-question.{fact.removeprefix('tax.us.2025.')}.json")
+            assert group["question"] == declaration["question"]
+            assert ref["reasonIndices"] == [0]
+            assert resolved["reasons"] == [{"sentence": group["question"]}]

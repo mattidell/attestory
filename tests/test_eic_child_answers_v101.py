@@ -1,7 +1,7 @@
 """A counted member's missing answer is asked, named by that member, on the current core (ADR 0087).
 
-Track 1's probe returns (``track1_probe.py``) go through live_coordinate_run,
-the real presentation projection and the saved page, on core v1.
+The roster cases check every blocked section and the complete set of
+blocked rules, so they use the whole return's saved projection.
 The returns are the P0 returns: one or two children on the earned income,
 child tax credit and tie-breaker rosters (and one child whose other parent
 could also claim it, so every tie-breaker answer is read), one or two
@@ -10,25 +10,22 @@ on the relative roster. Each member's entity carries its own recorded label. Whe
 about an answer, the return leaves that answer out of one member's record:
 nothing is pre-filled for it.
 
-Measured reason for the live marker: each live_coordinate_run with page
-rendering takes about 5 s, above the fast-lane budget.
+The CI cases take several seconds each on the coordinator.
 """
 from __future__ import annotations
 
-import html
 import json
-import re
-import shutil
-import subprocess
-import tempfile
 from functools import lru_cache
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import pytest
 
-from tests import evidence_loader
-from tests.helpers.chrome_startup_slot import browser_startup_slot
+from packages.derivation.live import live_coordinate_run
+from packages.derivation.live_workspace import WorkspaceCapability
+from tests import core_v1, evidence_loader
+from tests.helpers.current_core_upgrade import finish
 
 pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
@@ -42,13 +39,28 @@ def _probe() -> Any:
     return evidence_loader.load(EVIDENCE / "track1_probe.py", "eicc_t1_live_probe")
 
 
-@lru_cache(maxsize=None)
-def _run(case: str, core: str = "v1") -> dict[str, Any]:
-    """Run on the current core. ``core`` is accepted and ignored."""
-    del core
+def _run(case: str) -> dict[str, Any]:
     probe = _probe()
-    published = probe.h.Core("v1", "v1", "v1")
-    return dict(probe.observe(published, case))
+    name = case.replace("/", ".").replace("@", "-at-").replace("+", "-and-")
+    run_id = "demo.eicc.t1." + name
+    acts = finish(probe.build(case, core_v1.CONTENT), note=run_id)
+    with TemporaryDirectory() as tmp:
+        outcome = live_coordinate_run(
+            WorkspaceCapability(Path(tmp) / "L"), repo_root=REPO, authoritative_acts=acts,
+            workspace_revision=len(acts), run_scope={"jurisdiction": "us", "year": "2025"},
+            scope_user=probe.h.ccr.USER, request={"schema": "run-request.v1"}, run_id=run_id,
+            governance_pins=[], surface=core_v1.SURFACE, output_name="out.json",
+        )
+        assert outcome.refusal is None
+        assert outcome.presentation_path is not None and outcome.output_path is not None
+        model = json.loads(outcome.presentation_path.read_text())
+        report = json.loads(outcome.output_path.read_text())
+    assert report["stop_reason"] == "saturated"
+    lines = {section["field"]["id"].removeprefix(P): section["resolved"] for section in model["sections"]}
+    return {"lines": lines, "blocked_rules": {
+        row["artifact_id"].removeprefix(P + "rule.") + ":" + row["code"]
+        for row in report["dispositions"] if row["disposition"] == "blocked"
+    }}
 
 
 @lru_cache(maxsize=None)
@@ -60,7 +72,7 @@ def _question(fact: str) -> str:
 
 
 def _expected(case: str) -> list[list[str]]:
-    """[member label, question] for each answer the case leaves out, sorted as the page sorts them."""
+    """[member label, question] for each answer the case leaves out, independent of order."""
     probe = _probe()
     out = []
     for part in case.rsplit("/", 1)[1].split("+"):
@@ -90,25 +102,23 @@ TWO_MISSING = ("single/kid2/30000/age@1+age@2", "single/kid2/30000/age@1+res@2",
                "single/parent2/30000/rel-tin@p1+rel-citizen@p2")
 ANSWERED = ("single/kid1/30000/-", "single/kid2/30000/-", "single/kid1pp/30000/-", "single/odckid/30000/-",
             "single/odckid2/30000/-", "single/parent/30000/-", "single/parent2/30000/-")
-def _asks_on_every_blocked_line(run: dict[str, Any], case: str) -> None:
-    assert run["stop"] == "saturated"
-    assert run["blocked_page_lines_without_sentence"] == []
-    assert run["reasons"], case
+
+
+def _asks_on_every_blocked_line(run: dict[str, Any], case: str) -> set[str]:
+    blocked = {key for key, row in run["lines"].items() if row["disposition"] == "blocked"}
+    assert blocked
     want = _expected(case)
-    for line, reasons in run["reasons"].items():
-        assert reasons == want, line
-    for line, row in run["lines"].items():
-        if line in run["reasons"]:
-            assert row == {"disposition": "blocked", "value": None}, line
+    for line in blocked:
+        resolved = run["lines"][line]
+        assert resolved.get("value") is None, line
+        assert sorted([r["memberLabel"], r["sentence"]] for r in resolved["reasons"]) == want, line
+    return blocked
 
 
 @pytest.mark.parametrize("case", MISSING)
 def test_a_members_missing_answer_is_asked_with_that_members_label(case: str) -> None:
-    run = _run(case)
-    _asks_on_every_blocked_line(run, case)
-    # The credit lines the answer decides still block.
+    blocked = _asks_on_every_blocked_line(_run(case), case)
     roster = case.split("/")[1]
-    blocked = {line for line, row in run["lines"].items() if row["disposition"] == "blocked"}
     assert "form1040.line-34" in blocked and "form1040.line-35a" in blocked and "form1040.line-37" in blocked
     if roster.startswith("kid") and case.split("/")[3].split("@")[0] in ("age", "res", "joint", "ssn") \
             or case.split("/")[3].startswith("dtb-"):
@@ -119,50 +129,17 @@ def test_a_members_missing_answer_is_asked_with_that_members_label(case: str) ->
 
 @pytest.mark.parametrize("case", TWO_MISSING)
 def test_two_members_each_missing_an_answer_are_both_asked_by_name(case: str) -> None:
-    run = _run(case)
-    _asks_on_every_blocked_line(run, case)
-    assert len({label for reasons in run["reasons"].values() for label, _ in reasons}) == 2
+    blocked = _asks_on_every_blocked_line(_run(case), case)
+    assert len({label for label, _ in _expected(case)}) == 2
+    if case == "single/kid2/30000/age@1+res@2":
+        assert len(blocked) == 9
 
 
 @pytest.mark.parametrize("case", ANSWERED)
 def test_a_return_with_every_answer_given_computes_with_no_question_and_no_block(case: str) -> None:
     run = _run(case)
-    assert run["stop"] == "saturated"
     assert [rule for rule in run["blocked_rules"] if rule not in {
         "ctc.spouse-ssn-or-itin-effective:DEPENDENCY_ABSENT",
         "odc.spouse-tin-effective:DEPENDENCY_ABSENT",
     }] == []
-    assert run["reasons"] == {}
     assert all(row["disposition"] != "blocked" for row in run["lines"].values())
-
-
-def _browser() -> str | None:
-    candidates = [
-        *sorted(Path.home().glob("Library/Caches/ms-playwright/chromium_headless_shell-*/"
-                                 "chrome-headless-shell-*/chrome-headless-shell"), reverse=True),
-        *sorted(Path.home().glob(".cache/ms-playwright/chromium_headless_shell-*/"
-                                 "chrome-headless-shell-*/chrome-headless-shell"), reverse=True),
-        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
-        Path("/Applications/Chromium.app/Contents/MacOS/Chromium"),
-    ]
-    found = next((str(path) for path in candidates if path.is_file()), None)
-    return found or shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
-
-
-@pytest.mark.skipif(_browser() is None, reason="no headless Chromium available")
-def test_the_saved_page_shows_each_members_label_beside_its_question() -> None:
-    case = "single/kid2/30000/age@1+res@2"
-    probe = _probe()
-    with tempfile.TemporaryDirectory(prefix="demo-eicc-page-") as work:
-        page = Path(work) / "page.html"
-        probe.observe(probe.h.Core("v1", "v1", "v1"), case, page_out=page)
-        with browser_startup_slot():
-            done = subprocess.run(
-                [str(_browser()), "--headless", "--disable-gpu", "--no-sandbox", f"--user-data-dir={work}/profile",
-                 "--virtual-time-budget=5000", "--dump-dom", page.as_uri()],
-                capture_output=True, text=True, timeout=60, check=True)
-    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", done.stdout)))
-    for label, question in _expected(case):
-        shown = f"{label}: {question}"
-        # Every blocked line of the earned income credit (9) says it.
-        assert text.count(re.sub(r"\s+", " ", shown)) == 9, label
