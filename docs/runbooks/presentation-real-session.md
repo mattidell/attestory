@@ -443,9 +443,9 @@ the repository.**
   cardinality of your real fact set. Nothing public bounds it, so the count is
   live content stated numerically.
 - "nine sections rendered" — legal but pointless, and best avoided. The page's
-  section set is fixed repository content — the same nine 1040 lines pinned in
-  `tools/presentation_harness/examples/manifests/citation-walk-production-shaped.v1.json`
-  — so this number is already public and reveals nothing about you. It leaks
+  section set is fixed repository content (the 1040 lines the presentation
+  projection in `packages/derivation/presentation_projection.py` draws), so
+  this number is already public and reveals nothing about you. It leaks
   rendering mechanics, not tax values. Saying "not every section rendered"
   instead is **not** safer: it conveys nearly the same bound against the same
   public set. Prefer "a section failed to render" because it is the fact you

@@ -23,7 +23,7 @@ from packages.derivation.live_viewing import (
     ViewingReason,
 )
 from packages.derivation.live_workspace import WorkspaceCapability
-from tools import generate_presentation_l2_golden as golden
+from tests.helpers import production_shaped_run
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -65,14 +65,14 @@ def _open(root: Path, *, probes: PreflightProbes, vehicle: Any, repo_root: Path 
         WorkspaceCapability(root / "L"),
         probes=probes,
         repo_root=repo_root,
-        authoritative_acts=golden.canonical_acts(),
-        workspace_revision=len(golden.canonical_acts()),
-        run_scope=golden.SCOPE,
-        scope_user=golden.USER,
+        authoritative_acts=production_shaped_run.canonical_acts(),
+        workspace_revision=len(production_shaped_run.canonical_acts()),
+        run_scope=production_shaped_run.SCOPE,
+        scope_user=production_shaped_run.USER,
         request={"schema": "run-request.v1"},
         run_id="demo.presentation-live-session",
         governance_pins=[],
-        surface=golden._surface(),
+        surface=production_shaped_run._surface(),
         output_name="demo.presentation-live-session.json",
         chrome_executable=_browser(root),
         launch_timeout_seconds=0.2,

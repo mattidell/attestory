@@ -29,9 +29,6 @@ import tests.test_tax_on_taxable_income_track1 as track1
 pytestmark = pytest.mark.live  # Full core v1 live_coordinate_run exceeds the 3s fast-lane budget.
 
 ROOT = Path(__file__).resolve().parents[1]
-PRESENTATION = ROOT / "packages" / "sample_data" / "tax_on_taxable_income" / "presentation"
-P1_GOLDEN = PRESENTATION / "w2-only-single.presentation-model.v1.json"
-P2_GOLDEN = PRESENTATION / "qdcg-straddle.presentation-model.v1.json"
 RUN_P1 = "demo.toti.presentation.p1"
 RUN_P2 = "demo.toti.presentation.p2"
 PACKAGE_ID = "tax.us.2025.package.core-calculations"
@@ -138,12 +135,6 @@ def _line16_finding(model: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(finding, dict):
         raise AssertionError("line 16 has no saved finding")
     return finding
-
-
-def _load_golden(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
 
 
 def _nodes(root: ExplanationNode) -> list[ExplanationNode]:

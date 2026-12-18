@@ -2,8 +2,8 @@
 
 Covers the internal presentation projector (``packages/derivation/
 presentation_projection.py``), its wiring into ``live_coordinate_run``
-(``packages/derivation/live.py``), and the production-shaped golden generator
-(``tools/generate_presentation_l2_golden.py``): deterministic regeneration,
+(``packages/derivation/live.py``), and the production-shaped run
+(``tests/helpers/production_shaped_run.py``): deterministic regeneration,
 strict validation, coordinator-only construction, existing-result
 compatibility, ``LiveWorkspace`` confinement, and the named fail-closed
 rejections (missing/ambiguous joins, unknown dispositions, invalid numeric
@@ -35,7 +35,7 @@ from packages.derivation.production_resolver import PublicationSurface, Refusal
 from packages.derivation.runner import Publication
 from packages.kernel.findings import EvidenceLifecycle, FindingState
 from tests import core_v1
-from tools import generate_presentation_l2_golden as golden
+from tests.helpers import production_shaped_run
 from tests.helpers.live_run_probes import failing_presentation
 
 REPO = Path(__file__).resolve().parent.parent
@@ -346,23 +346,26 @@ class ValidatorStrictness(unittest.TestCase):
 
 
 @pytest.mark.live
-class GoldenRegeneration(unittest.TestCase):
-    def test_regeneration_is_deterministic(self) -> None:
-        first = golden.regenerate()
-        second = golden.regenerate()
+class ProductionShapedRun(unittest.TestCase):
+    def test_regeneration_is_deterministic_valid_and_has_no_local_path(self) -> None:
+        first = production_shaped_run.run_model()
+        second = production_shaped_run.run_model()
         self.assertEqual(first, second)
-
-    def test_committed_golden_matches_the_generator_byte_for_byte(self) -> None:
-        regenerated = json.dumps(golden.regenerate(), indent=2, sort_keys=True) + "\n"
-        committed = golden.GOLDEN_PATH.read_text("utf-8")
-        self.assertEqual(committed, regenerated, "commit tools/generate_presentation_l2_golden.py's output after any change")
-
-    def test_committed_golden_is_strictly_valid(self) -> None:
-        model = json.loads(golden.GOLDEN_PATH.read_text("utf-8"))
-        validate_presentation_model(model)  # must not raise
-
-    def test_committed_golden_has_no_absolute_local_path(self) -> None:
-        body = golden.GOLDEN_PATH.read_text("utf-8")
+        validate_presentation_model(first)  # must not raise
+        # Wages 90,000, taxable interest 1,234 and dividends 2,000 (600
+        # qualified): total income 93,234, less the 15,750 standard
+        # deduction, gives taxable income 77,484 and tax 11,917.
+        values = {
+            s["id"]: s["resolved"].get("value")
+            for s in first["sections"] if s["resolved"].get("disposition") == "published_value"
+        }
+        self.assertEqual(
+            {line: values.get(line) for line in ("line-1a", "line-2b", "line-3a", "line-3b", "line-9",
+                                                 "line-11a", "line-12e", "line-15", "line-16", "line-24")},
+            {"line-1a": 90000, "line-2b": 1234, "line-3a": 600, "line-3b": 2000, "line-9": 93234,
+             "line-11a": 93234, "line-12e": 15750, "line-15": 77484, "line-16": 11917, "line-24": 11917},
+        )
+        body = json.dumps(first)
         self.assertNotIn(str(REPO), body)
         self.assertNotIn("/Users/", body)
         self.assertNotIn("/home/", body)
@@ -376,12 +379,12 @@ class CoordinatorIntegration(unittest.TestCase):
         the run/stop_reason/dispositions shape -- a reader of this file, not
         only the in-memory ``LiveCoordinatorOutcome``, must be able to
         recover the resolved standing authorization."""
-        acts = golden.canonical_acts()
+        acts = production_shaped_run.canonical_acts()
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             result = live_coordinate_run(
                 WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
-                workspace_revision=len(acts), run_scope=golden.SCOPE, scope_user=USER,
+                workspace_revision=len(acts), run_scope=production_shaped_run.SCOPE, scope_user=USER,
                 request={"schema": "run-request.v1"}, run_id="demo.presentation-l2.test", governance_pins=[],
                 surface=_surface(), output_name="out.json",
             )
@@ -423,14 +426,14 @@ class CoordinatorIntegration(unittest.TestCase):
         ``live_coordinate_run`` (not only a direct ``build_presentation_model``
         call) must propagate unchanged while leaving neither the reserved
         result nor the reserved presentation artifact behind."""
-        acts = golden.canonical_acts()
+        acts = production_shaped_run.canonical_acts()
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             with failing_presentation(PresentationModelError("synthetic projector rejection")):
                 with self.assertRaises(PresentationModelError):
                     live_coordinate_run(
                         WorkspaceCapability(root / "L"), repo_root=REPO, authoritative_acts=acts,
-                        workspace_revision=len(acts), run_scope=golden.SCOPE, scope_user=USER,
+                        workspace_revision=len(acts), run_scope=production_shaped_run.SCOPE, scope_user=USER,
                         request={"schema": "run-request.v1"}, run_id="demo.presentation-l2.rejection",
                         governance_pins=[], surface=_surface(), output_name="rejected.json",
                     )

@@ -269,8 +269,6 @@ class ClosureAndScheduleBCases(unittest.TestCase):
 class PresentationContainment(unittest.TestCase):
     def test_k1_n13_non_numeric_k1_section_is_redacted_without_sibling_loss(self) -> None:
         """K1-N13: existing per-section renderer contains malformed numeric data."""
-        from tools.generate_k1_interest_breadth_goldens import MALFORMED_TARGET
-
         _, model = _run(_k1_acts(k1_values=[80]), "demo.k1.n13")
         malformed = copy.deepcopy(model)
         _section(malformed, "line-2b")["resolved"]["value"] = "rejected-k1-value"
@@ -279,9 +277,6 @@ class PresentationContainment(unittest.TestCase):
         self.assertIn('throw new SectionError("invalid-numeric-value")', renderer)
         self.assertIn("function renderSafely", renderer)
         self.assertIn("for (const section of FIXTURE.sections || [])", renderer)
-        committed = json.loads(MALFORMED_TARGET.read_text("utf-8"))
-        self.assertEqual(_section(committed, "line-2b")["resolved"]["value"], "rejected-k1-value")
-        self.assertIsInstance(_section(committed, "line-9")["resolved"]["value"], (int, float))
 
     def test_current_projection_is_deterministic(self) -> None:
         acts = _k1_acts(k1_values=[80], box1_interest=1000)
