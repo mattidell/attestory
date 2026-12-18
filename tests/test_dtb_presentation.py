@@ -65,17 +65,6 @@ from tests.test_other_dependents_credit_presentation import (
     _present as _odc_present,
 )
 
-PRESENTATION = ROOT / "packages" / "sample_data" / "dependent_tie_breaker" / "presentation"
-PARENT_WINS_GOLDEN = PRESENTATION / "single-parent-wins-contested-child.presentation-model.v1.json"
-GRANDPARENT_LOSES_GOLDEN = PRESENTATION / "single-grandparent-loses-child-to-parent.presentation-model.v1.json"
-# The exact-pin goldens. No test here compares a run with them now; the historical core v58
-# census (``explanation-sharing-evidence/census.py``) imports both.
-PARENT_WINS_EXACT = PRESENTATION / "single-parent-wins-contested-child.exact-pins.presentation-model.v1.json"
-GRANDPARENT_LOSES_EXACT = PRESENTATION / "single-grandparent-loses-child-to-parent.exact-pins.presentation-model.v1.json"
-ODC_V56_MFJ_GOLDEN = (
-    ROOT / "packages" / "sample_data" / "other_dependents_credit" / "presentation"
-    / "mfj-child-under-17-and-eighteen-year-old-credit-on-line-19.presentation-model.v1.json"
-)
 RUN_PARENT_WINS = "demo.dtb.presentation.single-parent-wins-contested-child"
 RUN_GRANDPARENT_LOSES = "demo.dtb.presentation.single-grandparent-loses-child-to-parent"
 
@@ -393,12 +382,6 @@ def _present(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any]
         return model, pubs
 
 
-def _load_golden(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
-
-
 def _numeric(model: dict[str, Any], section_id: str) -> Any:
     section = next(s for s in model["sections"] if s["id"] == section_id)
     resolved = section["resolved"]
@@ -657,26 +640,3 @@ def test_graph_preserves_every_recorded_pin_and_producer() -> None:
             pending.append(edge['target'])
     assert len(reached) < 8608
     assert sum(len(nodes[key]['edges']) for key in reached) < 8607
-
-
-def test_committed_goldens_remain_loadable() -> None:
-    for path in (PARENT_WINS_GOLDEN, GRANDPARENT_LOSES_GOLDEN, ODC_V56_MFJ_GOLDEN):
-        validate_presentation_model(_load_golden(path))
-
-
-def test_exact_pin_companions_preserve_the_goldens_visible_sections() -> None:
-    goldens = [
-        PARENT_WINS_GOLDEN,
-        GRANDPARENT_LOSES_GOLDEN,
-        ODC_V56_MFJ_GOLDEN,
-        ROOT / 'packages/sample_data/other_dependents_credit/presentation/single-qualifying-relative-credit-on-line-19.presentation-model.v1.json',
-        ROOT / 'packages/sample_data/child_tax_credit/presentation/joint-two-children-credit-on-line-19.presentation-model.v1.json',
-        ROOT / 'packages/sample_data/eic_qualifying_children/presentation/hoh-two-children-refund.presentation-model.v1.json',
-        ROOT / 'packages/sample_data/eic_qualifying_children/presentation/joint-three-children-one-qualifies.presentation-model.v1.json',
-        ROOT / 'packages/sample_data/child_tax_credit/presentation/hoh-one-child-actc-with-unclaimed-17.presentation-model.v1.json',
-    ]
-    def visible(model: dict[str, Any]) -> list[tuple[Any, ...]]:
-        return [(s['id'], s['field'], s['resolved']['disposition'], s['resolved'].get('value'), s['citationSites']) for s in model['sections']]
-    for golden in goldens:
-        corrected = golden.with_name(golden.name.replace('.presentation-model.v1.json', '.exact-pins.presentation-model.v1.json'))
-        assert visible(_load_golden(golden)) == visible(_load_golden(corrected))

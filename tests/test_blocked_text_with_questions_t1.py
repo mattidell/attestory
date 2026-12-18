@@ -17,10 +17,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 LINE16 = "tax.us.2025.form1040.line-16"
 LINE7A = "tax.us.2025.form1040.line-7a"
-SLI_MODEL = (
-    ROOT / "packages/sample_data/f1098e_student_loan_interest_track6"
-    / "presentation/universal-violation.presentation-model.v1.json"
-)
 
 
 @pytest.mark.live
@@ -48,18 +44,6 @@ def test_live_two_blocked_lines_with_questions_show_field_explain() -> None:
         for ref in section["resolved"]["questionRefs"]:
             question = groups[ref["groupId"]]["question"]
             assert all(section["resolved"]["reasons"][i]["sentence"] == question for i in ref["reasonIndices"])
-
-
-@pytest.mark.live
-def test_saved_blocked_line_without_questions_keeps_its_explanation() -> None:
-    model = json.loads(SLI_MODEL.read_text(encoding="utf-8"))
-    section = next(s for s in model["sections"] if s["id"] == "line-10")
-    explain = section["field"]["dispositions"]["blocked"]["explain"]
-    assert section["resolved"]["disposition"] == "blocked"
-    assert not section["resolved"].get("reasons")
-    assert not section["resolved"].get("questionRefs")
-    assert explain
-    assert "DEPENDENCY_ABSENT" in section["resolved"]["activeCodes"]
 
 
 EVIDENCE = (

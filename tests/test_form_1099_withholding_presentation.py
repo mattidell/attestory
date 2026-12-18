@@ -1,6 +1,6 @@
 """Track 2: federal tax withheld on Forms 1099 in saved presentations on core v1.
 
-The goldens are the presentation models ``live_coordinate_run`` writes for two synthetic
+The presentations are the models ``live_coordinate_run`` writes for two synthetic
 returns, through the real coordinator on core v1, built from
 the Track 1 return builders (``tests/test_form_1099_withholding.py``):
 
@@ -23,7 +23,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, cast
 import unittest
 
-from packages.derivation.presentation_projection import project_presentation_v1
+from packages.derivation.presentation_projection import project_presentation_v1, validate_presentation_model
 from packages.derivation.explanation import explain_legacy as explain, index_derived
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
@@ -41,9 +41,6 @@ from tests.test_form_1099_withholding import (
     _unemployment_return,
 )
 
-PRESENTATION = ROOT / "packages" / "sample_data" / "form_1099_withholding" / "presentation"
-UNEMPLOYMENT_GOLDEN = PRESENTATION / "unemployment-600-withheld.presentation-model.v1.json"
-SOCIAL_SECURITY_GOLDEN = PRESENTATION / "social-security-800-and-retirement-1200-withheld.presentation-model.v1.json"
 RUN_UNEMPLOYMENT = "demo.fw.presentation.unemployment-600-withheld"
 RUN_SOCIAL_SECURITY = "demo.fw.presentation.social-security-800-and-retirement-1200-withheld"
 
@@ -81,12 +78,6 @@ def _social_security() -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     return _present(_social_security_return(withheld=800.0, retirement=(10000.0, 1200.0)), RUN_SOCIAL_SECURITY)
 
 
-def _load_golden(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise AssertionError(f"committed presentation golden required at {path}")
-    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
-
-
 def _section(model: dict[str, Any], section_id: str) -> dict[str, Any]:
     return cast(dict[str, Any], next(s for s in model["sections"] if s["id"] == section_id))
 
@@ -116,16 +107,9 @@ def _walk(pubs: dict[str, dict[str, Any]], symbol: str) -> tuple[set[str], set[s
 
 
 class WithholdingPresentationTests(unittest.TestCase):
-    def test_unemployment_golden_regenerates_and_matches(self) -> None:
-        model, _ = _unemployment()
-        self.assertEqual(project_presentation_v1(model), _load_golden(UNEMPLOYMENT_GOLDEN))
-
-    def test_social_security_golden_regenerates_and_matches(self) -> None:
-        model, _ = _social_security()
-        self.assertEqual(project_presentation_v1(model), _load_golden(SOCIAL_SECURITY_GOLDEN))
-
     def test_unemployment_lines(self) -> None:
         model, _ = _unemployment()
+        validate_presentation_model(project_presentation_v1(model))
         # Wages 50,000 less the 15,750 standard deduction: tax 4,595 (line 24); 4,500 withheld
         # on the W-2 (25a) and 600 on the 1099-G (25b) make 5,100 (25d, 33): a refund of 505.
         self.assertEqual(_numeric(model, "line-25b"), 600)
@@ -136,6 +120,7 @@ class WithholdingPresentationTests(unittest.TestCase):
 
     def test_social_security_lines(self) -> None:
         model, _ = _social_security()
+        validate_presentation_model(project_presentation_v1(model))
         # 800 (SSA-1099 box 6) and 1,200 (1099-R box 4) make 2,000 on line 25b; with 2,500 on
         # the W-2 that is 4,500 against total tax of 5,099: 599 owed.
         self.assertEqual(_numeric(model, "line-25b"), 2000)

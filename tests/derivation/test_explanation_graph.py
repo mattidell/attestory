@@ -121,9 +121,7 @@ def test_runtime_boundaries_reject_published_schema_invalid_shapes() -> None:
     walk = walk_npe(run_id='demo.run', symbol='demo.out', rules=[], records=[{'run_id':'demo.run','phase':'started','workspace_revision':0}])
     walk['id'] = ''
     with pytest.raises(ValueError): validate_npe(walk)
-    # The exact-pins.v2 snapshot no longer validates (it predates questionGroups
-    # and its section roots no longer match). The empty-runId boundary is the
-    # same check on a minimal model the current schema accepts.
+    # The empty-runId boundary, on a minimal model the current schema accepts.
     sample = {
         'schema': 'presentation-model.v1', 'runId': 'demo.run', 'pinLabels': {},
         'sections': [], 'citationGroups': [], 'attachments': [],

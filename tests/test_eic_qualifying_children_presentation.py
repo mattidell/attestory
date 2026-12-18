@@ -3,8 +3,7 @@
 Pattern: ``tests/test_earned_income_credit_presentation.py``. Each case runs
 ``live_coordinate_run`` on the current core (v1; the track was built on core
 v54), validates the presentation model it writes and checks the
-hand-computed lines. The committed v54 goldens are kept
-(``tests/test_dtb_presentation.py`` reads them). The walk uses that run's
+hand-computed lines. The walk uses that run's
 publications and the existing explanation walker.
 """
 

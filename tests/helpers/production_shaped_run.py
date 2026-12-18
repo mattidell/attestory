@@ -1,45 +1,32 @@
-"""Regenerate the production-shaped presentation golden (Presentation L2
-Integration Grounding, Track 1).
+"""The production-shaped presentation run (Presentation L2 Integration Grounding).
 
-Runs one canonical, obviously synthetic authoritative act log through
-``live_coordinate_run`` against the real ``tax.us.2025.package.core-calculations``
-v6 content (the same package ``tests/test_dsbs_t4_dividend_live_integration.py``
-exercises), and copies the coordinator's own confined presentation-model.v1
-artifact — never a hand-authored or caller-shaped payload — to the committed
-fixture path the ``citation-walk-production-shaped.v1.json`` manifest reads.
-
-Determinism: the run's authoritative acts, run id, and scope are fixed
-constants below, so re-running this script reproduces the identical
-byte-for-byte golden. It never reads a workspace or any user data; every fact,
-entity, and evidence label here is a reserved ``demo.*`` synthetic value.
+One canonical, obviously synthetic authoritative act log run through
+``live_coordinate_run`` on the current core, returning the coordinator's own
+confined presentation model, never a hand-authored or caller-shaped payload.
+The acts, run id and scope are fixed constants, so two runs give the same
+model. Every fact, entity and evidence label is a reserved ``demo.*`` value.
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-
 from packages.derivation.presentation_projection import project_presentation_v1
-from packages.derivation.live import live_coordinate_run  # noqa: E402
-from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
-from packages.derivation.production_resolver import PublicationSurface  # noqa: E402
-from tests import core_v1  # noqa: E402
-from tests.helpers.current_core_upgrade import finish as _finish_v1  # noqa: E402
+from packages.derivation.live import live_coordinate_run
+from packages.derivation.live_workspace import WorkspaceCapability
+from packages.derivation.production_resolver import PublicationSurface
+from tests import core_v1
+from tests.helpers.current_core_upgrade import finish as _finish_v1
+
+ROOT = Path(__file__).resolve().parents[2]
 
 CONTENT = core_v1.CONTENT
 USER = "demo.user.filer-1"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 RUN_ID = "demo.presentation-l2.production-shaped"
-GOLDEN_PATH = (
-    ROOT / "tools" / "presentation_harness" / "examples" / "pages"
-    / "citation-walk-fixtures" / "production-shaped.v1.json"
-)
 
 
 def _surface() -> PublicationSurface:
@@ -215,7 +202,7 @@ def canonical_acts() -> list[dict[str, object]]:
     )
 
 
-def regenerate() -> dict[str, Any]:
+def run_model() -> dict[str, Any]:
     acts = canonical_acts()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -226,19 +213,7 @@ def regenerate() -> dict[str, Any]:
             surface=_surface(), output_name="production-shaped.json",
         )
         if result.refusal is not None:
-            raise SystemExit(f"canonical run refused: {result.refusal}")
+            raise AssertionError(f"canonical run refused: {result.refusal}")
         assert result.presentation_path is not None
         model = project_presentation_v1(cast(dict[str, Any], json.loads(result.presentation_path.read_text("utf-8"))))
     return model
-
-
-def main() -> None:
-    model = regenerate()
-    body = json.dumps(model, indent=2, sort_keys=True) + "\n"
-    GOLDEN_PATH.parent.mkdir(parents=True, exist_ok=True)
-    GOLDEN_PATH.write_text(body, encoding="utf-8")
-    print(f"wrote {GOLDEN_PATH.relative_to(ROOT)} ({len(body)} bytes)")
-
-
-if __name__ == "__main__":
-    main()
