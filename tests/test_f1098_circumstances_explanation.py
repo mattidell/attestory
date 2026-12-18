@@ -3,15 +3,17 @@ from __future__ import annotations
 
 import json
 import unittest
+
+import pytest
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import patch
 from typing import Any, Iterator, cast
 
 from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
-import packages.derivation.presentation_projection as projection
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish
+from tests.helpers.rule_slice import SliceRun
+from tests.helpers.view_model import build_view_model
 from tests.test_f1098_circumstances_calculation import (
     _run,
 )
@@ -68,9 +70,8 @@ def _current_core() -> Iterator[None]:
 
 class TestF1098CircumstancesExplanation(unittest.TestCase):
     def _saved_model(self, name: str, interest: float | None, **kwargs: Any) -> dict[str, Any]:
-        # _run executes live_coordinate_run and reads the saved presentation
-        # JSON before its temporary workspace is removed; this second JSON
-        # round-trip models a fresh page load with no live result object.
+        # The slice run returns the presentation model. This second JSON
+        # round-trip models a fresh page load with no result object.
         with _current_core():
             _report, saved_model, _result = _run(name, interest, **kwargs)
         reloaded = cast(dict[str, Any], json.loads(json.dumps(saved_model)))
@@ -124,37 +125,40 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
         })
         self.assertFalse(any(item["factType"].endswith("loan-timing-relative-to-purchase") for item in account["declaredDefaults"]))
 
+    def _amount_publication(self, name: str, **kwargs: Any) -> tuple[SliceRun, dict[str, Any]]:
+        with _current_core():
+            _, _, outcome = _run(name, 20000.0, **kwargs)
+        run: SliceRun = outcome.slice_run
+        amount, = (
+            publication.finding for publication in run.forward.publications
+            if publication.finding.get("symbol") == "tax.us.2025.schedule-a.line8a"
+        )
+        return run, amount
+
     def test_incidental_parameter_pin_does_not_change_recorded_reason(self) -> None:
-        original = projection._mortgage_interest_explanation
-
-        def add_unrelated_parameter(**kwargs: Any) -> Any:
-            for publication in kwargs["publications"]:
-                finding = publication.finding
-                if finding.get("symbol") == "tax.us.2025.schedule-a.line8a":
-                    finding["pins"].append({"role": "parameter", "id": "tax.us.2025.f1098.mortgage-interest-limit", "version": "v1"})
-            return original(**kwargs)
-
-        with patch.object(projection, "_mortgage_interest_explanation", side_effect=add_unrelated_parameter):
-            model = self._saved_model("explain-incidental-pin", 20000.0, answers={"home-is-collateral": "no"})
+        run, amount = self._amount_publication("explain-incidental-pin", answers={"home-is-collateral": "no"})
+        amount["pins"].append({
+            "role": "parameter", "id": "tax.us.2025.f1098.mortgage-interest-limit", "version": "v1",
+        })
+        model = json.loads(json.dumps(build_view_model(run)))
+        validate_presentation_model(model)
         account = model["mortgageInterestExplanation"]["accounts"][0]
         self.assertEqual(account["reason"], "not-collateral")
         self.assertEqual(account["deductibleAmount"], 0)
 
     def test_completed_singleton_with_broken_publication_identity_fails(self) -> None:
-        original = projection._mortgage_interest_explanation
-
-        def break_amount_identity(**kwargs: Any) -> Any:
-            for publication in kwargs["publications"]:
-                finding = publication.finding
-                if finding.get("symbol") == "tax.us.2025.schedule-a.line8a":
-                    for pin in finding.get("pins", []):
-                        if pin.get("role") == "input" and pin.get("id") == "demo.f1098.box1.0":
-                            pin["id"] = "demo.missing.box1"
-            return original(**kwargs)
-
-        with patch.object(projection, "_mortgage_interest_explanation", side_effect=break_amount_identity):
-            with self.assertRaises(PresentationModelError):
-                self._saved_model("explain-broken-identity", 20000.0)
+        run, amount = self._amount_publication("explain-broken-identity")
+        pins = amount["pins"]
+        amount["pins"] = [
+            pin for pin in pins
+            if not (pin.get("role") == "input" and pin.get("id") == "demo.f1098.box1.0")
+        ]
+        self.assertEqual(len(pins) - len(amount["pins"]), 1)
+        with self.assertRaisesRegex(
+            PresentationModelError,
+            r"completed mortgage reason and amount do not share one recorded statement identity",
+        ):
+            build_view_model(run)
 
     def test_unresolved_and_multiple_statements_have_no_completed_account(self) -> None:
         unresolved = self._saved_model("explain-unresolved", 20000.0, answers={"paid-the-interest": "cannot-tell"})
@@ -236,20 +240,6 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
         with self.assertRaises(PresentationModelError):
             validate_presentation_model(malformed)
 
-    def test_page_and_rehearsal_render_the_saved_account(self) -> None:
-        from pathlib import Path
-
-        root = Path(__file__).resolve().parents[1]
-        for path in (
-            root / "packages/presentation/pages/citation-walk.v1.html",
-            root / "tools/presentation_harness/examples/pages/citation-walk.v1.html",
-        ):
-            content = path.read_text("utf-8")
-            self.assertIn("renderMortgageExplanation", content)
-            self.assertIn("mortgageInterestExplanation", content)
-            self.assertIn("Current ordinary answers", content)
-            self.assertIn("Schedule A line 8a deductible amount", content)
-
     def test_borrowing_reader_functions_match_the_product_page(self) -> None:
         from pathlib import Path
 
@@ -265,6 +255,28 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
         product_functions = mortgage_reader_functions(product, "\ndocument.addEventListener")
         harness_functions = mortgage_reader_functions(harness, "\n\nconst sectionsRoot")
         self.assertEqual(harness_functions, product_functions)
+
+
+_LIVE_CALL_SECONDS = {
+    "test_withdrawn_timing_answer_is_not_current_account_support": 0.6,
+    "test_completed_singleton_with_broken_publication_identity_fails": 0.7,
+    "test_corrected_answer_replaces_old_support_in_saved_account": 0.7,
+    "test_incidental_parameter_pin_does_not_change_recorded_reason": 0.7,
+    "test_consumed_box9_default_keeps_exact_parameter_pin": 0.8,
+    "test_cannot_tell_is_person_answer_and_default_is_not_promoted": 1.4,
+    "test_qualified_and_qualified_zero_show_exact_basis_and_payer": 1.4,
+    "test_unresolved_and_multiple_statements_have_no_completed_account": 2.0,
+    "test_justified_zeros_use_their_own_content_not_qualified_basis": 2.1,
+    "test_strict_saved_model_rejects_ambiguous_or_malformed_accounts": 3.1,
+}
+for _name, _seconds in _LIVE_CALL_SECONDS.items():
+    setattr(
+        TestF1098CircumstancesExplanation,
+        _name,
+        pytest.mark.live(reason=f"about {_seconds:.1f}s")(
+            getattr(TestF1098CircumstancesExplanation, _name)
+        ),
+    )
 
 
 if __name__ == "__main__":

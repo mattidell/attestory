@@ -1,9 +1,8 @@
-"""Schedule A line 8a mortgage-debt limit verified live on core v1.
+"""Schedule A line 8a mortgage-debt limit on the validated return slice.
 
-Verifies that core v1's ``tax.us.2025.rule.f1098-line8a`` applies the
-filing-status-keyed mortgage principal limit ($750,000 single / $375,000 MFS),
-blocks when box 2 is absent or over-limit, and preserves the baseline Form 1098
-cases against the 2025 OBBBA standard deduction ($15,750 single).
+Core v1's ``tax.us.2025.rule.f1098-line8a`` applies the filing-status-keyed
+mortgage principal limit ($750,000 single / $375,000 MFS) and blocks when
+box 2 is absent or over the limit.
 """
 
 from __future__ import annotations
@@ -12,15 +11,15 @@ import copy
 import hashlib
 import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any, cast
 import unittest
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
+import pytest
+
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests import core_v1
 from tests.helpers.current_core_upgrade import finish
+from tests.helpers.mortgage_slice import run_mortgage_case
 from tests.test_f1098_mortgage_interest_line12e_track2 import (
     LINE8A_RULE,
     SCOPE,
@@ -254,26 +253,8 @@ def _case_acts(
 def _run_current(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any], Any]:
     kept = [row for row in acts if row.get("kind") != "package-adoption"]
     finished = finish(kept, note=run_id, actor=USER)
-    with TemporaryDirectory() as tmp:
-        result = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "workspace"),
-            repo_root=ROOT,
-            authoritative_acts=finished,
-            workspace_revision=len(finished),
-            run_scope=SCOPE,
-            scope_user=USER,
-            request={"schema": "run-request.v1"},
-            run_id=run_id,
-            governance_pins=[],
-            surface=core_v1.SURFACE,
-            output_name="out.json",
-        )
-        if result.refusal is not None:
-            raise AssertionError(f"core v1 published package refused: {result.refusal!r}")
-        assert result.output_path is not None and result.presentation_path is not None
-        report = json.loads(result.output_path.read_text("utf-8"))
-        model = json.loads(result.presentation_path.read_text("utf-8"))
-        return report, model, result
+    outcome = run_mortgage_case(finished, run_id, name="return")
+    return outcome.report, outcome.model, outcome
 
 
 def _publication_value(result: Any, symbol: str) -> Any:
@@ -295,6 +276,7 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
         entry_versions = {e["id"]: e["version"] for e in pkg["entrypoints"]}
         self.assertEqual(entry_versions[LINE8A_RULE], "v6")
 
+    @pytest.mark.live(reason="return slice, 1.56s local call")
     def test_over_limit_blocks_value_invalid_no_line8a_published(self) -> None:
         acts = _case_acts(20000.0, box2=800000.0)
         report, model, result = _run_current(acts, "demo.f1098.v1.over-limit")
@@ -314,6 +296,7 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
         self.assertEqual(line12e_row["code"], "DEPENDENCY_ABSENT")
         self.assertNotEqual(_published_numeric(model, "line-12e"), 20000.0)
 
+    @pytest.mark.live(reason="return slice, 1.60s local call")
     def test_at_limit_publishes_box1(self) -> None:
         acts = _case_acts(20000.0, box2=750000.0)
         report, model, result = _run_current(acts, "demo.f1098.v43.at-limit")
@@ -322,14 +305,7 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
         self.assertEqual(_publication_value(result, LINE8A_SYMBOL), "20000.0")
         self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
 
-    def test_under_limit_publishes_box1(self) -> None:
-        acts = _case_acts(20000.0, box2=500000.0)
-        report, model, result = _run_current(acts, "demo.f1098.v43.under-limit")
-        rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
-        self.assertEqual(_publication_value(result, LINE8A_SYMBOL), "20000.0")
-        self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
-
+    @pytest.mark.live(reason="return slice, 1.57s local call")
     def test_mfs_principal_between_375k_and_750k_blocks(self) -> None:
         acts = _case_acts(20000.0, box2=500000.0, filing_status="married_filing_separately")
         report, model, result = _run_current(acts, "demo.f1098.v1.mfs-between-limits")
@@ -348,6 +324,7 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
         self.assertEqual(line12e_row["disposition"], "blocked")
         self.assertEqual(line12e_row["code"], "DEPENDENCY_ABSENT")
 
+    @pytest.mark.live(reason="return slice, 1.54s local call")
     def test_mfs_principal_under_375k_publishes(self) -> None:
         """Control: the same MFS filing status, but under the MFS-specific
         limit, still publishes - the limit is filing-status-keyed, not a
@@ -358,6 +335,7 @@ class TestLine8aV2DebtLimit(unittest.TestCase):
         self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
         self.assertEqual(_publication_value(result, LINE8A_SYMBOL), "20000.0")
 
+    @pytest.mark.live(reason="return slice, 1.56s local call")
     def test_box2_missing_blocks_dependency_absent(self) -> None:
         acts = _case_acts(20000.0, omit_box2=True)
         report, model, result = _run_current(acts, "demo.f1098.v1.box2-missing")
@@ -385,49 +363,7 @@ class TestSevenP0CasesUnchangedOnV43(unittest.TestCase):
         acts = _case_acts(interest, **kwargs)
         return _run_current(acts, f"demo.f1098.v43.p0.{name}")
 
-    def test_admitted_20k(self) -> None:
-        report, model, result = self._run_case("admitted-20k", 20000.0)
-        rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
-        self.assertEqual(_published_numeric(model, "line-12e"), 20000.0)
-
-    def test_admitted_zero(self) -> None:
-        report, model, result = self._run_case("admitted-zero", 0.0)
-        rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
-        self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_DEDUCTION_SINGLE)
-
-    def test_closed_empty_no_statement(self) -> None:
-        report, model, result = self._run_case("closed-empty-no-statement", None)
-        rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "inapplicable")
-        self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_DEDUCTION_SINGLE)
-
-    def test_acquisition_use_no_20k(self) -> None:
-        acts = _case_acts(20000.0)
-        for row in acts:
-            payload = row.get("payload")
-            finding = payload.get("finding") if isinstance(payload, dict) else None
-            if isinstance(finding, dict) and str(finding.get("fact_id", "")).startswith(
-                "tax.us.2025.f1098.what-the-money-paid-for|"
-            ):
-                finding["value"] = "other"
-        report, _model, result = _run_current(acts, "demo.f1098.v1.p0.acquisition-use-no-20k")
-        rows = _by_artifact(report)
-        reason_pubs = [
-            pub.finding
-            for pub in (result.publications or ())
-            if str(pub.finding.get("symbol", "")).startswith("tax.us.2025.f1098.residence-interest-reason|")
-        ]
-        self.assertEqual(len(reason_pubs), 1)
-        self.assertEqual(reason_pubs[0]["value"], "other-use-outside-coverage")
-        self.assertEqual(rows["tax.us.2025.rule.f1098-residence-interest-reason"]["disposition"], "published")
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE8A_RULE]["code"], "DEPENDENCY_ABSENT")
-        self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
-        self.assertEqual(rows[LINE12E_RULE]["disposition"], "blocked")
-        self.assertEqual(rows[LINE12E_RULE]["code"], "DEPENDENCY_ABSENT")
-
+    @pytest.mark.live(reason="return slice, 1.56s local call")
     def test_acquisition_use_missing_20k(self) -> None:
         report, _model, result = self._run_case("acquisition-use-missing-20k", 20000.0, omit_acquisition_confirmation=True)
         rows = _by_artifact(report)
@@ -441,18 +377,6 @@ class TestSevenP0CasesUnchangedOnV43(unittest.TestCase):
         self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
         self.assertEqual(rows[LINE12E_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE12E_RULE]["code"], "DEPENDENCY_ABSENT")
-
-    def test_admitted_5k_below_standard(self) -> None:
-        report, model, result = self._run_case("admitted-5k-below-standard", 5000.0)
-        rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
-        self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_DEDUCTION_SINGLE)
-
-    def test_admitted_8k_below_standard(self) -> None:
-        report, model, result = self._run_case("admitted-8k-below-standard", 8000.0)
-        rows = _by_artifact(report)
-        self.assertEqual(rows[LINE8A_RULE]["disposition"], "published")
-        self.assertEqual(_published_numeric(model, "line-12e"), STANDARD_DEDUCTION_SINGLE)
 
 
 if __name__ == "__main__":

@@ -18,14 +18,14 @@ from packages.tax.mortgage_borrowing_review import (
     record_mortgage_borrowing_review_answer,
     withdraw_mortgage_borrowing_review_answer,
 )
-from tests.test_f1098_statement_review import _append_seed
 from packages.tax.f1098_statement_review import (
     F1098ReviewRefused, answer_f1098_statement_review_question,
     correct_f1098_statement_review_answer, prepare_f1098_statement_review,
 )
+from tests.helpers.mortgage_seed import append_minimal_f1098_seed
 
 pytestmark = pytest.mark.live(
-    reason="durable ActLog admission and mortgage review snapshots exceed the fast-lane budget"
+    reason="durable ActLog admission and mortgage review snapshots, slowest local call 0.11s"
 )
 
 
@@ -35,7 +35,7 @@ class MortgageBorrowingReviewTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.registry = tax_registry()
         self.log = ActLog(Path(self.temp.name) / "workspace", self.registry)
-        _append_seed(self.log, second_interest=3500)
+        append_minimal_f1098_seed(self.log, second_interest=3500)
         self.actor = "demo.taxpayer"
         self.borrowing = "demo.mortgage.borrowing.review"
         introduce_mortgage_borrowing_reference_durably(
@@ -128,7 +128,7 @@ class MortgageBorrowingReviewTests(unittest.TestCase):
         for filing_status in ("married_filing_separately", "married_filing_jointly"):
             with self.subTest(filing_status=filing_status):
                 log = ActLog(Path(self.temp.name) / filing_status, self.registry)
-                _append_seed(log, filing_status=filing_status, second_interest=3500)
+                append_minimal_f1098_seed(log, filing_status=filing_status, second_interest=3500)
                 borrowing = f"demo.mortgage.borrowing.{filing_status}"
                 introduce_mortgage_borrowing_reference_durably(
                     log, self.registry, reference_id=borrowing,

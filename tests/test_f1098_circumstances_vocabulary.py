@@ -170,7 +170,7 @@ class CircumstanceVocabulary(unittest.TestCase):
             with self.assertRaises(ContributionError):
                 _record_answer(log, registry, FACT, invalid_statement, "partly-paid", "payment.invalid")
 
-    @pytest.mark.live  # Durably admits every Form 1098 circumstance type and value, then projects the log.
+    @pytest.mark.live(reason="durable admission of every circumstance type, about 3.8s")
     def test_every_bundle_type_and_selected_value_is_durably_admitted(self) -> None:
         raw, log, registry = _workspace()
         with raw:

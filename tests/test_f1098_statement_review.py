@@ -8,8 +8,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
@@ -25,8 +23,12 @@ from packages.tax.f1098_statement_review import (
     review_f1098_statement_with_saved_presentation, withdraw_f1098_statement_review_answers,
 )
 from packages.tax.loader import tax_registry
+import pytest
+
 from tests import core_v1
 from tests.helpers.act_log_faults import interrupt_before_commit
+from tests.helpers.mortgage_coordinator import run_mortgage_coordinator
+from tests.helpers.mortgage_slice import run_mortgage_case
 from tests.helpers.current_core_upgrade import finish
 from tests.test_f1098_circumstances_calculation import (  # type: ignore[attr-defined]
     ROOT, SCOPE, USER as RUN_USER, _acts,
@@ -160,6 +162,7 @@ def _save(log: ActLog, registry: Any, answers: dict[str, str], submission: str =
 
 
 class F1098StatementReviewTests(unittest.TestCase):
+    pytestmark = pytest.mark.live(reason="review recording and return slice, slowest call about 5.5s")
     def test_local_no_one_else_owes_wording_matches_yes_choice(self) -> None:
         question = QUESTIONS["no-one-else-owes-it"]
         self.assertEqual(question["question"], "Do only you and, if filing jointly, your spouse owe this loan?")
@@ -391,10 +394,12 @@ class F1098StatementReviewTests(unittest.TestCase):
 
 
 class F1098SavedRunAssociationTests(unittest.TestCase):
+    pytestmark = pytest.mark.live(reason="saved-run association, slowest call about 12.6s")
+    @pytest.mark.live(reason="answers coordinator, about 1.6s")
     def test_incomplete_first_answer_stays_unresolved_on_real_coordinator(self) -> None:
+        """Answers: one paid-the-interest answer reaches the coordinator and blocks line 8a."""
         with TemporaryDirectory(prefix="f1098-live-incomplete-answer-") as temp:
             registry = tax_registry()
-            capability = WorkspaceCapability(Path(temp) / "workspace")
             log = ActLog(Path(temp) / "workspace", registry)
             _append_seed(log)
             review = _review(log, registry)
@@ -411,13 +416,11 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
                 for question in BASE_ANSWERS if question != "paid-the-interest"
             ))
             contents = log.read()
-            outcome = live_coordinate_run(
-                capability, repo_root=ROOT, authoritative_acts=contents.acts,
-                workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
-                request={"schema": "run-request.v1"},
-                run_id="demo.f1098.track4.incomplete-first-answer", governance_pins=[],
-                surface=core_v1.SURFACE,
-                output_name="demo.f1098.track4.incomplete-first-answer.json",
+            outcome = run_mortgage_coordinator(
+                Path(temp) / "workspace", contents.acts,
+                "demo.f1098.track4.incomplete-first-answer",
+                "demo.f1098.track4.incomplete-first-answer.json",
+                workspace_revision=contents.revision, scope_user=RUN_USER, scope=SCOPE,
             )
             self.assertIsNone(outcome.refusal)
             self.assertIsNotNone(outcome.presentation_path)
@@ -443,25 +446,14 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
     def test_recorder_timing_zero_one_two_has_distinct_live_outcomes(self) -> None:
         with TemporaryDirectory(prefix="f1098-live-timing-answer-") as temp:
             registry = tax_registry()
-            capability = WorkspaceCapability(Path(temp) / "workspace")
             log = ActLog(Path(temp) / "workspace", registry)
             _append_seed(log)
             personal = {**BASE_ANSWERS, "what-the-money-paid-for": "unrelated-personal-expense"}
             _save(log, registry, personal, "demo.f1098.live-timing-zero")
-            records = RecordStream(capability.location / "records", DerivationSchemas())
 
             def run(run_id: str) -> dict[str, Any]:
                 contents = log.read()
-                outcome = live_coordinate_run(
-                    capability, repo_root=ROOT, authoritative_acts=contents.acts,
-                    workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
-                    request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-                    surface=core_v1.SURFACE, output_name=f"{run_id}.json",
-                )
-                self.assertIsNone(outcome.refusal)
-                self.assertIsNotNone(outcome.presentation_path)
-                presentation_path = cast(Path, outcome.presentation_path)
-                return cast(dict[str, Any], json.loads(presentation_path.read_text("utf-8")))
+                return cast(dict[str, Any], run_mortgage_case(contents.acts, run_id, name="return").model)
 
             zero = run("demo.f1098.track4.timing-zero")
             zero_field = next(row for row in zero["sections"]
@@ -498,10 +490,11 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
             self.assertEqual(two["mortgageInterestExplanation"]["accounts"][0]["reason"],
                              "use-unrelated-personal-expense")
 
+    @pytest.mark.live(reason="saved explanation coordinator, about 12.6s")
     def test_actual_live_run_is_associated_only_at_its_recorded_revision(self) -> None:
+        """Saved explanation: the coordinator presentation associates only at its recorded revision."""
         with TemporaryDirectory(prefix="f1098-live-answer-") as temp:
             registry = tax_registry()
-            capability = WorkspaceCapability(Path(temp) / "workspace")
             log = ActLog(Path(temp) / "workspace", registry)
             _append_seed(log, filing_status="married_filing_jointly")
             seed_revision = log.read().revision
@@ -518,21 +511,18 @@ class F1098SavedRunAssociationTests(unittest.TestCase):
 
             def run(run_id: str) -> Any:
                 contents = log.read()
-                outcome = live_coordinate_run(
-                    capability, repo_root=ROOT, authoritative_acts=contents.acts,
-                    workspace_revision=contents.revision, run_scope=SCOPE, scope_user=RUN_USER,
-                    request={"schema": "run-request.v1"}, run_id=run_id, governance_pins=[],
-                    surface=core_v1.SURFACE, output_name=f"{run_id}.json",
+                outcome = run_mortgage_coordinator(
+                    Path(temp) / "workspace", contents.acts, run_id, f"{run_id}.json",
+                    workspace_revision=contents.revision, scope_user=RUN_USER, scope=SCOPE,
                 )
                 self.assertIsNone(outcome.refusal)
-                self.assertIsNotNone(outcome.presentation_path)
                 return outcome
 
             result = run("demo.f1098.track4.run1")
             first_contents = log.read()
             presentation = json.loads(result.presentation_path.read_text("utf-8"))
             saved_presentation_bytes = result.presentation_path.read_bytes()
-            records = RecordStream(capability.location / "records", DerivationSchemas())
+            records = RecordStream(Path(temp) / "workspace" / "records", DerivationSchemas())
             self.assertEqual(associate_saved_run(presentation, records, first_contents.revision)["state"], "current")
             combined = review_f1098_statement_with_saved_presentation(
                 log, registry, result.presentation_path, records, review_id="demo.review.saved",

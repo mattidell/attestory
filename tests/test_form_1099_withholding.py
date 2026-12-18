@@ -32,7 +32,15 @@ from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingModelError
 from tests.test_other_dependents_credit_track1 import JOINT_STATUS, build, _complete
 from tests import core_v1
-from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish, _load
+from tests.helpers.return_act_builders import (
+    _assert as _assert,
+    _close as _close,
+    _finish as _finish,
+    _head as _head,
+    _introduce as _introduce,
+    _transition as _transition,
+)
+from tests.test_refund_or_amount_owed_track1 import _act, _attested, _load
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "packages/content/tax/2025"
@@ -96,52 +104,6 @@ DIV_B4_FAMILY = "tax.us.2025.f1099div.b4"
 
 def _add(acts: list[dict[str, object]], kind: str, payload: dict[str, object]) -> None:
     acts.append(_act(len(acts), kind, payload))
-
-
-def _introduce(acts: list[dict[str, object]], entity_id: str, kind: str) -> None:
-    _add(acts, "entity-introduced", {"entity": {"schema": "entity.v1", "id": entity_id, "kind": kind, "label": "Synthetic"}})
-
-
-def _assert(acts: list[dict[str, object]], finding_id: str, fact_type: str, keys: tuple[tuple[str, str], ...], value: object) -> None:
-    fact_id = fact_id_for(fact_type, keys + (("tax-year", YEAR),))
-    _add(acts, "assertion", {"finding": _attested(finding_id, fact_id, value)})
-
-
-def _head(acts: list[dict[str, object]], family_id: str) -> str:
-    """The family's current horizon in the base: its genesis (no transition yet)."""
-    for act in acts:
-        payload = cast(dict[str, Any], act["payload"])
-        if act["kind"] == "horizon-genesis" and payload["family"]["id"] == family_id:
-            return str(payload["horizon_id"])
-    raise AssertionError(f"no horizon genesis for {family_id}")
-
-
-def _transition(
-    acts: list[dict[str, object]],
-    family: tuple[str, str],
-    predecessor: str,
-    successor: str,
-    finding_id: str,
-    fact_type: str,
-    keys: tuple[tuple[str, str], ...],
-    value: object,
-) -> str:
-    fact_id = fact_id_for(fact_type, keys + (("tax-year", YEAR),))
-    _add(
-        acts,
-        "member-transition",
-        {
-            "family": {"id": family[0], "version": family[1]},
-            "scope": dict(SCOPE_KEY),
-            "member": {"action": "assert", "finding": _attested(finding_id, fact_id, value)},
-            "successor": {"id": successor, "predecessor": predecessor},
-        },
-    )
-    return successor
-
-
-def _close(acts: list[dict[str, object]], closure_fact: str, horizon: str, finding_id: str) -> None:
-    _add(acts, "assertion", {"finding": _attested(finding_id, f"{closure_fact}|family-horizon={horizon},tax-year={YEAR}", True)})
 
 
 def _unemployment(acts: list[dict[str, object]], amounts: list[float], *, authority: object = 0.0) -> None:

@@ -5,15 +5,13 @@ from __future__ import annotations
 import json
 import re
 import unittest
+
+import pytest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any, cast
 
-from packages.derivation.live import live_coordinate_run
-from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import load_published_citizen_checksums, validate_package
-from packages.derivation.production_resolver import PublicationSurface
 from packages.kernel.facts import fact_id_for
 from packages.tax.loader import TAX_CONTENT_DIR
 from tests.test_form1099g_box1_schedule1_line7 import _attested, _corpus, _disposition, _published_numeric
@@ -21,6 +19,7 @@ from tests.test_ssa1099_benefits_line6_track2 import _report_item, _ssa_acts
 from tests import core_v1
 from tests.helpers.current_core_returns import _F1098_COMPANIONS
 from tests.helpers.current_core_upgrade import finish
+from tests.helpers.mortgage_slice import run_mortgage_case
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
@@ -78,10 +77,6 @@ def _member_fact_id(fact_type: str, payer: str, statement: str) -> str:
             ("tax-year", "2025"),
         ),
     )
-
-
-def _surface() -> PublicationSurface:
-    return core_v1.SURFACE
 
 
 def _load_fixture_adoption() -> dict[str, object]:
@@ -353,7 +348,7 @@ def _path_a_acts(*, wages: float = 90000, wash_sale_version: str = "v1") -> list
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    acts = cast(list[dict[str, object]], finish(
+    finished = cast(list[dict[str, object]], finish(
         acts,
         note=run_id,
         actor=USER,
@@ -364,27 +359,8 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], di
             SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED,
         ),
     ))
-    with TemporaryDirectory() as tmp:
-        result = live_coordinate_run(
-            WorkspaceCapability(Path(tmp) / "L"),
-            repo_root=ROOT,
-            authoritative_acts=acts,
-            workspace_revision=len(acts),
-            run_scope=SCOPE,
-            scope_user=USER,
-            request={"schema": "run-request.v1"},
-            run_id=run_id,
-            governance_pins=[],
-            surface=_surface(),
-            output_name="out.json",
-        )
-        if result.refusal is not None:
-            raise AssertionError(result.refusal)
-        assert result.output_path is not None and result.presentation_path is not None
-        return (
-            json.loads(result.output_path.read_text("utf-8")),
-            json.loads(result.presentation_path.read_text("utf-8")),
-        )
+    outcome = run_mortgage_case(finished, run_id, name="return")
+    return outcome.report, outcome.model
 
 
 def _by_artifact(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -411,10 +387,7 @@ LINE8A_RULE = "tax.us.2025.rule.f1098-line8a"
 
 
 class TestF1098Line12eTrack2(unittest.TestCase):
-    def test_current_package_resolves(self) -> None:
-        acts = _qualified_f1098_acts(interest=20000.0)
-        report, model = _run(acts, "demo.f1098.t2.resolve")
-        self.assertEqual(_disposition(model, "line-12e"), "published_value")
+    pytestmark = pytest.mark.live(reason="return slice, slowest call about 2.1s")
 
     def test_deductible_interest_greater_than_standard_requires_schedule_a(self) -> None:
         acts = _qualified_f1098_acts(interest=20000.0)

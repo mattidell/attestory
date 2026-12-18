@@ -27,22 +27,22 @@ from packages.tax.mortgage_borrowing_recording import (
     record_mortgage_borrowing_claim_durably,
     withdraw_mortgage_borrowing_claim_durably,
 )
-from tests.test_f1098_statement_review import _append_seed
 from packages.tax.mortgage_borrowing_review import (
     MortgageBorrowingReviewRefused, correct_mortgage_borrowing_review_answer,
     prepare_mortgage_borrowing_review,
     record_mortgage_borrowing_review_answer,
 )
+from tests.helpers.mortgage_seed import append_minimal_f1098_seed
 
 
-@pytest.mark.live(reason="Durable recorder stories exercise ActLog admission and recovery beyond the fast-lane budget")
+@pytest.mark.live(reason="durable borrowing recorder, slowest local call 0.27s")
 class MortgageBorrowingRecordingTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(prefix="mortgage-borrowing-recording-")
         self.addCleanup(self.temp.cleanup)
         self.registry = tax_registry()
         self.log = ActLog(Path(self.temp.name) / "workspace", self.registry)
-        _append_seed(self.log, second_interest=5000)
+        append_minimal_f1098_seed(self.log, second_interest=5000)
         load_mortgage_borrowing_bundle(self.registry)
         self.actor = "demo.taxpayer"
         self.a = "demo.mortgage.borrowing.a"

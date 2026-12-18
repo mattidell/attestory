@@ -22,8 +22,7 @@ from packages.derivation.package_validation import PackageValidation, validate_p
 from tests import core_v1
 from tests.helpers.current_core_upgrade import base_return
 from tests.support import act, demo_entity, demo_evidence
-from tests.test_form_1099_withholding import _assert, _close, _head, _introduce, _transition
-from tests.test_refund_or_amount_owed_track1 import _finish
+from tests.helpers.return_act_builders import _assert, _close, _finish, _head, _introduce, _transition
 
 ROOT = Path(__file__).resolve().parents[2]
 TRACK6B_GENERATOR = ROOT / "tools/presentation_harness/examples/generate_track6b_saved_presentations.py"
