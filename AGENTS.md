@@ -45,11 +45,13 @@ behavior changed, then read the diff.
 
 ## CI is the merge gate
 
-The required `verify` check (mypy, envelope scan, full pytest) gates every
-merge to `main`. A green `verify` on the exact PR head is the record; do not
-re-run the suite to "confirm" it, and do not substitute a self-reported test
-count. On a draft PR, `verify` fails by design at its first step and the
-`quick` job runs the fast lane; marking the PR ready runs `verify` in full.
+The required `verify` check (mypy, envelope scan, and full pytest — or mypy and
+envelope scan via the fail-closed docs-only fast path in `tools/ci_gate.py` for
+allowlisted prose Markdown PRs) gates every merge to `main`. A green `verify`
+on the exact PR head is the record; do not re-run the suite to "confirm" it, and
+do not substitute a self-reported test count. On a draft PR, `verify` fails by
+design at its first step and the `quick` job runs the fast lane; marking the PR
+ready runs `verify`.
 
 ## Independent review
 
