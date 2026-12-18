@@ -17,19 +17,38 @@ A plan is good enough when a fresh agent can read it and know what to build,
 what not to touch, and how to tell it is done. Keep it short. Write decisions
 down where the next reader will look, not in chat.
 
+When slicing a stage into PRs, size each PR to fit one session (roughly 15–25
+files or ≤50 turns) and include a compact 4-line block per PR in the plan:
+scope (exact files/globs), out of scope, verify commands, and done check. Tag
+each PR `[parallel]` (disjoint file boundaries) or `[serial]` (shared schema,
+package release, or helper). Extract shared schema bumps (`published.json`) or
+new shared helpers into a small `[serial]` prerequisite PR before fanning out
+`[parallel]` PRs on top of it.
+
 When the work turns on a product question the plan does not settle (what the
 user should see, what a tax rule means, whether to change a contract), stop and
 ask the owner rather than guess.
 
 ### 2. Build
 
+- Before starting a PR, check `git fetch origin --prune`, `gh pr list --state open`,
+  and `git branch -a`. Skip any PR slot that already has an open draft PR or
+  active branch, and pick the next unclaimed `[parallel]` PR (or wait if only a
+  `[serial]` prerequisite remains).
 - Cut a branch from a fresh `main` (see "Branches" below).
 - Work in small, complete steps. Each commit leaves the tree working.
-- Iterate with the inner loop, run the fast lane before handing off, and run
-  the full suite when `AGENTS.md` says to.
-- Commit as you go so work survives an interrupted session. An uncommitted
-  change is not handed off.
-- Open a draft PR early. Push to it as work lands.
+- Iterate with the inner loop
+  (`env -u NO_COLOR -u FORCE_COLOR python3 -m pytest tests/test_<module>.py -q --tb=short --maxfail=3`),
+  run the fast lane before handing off, and run the full suite when `AGENTS.md`
+  says to.
+- Commit as you go so work survives an interrupted session or quota limit. An
+  uncommitted change is not handed off.
+- Open a draft PR right after commit 1 and push as work lands. The open draft
+  PR acts as the live claim for that PR slot across parallel threads.
+- Keep control-plane files (`docs/plans/simplification-and-python-plan.md`,
+  `tools/ci-node-durations.json`) out of parallel feature PRs. Write per-PR
+  retirement ledgers to unique files under `docs/archive/`, and update the plan
+  table and shard weights once in the wave's single closeout PR.
 
 #### Test layers
 
@@ -117,7 +136,9 @@ tell the reviewer which commits that covers and which it does not.
 - Mark the PR ready only when the work is complete, curated, and the last
   review of the curated range was clean. Marking ready runs `verify` in full.
 - Merge on a green `verify` for the exact PR head, with a merge commit.
-- After merge, update the stage status and any measured numbers in the plan.
+- After merge, update the stage status and any measured numbers in the plan
+  (for a parallel wave, record those once in the wave's closeout PR rather than
+  in each parallel feature PR).
 
 ## Branches
 
@@ -129,12 +150,20 @@ tell the reviewer which commits that covers and which it does not.
 - Force-push only your own open branch, and say so on the PR if a reviewer has
   already read it. Never force-push `main`.
 - Rebase onto `main` when it moves under you, before the final review.
+- Never hand-merge conflicts in generated manifests (`published.json`, checksum
+  files, `tools/ci-node-durations.json`). Take `origin/main`'s copy, re-run
+  the generator or checksum tool, and verify via `git diff origin/main..HEAD`
+  that both PRs' entries are present.
+- After any rebase onto updated `origin/main`, inspect
+  `git diff --stat origin/main..HEAD` before marking the PR ready to confirm
+  no files from recently merged PRs were accidentally reverted or touched.
 
 ## Worktrees
 
 - A worktree is for isolation: parallel work, or work that must not disturb
-  another agent's tree. Otherwise stay in the tree you were given; it keeps
-  the prompt cache warm.
+  another agent's tree. Give each parallel top-level foreman its own isolated
+  worktree; never run two top-level foremen in the same checkout directory.
+  Otherwise stay in the tree you were given; it keeps the prompt cache warm.
 - Put a worktree you create under your own hidden directory (for example
   a path containing `/.codex/` or `/.claude/`). Remove it, and its branch,
   when its work is merged or abandoned.
@@ -168,26 +197,76 @@ Commit messages:
   so history shows working changes, not debugging (see "Curate the PR").
 - Never commit with `--no-verify`.
 
-## Using sub-agents without wasting tokens
+## Using sub-agents, context, and providers without wasting quota
 
-Every fresh agent starts cold and re-reads context. Spend that cost only when
-it buys something.
+Subscription quotas are weighted compute budgets dominated by output/reasoning
+tokens, quadratic prefix replay ($O(T^2)$ across turns), cold-cache misses, and
+mid-run quota cutoffs. Every fresh agent starts cold and re-reads context;
+spend that cost only when it buys something.
 
-- **Stay warm for loops.** Edit, test, fix, repeat in one worker. Do not hand
-  each fix to a new agent.
-- **Start fresh for independence.** A reviewer must not share the author's
-  context; that is the point of review.
-- **Start fresh for true parallelism.** Independent units with no shared files
-  can run in parallel workers, each on its own branch or worktree.
-- **Use cheaper, faster models for mechanical work**: inventories, greps,
-  file moves, counting, reformatting. Keep the strongest model for design,
-  hard debugging and review.
+### Context, effort, and slicing rules
+
+- **Default effort by phase.** Use `medium` effort for implementation builds,
+  repairs, and first-pass reviews. Use `low` effort for surgical re-reviews
+  (`git diff <prev>..HEAD`) and read-only inventories. Reserve `high` effort
+  and top-tier frontier models for hard design decisions and complex first-pass
+  reviews.
+- **Stay warm for short loops; reset at slice or PR boundaries.** Edit, test,
+  fix, and repeat in one worker up to ~25–50 turns. For wider PRs, split work
+  into commit-checkpointed slices (~25–45 turns each) so context does not bloat
+  to 200K+ tokens and a rolling quota limit never wipes out uncommitted work.
+  Start a fresh top-level thread per PR (or compact around ~80–100K tokens)
+  rather than carrying an aged thread across multi-hour waits.
+- **Use ephemeral pointer briefs, not committed handoffs.** When a task spans
+  more than ~6 files, run one short read-only inventory pass (or a quick Python
+  script in one shell turn) to collect exact file paths, symbol names, line
+  numbers, and importer counts. Paste those pointers directly into the builder
+  or reviewer prompt and discard them after merge; never commit prose handoffs
+  or capsules.
+- **Keep tool outputs lean and batched.** Batch independent reads/checks into
+  one turn, pass `-q --tb=short --maxfail=3` on targeted inner-loop runs
+  (`env -u NO_COLOR -u FORCE_COLOR python3 -m pytest tests/test_<module>.py -q --tb=short --maxfail=3`),
+  and check `git diff --stat` before reading targeted hunks so huge logs are
+  not replayed across the next 50 turns.
+- **Start fresh for independence and true parallelism.** A reviewer must not
+  share the author's context; every review or re-check is a fresh task, never a
+  follow-up message to an earlier reviewer. Independent `[parallel]` PRs run in
+  separate worktrees.
+- **Fix tiny review nits locally, then re-review.** Apply small review findings
+  directly in the coordinator rather than delegating a separate repair agent,
+  then run a fresh `low`-effort independent re-review scoped strictly to
+  `git diff <prev>..HEAD` until a review comes back clean.
 - **Give each agent a self-contained prompt**: the plan section, the branch
-  and worktree, what to change, what not to touch, how to verify, and what to
-  report. Ask for a short report: commit, files, test results, open questions.
-- **Avoid long blocking steps.** A single tool call longer than the cache TTL
-  makes the next turn cold. Prefer the fast lane while iterating.
+  and worktree, pointer list, what to change, what not to touch, how to verify,
+  and what to report (commit, files, test results, open questions).
+- **Avoid long blocking steps.** A single tool call longer than the provider's
+  cache TTL makes the next turn cold. Prefer targeted tests while iterating.
 - **Do not re-run what CI already proved.** Reference the green check.
+
+### Roles, provider cache rules, and autonomous PR rotation
+
+Every PR runs autonomously from branch cut to merge inside one top-level
+thread, with an autonomous cross-family sub-agent reviewer. Avoid manual
+human-in-the-loop handoffs between builder and reviewer: waiting on manual
+shuttling expires prompt caches and adds thread-management drag. When starting a
+fresh top-level thread, saying "resume as foreman" is enough; the agent reads
+`AGENTS.md`, this file, and the active plan to claim the next unclaimed PR.
+
+The pairings below reflect observed current provider cache, quota, and usage
+constraints and should be adjusted if provider behavior or terms change:
+
+| Role | Top-level thread (1 per stage/PR) | Autonomous reviewer | Observed cache, usage, and quota fit |
+| --- | --- | --- | --- |
+| **Planner** *(deep repo context + interactive Q&A)* | **Claude main thread** | **Codex** (`medium`) | Observed longer main-thread cache retention tolerates interactive owner reading/thinking pauses; commits small `[parallel]`/`[serial]` PR slices to the plan, then closes. |
+| **Foreman — Slot A** | **Claude main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Builds and repairs inside the longer-lived main-thread cache while Codex reviews autonomously and wakes the coordinator warm. |
+| **Foreman — Slot B** | **Gemini / Antigravity main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Keeps Gemini strictly top-level (avoiding cross-provider invocation of Gemini as a sub-agent). Deep native pool suits high-turn builds; observed cache retention drops after long idle gaps, so finish active PRs cleanly and start fresh for the next PR. |
+| **Foreman — Slot C** | **Codex main thread** (`medium`) | **One-shot Claude Sonnet sub-agent** (`medium`; `low` re-check) or **Grok** | Codex's cache typically survives CI and review pauses well. Observed Claude sub-agent caches expire quickly on idle gaps, so use a Claude sub-agent only for uninterrupted one-shot reviews with fast targeted checks (never run long blocking commands inside it, and never resume it after a multi-minute wait). |
+| **Small bounded PRs** *(optional)* | **Grok** (≤30–40 turns, commit early) | **Codex** or **Claude main** | Fits tightly bounded closeout, doc, or mechanical cleanup PRs without hitting turn limits mid-task. |
+
+Rotating top-level foremen across providers between PRs (or running 2–3
+`[parallel]` PRs concurrently in isolated worktrees) lets each provider's
+short-window quota recover while keeping every role inside its best cache and
+quota regime.
 
 ## Asking the owner
 
