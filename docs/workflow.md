@@ -134,7 +134,9 @@ tell the reviewer which commits that covers and which it does not.
 ### 5. Merge
 
 - Mark the PR ready only when the work is complete, curated, and the last
-  review of the curated range was clean. Marking ready runs `verify` in full.
+  review of the curated range was clean. Marking ready runs `verify` (full
+  sharded pytest for code, test, and evidence changes, or the fail-closed
+  docs-only fast path for allowlisted prose Markdown PRs).
 - Merge on a green `verify` for the exact PR head, with a merge commit.
 - After merge, update the stage status and any measured numbers in the plan
   (for a parallel wave, record those once in the wave's closeout PR rather than
@@ -239,8 +241,29 @@ spend that cost only when it buys something.
 - **Give each agent a self-contained prompt**: the plan section, the branch
   and worktree, pointer list, what to change, what not to touch, how to verify,
   and what to report (commit, files, test results, open questions).
-- **Avoid long blocking steps.** A single tool call longer than the provider's
-  cache TTL makes the next turn cold. Prefer targeted tests while iterating.
+- **Avoid long blocking steps and test-wait cache loss.** A single tool call
+  longer than a provider's cache TTL makes the next turn cold:
+  - Never run full local `pytest` inside a sub-agent; sub-agents run targeted
+    inner-loop tests, fast lane (`-m "not live"`), `mypy`, and `envelope_scan`.
+  - On PRs touching `packages/kernel/` or `packages/derivation/` (where
+    `AGENTS.md` requires full local `pytest` before marking ready), iterate on
+    the inner loop and fast lane, run `mypy` and `envelope_scan` first so
+    trivial errors never waste a long run, and run full `pytest` once at the
+    end (ideally from a longer-TTL main thread).
+  - When a multi-minute local run is unavoidable, launch it in the background
+    and overlap it with productive work (retirement ledger, PR body, lint) so
+    active turns keep the cache warm.
+  - Enable GitHub auto-merge once a PR is curated, reviewed clean, and marked
+    ready rather than waking an aged coordinator 25 minutes later just to click
+    merge (except when CI duration artifacts must be recorded on the PR first).
+  - Pure prose Markdown PRs (strictly allowlisted in `tools/ci_gate.py`:
+    `AGENTS.md`, `OWNER_MODEL.md`, `docs/design-invariants.md`,
+    `docs/glossary.md`, `docs/workflow.md`, and Markdown under `docs/plans/`,
+    `docs/specs/`, and `docs/archive/` — excluding `docs/runner-economy.md`,
+    `README.md`, `docs/phases/`, and `docs/domain/`) use CI's fail-closed
+    docs-only fast path (`precheck` + green required `verify` without the four
+    pytest shards); local verification still runs `git diff --check` and
+    `envelope_scan.py`.
 - **Do not re-run what CI already proved.** Reference the green check.
 
 ### Roles, provider cache rules, and autonomous PR rotation
@@ -259,14 +282,51 @@ constraints and should be adjusted if provider behavior or terms change:
 | --- | --- | --- | --- |
 | **Planner** *(deep repo context + interactive Q&A)* | **Claude main thread** | **Codex** (`medium`) | Observed longer main-thread cache retention tolerates interactive owner reading/thinking pauses; commits small `[parallel]`/`[serial]` PR slices to the plan, then closes. |
 | **Foreman — Slot A** | **Claude main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Builds and repairs inside the longer-lived main-thread cache while Codex reviews autonomously and wakes the coordinator warm. |
-| **Foreman — Slot B** | **Gemini / Antigravity main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Keeps Gemini strictly top-level (avoiding cross-provider invocation of Gemini as a sub-agent). Deep native pool suits high-turn builds; observed cache retention drops after long idle gaps, so finish active PRs cleanly and start fresh for the next PR. |
-| **Foreman — Slot C** | **Codex main thread** (`medium`) | **One-shot Claude Sonnet sub-agent** (`medium`; `low` re-check) or **Grok** | Codex's cache typically survives CI and review pauses well. Observed Claude sub-agent caches expire quickly on idle gaps, so use a Claude sub-agent only for uninterrupted one-shot reviews with fast targeted checks (never run long blocking commands inside it, and never resume it after a multi-minute wait). |
-| **Small bounded PRs** *(optional)* | **Grok** (≤30–40 turns, commit early) | **Codex** or **Claude main** | Fits tightly bounded closeout, doc, or mechanical cleanup PRs without hitting turn limits mid-task. |
+| **Foreman — Slot B** | **Gemini / Antigravity main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Deep native Gemini pool suits high-turn builds; observed cache retention drops after long idle gaps, so finish active PRs cleanly and start fresh for the next PR. Always use the unmodified Antigravity runtime via official interfaces (ACP/CLI/sub-agent delegation); never extract credentials or proxy raw model calls. |
+| **Foreman — Slot C** | **Codex main thread** (`medium`) | **Antigravity Gemini** (`medium`; `low` re-check) or **one-shot Claude Sonnet sub-agent** (`medium`; `low` re-check) | Codex's cache typically survives CI and review pauses well. Delegating reviews to the unmodified Antigravity Gemini harness avoids Claude's short sub-agent idle TTL; if using a Claude sub-agent instead, keep it strictly one-shot with fast targeted checks and never resume it after a multi-minute wait. |
+| **Small bounded PRs** *(optional)* | **Grok** (≤30–40 turns, commit early) | **Codex** or **Antigravity Gemini** | Fits tightly bounded closeout, doc, or mechanical cleanup PRs without hitting turn limits mid-task. |
 
 Rotating top-level foremen across providers between PRs (or running 2–3
 `[parallel]` PRs concurrently in isolated worktrees) lets each provider's
 short-window quota recover while keeping every role inside its best cache and
 quota regime.
+
+### Autonomous multi-PR chaining (Baton Envelope)
+
+When the owner explicitly asks a top-level foreman to chain across multiple PRs
+(for example, *"resume as foreman and chain through Stage X"*), each finishing
+foreman launches the next fresh top-level thread instead of continuing inside
+an aged context:
+
+- **Carry a short Baton Envelope in each `t3_thread_launch` message** (repo
+  state stays in `origin/main` and the plan; the envelope carries only
+  orchestration state):
+  - **Chain scope & stop condition:** which stage/wave to run and when to stop
+    (stage end, any unresolvable owner product question, or a blocked check).
+  - **Assigned PR:** one exact PR name/slot from the plan (eliminates races
+    between parallel threads).
+  - **Provider rotation:** ordered provider list and next slot (e.g.,
+    `Claude main -> Antigravity Gemini main -> Codex main`).
+  - **Chaining authorization:** note that the owner authorized autonomous
+    multi-PR chaining at step 1, and instruct the launched thread to forward
+    the updated envelope after merging.
+- **Prevent serial overlap by construction:**
+  - Launch a `[serial]` successor thread **only after** its predecessor PR has
+    merged to `origin/main` (always cut from `origin/main` in a fresh isolated
+    worktree).
+  - When a `[parallel]` wave becomes unblocked, launch one fresh top-level
+    thread per PR (each in its own isolated worktree with its explicit
+    `Assigned PR`) and designate **one closeout coordinator** in the Baton
+    Envelope.
+  - Before launching the `[serial]` closeout PR, the designated closeout
+    coordinator verifies via `gh pr list --state merged` that **every**
+    assigned PR in the wave merged to `main` (stopping instead of launching
+    closeout if any PR is still open, unstarted, or closed unmerged) and checks
+    `gh pr list --state open` and `git branch -r` to confirm no closeout branch
+    or PR already exists.
+- **Settle finished threads:** After passing the baton (or reaching a stop
+  condition), settle the finished thread (`t3_thread_organize` with `settle`)
+  so the sidebar stays clean.
 
 ## Asking the owner
 

@@ -39,6 +39,26 @@ WEIGHT_CLOCK = (
     "junit testcase time (setup + call + teardown), worker wall seconds, not CPU"
 )
 
+# Strict allowlist of prose-only Markdown files that no test reads or executes.
+# Anything outside this list (including README.md, docs/phases/ evidence
+# tables/scripts, and docs/domain/ notes read by tests) requires the full
+# sharded test suite.
+DOCS_ONLY_EXACT: frozenset[str] = frozenset(
+    {
+        "AGENTS.md",
+        "OWNER_MODEL.md",
+        "docs/design-invariants.md",
+        "docs/glossary.md",
+        "docs/workflow.md",
+    }
+)
+DOCS_ONLY_PREFIXES: tuple[str, ...] = (
+    "docs/archive/",
+    "docs/plans/",
+    "docs/specs/",
+)
+_ZERO_SHA = "0" * 40
+
 _USER_TIME = re.compile(r"^[ \t]*User time \(seconds\): ([0-9.]+)[ \t]*$", re.M)
 _SYSTEM_TIME = re.compile(r"^[ \t]*System time \(seconds\): ([0-9.]+)[ \t]*$", re.M)
 _ELAPSED_TIME = re.compile(
@@ -363,6 +383,149 @@ def is_draft(event_name: str, draft_flag: str) -> bool:
     return event_name == "pull_request" and draft_flag.strip().lower() == "true"
 
 
+def is_truthy_flag(value: str) -> bool:
+    return value.strip().lower() == "true"
+
+
+def is_docs_only_path(path: str) -> bool:
+    """Return True only for allowlisted prose Markdown paths not read by tests."""
+
+    if not path or path != path.strip() or path.startswith("/") or "\\" in path:
+        return False
+    parts = path.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return False
+    if path in DOCS_ONLY_EXACT:
+        return True
+    return path.endswith(".md") and path.startswith(DOCS_ONLY_PREFIXES)
+
+
+def is_docs_only_paths(paths: Sequence[str]) -> bool:
+    """Fail closed: empty change sets or any non-allowlisted path return False."""
+
+    if not paths:
+        return False
+    return all(is_docs_only_path(path) for path in paths)
+
+
+def changed_paths_for_range(
+    base: str,
+    head: str = "HEAD",
+    *,
+    cwd: Path | None = None,
+) -> list[str] | None:
+    """Return paths changed in ``base..head``, or None when the diff cannot be proved."""
+
+    base_ref = base.strip()
+    head_ref = head.strip() or "HEAD"
+    if not base_ref or base_ref == _ZERO_SHA:
+        return None
+    completed = subprocess.run(
+        ["git", "diff", "--no-renames", "--name-only", "-z", f"{base_ref}..{head_ref}"],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(cwd) if cwd is not None else None,
+    )
+    if completed.returncode != 0:
+        return None
+    return [entry for entry in completed.stdout.split("\0") if entry]
+
+
+def is_docs_only_range(
+    base: str,
+    head: str = "HEAD",
+    *,
+    cwd: Path | None = None,
+) -> bool:
+    changed = changed_paths_for_range(base, head, cwd=cwd)
+    if changed is None:
+        return False
+    return is_docs_only_paths(changed)
+
+
+def _git_commit_sha(ref: str, *, cwd: Path | None = None) -> str | None:
+    completed = subprocess.run(
+        ["git", "rev-parse", "--verify", f"{ref}^{{commit}}"],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(cwd) if cwd is not None else None,
+    )
+    if completed.returncode != 0:
+        return None
+    sha = completed.stdout.strip()
+    if len(sha) not in {40, 64} or not all(ch in "0123456789abcdef" for ch in sha):
+        return None
+    return sha
+
+
+def _is_ancestor(ancestor: str, descendant: str, *, cwd: Path | None = None) -> bool:
+    completed = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", ancestor, descendant],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(cwd) if cwd is not None else None,
+    )
+    return completed.returncode == 0
+
+
+def is_docs_only_event(
+    *,
+    event_name: str,
+    base_ref: str = "main",
+    ref_name: str = "main",
+    base_sha: str = "",
+    before_sha: str = "",
+    after_sha: str = "",
+    head: str = "HEAD",
+    cwd: Path | None = None,
+) -> bool:
+    """Fail-closed docs-only check enforcing event-specific git ancestry.
+
+    Preserves the ancestry and target-line guarantees of
+    ``tools/ci_historical_ref.py``:
+    - Only ``main`` qualifies (``main-ui`` always runs the full suite and its
+      cross-line historical check).
+    - ``pull_request`` requires ``HEAD`` to be a merge commit whose first
+      parent equals ``base_sha`` (with a second parent present).
+    - ``push`` requires ``after_sha == HEAD`` and ``before_sha`` to be a strict
+      ancestor of ``HEAD`` (rejecting force pushes).
+    """
+
+    head_sha = _git_commit_sha(head, cwd=cwd)
+    if head_sha is None:
+        return False
+    if event_name == "pull_request":
+        if base_ref.strip() != "main":
+            return False
+        baseline = base_sha.strip()
+        if not baseline or baseline == _ZERO_SHA or baseline == head_sha:
+            return False
+        first_parent = _git_commit_sha(f"{head}^1", cwd=cwd)
+        second_parent = _git_commit_sha(f"{head}^2", cwd=cwd)
+        if first_parent != baseline or second_parent is None:
+            return False
+    elif event_name == "push":
+        if ref_name.strip() != "main":
+            return False
+        baseline = before_sha.strip()
+        expected_after = after_sha.strip()
+        if (
+            not baseline
+            or baseline == _ZERO_SHA
+            or baseline == head_sha
+            or expected_after != head_sha
+        ):
+            return False
+        if not _is_ancestor(baseline, head_sha, cwd=cwd):
+            return False
+    else:
+        return False
+    return is_docs_only_range(baseline, head, cwd=cwd)
+
+
 def job_result(needs: object, job_id: str) -> str:
     if not isinstance(needs, dict):
         return "missing"
@@ -380,11 +543,13 @@ def prerequisite_problems(
     *,
     event_name: str,
     draft_flag: str,
+    docs_only: bool = False,
 ) -> list[str]:
-    """Fail unless this is a full-gate event and both dependency jobs succeeded.
+    """Fail unless this is a full-gate event and required dependency jobs succeeded.
 
     ``skipped`` is a success for classic branch protection when it is the
-    required check's own conclusion. It is not a successful dependency.
+    required check's own conclusion. It is not a successful dependency, except
+    for ``suite-shard`` when ``docs_only`` is proved true on a non-draft run.
     """
 
     problems: list[str] = []
@@ -392,10 +557,13 @@ def prerequisite_problems(
         problems.append(
             "draft pull request: the full suite has not run on this head"
         )
-    for job_id in ("precheck", "suite-shard"):
-        result = job_result(needs, job_id)
-        if result != "success":
-            problems.append(f"{job_id} result is {result}")
+    precheck_result = job_result(needs, "precheck")
+    if precheck_result != "success":
+        problems.append(f"precheck result is {precheck_result}")
+    shard_result = job_result(needs, "suite-shard")
+    allowed_shard = ("success", "skipped") if docs_only else ("success",)
+    if shard_result not in allowed_shard:
+        problems.append(f"suite-shard result is {shard_result}")
     return problems
 
 
@@ -950,18 +1118,55 @@ def command_run_shard(
     return pytest_exit
 
 
-def command_prerequisites(needs_json: str, *, event_name: str, draft_flag: str) -> int:
+def command_prerequisites(
+    needs_json: str,
+    *,
+    event_name: str,
+    draft_flag: str,
+    docs_only: bool = False,
+) -> int:
     try:
         needs = json.loads(needs_json)
     except json.JSONDecodeError:
         sys.stdout.write("needs JSON is not valid\n")
         return 1
-    problems = prerequisite_problems(needs, event_name=event_name, draft_flag=draft_flag)
+    problems = prerequisite_problems(
+        needs,
+        event_name=event_name,
+        draft_flag=draft_flag,
+        docs_only=docs_only,
+    )
     if problems:
         for problem in problems:
             sys.stdout.write(problem + "\n")
         return 1
-    sys.stdout.write("prerequisites succeeded\n")
+    if docs_only:
+        sys.stdout.write("prerequisites succeeded (docs-only fast path)\n")
+    else:
+        sys.stdout.write("prerequisites succeeded\n")
+    return 0
+
+
+def command_docs_only(
+    *,
+    event_name: str,
+    base_ref: str = "",
+    ref_name: str = "",
+    base: str = "",
+    before: str = "",
+    after: str = "",
+    head: str = "HEAD",
+) -> int:
+    result = is_docs_only_event(
+        event_name=event_name,
+        base_ref=base_ref,
+        ref_name=ref_name,
+        base_sha=base,
+        before_sha=before,
+        after_sha=after,
+        head=head,
+    )
+    sys.stdout.write("true\n" if result else "false\n")
     return 0
 
 
@@ -1034,6 +1239,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     prerequisites.add_argument("--needs-json", required=True)
     prerequisites.add_argument("--event-name", required=True)
     prerequisites.add_argument("--draft", default="")
+    prerequisites.add_argument("--docs-only", default="false")
+
+    docs_only = subparsers.add_parser("docs-only")
+    docs_only.add_argument("--event-name", required=True)
+    docs_only.add_argument("--base-ref", default="")
+    docs_only.add_argument("--ref-name", default="")
+    docs_only.add_argument("--base", default="")
+    docs_only.add_argument("--before", default="")
+    docs_only.add_argument("--after", default="")
+    docs_only.add_argument("--head", default="HEAD")
 
     coverage = subparsers.add_parser("coverage")
     coverage.add_argument("--artifacts", type=Path, required=True)
@@ -1062,6 +1277,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.needs_json,
             event_name=args.event_name,
             draft_flag=args.draft,
+            docs_only=is_truthy_flag(args.docs_only),
+        )
+    if command == "docs-only":
+        return command_docs_only(
+            event_name=args.event_name,
+            base_ref=args.base_ref,
+            ref_name=args.ref_name,
+            base=args.base,
+            before=args.before,
+            after=args.after,
+            head=args.head,
         )
     if command == "coverage":
         return command_coverage(args.artifacts, shard_count=args.shard_count)
