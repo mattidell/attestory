@@ -8,8 +8,10 @@ name: verify
 # is not a success. Push and ready_for_review are full-gate events.
 #
 # The suite is the same collection as one pytest process, packed into four
-# runners. No marker filter is added. quick still runs the fast lane on
-# drafts and on ready pulls.
+# runners. No marker filter is added. Pure prose doc changes (allowlisted in
+# tools/ci_gate.py) may skip the four shards after precheck passes; verify
+# recomputes the diff itself and fails closed otherwise. quick still runs the
+# fast lane on drafts and on ready pulls.
 
 on:
   pull_request:
@@ -47,9 +49,12 @@ jobs:
       - name: Data-boundary scan (envelope_scan)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ -n "$BASE_SHA" ]; then
             BASE="$BASE_SHA"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git merge-base --is-ancestor "$BEFORE_SHA" HEAD; then
+            BASE="$BEFORE_SHA"
           else
             BASE="$(git rev-parse HEAD~1)"
           fi
@@ -61,10 +66,12 @@ jobs:
   precheck:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # envelope_scan diffs against the PR base
+          fetch-depth: 0  # envelope_scan and docs-only diff against the PR base
 
       - uses: actions/setup-python@v5
         with:
@@ -83,17 +90,34 @@ jobs:
       - name: Data-boundary scan (envelope_scan)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ -n "$BASE_SHA" ]; then
             BASE="$BASE_SHA"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git merge-base --is-ancestor "$BEFORE_SHA" HEAD; then
+            BASE="$BEFORE_SHA"
           else
             BASE="$(git rev-parse HEAD~1)"
           fi
           python tools/envelope_scan.py --range "$BASE..HEAD"
 
+      - name: Classify docs-only fast path
+        id: scope
+        env:
+          CI_EVENT_NAME: ${{ github.event_name }}
+          CI_BASE_REF: ${{ github.base_ref }}
+          CI_REF_NAME: ${{ github.ref_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.event.after }}
+        run: |
+          DOCS_ONLY="$(python3 -m tools.ci_gate docs-only --event-name "$CI_EVENT_NAME" --base-ref "$CI_BASE_REF" --ref-name "$CI_REF_NAME" --base "$BASE_SHA" --before "$BEFORE_SHA" --after "$AFTER_SHA")"
+          echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$DOCS_ONLY (event=$CI_EVENT_NAME)"
+
   suite-shard:
     needs: precheck
-    if: ${{ !cancelled() && needs.precheck.result == 'success' }}
+    if: ${{ !cancelled() && needs.precheck.result == 'success' && needs.precheck.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -160,27 +184,48 @@ jobs:
           exit 1
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # independently verify docs-only diff against base
+
+      - name: Independently verify docs-only scope
+        id: scope
+        env:
+          CI_EVENT_NAME: ${{ github.event_name }}
+          CI_BASE_REF: ${{ github.base_ref }}
+          CI_REF_NAME: ${{ github.ref_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.event.after }}
+        run: |
+          DOCS_ONLY="$(python3 -m tools.ci_gate docs-only --event-name "$CI_EVENT_NAME" --base-ref "$CI_BASE_REF" --ref-name "$CI_REF_NAME" --base "$BASE_SHA" --before "$BEFORE_SHA" --after "$AFTER_SHA")"
+          echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$DOCS_ONLY (event=$CI_EVENT_NAME)"
 
       - name: Require successful cheap checks and shards
         env:
           CI_NEEDS_JSON: ${{ toJSON(needs) }}
           CI_EVENT_NAME: ${{ github.event_name }}
           CI_DRAFT: ${{ github.event.pull_request.draft }}
-        run: python3 -m tools.ci_gate prerequisites --needs-json "$CI_NEEDS_JSON" --event-name "$CI_EVENT_NAME" --draft "$CI_DRAFT"
+          CI_DOCS_ONLY: ${{ steps.scope.outputs.docs_only }}
+        run: python3 -m tools.ci_gate prerequisites --needs-json "$CI_NEEDS_JSON" --event-name "$CI_EVENT_NAME" --draft "$CI_DRAFT" --docs-only "$CI_DOCS_ONLY"
 
       - uses: actions/setup-python@v5
+        if: steps.scope.outputs.docs_only != 'true'
         with:
           python-version: "3.13"
           cache: pip
 
       - name: Install dependencies
+        if: steps.scope.outputs.docs_only != 'true'
         run: pip install -r requirements.txt
 
       - name: Download shard results
+        if: steps.scope.outputs.docs_only != 'true'
         uses: actions/download-artifact@v4
         with:
           pattern: pytest-durations-shard-*
           path: ci-shard-artifacts
 
       - name: Prove each collected test ran once
+        if: steps.scope.outputs.docs_only != 'true'
         run: python3 -m tools.ci_gate coverage --artifacts ci-shard-artifacts --shard-count 4

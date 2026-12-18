@@ -5,6 +5,7 @@ including parametrized ids and unittest subtest tallies.
 """
 
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +25,10 @@ from tools.ci_gate import (
     default_weight,
     durations_from_junit,
     execution_problem,
+    is_docs_only_event,
+    is_docs_only_path,
+    is_docs_only_paths,
+    is_docs_only_range,
     is_draft,
     junit_identity,
     observe,
@@ -146,6 +151,236 @@ class GateDecisionTests(unittest.TestCase):
             "suite-shard result is missing",
             prerequisite_problems({"precheck": {"result": "success"}}, event_name="push", draft_flag=""),
         )
+
+    def test_docs_only_prerequisites_and_allowlist_fail_closed(self) -> None:
+        docs_skipped = {"precheck": {"result": "success"}, "suite-shard": {"result": "skipped"}}
+        self.assertEqual(
+            prerequisite_problems(
+                docs_skipped,
+                event_name="pull_request",
+                draft_flag="false",
+                docs_only=True,
+            ),
+            [],
+        )
+        self.assertEqual(
+            prerequisite_problems(
+                docs_skipped,
+                event_name="push",
+                draft_flag="",
+                docs_only=True,
+            ),
+            [],
+        )
+        # Draft PRs still fail even when docs_only is True.
+        draft_docs = prerequisite_problems(
+            docs_skipped,
+            event_name="pull_request",
+            draft_flag="true",
+            docs_only=True,
+        )
+        self.assertTrue(any("draft" in problem for problem in draft_docs))
+        # Failed precheck or failed/cancelled suite-shard still fail even on docs_only.
+        self.assertIn(
+            "precheck result is failure",
+            prerequisite_problems(
+                {"precheck": {"result": "failure"}, "suite-shard": {"result": "skipped"}},
+                event_name="pull_request",
+                draft_flag="false",
+                docs_only=True,
+            ),
+        )
+        self.assertIn(
+            "suite-shard result is failure",
+            prerequisite_problems(
+                {"precheck": {"result": "success"}, "suite-shard": {"result": "failure"}},
+                event_name="pull_request",
+                draft_flag="false",
+                docs_only=True,
+            ),
+        )
+        # Strict path allowlist: prose-only Markdown allowed; test-read docs & code rejected.
+        for allowed in (
+            "AGENTS.md",
+            "OWNER_MODEL.md",
+            "docs/workflow.md",
+            "docs/design-invariants.md",
+            "docs/glossary.md",
+            "docs/plans/simplification-and-python-plan.md",
+            "docs/specs/kernel.md",
+            "docs/archive/stage-4b-retired/pr5.md",
+        ):
+            self.assertTrue(is_docs_only_path(allowed), allowed)
+        for rejected in (
+            "",
+            "README.md",
+            "docs/workflow.md ",
+            "/docs/workflow.md",
+            "docs/plans/../phases/x.md",
+            "docs/phases/engine-breadth/milestones/closure-questions-evidence/questions.md",
+            "docs/domain/investment-basis.md",
+            "docs/plans/script.py",
+            ".github/workflows/ci.yml",
+            "tools/ci_gate.py",
+            "tests/test_ci_gate.py",
+            "packages/kernel/state.py",
+        ):
+            self.assertFalse(is_docs_only_path(rejected), rejected)
+        self.assertFalse(is_docs_only_paths([]))
+        self.assertTrue(is_docs_only_paths(["docs/workflow.md", "docs/plans/a.md"]))
+        self.assertFalse(is_docs_only_paths(["docs/workflow.md", "tools/ci_gate.py"]))
+
+    def test_docs_only_range_checks_git_diff_without_renames(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> str:
+                return subprocess.run(
+                    ["git", *args],
+                    cwd=root,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+            git("init")
+            git("config", "user.email", "demo@example.invalid")
+            git("config", "user.name", "Demo")
+            (root / "docs").mkdir()
+            (root / "packages").mkdir()
+            (root / "docs" / "workflow.md").write_text("v1\n", encoding="utf-8")
+            (root / "packages" / "demo.py").write_text("x = 1\n", encoding="utf-8")
+            git("add", "docs/workflow.md", "packages/demo.py")
+            git("commit", "-m", "base")
+            base = git("rev-parse", "HEAD")
+
+            # Empty range fails closed.
+            self.assertFalse(is_docs_only_range(base, "HEAD", cwd=root))
+            self.assertFalse(is_docs_only_range("", "HEAD", cwd=root))
+            self.assertFalse(is_docs_only_range("0" * 40, "HEAD", cwd=root))
+
+            # Pure prose edit passes.
+            (root / "docs" / "workflow.md").write_text("v2\n", encoding="utf-8")
+            git("add", "docs/workflow.md")
+            git("commit", "-m", "doc edit")
+            doc_commit = git("rev-parse", "HEAD")
+            self.assertTrue(is_docs_only_range(base, doc_commit, cwd=root))
+
+            # Moving a Python file into docs/plans/*.md must NOT be misclassified as docs-only.
+            (root / "docs" / "plans").mkdir()
+            git("mv", "packages/demo.py", "docs/plans/demo.md")
+            git("commit", "-m", "move code to docs")
+            self.assertFalse(is_docs_only_range(doc_commit, "HEAD", cwd=root))
+
+    def test_docs_only_event_rejects_force_push_and_mismatched_pr_base(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> str:
+                return subprocess.run(
+                    ["git", *args],
+                    cwd=root,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip()
+
+            git("init")
+            git("config", "user.email", "demo@example.invalid")
+            git("config", "user.name", "Demo")
+            (root / "docs").mkdir()
+            (root / "docs" / "workflow.md").write_text("v1\n", encoding="utf-8")
+            git("add", "docs/workflow.md")
+            git("commit", "-m", "base")
+            base = git("rev-parse", "HEAD")
+
+            # Normal ancestor push qualifies when only allowlisted prose changed.
+            (root / "docs" / "workflow.md").write_text("v2\n", encoding="utf-8")
+            git("add", "docs/workflow.md")
+            git("commit", "-m", "doc push")
+            pushed = git("rev-parse", "HEAD")
+            self.assertTrue(
+                is_docs_only_event(
+                    event_name="push",
+                    before_sha=base,
+                    after_sha=pushed,
+                    head=pushed,
+                    cwd=root,
+                )
+            )
+            # Mismatched after_sha on push fails closed.
+            self.assertFalse(
+                is_docs_only_event(
+                    event_name="push",
+                    before_sha=base,
+                    after_sha=base,
+                    head=pushed,
+                    cwd=root,
+                )
+            )
+            # Non-ancestor force push with docs-only tree diff must be rejected.
+            git("checkout", "-b", "rewritten", base)
+            (root / "docs" / "workflow.md").write_text("v3\n", encoding="utf-8")
+            git("add", "docs/workflow.md")
+            git("commit", "-m", "rewritten docs")
+            rewritten = git("rev-parse", "HEAD")
+            self.assertFalse(
+                is_docs_only_event(
+                    event_name="push",
+                    before_sha=pushed,
+                    after_sha=rewritten,
+                    head=rewritten,
+                    cwd=root,
+                )
+            )
+
+            # PR event requires a merge commit whose first parent equals base_sha.
+            self.assertFalse(
+                is_docs_only_event(
+                    event_name="pull_request",
+                    base_sha=base,
+                    head=rewritten,
+                    cwd=root,
+                )
+            )
+            git("checkout", "-b", "merge-base", base)
+            git("merge", "--no-ff", "rewritten", "-m", "synthetic PR merge")
+            pr_merge = git("rev-parse", "HEAD")
+            self.assertTrue(
+                is_docs_only_event(
+                    event_name="pull_request",
+                    base_sha=base,
+                    head=pr_merge,
+                    cwd=root,
+                )
+            )
+            # Mismatched PR base or non-main target fails closed even on a merge commit.
+            self.assertFalse(
+                is_docs_only_event(
+                    event_name="pull_request",
+                    base_sha=pushed,
+                    head=pr_merge,
+                    cwd=root,
+                )
+            )
+            self.assertFalse(
+                is_docs_only_event(
+                    event_name="pull_request",
+                    base_ref="main-ui",
+                    base_sha=base,
+                    head=pr_merge,
+                    cwd=root,
+                )
+            )
+            self.assertFalse(
+                is_docs_only_event(
+                    event_name="push",
+                    ref_name="main-ui",
+                    before_sha=base,
+                    after_sha=pushed,
+                    head=pushed,
+                    cwd=root,
+                )
+            )
 
     def test_elapsed_parser_accepts_gnu_time_layouts(self) -> None:
         self.assertAlmostEqual(parse_elapsed("0:03.50"), 3.5)
@@ -353,6 +588,10 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertNotIn("pytest --junitxml", text)
         self.assertNotIn("--deselect", text)
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
+        self.assertIn("needs.precheck.outputs.docs_only != 'true'", text)
+        self.assertIn('python3 -m tools.ci_gate docs-only --event-name "$CI_EVENT_NAME"', text)
+        self.assertIn('--docs-only "$CI_DOCS_ONLY"', text)
+        self.assertEqual(text.count('git merge-base --is-ancestor "$BEFORE_SHA" HEAD'), 2)
         command = shard_pytest_command(Path("shard"), Path("record"), Path("junit"))
         marker_args = command[command.index("pytest") + 1 :]
         self.assertNotIn("-m", marker_args)
