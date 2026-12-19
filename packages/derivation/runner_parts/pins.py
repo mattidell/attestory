@@ -1,0 +1,167 @@
+"""Dependency and ledger pins built from what evaluation read."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+from packages.derivation.evaluator import (
+    AccessLog,
+    parameter_unversioned,
+)
+from packages.derivation.source_authority import (
+    SourceAuthorityError,
+)
+from packages.derivation.runner_parts.helpers import (
+    _LEDGER_EXCLUDED_PIN_ROLES,
+    _sorted_pins,
+)
+
+if TYPE_CHECKING:
+    from packages.derivation.runner import _Run
+
+
+def dependency_pins_for_access(state: _Run, access: AccessLog) -> list[dict[str, Any]]:
+    """Convert one ``AccessLog``'s declared-dependency reads into pins.
+
+    Extracted from ``pins_for`` so a dispatch path that assembles its
+    own rule/citation/adoption/governance pins independently — the
+    pairing-scoped consequence rules in
+    ``packages.tax.pairing_consequences`` — can still convert whatever
+    parameters, tables, operations, refs, and closure reads the same
+    expression evaluator (``packages.derivation.evaluator.evaluate``)
+    recorded into the exact pin classes ordinary rule evaluation uses,
+    without duplicating the rule-identity/citation/adoption/governance
+    pins that caller already adds itself. Unsorted; callers combine this
+    with their own pins and sort once at the end (``_sorted_pins`` is
+    idempotent regardless of input order).
+    """
+    pins: list[dict[str, Any]] = []
+    for name in access.refs:
+        # A blocked evaluation can have read a declared ref only far
+        # enough to establish that no current finding exists.  Absence is
+        # recorded in the disposition's missing list; it has no finding
+        # identity to pin.  Present refs retain their ordinary pins.
+        source = state.symbol_pin.get(name)
+        if source is None:
+            continue
+        fid, ver, role, provenance = source
+        pin = {"role": role, "id": fid, "version": ver}
+        if role == "input":
+            pin["origin"] = provenance if provenance is not None else "assertion"
+        pins.append(pin)
+    for name in access.collects:
+        fids = state.source_fids.get(name, [])
+        fact_ids = state.source_fact_ids.get(name, [])
+        for index, fid in enumerate(fids):
+            pin = {"role": "input", "id": fid, "version": state.source_finding_version(fid)}
+            pin["origin"] = "assertion"
+            pins.append(pin)
+            # Same-statement companion authorities (box-13 / box-9) are
+            # not composition inputs but must form ADR-0010 displacement
+            # edges when the companion finding is corrected. Fail closed:
+            # a declared companion that cannot be matched must stop the
+            # run rather than publish an unpinned dependent derivation.
+            pairs = getattr(state.ctx, "companion_presence_pairs", None) or {}
+            companion_raw = pairs.get(name)
+            if not companion_raw:
+                continue
+            companion_types = (
+                [companion_raw]
+                if isinstance(companion_raw, str)
+                else [c for c in companion_raw if isinstance(c, str) and c]
+            )
+            collected_fact_id = fact_ids[index] if index < len(fact_ids) else None
+            if not isinstance(collected_fact_id, str) or "|" not in collected_fact_id:
+                raise SourceAuthorityError(
+                    f"companion provenance required for collected {name!r} "
+                    f"but fact id is not identity-bearing: {collected_fact_id!r}"
+                )
+            suffix = collected_fact_id.split("|", 1)[1]
+            for companion_type in companion_types:
+                companion_fids = state.source_fids.get(companion_type, [])
+                companion_fact_ids = state.source_fact_ids.get(companion_type, [])
+                matched = False
+                for c_index, c_fact_id in enumerate(companion_fact_ids):
+                    if not isinstance(c_fact_id, str) or "|" not in c_fact_id:
+                        continue
+                    if c_fact_id.split("|", 1)[1] != suffix:
+                        continue
+                    if c_index >= len(companion_fids):
+                        continue
+                    c_pin = {
+                        "role": "input",
+                        "id": companion_fids[c_index],
+                        "version": state.source_finding_version(companion_fids[c_index]),
+                    }
+                    c_pin["origin"] = "assertion"
+                    pins.append(c_pin)
+                    matched = True
+                    break
+                if not matched:
+                    raise SourceAuthorityError(
+                        f"companion provenance missing for {collected_fact_id}: "
+                        f"no same-statement {companion_type} source to pin "
+                        f"(ADR-0010 displacement edge required)"
+                    )
+    for finding_id in access.require_paired_findings:
+        pin = {
+            "role": "input",
+            "id": finding_id,
+            "version": state.source_finding_version(finding_id),
+        }
+        pin["origin"] = "assertion"
+        pins.append(pin)
+    # ADR 0077 Part 3: a per-subject publication read through a declared
+    # selection read. It is a derived result, not an asserted input.
+    for finding_id, version in sorted(access.subject_result_findings):
+        pins.append({"role": "input", "id": finding_id, "version": version, "origin": "derived"})
+    recorded = set(access.parameter_versions)
+    for pid, version in sorted(recorded):
+        pins.append({"role": "parameter", "id": pid, "version": version})
+    named = {pid for pid, _version in recorded}
+    for pid in (access.parameters | access.tables) - named:
+        citizen = parameter_unversioned(state.ctx.parameters, pid, state.ctx.parameter_index)
+        if citizen is None or "version" not in citizen:
+            continue
+        pins.append({"role": "parameter", "id": pid, "version": citizen["version"]})
+    # A closure-backed zero pins the exact adopted mapping and
+    # declaration versions plus the exact current closure finding it
+    # stood on; the horizon identity travels in that finding's fact key
+    # (ADR-0014 decision 5). Present-source paths never reach here.
+    for family_id in access.closure_reads:
+        admission = state.admissions.get(family_id) or state.recorded_column_admissions[family_id]
+        pins.append({"role": "package", "id": admission.mapping_id,
+                     "version": admission.mapping_version})
+        pins.append({"role": "package", "id": admission.declaration_id,
+                     "version": admission.declaration_version})
+        pin = {"role": "input", "id": admission.closure_finding_id,
+               "version": "v1"}
+        pin["origin"] = "assertion"
+        pins.append(pin)
+    for op in access.operations:
+        pins.append({"role": "operation-semantics", "id": op, "version": state.ctx.canon[op]["version"]})
+    return pins
+
+
+def pins_for(state: _Run, rule: dict[str, Any], access: AccessLog) -> list[dict[str, Any]]:
+    pins: list[dict[str, Any]] = [
+        {"role": rule["role"], "id": rule["id"], "version": rule["version"]}
+    ]
+    pins.extend(state.dependency_pins_for_access(access))
+    # Declared rule citations (ADR-0029 / ADR-0050 line-7b exact citation pin).
+    for citation in rule.get("citations", []):
+        pins.append({
+            "role": "citation",
+            "id": citation["id"],
+            "version": citation["version"],
+        })
+    # Adoption and governance identity come from the run context — versioned
+    # inputs, never constants invented here (ADR-0007 decision 4).
+    pins.append(state.ctx.adoption_pin)
+    pins.extend(state.ctx.governance_pins)
+    return _sorted_pins(pins)
+
+
+def ledger_pins_for(state: _Run, rule: dict[str, Any], access: AccessLog) -> list[dict[str, Any]]:
+    """Return v2 disposition evidence in the record schema's pin vocabulary."""
+    pins = state.pins_for(rule, access)
+    return [pin for pin in pins if pin["role"] not in _LEDGER_EXCLUDED_PIN_ROLES]

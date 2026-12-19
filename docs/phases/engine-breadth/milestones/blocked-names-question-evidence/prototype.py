@@ -25,7 +25,10 @@ if str(REPO) not in sys.path:
 
 import common  # noqa: E402
 import probe  # noqa: E402
-from packages.derivation import evaluator, runner  # noqa: E402
+from packages.derivation import evaluator  # noqa: E402
+from packages.derivation.runner_parts import attempt as runner_attempt  # noqa: E402
+from packages.derivation.runner_parts import finalize as runner_finalize  # noqa: E402
+from packages.derivation.runner_parts import selection as runner_selection  # noqa: E402
 from packages.derivation.evaluator import EvalBlocked  # noqa: E402
 from packages.derivation.loader import DerivationSchemas  # noqa: E402
 from packages.derivation.package_validation import citizen_checksum  # noqa: E402
@@ -268,18 +271,21 @@ class PrototypeSchemas(DerivationSchemas):
 @contextlib.contextmanager
 def block_missing_runtime() -> Iterator[None]:
     original_eval = evaluator.evaluate
-    original_runner = runner.evaluate
+    runner_modules = (runner_attempt, runner_finalize, runner_selection)
+    original_runner = [module.evaluate for module in runner_modules]
     def patched(expr: Any, env: Any, access: Any) -> Any:
         if isinstance(expr, dict) and expr.get("op") == "block" and "missing" in expr:
             raise EvalBlocked(expr["code"], list(expr["missing"]))
         return original_eval(expr, env, access)
     evaluator.evaluate = patched  # type: ignore[assignment]
-    runner.evaluate = patched  # type: ignore[assignment]
+    for module in runner_modules:
+        module.evaluate = patched  # type: ignore[assignment]
     try:
         yield
     finally:
         evaluator.evaluate = original_eval  # type: ignore[assignment]
-        runner.evaluate = original_runner  # type: ignore[assignment]
+        for module, original in zip(runner_modules, original_runner):
+            module.evaluate = original  # type: ignore[assignment]
 
 
 def exercise(core_path: Path) -> dict[str, Any]:
