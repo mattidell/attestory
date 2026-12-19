@@ -41,7 +41,7 @@ import prototype as proto  # noqa: E402
 import track0  # noqa: E402
 from packages.derivation import live as live_mod  # noqa: E402
 from packages.derivation import marshal as marshal_mod  # noqa: E402
-from packages.derivation import presentation_projection as presentation_mod  # noqa: E402
+from packages.derivation.presentation import model as presentation_mod  # noqa: E402
 from packages.derivation import runner as runner_mod  # noqa: E402
 from packages.derivation.source_authority import (  # noqa: E402
     ClosureAdmission,

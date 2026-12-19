@@ -8,9 +8,10 @@ from typing import Any
 
 import pytest
 
-from packages.derivation.presentation_projection import PresentationModelError, _validate_resolved
+from packages.derivation.presentation_projection import PresentationModelError
 from packages.derivation.presentation.questions.closure import _closure_question_reasons
 from packages.derivation.presentation.questions.statement import _StatementQuestions
+from packages.derivation.presentation.validate_parts import _validate_resolved
 from packages.kernel.facts import EntityLifecycle, FactTypeDeclaration, KernelState, fact_id_for
 from packages.kernel.findings import FindingRecord, FindingState
 from packages.tax.loader import withholding_statement_question_entities

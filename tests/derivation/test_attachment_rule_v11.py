@@ -20,9 +20,9 @@ from packages.derivation.authorization_closure import build_dependency_edges, ru
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import _families_reached
 from packages.derivation.marshal import _rule_required_symbols
+from packages.derivation.presentation.attachments import _resolve_attachment
 from packages.derivation.presentation_projection import (
     PresentationModelError,
-    _resolve_attachment,
     build_presentation_model,
     validate_presentation_model,
 )
