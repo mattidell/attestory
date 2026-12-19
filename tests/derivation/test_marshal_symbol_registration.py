@@ -80,7 +80,7 @@ class MarshalVersionRegistrationTest(unittest.TestCase):
             "pins": [],
             "when": {
                 "op": "conditional_dependency_set",
-                "condition": {"op": "literal", "arg": True},
+                "condition": True,
                 "members": [{"op": "ref", "name": symbol}],
             },
             "value": {"op": "ref", "name": symbol},
