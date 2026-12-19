@@ -106,7 +106,34 @@ def _path_order(error: InstanceError) -> list[tuple[int, int, str]]:
     return [(0, part, "") if isinstance(part, int) else (1, 0, part) for part in error.path]
 
 
+def _plain_json(value: object) -> bool:
+    """Recognize ordinary JSON without allocating a path for every child."""
+    kind = type(value)
+    if value is None or kind is str or kind is int or kind is bool:
+        return True
+    if type(value) is float:
+        return math.isfinite(value)
+    if type(value) is list:
+        for item in value:
+            if not _plain_json(item):
+                return False
+        return True
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str or not _plain_json(item):
+                return False
+        return True
+    # Leave subclasses to the diagnostic walk, including custom iterators.
+    return False
+
+
 def _not_json(value: object, path: Path) -> InstanceError | None:
+    if _plain_json(value):
+        return None
+    return _json_fault(value, path)
+
+
+def _json_fault(value: object, path: Path) -> InstanceError | None:
     """The first place ``value`` is not plain JSON data, or None."""
     if value is None or type(value) is str or isinstance(value, int):
         return None
@@ -116,7 +143,7 @@ def _not_json(value: object, path: Path) -> InstanceError | None:
         return InstanceError(path, f"{value!r} is not a JSON number")
     if isinstance(value, list):
         for index, item in enumerate(value):
-            found = _not_json(item, (*path, index))
+            found = _json_fault(item, (*path, index))
             if found is not None:
                 return found
         return None
@@ -124,7 +151,7 @@ def _not_json(value: object, path: Path) -> InstanceError | None:
         for key, item in value.items():
             if not isinstance(key, str):
                 return InstanceError(path, f"{key!r} is not a JSON object key")
-            found = _not_json(item, (*path, key))
+            found = _json_fault(item, (*path, key))
             if found is not None:
                 return found
         return None
