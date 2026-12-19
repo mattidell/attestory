@@ -160,7 +160,7 @@ flowchart TD
 | **4** | `[x]` Done | Ceiling probe (CPython vs `jsonschema-rs` vs PyPy) + `jsonschema-rs` swap; refresh CI shard duration weights (carried from 2A) | Complete | Cold registry + package validation 50.1s → 0.58s; shard weights refreshed (§3b) |
 | **4b** | `[x]` Done (pilot #378–#382, browser #384, mortgage #386, goldens #390 and closeout) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | CI fell from 19,356 to 13,809 worker-s. Live tests still account for 99.1%, including slow slices marked for the fast-lane budget. |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
-| **6** | `[~]` 6A done (PRs #369-#375); 6B next | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
+| **6** | `[~]` 6A done (PRs #369-#375); 6B planned (16 PRs: 6B-0, 6B-1, lanes P/V/R/F, 6B-Z; see Stage 6B execution slices) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Eliminates `_iter_ref_names`/dict walks, real `mypy` coverage, smaller files for agents |
 | **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
@@ -406,6 +406,145 @@ The table uses each PR's reported baseline and green head run. The #390 baseline
    - Split giant monolithic files (`presentation_projection.py`, `package_validation.py`, `runner.py`, `findings.py`) into cohesive ~300–600 line modules grouped by responsibility, drastically reducing context-window load when agents navigate or edit them.
    - Rewrite the tests that patch the code this splits (Stage 5's assignment: the two remaining mortgage `compute_currency` ordering patches after #386 retired the three explanation-builder patches; the `production_resolver` / `package_validation` memo counters; the open-run worker's `production_executor.execute_marshaled`) against explicit seams.
    - Topic code in the engine (audit, 2026-12-09): `presentation_projection.py` names 96 distinct `tax.us.2025.*` ids (on 132 lines) and hand-builds per-topic explanations (student loans ~990 lines, mortgage ~1,280, Form 1099-B ~500, Form 1099-K ~400); each topic also has its own recording and review modules in `packages/tax/` (student loans 2,257 lines, Form 1099-K 3,121). Splitting the file should not just move this code: decide, with the Stage 2B design pass and the dynamic-UI direction, whether explanations become declared content or one shared mechanism, so a new topic stops costing 2–3k lines of Python.
+
+#### Stage 6B execution slices (planned 2026-12-18)
+
+**Owner decisions (2026-12-18):**
+- **Topic explanations are isolated by topic, not redesigned.** Each topic's explanation builder and its validator move to `packages/derivation/presentation/topics/<topic>.py` behind one shared call interface, with no change in behavior. The Stage 2B pause still decides whether explanations become declared content or one shared mechanism. That work then replaces these modules.
+- **The evaluator evaluates typed nodes.** The runner and evaluator read the parsed nodes. Raw citizen dicts remain for checksums, records and output.
+
+**Inventory at base `235428287`** (line counts; "readers" counts modules under `packages/`, `tests/` and `tools/` that import the module):
+
+| File | Lines | Shape | Readers | Private names read elsewhere |
+| :--- | ---: | :--- | ---: | :--- |
+| `packages/derivation/presentation_projection.py` | 9,123 | 123 top-level definitions; the four topic explanations span about 4034–6764 | 61 | 27 names in 23 test files |
+| `packages/derivation/package_validation.py` | 4,364 | `validate_package` is a single 2,474-line function (from 1891), whose body is already numbered passes 1–12 | 105 | 14 names, mostly the expression walkers read by `authorization_closure.py`, plus 3 tests |
+| `packages/derivation/runner.py` | 3,458 | `_Run` is a 2,848-line class with 62 methods (from 489) | 96 | `_Run` (20 modules), `_content_id`, `_sorted_pins`, `_value_str`, `_execute` |
+| `packages/kernel/findings.py` | 2,238 | 70 top-level definitions | 168 | 11 names: `act_log.py` reads `_CurrentLatticeHolder` and `_apply_project_act`; 5 tests read the rest |
+| `packages/derivation/evaluator.py` | 1,639 | `_evaluate` dispatches on the dict `op` | 40 | 3 date and category helpers read by tests |
+| `packages/derivation/marshal.py` | 844 | `MarshalledRunContext` (`init=False` + `object.__setattr__`) and its own copy of `_iter_ref_names` | 49 | `_rule_required_symbols` |
+
+Core v1 holds 530 rule and attachment citizens, which use 32 expression ops. The most common are `ref` (2,287 nodes), `category_literal` (1,422), `choose` (943), `categorical_compare` (823) and `compare` (720). The remaining 10 patch sites are listed under the Stage 5 outcome.
+
+**Planner decisions** (apply these; a builder who finds one wrong says so on its PR):
+1. **A split moves code without changing it.** No golden, reference output or fixture changes in 6B. `tests/test_reference_outputs.py` passes unchanged in every PR.
+2. **The old paths stay as facades.** `presentation_projection.py`, `package_validation.py`, `runner.py`, `evaluator.py` and `packages/kernel/findings.py` keep exporting their public names. They also keep each private name that another `packages/` module imports. In a split PR, a test that imports a moved private name is retargeted to the new module, unless the facade keeps that name for a `packages/` importer, in which case the test's import stays. A facade does not re-export a private name only for tests.
+3. **Modules are about 300–600 lines, and none exceeds about 800.** A long function or class is cut into named steps, not moved whole. `validate_package` becomes ordered pass functions over one `_ValidationContext`. The methods of `_Run` become groups of module functions over the run's state, and `_Run` keeps its state and entry points. No mixins: mypyc compiles multiple inheritance only as traits.
+4. **Parse point.** `packages/derivation/rule_ast/` parses a schema-valid citizen into frozen, slotted nodes and keeps the raw dict. An op outside the union raises at parse time. `_Run` parses `RunContext.rules` once per run, so fixture-built contexts can keep passing dicts. Parsed forms are reused across runs only if R3's measurement shows parsing costs enough to matter.
+5. **New package locations.** `packages/derivation/presentation/`, `packages/derivation/validation/`, `packages/derivation/runner_parts/` (the run's steps; `runners/` keeps the entry points) and `packages/derivation/evaluation/`. The kernel stays flat, so its new modules are `packages/kernel/finding_*.py`.
+6. **Testing.** Every PR except 6B-Z changes `packages/derivation/` or `packages/kernel/`, so each one iterates on the inner loop and fast lane, runs `mypy` and the envelope scan, and runs the full local `pytest` once at the end. None of them is docs-only.
+7. **Control-plane files** (this plan and `tools/ci-node-durations.json`) change only in the closeout. Any retirement ledger goes to its own file under `docs/archive/stage-6b/`.
+
+**Order:** 6B-0, then 6B-1. After both merge, lanes P, V, R and F run in parallel. Each lane is serial inside, and R3 also waits for F2 and V4. 6B-Z closes the stage. 6B-0 and 6B-1 touch disjoint files but stay serial so that each lane starts from both.
+
+**Lane file boundaries (disjoint):**
+
+| Lane | Owns | PRs |
+| :--- | :--- | :--- |
+| **P** (presentation) | `presentation_projection.py`, `packages/derivation/presentation/**`, the 23 tests that import its private names, `tests/test_mortgage_borrowing_calculation.py`, `tests/derivation/test_attachment_rule_v11.py` | P1–P4 |
+| **V** (validation) | `package_validation.py`, `packages/derivation/validation/**`, `authorization_closure.py`, `marshal.py`, `tests/derivation/test_rule_ast.py` (in V4), `tests/derivation/test_ambiguous_parameter_admission.py`, `tests/test_selection_collect_by_family.py`, `tests/test_frrs_t4_w2_live_integration.py` | V1–V4 |
+| **R** (runner) | `runner.py`, `packages/derivation/runner_parts/**`, `reference_runner.py`; in R3 also `packages/derivation/evaluation/**`, `evaluator.py` and the last walker in `packages/derivation/validation/**` (after F2 and V4) | R1–R3 |
+| **F** (findings and evaluator split) | `packages/kernel/findings.py`, `packages/kernel/finding_*.py`, the 5 tests that import findings' private names; then `evaluator.py`, `packages/derivation/evaluation/**` and the tests that import evaluator's private names | F1, F2 |
+
+`tests/derivation/test_attachment_rule_v11.py` reads private names from both `presentation_projection` and `package_validation`. Lane P owns edits to it, and lane V leaves `_families_reached` in `package_validation.py`.
+
+**Closeout coordinator:** the lane P thread. Before launching 6B-Z, it checks `gh pr list --state merged` to confirm that all 13 lane PRs merged. It also checks `gh pr list --state open` and `git branch -r` to confirm that no closeout PR or branch exists. If any lane PR is open, unstarted or closed without merging, it stops instead.
+
+##### 6B-0 `[serial]` Memo and worker seams (8 of the 10 remaining patches)
+- **Scope:** `packages/derivation/production_resolver.py` (`_validate_once` at :148, `_MEMBER_CACHE_LIMIT` at :200, `_member_candidates` at :319); `packages/derivation/package_validation.py` (only `citizen_checksum` at :409); `packages/derivation/production_executor.py` (the `execute_marshaled` call at :80) and `live.LiveRunObserver` in `packages/derivation/live.py`; tests `tests/test_track1_memos.py` (3 patches), `tests/test_validation_checksum_reuse.py` (3), `tests/test_member_reads_once.py` (1), `tests/helpers/sli_resumption_open_run_worker.py` (its `setattr` at :80), and `tests/helpers/live_run_probes.py` if a probe is needed. Use the idioms already in the repo: an injectable validator and cache limit with production defaults, a checksum observer shaped like `findings.observing_admission`, and a `LiveRunObserver` step between the started record and execution.
+- **Out of scope:** moving or splitting code, and the two mortgage `compute_currency` patches (P3).
+- **Verify:** the inner loop on the three test modules and `tests/test_sli_correction_resumption.py` (which runs the worker helper); `python3 -m mypy`; full `pytest`; `python3 tools/envelope_scan.py --range origin/main..HEAD`.
+- **Done:** `git grep -nE "patch.*(validate_package|_MEMBER_CACHE_LIMIT|citizen_checksum)|setattr\(production_executor" tests` returns nothing, and no production call site passes a seam argument.
+
+##### 6B-1 `[serial]` Parsed rule AST, not yet read by anything
+- **Scope:** new `packages/derivation/rule_ast/` (for example `nodes.py`, `parse.py`, `symbols.py`), containing a closed union of frozen, slotted node classes for the 32 ops plus `ParsedRuleArtifact` and `ParsedAttachmentRule`, which keep `raw`. Each parsed citizen carries `referenced_symbols`, `source_sets` and `required_symbols`, plus whatever other node sets the walkers in `package_validation.py` (488–1010, `_rule_expression_nodes` at :1514), `authorization_closure.py` and `marshal._iter_ref_names` (:62) compute. Add a new `tests/derivation/test_rule_ast.py`. Its parity test parses every rule and attachment citizen in `packages/content/` and checks each precomputed set against today's walkers. It also checks that `raw` is the input and that an unknown op raises. Record one unprofiled parse time for the whole core in the PR body.
+- **Out of scope:** any consumer, meaning nothing in `packages/` imports `rule_ast` yet.
+- **Verify:** `tests/derivation/test_rule_ast.py`; `mypy` (the new package is fully typed with no `Any` in node fields beyond literal values); full `pytest`; envelope scan.
+- **Done:** parity holds on every core v1 citizen, every node class is `frozen=True, slots=True`, and each new module is at most 600 lines.
+
+##### P1 `[parallel]` lane P 1/4: presentation scaffolding, walk and calculation view
+- **Scope:** create `packages/derivation/presentation/` and move into it the shared helpers (`presentation_projection.py` 100–262), the explanation walk and pins (2744–2944), titles and labels, including the tie-breaker decisions (2945–3478), and the calculation view (3479–4033). Retarget the tests that import `_calculation_view`, `_mortgage_answer_description`, `_leaf_pins`, `_reasons_beside` and `_plain_title_clause` (`_validate_calculation_view`, at :8299, moves in P4).
+- **Out of scope:** questions, topics, attachments, model assembly and validation (P2–P4); any change to what is emitted.
+- **Verify:** the inner loop on the retargeted tests, `tests/test_reference_outputs.py`, `tests/derivation/test_calculation_view_projection.py` and `tests/derivation/test_explanation_graph.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** `presentation_projection.py` is about 1,450 lines shorter, each new module is at most 600 lines, and the diff moves code without editing bodies (`git diff --color-moved` shows only moves plus import lines).
+
+##### P2 `[parallel]` lane P 2/4: questions and reasons (after P1)
+- **Scope:** move 263–2743 into `presentation/questions/`: selection-blocked reasons, `_RosterMembers`, `_StatementQuestions` (576 lines), `_SaleQuestions` (353), `_closure_question_reasons` (a single 666-line function, cut into named steps), statement reasons and the question-group catalog. Retarget the 12 or so tests that import these names (`tests/test_all_questions_at_once.py`, `tests/test_statement_question_labels_walk.py`, `tests/test_presentation_question_groups_v3.py`, …).
+- **Out of scope:** changing question wording, ordering or grouping, including the §5a items (line 25b `statementLabel`, spouse questions), which stay for 2B.
+- **Verify:** the inner loop on the retargeted tests and the question-group tests; `tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** no module exceeds about 800 lines, and the strict `xfail` markers in `tests/test_statement_question_labels_live.py` still xfail.
+
+##### P3 `[parallel]` lane P 3/4: topic modules and the mortgage ordering seam (after P2)
+- **Scope:** move the student-loan explanation (4034–5348, less `_mortgage_basis_answers` at 4349–4574, which goes with mortgage), the mortgage explanations (5349–6391), the Form 1099-K explanation (6392–6764) and the Form 1099-B / 8949 pieces (`_f8949_*`) to `presentation/topics/<topic>`. A topic over about 800 lines is a subpackage (`topics/student_loans/`, `topics/mortgage/`) with private helper modules. Each topic exposes the same small interface: build its block from what `build_presentation_model` already holds, and validate it. For 1099-B the interface also covers the Form 8949 attachment-part hooks (sale rows at :7509 and :8765, pinned parts at :8794, part validation at :8974). The model calls the topics through one ordered tuple. The mortgage borrowing explanation receives the current finding ids from its caller instead of calling `compute_currency` itself (today it does so at :5652 and :5660–5661, called from :8121). The caller's `current_ids` at :8094 exists only when mortgage borrowing is adopted, and the explanation returns `None` on the unadopted path, so the caller computes the ids where the explanation runs. `tests/test_mortgage_borrowing_calculation.py` (:1297, :1301) then passes the reversed and ordered ids directly, which retires the last 2 patches. Retarget the topic tests (`tests/test_sli_line21_explanation_data.py`, `tests/test_f1099k_*`, `tests/test_f1098_production_review_repair.py`, `tests/derivation/test_presentation_rule_basis.py`).
+- **Out of scope:** declaring explanations as content or merging the topics into one mechanism (2B); changing any emitted block.
+- **Verify:** the inner loop on the topic tests and `tests/test_mortgage_borrowing_calculation.py`; `tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** `git grep -n "compute_currency" tests | grep patch` returns nothing, and no topic module exceeds about 800 lines. Adding a topic means adding a module plus one tuple entry.
+
+##### P4 `[parallel]` lane P 4/4: attachments, model and validation; facade (after P3)
+- **Scope:** move citations and adjustments (6765–7193), attachments (7194–7652, `_resolve_attachment`), `build_presentation_model` (7653–8136, cut into named steps), and validation and projection (8137–9123) into `presentation/`. `presentation_projection.py` becomes the facade: `build_presentation_model`, `validate_presentation_model`, `project_presentation_v1`, `PresentationModelError` and the constants other modules read. Retarget `tests/derivation/test_attachment_rule_v11.py`, the `_validate_calculation_view` test and the `_validate_resolved` tests.
+- **Out of scope:** `_validate_legacy_presentation_model`, which moves as it is even if it looks dead (its retirement needs its own evidence); the `tools/presentation_harness/` example renderer (§5a item 10).
+- **Verify:** as in P3, plus `tests/test_citation_walk_page_mechanics.py`.
+- **Done:** `presentation_projection.py` is at most about 150 lines, and no file under `packages/derivation/presentation/` exceeds about 800.
+
+##### V1 `[parallel]` lane V 1/4: validation helpers out of `package_validation.py`
+- **Scope:** move the module-level helper families into `packages/derivation/validation/`: closure and reach (50–360), expression walkers (488–1010), selection checks (1010–1491, `_v13_selection_issues`, reader roles), and expression-node, field-ref binding, category-literal and validation-graph helpers (1492–1890). The result types, checksums and published-package loaders (362–483) stay in `package_validation.py`, along with `_families_reached` (see the lane table). `authorization_closure.py` imports the walkers from their new homes. Retarget `tests/derivation/test_ambiguous_parameter_admission.py` and `tests/test_selection_collect_by_family.py`.
+- **Out of scope:** the body of `validate_package` (V2, V3) and retiring walkers (V4).
+- **Verify:** the inner loop on `tests/derivation/` validation tests and the retargeted tests; `tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** the diff is move-only plus imports, and each new module is at most 600 lines.
+
+##### V2 `[parallel]` lane V 2/4: `validate_package` passes 1–7 (after V1)
+- **Scope:** introduce `_ValidationContext`, holding the locals that later passes read (resolved members, fact surface, issue list, and so on). Extract passes 1–7 (1994–3143: fact surface, member checks, input bindings, form-field closure, quantities, same-quantity aggregation, composition obligations, and the core-calculations check at :3079) into ordered functions in `validation/passes_*.py`. Issues must come out in the same order.
+- **Out of scope:** passes 8–12 (V3) and walker retirement (V4).
+- **Verify:** as in V1, plus the full `tests/derivation/` directory in the inner loop.
+- **Done:** passes 1–7 are functions of the context, the issue order is unchanged (the existing issue-code tests pass), and every new module is at most 600 lines.
+
+##### V3 `[parallel]` lane V 3/4: `validate_package` passes 8–12 (after V2)
+- **Scope:** extract passes 8–12 (3144–4363: inbound reachability, which is 480 lines and is cut into named steps; the universe guard; the attachment answer encoding guard; unique output ownership; declarative constraints) into ordered functions. `validate_package` becomes the orchestrator.
+- **Out of scope:** walker retirement (V4).
+- **Verify:** as in V2.
+- **Done:** `validate_package` is at most about 150 lines, and `package_validation.py` is at most about 600.
+
+##### V4 `[parallel]` lane V 4/4: consume the AST in validation, closure and marshalling; marshal factory (after V3)
+- **Scope:** `validation/**`, `authorization_closure.py` and `marshal.py` read the precomputed sets from parsed citizens (6B-1). Delete the dict walkers whose callers are then gone: both copies of `_iter_ref_names`, `_iter_source_sets`, `_iter_collect_*` and the other `_iter_*` node walkers, except `_iter_link_coverage_nodes`, which `runner.py:973` still imports (R3 retires it). Update `tests/derivation/test_rule_ast.py` so its parity checks no longer compare against deleted walkers; it keeps a check against the expected sets. Replace `MarshalledRunContext`'s `init=False` + `object.__setattr__` with a plain frozen, slotted dataclass minted only through a factory, keeping the guarantee that only `marshal_live_run_context` can mint one (`tests/test_frrs_t4_w2_live_integration.py:289` still raises `TypeError`).
+- **Out of scope:** the runner and evaluator (R3); `presentation/`.
+- **Verify:** the inner loop on `tests/derivation/`, `tests/test_frrs_t4_w2_live_integration.py` and the `authorization_closure` tests; `tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan. Measure one unprofiled `resolve_production_package` before and after, and put both in the PR body.
+- **Done:** `git grep -nE "def _iter_(ref_names|source_sets)" packages` returns nothing, and `git grep -n "object.__setattr__" packages/derivation/marshal.py` returns nothing.
+
+##### R1 `[parallel]` lane R 1/3: run records, helpers, scheduling and selection
+- **Scope:** move `InputFinding`, `SourceFact`, `RunContext`, `Publication`, `RunResult` and the module helpers (78–488) into `packages/derivation/runner_parts/`. Move `_Run`'s eligibility and scheduling methods (870–1004) and its selection methods (1005–1500: line 2b selection, v13 selection, `_selection_*`) into module functions over the run state. `runner.py` keeps `_Run`, `run`, `run_and_record`, `append_publications` and every name another package module imports (`_Run`, `_content_id`, `_sorted_pins`, `_value_str`, `_execute`). Those names stay importable from `runner.py`, so the tests that import them (`tests/derivation/test_subject_dispatch.py`, `tests/derivation/test_conditional_multi_dependency.py`, `tests/test_f8949_row_codes_live.py`, `tests/test_sli_circumstance_association_a4_pass2.py`) keep their imports.
+- **Out of scope:** `attempt`, attachments, family validation, scoped rules and publication (R2); the evaluator (F2, R3).
+- **Verify:** the inner loop on `tests/derivation/` runner tests and `tests/derivation/test_subject_dispatch.py`; `tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** `_Run` is about 1,000 lines shorter, each new module is at most 600 lines, and no importer outside lane R changes.
+
+##### R2 `[parallel]` lane R 2/3: attempt, attachments, family validation, scoped rules and publication (after R1)
+- **Scope:** move `attempt` (247 lines) and `_attempt_subject_scoped`, attachment attempts (1767–2236 and `attempt_attachment` at 2236, which is 439 lines and is cut into named steps), `_evaluate_family_validation` (229), pairing- and subject-scoped evaluation (2746–2932), and live sources, publication and `finalize_unreached` (2933–3337) into `runner_parts/`.
+- **Out of scope:** typed evaluation (R3).
+- **Verify:** as in R1, plus `tests/test_attachment_limited_part.py`.
+- **Done:** `runner.py` is at most about 600 lines, and no `runner_parts/` module exceeds about 800.
+
+##### F1 `[parallel]` lane F 1/2: split `packages/kernel/findings.py`
+- **Scope:** keep in `findings.py` the records, `FindingState`, `apply_act`, `project`, the fold session and the names `act_log.py` imports. Move the admission enforcers (432–897) to `packages/kernel/finding_enforcers.py`, member transitions, horizons, handover and claim refusals (1088–1615) to `packages/kernel/finding_members.py`, and the new-write invariants (1991–2238) to `packages/kernel/finding_new_writes.py`. `_ADMISSION_ENFORCERS` stays the one registry. Retarget the 5 tests that import moved private names (`tests/test_assertion_standing_track0.py`, `tests/test_assertion_standing_integration.py`, `tests/test_nominee_allocation_recording.py`, `tests/test_noncovered_sales_companions.py`, `tests/test_projection_lattice_reuse.py`).
+- **Out of scope:** changing any kernel behavior or memo; Stage 6A's seams (`observing_admission`, `observing_projections`, `fold_session`) keep their names and homes.
+- **Verify:** the inner loop on `tests/test_incremental_lattice.py` and the retargeted tests; `mypy`; full `pytest` (required for `packages/kernel/`); envelope scan.
+- **Done:** `findings.py` is at most about 1,000 lines (moving evidence and standing, 98–360, too would bring it near 750), and each new module is at most 600.
+
+##### F2 `[parallel]` lane F 2/2: split `evaluator.py` (after F1)
+- **Scope:** move the evaluator into `packages/derivation/evaluation/`: environment and access log (139–273), collection and causes (436–795), `evaluate` (398) and `_evaluate` (796–1031), coverage, link count and pairing (1032–1283), and arguments, comparison, dates and categories (1284 to the end). `evaluator.py` stays as the facade of its public names (`evaluate`, `EvalBlocked`, `AccessLog`, `Environment`, `PairedSourceRow`, `paired_coverage`, …), which `runner.py`, `subject_dispatch.py`, `pairing_dispatch.py`, `presentation/` and `packages/tax/` import. Retarget the tests that import its private names.
+- **Out of scope:** typed nodes (R3).
+- **Verify:** the inner loop on `tests/derivation/` evaluator tests; `tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** the diff is move-only plus imports, and each module is at most 600 lines.
+
+##### R3 `[parallel]` lane R 3/3: evaluate typed nodes (after R2, F2 and V4)
+- **Scope:** `_Run` parses `RunContext.rules` once per run (planner decision 4), and `runner_parts/` and `evaluation/` dispatch on node type instead of `expr["op"]`. The dict entry `evaluate(expr, env, access)` stays for callers outside the runner (`subject_dispatch.py`, `pairing_dispatch.py`, `packages/tax/`); it parses and then evaluates. `reference_runner.py` follows `_Run`. The runner's link-coverage read (`runner.py:973`) moves to the precomputed set, and `_iter_link_coverage_nodes` is deleted.
+- **Out of scope:** converting callers outside the runner; reusing parsed rules across runs unless the measurement below shows the need; Stage 7 compilation.
+- **Verify:** `tests/test_reference_outputs.py` byte-identical; the inner loop on `tests/derivation/`; `mypy`; full `pytest`; envelope scan. In the PR body, record before and after (unprofiled, same machine): one reference run of a student-loan case, `tests/test_sli_deduction_end_to_end.py` wall time, and the full local suite's wall time and CPU.
+- **Done:** `git grep -nE '\["op"\]|get\("op"\)' -- packages/derivation/runner.py packages/derivation/runner_parts packages/derivation/evaluator.py packages/derivation/evaluation` (non-empty at base) returns nothing, or each remaining match is named in the PR body. `git grep -n "_iter_link_coverage_nodes" packages` returns nothing, and the measurements are recorded. A slowdown is reported, not hidden; if one appears, stop for an owner decision before merging.
+
+##### 6B-Z `[serial]` Closeout
+- **Scope:** this plan (stage status, Stage 6B measurements, and updating the line citations in §5a items 8 and 10 to the new paths); path citations in `docs/specs/presentation-and-explanations.md`, `docs/specs/rule-language-and-execution.md`, `docs/specs/schemas-and-packages.md`, `docs/glossary.md` and `docs/domain/*.md`; `tools/ci-node-durations.json` imported from the first `main` CI run after the last lane merge; retirement ledgers under `docs/archive/stage-6b/`, if any.
+- **Out of scope:** code changes, and Stage 7 work.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** the plan records CI worker-seconds and shard times (against 13,809 worker-s after Stage 4b), local full-suite wall and CPU time, the largest `packages/derivation/` and `packages/kernel/` file sizes, the `dict[str, Any]` count in `packages/derivation/` (579 in `packages/derivation/` and `runners/` at base), and 0 remaining internal patches. It also states the Stage 7 Decision Gate reading.
 
 Stage 6A and Stage 6B run as separate stages, with Stage 4b between them.
 
