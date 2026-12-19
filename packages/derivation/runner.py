@@ -19,13 +19,10 @@ blocked dispositions (ADR-0008 decision 4).
 
 from __future__ import annotations
 
-import hashlib
 import json
-from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Mapping, Sequence
+from typing import Any, Sequence
 
-from packages.derivation.authorization import AuthorizationResolution
 from packages.derivation.evaluator import (
     BLOCK_ABSENT,
     BLOCK_CLOSURE,
@@ -46,12 +43,8 @@ from packages.derivation.derived_enumeration import (
     derived_activity_present,
     enumerate_published_findings,
 )
-from packages.derivation.loader import DerivationSchemas, PUBLICATION_ACT_SCHEMA
-from packages.derivation.records import (
-    RecordStream,
-    closing_record,
-    start_run,
-)
+from packages.derivation.loader import DerivationSchemas
+from packages.derivation.records import RecordStream, closing_record, start_run
 from packages.derivation.shapes import (
     eager_adjustment_requires,
     has_adjustment_rows,
@@ -59,431 +52,49 @@ from packages.derivation.shapes import (
     has_declared_shape,
     has_exclusive_adjustment_selection,
     is_attachment,
-    is_rule,
-    takes_subject_selection,
 )
 from packages.derivation.source_authority import (
-    ClosureFindingRecord,
     SourceAuthorityError,
     audit_collect_authority,
     covered_flag_block,
-    families_refused_for_unreported_basis,
     group_member_counts,
     mapping_family_rows,
     resolve_closure_admissions,
 )
-
-
-@dataclass(frozen=True)
-class InputFinding:
-    """A workspace finding feeding the run: a human answer or a prior value."""
-
-    symbol: str
-    value: Any
-    finding_id: str
-    role: str  # "input" or "choice"
-
-
-@dataclass(frozen=True)
-class SourceFact:
-    """One collectable raw fact instance (e.g. one W-2's box 1)."""
-
-    name: str
-    value: str
-    finding_id: str
-    # ADR-0011 identity-bearing fact id (`type|broker=...,statement=...,
-    # transaction=...,tax-year=...`), distinct from `finding_id` (the
-    # human/system-authored finding label used for pins). Optional and
-    # defaulted so existing fixture scenario JSON that omits it keeps
-    # working unchanged. Declared identity exclusivity reads this field;
-    # an unset value carries no identity components.
-    fact_id: str | None = None
-    # ADR-0011 identity key bindings, structured, exactly as the kernel
-    # fact lattice holds them. Scope of the guarantee: these avoid RE-PARSING
-    # a rendered id, which is what truncates an ordinary comma-bearing payer
-    # name. They do NOT repair the rendering itself, which is non-injective --
-    # two distinct binding tuples can render byte-identically, and the lattice
-    # is a dict keyed on that rendering, so a collision collapses before any
-    # consumer sees it. Consumers must additionally refuse ambiguously
-    # rendered identities. ``fact_id`` is a *lossy* rendering of these:
-    # ``_fact_id`` joins ``name=value`` pairs on "," without escaping, so a
-    # value legitimately containing "," (a payer name like "Demo Bank, N.A.")
-    # cannot be recovered by splitting the string. Any consumer needing a
-    # component of the identity must read this field, never re-parse
-    # ``fact_id``. Optional and defaulted so fixture-constructed sources keep
-    # working; ``None`` means the identity components are unavailable, which
-    # a consumer must treat as fail-closed rather than guessing.
-    keys: tuple[tuple[str, str], ...] | None = None
-    result_fact_type: tuple[str, str] | None = None
-    # Version of this finding, distinct from its fact type or producing rule.
-    finding_version: str = "v1"
-
-
-@dataclass(frozen=True)
-class RunContext:
-    """Everything one run reads. There is no closed-set input.
-
-    Closure authority arrives only as adopted declaration/mapping citizens
-    plus closure findings and current horizons marshalled from record
-    state; the runner resolves admission internally (ADR-0014 decision 4).
-    A caller cannot name a set closed — it can only present the record.
-    """
-
-    run_id: str
-    rules: list[dict[str, Any]]
-    parameters: dict[str, dict[str, Any]]
-    canon: dict[str, dict[str, Any]]
-    inputs: list[InputFinding]
-    sources: list[SourceFact]
-    adoption_pin: dict[str, Any]
-    governance_pins: list[dict[str, Any]]
-    family_declarations: list[dict[str, Any]] = field(default_factory=list)
-    closure_mappings: list[dict[str, Any]] = field(default_factory=list)
-    closure_findings: list[ClosureFindingRecord] = field(default_factory=list)
-    current_horizons: dict[str, str] = field(default_factory=dict)
-    fact_types: list[dict[str, Any]] = field(default_factory=list)
-    input_bindings: list[dict[str, Any]] = field(default_factory=list)
-    companion_presence_pairs: dict[str, str | list[str]] = field(default_factory=dict)
-    # ADR-0069: optional pre-resolved standing authorization for this
-    # composition. The runner copies it onto Environment; evaluation does
-    # not consult it. Exhaustive-total admission that blocks on a non-
-    # admitted disposition is an Integration-checkpoint consumer.
-    authorization: AuthorizationResolution | None = None
-    # ADR-0068: the run's own reporting-year context, sourced from
-    # ``run_scope["year"]`` (see ``packages.derivation.live.
-    # live_coordinate_run``), never from any acquisition-supplied field.
-    # Consumed only by ``packages.tax.identity_association.associate`` (via
-    # ``try_publish_on_run``) to select which reports are in scope for its
-    # join. ``None`` when no run scope named a year (e.g. most fixture/test
-    # paths); the association path then treats every candidate as out of
-    # scope, the same honest zero-candidate behavior as any other case.
-    reporting_year: int | None = None
-    # Parameter id -> version -> citizen. Empty unless marshalling supplied
-    # the exact index. The ``parameters`` dict holds only parameter citizens,
-    # and only for an id that has a single version.
-    parameter_index: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
-    # Ordered record acts. v4 admission reads them to see a member added
-    # after the current shared answer. Empty on fixture paths that do not
-    # supply the log; v2 and v3 admission does not read the field.
-    authoritative_acts: tuple[Any, ...] = ()
-
-
-@dataclass(frozen=True)
-class Publication:
-    act: dict[str, Any]       # act-derived-publication payload {run_id, finding}
-    finding: dict[str, Any]   # derived-finding.v1
-
-
-@dataclass(frozen=True)
-class RunResult:
-    run_id: str
-    publications: list[Publication]
-    dispositions: list[dict[str, Any]]
-    blocked: list[dict[str, Any]]
-    stop_reason: str
-    symbols: dict[str, Any] = field(default_factory=dict)
-    # ADR-0069 / Integration: tax publications are independent of standing
-    # authorization. When a resolution is bound, `current` is that
-    # resolution's admitted flag; when none is bound, the run is current.
-    current: bool = True
-    authorization_status: str | None = None
-
-
-def _value_str(value: Any) -> str:
-    if isinstance(value, Decimal):
-        return format(value, "f")
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    return str(value)
-
-
-_LEDGER_EXCLUDED_PIN_ROLES = frozenset(
-    {"computation", "applicability", "field-mapping", "cross-form-bridge"}
+from packages.derivation.runner_parts.records import (
+    InputFinding as InputFinding,
+    SourceFact as SourceFact,
+    RunContext as RunContext,
+    Publication as Publication,
+    RunResult as RunResult,
 )
-
-# ADR-0036: attachment rules (``shapes.is_attachment``) carry no
-# `when`/`value` expression tree - they are interpreted directly from their
-# declarative requirement/itemizations/completeness structure by
-# `_Run.attempt_attachment`, not by `evaluate()`.
-ITEMIZATION_TIE_OUT_VIOLATION = "ITEMIZATION_TIE_OUT_VIOLATION"
-EXCLUSIVE_PRESENCE_CONFLICT = "EXCLUSIVE_PRESENCE_CONFLICT"
-# ADR-0055 Decision 2: a required answer present as a current finding but
-# valued other than its declared required value - distinct from absence
-# (DEPENDENCY_ABSENT), never folded into it, never silence.
-COMPLETENESS_VALUE_VIOLATION = "COMPLETENESS_VALUE_VIOLATION"
-
-# derivation-record.v9 closed blocked-code set, plus the four codes v11
-# keeps. Named pairing/supportability codes must survive `_record_blocked`
-# and pairing-scoped dispatch rather than collapsing to DEPENDENCY_INVALID.
-# ADR-0074 adds NOMINEE_ALLOCATIONS_EXCEED_REPORT. The four v11 codes are
-# the same set as records.KEPT_BLOCK_CODES. ADR 0084 keeps the covered-flag
-# row at DEPENDENCY_INVALID; BASIS_NOT_REPORTED_ON_COVERED stays in missing.
-RECORD_CODES = frozenset(
-    {
-        "DEPENDENCY_ABSENT",
-        "DEPENDENCY_INVALID",
-        "CATEGORICAL_DOMAIN_MISMATCH",
-        "SOURCE_SET_UNCLOSED",
-        "VALUE_INVALID",
-        "ITEMIZATION_TIE_OUT_VIOLATION",
-        "COMPLETENESS_VALUE_VIOLATION",
-        "MULTIPLE_F1098_OUT_OF_SCOPE",
-        "F1098_SCOPE_CONTRADICTION",
-        "SLI_MFS_INELIGIBLE",
-        "SLI_UNIVERSAL_COMPONENT_VIOLATION",
-        "SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE",
-        "ASSOCIATION_AMBIGUOUS",
-        "ASSOCIATION_UNCONFIRMED",
-        "ACCRUED_EXCEEDS_ASSOCIATED_REPORT",
-        "SUPPORTABILITY_NOT_ESTABLISHED",
-        "AGGREGATE_ACCRUED_EXCEEDS_REPORT",
-        "ASSOCIATION_MIGRATION_ADOPTION_REQUIRED",
-        "NOMINEE_ALLOCATIONS_EXCEED_REPORT",
-        "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
-        "FAMILY_VALIDATION_BLOCKED",
-        "LOOKUP_MISS",
-        "EXCLUSIVE_PRESENCE_CONFLICT",
-    }
+from packages.derivation.runner_parts.helpers import (
+    _value_str as _value_str,
+    _LEDGER_EXCLUDED_PIN_ROLES,
+    ITEMIZATION_TIE_OUT_VIOLATION as ITEMIZATION_TIE_OUT_VIOLATION,
+    EXCLUSIVE_PRESENCE_CONFLICT as EXCLUSIVE_PRESENCE_CONFLICT,
+    COMPLETENESS_VALUE_VIOLATION as COMPLETENESS_VALUE_VIOLATION,
+    RECORD_CODES as RECORD_CODES,
+    SELECTION_TOP_LEVEL_INVALID as SELECTION_TOP_LEVEL_INVALID,
+    SELECTION_PATH_ID_DUPLICATE as SELECTION_PATH_ID_DUPLICATE,
+    SELECTION_PATH_PIN_CONTRACT_INVALID as SELECTION_PATH_PIN_CONTRACT_INVALID,
+    is_v13_selection_rule as is_v13_selection_rule,
+    _never_ordinary as _never_ordinary,
+    _is_closure_check_witness,
+    _box4_closure_causes,
+    _expr_has_op,
+    _later_arm_names,
+    _selection_contract_failure,
+    _selection_pins_truthful,
+    _declared_reads as _declared_reads,
+    _inert_selection_path,
+    _activity_members,
+    _content_id as _content_id,
+    derived_finding_id as derived_finding_id,
+    itemized_subject_results as itemized_subject_results,
+    _sorted_pins as _sorted_pins,
+    _refused_covered_families,
 )
-
-# ADR 0077 Part 4 contract-failure tokens: the existing ones, no new code.
-SELECTION_TOP_LEVEL_INVALID = "declarative-top-level-contract-invalid"
-SELECTION_PATH_ID_DUPLICATE = "selection-path-id-duplicate"
-SELECTION_PATH_PIN_CONTRACT_INVALID = "selection-path-pin-contract-invalid"
-
-
-def is_v13_selection_rule(rule: dict[str, Any]) -> bool:
-    """A rule declaring a subject-reading ``selection`` (ADR 0077 Part 4)."""
-    return takes_subject_selection(rule) and "selection" in rule
-
-
-def _never_ordinary(rule: dict[str, Any]) -> bool:
-    """A rule-artifact shape the ordinary value path must never evaluate.
-
-    The bounded v9 line-2b citizen and a v13 selection have their own
-    dispatch. Anything else carrying ``selection`` or ``aggregation``, or
-    lacking a top-level ``value``, would otherwise fall through to
-    ``rule["value"]``.
-    """
-    if is_attachment(rule):
-        return False
-    return "selection" in rule or "aggregation" in rule or "value" not in rule
-
-
-def _is_closure_check_witness(rule: dict[str, Any]) -> bool:
-    """A rule whose only job is to name one family's closure.
-
-    ``value`` is JSON true and ``when`` is exactly one ``require_closed``.
-    No adopted computing rule has that shape. The predicate keeps the
-    preference off the wash-sale subtotals, which already use a single
-    ``require_closed`` and publish an amount.
-    """
-    if rule.get("value") is not True:
-        return False
-    when = rule.get("when")
-    return (
-        isinstance(when, dict)
-        and set(when) == {"op", "source_set"}
-        and when.get("op") == "require_closed"
-        and isinstance(when.get("source_set"), str)
-    )
-
-
-def _box4_closure_causes(
-    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment,
-) -> list[str] | None:
-    from packages.tax.f1099k_box4 import FAMILY, READINESS
-
-    if (rule.get("id"), rule.get("version")) != ("tax.us.2025.rule.form1040-line25b", "v11"):
-        return None
-    # v11 prepends the new closure and readiness checks to the other
-    # withholding guards. When either new check blocks, collect the original
-    # guards independently so the new prerequisites cannot hide questions the
-    # filer could already answer.
-    if (block.category, block.missing) not in ((BLOCK_CLOSURE, [FAMILY]), ("DEPENDENCY_ABSENT", [READINESS])):
-        return None
-    when = rule["when"]
-    new_guards = (
-        {"op": "require_closed", "source_set": FAMILY},
-        {"op": "compare", "cmp": "eq", "left": {"op": "ref", "name": READINESS}, "right": 0},
-    )
-    original = [arg for arg in when["args"] if arg not in new_guards]
-    if len(original) != len(when["args"]) - len(new_guards):
-        return None
-    other_withholding = collect_decided_causes({**when, "args": original}, env)
-    subtotal = "tax.us.2025.f1099k.b4-withholding-subtotal"
-    causes = [*block.missing, *(name for name in missing if name != subtotal), *other_withholding.names]
-    return list(dict.fromkeys(causes))
-
-
-def _expr_has_op(node: Any, op: str) -> bool:
-    if isinstance(node, dict):
-        if node.get("op") == op:
-            return True
-        return any(_expr_has_op(value, op) for value in node.values())
-    if isinstance(node, list):
-        return any(_expr_has_op(item, op) for item in node)
-    return False
-
-
-def _later_arm_names(exc: EvalBlocked) -> list[str]:
-    """Family ids and later-arm refs carried on a count block, or nothing.
-
-    A ``require_closed`` failure has no ``later_refs``, so its family is not
-    copied onto an unrelated row.
-    """
-    later = [name for name in exc.later_refs if isinstance(name, str)]
-    if not later:
-        return []
-    names: list[str] = []
-    for name in list(exc.missing) + later:
-        if isinstance(name, str) and name not in names:
-            names.append(name)
-    return names
-
-
-def _selection_contract_failure(rule: dict[str, Any]) -> str | None:
-    """The token for a v13 selection contract failure before the plan runs."""
-    if rule.get("when") is not True or rule.get("requires") != [] or rule.get("pins") != []:
-        return SELECTION_TOP_LEVEL_INVALID
-    if "value" in rule or isinstance(rule.get("subject"), dict):
-        return SELECTION_TOP_LEVEL_INVALID
-    selection = rule.get("selection")
-    if not isinstance(selection, dict):
-        return SELECTION_TOP_LEVEL_INVALID
-    paths = selection.get("paths")
-    default = selection.get("default")
-    if not isinstance(paths, list) or not isinstance(default, dict):
-        return SELECTION_TOP_LEVEL_INVALID
-    ids: list[Any] = []
-    for path in paths:
-        if not isinstance(path, dict) or not isinstance(path.get("id"), str):
-            return SELECTION_PATH_ID_DUPLICATE
-        ids.append(path["id"])
-    if len(ids) != len(set(ids)) or default.get("id") in ids:
-        return SELECTION_PATH_ID_DUPLICATE
-    return None
-
-
-def _selection_pins_truthful(declaration: dict[str, Any]) -> bool:
-    """ADR 0077 Part 4: one pin per ``requires`` entry, same ids, same order.
-
-    Role ``choice`` is version v1 with no origin. Every other declared pin
-    is role ``input``, version v1, origin ``assertion``.
-    """
-    requires = declaration.get("requires")
-    pins = declaration.get("pins")
-    if not isinstance(requires, list) or not isinstance(pins, list) or len(requires) != len(pins):
-        return False
-    for name, pin in zip(requires, pins):
-        if not isinstance(name, str) or not isinstance(pin, dict):
-            return False
-        if pin.get("id") != name or pin.get("version") != "v1":
-            return False
-        if pin.get("role") == "choice":
-            if "origin" in pin:
-                return False
-        elif pin.get("role") != "input" or pin.get("origin") != "assertion":
-            return False
-    return True
-
-
-def _declared_reads(declaration: dict[str, Any]) -> list[dict[str, Any]]:
-    reads = declaration.get("reads_subject_results")
-    if not isinstance(reads, list):
-        return []
-    return [
-        read for read in reads
-        if isinstance(read, dict)
-        and isinstance(read.get("symbol"), str)
-        and isinstance(read.get("subject"), dict)
-        and isinstance(read["subject"].get("id"), str)
-    ]
-
-
-def _inert_selection_path(path: Any) -> bool:
-    """A path whose guard is ``true`` and whose value is a literal refusal.
-
-    The selection shape requires a second path; such a path completes it,
-    names no cause and can only refuse.
-    """
-    return (
-        isinstance(path, dict)
-        and path.get("when", True) is True
-        and isinstance(path.get("value"), dict)
-        and path["value"].get("op") == "block"
-        and not path.get("requires")
-    )
-
-
-def _activity_members(activity: Any) -> tuple[str | None, list[str]]:
-    """``(kind, fact type ids)`` one activity names."""
-    if not isinstance(activity, dict):
-        return None, []
-    kind = activity.get("kind")
-    pins: list[Any]
-    if kind == "source_nonempty":
-        listed = activity.get("member_fact_types")
-        single = activity.get("member_fact_type")
-        pins = listed if isinstance(listed, list) else ([single] if single is not None else [])
-    elif kind == "derived_activity":
-        pins = [activity.get("fact_type")]
-    else:
-        return None, []
-    ids = [pin["id"] for pin in pins if isinstance(pin, dict) and isinstance(pin.get("id"), str)]
-    return str(kind), ids
-
-
-def _canonical(payload: Any) -> str:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"))
-
-
-def _content_id(prefix: str, payload: Any) -> str:
-    return prefix + hashlib.sha256(_canonical(payload).encode("utf-8")).hexdigest()[:24]
-
-
-def derived_finding_id(finding: Mapping[str, Any]) -> str:
-    """Content identity of a publication over its symbol, value, and pins."""
-    return _content_id("finding:derived:", {key: finding[key] for key in ("symbol", "value", "pins")})
-
-
-def itemized_subject_results(
-    rows: Mapping[str, Any], entries: tuple[tuple[str, str, str], ...],
-) -> tuple[tuple[str, str, str], ...]:
-    """The per-subject results a derived row set itemizes, in subject order.
-
-    attachment-rule.v14 ``omit_zero_rows`` leaves a zero result off the page,
-    as a Form 8949 column (g) with no adjustment is left blank. The result
-    still counts toward its subtotal and coverage, and is still pinned. The
-    runner and the projector both call this to decide which rows appear.
-    """
-    if rows.get("omit_zero_rows") is not True:
-        return entries
-    return tuple(entry for entry in entries if Decimal(entry[2]) != 0)
-
-
-def _sorted_pins(pins: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    unique = {(p["role"], p["id"], p["version"]): p for p in pins}
-    return [unique[key] for key in sorted(unique)]
-
-
-def _refused_covered_families(ctx: RunContext) -> frozenset[str]:
-    """Families the adopted package refuses because basis was not reported.
-
-    Off unless that package's companion declaration names the map. An
-    earlier core, including v78, gets an empty set.
-    """
-    from packages.tax.loader import covered_flag_refusal_map
-
-    pin = ctx.adoption_pin
-    package_id = pin.get("id")
-    version = pin.get("version")
-    if not isinstance(package_id, str) or not isinstance(version, str):
-        return frozenset()
-    objects = covered_flag_refusal_map(package_id, version)
-    if objects is None:
-        return frozenset()
-    return families_refused_for_unreported_basis(ctx.sources, objects)
 
 
 class _Run:
