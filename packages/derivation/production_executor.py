@@ -77,6 +77,9 @@ def execute_and_record_marshaled(
         adoption_pin=ctx.adoption_pin,
         adopted_packages=adopted_packages,
     )
+    from packages.derivation.live import current_live_run_observer  # live imports this module
+
+    current_live_run_observer().after_start_record(ctx.run_id)
     result = execute_marshaled(context, schemas)
     published = [
         {"symbol": pub.finding["symbol"], "finding_id": pub.finding["id"], "act_id": pub.act.get("act_id", pub.finding["id"])}

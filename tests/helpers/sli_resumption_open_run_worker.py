@@ -1,13 +1,13 @@
 """Save one correction whose recalculation self-kills mid-run, leaving a
 started record with no closing record.
 
-Product code has no failure switch. This process patches
-``production_executor.execute_marshaled`` -- the one call that sits between
+Product code has no failure switch. This process installs a
+``LiveRunObserver`` whose ``after_start_record`` step sits between
 ``start_run``'s own append of the started record and
-``execute_and_record_marshaled``'s own append of the closing record -- in
+``execute_and_record_marshaled``'s own append of the closing record, in
 its own interpreter. The started record is already durable by the time the
-patched function runs. This process then kills itself with ``SIGKILL``
-before returning, so the closing record is never appended and no hand-
+step runs. This process then kills itself with ``SIGKILL`` before the run
+executes, so the closing record is never appended and no hand-
 written record stands in for one. The opening calculation (``initialize``)
 runs unpatched first, so this leaves an earlier *completed* run alongside
 the open one. Does not print the workspace directory.
@@ -25,8 +25,8 @@ _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-import packages.derivation.production_executor as production_executor  # noqa: E402
 from packages.derivation.correction_session import CorrectionRuntime  # noqa: E402
+from packages.derivation.live import LiveRunObserver, observing_live_runs  # noqa: E402
 from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
 
 
@@ -53,13 +53,14 @@ def _cedar_finding_id(state: dict[str, Any]) -> str:
     return matches[0]
 
 
-def _die_after_started_record(*_args: Any, **_kwargs: Any) -> Any:
-    # ``execute_and_record_marshaled`` already called ``start_run`` (which
-    # appends and fsyncs the started record) before calling this function.
-    # Say so, then die before the closing record can ever be appended.
-    print("READY", flush=True)
-    os.kill(os.getpid(), signal.SIGKILL)
-    raise AssertionError("unreachable: SIGKILL does not return")  # pragma: no cover
+class _DieAfterStartedRecord(LiveRunObserver):
+    def after_start_record(self, run_id: str) -> None:
+        # ``execute_and_record_marshaled`` already called ``start_run`` (which
+        # appends and fsyncs the started record) before this step. Say so,
+        # then die before the closing record can ever be appended.
+        print("READY", flush=True)
+        os.kill(os.getpid(), signal.SIGKILL)
+        raise AssertionError("unreachable: SIGKILL does not return")  # pragma: no cover
 
 
 def main(argv: list[str]) -> int:
@@ -77,11 +78,11 @@ def main(argv: list[str]) -> int:
     except Exception as exc:
         print(f"NOT-READY {type(exc).__name__}", flush=True)
         return 1
-    setattr(production_executor, "execute_marshaled", _die_after_started_record)
     try:
-        runtime.confirm(token, "no")
+        with observing_live_runs(_DieAfterStartedRecord()):
+            runtime.confirm(token, "no")
     except Exception as exc:
-        # The patched call kills this process before returning; reaching
+        # The observer kills this process before returning; reaching
         # here at all means the kill did not happen as designed.
         print(f"NOT-READY {type(exc).__name__}", flush=True)
         return 1
