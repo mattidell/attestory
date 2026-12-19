@@ -366,30 +366,19 @@ def _compute_view(state: FindingState) -> Any:
     return compute_currency(state)
 
 
-def _admission_view_if_declared(
-    state: FindingState, registry: SchemaRegistry
-) -> Any:
-    """Compute one shared ``CurrencyView`` for this successor state, but
-    only when at least one of the four reused enforcers has something
-    declared to check.
+class _AdmissionView:
+    """Share one currency projection across all reached pairs of this admission."""
 
-    Every enforcer below still resolves its own view lazily if it is
-    handed ``None`` (so nothing here is load-bearing for correctness);
-    this exists purely so ``apply_assertion``/``apply_member_transition``
-    pay for the closure walk once per admission rather than once per
-    enforcer per fact id, and pay nothing at all for a registry that
-    declares no subset, companion-presence, companion-equality, or
-    declaration/signal relation - most kernel-only tests and any content
-    that never installs the domain maps.
-    """
-    if (
-        getattr(registry, "subset_invariant_pairs", None)
-        or getattr(registry, "companion_presence_pairs", None)
-        or getattr(registry, "companion_equality_pairs", None)
-        or getattr(registry, "declaration_signal_contradictions", None)
-    ):
-        return _compute_view(state)
-    return None
+    __slots__ = ("state", "view")
+
+    def __init__(self, state: FindingState) -> None:
+        self.state = state
+        self.view: Any = None
+
+    def get(self) -> Any:
+        if self.view is None:
+            self.view = _compute_view(self.state)
+        return self.view
 
 
 def _current_value_for_fact(
@@ -707,7 +696,7 @@ def _enforce_admission_invariants(
     retracted_finding_id: str | None = None,
 ) -> None:
     """Check the prospective state in order with one shared currency view."""
-    view = _admission_view_if_declared(prospective, registry)
+    view = _AdmissionView(prospective)
     before_enforcer = _BEFORE_ADMISSION_ENFORCER.get()
     for enforce in _ADMISSION_ENFORCERS:
         if before_enforcer is not None:

@@ -432,7 +432,8 @@ def _demo_state() -> facts.KernelState:
 
 def test_full_fold_rebuilds_current_and_historical_lookups() -> None:
     registry = SchemaRegistry()
-    registry.companion_presence_pairs["demo.unused"] = "demo.other"
+    # Touch the companion side to force a currency read without requiring a subordinate.
+    registry.companion_presence_pairs["demo.unused"] = "demo.counterparty-payment"
     entries = (
         act(0, "bundle-adoption", {"bundle": demo_bundle()}),
         act(1, "entity-introduced", {"entity": demo_entity("demo-corp-a", "Demo")}),
@@ -870,7 +871,8 @@ def test_metadata_reuse_follows_map_identity_across_historical_snapshots() -> No
 def test_historical_first_read_snapshot_survives_fold_without_retaining_index() -> None:
     # Use only the real kernel schemas and policies needed for this demo.
     registry = install_domain_scoped_supersession(SchemaRegistry())
-    registry.companion_presence_pairs["demo.unused"] = "demo.other"
+    # Touch the companion side to force a currency read without requiring a subordinate.
+    registry.companion_presence_pairs["demo.unused"] = "demo.counterparty-payment"
     entries = (act(0,"bundle-adoption",{"bundle":demo_bundle()}),
         act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")}),
         act(2,"assertion",{"finding":demo_finding(basis="attested",evidence_ids=[])}))
@@ -985,7 +987,8 @@ def test_exception_after_historical_read_drops_pending_state() -> None:
     # These bundle/entity/assertion acts use real kernel schemas. Unrelated
     # derivation/tax catalog compilation does not exercise exception cleanup.
     registry = install_domain_scoped_supersession(SchemaRegistry())
-    registry.companion_presence_pairs["demo.unused"] = "demo.other"
+    # Touch the companion side to force a currency read without requiring a subordinate.
+    registry.companion_presence_pairs["demo.unused"] = "demo.counterparty-payment"
     entries = (act(0,"bundle-adoption",{"bundle":demo_bundle()}),
         act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")}),
         act(2,"assertion",{"finding":demo_finding(basis="attested",evidence_ids=[])}))
