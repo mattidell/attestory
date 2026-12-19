@@ -5,19 +5,31 @@ output come from the raw citizen. What it evaluates is the typed node. Each
 expression dict is parsed the first time the run reads it and remembered by
 identity, so a rule the run builds mid-saturation (a prepared successor) is
 parsed once too. ``RunContext.rules`` are parsed when the run starts, so an
-op outside the closed union fails the run before any rule fires.
+op outside the closed union fails the run before any rule fires. A rule whose
+parse is already cached (``rule_ast.cache``: authorization closure and
+marshalling put each pinned core citizen there) lends its parsed expressions
+instead; its content parsed, so it holds no op outside the union.
 
 Only expressions are parsed, not whole citizens: a citizen's symbol facts
 cost more to compute than a forward run takes. The runner reads two facts,
 found by one walk each: the ``link_coverage`` nodes of a subject rule's
-value, and whether a guard holds an ``any``.
+value, and whether a guard holds an ``any``. So a rule the cache does not hold
+is not added to it here.
 """
 
 from __future__ import annotations
 
 from typing import Any, Iterable
 
-from packages.derivation.rule_ast import Expr, RowSource, parse_expr, parse_row_source, walk
+from packages.derivation.rule_ast import (
+    Expr,
+    ParsedRuleArtifact,
+    RowSource,
+    cached_citizen,
+    parse_expr,
+    parse_row_source,
+    walk,
+)
 from packages.derivation.rule_ast.nodes import (
     AnyExpr,
     ConditionalDependencySetExpr,
@@ -52,6 +64,10 @@ class ParsedExprs:
         for rule in rules:
             if is_attachment(rule):
                 continue
+            cached = cached_citizen(rule)
+            if isinstance(cached, ParsedRuleArtifact):
+                self._remember(rule, cached)
+                continue
             for key in ("when", "value"):
                 self.expr(rule.get(key))
             selection = rule.get("selection")
@@ -61,6 +77,17 @@ class ParsedExprs:
                     if isinstance(arm, dict):
                         self.expr(arm.get("when", True))
                         self.expr(arm.get("value"))
+
+    def _remember(self, rule: dict[str, Any], parsed: ParsedRuleArtifact) -> None:
+        """Take the expression nodes of a cached parse of ``rule``."""
+        roots: list[tuple[object, Expr]] = [(rule.get("when"), parsed.when), (rule.get("value"), parsed.value)]
+        if parsed.selection is not None:
+            arms = [*parsed.selection.paths, *filter(None, [parsed.selection.default])]
+            for arm in arms:
+                roots.extend(((arm.raw.get("when"), arm.when), (arm.raw.get("value"), arm.value)))
+        for raw, node in roots:
+            if isinstance(raw, dict):
+                self._exprs[id(raw)] = (raw, node)
 
     def expr(self, raw: object) -> Expr:
         """The node ``raw`` declares; a scalar is its own literal."""

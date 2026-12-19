@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from packages.derivation.rule_ast import parse_attachment, parse_rule, walk
+from packages.derivation.rule_ast import parsed_attachment, parsed_rule, walk
 from packages.derivation.rule_ast.nodes import BracketFoldExpr, ParameterExpr, RangeLookupExpr
 from packages.derivation.shapes import is_attachment, is_rule
 from packages.derivation.validation.closure import _SUPPORTED_SEMANTIC_SCHEMAS
@@ -78,9 +78,9 @@ def resolve_members(ctx: ValidationContext) -> None:
 
         resolved.append((pin, citizen))
         if is_rule(citizen):
-            parsed_rules[key] = parse_rule(citizen)
+            parsed_rules[key] = parsed_rule(citizen)
         elif is_attachment(citizen):
-            parsed_attachments[key] = parse_attachment(citizen)
+            parsed_attachments[key] = parsed_attachment(citizen)
 
     member_ids = {pin["id"] for pin in package["members"]}
     citation_keys = {

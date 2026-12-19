@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping, TYPE_CHECKING, TypeVar
 
-from packages.derivation.rule_ast import ParsedRuleArtifact, parse_rule
+from packages.derivation.rule_ast import ParsedRuleArtifact, parsed_rule
 from packages.derivation.shapes import is_rule
 
 if TYPE_CHECKING:
@@ -24,7 +24,7 @@ def _parsed_rule(
         cached = parsed_rules.get(_corpus_key(pin["id"], pin["version"]))
         if cached is not None:
             return cached
-    return parse_rule(citizen)
+    return parsed_rule(citizen)
 
 
 def _link_coverage_issues(
