@@ -57,9 +57,6 @@ from packages.derivation.validation.selection import (
     subject_result_read_symbols as subject_result_read_symbols,
     v13_selection_declarations as v13_selection_declarations,
 )
-from packages.derivation.validation.walkers import (
-    _iter_link_coverage_nodes as _iter_link_coverage_nodes,
-)
 
 
 def _families_reached(

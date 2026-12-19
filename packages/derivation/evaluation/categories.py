@@ -12,6 +12,7 @@ from packages.derivation.evaluation.environment import (
     _CATEGORICAL_VERSION_SEP,
     categorical_domain_key,
 )
+from packages.derivation.rule_ast.nodes import RefExpr
 
 
 def _domain_versions(env: Environment, fact_type_id: str) -> list[str]:
@@ -63,8 +64,8 @@ def _resolve_categorical_domain(
     return None
 
 
-def _categorical_ref_type(expr: dict[str, Any], env: Environment) -> tuple[str, str | None]:
-    name = expr["name"]
+def _categorical_ref_type(expr: RefExpr, env: Environment) -> tuple[str, str | None]:
+    name = expr.name
     produced_type = env.symbol_result_fact_types.get(name)
     if produced_type is not None:
         return produced_type
@@ -74,7 +75,7 @@ def _categorical_ref_type(expr: dict[str, Any], env: Environment) -> tuple[str, 
     return str(env.symbol_fact_types.get(name, name)), env.symbol_fact_versions.get(name)
 
 
-def _declared_enum(expr: dict[str, Any], env: Environment) -> list[str] | None:
+def _declared_enum(expr: RefExpr, env: Environment) -> list[str] | None:
     """The declared enum when every member validates as itself.
 
     Validation checks ``str(value)`` against the enum, so an admitted
@@ -87,8 +88,8 @@ def _declared_enum(expr: dict[str, Any], env: Environment) -> list[str] | None:
     return domain
 
 
-def _declared_domain(expr: dict[str, Any], env: Environment) -> list[Any] | None:
-    if expr.get("field") is not None:
+def _declared_domain(expr: RefExpr, env: Environment) -> list[Any] | None:
+    if expr.field is not None:
         return None
     fact_type_id, version = _categorical_ref_type(expr, env)
     if (

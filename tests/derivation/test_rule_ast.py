@@ -279,9 +279,8 @@ def test_core_rule_invariants() -> None:
         assert parsed.referenced_symbols == {ref.name for ref in parsed.facts.refs}, label
         assert list(parsed.required_symbols) == marshal._rule_required_symbols(raw), label
         assert parsed.when_facts.ref_names | parsed.value_facts.ref_names <= parsed.referenced_symbols, label
-        # link_coverage walker stays until R3; verify parity on every rule.
         for root, facts in ((raw.get("when"), parsed.when_facts), (raw.get("value"), parsed.value_facts)):
-            assert len(facts.link_coverage_nodes) == len(list(pv._iter_link_coverage_nodes(root))), label
+            assert len(facts.link_coverage_nodes) == json.dumps(root).count('"op": "link_coverage"'), label
         selection = parsed.selection
         if selection is None:
             assert not _arm_roots(raw), label

@@ -122,7 +122,7 @@ def finalize_unreached(state: _Run) -> None:
         guard_access = AccessLog()
         guard_blocked: EvalBlocked | None = None
         try:
-            guard_preflight = evaluate(rule["when"], state.env(), guard_access)
+            guard_preflight = evaluate(state.parsed.expr(rule["when"]), state.env(), guard_access)
         except EvalBlocked as exc:
             guard_preflight = None
             guard_blocked = exc
@@ -153,13 +153,13 @@ def finalize_unreached(state: _Run) -> None:
                 continue
             if guard_blocked is not None:
                 causes = _box4_closure_causes(
-                    rule, guard_blocked, missing, state.env(),
+                    rule, state.parsed.expr(rule["when"]), guard_blocked, missing, state.env(),
                 )
                 if causes:
                     state._record_blocked(rule, guard_access, guard_blocked.category, causes)
                     continue
             if guard_blocked is not None:
-                if _is_closure_check_witness(rule):
+                if _is_closure_check_witness(rule, state.parsed.expr(rule["when"])):
                     state._record_blocked(
                         rule, guard_access, guard_blocked.category, list(guard_blocked.missing)
                     )
@@ -202,7 +202,7 @@ def finalize_unreached(state: _Run) -> None:
         # 3. Else evaluate (fallback)
         access = AccessLog()
         try:
-            guard = evaluate(rule["when"], state.env(), access)
+            guard = evaluate(state.parsed.expr(rule["when"]), state.env(), access)
         except EvalBlocked as exc:
             state._record_blocked(rule, access, exc.category, exc.missing)
             continue
@@ -218,7 +218,7 @@ def finalize_unreached(state: _Run) -> None:
             continue
 
         try:
-            value = evaluate(rule["value"], state.env(), access)
+            value = evaluate(state.parsed.expr(rule["value"]), state.env(), access)
         except EvalBlocked as exc:
             state._record_blocked(rule, access, exc.category, exc.missing)
             continue

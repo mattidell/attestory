@@ -17,6 +17,10 @@ from packages.derivation.evaluator import (
 from packages.derivation.derived_enumeration import (
     derived_activity_present,
 )
+from packages.derivation.rule_ast.nodes import (
+    CollectMembersExpr,
+    CollectSubjectResultsExpr,
+)
 from packages.derivation.shapes import (
     has_adjustment_rows,
     has_conditional_parts,
@@ -325,7 +329,7 @@ def itemize_row_sets(
     part_sum = Decimal(0)
     for row_set in part["row_sets"]:
         rows_spec = row_set["rows"]
-        if rows_spec["op"] == "collect_subject_results":
+        if isinstance(state.parsed.row_source(rows_spec), CollectSubjectResultsExpr):
             entries = derived_rows[rows_spec["symbol"]]
             pins = [
                 {"role": "input", "id": fid, "version": version, "origin": "derived"}
@@ -432,16 +436,13 @@ def itemize_adjustment_rows(
             )
             return [], part_sum, [], "blocked"
         subtotal_value = Decimal(str(state.symbols[subtotal_symbol]))
-        source_ref = (
-            rows_spec["source_family"]
-            if rows_spec.get("op") == "collect_members"
-            else rows_spec.get("fact_type")
-        )
+        members = isinstance(state.parsed.row_source(rows_spec), CollectMembersExpr)
+        source_ref = rows_spec["source_family"] if members else rows_spec.get("fact_type")
         adjustment_rows_value.append({
             "kind": spec["kind"],
             "label": spec["label"],
             "sign": spec["sign"],
-            **({"source_family": source_ref} if rows_spec.get("op") == "collect_members" else {"fact_type": source_ref}),
+            **({"source_family": source_ref} if members else {"fact_type": source_ref}),
             "rows": rows,
             "row_sum": _value_str(row_sum),
             "signed_sum": _value_str(-row_sum),

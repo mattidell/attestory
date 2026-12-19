@@ -48,6 +48,7 @@ from packages.derivation.runner_parts.records import (
     Publication as Publication,
     RunResult as RunResult,
 )
+from packages.derivation.runner_parts.parsed import ParsedExprs
 from packages.derivation.runner_parts.helpers import (
     _value_str as _value_str,
     ITEMIZATION_TIE_OUT_VIOLATION as ITEMIZATION_TIE_OUT_VIOLATION,
@@ -156,7 +157,7 @@ class _Run:
     _attachment_threshold_trigger = _attachment_threshold_trigger
     _v12_part_symbols = staticmethod(_v12_part_symbols)
     _v12_part_status = _v12_part_status
-    _derived_attachment_rows = staticmethod(_derived_attachment_rows)
+    _derived_attachment_rows = _derived_attachment_rows
     attempt_attachment = attempt_attachment
     evaluate_pairing_scoped_rule = evaluate_pairing_scoped_rule
     evaluate_subject_scoped_rule = evaluate_subject_scoped_rule
@@ -194,6 +195,7 @@ class _Run:
         self.source_finding_versions = {}
         self.ctx = ctx
         self.schemas = schemas
+        self.parsed = ParsedExprs(ctx.rules)
         # Single dispatch: the admitted family set is computed here from
         # adopted mappings and record state; both runners share it, and no
         # other constructor path exists (ADR-0014 decision 4).

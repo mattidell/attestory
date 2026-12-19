@@ -1782,8 +1782,8 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
         """Why the C8b run "passed": the evaluator's nonempty branch returns
         before the closure check. Executed both ways on the same rule."""
         source = (ROOT / "packages" / "derivation" / "evaluation" / "core.py").read_text("utf-8")
-        _, _, after = source.partition('    if op == "collect":')
-        body, _, _ = after.partition('    if op == "count":')
+        _, _, after = source.partition("def _collect(expr: CollectExpr")
+        body, _, _ = after.partition("def _bound_sources(")
         self.assertLess(body.index("if not rows:"), body.index("source_set"))
 
         candidate = self._candidate()

@@ -47,7 +47,9 @@ class RefExpr(Node):
 class CollectExpr(Node):
     op: ClassVar[str] = "collect"
     name: str
-    source_set: str
+    # The schema requires it. The evaluator has always read a collect without
+    # one as an unclosed set named by ``name``, and tests pin that.
+    source_set: str | None
 
 
 @dataclass(frozen=True, slots=True)

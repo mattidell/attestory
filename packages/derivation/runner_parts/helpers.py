@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from decimal import Decimal
 from typing import Any, Mapping
 
@@ -12,6 +13,15 @@ from packages.derivation.evaluator import (
     Environment,
     EvalBlocked,
     collect_decided_causes,
+)
+from packages.derivation.rule_ast import Expr
+from packages.derivation.rule_ast.nodes import (
+    AllExpr,
+    AnyExpr,
+    BlockExpr,
+    CompareExpr,
+    RefExpr,
+    RequireClosedExpr,
 )
 from packages.derivation.shapes import is_attachment, takes_subject_selection
 from packages.derivation.source_authority import families_refused_for_unreported_basis
@@ -99,27 +109,19 @@ def _never_ordinary(rule: dict[str, Any]) -> bool:
     return "selection" in rule or "aggregation" in rule or "value" not in rule
 
 
-def _is_closure_check_witness(rule: dict[str, Any]) -> bool:
+def _is_closure_check_witness(rule: dict[str, Any], when: Expr) -> bool:
     """A rule whose only job is to name one family's closure.
 
-    ``value`` is JSON true and ``when`` is exactly one ``require_closed``.
-    No adopted computing rule has that shape. The predicate keeps the
-    preference off the wash-sale subtotals, which already use a single
-    ``require_closed`` and publish an amount.
+    ``value`` is JSON true and ``when`` (the rule's parsed guard) is exactly
+    one ``require_closed``. No adopted computing rule has that shape. The
+    predicate keeps the preference off the wash-sale subtotals, which
+    already use a single ``require_closed`` and publish an amount.
     """
-    if rule.get("value") is not True:
-        return False
-    when = rule.get("when")
-    return (
-        isinstance(when, dict)
-        and set(when) == {"op", "source_set"}
-        and when.get("op") == "require_closed"
-        and isinstance(when.get("source_set"), str)
-    )
+    return rule.get("value") is True and isinstance(when, RequireClosedExpr)
 
 
 def _box4_closure_causes(
-    rule: dict[str, Any], block: EvalBlocked, missing: list[str], env: Environment,
+    rule: dict[str, Any], when: Expr, block: EvalBlocked, missing: list[str], env: Environment,
 ) -> list[str] | None:
     from packages.tax.f1099k_box4 import FAMILY, READINESS
 
@@ -131,28 +133,16 @@ def _box4_closure_causes(
     # filer could already answer.
     if (block.category, block.missing) not in ((BLOCK_CLOSURE, [FAMILY]), ("DEPENDENCY_ABSENT", [READINESS])):
         return None
-    when = rule["when"]
-    new_guards = (
-        {"op": "require_closed", "source_set": FAMILY},
-        {"op": "compare", "cmp": "eq", "left": {"op": "ref", "name": READINESS}, "right": 0},
-    )
-    original = [arg for arg in when["args"] if arg not in new_guards]
-    if len(original) != len(when["args"]) - len(new_guards):
+    if not isinstance(when, AllExpr | AnyExpr):
         return None
-    other_withholding = collect_decided_causes({**when, "args": original}, env)
+    new_guards = (RequireClosedExpr(FAMILY), CompareExpr(RefExpr(READINESS), 0, "eq"))
+    original = tuple(arg for arg in when.args if arg not in new_guards)
+    if len(original) != len(when.args) - len(new_guards):
+        return None
+    other_withholding = collect_decided_causes(replace(when, args=original), env)
     subtotal = "tax.us.2025.f1099k.b4-withholding-subtotal"
     causes = [*block.missing, *(name for name in missing if name != subtotal), *other_withholding.names]
     return list(dict.fromkeys(causes))
-
-
-def _expr_has_op(node: Any, op: str) -> bool:
-    if isinstance(node, dict):
-        if node.get("op") == op:
-            return True
-        return any(_expr_has_op(value, op) for value in node.values())
-    if isinstance(node, list):
-        return any(_expr_has_op(item, op) for item in node)
-    return False
 
 
 def _later_arm_names(exc: EvalBlocked) -> list[str]:
@@ -230,17 +220,15 @@ def _declared_reads(declaration: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _inert_selection_path(path: Any) -> bool:
-    """A path whose guard is ``true`` and whose value is a literal refusal.
+def _inert_selection_path(path: dict[str, Any], value: Expr) -> bool:
+    """A path whose guard is ``true`` and whose value (parsed) is a literal refusal.
 
     The selection shape requires a second path; such a path completes it,
     names no cause and can only refuse.
     """
     return (
-        isinstance(path, dict)
-        and path.get("when", True) is True
-        and isinstance(path.get("value"), dict)
-        and path["value"].get("op") == "block"
+        path.get("when", True) is True
+        and isinstance(value, BlockExpr)
         and not path.get("requires")
     )
 

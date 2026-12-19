@@ -131,17 +131,10 @@ def _subject_scheduling_predecessor_names(state: _Run, rule: dict[str, Any]) -> 
     entry (ADR 0075's chain: "the reductions edge is load-bearing and is
     not a `requires` entry").
     """
-    from packages.derivation.package_validation import _iter_link_coverage_nodes
-
     names = list(rule.get("requires", []))
-    for node in _iter_link_coverage_nodes(rule.get("value")):
-        reductions_name = node.get("reductions")
-        if (
-            isinstance(reductions_name, str)
-            and reductions_name
-            and reductions_name not in names
-        ):
-            names.append(reductions_name)
+    for node in state.parsed.link_coverage_nodes(rule.get("value")):
+        if node.reductions and node.reductions not in names:
+            names.append(node.reductions)
     return names
 
 
