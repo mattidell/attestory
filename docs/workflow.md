@@ -280,10 +280,10 @@ constraints and should be adjusted if provider behavior or terms change:
 
 | Role | Top-level thread (1 per stage/PR) | Autonomous reviewer | Observed cache, usage, and quota fit |
 | --- | --- | --- | --- |
-| **Planner** *(deep repo context + interactive Q&A)* | **Claude main thread** | **Codex** (`medium`) | Observed longer main-thread cache retention tolerates interactive owner reading/thinking pauses; commits small `[parallel]`/`[serial]` PR slices to the plan, then closes. |
-| **Foreman — Slot A** | **Claude main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Builds and repairs inside the longer-lived main-thread cache while Codex reviews autonomously and wakes the coordinator warm. |
+| **Planner** *(deep repo context + interactive Q&A)* | **Claude main thread** (Opus, `medium`) | **Codex** (`medium`) | Observed longer main-thread cache retention tolerates interactive owner reading/thinking pauses; reserve Opus for planning and hard architecture, commit small `[parallel]`/`[serial]` PR slices to the plan, then settle. |
+| **Foreman — Slot A** | **Claude main thread** (Sonnet, `medium`) | **Codex** (`medium`; `low` re-check) | Default routine builds to Sonnet (`medium`) rather than Opus; builds and repairs stay inside the longer-lived main-thread cache while Codex reviews autonomously and wakes the coordinator warm. |
 | **Foreman — Slot B** | **Gemini / Antigravity main thread** (`medium`) | **Codex** (`medium`; `low` re-check) | Deep native Gemini pool suits high-turn builds; observed cache retention drops after long idle gaps, so finish active PRs cleanly and start fresh for the next PR. Always use the unmodified Antigravity runtime via official interfaces (ACP/CLI/sub-agent delegation); never extract credentials or proxy raw model calls. |
-| **Foreman — Slot C** | **Codex main thread** (`medium`) | **Antigravity Gemini** (`medium`; `low` re-check) or **one-shot Claude Sonnet sub-agent** (`medium`; `low` re-check) | Codex's cache typically survives CI and review pauses well. Delegating reviews to the unmodified Antigravity Gemini harness avoids Claude's short sub-agent idle TTL; if using a Claude sub-agent instead, keep it strictly one-shot with fast targeted checks and never resume it after a multi-minute wait. |
+| **Foreman — Slot C** | **Codex main thread** (`medium`) | **Claude Sonnet via T3 `delegate_task`** (`medium`; `low` re-check) or **Antigravity Gemini** (`medium`; `low` re-check) | Codex's cache typically survives CI and review pauses well. Both T3 `delegate_task` on Claude and the unmodified Antigravity Gemini harness work well for autonomous reviews. Observed cache behavior differs between harnesses: T3-spawned Claude sessions (`t3_thread_launch` and `delegate_task`) run as standalone sessions with longer cache retention, whereas Claude Code's own native `Agent` sub-agent tool uses a much shorter idle TTL—keep native Claude `Agent` calls short and uninterrupted. |
 | **Small bounded PRs** *(optional)* | **Grok** (≤30–40 turns, commit early) | **Codex** or **Antigravity Gemini** | Fits tightly bounded closeout, doc, or mechanical cleanup PRs without hitting turn limits mid-task. |
 
 Rotating top-level foremen across providers between PRs (or running 2–3
@@ -310,7 +310,9 @@ an aged context:
   - **Chaining authorization:** note that the owner authorized autonomous
     multi-PR chaining at step 1, and instruct the launched thread to forward
     the updated envelope after merging.
-- **Prevent serial overlap by construction:**
+- **Prevent serial overlap and checkout drift by construction:**
+  - Start step 1 itself in a fresh isolated worktree off `origin/main` so the
+    shared checkout is never left on an old feature branch.
   - Launch a `[serial]` successor thread **only after** its predecessor PR has
     merged to `origin/main` (always cut from `origin/main` in a fresh isolated
     worktree).
@@ -324,9 +326,10 @@ an aged context:
     closeout if any PR is still open, unstarted, or closed unmerged) and checks
     `gh pr list --state open` and `git branch -r` to confirm no closeout branch
     or PR already exists.
-- **Settle finished threads:** After passing the baton (or reaching a stop
-  condition), settle the finished thread (`t3_thread_organize` with `settle`)
-  so the sidebar stays clean.
+- **Settle finished threads in the same turn:** Immediately after passing the
+  baton (or reaching a stop condition), settle the finished thread in the same
+  turn (`t3_thread_organize` with `settle`) so the sidebar stays clean and
+  later status questions are not sent into a cold, high-context thread.
 
 ## Asking the owner
 
