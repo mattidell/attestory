@@ -26,6 +26,7 @@ sys.path.insert(0, str(REPO))
 
 from packages.derivation import evaluator as ev, runner  # noqa: E402
 from packages.derivation.evaluation import collection as ev_collection  # noqa: E402
+from packages.derivation.rule_ast import parse_expr  # noqa: E402
 from tools import recorded_replay as rr  # noqa: E402
 
 CORE = "v120"
@@ -35,6 +36,20 @@ PREFIX = "tax.us.2025."
 UNKNOWN = object()
 EAGER = {"add", "subtract", "multiply", "divide", "max", "compare",
          "date_compare", "not", "round", "range_lookup", "bracket_fold", "parameter"}
+# The evaluator now walks parsed nodes; this census walks citizen dicts.
+ONLY_TRUE_OPS = frozenset({"require_closed", "require_paired"})
+
+
+def expr_children(expr: dict[str, Any]) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    for value in expr.values():
+        if isinstance(value, dict) and isinstance(value.get("op"), str):
+            found.append(value)
+        elif isinstance(value, list):
+            found.extend(
+                item for item in value if isinstance(item, dict) and isinstance(item.get("op"), str)
+            )
+    return found
 
 
 @dataclass(frozen=True)
@@ -114,7 +129,7 @@ def static_census(core):
                 return {bool(child)}, False, False
 
             op = expr["op"]
-            if op in ev_collection._ONLY_TRUE_OPS or op == "conditional_dependency_set":
+            if op in ONLY_TRUE_OPS or op == "conditional_dependency_set":
                 return {True}, True, False
             if op in {"all", "any"}:
                 stops = op == "any"
@@ -223,7 +238,7 @@ def static_census(core):
                     for member in expr["members"]:
                         visit(member, set(), eligible)
                 return
-            children = ev_collection._expr_children(expr)
+            children = expr_children(expr)
             if any(truth(child)[1] for child in children):
                 record("not_pending_child" if op == "not" else "generic_pending_child", truth(expr)[0])
             for child in children:
@@ -308,7 +323,7 @@ def shadow(expr: Any, env: ev.Environment, out: list[str] | None) -> Any:
 
     replacements = {}
     unknown = False
-    for child in ev_collection._expr_children(expr):
+    for child in expr_children(expr):
         result = shadow(child, env, out)
         if result is UNKNOWN:
             unknown = True
@@ -316,23 +331,38 @@ def shadow(expr: Any, env: ev.Environment, out: list[str] | None) -> Any:
             replacements[id(child)] = result.value
     if unknown:
         return UNKNOWN
-    candidate = expr
+    read = None
+    candidate_children = [
+        (key, value) for key, value in expr.items()
+        if isinstance(value, dict | list) and key != "op"
+    ]
     if replacements:
         if op not in EAGER or any(isinstance(value, dict) for value in replacements.values()):
             return UNKNOWN
-        candidate = {
-            key: [replacements.get(id(item), item) for item in value]
-            if isinstance(value, list) else replacements.get(id(value), value)
-            for key, value in expr.items()
-        }
+        # The evaluator reads parsed nodes. Each computed child is handed to
+        # the operation as is, through the evaluator's operand reader, keyed
+        # by the identity of the parent's own child node at that position.
+        expr = parse_expr(expr)
+        computed = {}
+        for key, raw in candidate_children:
+            node = getattr(expr, "otherwise" if key == "else" else key)
+            pairs = zip(raw, node) if isinstance(raw, list) else ((raw, node),)
+            for raw_child, node_child in pairs:
+                if id(raw_child) in replacements:
+                    computed[id(node_child)] = replacements[id(raw_child)]
+
+        def read(operand, env, access):
+            if id(operand) in computed:
+                return computed[id(operand)]
+            return ev.evaluate(operand, env, access)
     try:
-        value = ev.evaluate(candidate, env, ev.AccessLog())
+        value = ev.evaluate(expr, env, ev.AccessLog(), read=read)
     except ev.EvalBlocked as exc:
         # A computed surrogate can reveal another failure, but cannot
         # authorize a new cause from that failure.
         if not replacements and out is not None and exc.category in ev_collection._COLLECTED_CATEGORIES:
             out.extend(name for name in exc.missing if isinstance(name, str))
-        return Deferred(True) if op in ev_collection._ONLY_TRUE_OPS else UNKNOWN
+        return Deferred(True) if op in ONLY_TRUE_OPS else UNKNOWN
     return Deferred(value) if replacements else value
 
 

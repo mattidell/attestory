@@ -27,6 +27,7 @@ from packages.derivation.presentation_projection import (
     validate_presentation_model,
 )
 from packages.derivation.runner import Publication, _Run
+from packages.derivation.runner_parts.parsed import ParsedExprs
 from packages.kernel.findings import FindingState
 
 
@@ -130,6 +131,7 @@ def _fake_run(*, legacy: bool = False, derived: bool = False, accrued: bool = Fa
     run.resolved = set()
     run.symbol_publisher = {}
     run.live_sources = []
+    run.parsed = ParsedExprs(())
     return cast(_Run, run)
 
 

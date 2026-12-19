@@ -12,6 +12,7 @@ from packages.derivation.evaluation.categories import (
 )
 from packages.derivation.evaluation.core import (
     evaluate,
+    operands,
 )
 from packages.derivation.evaluation.environment import (
     AccessLog,
@@ -20,6 +21,26 @@ from packages.derivation.evaluation.environment import (
     Environment,
     EvalBlocked,
     _as_decimal,
+)
+from packages.derivation.rule_ast import Expr, Node, parse_expr
+from packages.derivation.rule_ast.nodes import (
+    AddExpr,
+    AllExpr,
+    AnyExpr,
+    BracketFoldExpr,
+    CategoricalCompareExpr,
+    ChooseExpr,
+    CompareExpr,
+    ConditionalDependencySetExpr,
+    DivideExpr,
+    MaxExpr,
+    MultiplyExpr,
+    NotExpr,
+    RangeLookupExpr,
+    RefExpr,
+    RequireClosedExpr,
+    RequirePairedExpr,
+    SubtractExpr,
 )
 
 
@@ -41,7 +62,7 @@ _UNKNOWN = _Unsettled("UNKNOWN")
 # an ``all`` / ``any`` that such an answer settles to true.
 _PENDING = _Unsettled("PENDING")
 
-_ONLY_TRUE_OPS = frozenset({"require_closed", "require_paired"})
+_ONLY_TRUE_NODES = (RequireClosedExpr, RequirePairedExpr)
 
 # Only an absent input or an unclosed family is a cause a blocked row names.
 # Other categories still block the node, but their names are not questions.
@@ -66,35 +87,22 @@ class CollectedCauses:
     names: tuple[str, ...]
 
 
-def _expr_children(expr: dict[str, Any]) -> list[dict[str, Any]]:
-    found: list[dict[str, Any]] = []
-    for value in expr.values():
-        if isinstance(value, dict) and isinstance(value.get("op"), str):
-            found.append(value)
-        elif isinstance(value, list):
-            found.extend(
-                item for item in value if isinstance(item, dict) and isinstance(item.get("op"), str)
-            )
-    return found
-
-
 def _unsettled(value: Any) -> bool:
     return value is _UNKNOWN or value is _PENDING
 
 
-def _collect(expr: Any, env: Environment, access: AccessLog, reached: bool, out: list[str]) -> Any:
+def _collect(expr: Expr | Node, env: Environment, access: AccessLog, reached: bool, out: list[str]) -> Any:
     """Evaluate like ``evaluate`` but keep going past every blocking node.
 
     ``reached`` is true while the engine reaches this node whatever the
     unanswered inputs turn out to be. Only then are its causes named. Leaves
     are evaluated by ``evaluate`` itself, so a computed value is the engine's.
     """
-    if not isinstance(expr, dict) or not isinstance(expr.get("op"), str):
+    if not isinstance(expr, Node):
         return expr
-    op = expr["op"]
-    if op == "all":
+    if isinstance(expr, AllExpr):
         uncertain = pending = False
-        for arm in expr["args"]:
+        for arm in expr.args:
             value = _collect(arm, env, access, reached and not uncertain, out)
             if value is _UNKNOWN:
                 uncertain = True
@@ -105,12 +113,12 @@ def _collect(expr: Any, env: Environment, access: AccessLog, reached: bool, out:
         if uncertain:
             return _UNKNOWN
         return _PENDING if pending else True
-    if op == "any":
+    if isinstance(expr, AnyExpr):
         # The engine short-circuits at the first arm that blocks. An arm that
         # can only settle to true ends the ``any`` once answered, so the
         # ``any`` can only settle to true too and later arms are never read.
         uncertain = False
-        for arm in expr["args"]:
+        for arm in expr.args:
             value = _collect(arm, env, access, reached and not uncertain, out)
             if value is _UNKNOWN:
                 uncertain = True
@@ -119,30 +127,30 @@ def _collect(expr: Any, env: Environment, access: AccessLog, reached: bool, out:
             elif value:
                 return _PENDING if uncertain else True
         return _UNKNOWN if uncertain else False
-    if op == "choose":
-        condition = _collect(expr["when"], env, access, reached, out)
+    if isinstance(expr, ChooseExpr):
+        condition = _collect(expr.when, env, access, reached, out)
         if condition is _UNKNOWN:
-            _collect(expr["then"], env, access, False, out)
-            _collect(expr["else"], env, access, False, out)
+            _collect(expr.then, env, access, False, out)
+            _collect(expr.otherwise, env, access, False, out)
             return _UNKNOWN
         if condition is _PENDING:
-            _collect(expr["then"], env, access, reached, out)
+            _collect(expr.then, env, access, reached, out)
             return _UNKNOWN
-        return _collect(expr["then"] if condition else expr["else"], env, access, reached, out)
-    if op == "conditional_dependency_set":
-        condition = _collect(expr["condition"], env, access, reached, out)
+        return _collect(expr.then if condition else expr.otherwise, env, access, reached, out)
+    if isinstance(expr, ConditionalDependencySetExpr):
+        condition = _collect(expr.condition, env, access, reached, out)
         if condition is _UNKNOWN:
-            for member in expr["members"]:
+            for member in expr.members:
                 _collect(member, env, access, False, out)
             return _PENDING
         if condition is not _PENDING and not condition:
             return True
-        values = [_collect(member, env, access, reached, out) for member in expr["members"]]
+        values = [_collect(member, env, access, reached, out) for member in expr.members]
         if condition is _PENDING or any(_unsettled(value) for value in values):
             return _PENDING
         return True
     unsettled = False
-    for child in _expr_children(expr):
+    for child in operands(expr):
         if _unsettled(_collect(child, env, access, reached, out)):
             unsettled = True
     if unsettled:
@@ -154,7 +162,7 @@ def _collect(expr: Any, env: Environment, access: AccessLog, reached: bool, out:
             for name in exc.missing:
                 if isinstance(name, str) and name not in out:
                     out.append(name)
-        return _PENDING if op in _ONLY_TRUE_OPS else _UNKNOWN
+        return _PENDING if isinstance(expr, _ONLY_TRUE_NODES) else _UNKNOWN
 
 
 @dataclass(frozen=True)
@@ -201,23 +209,22 @@ class _IndeterminateOperand(Exception):
         self.result = result
 
 
-_NUMERIC_LEFT_OPS = frozenset({"subtract", "multiply", "divide", "compare"})
+_NUMERIC_LEFT_NODES = (SubtractExpr, MultiplyExpr, DivideExpr, CompareExpr)
 
 # Table operators read both operands before validating either one.
-_TABLE_OPS = frozenset({"range_lookup", "bracket_fold"})
+_TABLE_NODES = (RangeLookupExpr, BracketFoldExpr)
 
 
 def _collect_decided(
-    expr: Any, env: Environment, access: AccessLog, names: list[str] | None,
+    expr: Expr | Node, env: Environment, access: AccessLog, names: list[str] | None,
 ) -> Any:
-    if not isinstance(expr, dict):
+    if not isinstance(expr, Node):
         return expr
-    op = expr["op"]
 
-    if op in {"all", "any"}:
-        stop = op == "any"
+    if isinstance(expr, AllExpr | AnyExpr):
+        stop = isinstance(expr, AnyExpr)
         unknown = deferred = False
-        for arm in expr["args"]:
+        for arm in expr.args:
             result = _collect_decided(arm, env, access, None if unknown else names)
             value = _determined(result)
             if value is _FAILED:
@@ -234,39 +241,39 @@ def _collect_decided(
             return _UNKNOWN
         return _Deferred(not stop) if deferred else not stop
 
-    if op == "choose":
-        condition = _collect_decided(expr["when"], env, access, names)
+    if isinstance(expr, ChooseExpr):
+        condition = _collect_decided(expr.when, env, access, names)
         decision = _determined(condition)
         if decision is _FAILED or decision is _MAY_FAIL:
             return decision
         if isinstance(decision, _Unsettled):
-            left = _determined(_collect_decided(expr["then"], env, access, None))
-            right = _determined(_collect_decided(expr["else"], env, access, None))
+            left = _determined(_collect_decided(expr.then, env, access, None))
+            right = _determined(_collect_decided(expr.otherwise, env, access, None))
             if any(value is _FAILED or value is _MAY_FAIL for value in (left, right)):
                 return _MAY_FAIL
             if isinstance(left, _Unsettled) or isinstance(right, _Unsettled):
                 return _UNKNOWN
             return _Deferred(left) if _same_representation(left, right) else _Alternatives(left, right)
-        branch = "then" if decision else "else"
-        result = _collect_decided(expr[branch], env, access, names)
+        branch = expr.then if decision else expr.otherwise
+        result = _collect_decided(branch, env, access, names)
         if isinstance(condition, _Deferred) and not isinstance(result, _Unsettled):
             return _Deferred(_determined(result))
         return result
 
-    if op == "conditional_dependency_set":
-        condition = _collect_decided(expr["condition"], env, access, names)
+    if isinstance(expr, ConditionalDependencySetExpr):
+        condition = _collect_decided(expr.condition, env, access, names)
         decision = _determined(condition)
         if decision is _FAILED or decision is _MAY_FAIL:
             return decision
         if isinstance(decision, _Unsettled):
-            for member in expr["members"]:
+            for member in expr.members:
                 result = _collect_decided(member, env, access, None)
                 if result is _FAILED or result is _MAY_FAIL:
                     return _MAY_FAIL
             return _Deferred(True)
         deferred = isinstance(condition, _Deferred)
         if decision:
-            for member in expr["members"]:
+            for member in expr.members:
                 result = _collect_decided(member, env, access, names)
                 if result is _FAILED or result is _MAY_FAIL:
                     return result
@@ -277,19 +284,18 @@ def _collect_decided(
 
 
 def _collect_operation(
-    expr: dict[str, Any], env: Environment, access: AccessLog, names: list[str] | None,
+    expr: Node, env: Environment, access: AccessLog, names: list[str] | None,
 ) -> Any:
     """Reuse the evaluator's operand order, validation and operation semantics."""
-    op = expr["op"]
     eager_reads = 1
-    if op in {"add", "max"}:
-        eager_reads = len(expr["args"])
-    elif op in _TABLE_OPS:
+    if isinstance(expr, AddExpr | MaxExpr):
+        eager_reads = len(expr.args)
+    elif isinstance(expr, _TABLE_NODES):
         eager_reads = 2
     unknown = deferred = sampled_enum = False
     reads = 0
 
-    def read(operand: Any, env: Environment, access: AccessLog) -> Any:
+    def read(operand: Expr, env: Environment, access: AccessLog) -> Any:
         nonlocal reads, unknown, deferred, sampled_enum
         reads += 1
         result = _collect_decided(operand, env, access, names)
@@ -297,7 +303,7 @@ def _collect_operation(
         if value is _FAILED or value is _MAY_FAIL:
             raise _IndeterminateOperand(value)
         if reads == 1 and isinstance(value, _Unsettled):
-            if op in _NUMERIC_LEFT_OPS and isinstance(value, _Alternatives):
+            if isinstance(expr, _NUMERIC_LEFT_NODES) and isinstance(value, _Alternatives):
                 # The ordinary evaluator validates the left before it reads
                 # the right. Prove that step for every possible left value.
                 try:
@@ -305,9 +311,9 @@ def _collect_operation(
                         _as_decimal(alternative)
                 except EvalBlocked:
                     raise _IndeterminateOperand(_MAY_FAIL) from None
-                _collect_decided(expr["right"], env, access, names)
-        if op == "categorical_compare" and value is _UNKNOWN:
-            enum = _declared_enum(operand, env)
+                _collect_decided(expr.right, env, access, names)
+        if isinstance(expr, CategoricalCompareExpr) and value is _UNKNOWN:
+            enum = _declared_enum(operand, env) if isinstance(operand, RefExpr) else None
             if enum:
                 # Membership and domain checks behave the same for every
                 # admitted member. Run those checks with an actual member
@@ -316,7 +322,7 @@ def _collect_operation(
                 return enum[0]
         unknown |= isinstance(value, _Unsettled)
         if unknown and reads >= eager_reads:
-            raise _IndeterminateOperand(_UNKNOWN if op == "not" else _MAY_FAIL)
+            raise _IndeterminateOperand(_UNKNOWN if isinstance(expr, NotExpr) else _MAY_FAIL)
         deferred |= isinstance(result, _Deferred)
         # Eager reads carry unresolved values only until the last operand.
         # The callback unwinds before the operator can use any of them.
@@ -335,9 +341,9 @@ def _collect_operation(
                     names.append(name)
         if exc.from_declaring_block:
             return _FAILED
-        if op in _ONLY_TRUE_OPS:
+        if isinstance(expr, _ONLY_TRUE_NODES):
             return _Deferred(True)
-        if op == "ref" and expr.get("field") is None:
+        if isinstance(expr, RefExpr) and expr.field is None:
             domain = _declared_domain(expr, env)
             if domain is not None and not all(isinstance(member, str) for member in domain):
                 # A non-string member answer fails its own validation.
@@ -347,7 +353,7 @@ def _collect_operation(
     except DecimalException:
         return _FAILED
     except ValueError:
-        if op != "max":
+        if not isinstance(expr, MaxExpr):
             raise
         return _FAILED
     if sampled_enum:
@@ -355,10 +361,14 @@ def _collect_operation(
     return _Deferred(value) if deferred else value
 
 
-def collect_decided_causes(expr: Any, env: Environment) -> CollectedCauses:
-    """Collect causes through results determined on successful completion."""
+def collect_decided_causes(expr: Expr | dict[str, Any], env: Environment) -> CollectedCauses:
+    """Collect causes through results determined on successful completion.
+
+    A dict, from a caller outside the runner, is parsed first.
+    """
     names: list[str] = []
-    result = _collect_decided(expr, env, AccessLog(), names)
+    node = parse_expr(expr) if isinstance(expr, dict) else expr
+    result = _collect_decided(node, env, AccessLog(), names)
     if isinstance(result, _Unsettled):
         return CollectedCauses("unknown", None, tuple(names))
     if isinstance(result, _Deferred):
@@ -366,7 +376,7 @@ def collect_decided_causes(expr: Any, env: Environment) -> CollectedCauses:
     return CollectedCauses("value", result, tuple(names))
 
 
-def collect_unconditional_causes(expr: Any, env: Environment) -> CollectedCauses:
+def collect_unconditional_causes(expr: Expr | dict[str, Any], env: Environment) -> CollectedCauses:
     """The causes ``expr`` blocks on that no unanswered input can steer away.
 
     A collecting evaluation beside :func:`evaluate`, which stops at the first
@@ -375,10 +385,12 @@ def collect_unconditional_causes(expr: Any, env: Environment) -> CollectedCauses
     A cause behind an unknown guard, an unknown ``choose`` or
     ``conditional_dependency_set`` condition, or a later ``all`` / ``any``
     arm after an unknown arm is not named: it waits for that answer. It reads
-    through its own ``AccessLog``, so no caller's pins change.
+    through its own ``AccessLog``, so no caller's pins change. A dict is
+    parsed first.
     """
     names: list[str] = []
-    value = _collect(expr, env, AccessLog(), True, names)
+    node = parse_expr(expr) if isinstance(expr, dict) else expr
+    value = _collect(node, env, AccessLog(), True, names)
     if value is _UNKNOWN:
         state = "unknown"
     elif value is _PENDING:

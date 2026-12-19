@@ -124,8 +124,9 @@ def expr_facts(roots: Iterable[Expr]) -> ExprFacts:
                 cds.update(member.name for member in node.members)
             elif isinstance(node, CollectExpr):
                 collects.append(node)
-                collect_sets.add(node.source_set)
-                source_sets.add(node.source_set)
+                if node.source_set is not None:
+                    collect_sets.add(node.source_set)
+                    source_sets.add(node.source_set)
             elif isinstance(node, CountExpr):
                 source_sets.add(node.source_set)
             elif isinstance(node, RequireClosedExpr):

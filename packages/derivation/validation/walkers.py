@@ -27,18 +27,6 @@ def _parsed_rule(
     return parse_rule(citizen)
 
 
-def _iter_link_coverage_nodes(expr: Any) -> Iterable[dict[str, Any]]:
-    """Yield every ``link_coverage`` node. Retained for ``runner.py`` until R3."""
-    if isinstance(expr, dict):
-        if expr.get("op") == "link_coverage":
-            yield expr
-        for value in expr.values():
-            yield from _iter_link_coverage_nodes(value)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_link_coverage_nodes(item)
-
-
 def _link_coverage_issues(
     _package: Mapping[str, Any],
     resolved: list[tuple[dict[str, Any], dict[str, Any]]],

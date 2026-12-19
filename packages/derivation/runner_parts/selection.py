@@ -148,7 +148,7 @@ def _attempt_declared_line2b_selection(state: _Run, rule: dict[str, Any]) -> str
 
     access = AccessLog()
     try:
-        guard = evaluate(declaration["when"], state.env(), access)
+        guard = evaluate(state.parsed.expr(declaration["when"]), state.env(), access)
     except EvalBlocked as exc:
         state._record_blocked(rule, access, exc.category, exc.missing)
         return "blocked"
@@ -163,7 +163,7 @@ def _attempt_declared_line2b_selection(state: _Run, rule: dict[str, Any]) -> str
         return "inapplicable"
 
     try:
-        value = evaluate(declaration["value"], state.env(), access)
+        value = evaluate(state.parsed.expr(declaration["value"]), state.env(), access)
     except EvalBlocked as exc:
         state._record_blocked(rule, access, exc.category, exc.missing)
         return "blocked"
@@ -395,10 +395,10 @@ def _selection_env(state: _Run, rule: dict[str, Any], declaration: dict[str, Any
 def _selection_declaration_causes(state: _Run, rule: dict[str, Any], declaration: dict[str, Any]) -> list[str]:
     """Causes one declaration reaches: its ``when``, and its ``value`` once the guard settles true."""
     env = _selection_env(state, rule, declaration)
-    guard = collect_decided_causes(declaration.get("when", True), env)
+    guard = collect_decided_causes(state.parsed.expr(declaration.get("when", True)), env)
     names = list(guard.names)
     if guard.state == "value" and guard.value:
-        names.extend(collect_decided_causes(declaration["value"], env).names)
+        names.extend(collect_decided_causes(state.parsed.expr(declaration["value"]), env).names)
     return names
 
 
@@ -423,7 +423,7 @@ def _selection_closure_causes(state: _Run, rule: dict[str, Any], declaration: di
         # also reaches. The one exception is an inert path, which
         # only refuses: it is never a route that makes a cause moot.
         for path in rule["selection"]["paths"]:
-            if _inert_selection_path(path):
+            if isinstance(path, dict) and _inert_selection_path(path, state.parsed.expr(path.get("value"))):
                 continue
             reached = set(_selection_declaration_causes(state, rule, path))
             names = [name for name in names if name in reached]
@@ -473,7 +473,7 @@ def _attempt_v13_selection(state: _Run, rule: dict[str, Any]) -> str:
     env = _selection_env(state, rule, declaration)
     access = AccessLog()
     try:
-        guard = evaluate(declaration.get("when", True), env, access)
+        guard = evaluate(state.parsed.expr(declaration.get("when", True)), env, access)
         if not guard:
             state.dispositions.append({
                 "artifact_id": rule["id"],
@@ -483,7 +483,7 @@ def _attempt_v13_selection(state: _Run, rule: dict[str, Any]) -> str:
             })
             state.resolved.add(rule["id"])
             return "inapplicable"
-        value = evaluate(declaration["value"], env, access)
+        value = evaluate(state.parsed.expr(declaration["value"]), env, access)
     except EvalBlocked as exc:
         state._record_blocked(rule, access, exc.category, [str(item) for item in exc.missing])
         return "blocked"

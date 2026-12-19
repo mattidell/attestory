@@ -359,7 +359,8 @@ def test_collected_attachment_rows_and_pairing_preserve_finding_versions() -> No
     sources = [SourceFact('demo.member', '1', 'demo.asserted', finding_version='v1'),
                SourceFact('demo.member', '2', 'demo.derived', finding_version='v2')]
     run = _Run(fixture.context(sources=sources), fixture.schemas)
-    _, pins = run._collect_row_source({'op': 'collect_members', 'member_fact_type': {'id': 'demo.member'}})
+    _, pins = run._collect_row_source({'op': 'collect_members', 'member_fact_type': {'id': 'demo.member', 'version': 'v1'},
+                                         'source_family': {'id': 'demo.family', 'version': 'v1'}})
     assert {(p['id'], p['version']) for p in pins} == {('demo.asserted', 'v1'), ('demo.derived', 'v2')}
     pairing = SourceFact('demo.pair', json.dumps({'left_fact_id':'demo.left.fact', 'right_fact_id':'demo.right.fact'}),
                          'demo.pair.finding', fact_id='demo.pair.fact', finding_version='v2')

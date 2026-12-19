@@ -25,6 +25,7 @@ from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import validate_package
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.runner import ITEMIZATION_TIE_OUT_VIOLATION, _Run
+from packages.derivation.runner_parts.parsed import ParsedExprs
 from packages.kernel.findings import FindingModelError
 from tests import core_v1
 from tests import test_w2g_gambling as w2g
@@ -247,6 +248,7 @@ def _fake_run(*, line8a: str | None, line16: str | None, mortgage: list[str], lo
     run_.admissions = {family: SimpleNamespace() for family in admitted}
     run_.publications, run_.dispositions, run_.blocked, run_.resolved = [], [], [], set()
     run_.symbol_publisher, run_.live_sources = {}, []
+    run_.parsed = ParsedExprs(())
     return cast(_Run, run_)
 
 

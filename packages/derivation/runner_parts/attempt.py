@@ -28,7 +28,6 @@ from packages.derivation.runner_parts.helpers import (
     _never_ordinary,
     _is_closure_check_witness,
     _box4_closure_causes,
-    _expr_has_op,
     _later_arm_names,
     _content_id,
     _sorted_pins,
@@ -186,20 +185,21 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
     # when the count blocked and a compared set already has a member.
     missing = [req for req in rule["requires"] if req not in state.symbols]
     if missing:
-        if _is_closure_check_witness(rule):
+        when = state.parsed.expr(rule.get("when"))
+        if _is_closure_check_witness(rule, when):
             preflight = AccessLog()
             try:
-                evaluate(rule["when"], state.env(), preflight)
+                evaluate(when, state.env(), preflight)
             except EvalBlocked as exc:
                 state._record_blocked(rule, preflight, exc.category, list(exc.missing))
                 return "blocked"
-        elif _expr_has_op(rule.get("when"), "any"):
+        elif state.parsed.has_any(rule.get("when")):
             preflight = AccessLog()
             try:
-                evaluate(rule["when"], state.env(), preflight)
+                evaluate(when, state.env(), preflight)
             except EvalBlocked as exc:
                 if causes := _box4_closure_causes(
-                    rule, exc, missing, state.env(),
+                    rule, when, exc, missing, state.env(),
                 ):
                     state._record_blocked(rule, preflight, exc.category, causes)
                     return "blocked"
@@ -226,7 +226,7 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
 
     # 3. Evaluate guard
     try:
-        guard = evaluate(rule["when"], state.env(), access)
+        guard = evaluate(state.parsed.expr(rule["when"]), state.env(), access)
     except EvalBlocked as exc:
         state._record_blocked(rule, access, exc.category, exc.missing)
         return "blocked"
@@ -243,7 +243,7 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
 
     # 4. Evaluate value
     try:
-        value = evaluate(rule["value"], state.env(), access)
+        value = evaluate(state.parsed.expr(rule["value"]), state.env(), access)
     except EvalBlocked as exc:
         state._record_blocked(rule, access, exc.category, exc.missing)
         return "blocked"
@@ -317,10 +317,10 @@ def _unconditional_causes(state: _Run, rule: dict[str, Any]) -> list[str]:
     settle to true. Its own ``AccessLog``: the row's pins do not change.
     """
     env = state.env()
-    guard = collect_decided_causes(rule["when"], env)
+    guard = collect_decided_causes(state.parsed.expr(rule["when"]), env)
     names = list(guard.names)
     if guard.value:
-        value = collect_decided_causes(rule["value"], env)
+        value = collect_decided_causes(state.parsed.expr(rule["value"]), env)
         for name in value.names:
             if name not in names:
                 names.append(name)

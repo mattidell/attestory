@@ -14,6 +14,11 @@ from packages.derivation.derived_enumeration import (
     derived_activity_present,
     enumerate_published_findings,
 )
+from packages.derivation.rule_ast.nodes import (
+    CollectMembersExpr,
+    CollectSubjectResultsExpr,
+    EnumeratePublishedExpr,
+)
 from packages.derivation.shapes import (
     is_attachment,
 )
@@ -151,25 +156,23 @@ def _select_adjustment(
 
 
 def _row_source_present(state: _Run, rows_spec: dict[str, Any]) -> bool:
-    op = rows_spec.get("op")
-    if op == "collect_members":
-        fact_name = rows_spec["member_fact_type"]["id"]
-        return bool(state.sources.get(fact_name, []))
-    if op == "enumerate_published":
-        fact_type_id = rows_spec["fact_type"]["id"]
+    source = state.parsed.row_source(rows_spec)
+    if isinstance(source, CollectMembersExpr):
+        return bool(state.sources.get(source.member_fact_type.id, []))
+    if isinstance(source, EnumeratePublishedExpr):
         return derived_activity_present(
             publications=state.publications,
             dispositions=state.dispositions,
-            fact_type_id=fact_type_id,
+            fact_type_id=source.fact_type.id,
         )
-    raise RuntimeError(f"unsupported attachment row op {op!r}")
+    raise RuntimeError(f"unsupported attachment row op {source.op!r}")
 
 
 def _collect_row_source(state: _Run, rows_spec: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return (row dicts, input pins) for one collect_members or enumerate_published spec."""
-    op = rows_spec.get("op")
-    if op == "collect_members":
-        fact_name = rows_spec["member_fact_type"]["id"]
+    source = state.parsed.row_source(rows_spec)
+    if isinstance(source, CollectMembersExpr):
+        fact_name = source.member_fact_type.id
         values = state.sources.get(fact_name, [])
         fids = state.source_fids.get(fact_name, [])
         rows = [{"finding_id": fid, "value": val} for val, fid in zip(values, fids)]
@@ -179,9 +182,8 @@ def _collect_row_source(state: _Run, rows_spec: dict[str, Any]) -> tuple[list[di
             for fid in fids
         ]
         return rows, pins
-    if op == "enumerate_published":
-        fact_type_id = rows_spec["fact_type"]["id"]
-        findings = enumerate_published_findings(state.publications, fact_type_id)
+    if isinstance(source, EnumeratePublishedExpr):
+        findings = enumerate_published_findings(state.publications, source.fact_type.id)
         rows = []
         pins = []
         for finding in findings:
@@ -192,7 +194,7 @@ def _collect_row_source(state: _Run, rows_spec: dict[str, Any]) -> tuple[list[di
                  **{"origin": "assertion"}}
             )
         return rows, pins
-    raise RuntimeError(f"unsupported attachment row op {op!r}")
+    raise RuntimeError(f"unsupported attachment row op {source.op!r}")
 
 
 def _attachment_threshold_trigger(
@@ -260,12 +262,12 @@ def _v12_part_status(state: _Run, part: dict[str, Any]) -> tuple[str, str | None
     return "applies", None
 
 
-def _derived_attachment_rows(rule: dict[str, Any]) -> list[dict[str, Any]]:
+def _derived_attachment_rows(state: _Run, rule: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         row_set["rows"]
         for part in rule["itemizations"]
         for row_set in part.get("row_sets", [])
-        if row_set["rows"]["op"] == "collect_subject_results"
+        if isinstance(state.parsed.row_source(row_set["rows"]), CollectSubjectResultsExpr)
     ]
 
 

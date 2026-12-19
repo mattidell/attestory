@@ -42,7 +42,8 @@ ALLOWLIST = REPO_ROOT / "tools" / "required_versus_read_allowlist.json"
 ABSENT_STATUSES = {"unpinned", "no-source", "collected-unpinned"}
 
 # Operations whose ``name`` reads a symbol from the environment. Source:
-# packages/derivation/evaluator.py, ``_evaluate`` and ``_eval_categorical_operand``.
+# packages/derivation/evaluation/core.py's node handlers and operands.py's
+# ``_eval_categorical_operand``.
 READ_NAME_OPS = {"ref", "collect", "count", "bound_sources", "collect_categorical_all_equal"}
 # Operations that read named keyed sources (``links``, ``reductions``) or a
 # fact type. Source: ``_link_coverage``, ``_link_count``, ``_shared_key_count``.

@@ -83,6 +83,12 @@ def _int(raw: Mapping[str, Any], key: str) -> int:
     return value
 
 
+def _optional_str(raw: Mapping[str, Any], key: str) -> str | None:
+    if key not in raw:
+        return None
+    return _str(raw, key)
+
+
 def _strs(raw: Mapping[str, Any], key: str, *, required: bool = True) -> tuple[str, ...]:
     value = raw.get(key)
     if value is None and not required:
@@ -147,7 +153,7 @@ def _empty_parameter(raw: Mapping[str, Any]) -> ExactPin:
 
 _EXPR_PARSERS: Mapping[str, Callable[[Mapping[str, Any]], Expr]] = {
     "ref": _ref,
-    "collect": lambda r: CollectExpr(_str(r, "name"), _str(r, "source_set")),
+    "collect": lambda r: CollectExpr(_str(r, "name"), _optional_str(r, "source_set")),
     "count": lambda r: CountExpr(_str(r, "name"), _str(r, "source_set")),
     "collect_categorical_all_equal": lambda r: CollectCategoricalAllEqualExpr(
         _str(r, "name"), _child(r, "value")),

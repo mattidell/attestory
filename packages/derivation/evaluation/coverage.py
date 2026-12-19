@@ -20,6 +20,12 @@ from packages.derivation.evaluation.environment import (
     parameter_exact,
     parameter_version_count,
 )
+from packages.derivation.rule_ast.nodes import (
+    LinkCountExpr,
+    LinkCoverageExpr,
+    RequirePairedExpr,
+    SharedKeyCountExpr,
+)
 
 
 def _coverage_key_map(row: Any) -> dict[str, str] | None:
@@ -61,10 +67,9 @@ def _coverage_rows(slot: Any) -> list[tuple[Any, dict[str, str]]]:
     return rows
 
 
-def _empty_coverage_parameter(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
-    parameter = expr["empty"]["parameter"]
-    param_id = str(parameter["id"])
-    param_version = str(parameter["version"])
+def _empty_coverage_parameter(expr: LinkCoverageExpr, env: Environment, access: AccessLog) -> Decimal:
+    param_id = expr.empty_parameter.id
+    param_version = expr.empty_parameter.version
     param = parameter_exact(env.parameters, param_id, param_version, env.parameter_index)
     if param is None:
         if parameter_version_count(env.parameters, param_id, env.parameter_index) > 0:
@@ -75,15 +80,15 @@ def _empty_coverage_parameter(expr: dict[str, Any], env: Environment, access: Ac
     return _as_decimal(param["values"])
 
 
-def _link_coverage(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _link_coverage(expr: LinkCoverageExpr, env: Environment, access: AccessLog) -> Decimal:
     """One statement's reduction total, or a contained block.
 
     Fail-closed checks run in contract table order, before the three
     outcomes. The match is key-map equality. Rows are not dropped, not
     treated as zero, and not paired by ``fact_id``.
     """
-    links_name = expr["links"]
-    reductions_name = expr["reductions"]
+    links_name = expr.links
+    reductions_name = expr.reductions
     keyed = env.keyed_sources
     if links_name not in keyed or reductions_name not in keyed:
         raise EvalBlocked(BLOCK_INVALID, [LINK_COVERAGE_SCOPE_UNBOUND])
@@ -151,9 +156,9 @@ def _link_coverage(expr: dict[str, Any], env: Environment, access: AccessLog) ->
     return total
 
 
-def _link_count(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _link_count(expr: LinkCountExpr, env: Environment, access: AccessLog) -> Decimal:
     """Count the current joined link rows for this subject, or block."""
-    links_name = expr["links"]
+    links_name = expr.links
     keyed = env.keyed_sources
     if links_name not in keyed:
         raise EvalBlocked(BLOCK_INVALID, [LINK_COVERAGE_SCOPE_UNBOUND])
@@ -165,7 +170,7 @@ def _link_count(expr: dict[str, Any], env: Environment, access: AccessLog) -> De
     return Decimal(len(rows))
 
 
-def _shared_key_count(expr: dict[str, Any], env: Environment, access: AccessLog) -> Decimal:
+def _shared_key_count(expr: SharedKeyCountExpr, env: Environment, access: AccessLog) -> Decimal:
     """Count current rows of ``fact_type`` that agree with the subject on ``key``.
 
     ADR 0077 Part 1. Reads no values. The result is a number, a block on a
@@ -175,8 +180,8 @@ def _shared_key_count(expr: dict[str, Any], env: Environment, access: AccessLog)
     subject is checked first: without the subject's own key there is
     nothing to agree with.
     """
-    fact_type = str(expr["fact_type"])
-    key = str(expr["key"])
+    fact_type = expr.fact_type
+    key = expr.key
     scope = env.shared_key_scope
     if scope is None or fact_type not in scope.rows:
         raise EvalBlocked(BLOCK_INVALID, [LINK_COVERAGE_SCOPE_UNBOUND])
@@ -202,7 +207,7 @@ def _shared_key_count(expr: dict[str, Any], env: Environment, access: AccessLog)
     return Decimal(len(agreed))
 
 
-def _require_paired(expr: dict[str, Any], env: Environment, access: AccessLog) -> bool:
+def _require_paired(expr: RequirePairedExpr, env: Environment, access: AccessLog) -> bool:
     """Every income row has a withholding row on the same named key.
 
     Reads keys only. A withholding row with no income row is not a failure.
@@ -211,7 +216,7 @@ def _require_paired(expr: dict[str, Any], env: Environment, access: AccessLog) -
     ``DEPENDENCY_ABSENT`` and names the withholding fact type. An
     uninstalled slot blocks ``link-coverage-scope-unbound``.
     """
-    withholding = str(expr["withholding"])
+    withholding = expr.withholding
     rows_by_name = env.paired_sources
     if rows_by_name is None:
         raise EvalBlocked(BLOCK_INVALID, [LINK_COVERAGE_SCOPE_UNBOUND])
@@ -240,15 +245,19 @@ class PairedCoverage:
 
 
 def paired_coverage(
-    expr: Mapping[str, Any], rows_by_name: Mapping[str, Sequence[PairedSourceRow]],
+    expr: RequirePairedExpr | Mapping[str, Any], rows_by_name: Mapping[str, Sequence[PairedSourceRow]],
 ) -> PairedCoverage:
     """The ``require_paired`` test, shared by the evaluator and the presentation projection (ADR 0089).
 
-    Reads keys only. ``rows_by_name`` maps a fact type id to its rows.
+    Reads keys only. ``rows_by_name`` maps a fact type id to its rows. The
+    presentation passes the node's citizen dict; the evaluator, the parsed node.
     """
-    key = str(expr["key"])
-    withholding = str(expr["withholding"])
-    income_names = [str(name) for name in expr["income"]]
+    if isinstance(expr, RequirePairedExpr):
+        key, withholding, income_names = expr.key, expr.withholding, list(expr.income)
+    else:
+        key = str(expr["key"])
+        withholding = str(expr["withholding"])
+        income_names = [str(name) for name in expr["income"]]
 
     bad: list[str] = []
     examined: list[str] = []
