@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6A, 4b and 6B done. Order (owner, 2026-12-09, after the reference-runner measurement in §3b): optional Stage 7 (the Decision Gate reading is under the Stage 6B outcome), then an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6A, 4b and 6B done. Stage 7 planned (2026-12-19) in four waves, 7A → 7B → 7C → 7D; then an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -148,7 +148,7 @@ flowchart TD
     S4b --> S6B["Stage 6B: Derivation Typing & Monolith Split"]
     S6B --> G{"Decision Gate: Is CI & local speed now fast enough?"}
     G -->|"Yes — skip mypyc"| S2B["Stage 2B: First-Class Standing Assumptions (basis) — Owner Design Pause"]
-    G -->|"Need more CPU headroom"| S7["Stage 7: Selective mypyc (5-7 Hot Files) & CI Resize"]
+    G -->|"Need more CPU headroom"| S7["Stage 7: 7A algorithms, 7B mypyc, 7C native lab, 7D CI collapse"]
     S7 --> S2B
     S2B --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
 ```
@@ -161,7 +161,7 @@ flowchart TD
 | **4b** | `[x]` Done (pilot #378–#382, browser #384, mortgage #386, goldens #390 and closeout) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | CI fell from 19,356 to 13,809 worker-s. Live tests still account for 99.1%, including slow slices marked for the fast-lane budget. |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
-| **7** | `[ ]` Optional | Selective `mypyc` on 5–7 typed hot files + staleness guard + CI resize | 3–5 days | Further 3x–8x on Python CPU; shrink CI from 4 → 1–2 shards |
+| **7** | `[ ]` Planned (24 PRs in 4 waves) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an owner keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite under the 5-min cache TTL; CI on 1–2 runners; a measured lesson for each technique |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
@@ -575,18 +575,313 @@ Re-measure local full `pytest` wall time, CI total CPU, and slowest CI shard wal
 
 ---
 
-### Stage 7 — Optional Selective `mypyc` Accelerator (Part B) & CI Resize
+### Stage 7 — Performance Stack: Measure, Algorithms, `mypyc`, Native Lab, CI Collapse
 
-**Goal:** Compile *only* the tight, typed hot core (5–7 modules) as an optional CPython accelerator while keeping `.py` source as the sole authority and resizing CI runners.
+**Goal:** Make local full `pytest` (830 s wall, 6,013 s user CPU after 6B) and CI (4 shards, 17,009 worker-s, 55–78 summed shard-minutes across PRs #390–#408) as fast as the evidence allows, and record a crisp lesson for each technique by measuring it alone against the same oracle. The order runs from cheapest and most transparent to most invasive: fix the algorithms in plain Python first, then compile the typed hot core, then measure a native ceiling, then restructure test execution and CI. Each wave is measured on top of the one before, so the scorecard attributes each gain to one layer.
 
-**Deliverables:**
-1. **Allowlisted Compilation:** Add a minimal `pyproject.toml` / `tools/build_mypyc.py` compiling only the hot core (`packages/kernel/{facts,findings,currency}.py` and the typed derivation inner loop: parsed AST, `evaluator.py`, `marshal.py`, core validation helpers). Keep `packages/tax/`, presentation layers, and tools as pure interpreted Python.
-2. **Stale-Binary Guard (Mandatory):** Add a startup check in `tests/conftest.py` (and a clean helper command) that **fails loudly** if any compiled `.so` file is older than its `.py` source—preventing humans or agents from ever testing stale binaries. Keep `.so` and `build/` `.gitignore`d and excluded from `envelope_scan`.
-3. **CI Build-Once + Pure-Python Parity Gate:**
-   - Compile the 5–7 modules once in CI `precheck` (cached by hash of those files) and pass the compiled artifact to the test runner(s).
-   - Keep the `quick` job running **without** `.so` files (pure CPython) to continuously prove compiled and uncompiled execution stay identical.
-   - Re-size `.github/workflows/ci.yml` from 4 shards down to 1–2 runners (and drop custom sharding complexity if 1 runner finishes in <3 minutes).
-4. **Tail Check:** Re-profile once more to see if non-Python overhead (especially the ~394s headless-Chrome waits in `test_sli_correction_resumption.py` or remaining repeated live-coordinator loops) is now the dominant wall-time contributor, and scope any small follow-up only if warranted.
+**Owner decisions (2026-12-19):** four waves, 7A → 7B → 7C → 7D, pushed as far as the evidence goes. Stage 7 is no longer optional. The Decision Gate reading under the Stage 6B outcome stands.
+
+**Targets** (not predictions; the scorecard reports what happened): local full `pytest` under 300 s (the prompt-cache TTL), stretch 90 s; CI `verify` under 10 min on 1–2 runners, stretch 5 min.
+
+#### Stage 7 inventory (profiled 2026-12-19 on `main` at `985f437ee`, Apple Silicon, CPython 3.14.3)
+
+Unprofiled medians on the Track 5 return (`tests/helpers/sli_recording.py`, `Return().plain()`: 339 acts, 538 rules): `findings.project` 34.4 ms, `currency.compute_currency` 0.06 ms, `runner.run` 104.8 ms, `live_coordinate_run` 1,147 ms (11× `runner.run`), `reference_runner.run_reference` 1,520 ms (14.5× `runner.run`). The hotspots below were checked against the source while planning. cProfile shares are inflated by the profiler, so every PR measures unprofiled.
+
+| # | Hotspot | Where | Evidence | Wave |
+| :--- | :--- | :--- | :--- | :--- |
+| H1 | Every-prefix oracle harness | `tests/test_incremental_lattice.py` `_canonical`/`tree` (:36), `_registry_phase` (:152) | The file is 4,113 of 17,009 CI worker-s (24.2%). 93% of the `acts.blocked.jsonl`/`current` case (110 s local, 428 s CI) is harness: 36.5M `isinstance`, 4.5M `typing.Mapping` and 4.5M `is_dataclass` checks over 80 prefixes, and `_registry_phase` re-canonicalizes every validator schema on every prefix (38.9%). The kernel is under 5%. | 7A-K1 |
+| H2 | Sentence splitter | `packages/derivation/presentation/labels.py:87` `_split_sentences` | 36.5% of `live_coordinate_run`. Every character slices `text[index+1:]`, strips it and runs `_AUTHOR_NOTE.match`, but the result matters only at a candidate boundary (`.!?` outside quotes and parentheses, before a space). 4.53M `re.match` calls in 5 runs over the same static titles (`_plain_title_clause` :240). | 7A-D1 |
+| H3 | Admission view | `packages/kernel/findings.py:369` `_admission_view_if_declared` | 43.1% of the slowest mortgage test (`tests/test_mortgage_borrowing_calculation.py`, 20.7 s local, 86.4 s CI): 36,714 `compute_currency` calls. Once domain maps are installed, every admission computes the full view before any enforcer looks at it. The docstring says each enforcer still resolves its own view when handed `None`. | 7A-K2 |
+| H4 | Repeated full-log projection | `packages/tax/*_recording.py`, `*_review.py` (about 65 `project(` call sites; `sli_relationship_recording.py` 25, `mortgage_borrowing_recording.py` 11) | 156 full-log `findings.project()` calls in the slowest mortgage test. | 7A-K3 |
+| H5 | Strictness walk | `packages/kernel/json_schema.py:109` `_not_json` | 11.1% of the slowest mortgage test, 10.4M calls: it builds `(*path, key)` on every node of valid JSON, though the path is only read on failure. | 7A-K2 |
+| H6 | Reference-runner diamonds | `packages/derivation/reference_runner.py:42` `resolve` | `ineligible_at` is checked after the rule's `demand_names` are recursed, so shared prerequisites are re-walked: 2.67M `resolve` and 619k `demand_names` calls per run. | 7A-D3 |
+| H7 | Linear scans in the forward run | `runner_parts/scheduling.py:153` (`_subject_scheduling_eligible` scans all rules per predecessor name; `is_nominee_aggregate_rule` scans too), `evaluation/categories.py:18` (`_domain_versions` scans every domain key, 616×/run, 15.4% of `runner.run`), `subject_dispatch.py:150–296` (`_fact_version_of` scans `input_bindings`; `_declared_link_operator_names`, `_shared_key_count_fact_types` and `_iter_cds_member_names` still walk expression dicts, 675k calls / 20 runs) | 15% of `runner.run` in scheduling alone. | 7A-D2 |
+| H8 | `typing.Mapping` predicates | `packages/derivation/shapes.py` | `isinstance(x, typing.Mapping)` on every predicate: 7.8M `typing.__subclasscheck__` calls in 3 runs. | 7A-D2 |
+| H9 | Core rules parsed three times per live run | `authorization_closure.py:148` (`parse_rule` × 533, 15.2% of the live run), `marshal.py:81` (`parse_citizen`), `runner_parts/parsed.py` (about 10–11 ms/run) | The same immutable core v1 citizens. | 7A-D4 |
+| H10 | One test, 39 serial live runs | `tests/test_age_blindness_asked.py:249` `test_authority_matrix_and_late_on_the_current_core` | 169.1 s CI in one test function, so xdist cannot spread it. | 7D-1 |
+
+CI noise, measured: worker-s rose 13,809 → 17,009 across 6B, but summed shard-minutes on PRs #390–#408 ranged 55.2–78.4 on GitHub's runner fleet, with the docs-only #391 at 78.4 on identical code. The controlled local CPU change across 6B was +5.0% (+2.6% from R3's per-run parse). **A single CI run is not evidence of a speedup or a slowdown.**
+
+#### Planner decisions (all of Stage 7; a builder who finds one wrong says so on its PR)
+
+1. **Zero behavior change.** No golden, reference output, fixture or emitted byte changes anywhere in Stage 7. Every PR that touches `packages/` passes the whole 929-case corpus, not just the sample: `REFERENCE_OUTPUTS=1 env -u NO_COLOR -u FORCE_COLOR python3 -m pytest tests/test_reference_outputs.py -q` (or `python3 tools/reference_outputs.py compare`), with no new entry in `allowed_differences.json`. It also passes `tests/derivation/test_portability.py`, where both runners must publish byte-identical findings.
+2. **Plain CPython stays authoritative** (§2 decision 1, invariant 13). Every accelerator in 7B and 7C is off by default or falls back exactly. The pure path runs in CI on every PR. Compiled or native code is never the only thing that proves a behavior.
+3. **Portability holds** (`docs/specs/rule-language-and-execution.md`, "Portability"). The reference runner keeps its own backward, demand-driven traversal. Any memo it gains is local to one `run_reference` call and shares nothing with the forward runner beyond what it already shares (the evaluator, `_Run.attempt`, `demand_names`, `is_eligible`). The sequence of rule attempts stays identical, and the test proves it (7A-D3). A per-run index that is a pure function of the run's fixed inputs (`ctx.rules`, `ctx.input_bindings`, the fact types) only makes a shared helper such as `is_eligible` faster without changing what it returns, so both runners may read it. State that records traversal, meaning which rules were attempted, found ineligible or demanded, stays private to the runner that keeps it.
+4. **Admission stays sound.** The kernel may defer work, but it may never skip it on a guess. A deferred currency view is computed from the same prospective state, the first time any enforcer needs it, and at most once per admission. An enforcer may skip a declared pair only when the registry's declared pairs show the act cannot reach it. Refusal messages and their order do not change.
+5. **Caches.** A cache lives inside one run, call or fold session, or it is keyed by content (an exact pin or a checksum already computed), never by a global `id()` of a mutable dict. `functools.lru_cache` goes only on pure functions of immutable arguments, returning immutable values. Every cache has a test showing that a changed input misses.
+6. **The test oracle keeps its strength.** In `tests/test_incremental_lattice.py` every prefix is still checked and full bytes are still compared, oracle against candidate, through one serializer. A faster serializer emits the same bytes as the old one, and a test shows it. The registry-phase key changes whenever today's canonical bytes would change, including an in-place nested mutation of a registered schema.
+7. **Measurement protocol.** Each PR records, in its body, one **lesson row**: technique, layer, workload, before → after median with spread, full local suite wall and user CPU, corpus result, and a one-sentence lesson. Before and after come from `tools/perf_probe.py ab` (7A-0) on the same machine in one session, alternating base and head, with at least 7 repeats. The full suite runs once per PR for regressions, not for attribution. CI numbers are read only at a wave boundary, as the median of 3 full `verify` runs of one revision: the closeout's base on `main`. Runs beyond the first come from re-running all jobs, never "re-run failed jobs", which leaves `verify` reading the first attempt's shard results. Docs-only runs are excluded. A field an older artifact lacks (the CPU model before 7A-0) is reported as unknown, not estimated. A slowdown on the targeted workload, or more than 2% on the full suite, is reported, not hidden. If one appears, stop for an owner decision before merging (as in R3).
+8. **One heavy run at a time per machine.** Full `pytest`, the 929-case corpus and `perf_probe` runs take `mkdir "$(git rev-parse --git-common-dir)/stage7-heavy-run.lock"` (the commit-lock idiom; the common dir is shared by every worktree) and remove it after. With the lock held elsewhere, wait. This keeps measurements clean and is why waves run at most **2 parallel lanes**.
+9. **Control-plane files** (this plan and `tools/ci-node-durations.json`) change only in each wave's closeout. Retirement ledgers, if any, go to `docs/archive/stage-7/`. `FAST_LANE_BUDGET_SECONDS` is never raised, and lane markers are not moved to hide cost.
+10. **Branches and test commands.** Branches are `stage-7a/<slot>-<purpose>` (and `stage-7b/`, `stage-7c/`, `stage-7d/`). In this section, `pytest <args>` means `env -u NO_COLOR -u FORCE_COLOR python3 -m pytest <args> -q --tb=short` (keeping `-n auto` from `pytest.ini`), "fast lane" means `pytest -m "not live"`, "full `pytest`" means the whole suite, `mypy` means `python3 -m mypy`, and "envelope scan" means `python3 tools/envelope_scan.py --range origin/main..HEAD`. Every PR that touches `packages/` iterates on the inner loop and fast lane, runs `mypy` and the envelope scan first, then full `pytest` once at the end. Profiling (`perf_probe.py profile`, and `node:` workloads) runs serially with `-n 0` in its own process. It is evidence, not verification, and does not replace any pytest step.
+
+#### Stage 7 execution chain and baton topology
+
+```mermaid
+flowchart TD
+    A0["7A-0 perf_probe + Post-6B baseline"] --> K1 & D1
+    subgraph LaneK["Lane K (kernel, tax, lattice harness)"]
+      K1["K1 lattice harness"] --> K2["K2 lazy admission view + _not_json"] --> K3["K3 tax re-projection"]
+    end
+    subgraph LaneD["Lane D (derivation)"]
+      D1["D1 sentence splitter"] --> D2["D2 indexes + shapes"] --> D3["D3 reference-runner memo"] --> D4["D4 parse once"]
+    end
+    K3 & D4 --> AZ["7A-Z closeout + re-profile; locks 7B allowlist"]
+    AZ --> B0["7B-0 build tool + stale guard"] --> B1["7B-1 compile allowlist as-is"]
+    B1 --> B2K["7B-2K type kernel targets"] & B2D["7B-2D type derivation targets"]
+    B2K & B2D --> B3["7B-3 CI build-once + pure gate (or skipped by the rubric)"] --> BZ["7B-Z closeout"]
+    BZ --> C0["7C-0 lab scaffold + native guard"] --> C1["7C-1 Rust JSON/canonical/SHA-256"] & C2["7C-2 Python bytecode VM"]
+    C1 & C2 --> C3["7C-3 Rust VM"]
+    C3 --> GC{"Gate C: OWNER keep or archive, per experiment"}
+    GC --> CZ["7C-Z integrate or archive"] --> E1["7D-1 test splits"] & E2["7D-2 runner tuning"]
+    E1 & E2 --> E3["7D-3 CI collapse 4 to 1-2"] --> EZ["7D-Z scorecard + lessons"]
+```
+
+- **Waves are serial.** A wave starts only after the previous closeout merges, so each scorecard column measures one layer. Inside a wave, at most two lanes run, each serial inside, with disjoint files.
+- **Lane files (7A).** Lane K owns `packages/kernel/**`, `packages/tax/**`, `tests/test_incremental_lattice.py` and the kernel and tax tests it touches. Lane D owns `packages/derivation/**` and `tests/derivation/**`, plus the presentation and runner tests it touches. Neither edits `tools/perf_probe.py`; 7A-0 lands every workload both lanes need. If lane D finds a needed change in `packages/tax/` (the eligibility helpers `is_eligible` imports), it waits for K3 to merge, or says so on its PR. **7B-2:** K owns the allowlisted `packages/kernel/` modules and D the allowlisted `packages/derivation/` modules. **7C:** 7C-1 and 7C-2 run in parallel. 7C-1 owns the crate (`lab/native/**`) and `packages/kernel/canonical.py`. 7C-2 is pure Python under `packages/derivation/` and does not touch the crate. 7C-3 edits the crate after both merge. **7D:** 7D-1 owns test modules; 7D-2 owns `pytest.ini`, `tests/conftest.py`, `tests/helpers/` fixtures and the `setup-python` version in `.github/workflows/ci.yml`; 7D-3 edits `ci.yml` after both. A skipped 7B-3 (the rubric said no) is a valid terminal state, and 7B-Z closes the wave without it.
+- **Closeout coordinators.** The lane D thread closes 7A; the 7B-2D thread closes 7B; the 7C-3 thread stops at Gate C; the 7D-2 thread closes 7D. Before launching a closeout, the coordinator checks `gh pr list --state merged` for every PR in the wave, and `gh pr list --state open` and `git branch -r` for an existing closeout. If anything is open, unstarted or closed without merging, it stops instead.
+- **Stop gates.** *Gate A* (7A-Z) and *Gate B* (7B-Z) continue automatically. The owner asked to push to the maximum, and an accelerator that fails its rubric is kept out of the default path, not escalated. *Gate C* (after 7C-3) is an **owner stop**: the thread reports the rubric table and waits for keep or archive per experiment. The chain also stops on any corpus difference, a slowdown under decision 7, a needed product or contract decision, or a paid-runner question (7D-3).
+- **Providers** follow `docs/workflow.md` (roles and the Baton Envelope). Every PR gets a cross-family review. 7C's Rust PRs get a reviewer who reads Rust, and their first-pass review is `high` effort.
+
+#### Stage 7A — Measurement harness and pure-Python algorithmic and caching wins
+
+##### 7A-0 `[serial]` `tools/perf_probe.py` and the Post-6B baseline
+- **Scope:** new `tools/perf_probe.py` with these subcommands. `run` runs named synthetic workloads unprofiled and prints median, IQR, min and max as JSON. `profile` prints a cProfile top-N by own time with call counts. `ab --base <ref>` runs the same workloads on a temporary detached worktree of `<ref>` under `temp/perf-probe/` (ignored, removed after) and on the working tree, alternating, then prints a markdown delta table for the PR body. `ci-summary <artifact dirs>` reads `gh run download` shard artifacts and prints worker-s, summed shard session, user CPU and the runner CPU model. Workloads: `project`, `currency`, `run`, `reference`, `live` (all on the Track 5 return from `tests/helpers/sli_recording.py`), and `node:<pytest id>` (one test, `-n 0`, in a subprocess) with presets `lattice-blocked-current`, `mortgage-slowest` and `age-blindness`. `--repeat` defaults to 7. Add a CPU-model line (`lscpu` or `/proc/cpuinfo`) to the shard artifact in `.github/workflows/ci.yml` so fleet variance becomes visible. Add `tests/test_perf_probe.py`, a fast-lane smoke test of argument parsing, the JSON shape and one tiny workload.
+- **Out of scope:** any change under `packages/`; committing probe output (it goes in the PR body).
+- **Verify:** `pytest tests/test_perf_probe.py tests/test_ci_gate.py`; `mypy`; fast lane; envelope scan; one `perf_probe.py run` of every workload and one `ab --base origin/main` (an identity A/B, showing the noise floor) in the PR body.
+- **Done:** the PR body has the Post-6B baseline (every workload, plus full local suite wall and user CPU under the heavy lock), the identity-A/B noise floor per workload, and the `ci-summary` reading of the last three `main` runs. The 7A-Z scorecard starts from these numbers.
+
+##### 7A-K1 `[parallel]` lane K 1/3: the lattice oracle harness (H1)
+- **Scope:** `tests/test_incremental_lattice.py` only. Give `tree()` an exact-type fast path (`type(item) is dict/list/tuple/str/int/float/bool/NoneType` first; the slotted kernel records by exact class through a dispatch dict; generic `is_dataclass`/`Mapping` only as the fallback) with byte-identical output. Make `_registry_phase` cheap: canonicalize each validator schema once per immutable registry state rather than once per prefix, with a key that still changes on any change today's bytes would see (decision 6). The 19-step checkpoint keeps its independent cold replay of prefix `length-1`. Keep a frozen copy of the current `tree` in the module as `_canonical_reference`, and assert equality with the new serializer on the first, middle and last prefix of every log and on the seeded random histories.
+- **Out of scope:** the kernel; reducing prefixes, logs or parametrizations; replacing byte comparison with hashes; the `live` marker.
+- **Verify:** `pytest tests/test_incremental_lattice.py`; a new test that mutates one nested schema value in place mid-log and expects a cold restart (alongside `test_forward_harness_cold_restarts_for_retroactive_registry_change`); `perf_probe.py ab --base origin/main --workload node:lattice-blocked-current`; `mypy`; full `pytest`; envelope scan.
+- **Done:** every prefix is still compared byte for byte, the reference-serializer equality and in-place-mutation tests pass, and the PR body has the module's local wall time before and after (target at least 5× on `lattice-blocked-current`).
+
+##### 7A-K2 `[parallel]` lane K 2/3: lazy admission view and `_not_json` fast path (H3, H5)
+- **Scope:** `packages/kernel/findings.py`, `finding_enforcers.py`, `finding_members.py`: replace the eager `_admission_view_if_declared` with a per-admission lazy holder that computes `compute_currency(prospective)` at most once, the first time an enforcer needs a view. Each enforcer forces it only after confirming that a declared pair involves the touched fact ids or fact types (decision 4). `_current_value_for_fact`'s `view=None` default stays. `packages/kernel/json_schema.py`: a path-free validity walk (`type()` dispatch, no tuple building) for the common valid case. Only when that walk finds a fault does the existing path-building `_not_json` run, to report the same `InstanceError` (same path, same message, same first fault). New tests: count `compute_currency` calls through `currency.observing_currency` on a log whose acts touch no declared pair (expect 0) and on one that does (expect 1 per admission), and a `_not_json` equivalence test over valid and invalid inputs (tuples, non-string keys, `str` and `float` subclasses, NaN, nested faults) comparing it with a frozen copy of today's walk.
+- **Out of scope:** changing what any enforcer checks or refuses; `compute_currency` itself; Stage 6A's seam names and homes.
+- **Verify:** `pytest tests/test_incremental_lattice.py tests/test_json_schema_adapter.py tests/test_assertion_standing_track0.py tests/test_assertion_standing_integration.py tests/test_mortgage_borrowing_calculation.py`; `perf_probe.py ab` on `project`, `live` and `node:mortgage-slowest`; `mypy`; full `pytest`; the 929-case corpus; envelope scan.
+- **Done:** the call-count tests pass, every refusal test passes unchanged, and `compute_currency` calls in the slowest mortgage test fall from 36,714 (recorded before and after in the PR body).
+
+##### 7A-K3 `[parallel]` lane K 3/3: stop re-projecting the same log in tax helpers (H4)
+- **Scope:** `packages/tax/` recording and review helpers. Inventory full-log `findings.project` calls per operation through `findings.observing_projections` on the slowest mortgage test and the SLI relationship recording tests. Where one operation projects the same log more than once, project once and pass the state down. Where an operation appends an act and reprojects, it may step the existing state with the public fold API (`findings.apply_act` or `fold_session().step`) instead, but only when the effective registry is unchanged. `findings.project` selects the companion registry over the whole log (`companion_registry_in_force` in `finding_enforcers.py`), and a package adoption can retroactively change earlier admissions. So the helper compares `companion_registry_in_force` for the old and new logs and projects cold whenever it differs or equivalence cannot be shown. No module-level cache. Tests compare the stepped result with a full replay in three cases: an unchanged registry, an act that adopts a package and changes the registry, and a refused act.
+- **Out of scope:** changing any recording or review decision, refusal or act shape; `packages/kernel/`.
+- **Verify:** the inner loop on the touched tax tests and `tests/test_mortgage_borrowing_calculation.py`; a test asserting the new projection count for one representative operation; `perf_probe.py ab` on `node:mortgage-slowest`; `mypy`; full `pytest`; the corpus; envelope scan.
+- **Done:** projections in the slowest mortgage test fall by at least half (156 at base), or the PR body names each remaining call and why it must reproject.
+
+##### 7A-D1 `[parallel]` lane D 1/4: single-pass sentence splitter (H2)
+- **Scope:** `packages/derivation/presentation/labels.py`. Rewrite `_split_sentences` as one index-based pass that evaluates the lookahead (`_AUTHOR_NOTE.match(text, pos)` at the first non-space, capital or quote) only at a candidate boundary, with no slicing. `_split_sentences` returns a tuple behind a `functools.lru_cache` (pure function of `str`; callers that need a list convert). The same goes for `_plain_title_clause` and `_first_sentence` if they are pure. Add a parity test comparing it with a frozen copy of today's splitter on every title, label and text string in `packages/content/` plus a seeded generated corpus (quotes, nested and unbalanced parentheses, "Pub. 970", "U.S.", author notes, trailing whitespace).
+- **Out of scope:** any wording or split change; other presentation modules.
+- **Verify:** the parity test, `pytest tests/derivation/test_calculation_view_projection.py tests/derivation/test_explanation_graph.py`, and `git grep -l _plain_title_clause tests`; `tests/test_reference_outputs.py`; `perf_probe.py ab` on `live`; `mypy`; full `pytest`; the corpus; envelope scan.
+- **Done:** parity holds on every content string, and `live` falls by most of the splitter's share (record it).
+
+##### 7A-D2 `[parallel]` lane D 2/4: per-run indexes and `shapes.py` fast paths (H7, H8)
+- **Scope:** `runner.py` and `runner_parts/` (a per-run producer index `publishes → rule ids`, built once, used by `_subject_scheduling_eligible` and the nominee-aggregate scan; first confirm `ctx.rules` cannot change during a run, or index prepared successors as they are added); `evaluation/environment.py` and `categories.py` (a `fact_type_id → versions` index built where `categorical_domains` is filled, after confirming nothing mutates it once an `Environment` exists); `subject_dispatch.py` (an `input_bindings` index from symbol to that symbol's bindings as an ordered tuple in declaration order. Each reader keeps its own first-match predicate over the tuple: `_fact_version_of` takes the first binding with a string version, then falls back to `symbol_fact_versions`, and `_optional_default` takes the first `optional_default` binding. That way no single "the binding for a symbol" is introduced. The three expression-dict walkers read the run's parsed nodes through `state.parsed`, falling back to parsing for an expression the run has not parsed); `shapes.py` (`type(x) is dict` first, then `collections.abc.Mapping`, with identical results for `MappingProxyType` and other `Mapping`s).
+  These indexes are pure functions of the run's fixed inputs (decision 3), so `is_eligible` returns the same answer for both runners. Add equivalence tests that compare each indexed lookup with the old scan on every core v1 rule and binding, including symbols with several bindings.
+- **Out of scope:** the reference runner (D3); parsing across runs (D4); `packages/tax/`.
+- **Verify:** the equivalence tests, `pytest tests/derivation/test_subject_dispatch.py tests/derivation/test_per_subject_scheduling.py tests/derivation/test_portability.py tests/derivation/test_derived_category_types.py tests/derivation/test_collect_categorical_all_equal.py`, then `pytest tests/derivation`; `perf_probe.py ab` on `run` and `live`; `mypy`; full `pytest`; the corpus; envelope scan.
+- **Done:** `git grep -n "for r in state.ctx.rules" packages/derivation/runner_parts/scheduling.py` returns nothing, no `typing.Mapping` isinstance remains in `shapes.py`, and `run` improves (record it).
+
+##### 7A-D3 `[parallel]` lane D 3/4: reference-runner memo without changing demand order (H6)
+- **Scope:** `packages/derivation/reference_runner.py`, plus one keyword seam `run_reference(ctx, schemas, *, on_attempt=None)` that reports each attempted rule id (production passes nothing). Cut the diamond re-walks with memos local to the call and keyed on the attempt epoch (`attempts`): skip re-recursing a rule's `demand_names` when the rule is already `ineligible_at == attempts`, and memoize `demand_names(state, rule)` per epoch. Soundness: at a given epoch the run state is unchanged, so a re-walk can only differ through the `resolving` cycle guard. The PR either shows that the cycle guard cannot make a re-walk productive, or narrows the memo to symbols resolved with an empty `resolving` stack. Add a test that records the `on_attempt` sequence for every scenario in `tests/derivation/test_portability.py` and the 16 reference-output samples, and asserts it equals the sequence from a frozen copy of today's `run_reference` kept in the test module.
+- **Out of scope:** sharing scheduling state with the forward runner (decision 3); changing what `demand_names` or `is_eligible` return.
+- **Verify:** `tests/derivation/test_portability.py`, the attempt-sequence test, and the tests that call `run_reference` (`git grep -l run_reference tests`); `perf_probe.py ab` on `reference`; `mypy`; full `pytest`; the corpus; envelope scan.
+- **Done:** identical attempt sequences and published findings, `resolve` and `demand_names` call counts before and after in the PR body, and `reference` improves (target at least 3×).
+
+##### 7A-D4 `[parallel]` lane D 4/4: parse each core citizen once per process (H9)
+- **Scope:** `packages/derivation/rule_ast/` gains a bounded parse cache keyed by content: the citizen's exact pin plus the checksum the resolved package already carries, or `citizen_checksum` where that is cheaper than the parse (measure it). `authorization_closure.py`, `marshal.py` and `runner_parts/parsed.py` read parsed citizens through it, so a live run parses each core citizen at most once per process. Fixture-built contexts with no pin keep today's per-run parse. Parsed citizens keep a mutable `raw` dict, as do nested parts such as selection arms (`rule_ast/parse.py`). So the cache holds only deeply immutable parsed components: nodes and precomputed symbol sets, with no reference to any raw dict. A hit re-attaches the **caller's own** raw dict (and its nested arms), so one caller never receives another's mutable data. `runner_parts/parsed.py` keeps parsing expressions only, not whole citizens, and keeps failing at run start on an op outside the union. Re-measuring R3's accepted +2.6% is part of the lesson row.
+- **Out of scope:** changing what is parsed or the closed op union; caching by `id()` of a mutable dict (decision 5).
+- **Verify:** `tests/derivation/test_rule_ast.py` plus tests that (a) a changed citizen with the same id misses, (b) two equal-content citizens that hit the same entry each get back their own `raw` objects, and mutating one leaves the other and the cache unchanged, and (c) an unknown op still fails the run at start; the authorization-closure and marshal tests; `perf_probe.py ab` on `run` and `live`; `mypy`; full `pytest`; the corpus; envelope scan.
+- **Done:** `parse_rule`/`parse_citizen` run at most once per pinned citizen per process in a profiled `live` (counts in the PR body), and the per-run parse share is gone.
+
+##### 7A-Z `[serial]` Closeout and the post-7A re-profile gate
+- **Scope:** this plan (7A status and the Post-7A scorecard column); `tools/ci-node-durations.json` imported from the first `main` CI run after the last lane merge; `docs/archive/stage-7/` if any ledger. Re-profile (`perf_probe.py profile`) `run`, `live`, `reference`, `project` and the top 10 tests by CI worker-s from the new weights, and record a table of own-time share by module (`packages/kernel/`, `packages/derivation/`, other).
+- **Out of scope:** code changes.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** the plan records the Post-7A column (every 7A-0 workload, full local suite wall and CPU, CI median of 3 runs via `ci-summary`) and the lesson rows of K1–K3 and D1–D4. It also **locks the 7B allowlist**: the smallest set of at most about 8 modules under `packages/kernel/` and `packages/derivation/` that covers at least 60% of package own-time in the `live` and top-10 profiles. If 8 modules cannot reach 60%, the allowlist is the top 8 by share, and the coverage they do reach is recorded. A flat profile is itself a lesson and predicts a small mypyc gain. A module outside those packages, or a presentation module, joins only with a stated case. Each module is listed with its share and its mypyc hazards (closures in hot loops, `Any`-typed fields, dynamic attribute access, interpreted subclasses).
+
+#### Stage 7B — Hot-boundary typing, selective `mypyc`, parity and staleness guard
+
+The wave measures a 2×2: {as-is, typed} × {pure CPython, compiled}. Lesson rows say what typing alone buys on CPython (expected about nothing), what mypyc buys on `Any`-heavy code, and what it buys once the boundaries are typed.
+
+**Mechanics** (decided here): `mypy==2.4.1` already pins mypyc. `tools/build_mypyc.py` compiles in place, so the `.so` sits next to its `.py` and shadows it on import. It writes `generated/mypyc/manifest.json` with each module's source SHA-256, plus a build-input hash (`tools/build_mypyc.py`, the allowlist, the mypy version and the mypyc options), the Python cache tag and `EXT_SUFFIX`. CI runs 3.13 and this machine 3.14, so builds are per interpreter, and a build for another interpreter silently does not load: the guard checks both ways. `*.so`, `build/`, mypyc's shared runtime module and `generated/mypyc/` are added to `.gitignore` explicitly (today only `generated/user/` is ignored) and stay out of `envelope_scan`'s scope. An environment switch, `ATTESTORY_ACCEL`, takes `off` (assert no allowlisted module loaded from a `.so`), `auto` (default; use a fresh build if present) or `require` (assert every allowlisted module loaded compiled).
+
+##### 7B-0 `[serial]` Build tool, stale-binary guard, accel switch
+- **Scope:** `tools/build_mypyc.py` (`build`, `clean`, `status`) with the allowlist as one constant, set to `packages/derivation/shapes.py` only in this PR; the guard module `packages/accel_guard.py` (stdlib only). It runs from `packages/__init__.py`, before any allowlisted module can be imported, so every process is covered, not just pytest: the application, `tools/`, workers. It also runs from `tools/build_mypyc.py status`. When no `.so` exists under `packages/` and no manifest exists, it costs one directory check. It **fails loudly** in these cases:
+  - any `.so` under `packages/` is missing from the manifest or belongs to a non-allowlisted module;
+  - a `.so` was built from different source bytes or build inputs (hash, not mtime) or for another interpreter;
+  - `ATTESTORY_ACCEL` is violated.
+
+  Also in scope: `.gitignore`, and `tests/test_accel_guard.py`, covering a stale source hash, a changed build-input hash, a foreign `.so`, a wrong interpreter tag and each switch value on synthetic temp trees. The tests also start an ordinary subprocess (`python3 -c "import packages.derivation.shapes"`) in fresh, stale and `off` modes.
+- **Out of scope:** compiling anything else; CI changes.
+- **Verify:** `pytest tests/test_accel_guard.py`; build, then fast lane with `ATTESTORY_ACCEL=require`; `clean`, then fast lane with `ATTESTORY_ACCEL=off`; `mypy`; full `pytest`; envelope scan.
+- **Done:** editing `shapes.py` after a build makes the next `pytest`, or any process importing `packages`, refuse to start until rebuild or clean, and `git status` after a build is clean.
+
+##### 7B-1 `[serial]` Compile the locked allowlist as it is
+- **Scope:** the allowlist constant set to 7A-Z's locked list. Make the minimum source changes mypyc requires (no behavior change; each named in the PR body). A module that cannot compile without a real rewrite comes off the list, and that is recorded as a lesson.
+- **Out of scope:** typing work beyond what compilation requires (7B-2).
+- **Verify:** compiled (`ATTESTORY_ACCEL=require`) and pure (`off`): full `pytest` and the corpus each, plus the portability test; `perf_probe.py run` both ways; `mypy`; envelope scan.
+- **Done:** the PR body has the as-is pure versus compiled rows for every workload and the full suite.
+
+##### 7B-2K / 7B-2D `[parallel]` Type the hot boundaries (kernel / derivation)
+- **Scope:** inside the allowlisted modules only (K: the `packages/kernel/` entries; D: the `packages/derivation/` entries): replace `dict[str, Any]` and `Any` at hot internal boundaries with the typed records and parsed nodes 6A and 6B introduced, or `TypedDict`/`Final` where the data must stay a dict; avoid closures and nested functions in hot loops; mark leaf classes `@final`. Raw dicts stay where checksums, records or output need them (6B decision). Each lane records pure and compiled before and after.
+- **Out of scope:** modules off the allowlist; public signatures used by `packages/tax/` or tests (they keep accepting what they accept).
+- **Verify:** as 7B-1, both modes; `git grep -o "dict\[str, Any\]"` count per touched module before and after in the PR body.
+- **Done:** both lanes merged with their 2×2 rows, and nothing outside the allowlist changed.
+
+##### 7B-3 `[serial]` CI build-once and the pure-CPython parity gate (only if the rubric keeps mypyc)
+- **Rubric:** wire mypyc into CI only if typed-compiled beats typed-pure by at least 1.3× on full local suite user CPU, and the corpus and portability test pass compiled. Otherwise skip 7B-3, keep `tools/build_mypyc.py` for local use, and record why.
+- **Scope:** `.github/workflows/ci.yml`: `precheck` builds the allowlist once (cache key: SHA-256 of the allowlisted sources and `tools/build_mypyc.py`, Python version, mypy version) and uploads it; shards download it and run with `ATTESTORY_ACCEL=require`. `quick` is not a dependency of the required `verify`, so pure parity cannot live there alone. A new job, `pure-parity`, needs `precheck`, is skipped on the docs-only path, and runs with `ATTESTORY_ACCEL=off`: `tests/test_reference_outputs.py` (the sample), `tests/derivation/test_portability.py` and the fast lane. `verify` adds it to `needs` and checks its result explicitly. It must be `success`, or `skipped` only when `precheck` reported docs-only. Any other result, including a skip on a code PR, fails `verify`. `quick` also stays pure. `tools/ci_gate.py` changes only where the docs-only path must skip the build and `pure-parity`. `tests/test_ci_gate.py` covers a failed, a cancelled and a wrongly skipped `pure-parity`.
+- **Out of scope:** shard count (7D-3).
+- **Verify:** `pytest tests/test_ci_gate.py tests/test_accel_guard.py`; a draft-PR `quick` run and a ready `verify` run, both green; envelope scan.
+- **Done:** `verify` runs compiled with an exact-hash cache hit on a re-run, requires a green `pure-parity`, and the docs-only fast path still passes without the build.
+
+##### 7B-Z `[serial]` Closeout
+- **Scope:** this plan (7B status, the Post-7B column, the 2×2 lesson table); `tools/ci-node-durations.json` from the first `main` CI run after the last 7B merge; `docs/archive/stage-7/` if any ledger.
+- **Out of scope:** code changes.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** the plan states whether mypyc is in CI, or that 7B-3 was skipped and why. It also records the measured cost of the build step and the CI median of 3 (decision 7).
+
+#### Stage 7C — Native ceiling lab (`PyO3`/Rust), with an explicit keep-or-archive gate
+
+The lab asks how much of the remaining cost is the interpreter itself, on two seams that are hot, closed and easy to check. Nothing in the default path depends on it. Lessons are recorded whichever way Gate C goes.
+
+**Mechanics** (decided here):
+- **Crate and build.** One crate at `lab/native/` (`Cargo.toml`, `Cargo.lock`, `build.rs`, `pyproject.toml` for `maturin`, `src/`). Each experiment gets its own Rust module (`src/canonical.rs`, `src/vm.rs`) and registration function, and 7C-0 creates `src/lib.rs` with both registration points. It is built with `maturin develop --release` into a lab virtualenv under `temp/`, never into the shared interpreter.
+- **Freshness.** `build.rs` bakes into the module a SHA-256 over every build input: `src/`, `Cargo.toml`, `Cargo.lock`, `build.rs` and `pyproject.toml`. The opt-in seam `packages/kernel/native.py` recomputes that hash on load and refuses a build whose hash differs (the 7B guard's rule). `lab/native/target/` is ignored.
+- **Switches.** The seam loads the module only under `ATTESTORY_NATIVE=1`, or under `check`, which runs native and pure side by side and raises on the first difference, with its location. Each experiment also has its own switch value, so they can be kept or archived separately.
+- **Size.** The crate stays under about 1,500 lines of Rust.
+- **Linux evidence before Gate C.** 7C-0 adds a non-required `.github/workflows/native-lab.yml` that runs only on `workflow_dispatch`, never on PRs or pushes. It builds the crate from clean on `ubuntu-latest` with a cached toolchain, then runs the native parity tests. GitHub dispatches only a workflow that exists on the default branch, so the first dispatch runs right after 7C-0 merges (`gh workflow run native-lab.yml --ref main`). 7C-1 and 7C-2 start only once that run is green. After that, each experiment PR dispatches it with `--ref <its branch>` and records the build time and result. macOS arm64 evidence comes from this machine. CI integration (7C-Z) happens only for a kept experiment.
+
+##### 7C-0 `[serial]` Lab scaffold and native guard
+- **Scope:**
+  - `lab/native/` with stub registration points and one trivial exported function;
+  - `packages/kernel/native.py`;
+  - `.github/workflows/native-lab.yml` (dispatch only);
+  - `.gitignore`;
+  - `tests/test_native_guard.py`, which runs where the module is built and is skipped otherwise. The hash-mismatch logic (including a changed `Cargo.toml` or `build.rs`) and the switch logic are tested on synthetic data in every environment;
+  - `lab/native/README.md` with the build commands.
+- **Out of scope:** any seam use; required CI.
+- **Verify:** `pytest tests/test_native_guard.py`, built and not built; `mypy`; full `pytest` (the PR touches `packages/kernel/`); envelope scan. The first dispatch of the workflow is a post-merge step, recorded on the PR.
+- **Done:**
+  - a stale native build refuses to load under `ATTESTORY_NATIVE=1`;
+  - nothing changes when the variable is unset;
+  - after merge, the first `--ref main` dispatch run is green and its link is on the PR. This step gates 7C-1 and 7C-2.
+
+##### 7C-1 `[parallel]` Rust strict-JSON check, canonical bytes and SHA-256 (two contracts)
+- **Scope:** two separate contracts. They are not merged, because they accept different inputs today.
+  - **Strict check.** It matches `json_schema._not_json` exactly: same acceptance, same first fault, same path and message.
+  - **Canonical serialization.** A pure-Python `packages/kernel/canonical.py` provides `canonical_json(value)` and `canonical_sha256(value)`, byte-identical to `json.dumps(value, sort_keys=True, separators=(",", ":"))` with its defaults. That means it keeps `json.dumps`'s acceptance: tuples serialize as arrays, `str`/`int`/`float` subclasses are accepted, NaN and infinities become `NaN`/`Infinity`, and a non-string key is coerced or refused as `json.dumps` does, with the same exception type and message.
+  - **Routing.** Only call sites with exactly those options go through `canonical.py`: `authorization_closure.py:82` and `:491`, `package_validation.py:147` and `:171`, and others whose options match. Each caller keeps its current acceptance and error behavior.
+  - **Rust side.** Functions behind `ATTESTORY_NATIVE`. The canonical function handles only plain values (exact `dict`/`list`/`str`/`int`/finite `float`/`bool`/`None`). For anything else it returns "not handled", and the Python path serializes, so no caller's acceptance changes. A fused check, serialize and hash pass is offered only to a caller that today runs the strict check and then the checksum on the same value.
+  - **Parity hazards the tests must cover:** Python float `repr` (`1e+16`, `1.0`, `-0.0`); arbitrary-size ints; `bool` as distinct from int; `\uXXXX` escapes and surrogate pairs under `ensure_ascii`; key order (code-point order, which UTF-8 byte order matches); subclass values and keys; tuples; NaN and infinity.
+  - **Tests.** A seeded generator of JSON-like values and every citizen in `packages/content/`. Each contract is tested native against its existing Python implementation.
+- **Out of scope:** call sites with other options (indent, `ensure_ascii=False`); the evaluator; `src/vm.rs`.
+- **Verify:** the parity tests; full `pytest` and the corpus with `ATTESTORY_NATIVE=check`; `perf_probe.py run`, pure against native; one `native-lab.yml` dispatch; `mypy`; envelope scan.
+- **Done:** byte and error parity on every generated and content value for both contracts, and lesson rows for the seam alone and for the full suite.
+
+##### 7C-2 `[parallel]` Closed 32-op AST to flat bytecode, pure-Python VM
+- **Scope:**
+  - **Files.** `packages/derivation/rule_ast/bytecode.py` compiles a parsed expression into a flat instruction tuple, and `packages/derivation/evaluation/vm.py` runs it. This is behind `ATTESTORY_EVAL=bytecode`; the default stays the tree walk.
+  - **Op coverage.** The closed union has 29 expression ops and 3 attachment row-source ops. The PR body lists all 32, each marked as compiled or as falling back. A fallback is an instruction that calls the tree walker or the row-source reader for that subtree, so coverage can grow one op at a time and no op is left unspecified.
+  - **Equal results.** The VM must produce, exactly:
+    - the same value and result type (`Decimal` against `int`, list against tuple, under the evaluator's `Decimal` context);
+    - the same `AccessLog` contents, including its sets and result-type metadata;
+    - the same `EvalBlocked`: code, names, `from_count`, `later_refs` and `from_declaring_block`;
+    - the same calls to a caller's `read` callback, in the same order.
+  - **Check mode.** `ATTESTORY_EVAL=check` evaluates each expression twice, each time with its own fresh `AccessLog`, then compares all of the above and raises on the first difference. A fresh log does not isolate a stateful `read` callback: `_collect_operation`'s `read` in `evaluation/collection.py` mutates closure state (`reads`, `unknown`, `deferred`, `sampled_enum`) and the caller's `names`. So check mode records, for each callback call made by the tree walker, three things: the operand, the outcome (the returned value, or the raised exception such as `_IndeterminateOperand`), and the changes the call made to the supplied `AccessLog` (added `refs`, a changed `result_fact_type`, and any other field). It replays all three to the VM without re-invoking the callback, applying the recorded log changes to the VM's log and re-raising the recorded exception. Then it compares the call sequences. The caller sees exactly one set of effects. Regression tests run a `collect` through check mode in two cases, a resolved reference and an indeterminate operand. Each asserts that `names`, the decided result or raised outcome, and the `AccessLog` all equal a plain tree-walk run.
+  - **Coverage counter.** A counter reports how many nodes were executed by bytecode and how many fell back.
+- **Out of scope:** Rust (7C-3); changing the tree walker.
+- **Verify:** `ATTESTORY_EVAL=check pytest tests/derivation`, then `ATTESTORY_EVAL=check` full `pytest` and the corpus; `perf_probe.py run` on `run` and `live`, tree against bytecode; `mypy`; envelope scan.
+- **Done:**
+  - zero differences under `check`;
+  - a positive count of bytecode-executed nodes on every workload, with the covered share recorded;
+  - the pure-Python dispatch lesson row.
+
+##### 7C-3 `[serial]` Rust VM over the same bytecode (after 7C-1 and 7C-2)
+- **Scope:**
+  - **Rust interpreter.** It lives in `lab/native/src/vm.rs` and covers the bytecode ops whose values it can represent exactly. Start with `ref`, `category_literal`, `choose`, `categorical_compare` and `compare`, the five most common, plus integer or fixed-scale arithmetic that matches `Decimal` under the evaluator's context.
+  - **Fallback.** Any other op, any value outside the exact domain, or any instruction that needs a Python `read` callback falls back to the Python VM for that rule.
+  - **Switches.** It runs under `ATTESTORY_EVAL=native`, and `native-check` compares it against the tree walker on everything 7C-2's `check` compares.
+  - **Counter.** It counts rules executed natively and rules that fell back.
+  - **Gate C table.** The PR body ends with the **Gate C rubric table** for 7C-1 and 7C-3, using the measured numbers and both dispatch builds.
+- **Out of scope:** wiring into required CI or the default path; `src/canonical.rs`.
+- **Verify:** `ATTESTORY_EVAL=native-check` with full `pytest` and the corpus; `perf_probe.py run` for tree, bytecode and native; one `native-lab.yml` dispatch; `mypy`; envelope scan.
+- **Done:**
+  - zero differences under `native-check`;
+  - a positive native-executed count on `run` and `live` (an implementation that always falls back fails here);
+  - the rubric table is filled.
+
+**Gate C keep-or-archive rubric.** Each experiment (7C-1 canonical, 7C-3 VM) is judged separately, so one can be kept while the other is archived. The owner decides.
+
+| Criterion | Keep needs |
+| :--- | :--- |
+| Parity | Zero differences under `check` on full `pytest` and the 929-case corpus; native-against-pure tests over all content and the seeded generator |
+| Gain | At least a 15% cut in full local suite user CPU on top of Post-7B, measured native against pure on the same head (decision 7). A win on the targeted workload alone, below that, is archived. CI wall is not a pre-gate criterion, because native CI integration exists only after 7C-Z; 7C-Z records it |
+| Cost | Builds from clean in under 3 min with a cached toolchain, on macOS arm64 (this machine) and Linux x86_64 (`native-lab.yml`); adds at most one CI build step; no new required runtime dependency for a user running from source |
+| Transparency | Default off or exact fallback; plain Python stays the reference semantics and keeps running in the required gate (decision 2, 7B-3's `pure-parity`); the Rust is under about 1,500 lines and has its own README |
+
+##### 7C-Z `[serial]` Closeout: integrate or archive, per experiment (after the owner's Gate C decision)
+- **Scope:**
+  - **For each kept experiment:**
+    - in `precheck`, a `PyO3`/`maturin` build step, cached by the crate's build-input hash and uploaded like 7B's artifact;
+    - shards run with the kept switch value;
+    - the required `pure-parity` job and `quick` stay pure. If 7B-3 was skipped, `pure-parity` does not exist yet, so 7C-Z creates it exactly as 7B-3 specifies: needed by `verify`, result checked fail-closed, skipped only on docs-only, with its `tests/test_ci_gate.py` cases;
+    - `tests/test_native_guard.py` joins `pure-parity`;
+    - `native-lab.yml` is retired.
+  - **For each archived experiment:**
+    - delete its Rust module, its registration, its switch value, its seam code and its tests;
+    - if both are archived, delete `lab/native/`, `packages/kernel/native.py` and `native-lab.yml`;
+    - `packages/kernel/canonical.py` (pure) stays if it simplified call sites;
+    - record the lesson rows and the rubric table in this plan;
+    - write a short `docs/archive/stage-7/native-lab.md` naming the branch the code remains on, and push that branch, `lab/stage-7c-native`, without deleting it.
+  - **In every case:** this plan (7C status and the Post-7C column) and `tools/ci-node-durations.json` from the first `main` CI run after the last 7C merge.
+- **Out of scope:** 7D work; changing an experiment's semantics after Gate C.
+- **Verify:**
+  - `pytest tests/test_ci_gate.py`, plus `tests/test_native_guard.py` when anything is kept;
+  - for a keep, a ready `verify` run that is green;
+  - for a full archive, `git grep -n "ATTESTORY_NATIVE\|ATTESTORY_EVAL" packages tests` returns nothing;
+  - for a partial archive, the grep returns only the kept switch values;
+  - `git diff --check`; envelope scan.
+- **Done:** each experiment is either in CI or archived with its lessons, and the Post-7C column is in the plan.
+
+#### Stage 7D — Test execution architecture and CI collapse
+
+##### 7D-1 `[parallel]` Split serial multi-run tests so xdist can spread them (H10)
+- **Scope:** `tests/test_age_blindness_asked.py`: build the digest groups at collection time and parametrize the test per group (39 cases, ids from the digest), with the same assertions per group. The `ABA_CASES` progress prints become per-case. Then the same treatment for any other single test over 60 CI worker-s that loops over independent live runs (inventory from the Post-7C weights, listed in the PR body). Moving case grids to rule slices (`docs/workflow.md`, "Test layers") is out of scope here. It would change what is covered, so it is a candidate for its own PR.
+- **Out of scope:** assertions, cases, fixtures; `pytest.ini`, `tests/conftest.py` (7D-2).
+- **Verify:** `pytest tests/test_age_blindness_asked.py` and each other touched module; collected node count before and after in the PR body; `mypy`; full `pytest`; envelope scan.
+- **Done:** no single test over about 60 CI worker-s is a loop over independent runs, or the PR body names why one stays.
+
+##### 7D-2 `[parallel]` Runner tuning, measured one knob at a time
+- **Scope:** `pytest.ini`, `tests/conftest.py`, `tests/helpers/` session fixtures, and only the `setup-python` version lines in `.github/workflows/ci.yml` (for the interpreter knob). Each knob is measured on its own with full-suite wall and user CPU, and kept only if it helps: `--dist` mode (`worksteal` against `load`/`loadgroup`), worker count against cores, per-worker warm-ups of the immutable registry and core package, `gc.freeze()` after warm-up and the GC threshold, and Python 3.14 against 3.13 in CI (`setup-python`; a lesson either way).
+- **Out of scope:** shard count and the rest of `ci.yml`; test bodies; `tools/ci-node-durations.json`.
+- **Verify:** full `pytest` per knob, kept or rejected, under the heavy lock; `mypy`; `pytest tests/test_ci_gate.py` if `ci.yml` changed; one CI run per kept knob, labeled as a single sample; envelope scan.
+- **Done:** a lesson row per knob, kept or rejected.
+
+##### 7D-3 `[serial]` Collapse CI from 4 shards to 1–2 runners
+- **Scope:** `.github/workflows/ci.yml` (shard matrix), `tools/ci_gate.py` (`SHARD_COUNT`, `--count` and packing), `tests/test_ci_gate.py`. The existing weights pack for any shard count, so the re-import waits for 7D-Z (decision 9). One runner if the Post-7D-2 suite is predicted under about 10 min on a standard runner, otherwise two. The required check stays `verify`, and per-test coverage still proves each collected test ran exactly once. If neither fits on standard runners, **stop and ask the owner** before using larger (possibly paid) runners.
+- **Out of scope:** removing the docs-only fast path, `quick` or the `pure-parity` gate; `tools/ci-node-durations.json`.
+- **Verify:** `pytest tests/test_ci_gate.py`; `mypy`; three full `verify` runs of the PR head (decision 7: re-run all jobs, never failed only), median recorded; envelope scan.
+- **Done:** `verify` green on 1–2 runners, with the median wall recorded.
+
+##### 7D-Z `[serial]` Closeout and Stage 7 scorecard
+- **Scope:** this plan (Stage 7 status, outcome and the final scorecard); `tools/ci-node-durations.json` imported from the first `main` CI run on the collapsed runners; a new living spec `docs/specs/performance.md` (and its row in `docs/specs/README.md`) holding what stays true after Stage 7: the hot paths and their invariants (decisions 3–6), how to build and guard any accelerator, the measurement protocol and `perf_probe.py`, and the lessons that generalize.
+- **Out of scope:** code and CI changes.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** the scorecard below is filled, every lesson row is carried in, and the §4 status table is updated.
+
+**Stage 7 scorecard** (filled by each closeout; medians; local is this machine, CI is the median of 3 `main` runs):
+
+| Measure | Post-6B | Post-7A | Post-7B | Post-7C | Post-7D |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Local full `pytest` wall / user CPU | 830 s / 6,013 s | | | | |
+| CI worker-s / summed shard-min / slowest shard | 17,009 / 55–78 / 20.7 min | | | | |
+| CI runners | 4 | 4 | 4 | 4 | |
+| `runner.run` / `run_reference` / `live_coordinate_run` | 104.8 / 1,520 / 1,147 ms | | | | |
+| `findings.project` (Track 5) | 34.4 ms | | | | |
+| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 110.1 / 20.7 / — s | | | | |
+| Lesson rows recorded | — | | | | |
 
 ---
 
