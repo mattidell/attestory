@@ -22,6 +22,7 @@ from typing import Any
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext, RunResult, _Run
+from packages.derivation.runner_parts.scheduling import demand_names, is_eligible
 from packages.derivation.shapes import is_attachment
 
 
@@ -51,11 +52,11 @@ def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
                 continue
             # ADR 0077 Part 3: a v13 selection demands only its selected
             # declaration's requires and declared per-subject symbols.
-            for req in state.demand_names(rule):
+            for req in demand_names(state, rule):
                 resolve(req)
             if ineligible_at.get(rule["id"]) == attempts:
                 continue
-            if state.is_eligible(rule):
+            if is_eligible(state, rule):
                 if is_attachment(rule):
                     state.attempt_attachment(rule)
                 else:
