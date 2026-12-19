@@ -1781,7 +1781,7 @@ class C8bCandidateAgainstCurrentPackageValidation(unittest.TestCase):
     def test_the_nonempty_collect_path_never_consults_the_source_set(self) -> None:
         """Why the C8b run "passed": the evaluator's nonempty branch returns
         before the closure check. Executed both ways on the same rule."""
-        source = (ROOT / "packages" / "derivation" / "evaluator.py").read_text("utf-8")
+        source = (ROOT / "packages" / "derivation" / "evaluation" / "core.py").read_text("utf-8")
         _, _, after = source.partition('    if op == "collect":')
         body, _, _ = after.partition('    if op == "count":')
         self.assertLess(body.index("if not rows:"), body.index("source_set"))
