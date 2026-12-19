@@ -220,16 +220,12 @@ class SLIReuseTests(unittest.TestCase):
                     response="yes", submission_id="demo.sub.answer", evidence_id="demo.ev.answer",
                     actor=USER, at="2026-10-21T00:00:02Z",
                 )
-            # Before Track 2: _stage_relationship_v2_adoption, _current, the
-            # base fold before the contribution batch, and the final fold --
-            # four, plus _stage_enrollment_follows_schooling's own fold
-            # inside _commit_save (untouched; not a named site; shared by
-            # other _commit_save callers this track does not charter) --
-            # five. After: _stage_relationship_v2_adoption's own fold (the
-            # first, necessarily cold, bundle check) plus that same untouched
-            # enrollment-follows-schooling fold -- two.
+            # Before Track 2: five folds; after Track 2: two (including
+            # _stage_enrollment_follows_schooling inside _commit_save); after
+            # Stage 7A-K3: _commit_save reuses before_state and advances the
+            # committed state incrementally, leaving one initial fold.
             _result, calls = _observe_projections(_call)
-            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(calls), 1)
 
     def test_correct_borrowing_answer_reuses_state_without_extra_fold(self) -> None:
         raw, log, registry, borrowing_ref = _sli_workspace()
@@ -248,12 +244,10 @@ class SLIReuseTests(unittest.TestCase):
                     actor=USER, at="2026-10-21T00:00:03Z",
                 )
 
-            # Bundle v2 is already adopted: one fold inside
-            # _stage_relationship_v2_adoption (a no-op check) plus the
-            # untouched enrollment-follows-schooling fold inside
-            # _commit_save -- two.
+            # Bundle v2 is already adopted and _commit_save reuses before_state:
+            # one initial fold for the whole durable correction.
             result, calls = _observe_projections(_call)
-            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(calls), 1)
             fresh = project(log.read().acts, registry)
             self.assertEqual(result["state"], fresh)
 

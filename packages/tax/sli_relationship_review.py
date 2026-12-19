@@ -16,7 +16,9 @@ from packages.kernel.act_log import ActLog, LogContents
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
-from packages.kernel.findings import EvidenceRecord, project
+from packages.kernel.finding_enforcers import companion_registry_in_force
+from packages.kernel.findings import EvidenceRecord, apply_act, project
+from packages.tax._projection import advance_projection, projection_scope
 from packages.tax.sli_relationship_recording import (
     BORROWING_KIND,
     BORROWING_QUESTIONS,
@@ -140,6 +142,18 @@ def _prepare_review_from_contents(contents: LogContents, registry: Any, *, revie
                                   borrowing_refs: Sequence[str], schooling_fact_ids: Sequence[str],
                                   statement_fact_ids: Sequence[str]) -> dict[str, Any]:
     """Prepare cards from one immutable ActLog read."""
+    review, _state = _prepare_review_from_contents_with_state(
+        contents, registry, review_id=review_id, shown_at=shown_at,
+        borrowing_refs=borrowing_refs, schooling_fact_ids=schooling_fact_ids,
+        statement_fact_ids=statement_fact_ids,
+    )
+    return review
+
+
+def _prepare_review_from_contents_with_state(contents: LogContents, registry: Any, *, review_id: str, shown_at: str,
+                                             borrowing_refs: Sequence[str], schooling_fact_ids: Sequence[str],
+                                             statement_fact_ids: Sequence[str]) -> tuple[dict[str, Any], Any]:
+    """Prepare cards from one immutable ActLog read and return the projected state."""
     if not review_id or not shown_at:
         raise RelationshipRecordingRefused("review identity and display time are required")
     state = project(contents.acts, registry)
@@ -193,7 +207,7 @@ def _prepare_review_from_contents(contents: LogContents, registry: Any, *, revie
                        "statement_fact_id": None},
         "responses": {"financing": "unanswered", "statement_inclusion": "unanswered"},
         "interest_portion": "not-requested",
-    }
+    }, state
 
 
 def _shown_statement_finding_id(review: dict[str, Any], statement_fact_id: str) -> str:
@@ -233,11 +247,11 @@ def _require_distinguishable_selection(review: dict[str, Any], collection: str,
         )
 
 
-def _revalidate_review(log: ActLog, registry: Any, review: dict[str, Any]) -> int:
+def _revalidate_review(log: ActLog, registry: Any, review: dict[str, Any]) -> tuple[LogContents, Any]:
     """Refuse a saved review whose displayed source snapshots are no longer current."""
     try:
         contents = log.read()
-        refreshed = _prepare_review_from_contents(
+        refreshed, state = _prepare_review_from_contents_with_state(
             contents, registry, review_id=review["review_id"], shown_at=review["shown_at"],
             borrowing_refs=tuple(row["choice_ref"] for row in review["borrowing_choices"]),
             schooling_fact_ids=tuple(row["choice_ref"] for row in review["schooling_choices"]),
@@ -250,7 +264,7 @@ def _revalidate_review(log: ActLog, registry: Any, review: dict[str, Any]) -> in
                  "interest_portion"):
         if refreshed[name] != review.get(name):
             raise RelationshipRecordingRefused("prepared review changed; prepare a new review")
-    return contents.revision
+    return contents, state
 
 
 def _submission(review: dict[str, Any], *, borrowing_ref: str | None,
@@ -313,7 +327,7 @@ def save_review(log: ActLog, registry: Any, review: dict[str, Any], *,
                 interest_portion_response: str = "unanswered",
                 statement_correction: dict[str, Any] | None = None) -> dict[str, Any]:
     """Save one person's review through the Track 14 durable contribution path."""
-    reviewed_revision = _revalidate_review(log, registry, review)
+    reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     submission = _submission(
         review, borrowing_ref=borrowing_ref, schooling_fact_id=schooling_fact_id,
         statement_fact_id=statement_fact_id, financing_response=financing_response,
@@ -322,7 +336,10 @@ def save_review(log: ActLog, registry: Any, review: dict[str, Any], *,
         interest_portion_response=interest_portion_response,
         statement_correction=statement_correction,
     )
-    result = record_submission_durably(log, submission, registry, expected_revision=reviewed_revision)
+    with projection_scope(reviewed_contents.acts, reviewed_state, registry):
+        result = record_submission_durably(
+            log, submission, registry, expected_revision=reviewed_contents.revision,
+        )
     result["review"] = copy.deepcopy(submission["recognition_context"])
     return result
 
@@ -334,17 +351,18 @@ def correct_review_claim(log: ActLog, registry: Any, *, finding_id: str,
                          actor: str, at: str, submission_id: str,
                          evidence_id: str) -> dict[str, Any]:
     """Correct exactly one predecessor using a newly reviewed explicit choice."""
-    reviewed_revision = _revalidate_review(log, registry, review)
+    reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     successor = _submission(
         review, borrowing_ref=borrowing_ref, schooling_fact_id=schooling_fact_id,
         statement_fact_id=statement_fact_id, financing_response=financing_response,
         inclusion_response=inclusion_response, actor=actor, at=at,
         submission_id=submission_id, evidence_id=evidence_id,
     )
-    return correct_relationship_claim_durably(
-        log, registry, finding_id=finding_id, successor=successor, actor=actor, at=at,
-        expected_revision=reviewed_revision,
-    )
+    with projection_scope(reviewed_contents.acts, reviewed_state, registry):
+        return correct_relationship_claim_durably(
+            log, registry, finding_id=finding_id, successor=successor, actor=actor, at=at,
+            expected_revision=reviewed_contents.revision,
+        )
 
 
 def answer_review_claim(log: ActLog, registry: Any, *, finding_id: str,
@@ -355,7 +373,7 @@ def answer_review_claim(log: ActLog, registry: Any, *, finding_id: str,
                         evidence_id: str,
                         statement_correction: dict[str, Any] | None = None) -> dict[str, Any]:
     """Save a reviewed no/cannot-tell answer and end that pair's support."""
-    reviewed_revision = _revalidate_review(log, registry, review)
+    reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     submission = _submission(
         review, borrowing_ref=borrowing_ref, schooling_fact_id=schooling_fact_id,
         statement_fact_id=statement_fact_id, financing_response=financing_response,
@@ -363,10 +381,11 @@ def answer_review_claim(log: ActLog, registry: Any, *, finding_id: str,
         submission_id=submission_id, evidence_id=evidence_id,
         statement_correction=statement_correction,
     )
-    result = answer_relationship_claim_durably(
-        log, registry, finding_id=finding_id, submission=submission,
-        actor=actor, at=at, expected_revision=reviewed_revision,
-    )
+    with projection_scope(reviewed_contents.acts, reviewed_state, registry):
+        result = answer_relationship_claim_durably(
+            log, registry, finding_id=finding_id, submission=submission,
+            actor=actor, at=at, expected_revision=reviewed_contents.revision,
+        )
     result["review"] = copy.deepcopy(submission["recognition_context"])
     return result
 
@@ -405,7 +424,7 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
     if scope == "amount-only":
         if borrowing_ref is not None or finding_id is not None:
             raise RelationshipRecordingRefused("amount-only correction cannot target an inclusion pair")
-        revision = _revalidate_review(log, registry, review)
+        reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
         submission = _submission(
             review, borrowing_ref=None, schooling_fact_id=None,
             statement_fact_id=statement_fact_id, financing_response="unanswered",
@@ -418,14 +437,17 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
                                   "reviewed_statement_finding_id": _shown_statement_finding_id(
                                       review, statement_fact_id)},
         )
-        before = _read_for_save(log, revision)
+        before = _read_for_save(log, reviewed_contents.revision)
+        before_state = reviewed_state if reviewed_contents.acts == before.acts else project(before.acts, registry)
         staged = [copy.deepcopy(row) for row in before.acts]
-        scope_result = record_submission(staged, submission, registry)
+        scope_result = record_submission(staged, submission, registry, _base_state=before_state)
+        after_scope = advance_projection(before.acts, before_state, staged, registry)
         source = _stage_statement_source_correction(
             staged, registry, statement_fact_id=statement_fact_id, corrected_total=corrected_box1_total,
             correction_id=source_correction_id, actor=actor, at=at, scope_evidence_id=evidence_id,
+            base_state=after_scope,
         )
-        committed, state = _commit_correction(log, registry, before, staged)
+        committed, state = _commit_correction(log, registry, before, staged, before_state=before_state)
         return {**scope_result, "source_correction": {**source, "revision": committed, "state": state},
                 "revision": committed, "state": state,
                 "review": copy.deepcopy(submission["recognition_context"])}
@@ -435,7 +457,7 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
     if scope == "inclusion-added":
         if finding_id is not None:
             raise RelationshipRecordingRefused("an added inclusion cannot target an existing affirmative finding")
-        revision = _revalidate_review(log, registry, review)
+        reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
         submission = _submission(
             review, borrowing_ref=borrowing_ref, schooling_fact_id=None,
             statement_fact_id=statement_fact_id, financing_response="unanswered",
@@ -448,21 +470,24 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
                                   "reviewed_statement_finding_id": _shown_statement_finding_id(
                                       review, statement_fact_id)},
         )
-        before = _read_for_save(log, revision)
+        before = _read_for_save(log, reviewed_contents.revision)
+        before_state = reviewed_state if reviewed_contents.acts == before.acts else project(before.acts, registry)
         staged = [copy.deepcopy(row) for row in before.acts]
-        scope_result = record_submission(staged, submission, registry)
+        scope_result = record_submission(staged, submission, registry, _base_state=before_state)
+        after_scope = advance_projection(before.acts, before_state, staged, registry)
         source = _stage_statement_source_correction(
             staged, registry, statement_fact_id=statement_fact_id, corrected_total=corrected_box1_total,
             correction_id=source_correction_id, actor=actor, at=at,
-            scope_evidence_id=evidence_id,
+            scope_evidence_id=evidence_id, base_state=after_scope,
         )
         # The added pair is affirmed against the corrected source, in the same save.
+        after_source = advance_projection(before.acts, before_state, staged, registry)
         answer_id = f"{evidence_id}.affirmative"
         answer = dict(submission, submission_id=f"{submission_id}.affirmative", evidence_id=answer_id,
                       inclusion_response="yes")
         answer["recognition_context"] = copy.deepcopy(submission["recognition_context"])
-        result = record_submission(staged, answer, registry)
-        committed, state = _commit_correction(log, registry, before, staged)
+        result = record_submission(staged, answer, registry, _base_state=after_source)
+        committed, state = _commit_correction(log, registry, before, staged, before_state=before_state)
         result["scope_evidence_id"] = scope_result["evidence_id"]
         result["source_correction"] = {**source, "revision": committed, "state": state}
         result["revision"] = committed
@@ -472,7 +497,7 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
     if finding_id is None:
         raise RelationshipRecordingRefused("removed or uncertain inclusion requires its prior finding")
     response = "no" if scope == "inclusion-removed" else "cannot-tell"
-    revision = _revalidate_review(log, registry, review)
+    reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     submission = _submission(
         review, borrowing_ref=borrowing_ref, schooling_fact_id=None,
         statement_fact_id=statement_fact_id, financing_response="unanswered",
@@ -485,16 +510,18 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
                               "reviewed_statement_finding_id": _shown_statement_finding_id(
                                   review, statement_fact_id)},
     )
-    before = _read_for_save(log, revision)
+    before = _read_for_save(log, reviewed_contents.revision)
+    before_state = reviewed_state if reviewed_contents.acts == before.acts else project(before.acts, registry)
     # The answer on the named pair, then the corrected source it scopes.
     result, staged = _stage_answer(before, registry, finding_id=finding_id, submission=submission,
-                                   actor=actor, at=at)
+                                   actor=actor, at=at, before_state=before_state)
+    after_answer = advance_projection(before.acts, before_state, staged, registry)
     source = _stage_statement_source_correction(
         staged, registry, statement_fact_id=statement_fact_id, corrected_total=corrected_box1_total,
         correction_id=source_correction_id, actor=actor, at=at,
-        scope_evidence_id=evidence_id,
+        scope_evidence_id=evidence_id, base_state=after_answer,
     )
-    committed, state = _commit_correction(log, registry, before, staged)
+    committed, state = _commit_correction(log, registry, before, staged, before_state=before_state)
     result["review"] = copy.deepcopy(submission["recognition_context"])
     result["source_correction"] = {**source, "revision": committed, "state": state}
     result["revision"] = committed
@@ -503,10 +530,10 @@ def apply_statement_correction_review(log: ActLog, registry: Any, *, review: dic
 
 
 def _commit_correction(log: ActLog, registry: Any, before: LogContents,
-                       staged: list[dict[str, Any]]) -> tuple[int, Any]:
+                       staged: list[dict[str, Any]], *, before_state: Any = None) -> tuple[int, Any]:
     """Write one staged correction as one batch; return its revision and fresh state."""
-    committed = _commit_save(log, before, staged, registry, reviewed=True)
-    return committed, project(log.read().acts, registry)
+    committed = _commit_save(log, before, staged, registry, reviewed=True, before_state=before_state)
+    return committed, advance_projection(before.acts, before_state, log.read().acts, registry)
 
 
 def _amounts_equal(left: object, right: object) -> bool:
@@ -543,21 +570,25 @@ def _append_statement_source_correction_durably(log: ActLog, registry: Any, *,
     step at the finding leaves nothing behind (Track 7, carried item 3).
     """
     before = _read_for_save(log, None)
+    before_state = project(before.acts, registry)
     staged = [copy.deepcopy(row) for row in before.acts]
     source = _stage_statement_source_correction(
         staged, registry, statement_fact_id=statement_fact_id, corrected_total=corrected_total,
-        correction_id=correction_id, scope_evidence_id=scope_evidence_id, actor=actor, at=at)
-    committed = _commit_save(log, before, staged, registry)
+        correction_id=correction_id, scope_evidence_id=scope_evidence_id, actor=actor, at=at,
+        base_state=before_state)
+    committed = _commit_save(log, before, staged, registry, before_state=before_state)
     recovered = log.read()
-    return {**source, "revision": committed, "state": project(recovered.acts, registry)}
+    return {**source, "revision": committed,
+            "state": advance_projection(before.acts, before_state, recovered.acts, registry)}
 
 
 def _stage_statement_source_correction(staged: list[dict[str, Any]], registry: Any, *,
                                        statement_fact_id: str, corrected_total: int | float,
                                        correction_id: str, scope_evidence_id: str,
-                                       actor: str, at: str) -> dict[str, Any]:
+                                       actor: str, at: str,
+                                       base_state: Any = None) -> dict[str, Any]:
     """Stage the bound box 1 successor after the acts already in ``staged``."""
-    state = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    state = base_state if base_state is not None else project(tuple(copy.deepcopy(row) for row in staged), registry)
     current_ids = compute_currency(state).current_finding_ids
     fact = facts_of(state.fact_state).get(statement_fact_id)
     current = [(finding_id, finding) for finding_id, finding in state.findings.items()
@@ -619,9 +650,10 @@ def _stage_statement_source_correction(staged: list[dict[str, Any]], registry: A
     assertion = {"schema": "act.v1", "act_id": f"sli.statement-correction.assertion.{suffix}",
                  "kind": "assertion", "actor": actor, "at": at,
                  "committed_against": revision + 2, "payload": {"finding": finding}}
-    base = project(tuple(copy.deepcopy(row) for row in (*staged, evidence_act)), registry)
+    effective_registry = companion_registry_in_force(staged, registry)
+    base = apply_act(state, evidence_act, effective_registry)
     admission = apply_contribution_batch(base, contribution_act=contribution_act,
-                                         successor_acts=[assertion], registry=registry,
+                                         successor_acts=[assertion], registry=effective_registry,
                                          record_id=f"sli.statement-correction.record.{suffix}")
     if admission.terminal_record["phase"] != "completed":
         raise RelationshipRecordingRefused("corrected statement source failed contribution admission")
@@ -796,6 +828,15 @@ def _require_card_distinguishable_in_workspace(state: Any, contents: LogContents
 def _prepare_borrowing_answer_review_from_contents(contents: LogContents, registry: Any, *,
                                                    review_id: str, shown_at: str,
                                                    borrowing_refs: Sequence[str]) -> dict[str, Any]:
+    review, _state = _prepare_borrowing_answer_review_from_contents_with_state(
+        contents, registry, review_id=review_id, shown_at=shown_at, borrowing_refs=borrowing_refs,
+    )
+    return review
+
+
+def _prepare_borrowing_answer_review_from_contents_with_state(contents: LogContents, registry: Any, *,
+                                                              review_id: str, shown_at: str,
+                                                              borrowing_refs: Sequence[str]) -> tuple[dict[str, Any], Any]:
     if not review_id or not shown_at:
         raise RelationshipRecordingRefused("review identity and display time are required")
     state = project(contents.acts, registry)
@@ -812,16 +853,16 @@ def _prepare_borrowing_answer_review_from_contents(contents: LogContents, regist
         "borrowing_choices": borrowing_choices,
         "selections": {"borrowing_ref": None},
         "responses": {question: "unanswered" for question in BORROWING_PROPOSITIONS},
-    }
+    }, state
 
 
-def _revalidate_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, Any]) -> int:
+def _revalidate_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, Any]) -> tuple[LogContents, Any]:
     """Refuse a saved borrowing review whose cards or questions are no longer current."""
     if review.get("format") != BORROWING_ANSWER_FORMAT or not review.get("review_id"):
         raise RelationshipRecordingRefused("unsupported or incomplete review object")
     try:
         contents = log.read()
-        refreshed = _prepare_borrowing_answer_review_from_contents(
+        refreshed, state = _prepare_borrowing_answer_review_from_contents_with_state(
             contents, registry, review_id=review["review_id"], shown_at=review["shown_at"],
             borrowing_refs=tuple(row["choice_ref"] for row in review["borrowing_choices"]),
         )
@@ -831,7 +872,7 @@ def _revalidate_borrowing_answer_review(log: ActLog, registry: Any, review: dict
                  "selections", "responses"):
         if refreshed[name] != review.get(name):
             raise RelationshipRecordingRefused("prepared review changed; prepare a new review")
-    return contents.revision
+    return contents, state
 
 
 def _borrowing_answer_context(review: dict[str, Any], *, borrowing_ref: str, question: str,
@@ -853,13 +894,14 @@ def save_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, A
                                  actor: str, at: str, submission_id: str,
                                  evidence_id: str) -> dict[str, Any]:
     """Save one person's answer to one of the two ordinary questions for one loan."""
-    reviewed_revision = _revalidate_borrowing_answer_review(log, registry, review)
+    reviewed_contents, reviewed_state = _revalidate_borrowing_answer_review(log, registry, review)
     context = _borrowing_answer_context(review, borrowing_ref=borrowing_ref, question=question,
                                         response=response)
-    result = record_borrowing_answer_durably(
-        log, registry, question=question, borrowing_ref=borrowing_ref, response=response,
-        submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
-        recognition_context=context, expected_revision=reviewed_revision)
+    with projection_scope(reviewed_contents.acts, reviewed_state, registry):
+        result = record_borrowing_answer_durably(
+            log, registry, question=question, borrowing_ref=borrowing_ref, response=response,
+            submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+            recognition_context=context, expected_revision=reviewed_contents.revision)
     result["review"] = copy.deepcopy(context)
     return result
 
@@ -869,13 +911,14 @@ def correct_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str
                                     response: str, actor: str, at: str, submission_id: str,
                                     evidence_id: str) -> dict[str, Any]:
     """Replace one loan's current answer to one question with a newly reviewed answer."""
-    reviewed_revision = _revalidate_borrowing_answer_review(log, registry, review)
+    reviewed_contents, reviewed_state = _revalidate_borrowing_answer_review(log, registry, review)
     context = _borrowing_answer_context(review, borrowing_ref=borrowing_ref, question=question,
                                         response=response)
-    result = correct_borrowing_answer_durably(
-        log, registry, finding_id=finding_id, question=question, borrowing_ref=borrowing_ref,
-        response=response, submission_id=submission_id, evidence_id=evidence_id, actor=actor,
-        at=at, recognition_context=context, expected_revision=reviewed_revision)
+    with projection_scope(reviewed_contents.acts, reviewed_state, registry):
+        result = correct_borrowing_answer_durably(
+            log, registry, finding_id=finding_id, question=question, borrowing_ref=borrowing_ref,
+            response=response, submission_id=submission_id, evidence_id=evidence_id, actor=actor,
+            at=at, recognition_context=context, expected_revision=reviewed_contents.revision)
     result["review"] = copy.deepcopy(context)
     return result
 

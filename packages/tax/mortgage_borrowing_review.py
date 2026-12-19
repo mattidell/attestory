@@ -8,6 +8,7 @@ from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import project
+from packages.tax._projection import projection_scope
 from packages.tax.f1098_statement_review import QUESTIONS as F1098_QUESTIONS
 from packages.tax.mortgage_borrowing_recording import (
     BORROWING_KIND, STATEMENT_BOX1, _CLAIM_TYPES, _QUESTIONS,
@@ -55,6 +56,16 @@ def prepare_mortgage_borrowing_review(
     borrowing_ref: str | None = None,
 ) -> dict[str, Any]:
     """Show current borrowing claims and exact current Form 1098 subjects."""
+    review, _contents, _state = _prepare_mortgage_borrowing_review_with_state(
+        log, registry, review_id=review_id, shown_at=shown_at, borrowing_ref=borrowing_ref,
+    )
+    return review
+
+
+def _prepare_mortgage_borrowing_review_with_state(
+    log: ActLog, registry: Any, *, review_id: str, shown_at: str,
+    borrowing_ref: str | None = None,
+) -> tuple[dict[str, Any], Any, Any]:
     contents = log.read()
     if contents.incomplete_tail is not None:
         raise MortgageBorrowingReviewRefused("ActLog has an incomplete tail")
@@ -188,7 +199,7 @@ def prepare_mortgage_borrowing_review(
     return {"schema": "tax.mortgage-borrowing.review.v1", "reviewId": review_id,
             "shownAt": shown_at, "revision": contents.revision, "borrowings": borrowings,
             "reports": sorted(reports, key=lambda row: tuple(row["keys"][k] for k in ("payer", "statement", "tax-year"))),
-            "questions": questions, "answers": answers, "claims": claims}
+            "questions": questions, "answers": answers, "claims": claims}, contents, state
 
 
 def _claim_types_for_question(claim: str) -> frozenset[str]:
@@ -208,11 +219,11 @@ def _claim_types_for_question(claim: str) -> frozenset[str]:
     return frozenset()
 
 
-def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any], borrowing_ref: str) -> dict[str, Any]:
+def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any], borrowing_ref: str) -> tuple[dict[str, Any], Any, Any]:
     if review.get("schema") != "tax.mortgage-borrowing.review.v1":
         raise MortgageBorrowingReviewRefused("unsupported borrowing review snapshot")
     try:
-        current = prepare_mortgage_borrowing_review(
+        current, contents, state = _prepare_mortgage_borrowing_review_with_state(
             log, registry, review_id=str(review.get("reviewId", "revalidation")),
             shown_at=str(review.get("shownAt", "")))
     except MortgageBorrowingReviewRefused:
@@ -233,7 +244,7 @@ def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any], borrowing
     for key in ("borrowings", "reports", "questions", "answers", "claims"):
         if current[key] != review.get(key):
             raise MortgageBorrowingReviewRefused("displayed borrowing review changed before save")
-    return current
+    return current, contents, state
 
 
 def record_mortgage_borrowing_review_answer(
@@ -241,7 +252,7 @@ def record_mortgage_borrowing_review_answer(
     value: str | float | int, submission_id: str, evidence_id: str, actor: str, at: str,
     statement_keys: dict[str, str] | None = None, peer_statement_keys: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    current = _revalidate(log, registry, review, borrowing_ref)
+    current, contents, state = _revalidate(log, registry, review, borrowing_ref)
     if claim in {"report-inclusion", "payment-comparison"} and not any(
         isinstance(statement_keys, dict) and row["keys"] == statement_keys
         for row in current["reports"]
@@ -259,11 +270,12 @@ def record_mortgage_borrowing_review_answer(
         if not isinstance(comparison_support, Mapping):
             raise MortgageBorrowingReviewRefused("payment comparison support is not current and complete")
     try:
-        return record_mortgage_borrowing_claim_durably(
-            log, registry, claim=claim, borrowing_ref=borrowing_ref, value=value,
-            submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
-            statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
-            comparison_support=comparison_support, expected_revision=current["revision"])
+        with projection_scope(contents.acts, state, registry):
+            return record_mortgage_borrowing_claim_durably(
+                log, registry, claim=claim, borrowing_ref=borrowing_ref, value=value,
+                submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+                statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
+                comparison_support=comparison_support, expected_revision=current["revision"])
     except MortgageBorrowingRecordingRefused as exc:
         raise MortgageBorrowingReviewRefused(str(exc)) from exc
 
@@ -274,7 +286,7 @@ def correct_mortgage_borrowing_review_answer(
     actor: str, at: str, statement_keys: dict[str, str] | None = None,
     peer_statement_keys: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    current = _revalidate(log, registry, review, borrowing_ref)
+    current, contents, state = _revalidate(log, registry, review, borrowing_ref)
     matches = [row for row in current["claims"] if row["claim"] == claim and row["findingId"] == finding_id]
     if len(matches) != 1:
         raise MortgageBorrowingReviewRefused("correction must name one exact current displayed answer")
@@ -290,11 +302,12 @@ def correct_mortgage_borrowing_review_answer(
             raise MortgageBorrowingReviewRefused("correction must keep the exact displayed report pair")
         comparison_support = answer.get("comparisonSupport")
     try:
-        return correct_mortgage_borrowing_claim_durably(
-            log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
-            value=value, submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
-            statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
-            comparison_support=comparison_support, expected_revision=current["revision"])
+        with projection_scope(contents.acts, state, registry):
+            return correct_mortgage_borrowing_claim_durably(
+                log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
+                value=value, submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+                statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
+                comparison_support=comparison_support, expected_revision=current["revision"])
     except MortgageBorrowingRecordingRefused as exc:
         raise MortgageBorrowingReviewRefused(str(exc)) from exc
 
@@ -304,7 +317,7 @@ def withdraw_mortgage_borrowing_review_answer(
     finding_id: str, actor: str, at: str, statement_keys: dict[str, str] | None = None,
     submission_id: str | None = None, evidence_id: str | None = None,
 ) -> dict[str, Any]:
-    current = _revalidate(log, registry, review, borrowing_ref)
+    current, contents, state = _revalidate(log, registry, review, borrowing_ref)
     matches = [row for row in current["claims"] if row["claim"] == claim and row["findingId"] == finding_id]
     if len(matches) != 1:
         raise MortgageBorrowingReviewRefused("withdrawal must name one exact current displayed answer")
@@ -316,11 +329,12 @@ def withdraw_mortgage_borrowing_review_answer(
             raise MortgageBorrowingReviewRefused("withdrawal must retain the exact displayed comparison pair")
         peer_statement_keys = dict(displayed["peerScope"])
     try:
-        return withdraw_mortgage_borrowing_claim_durably(
-            log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
-            actor=actor, at=at, statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
-            submission_id=submission_id,
-            evidence_id=evidence_id, expected_revision=current["revision"])
+        with projection_scope(contents.acts, state, registry):
+            return withdraw_mortgage_borrowing_claim_durably(
+                log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
+                actor=actor, at=at, statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
+                submission_id=submission_id,
+                evidence_id=evidence_id, expected_revision=current["revision"])
     except MortgageBorrowingRecordingRefused as exc:
         raise MortgageBorrowingReviewRefused(str(exc)) from exc
 
@@ -329,10 +343,11 @@ def clear_mortgage_borrowing_review_account(
     log: ActLog, registry: Any, review: Mapping[str, Any], *, borrowing_ref: str,
     actor: str, at: str,
 ) -> dict[str, Any]:
-    current = _revalidate(log, registry, review, borrowing_ref)
+    current, contents, state = _revalidate(log, registry, review, borrowing_ref)
     try:
-        return clear_mortgage_borrowing_year_durably(
-            log, registry, borrowing_ref=borrowing_ref, actor=actor, at=at,
-            expected_revision=current["revision"])
+        with projection_scope(contents.acts, state, registry):
+            return clear_mortgage_borrowing_year_durably(
+                log, registry, borrowing_ref=borrowing_ref, actor=actor, at=at,
+                expected_revision=current["revision"])
     except MortgageBorrowingRecordingRefused as exc:
         raise MortgageBorrowingReviewRefused(str(exc)) from exc

@@ -12,6 +12,7 @@ from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import project
+from packages.tax._projection import projection_scope
 from packages.tax.f1098_statement_recording import (
     BUNDLE_ID, F1098RecordingRefused, _questions_for_version,
     STATEMENT_BOX1, TIMING_QUESTIONS, USE_QUESTION, _token,
@@ -55,6 +56,17 @@ def prepare_f1098_statement_review(
     statement_keys: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Take an immutable, recognizable snapshot of the unique current statement and answers."""
+    review, _contents, _state = _prepare_f1098_statement_review_with_state(
+        log, registry, review_id=review_id, shown_at=shown_at,
+        bundle_version=bundle_version, statement_keys=statement_keys,
+    )
+    return review
+
+
+def _prepare_f1098_statement_review_with_state(
+    log: ActLog, registry: Any, *, review_id: str, shown_at: str, bundle_version: str | None = None,
+    statement_keys: Mapping[str, str] | None = None,
+) -> tuple[dict[str, Any], Any, Any]:
     contents = log.read()
     if contents.incomplete_tail is not None:
         raise F1098ReviewRefused("ActLog has an incomplete tail")
@@ -160,7 +172,7 @@ def prepare_f1098_statement_review(
         "questions": {q: {**QUESTIONS[q], **answers[q]} for q in sorted(answers)},
         "linkedBorrowings": linked_borrowings,
         "timingRelevant": timing_relevant, "bundleAdoption": adoption,
-    }
+    }, contents, state
 
 
 def _bundle_adoption(acts: tuple[dict[str, Any], ...]) -> dict[str, Any] | None:
@@ -187,28 +199,30 @@ def _timing_defaults(registry: Any, version: str = "v2") -> dict[str, dict[str, 
     return result
 
 
-def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any]) -> dict[str, Any]:
+def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any]) -> tuple[dict[str, Any], Any, Any]:
     selected_version = review.get("bundleVersion", "v2")
     if selected_version != "v2":
         raise F1098ReviewRefused("review has no supported selected vocabulary version")
-    current = prepare_f1098_statement_review(log, registry,
-                                            review_id=str(review.get("reviewId", "revalidation")),
-                                            shown_at=str(review.get("shownAt", "")),
-                                            bundle_version=str(selected_version),
-                                            statement_keys=review.get("statement", {}).get("keys")
-                                            if isinstance(review.get("statement"), Mapping) else None)
+    current, contents, state = _prepare_f1098_statement_review_with_state(
+        log, registry,
+        review_id=str(review.get("reviewId", "revalidation")),
+        shown_at=str(review.get("shownAt", "")),
+        bundle_version=str(selected_version),
+        statement_keys=review.get("statement", {}).get("keys")
+        if isinstance(review.get("statement"), Mapping) else None,
+    )
     if current["revision"] != review.get("revision") or current["statement"] != review.get("statement"):
         raise F1098ReviewRefused("review is stale: statement source or revision changed")
     if current["questions"] != review.get("questions"):
         raise F1098ReviewRefused("review is stale: current answer snapshot changed")
-    return current
+    return current, contents, state
 
 
 def save_f1098_statement_review(log: ActLog, registry: Any, review: Mapping[str, Any], *,
                                 answers: dict[str, str], submission_id: str,
                                 evidence_ids: dict[str, str], actor: str, at: str,
                                 bundle_version: str | None = None) -> dict[str, Any]:
-    current = _revalidate(log, registry, review)
+    current, contents, state = _revalidate(log, registry, review)
     selected_version = str(current["bundleVersion"])
     if bundle_version not in (None, selected_version):
         raise F1098ReviewRefused("save-time vocabulary conflicts with the reviewed question set")
@@ -217,11 +231,12 @@ def save_f1098_statement_review(log: ActLog, registry: Any, review: Mapping[str,
     ):
         raise F1098ReviewRefused("shared borrowing answers are collected once in the borrowing review")
     try:
-        return record_f1098_statement_answers_durably(
-            log, registry, statement_keys=current["statement"]["keys"], answers=answers,
-            submission_id=submission_id, evidence_ids=evidence_ids, actor=actor, at=at,
-            expected_revision=current["revision"], bundle_version=selected_version,
-        )
+        with projection_scope(contents.acts, state, registry):
+            return record_f1098_statement_answers_durably(
+                log, registry, statement_keys=current["statement"]["keys"], answers=answers,
+                submission_id=submission_id, evidence_ids=evidence_ids, actor=actor, at=at,
+                expected_revision=current["revision"], bundle_version=selected_version,
+            )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
 
@@ -229,18 +244,19 @@ def save_f1098_statement_review(log: ActLog, registry: Any, review: Mapping[str,
 def correct_f1098_statement_review_answer(log: ActLog, registry: Any, review: Mapping[str, Any], *,
                                           question: str, answer: str, submission_id: str,
                                           evidence_id: str, actor: str, at: str) -> dict[str, Any]:
-    current = _revalidate(log, registry, review)
+    current, contents, state = _revalidate(log, registry, review)
     target = current["questions"].get(question)
     if not isinstance(target, dict) or target.get("state") != "answered":
         raise F1098ReviewRefused("correction requires one exact current answer from the review")
     if question in TIMING_QUESTIONS and target.get("relevance") != "relevant":
         raise F1098ReviewRefused("a retained timing answer cannot be corrected while it is irrelevant to the current use")
     try:
-        return correct_f1098_statement_answer_durably(
-            log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
-            predecessor_finding_id=target["finding_id"], submission_id=submission_id, evidence_id=evidence_id,
-            actor=actor, at=at, expected_revision=current["revision"],
-        )
+        with projection_scope(contents.acts, state, registry):
+            return correct_f1098_statement_answer_durably(
+                log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
+                predecessor_finding_id=target["finding_id"], submission_id=submission_id, evidence_id=evidence_id,
+                actor=actor, at=at, expected_revision=current["revision"],
+            )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
 
@@ -249,18 +265,19 @@ def answer_f1098_statement_review_timing(log: ActLog, registry: Any, review: Map
                                          question: str, answer: str, submission_id: str,
                                          evidence_id: str, actor: str, at: str) -> dict[str, Any]:
     """Add one timing answer to a saved personal-expense account that left it absent."""
-    current = _revalidate(log, registry, review)
+    current, contents, state = _revalidate(log, registry, review)
     target = current["questions"].get(question)
     if question not in TIMING_QUESTIONS or not isinstance(target, dict) or target.get("state") != "absent":
         raise F1098ReviewRefused("add one timing answer only when that question is currently unanswered")
     if not current["timingRelevant"]:
         raise F1098ReviewRefused("timing questions are available only for personal-expense use")
     try:
-        return answer_f1098_statement_timing_durably(
-            log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
-            submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
-            expected_revision=current["revision"],
-        )
+        with projection_scope(contents.acts, state, registry):
+            return answer_f1098_statement_timing_durably(
+                log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
+                submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+                expected_revision=current["revision"],
+            )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
 
@@ -269,7 +286,7 @@ def answer_f1098_statement_review_question(log: ActLog, registry: Any, review: M
                                            question: str, answer: str, submission_id: str,
                                            evidence_id: str, actor: str, at: str) -> dict[str, Any]:
     """Add one answer to an absent ordinary question or a timing answer after withdrawal."""
-    current = _revalidate(log, registry, review)
+    current, contents, state = _revalidate(log, registry, review)
     target = current["questions"].get(question)
     if not isinstance(target, dict) or target.get("state") != "absent":
         raise F1098ReviewRefused("answer requires a question that is currently unanswered")
@@ -278,11 +295,12 @@ def answer_f1098_statement_review_question(log: ActLog, registry: Any, review: M
     if question in TIMING_QUESTIONS and not current["timingRelevant"]:
         raise F1098ReviewRefused("timing questions are available only for personal-expense use")
     try:
-        return answer_f1098_statement_answer_durably(
-            log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
-            submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
-            expected_revision=current["revision"], bundle_version=str(current["bundleVersion"]),
-        )
+        with projection_scope(contents.acts, state, registry):
+            return answer_f1098_statement_answer_durably(
+                log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
+                submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+                expected_revision=current["revision"], bundle_version=str(current["bundleVersion"]),
+            )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
 
@@ -290,7 +308,7 @@ def answer_f1098_statement_review_question(log: ActLog, registry: Any, review: M
 def withdraw_f1098_statement_review_answers(log: ActLog, registry: Any, review: Mapping[str, Any], *,
                                             questions: list[str], submission_id: str,
                                             actor: str, at: str) -> dict[str, Any]:
-    current = _revalidate(log, registry, review)
+    current, contents, state = _revalidate(log, registry, review)
     if not questions or len(set(questions)) != len(questions):
         raise F1098ReviewRefused("withdrawal needs distinct question names")
     findings: list[str] = []
@@ -300,10 +318,11 @@ def withdraw_f1098_statement_review_answers(log: ActLog, registry: Any, review: 
             raise F1098ReviewRefused(f"no current answer to withdraw for {question}")
         findings.append(row["finding_id"])
     try:
-        return withdraw_f1098_statement_answer_durably(
-            log, registry, current_findings=findings, submission_id=submission_id,
-            actor=actor, at=at, expected_revision=current["revision"],
-        )
+        with projection_scope(contents.acts, state, registry):
+            return withdraw_f1098_statement_answer_durably(
+                log, registry, current_findings=findings, submission_id=submission_id,
+                actor=actor, at=at, expected_revision=current["revision"],
+            )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
 

@@ -12,8 +12,10 @@ from typing import Any, Mapping, Sequence
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
+from packages.kernel.finding_enforcers import companion_registry_in_force
 from packages.kernel.findings import EvidenceRecord, FindingRecord, apply_act, project
 from packages.kernel.act_log import ActLog, ActLogError, LogContents
+from packages.tax._projection import advance_projection, project_or_reuse
 
 
 FINANCING = "tax.us.2025.sli.financing-relationship"
@@ -71,8 +73,12 @@ class RelationshipRecordingRefused(ValueError):
     """The response cannot be bound to the exact current subjects supplied."""
 
 
+def _before_projection(before: LogContents, registry: Any) -> Any:
+    return project_or_reuse(before.acts, registry, project_fn=project)
+
+
 def _commit_save(log: ActLog, before: LogContents, staged: list[dict[str, Any]], registry: Any, *,
-                 reviewed: bool = False) -> int:
+                 reviewed: bool = False, before_state: Any = None) -> int:
     """Write one save's staged acts with one ``append_batch``: all, or none.
 
     Track 7: a save that writes several records leaves either the state
@@ -86,7 +92,7 @@ def _commit_save(log: ActLog, before: LogContents, staged: list[dict[str, Any]],
     """
     if len(staged) == len(before.acts):
         return before.revision
-    _stage_enrollment_follows_schooling(before.acts, staged, registry)
+    _stage_enrollment_follows_schooling(before.acts, staged, registry, before_state=before_state)
     additions = list(staged[len(before.acts):])
     try:
         return log.append_batch(additions, expected_revision=before.revision)
@@ -113,7 +119,7 @@ def _schooling_links(state: Any, current_ids: Any) -> dict[str, frozenset[str]]:
 
 
 def _stage_enrollment_follows_schooling(before: Sequence[dict[str, Any]], staged: list[dict[str, Any]],
-                                        registry: Any) -> list[str]:
+                                        registry: Any, *, before_state: Any = None) -> list[str]:
     """End the enrollment answer of each borrowing whose schooling links this save changes.
 
     The enrollment answer is said "for the named period, institution, and
@@ -128,7 +134,7 @@ def _stage_enrollment_follows_schooling(before: Sequence[dict[str, Any]], staged
     to the same schooling leaves the set unchanged and the answer current.
     """
     # One fold: the log before the save, then the save's own acts on top.
-    state = project(tuple(copy.deepcopy(row) for row in before), registry)
+    state = before_state if before_state is not None else project(tuple(copy.deepcopy(row) for row in before), registry)
     if ENROLLMENT not in state.fact_state.fact_types:
         return []
     current_before = compute_currency(state).current_finding_ids
@@ -487,7 +493,8 @@ def _current_link_outcomes(state: Any, current_ids: Any, relation_type: str,
 def _stage_link_outcome(staged: list[dict[str, Any]], registry: Any, *, relation_type: str, outcome: str,
                         pairs: tuple[tuple[str, str], ...], evidence_id: str, actor: str, at: str,
                         claim_id: str, response_field: str, seed: str,
-                        fact_type_value: tuple[str, str] | None = None) -> dict[str, str]:
+                        fact_type_value: tuple[str, str] | None = None,
+                        base_state: Any = None) -> dict[str, str]:
     """Stage one outcome assertion citing ``evidence_id``, already staged."""
     fact_type, value = fact_type_value or LINK_OUTCOMES[relation_type][outcome]
     fact_id = fact_id_for(fact_type, pairs)
@@ -502,7 +509,7 @@ def _stage_link_outcome(staged: list[dict[str, Any]], registry: Any, *, relation
     finding = {"schema": "finding.v1", "id": finding_id, "fact_id": fact_id, "value": value,
                "basis": "attested", "evidence_ids": [evidence_id], "contribution_id": contribution_id}
     assertion = _act(len(staged) + 1, "assertion", {"finding": finding}, actor, at, suffix)
-    base = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    base = base_state if base_state is not None else project(tuple(copy.deepcopy(row) for row in staged), registry)
     if finding_id in base.findings:
         raise RelationshipRecordingRefused("submission identity has already been used")
     result = apply_contribution_batch(base, contribution_act=contribution, successor_acts=[assertion],
@@ -530,7 +537,7 @@ def _stage_retractions(staged: list[dict[str, Any]], registry: Any, finding_ids:
         retraction = {"schema": "act.v1", "act_id": f"sli.relationship.end-outcome.{suffix}",
                       "kind": "finding-retracted", "actor": actor, "at": at,
                       "committed_against": len(staged), "payload": {"finding_id": finding_id}}
-        apply_act(state, retraction, registry)
+        state = apply_act(state, retraction, registry)
         staged.append(retraction)
         retractions.append(retraction)
     return retractions
@@ -538,7 +545,8 @@ def _stage_retractions(staged: list[dict[str, Any]], registry: Any, finding_ids:
 
 def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], registry: Any, *,
                       correction_of_finding_id: str | None = None,
-                      answering_finding_id: str | None = None) -> dict[str, Any]:
+                      answering_finding_id: str | None = None,
+                      base_state: Any = None) -> dict[str, Any]:
     """Persist one answer and independently admit affirmative clauses.
 
     Submission fields: ``submission_id``, ``evidence_id``, ``actor``, ``at``,
@@ -562,7 +570,9 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
     if "correction_of_finding_id" in submission:
         raise RelationshipRecordingRefused("correction predecessor is assigned by the correction operation")
     evidence_id = submission["evidence_id"]
-    state, currency, findings, lattice = _current(acts, registry)
+    state, currency, findings, lattice = (
+        _current_from_state(base_state) if base_state is not None else _current(acts, registry)
+    )
     active_facts = {row["fact_id"] for row in findings.values()}
     if evidence_id in state.evidence:
         raise RelationshipRecordingRefused("evidence identity has already been used")
@@ -592,9 +602,12 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
     evidence = {"schema": "evidence.v1", "id": evidence_id, "kind": "tax.student-loan.relationship-answer",
                 "label": "Student loan relationship answers", "content": evidence_content}
     staged = list(acts)
+    effective_registry = companion_registry_in_force(staged, registry)
     act_suffix = hashlib.sha256(submission_id.encode("utf-8")).hexdigest()[:16]
-    staged.append(_act(len(staged), "evidence-submitted", {"evidence": evidence},
-                       submission["actor"], submission["at"], act_suffix))
+    evidence_act = _act(len(staged), "evidence-submitted", {"evidence": evidence},
+                        submission["actor"], submission["at"], act_suffix)
+    staged.append(evidence_act)
+    working = apply_act(state, evidence_act, effective_registry)
 
     admitted: dict[str, dict[str, str]] = {}
     outcomes: dict[str, dict[str, str]] = {}
@@ -615,14 +628,18 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
             if (doubted is None or doubted.fact_type_id != STATEMENT_TYPE
                     or references["statement_fact_id"] not in active_facts):
                 raise RelationshipRecordingRefused("current 1098-E box-1 source is missing or ambiguous")
+            prev_len = len(staged)
             outcomes["statement-scope"] = _stage_link_outcome(
-                staged, registry, relation_type=STATEMENT_INCLUSION, outcome="cannot-tell",
+                staged, effective_registry, relation_type=STATEMENT_INCLUSION, outcome="cannot-tell",
                 pairs=tuple((str(k), str(v)) for k, v in doubted.keys), evidence_id=evidence_id,
                 actor=submission["actor"], at=submission["at"],
                 claim_id=f"{submission_id}.statement-inclusion-scope", response_field=clause,
                 seed=f"{submission_id}\0statement-scope",
                 fact_type_value=(STATEMENT_INCLUSION_SCOPE_UNRESOLVED,
-                                 STATEMENT_INCLUSION_SCOPE_UNRESOLVED_VALUE))
+                                 STATEMENT_INCLUSION_SCOPE_UNRESOLVED_VALUE),
+                base_state=working)
+            for row in staged[prev_len:]:
+                working = apply_act(working, row, effective_registry)
             continue
         if response in {"no", "cannot-tell"}:
             # An identified no or cannot-tell is recorded as its own current
@@ -668,10 +685,14 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
             if any(fid != answering_finding_id for fid in affirmed):
                 raise RelationshipRecordingRefused(
                     f"this {kind} link is currently affirmed; answer that affirmation instead")
+            prev_len = len(staged)
             written = _stage_link_outcome(
-                staged, registry, relation_type=relation_type, outcome=response, pairs=pairs,
+                staged, effective_registry, relation_type=relation_type, outcome=response, pairs=pairs,
                 evidence_id=evidence_id, actor=submission["actor"], at=submission["at"],
-                claim_id=f"{claim_id}-{response}", response_field=clause, seed=f"{submission_id}\0{kind}")
+                claim_id=f"{claim_id}-{response}", response_field=clause, seed=f"{submission_id}\0{kind}",
+                base_state=working)
+            for row in staged[prev_len:]:
+                working = apply_act(working, row, effective_registry)
             outcomes[kind] = written
             # The same outcome again is an ordinary correction of that fact;
             # a different earlier outcome on this pair ends after this write.
@@ -694,19 +715,19 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
                    "contribution_id": contribution_id}
         assertion = _act(len(staged) + 1, "assertion", {"finding": finding},
                          submission["actor"], submission["at"], suffix)
-        base = project(tuple(copy.deepcopy(row) for row in staged), registry)
-        result = apply_contribution_batch(base, contribution_act=contribution,
-                                          successor_acts=[assertion], registry=registry,
+        result = apply_contribution_batch(working, contribution_act=contribution,
+                                          successor_acts=[assertion], registry=effective_registry,
                                           record_id=f"sli.relationship.record.{suffix}")
         if result.terminal_record["phase"] != "completed":
             raise RelationshipRecordingRefused(f"ordinary contribution admission refused: {result.terminal_record}")
         staged.extend((contribution, assertion))
+        working = result.state
         admitted[kind] = {"claim_id": claim_id, "fact_id": fact_id,
                           "finding_id": finding_id, "evidence_id": evidence_id}
     # Earlier outcomes end only after the new standing is staged, so an
     # interrupted save leaves the pair with both, never with neither.
-    ended = _stage_retractions(staged, registry, sorted(set(ending)), actor=submission["actor"],
-                               at=submission["at"], seed=submission_id)
+    ended = _stage_retractions(staged, effective_registry, sorted(set(ending)), actor=submission["actor"],
+                               at=submission["at"], seed=submission_id, state=working)
     acts[:] = staged
     recorded: dict[str, Any] = {"submission_id": submission_id, "evidence_id": evidence_id,
                                 "responses": responses, "claims": admitted}
@@ -716,9 +737,10 @@ def _record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], r
     return recorded
 
 
-def record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], registry: Any) -> dict[str, Any]:
+def record_submission(acts: list[dict[str, Any]], submission: dict[str, Any], registry: Any, *,
+                      _base_state: Any = None) -> dict[str, Any]:
     """Record a normal answer; callers cannot supply correction lineage."""
-    return _record_submission(acts, submission, registry)
+    return _record_submission(acts, submission, registry, base_state=_base_state)
 
 
 def introduce_borrowing_reference_durably(log: ActLog, registry: Any, *, reference_id: str,
@@ -744,7 +766,7 @@ def introduce_borrowing_reference_durably(log: ActLog, registry: Any, *, referen
                                      "kind": BORROWING_KIND, "label": description}}}
     apply_act(state, item, registry)
     revision = log.append(item, expected_revision=before.revision)
-    recovered = project(log.read().acts, registry)
+    recovered = advance_projection(before.acts, state, log.read().acts, registry)
     return {"reference_id": reference_id, "act": item, "revision": revision, "state": recovered}
 
 
@@ -757,11 +779,13 @@ def record_submission_durably(log: ActLog, submission: dict[str, Any], registry:
     the authority; the returned state is reprojected from a fresh read.
     """
     before = _read_for_save(log, expected_revision)
+    before_state = _before_projection(before, registry)
     staged = [copy.deepcopy(row) for row in before.acts]
-    result = record_submission(staged, submission, registry)
-    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None)
+    result = record_submission(staged, submission, registry, _base_state=before_state)
+    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+                            before_state=before_state)
     recovered = log.read()
-    state = project(recovered.acts, registry)
+    state = advance_projection(before.acts, before_state, recovered.acts, registry)
     result["revision"] = revision
     result["state"] = state
     return result
@@ -800,10 +824,10 @@ def withdraw_relationship_claim_durably(log: ActLog, registry: Any, *, finding_i
     retraction = _relationship_retraction(state, finding_id, actor, at,
                                           f"sli.relationship.retract.{suffix}", before.revision,
                                           registry)
-    revision = _commit_save(log, before, [*before.acts, retraction], registry)
+    revision = _commit_save(log, before, [*before.acts, retraction], registry, before_state=state)
     recovered = log.read()
     return {"finding_id": finding_id, "retraction_act": retraction, "revision": revision,
-            "state": project(recovered.acts, registry)}
+            "state": advance_projection(before.acts, state, recovered.acts, registry)}
 
 
 def _withdraw_with_outcome_durably(log: ActLog, registry: Any, *, before: Any, state: Any,
@@ -829,23 +853,32 @@ def _withdraw_with_outcome_durably(log: ActLog, registry: Any, *, before: Any, s
                 "content": {"withdrawn_finding_id": finding_id, "relationship_type": fact.fact_type_id,
                             "fact_id": finding["fact_id"]}}
     staged = [copy.deepcopy(row) for row in before.acts]
-    staged.append(_act(len(staged), "evidence-submitted", {"evidence": evidence}, actor, at, suffix))
+    effective_registry = companion_registry_in_force(staged, registry)
+    evidence_act = _act(len(staged), "evidence-submitted", {"evidence": evidence}, actor, at, suffix)
+    staged.append(evidence_act)
+    working = apply_act(state, evidence_act, effective_registry)
+    prev_len = len(staged)
     written = _stage_link_outcome(
-        staged, registry, relation_type=fact.fact_type_id, outcome="withdrawn", pairs=pairs,
+        staged, effective_registry, relation_type=fact.fact_type_id, outcome="withdrawn", pairs=pairs,
         evidence_id=evidence_id, actor=actor, at=at, claim_id=f"{finding_id}.withdrawn",
-        response_field="withdrawal", seed=f"{finding_id}\0{at}\0withdraw")
+        response_field="withdrawal", seed=f"{finding_id}\0{at}\0withdraw", base_state=working)
+    for row in staged[prev_len:]:
+        working = apply_act(working, row, effective_registry)
     prior = [fid for fid, prior_fact in _current_link_outcomes(state, current_ids, fact.fact_type_id, pairs)
              if prior_fact != written["fact_id"]]
-    _stage_retractions(staged, registry, prior, actor=actor, at=at, seed=f"{finding_id}\0{at}\0withdraw")
-    working = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    prev_len = len(staged)
+    _stage_retractions(staged, effective_registry, prior, actor=actor, at=at, seed=f"{finding_id}\0{at}\0withdraw",
+                       state=working)
+    for row in staged[prev_len:]:
+        working = apply_act(working, row, effective_registry)
     retraction = _relationship_retraction(working, finding_id, actor, at,
-                                          f"sli.relationship.retract.{suffix}", len(staged), registry)
+                                          f"sli.relationship.retract.{suffix}", len(staged), effective_registry)
     staged.append(retraction)
     # One batch: the withdrawn outcome and the end of the affirmation together.
-    revision = _commit_save(log, before, staged, registry)
+    revision = _commit_save(log, before, staged, registry, before_state=state)
     recovered = log.read()
     return {"finding_id": finding_id, "retraction_act": retraction, "revision": revision,
-            "outcome": written, "state": project(recovered.acts, registry)}
+            "outcome": written, "state": advance_projection(before.acts, state, recovered.acts, registry)}
 
 
 def answer_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id: str,
@@ -861,18 +894,20 @@ def answer_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id:
     interruption leaves the affirmation as it was, or the whole answer.
     """
     before = _read_for_save(log, expected_revision)
+    before_state = _before_projection(before, registry)
     result, staged = _stage_answer(before, registry, finding_id=finding_id, submission=submission,
-                                   actor=actor, at=at)
-    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None)
+                                   actor=actor, at=at, before_state=before_state)
+    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+                            before_state=before_state)
     recovered = log.read()
-    result.update({"revision": revision, "state": project(recovered.acts, registry)})
+    result.update({"revision": revision, "state": advance_projection(before.acts, before_state, recovered.acts, registry)})
     return result
 
 
 def _stage_answer(before: LogContents, registry: Any, *, finding_id: str, submission: dict[str, Any],
-                  actor: str, at: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+                  actor: str, at: str, before_state: Any = None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Stage an identified no/cannot-tell answer; return its result and the staged log."""
-    state = project(before.acts, registry)
+    state = before_state if before_state is not None else project(before.acts, registry)
     current_ids = compute_currency(state).current_finding_ids
     predecessor = state.findings.get(finding_id)
     predecessor_fact = (facts_of(state.fact_state, include_displaced=True).get(predecessor["fact_id"])
@@ -911,7 +946,7 @@ def _stage_answer(before: LogContents, registry: Any, *, finding_id: str, submis
     submitted_source = refs["schooling_fact_id"] if predecessor_fact.fact_type_id == FINANCING else refs["statement_fact_id"]
     if refs["borrowing_ref"] != relation_borrowing or submitted_source != relation_source:
         raise RelationshipRecordingRefused("answer does not identify the exact predecessor pair")
-    active_facts = {row["fact_id"] for row in _current(before.acts, registry)[2].values()}
+    active_facts = {row["fact_id"] for row in _current_from_state(state)[2].values()}
     if relation_source not in active_facts:
         raise RelationshipRecordingRefused("answer target source is no longer current")
     if submission.get("actor") != actor or submission.get("at") != at:
@@ -930,11 +965,14 @@ def _stage_answer(before: LogContents, registry: Any, *, finding_id: str, submis
                                           f"sli.relationship.answer.{suffix}", len(staged),
                                           registry)
     staged.append(retraction)
-    result = _record_submission(staged, dict(submission), registry)
+    after_retraction = advance_projection(before.acts, state, staged, registry)
+    result = _record_submission(staged, dict(submission), registry, base_state=after_retraction)
     if predecessor_fact.fact_type_id == STATEMENT_INCLUSION and submission.get("inclusion_response") == "cannot-tell":
+        after_sub = advance_projection(before.acts, state, staged, registry)
         result["unresolved_status"] = _stage_unresolved_inclusion(
             staged, registry, predecessor_fact=fact, evidence_id=str(submission["evidence_id"]),
             actor=actor, at=at, submission_id=str(submission["submission_id"]),
+            base_state=after_sub,
         )
     result.update({"predecessor_finding_id": finding_id, "retraction_act": retraction})
     return result, staged
@@ -970,11 +1008,11 @@ def _stage_answer_with_outcome(before: LogContents, registry: Any, *, state: Any
     if finding_id not in current_ids:
         if not _current_link_outcomes(state, current_ids, relation_type, pairs):
             raise RelationshipRecordingRefused("named relationship claim is not current")
-        result = _record_submission(staged, submission, registry)
+        result = _record_submission(staged, submission, registry, base_state=state)
         retraction = None
     else:
-        result = _record_submission(staged, submission, registry, answering_finding_id=finding_id)
-        working = project(tuple(copy.deepcopy(row) for row in staged), registry)
+        result = _record_submission(staged, submission, registry, answering_finding_id=finding_id, base_state=state)
+        working = advance_projection(before.acts, state, staged, registry)
         suffix = hashlib.sha256(f"{finding_id}\0{at}\0answer".encode()).hexdigest()[:16]
         retraction = _relationship_retraction(working, finding_id, actor, at,
                                               f"sli.relationship.answer.{suffix}", len(staged), registry)
@@ -1009,9 +1047,9 @@ def _stage_unresolved_inclusion_no(before: LogContents, registry: Any, *, state:
                   "kind": "finding-retracted", "actor": actor, "at": at,
                   "committed_against": len(staged),
                   "payload": {"finding_id": unresolved_finding_id}}
-    apply_act(state, retraction, registry)
+    after_retraction = apply_act(state, retraction, companion_registry_in_force(staged, registry))
     staged.append(retraction)
-    saved = _record_submission(staged, dict(submission), registry)
+    saved = _record_submission(staged, dict(submission), registry, base_state=after_retraction)
     saved.update({"predecessor_finding_id": predecessor, "unresolved_finding_id": unresolved_finding_id,
                   "retraction_act": retraction})
     return saved, staged
@@ -1019,9 +1057,9 @@ def _stage_unresolved_inclusion_no(before: LogContents, registry: Any, *, state:
 
 def _stage_unresolved_inclusion(staged: list[dict[str, Any]], registry: Any, *, predecessor_fact: Any,
                                 evidence_id: str, actor: str, at: str,
-                                submission_id: str) -> dict[str, Any]:
+                                submission_id: str, base_state: Any = None) -> dict[str, Any]:
     """Stage an inspectable diagnostic status for one cannot-tell pair."""
-    state = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    state = base_state if base_state is not None else project(tuple(copy.deepcopy(row) for row in staged), registry)
     if INCLUSION_UNRESOLVED not in state.fact_state.fact_types:
         raise RelationshipRecordingRefused("unresolved inclusion diagnostic bundle is not adopted")
     fact_id = fact_id_for(INCLUSION_UNRESOLVED, tuple(predecessor_fact.keys))
@@ -1061,7 +1099,7 @@ def correct_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id
     and their evidence remain current because the retraction names one finding.
     """
     before = _read_for_save(log, expected_revision)
-    state = project(before.acts, registry)
+    state = _before_projection(before, registry)
     predecessor = state.findings.get(finding_id)
     predecessor_fact = (facts_of(state.fact_state, include_displaced=True).get(predecessor["fact_id"])
                         if predecessor is not None else None)
@@ -1080,11 +1118,13 @@ def correct_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id
         # The affirmation already ended with a recorded outcome. The successor
         # yes is admitted first; the outcome it replaces ends after it.
         staged = [copy.deepcopy(row) for row in before.acts]
-        result = _record_submission(staged, successor, registry, correction_of_finding_id=finding_id)
-        revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None)
+        result = _record_submission(staged, successor, registry, correction_of_finding_id=finding_id,
+                                    base_state=state)
+        revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+                                before_state=state)
         recovered = log.read()
         result.update({"predecessor_finding_id": finding_id, "retraction_act": None,
-                       "revision": revision, "state": project(recovered.acts, registry)})
+                       "revision": revision, "state": advance_projection(before.acts, state, recovered.acts, registry)})
         return result
     if finding_id not in current_ids:
         if predecessor_fact.fact_type_id != STATEMENT_INCLUSION:
@@ -1113,14 +1153,17 @@ def correct_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id
         staged.append(predecessor_retraction)
     else:
         staged.append(retraction)
-    result = _record_submission(staged, successor, registry, correction_of_finding_id=finding_id)
+    after_retraction = advance_projection(before.acts, state, staged, registry)
+    result = _record_submission(staged, successor, registry, correction_of_finding_id=finding_id,
+                                base_state=after_retraction)
     # The predecessor ends and its successor is admitted in one save.
-    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None)
+    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+                            before_state=state)
     recovered = log.read()
     result["predecessor_finding_id"] = finding_id
     result["retraction_act"] = retraction
     result["revision"] = revision
-    result["state"] = project(recovered.acts, registry)
+    result["state"] = advance_projection(before.acts, state, recovered.acts, registry)
     return result
 
 
@@ -1150,7 +1193,9 @@ def _record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: st
         raise RelationshipRecordingRefused("submission identity and caller provenance are required")
     before = _read_for_save(log, expected_revision)
     staged = [copy.deepcopy(row) for row in before.acts]
-    adoption, state = _stage_relationship_v2_adoption(staged, registry, question=question, actor=actor, at=at)
+    before_state = _before_projection(before, registry)
+    adoption, state = _stage_relationship_v2_adoption(staged, registry, question=question, actor=actor, at=at,
+                                                      base_state=before_state)
     state, _currency, findings, _lattice = _current_from_state(state)
     fact_type, fact_id = _borrowing_answer_target(state, question, borrowing_ref, response)
     current = [finding_id for finding_id, row in findings.items() if row.get("fact_id") == fact_id]
@@ -1200,21 +1245,10 @@ def _record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: st
         raise RelationshipRecordingRefused(
             f"ordinary contribution admission refused in phase {admission.terminal_record['phase']}")
     staged.extend((evidence_act, contribution, assertion))
-    pre_commit_len = len(staged)
     # One save: the bundle adoption (if any), the evidence and the answer.
-    committed = _commit_save(log, before, staged, registry, reviewed=True)
-    # ``_commit_save`` calls ``_stage_enrollment_follows_schooling``, which
-    # only stages more acts when a save changes a borrowing's financing
-    # links; a borrowing-answer save never asserts or retracts one, so this
-    # is provably a no-op here. The length check is a live guard, not a
-    # one-time proof: if ``staged`` grew, ``admission.state`` no longer
-    # covers what was actually committed, and this falls back to its
-    # original fresh read and fold.
-    if len(staged) == pre_commit_len:
-        final_state = admission.state
-    else:
-        recovered = log.read()
-        final_state = project(recovered.acts, registry)
+    committed = _commit_save(log, before, staged, registry, reviewed=True, before_state=before_state)
+    recovered = log.read()
+    final_state = advance_projection(before.acts, before_state, recovered.acts, registry)
     return {"submission_id": submission_id, "question": question, "fact_type": fact_type,
             "fact_id": fact_id, "finding_id": finding_id, "evidence_id": evidence_id,
             "response": response, "predecessor_finding_id": correction_of_finding_id,
@@ -1226,7 +1260,7 @@ RELATIONSHIP_BUNDLE_ID = "tax.us.2025.sli-relationship-source"
 
 
 def _stage_relationship_v2_adoption(staged: list[dict[str, Any]], registry: Any, *, question: str,
-                                    actor: str, at: str) -> tuple[str | None, Any]:
+                                    actor: str, at: str, base_state: Any = None) -> tuple[str | None, Any]:
     """Stage the adoption of relationship bundle v2 before a first borrowing answer.
 
     Track 7, carried item 1. A workspace that adopted only relationship bundle
@@ -1245,7 +1279,7 @@ def _stage_relationship_v2_adoption(staged: list[dict[str, Any]], registry: Any,
     folding ``staged`` again.
     """
     fact_type = BORROWING_QUESTIONS.get(question)
-    state = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    state = base_state if base_state is not None else project(tuple(copy.deepcopy(row) for row in staged), registry)
     fact_types = state.fact_state.fact_types
     if fact_type is None or fact_type in fact_types:
         return None, state
@@ -1362,4 +1396,4 @@ def withdraw_borrowing_answer_durably(log: ActLog, registry: Any, *, finding_id:
     revision = log.append(retraction, expected_revision=before.revision)
     recovered = log.read()
     return {"finding_id": finding_id, "retraction_act": retraction, "revision": revision,
-            "state": project(recovered.acts, registry)}
+            "state": advance_projection(before.acts, state, recovered.acts, registry)}
