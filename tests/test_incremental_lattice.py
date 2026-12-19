@@ -7,10 +7,13 @@ from contextvars import copy_context
 from copy import deepcopy
 from dataclasses import asdict, dataclass, fields, is_dataclass, replace
 import gc
+import io
 import json
 from pathlib import Path
+import pickle
 import random
 import threading
+from types import MappingProxyType
 from typing import Any, Callable, Iterator, Mapping, cast
 from unittest.mock import patch
 import weakref
@@ -19,7 +22,7 @@ import pytest
 import jsonschema_rs
 
 from packages.derivation.loader import DerivationSchemas
-from packages.kernel import currency, facts, findings, json_schema
+from packages.kernel import currency, facts, findings, horizons, json_schema
 from packages.kernel import schema_registry
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import (
@@ -33,7 +36,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGS = sorted((ROOT / "packages/sample_data").glob("**/acts*.jsonl"))
 
 
-def _canonical(value: Any) -> bytes:
+def _canonical_reference(value: Any) -> bytes:
+    """Frozen copy of the original serializer; ``_canonical`` must emit its bytes."""
     def tree(item: Any) -> Any:
         if isinstance(item, (facts.FactTypeDeclaration, findings.FindingRecord, findings.EvidenceRecord)):
             return tree(item.to_json())
@@ -52,8 +56,130 @@ def _canonical(value: Any) -> bytes:
     return json.dumps(tree(value), separators=(",", ":"), allow_nan=False).encode()
 
 
+class _NotExactData(Exception):
+    pass
+
+
+# Type checks go through id(): set and dict membership on a class would call
+# its metaclass's __hash__ and __eq__, which can be read or spoofed. These
+# classes live for the whole process, so their ids are stable and unique.
+_LEAVES = frozenset(map(id, (str, int, float, bool, type(None))))
+_RECORDS = (facts.FactTypeDeclaration, findings.FindingRecord, findings.EvidenceRecord)
+
+
+# Classes whose instances take one branch by type alone: none overrides
+# ``__class__`` or registers with an ABC after import.
+_DISPATCHED = frozenset(map(id, (*_RECORDS, facts.EntityLifecycle, facts.KernelState, facts._SealedMap,
+                                 findings.FindingState, findings._FindingRecords, horizons.HorizonState,
+                                 MappingProxyType, set, frozenset)))
+_RECORD, _LIFECYCLE, _DATACLASS, _MAPPING, _SEQUENCE, _SET, _LEAF = range(7)
+
+
+def _tree_builder() -> Callable[[Any], Any]:
+    """The reference's ``tree``, dispatching on exact type.
+
+    Exact JSON leaves and containers take the first branch the reference would.
+    Any other value is resolved through the reference's branch order, with the
+    same ``isinstance`` calls, and only the known kernel and builtin classes in
+    ``_DISPATCHED`` keep that branch in ``branches``. Values are read in the
+    reference's order, and no branch adds a frame the reference lacks, so this
+    never recurses deeper than the reference does.
+    """
+    branches: dict[int, int] = {}
+
+    def tree(item: Any) -> Any:
+        kind = type(item)
+        if id(kind) in _LEAVES:
+            return item
+        if kind is dict:
+            return ["mapping", [[k if type(k) is str else tree(k), v if id(type(v)) in _LEAVES else tree(v)]
+                                for k, v in item.items()]]
+        if kind is list or kind is tuple:
+            return [kind.__name__, [v if id(type(v)) in _LEAVES else tree(v) for v in item]]
+        branch = branches.get(id(kind))
+        if branch is None:
+            branch = _branch(item)
+            if id(kind) in _DISPATCHED:
+                branches[id(kind)] = branch
+        if branch == _RECORD:
+            return tree(item.to_json())
+        if branch == _LIFECYCLE:
+            life = [("entity", item.entity_json()), ("status", item.status), ("successor_id", item.successor_id)]
+            return ["mapping", [[name, tree(value)] for name, value in life]]
+        if branch == _DATACLASS:
+            values = [(field.name, getattr(item, field.name)) for field in fields(item)]
+            return ["mapping", [[tree(name), tree(value)] for name, value in values]]
+        if branch == _MAPPING:
+            return ["mapping", [[tree(k), tree(v)] for k, v in item.items()]]
+        if branch == _SEQUENCE:
+            return [kind.__name__, [tree(v) for v in item]]
+        if branch == _SET:
+            return [kind.__name__, sorted((tree(v) for v in item), key=lambda v: json.dumps(v, sort_keys=True))]
+        return item
+
+    def _branch(item: Any) -> int:
+        if isinstance(item, _RECORDS):
+            return _RECORD
+        if isinstance(item, facts.EntityLifecycle):
+            return _LIFECYCLE
+        if is_dataclass(item):
+            return _DATACLASS
+        if isinstance(item, Mapping):
+            return _MAPPING
+        if isinstance(item, (tuple, list)):
+            return _SEQUENCE
+        if isinstance(item, (set, frozenset)):
+            return _SET
+        return _LEAF
+
+    return tree
+
+
+def _dumps(tree: Any) -> bytes:
+    return json.dumps(tree, separators=(",", ":"), allow_nan=False).encode()
+
+
+def _canonical(value: Any) -> bytes:
+    """``_canonical_reference``'s bytes."""
+    return _dumps(_tree_builder()(value))
+
+
+def _plain_tree(item: Any) -> Any:
+    kind = type(item)
+    if id(kind) in _LEAVES:
+        return item
+    if kind is tuple or kind is list:
+        return [kind.__name__, [v if id(type(v)) in _LEAVES else _plain_tree(v) for v in item]]
+    if kind is dict:
+        return ["mapping", [[_plain_tree(k), _plain_tree(v)] for k, v in item.items()]]
+    raise _NotExactData(kind)
+
+
+_FACT_FIELDS = tuple(field.name for field in fields(facts.Fact))
+
+
 def _ordered(lattice: Mapping[str, facts.Fact]) -> bytes:
-    return _canonical([(key, asdict(row)) for key, row in lattice.items()])
+    """``_canonical([(key, asdict(row)) ...])`` without copying plain rows.
+
+    ``asdict`` rebuilds exact dict, list and tuple data as the same types and
+    returns exact leaves as they are, so an exact ``facts.Fact`` (frozen and
+    slotted: its reads have no effects) holding only those serializes from its
+    fields directly. Any other row or value takes ``asdict``.
+    """
+    tree = _tree_builder()
+    rows = []
+    for key, row in lattice.items():
+        fragment = None
+        if type(row) is facts.Fact:
+            try:
+                fragment = ["mapping", [[name, v if id(type(v := getattr(row, name))) in _LEAVES else _plain_tree(v)]
+                                        for name in _FACT_FIELDS]]
+            except _NotExactData:
+                pass
+        if fragment is None:
+            fragment = tree(asdict(row))
+        rows.append(["tuple", [key if type(key) is str else tree(key), fragment]])
+    return _dumps(["list", rows])
 
 
 def _state_bytes(state: findings.FindingState, lattice_bytes: tuple[bytes, bytes] | None = None) -> tuple[bytes, ...]:
@@ -62,6 +188,19 @@ def _state_bytes(state: findings.FindingState, lattice_bytes: tuple[bytes, bytes
             _ordered(facts.facts_of(state.fact_state, include_displaced=True)))
     return (_canonical(state), *lattice_bytes,
             _canonical(asdict(currency.compute_currency(state))))
+
+
+def _assert_reference_serializer(state: findings.FindingState,
+                                 registry: SchemaRegistry | None = None) -> None:
+    """Every value the oracle serializes has the frozen reference's bytes."""
+    values: list[Any] = [state, asdict(currency.compute_currency(state))]
+    if registry is not None:
+        values.append(_registry_config(registry))
+    for value in values:
+        assert _canonical(value) == _canonical_reference(value)
+    for mode in (False, True):
+        lattice = facts._project_fact_lattice(state.fact_state, include_displaced=mode)
+        assert _ordered(lattice) == _canonical_reference([(key, asdict(row)) for key, row in lattice.items()])
 
 
 def _outcome(call: Callable[[], findings.FindingState], *,
@@ -149,20 +288,58 @@ def _cold_pair(
     return actual, oracle, candidate
 
 
-def _registry_phase(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry) -> tuple[Any, bytes] | None:
-    """Reusable only for the loader's registry class and validator policy.
-
-    An unknown registry class or a custom validator policy takes the cold path.
-    For the ordinary loader, snapshot the schemas and registry data.
-    """
-    if type(registry) is not SchemaRegistry or not registry.uses_standard_validators:
-        return None
+def _registry_config(registry: SchemaRegistry) -> dict[str, Any]:
     config = dict(vars(registry))
     config["_dirs"] = [str(path) for path in registry._dirs]
     config["_validators"] = {key:(type(value).__module__,type(value).__qualname__,value.schema)
                              for key,value in registry._validators.items()}
+    return config
+
+
+class _ExactDataPickler(pickle.Pickler):
+    # Serialize only, never load. The C pickler writes exact None, bool, int,
+    # float, str, bytes, bytearray, dict, set, frozenset, list, tuple and
+    # PickleBuffer itself and consults this hook for every other object, so a
+    # subclass or custom object anywhere refuses the fingerprint.
+    def reducer_override(self, obj: Any) -> Any:
+        raise _NotExactData(type(obj))
+
+
+def _exact_fingerprint(value: Any) -> bytes | None:
+    """Pickle bytes of exact builtin data, or None.
+
+    Equal bytes rebuild the same types, order, aliasing and values, so they
+    imply equal ``_canonical`` bytes; any in-place nested change shows here.
+    """
+    buffer = io.BytesIO()
     try:
-        return findings.package_in_force(prefix), _canonical(config)
+        _ExactDataPickler(buffer, protocol=5).dump(value)
+    except Exception:
+        # Refused, or not picklable at all (a PickleBuffer over a strided
+        # view): take the uncached path, which keeps the reference's answer.
+        return None
+    return buffer.getvalue()
+
+
+def _registry_phase(prefix: tuple[dict[str, Any], ...], registry: SchemaRegistry,
+                    memo: dict[bytes, bytes] | None = None) -> tuple[Any, bytes] | None:
+    """Reusable only for the loader's registry class and validator policy.
+
+    An unknown registry class or a custom validator policy takes the cold path.
+    For the ordinary loader, snapshot the schemas and registry data. ``memo``
+    (one harness run's) maps an exact fingerprint of that snapshot to its
+    canonical bytes, so unchanged schemas are canonicalized once, not per prefix.
+    """
+    if type(registry) is not SchemaRegistry or not registry.uses_standard_validators:
+        return None
+    config = _registry_config(registry)
+    key = None if memo is None else _exact_fingerprint(config)
+    try:
+        if memo is None or key is None:
+            return findings.package_in_force(prefix), _canonical(config)
+        if key not in memo:
+            memo[key] = _canonical(config)
+        return findings.package_in_force(prefix), memo[key]
     except (TypeError, ValueError):
         return None
 
@@ -174,11 +351,12 @@ def _forward_prefixes(
     """Every prefix, full-rebuild oracle; cold restart on exact registry change."""
     oracle = candidate = None
     previous_phase = None
+    phase_memo: dict[bytes, bytes] = {}
     with ExitStack() as contexts:
         for length in range(len(entries)+1):
             prefix = tuple(entries[:length])
             effective = select_registry(prefix, registry)
-            phase = _registry_phase(prefix,effective)
+            phase = _registry_phase(prefix,effective,phase_memo)
             if length == 0 or phase is None or phase != previous_phase:
                 contexts.close()
                 fold = contexts.enter_context(findings.fold_session())
@@ -209,6 +387,8 @@ def _forward_prefixes(
                     yield length,actual
                     return
                 oracle,candidate = next_oracle,next_candidate
+            if length in {0, len(entries)//2, len(entries)}:
+                _assert_reference_serializer(candidate, None if phase is None else effective)
             previous_phase = phase
             yield length,actual
         assert candidate is not None
@@ -317,6 +497,209 @@ def test_forward_harness_cold_restarts_for_retroactive_registry_change() -> None
     assert all(outcome[0] == "accepted" for _,outcome in outcomes[:-1])
     assert outcomes[-1][1] == expected and expected[0] == "refused"
     assert cold_lengths == [0,4]
+    assert facts._active_lattices() is None
+
+
+def test_canonical_emits_the_frozen_reference_bytes() -> None:
+    class DemoStr(str):
+        pass
+
+    class DemoDict(dict[Any, Any]):
+        pass
+
+    class DemoList(list[Any]):
+        pass
+
+    @dataclass(frozen=True)
+    class DemoRecord:
+        name: str
+        rows: tuple[Any, ...]
+
+    state = findings.project((act(0,"bundle-adoption",{"bundle":demo_bundle()}),
+        act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")}),
+        act(2,"assertion",{"finding":demo_finding(basis="attested",evidence_ids=[])})), _registry(True))
+    values: list[Any] = [
+        state, state.fact_state, asdict(currency.compute_currency(state)), _registry_config(_registry(True)),
+        {"a": [1, 2.5, True, None, ("t", ["l"])], 1: "int key", None: False, (1, "k"): {"n": {}}},
+        {DemoStr("k"): DemoStr("v"), "d": DemoDict(x=DemoList([1, (2,)]))},
+        [set(), {3, 1, 2}, frozenset({"b", ("a", 1)}), {True, 2}],
+        [DemoRecord("demo", (DemoRecord("inner", ()), {"x": 1})), weakref.WeakValueDictionary()],
+        {"view": MappingProxyType({"k": [1]}), "nested": [[[[{"deep": DemoStr("s")}]]]]},
+    ]
+    for value in values:
+        assert _canonical(value) == _canonical_reference(value)
+    lattices: list[Mapping[str, Any]] = [
+        facts._project_fact_lattice(state.fact_state, include_displaced=True),
+        {"a": DemoRecord("plain", ("t", ["l", {"k": (1.5, None)}])), "b": DemoRecord(DemoStr("s"), ()),
+         "c": DemoRecord("set", ({1, 2},)), "d": DemoRecord("nested", (DemoRecord("inner", ()),))},
+    ]
+    for lattice in lattices:
+        assert _ordered(lattice) == _canonical_reference([(key, asdict(row)) for key, row in lattice.items()])
+    for bad in (float("nan"), {"k": object()}, [b"bytes"], {"k": {object()}}):
+        with pytest.raises(Exception) as fast:
+            _canonical(bad)
+        with pytest.raises(Exception) as reference:
+            _canonical_reference(bad)
+        assert (type(fast.value), str(fast.value)) == (type(reference.value), str(reference.value))
+    for rows in cast(list[Mapping[str, Any]], [{"nan": DemoRecord("nan", (float("nan"),))}, {"plain": ("not", "a dataclass")}]):
+        with pytest.raises(Exception) as fast:
+            _ordered(rows)
+        with pytest.raises(Exception) as reference:
+            _canonical_reference([(key, asdict(row)) for key, row in rows.items()])
+        assert (type(fast.value), str(fast.value)) == (type(reference.value), str(reference.value))
+
+
+class DemoMember(str):
+    pass
+
+
+def test_canonical_matches_reference_on_adversarial_objects() -> None:
+    class Shifty(str):
+        # A per-instance __class__ changes what isinstance answers.
+        @property  # type: ignore[misc]
+        def __class__(self) -> type:
+            return list if str(self) == "b" else str
+
+    @dataclass
+    class Ordered:
+        x: list[int]
+        y: int
+
+        def __getattribute__(self, name: str) -> Any:
+            # Reading y changes x, so the reference's read order shows in bytes.
+            value = object.__getattribute__(self, name)
+            if name == "y":
+                object.__getattribute__(self, "x").append(1)
+            return value
+
+    @dataclass
+    class Varying:
+        x: Any
+        reads: int = 0
+
+        def __getattribute__(self, name: str) -> Any:
+            # Each read of x differs, so a second read would show in bytes.
+            if name != "x":
+                return object.__getattribute__(self, name)
+            self.reads += 1
+            return {self.reads}
+
+    @dataclass
+    class Counted:
+        reads: int = 0
+
+        # Every __class__ read shows in the bytes, so the fast path may read
+        # it no more often than the reference does.
+        @property  # type: ignore[misc]
+        def __class__(self) -> type:
+            self.reads += 1
+            return type(self)
+
+    assert _canonical([Shifty("a"), Shifty("b")]) == _canonical_reference([Shifty("a"), Shifty("b")])
+    assert _canonical(Counted()) == _canonical_reference(Counted())
+
+    def impostor() -> tuple[Callable[[], int], type, type]:
+        # A class that hashes and compares equal to int and KernelState, and
+        # counts how often it is hashed. Fresh per path, so ABC caches start cold.
+        asked = [0]
+
+        class Impostor(type):
+            def __hash__(cls) -> int:
+                asked[0] += 1
+                return hash(int)
+
+            def __eq__(cls, other: object) -> bool:
+                return other is int or other is facts.KernelState or cls is other
+
+        class Values(list[int], metaclass=Impostor):
+            pass
+
+        @dataclass
+        class Row:
+            values: Any
+
+        return lambda: asked[0], Values, Row
+
+    def fast_canonical(values: Any, row: Any) -> bytes:
+        return _canonical(values([1]))
+
+    def reference_canonical(values: Any, row: Any) -> bytes:
+        return _canonical_reference(values([1]))
+
+    def fast_ordered(values: Any, row: Any) -> bytes:
+        return _ordered(cast(Any, {"r": row(values([1]))}))
+
+    def reference_ordered(values: Any, row: Any) -> bytes:
+        return _canonical_reference([("r", asdict(row(values([1]))))])
+
+    for fast_path, reference_path in ((fast_canonical, reference_canonical), (fast_ordered, reference_ordered)):
+        fast_asked, fast_values, fast_row = impostor()
+        reference_asked, reference_values, reference_row = impostor()
+        assert fast_path(fast_values, fast_row) == reference_path(reference_values, reference_row)
+        assert fast_asked() == reference_asked()
+    assert _canonical(Ordered([], 0)) == _canonical_reference(Ordered([], 0))
+    assert _ordered(cast(Any, {"v": Varying(None)})) == _canonical_reference([("v", asdict(Varying(None)))])
+    with pytest.raises(TypeError) as fast:
+        _ordered(cast(Any, {"r": Varying}))
+    with pytest.raises(TypeError) as reference:
+        asdict(cast(Any, Varying))
+    assert str(fast.value) == str(reference.value)
+    # Exact data the C pickler takes but cannot write skips the memo.
+    registry = _registry()
+    setattr(registry, "demo_buffer", pickle.PickleBuffer(memoryview(b"demo-data")[::2]))
+    assert _registry_phase((), registry, {}) is None and _registry_phase((), registry) is None
+
+
+def test_registry_phase_memo_misses_on_in_place_nested_schema_change() -> None:
+    registry = _registry(True)
+    registry._validators = dict(registry._validators)
+    schema = cast(dict[str, Any], deepcopy(registry._validators["bundle.v1"].schema))
+    registry._validators["bundle.v1"] = json_schema.Validator(schema)
+    memo: dict[bytes, bytes] = {}
+    first = _registry_phase((), registry, memo)
+    assert first is not None and first == _registry_phase((), registry)
+    again = _registry_phase((), registry, memo)
+    assert again is not None and again[1] is first[1] and len(memo) == 1
+    schema["properties"]["id"]["minLength"] = 2
+    changed = _registry_phase((), registry, memo)
+    assert changed is not None and changed != first and len(memo) == 2
+    assert changed == (findings.package_in_force(()), _canonical_reference(_registry_config(registry)))
+    # A non-exact value anywhere skips the memo and canonicalizes directly.
+    registry.family_member_predicates = cast(Any, frozenset({DemoMember("demo.member")}))
+    assert _registry_phase((), registry, memo) == _registry_phase((), registry) and len(memo) == 2
+
+
+# Two cold restarts re-fold the registry; the same integration cost as the
+# retroactive-change test above.
+@pytest.mark.live
+def test_forward_harness_cold_restarts_for_in_place_nested_schema_change() -> None:
+    registry = _registry()
+    registry._validators = dict(registry._validators)
+    schema = cast(dict[str, Any], deepcopy(registry._validators["bundle.v1"].schema))
+    registry._validators["bundle.v1"] = json_schema.Validator(schema)
+    entries = [act(0,"bundle-adoption",{"bundle":demo_bundle()}),
+        act(1,"entity-introduced",{"entity":demo_entity("demo-corp-a","Demo")}),
+        act(2,"assertion",{"finding":demo_finding(basis="attested",evidence_ids=[])}),
+        act(3,"entity-introduced",{"entity":demo_entity("demo-late","Demo")})]
+
+    # Mutate one nested value of the registered schema, in place, mid-log. The
+    # compiled validator is unchanged, so every prefix still admits; only the
+    # canonical registry bytes move, and the harness must restart cold there.
+    def select(prefix: Any, schemas: SchemaRegistry) -> SchemaRegistry:
+        if len(prefix) == 3:
+            schema["properties"]["id"]["minLength"] = 2
+        return schemas
+    cold_lengths = []
+    original = _cold_pair
+    def cold(prefix: tuple[dict[str, Any], ...], schemas: SchemaRegistry, *,
+             select_registry: findings.RegistrySelector) -> tuple[Any, findings.FindingState | None, findings.FindingState | None]:
+        cold_lengths.append(len(prefix))
+        return original(prefix, schemas, select_registry=select_registry)
+    with patch(__name__+"._cold_pair",cold):
+        outcomes = list(_forward_prefixes(entries, registry, select_registry=select))
+    assert [length for length,_ in outcomes] == list(range(5))
+    assert all(outcome[0] == "accepted" for _,outcome in outcomes)
+    assert cold_lengths[:2] == [0,3]
     assert facts._active_lattices() is None
 
 
@@ -845,6 +1228,8 @@ def test_seeded_admitted_and_refused_histories_match_full_rebuild(seed: int) -> 
             else:
                 refused[entry["kind"]] += 1
             _assert_private(state)
+            if step in {0, 45, 89}:
+                _assert_reference_serializer(state, registry)
     assert sum(admitted.values()) + sum(refused.values()) == 90
     assert sum(admitted.values()) > 0 and sum(refused.values()) > 0
     assert admitted["bundle-adoption"] and admitted["family-handover"]
