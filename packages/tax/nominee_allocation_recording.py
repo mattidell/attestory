@@ -58,6 +58,7 @@ from packages.kernel.act_log import ActLog
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.findings import FindingState
 from packages.kernel.schema_registry import SchemaRegistry
+from packages.tax._projection import advance_projection
 from packages.tax.report_statement_identity import (
     derive_reported_payer_entity_id,
     derive_reported_statement_entity_id,
@@ -549,7 +550,8 @@ def assert_nominee_allocation(
     validate_nominee_allocation_answers(answers)
 
     contents = log.read()
-    state = findings.project(contents.acts, registry)
+    before_state = findings.project(contents.acts, registry)
+    state = before_state
     revision = contents.revision
     _require_ordinary_language_allocation_evidence(state, evidence_id, answers)
 
@@ -625,7 +627,7 @@ def assert_nominee_allocation(
     # Return only once the durable log reprojects to the accepted state --
     # never the in-memory fold above, which is not evidence of persistence.
     contents_after = log.read()
-    state_after = findings.project(contents_after.acts, registry)
+    state_after = advance_projection(contents.acts, before_state, contents_after.acts, registry)
     return NomineeAllocationAssertionResult(
         state=state_after,
         entity_act=entity_act,
@@ -684,7 +686,8 @@ def retract_nominee_allocation(
     the act below; this helper adds only the fact-type guard.
     """
     contents = log.read()
-    state = findings.project(contents.acts, registry)
+    before_state = findings.project(contents.acts, registry)
+    state = before_state
     revision = contents.revision
 
     finding = state.findings.get(finding_id)
@@ -719,7 +722,7 @@ def retract_nominee_allocation(
     revision = log.append(retraction_act, expected_revision=revision)
 
     contents_after = log.read()
-    state_after = findings.project(contents_after.acts, registry)
+    state_after = advance_projection(contents.acts, before_state, contents_after.acts, registry)
     return NomineeAllocationRetractionResult(
         state=state_after, retraction_act=retraction_act, revision=revision
     )
