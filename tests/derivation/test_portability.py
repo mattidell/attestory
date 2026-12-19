@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from packages.derivation.loader import DerivationSchemas, load_canon
+from tests.derivation.frozen_reference_runner import attempt_orders
 from tests.support import demo_closure_authority
 from packages.derivation.reference_runner import run_reference
 from packages.derivation.runner import (
@@ -48,6 +49,12 @@ def _findings_blob(result: RunResult) -> str:
 def _blocked_blob(result: RunResult) -> str:
     return json.dumps(sorted(result.blocked, key=lambda b: b["artifact_id"]),
                       sort_keys=True, separators=(",", ":"))
+
+
+def _assert_reference_attempt_order_unchanged(case: unittest.TestCase, ctx: RunContext, schemas: DerivationSchemas) -> None:
+    """The reference runner attempts rules in the order it did before its memo."""
+    frozen, live = attempt_orders(ctx, schemas)
+    case.assertEqual(frozen, live)
 
 
 class PortabilityFixture(unittest.TestCase):
@@ -92,6 +99,7 @@ class ByteEqualityAcrossRunners(PortabilityFixture):
         reference = run_reference(ctx, self.schemas)
         self.assertEqual(_findings_blob(primary), _findings_blob(reference))
         self.assertEqual(_blocked_blob(primary), _blocked_blob(reference))
+        _assert_reference_attempt_order_unchanged(self, ctx, self.schemas)
 
     def test_full_chain_is_byte_identical(self) -> None:
         self._assert_portable(self.context())
@@ -173,6 +181,7 @@ class AttachmentSchedulingPortability(unittest.TestCase):
         reference = run_reference(ctx, self.schemas)
         self.assertEqual(_findings_blob(primary), _findings_blob(reference))
         self.assertEqual(_blocked_blob(primary), _blocked_blob(reference))
+        _assert_reference_attempt_order_unchanged(self, ctx, self.schemas)
         return primary, reference
 
     def test_synthetic_attachment_required_and_complete_is_byte_identical(self) -> None:
@@ -218,6 +227,7 @@ class DeletionAttribution(PortabilityFixture):
             InputFinding("rounding.convention", "half_up", "f.rounding", "input"),
             InputFinding("filing_status", "single", "f.filing", "choice"),
         ])
+        _assert_reference_attempt_order_unchanged(self, ctx, self.schemas)
         for result in (run(ctx, self.schemas), run_reference(ctx, self.schemas)):
             blocked = {b["artifact_id"]: b for b in result.blocked}
             self.assertIn(self.tax["id"], blocked)

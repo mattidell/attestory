@@ -18,35 +18,60 @@ would mean a scheduler is smuggling meaning the artifacts do not carry.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext, RunResult, _Run
 from packages.derivation.runner_parts.scheduling import demand_names, is_eligible
 from packages.derivation.shapes import is_attachment
 
+_NO_CUT = 1 << 30
 
-def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
+
+def run_reference(
+    ctx: RunContext, schemas: DerivationSchemas, *, on_attempt: Callable[[str], None] | None = None
+) -> RunResult:
+    """Run the demand-driven traversal; `on_attempt` hears each attempted rule id.
+
+    The callback exists so a test can compare the order in which rules are
+    attempted. Production passes nothing.
+    """
     state = _Run(ctx, schemas)
     producers: dict[str, list[dict[str, Any]]] = {}
     for rule in ctx.rules:
         producers.setdefault(rule["publishes"], []).append(rule)
 
-    resolving: set[str] = set()
+    # Symbols in progress, each with its depth on the demand stack.
+    resolving: dict[str, int] = {}
     # Eligibility reads only the run state, and only an attempt changes it.
     # A rule found ineligible stays ineligible until the next attempt, so it
     # is not asked again before then. Demand order is unchanged.
     attempts = 0
     ineligible_at: dict[str, int] = {}
+    # A symbol whose whole demand subtree was walked in one epoch without an
+    # attempt has every reachable producer already resolved or marked
+    # ineligible at that epoch, so walking it again before the next attempt
+    # can attempt nothing and change nothing. The walk must also not have been
+    # cut by the cycle guard at a symbol above it: a cut hides producers that
+    # a walk from another stack would reach. `lowest_cut` is the shallowest
+    # stack depth the current walk was cut at.
+    explored: dict[str, int] = {}
+    lowest_cut = _NO_CUT
 
     def resolve(symbol: str) -> None:
         """Ensure `symbol` is derived if any producer can fire from current state."""
-        nonlocal attempts
-        if symbol in state.symbols:
+        nonlocal attempts, lowest_cut
+        if symbol in state.symbols or explored.get(symbol) == attempts:
             return
-        if symbol in resolving:
-            return  # cyclic demand; the fixpoint pass below still terminates
-        resolving.add(symbol)
+        cut_at = resolving.get(symbol)
+        if cut_at is not None:
+            # cyclic demand; the fixpoint pass below still terminates
+            lowest_cut = min(lowest_cut, cut_at)
+            return
+        depth = len(resolving)
+        resolving[symbol] = depth
+        started_at = attempts
+        outer_cut, lowest_cut = lowest_cut, _NO_CUT
         for rule in producers.get(symbol, []):
             if rule["id"] in state.resolved:
                 continue
@@ -57,6 +82,8 @@ def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
             if ineligible_at.get(rule["id"]) == attempts:
                 continue
             if is_eligible(state, rule):
+                if on_attempt is not None:
+                    on_attempt(rule["id"])
                 if is_attachment(rule):
                     state.attempt_attachment(rule)
                 else:
@@ -66,7 +93,13 @@ def run_reference(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
                     break
             else:
                 ineligible_at[rule["id"]] = attempts
-        resolving.discard(symbol)
+        del resolving[symbol]
+        if lowest_cut >= depth:
+            if attempts == started_at:
+                explored[symbol] = attempts
+            lowest_cut = outer_cut
+        else:
+            lowest_cut = min(lowest_cut, outer_cut)
 
     # Demand every declared output. A second pass catches any rule made eligible
     # only after a sibling published (guarded exclusivity, late dependencies).
