@@ -31,7 +31,6 @@ from packages.derivation.evaluator import (
     Environment,
     EvalBlocked,
     PairedSourceRow,
-    SubjectResults,
     collect_decided_causes,
     categorical_domain_key,
     evaluate,
@@ -46,7 +45,6 @@ from packages.derivation.derived_enumeration import (
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.records import RecordStream, closing_record, start_run
 from packages.derivation.shapes import (
-    eager_adjustment_requires,
     has_adjustment_rows,
     has_conditional_parts,
     has_declared_shape,
@@ -58,7 +56,6 @@ from packages.derivation.source_authority import (
     audit_collect_authority,
     covered_flag_block,
     group_member_counts,
-    mapping_family_rows,
     resolve_closure_admissions,
 )
 from packages.derivation.runner_parts.records import (
@@ -85,9 +82,7 @@ from packages.derivation.runner_parts.helpers import (
     _expr_has_op,
     _later_arm_names,
     _selection_contract_failure,
-    _selection_pins_truthful,
     _declared_reads as _declared_reads,
-    _inert_selection_path,
     _activity_members,
     _content_id as _content_id,
     derived_finding_id as derived_finding_id,
@@ -95,10 +90,33 @@ from packages.derivation.runner_parts.helpers import (
     _sorted_pins as _sorted_pins,
     _refused_covered_families,
 )
+from packages.derivation.runner_parts.selection import (
+    _attempt_declared_line2b_selection,
+    _selection_plan,
+    selection_read_publishers,
+    _selection_requires,
+    _subject_results,
+    _selection_block,
+    _selection_env,
+    _selection_closure_causes,
+    _attempt_v13_selection,
+)
+from packages.derivation.runner_parts.scheduling import _requires, is_eligible
 
 
 class _Run:
     """Mutable per-run state, kept off the frozen public surface."""
+
+    # Existing tests and evidence probes call these methods on prepared runs.
+    # Selection blocking is also intercepted by the line 10 evidence census.
+    is_eligible = is_eligible
+    _requires = _requires
+    _selection_plan = _selection_plan
+    _selection_requires = staticmethod(_selection_requires)
+    _selection_env = _selection_env
+    _selection_closure_causes = _selection_closure_causes
+    _selection_block = _selection_block
+    _subject_results = _subject_results
 
     _live_sources: list[SourceFact]
     source_finding_versions: dict[str, str]
@@ -324,6 +342,18 @@ class _Run:
             declared_input_types=self.declared_input_types,
         )
 
+    def recorded_column_env(self, rule: dict[str, Any]) -> Environment:
+        from dataclasses import replace
+
+        env = self.env()
+        # An unconstrained column retains its recorded subtotal even when a
+        # covered-basis refusal prevents the sale from contributing to the
+        # tax line or attachment. Only the column may use that closure.
+        family = rule.get("recorded_column_family")
+        if isinstance(family, str) and family in self.recorded_column_admissions:
+            env = replace(env, closed_sets=env.closed_sets | {family})
+        return env
+
     def paired_sources(self) -> dict[str, tuple[PairedSourceRow, ...]]:
         """Current rows by fact-type id, keys only, for ``require_paired``."""
         return {name: tuple(rows) for name, rows in self._paired_source_rows.items()}
@@ -478,637 +508,6 @@ class _Run:
         pins = self.pins_for(rule, access)
         return [pin for pin in pins if pin["role"] not in _LEDGER_EXCLUDED_PIN_ROLES]
 
-    def _requires(self, rule: dict[str, Any]) -> list[str]:
-        """Ordinary rules declare `requires` directly; an attachment rule has
-        no such field - its eligibility gate is exactly the requirement
-        conditional's subtotal symbols (ADR-0036 decision 2), which are also
-        every itemization's tie-out line symbol in this milestone's content."""
-        if is_attachment(rule):
-            requirement = rule["requirement"]
-            # Threshold requirement: eligibility gates on its subtotal
-            # symbols. Categorical family_nonempty requirement (ADR-0053
-            # Decision 1) gates on nothing upfront - attempt_attachment
-            # reads closure/membership state directly and blocks honestly
-            # if the pinned family is unclosed.
-            symbols = list(requirement.get("subtotals", []))
-            if has_conditional_parts(rule):
-                # v12: a part that does not apply contributes nothing; a part whose
-                # condition is not yet readable waits only for the condition.
-                for part in rule["itemizations"]:
-                    status, detail = self._v12_part_status(part)
-                    if status == "applies":
-                        symbols.extend(self._v12_part_symbols(part))
-                    elif status == "unreadable" and part.get("applies_when") == "line_nonzero":
-                        symbols.append(part["tie_out"]["line_symbol"])
-            elif is_attachment(rule):
-                for part in rule["itemizations"]:
-                    symbols.append(part["tie_out"]["line_symbol"])
-                    symbols.extend(row_set["subtotal_symbol"] for row_set in part["row_sets"])
-                    if eager_adjustment_requires(rule):
-                        symbols.extend(
-                            row["subtotal_symbol"] for row in part["adjustment_rows"]
-                        )
-                        symbols.extend(part["tie_out"]["positive_subtotals"])
-                        symbols.extend(part["tie_out"]["adjustment_subtotals"])
-            # ADR-0066 / Track 2 Repair 4: the package compiler
-            # (`compile_validation_graph`) may have added a synthesized
-            # `<family>.member-validation` prerequisite to this attachment
-            # citizen's compiled `requires` - a field the attachment-rule
-            # schema itself does not declare, so it can only appear here as
-            # a post-compile in-memory addition. It must gate eligibility
-            # the same as any other rule's compiled prerequisite, or the
-            # synthesized edge is not load-bearing for attachment scheduling.
-            symbols.extend(
-                req for req in rule.get("requires", []) if req.endswith(".member-validation")
-            )
-            return sorted(set(symbols))
-        return list(rule["requires"])
-
-    def is_eligible(self, rule: dict[str, Any]) -> bool:
-        from packages.tax.pairing_consequences import (
-            aggregate_supportability_eligibility,
-            consequence_eligibility,
-            is_aggregate_supportability_rule,
-            is_current_year_subtotal_rule,
-            is_pairing_scoped_consequence_rule,
-            subtotal_eligibility,
-        )
-
-        if is_v13_selection_rule(rule):
-            return self._selection_eligible(rule)
-        if is_current_year_subtotal_rule(rule):
-            return subtotal_eligibility(self)
-        if is_aggregate_supportability_rule(rule):
-            return aggregate_supportability_eligibility(self)
-        if is_pairing_scoped_consequence_rule(rule):
-            return consequence_eligibility(self)
-        from packages.tax.nominee_consequences import (
-            declarative_top_level_is_neutral,
-            declared_line2b_selection_requires,
-            is_line2b_declared_selection_rule,
-            is_line2b_nominee_successor,
-            is_nominee_aggregate_rule,
-            is_nominee_reduction_rule,
-            line2b_effective_requires,
-        )
-        if is_line2b_declared_selection_rule(rule):
-            if not declarative_top_level_is_neutral(rule):
-                return False
-            return all(
-                req in self.symbols
-                for req in declared_line2b_selection_requires(self, rule)
-            )
-        if is_nominee_aggregate_rule(rule):
-            if not declarative_top_level_is_neutral(rule):
-                return False
-            return any(
-                is_nominee_reduction_rule(candidate)
-                and candidate["id"] in self.resolved
-                for candidate in self.ctx.rules
-            )
-        if is_line2b_nominee_successor(rule):
-            return all(req in self.symbols for req in line2b_effective_requires(self, rule))
-        if isinstance(rule.get("subject"), dict):
-            return self._subject_scheduling_eligible(rule)
-        return all(req in self.symbols for req in self._requires(rule))
-
-    def _subject_scheduling_predecessor_names(self, rule: dict[str, Any]) -> list[str]:
-        """ADR 0076 Part 1: names a declared-subject rule's eligibility waits on.
-
-        Every ``requires`` entry, plus this rule's own ``link_coverage.
-        reductions`` field when it declares one -- load-bearing for the
-        coverage operator (ADR 0075) but deliberately not a ``requires``
-        entry (ADR 0075's chain: "the reductions edge is load-bearing and is
-        not a `requires` entry").
-        """
-        from packages.derivation.package_validation import _iter_link_coverage_nodes
-
-        names = list(rule.get("requires", []))
-        for node in _iter_link_coverage_nodes(rule.get("value")):
-            reductions_name = node.get("reductions")
-            if (
-                isinstance(reductions_name, str)
-                and reductions_name
-                and reductions_name not in names
-            ):
-                names.append(reductions_name)
-        return names
-
-    def _subject_scheduling_eligible(self, rule: dict[str, Any]) -> bool:
-        """ADR 0076 Part 1: wait until every predecessor rule has resolved,
-        not until an unsuffixed symbol appears in ``self.symbols``.
-
-        A predecessor's keyed publication (``publishes|fact_id``) never
-        populates the unsuffixed name, so the ordinary ``requires``-against-
-        ``self.symbols`` test can never see it. If no rule in this run
-        publishes a given name, do not wait on it (the same posture
-        ``consequence_eligibility`` takes when its named predecessor is
-        absent from the package) -- traced as the don't-wait branch.
-        """
-        for name in self._subject_scheduling_predecessor_names(rule):
-            producer_ids = [r["id"] for r in self.ctx.rules if r.get("publishes") == name]
-            if not producer_ids:
-                continue
-            if not all(pid in self.resolved for pid in producer_ids):
-                return False
-        return True
-
-    def _attempt_declared_line2b_selection(self, rule: dict[str, Any]) -> str:
-        """Evaluate exactly the selected v9 path expression."""
-        from packages.tax.nominee_consequences import (
-            DECLARATIVE_TOP_LEVEL_INVALID,
-            SELECTION_PATH_ID_DUPLICATE,
-            declared_line2b_selection_plan,
-            declared_path_pin_contract_is_truthful,
-            declarative_top_level_is_neutral,
-            declared_selection_activity_pins,
-            selection_path_ids_are_unique,
-        )
-
-        def contract_block(missing: str) -> str:
-            self.record_named_block(
-                rule_id=rule["id"],
-                code=BLOCK_INVALID,
-                missing=[missing],
-                pins=_sorted_pins([
-                    {
-                        "role": rule.get("role", "computation"),
-                        "id": rule["id"],
-                        "version": rule["version"],
-                    },
-                    self.ctx.adoption_pin,
-                    *self.ctx.governance_pins,
-                ]),
-                symbol=rule.get("publishes"),
-            )
-            self.resolved.add(rule["id"])
-            return "blocked"
-
-        if not declarative_top_level_is_neutral(rule):
-            return contract_block(DECLARATIVE_TOP_LEVEL_INVALID)
-        if not selection_path_ids_are_unique(rule):
-            return contract_block(SELECTION_PATH_ID_DUPLICATE)
-
-        selection = rule.get("selection", {})
-        plan, declaration = declared_line2b_selection_plan(self, rule)
-        if plan == "conflict":
-            refusal = selection.get("refusal", {}) if isinstance(selection, dict) else {}
-            code = refusal.get("code", "DEPENDENCY_INVALID")
-            missing = list(refusal.get("missing", [
-                "legacy-and-derived-nominee-both-present"
-            ]))
-            pins = [
-                {
-                    "role": rule.get("role", "computation"),
-                    "id": rule["id"],
-                    "version": rule["version"],
-                },
-                self.ctx.adoption_pin,
-                *self.ctx.governance_pins,
-                *declared_selection_activity_pins(self, rule),
-            ]
-            self.record_named_block(
-                rule_id=rule["id"],
-                code=code,
-                missing=missing,
-                pins=_sorted_pins(pins),
-                symbol=rule.get("publishes"),
-            )
-            self.resolved.add(rule["id"])
-            return "blocked"
-
-        if not isinstance(declaration, dict) or not declared_path_pin_contract_is_truthful(declaration):
-            return contract_block("selection-path-pin-contract-invalid")
-
-        required = list(rule.get("requires", [])) + list(
-            declaration.get("requires", [])
-        )
-        missing = [req for req in required if req not in self.symbols]
-        if missing:
-            pins = [
-                {
-                    "role": rule.get("role", "computation"),
-                    "id": rule["id"],
-                    "version": rule["version"],
-                },
-                self.ctx.adoption_pin,
-                *self.ctx.governance_pins,
-            ]
-            self.record_named_block(
-                rule_id=rule["id"],
-                code="DEPENDENCY_ABSENT",
-                missing=missing,
-                pins=_sorted_pins(pins),
-                symbol=rule.get("publishes"),
-            )
-            self.resolved.add(rule["id"])
-            return "blocked"
-
-        symbol = rule["publishes"]
-        if symbol in self.symbols:
-            winner = self.symbol_publisher.get(symbol)
-            row: dict[str, Any] = {
-                "artifact_id": rule["id"],
-                "disposition": "inapplicable",
-                "pins": [],
-            }
-            if winner:
-                row["superseded_by"] = {
-                    "role": "package",
-                    "id": winner["id"],
-                    "version": winner["version"],
-                }
-            self.dispositions.append(row)
-            self.resolved.add(rule["id"])
-            return "inapplicable"
-
-        access = AccessLog()
-        try:
-            guard = evaluate(declaration["when"], self.env(), access)
-        except EvalBlocked as exc:
-            self._record_blocked(rule, access, exc.category, exc.missing)
-            return "blocked"
-        if not guard:
-            self.dispositions.append({
-                "artifact_id": rule["id"],
-                "disposition": "inapplicable",
-                "guard_result": False,
-                "pins": self.ledger_pins_for(rule, access),
-            })
-            self.resolved.add(rule["id"])
-            return "inapplicable"
-
-        try:
-            value = evaluate(declaration["value"], self.env(), access)
-        except EvalBlocked as exc:
-            self._record_blocked(rule, access, exc.category, exc.missing)
-            return "blocked"
-
-        pins = self.pins_for(rule, access)
-        body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
-        finding = {
-            "schema": "derived-finding.v1",
-            "id": _content_id("finding:derived:", body),
-            "symbol": symbol,
-            "value": body["value"],
-            "version": "v1",
-            "pins": pins,
-        }
-        act = {"run_id": self.ctx.run_id, "finding": finding}
-        self.schemas.validate_declared(finding)
-        self.publications.append(Publication(act=act, finding=finding))
-        self.symbol_publisher[symbol] = rule
-        self.dispositions.append({
-            "artifact_id": rule["id"],
-            "disposition": "published",
-            "pins": self.ledger_pins_for(rule, access),
-            "finding_id": finding["id"],
-            "act_id": _content_id("act:publication:", act),
-            "symbol": symbol,
-        })
-        self.symbols[symbol] = value
-        if access.result_fact_type is not None:
-            self.symbol_result_fact_types[symbol] = access.result_fact_type
-        self.symbol_pin[symbol] = (finding["id"], "v1", "input", "assertion")
-        self.resolved.add(rule["id"])
-        return "published"
-
-    # ------------------------------------------------------------------
-    # ADR 0077 Parts 3 and 4: v13 presence selection with same-run reads.
-    # ------------------------------------------------------------------
-
-    def _derived_activity_publishers(self, fact_type_id: str) -> list[str]:
-        return [
-            candidate["id"] for candidate in self.ctx.rules
-            if candidate.get("publishes") == fact_type_id
-        ]
-
-    def _selection_activity_decided(self, rule: dict[str, Any]) -> bool:
-        """A derived activity is decided only once its publishers resolved."""
-        selection = rule.get("selection") or {}
-        for path in selection.get("paths") or []:
-            kind, members = _activity_members(path.get("activity") if isinstance(path, dict) else None)
-            if kind != "derived_activity":
-                continue
-            for member in members:
-                if not all(pid in self.resolved for pid in self._derived_activity_publishers(member)):
-                    return False
-        return True
-
-    def _selection_path_active(self, path: dict[str, Any]) -> bool:
-        kind, members = _activity_members(path.get("activity"))
-        if kind == "source_nonempty":
-            return any(self.current_source_fids.get(member) for member in members)
-        if kind == "derived_activity":
-            return any(
-                derived_activity_present(
-                    publications=self.publications,
-                    dispositions=self.dispositions,
-                    fact_type_id=member,
-                )
-                for member in members
-            )
-        return False
-
-    def _selection_active_paths(self, rule: dict[str, Any]) -> list[dict[str, Any]]:
-        selection = rule.get("selection") or {}
-        return [
-            path for path in selection.get("paths") or []
-            if isinstance(path, dict) and self._selection_path_active(path)
-        ]
-
-    def _selection_plan(self, rule: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-        """``conflict``, ``path`` or ``default``, decided from activity alone."""
-        selection = rule.get("selection") or {}
-        active = self._selection_active_paths(rule)
-        if len(active) > 1:
-            refusal = selection.get("refusal")
-            return "conflict", refusal if isinstance(refusal, dict) else {}
-        if active:
-            return "path", active[0]
-        default = selection.get("default")
-        return "default", default if isinstance(default, dict) else {}
-
-    def _selection_activity_pins(self, rule: dict[str, Any]) -> list[dict[str, Any]]:
-        """The current source findings that made each active path true."""
-        pins: list[dict[str, Any]] = []
-        for path in self._selection_active_paths(rule):
-            kind, members = _activity_members(path.get("activity"))
-            if kind == "source_nonempty":
-                for member in members:
-                    for finding_id in self.current_source_fids.get(member, []):
-                        pins.append({"role": "input", "id": finding_id, "version": self.source_finding_version(finding_id), "origin": "assertion"})
-            elif kind == "derived_activity":
-                for member in members:
-                    for finding in enumerate_published_findings(self.publications, member):
-                        if isinstance(finding.get("id"), str):
-                            pins.append({
-                                "role": "input", "id": finding["id"],
-                                "version": str(finding.get("version", "v1")), "origin": "assertion",
-                            })
-        return pins
-
-    def selection_read_publishers(self, declaration: dict[str, Any]) -> list[dict[str, Any]]:
-        """Every rule publishing a symbol the declaration reads."""
-        symbols = {read["symbol"] for read in _declared_reads(declaration)}
-        return [candidate for candidate in self.ctx.rules if candidate.get("publishes") in symbols]
-
-    @staticmethod
-    def _selection_requires(rule: dict[str, Any], plan: str, declaration: dict[str, Any]) -> list[str]:
-        validation = rule.get("validation_requires", ())
-        if plan == "default" and rule.get("validation_on_default") is False:
-            validation = ()
-        return [*validation, *(declaration.get("requires") or [])]
-
-    def _selection_eligible(self, rule: dict[str, Any]) -> bool:
-        """Part 3 "Runtime": wait only for the selected declaration.
-
-        A contract failure or a conflict is eligible at once and waits for
-        nothing. A selected path or the default waits until each ordinary
-        ``requires`` name is a symbol and each publisher of a symbol it
-        declares in ``reads_subject_results`` has resolved. A blocked
-        publisher is resolved. The other path's publishers are not a wait.
-        """
-        if _selection_contract_failure(rule) is not None:
-            return True
-        if not self._selection_activity_decided(rule):
-            return False
-        plan, declaration = self._selection_plan(rule)
-        if plan == "conflict":
-            return True
-        if not all(req in self.symbols for req in self._selection_requires(rule, plan, declaration)):
-            return False
-        return all(
-            publisher["id"] in self.resolved
-            for publisher in self.selection_read_publishers(declaration)
-        )
-
-    def demand_names(self, rule: dict[str, Any]) -> list[str]:
-        """Names a demand-driven scheduler resolves before trying ``rule``."""
-        if not is_v13_selection_rule(rule) or _selection_contract_failure(rule) is not None:
-            return self._requires(rule)
-        if not self._selection_activity_decided(rule):
-            names: list[str] = []
-            for path in (rule.get("selection") or {}).get("paths") or []:
-                kind, members = _activity_members(path.get("activity") if isinstance(path, dict) else None)
-                if kind == "derived_activity":
-                    names.extend(members)
-            return names
-        plan, declaration = self._selection_plan(rule)
-        if plan == "conflict":
-            return []
-        return [
-            *self._selection_requires(rule, plan, declaration),
-            *(read["symbol"] for read in _declared_reads(declaration)),
-        ]
-
-    def _subject_results(self, read: dict[str, Any]) -> SubjectResults:
-        """The entries one declared symbol exposes, one per current subject.
-
-        An entry is the keyed publication ``symbol|subject fact id`` or the
-        block that per-subject rule recorded for that subject. A block is a
-        result. A subject with neither, or with more than one, is uncovered.
-        """
-        symbol = read["symbol"]
-        subject_type = read["subject"]["id"]
-        publisher_ids = {
-            candidate["id"] for candidate in self.ctx.rules if candidate.get("publishes") == symbol
-        }
-        subjects = sorted({
-            source.fact_id or source.finding_id
-            for source in self.live_sources
-            if source.name == subject_type
-        })
-        published: dict[str, list[tuple[str, str, str]]] = {}
-        for publication in self.publications:
-            keyed = publication.finding.get("symbol")
-            if not isinstance(keyed, str) or not keyed.startswith(symbol + "|"):
-                continue
-            published.setdefault(keyed[len(symbol) + 1:], []).append((
-                str(publication.finding["id"]),
-                str(publication.finding.get("version", "v1")),
-                _value_str(publication.finding.get("value")),
-            ))
-        blocked_count: dict[str, int] = {}
-        for row in self.blocked:
-            subject_fact_id = row.get("subject_fact_id")
-            if row.get("artifact_id") in publisher_ids and isinstance(subject_fact_id, str):
-                blocked_count[subject_fact_id] = blocked_count.get(subject_fact_id, 0) + 1
-        uncovered: list[str] = []
-        blocked: list[str] = []
-        values: list[tuple[str, str, str]] = []
-        for subject in subjects:
-            found = published.get(subject, [])
-            blocks = blocked_count.get(subject, 0)
-            if len(found) + blocks != 1:
-                uncovered.append(subject)
-            elif blocks:
-                blocked.append(subject)
-            else:
-                values.append(found[0])
-        return SubjectResults(uncovered=tuple(uncovered), blocked=tuple(blocked), published=tuple(values))
-
-    def _selection_block(self, rule: dict[str, Any], *, code: str, missing: list[str],
-                         extra_pins: list[dict[str, Any]] | None = None,
-                         explanation_causes: Sequence[str] = ()) -> str:
-        self.record_named_block(
-            rule_id=rule["id"],
-            code=code,
-            missing=missing,
-            pins=_sorted_pins([
-                {"role": rule.get("role", "computation"), "id": rule["id"], "version": rule["version"]},
-                self.ctx.adoption_pin,
-                *self.ctx.governance_pins,
-                *(extra_pins or []),
-            ]),
-            symbol=rule.get("publishes"),
-            explanation_causes=explanation_causes,
-        )
-        self.resolved.add(rule["id"])
-        return "blocked"
-
-    def _selection_env(self, rule: dict[str, Any], declaration: dict[str, Any]) -> Environment:
-        from dataclasses import replace
-
-        env = self.env()
-        # An unconstrained column retains its recorded subtotal even when a
-        # covered-basis refusal prevents the sale from contributing to the
-        # tax line or attachment. Only the column may use that closure.
-        family = rule.get("recorded_column_family")
-        if isinstance(family, str) and family in self.recorded_column_admissions:
-            env = replace(env, closed_sets=env.closed_sets | {family})
-        return replace(
-            env,
-            subject_results={read["symbol"]: self._subject_results(read) for read in _declared_reads(declaration)},
-        )
-
-    def _selection_declaration_causes(self, rule: dict[str, Any], declaration: dict[str, Any]) -> list[str]:
-        """Causes one declaration reaches: its ``when``, and its ``value`` once the guard settles true."""
-        env = self._selection_env(rule, declaration)
-        guard = collect_decided_causes(declaration.get("when", True), env)
-        names = list(guard.names)
-        if guard.state == "value" and guard.value:
-            names.extend(collect_decided_causes(declaration["value"], env).names)
-        return names
-
-    def _selection_closure_causes(self, rule: dict[str, Any], declaration: dict[str, Any]) -> list[str]:
-        # An unanswered binding of a selector's own fact type can add a
-        # source, and derived activity can change even after its publisher
-        # has resolved in the current run.
-        unanswered_types = {
-            fact_type for symbol, (fact_type, _) in self.declared_input_types.items()
-            if symbol not in self.symbols
-        }
-        activities = [_activity_members(path.get("activity")) for path in rule["selection"]["paths"]]
-        if any(kind != "source_nonempty" or unanswered_types.intersection(members)
-               for kind, members in activities):
-            return []
-        names = self._selection_declaration_causes(rule, declaration)
-        if declaration is rule["selection"].get("default"):
-            # An answer can record a path's member source (a scope answer,
-            # or a closure answered by adding a member), moving the rule
-            # off its default. The runner cannot tell which sources an
-            # answer can create, so a default names only what every path
-            # also reaches. The one exception is an inert path, which
-            # only refuses: it is never a route that makes a cause moot.
-            for path in rule["selection"]["paths"]:
-                if _inert_selection_path(path):
-                    continue
-                reached = set(self._selection_declaration_causes(rule, path))
-                names = [name for name in names if name in reached]
-        # Only mapped closure questions can safely extend a question walk.
-        # A derived marker without a mapped question can end the whole walk.
-        question_families = {
-            row["family"]["id"]
-            for mapping in self.ctx.closure_mappings if mapping.get("closure_question")
-            for row in mapping_family_rows(mapping)
-        }
-        return [name for name in dict.fromkeys(names) if name in question_families]
-
-    def _attempt_v13_selection(self, rule: dict[str, Any]) -> str:
-        """ADR 0077 Part 4 "Runtime": evaluate exactly the selected declaration."""
-        failure = _selection_contract_failure(rule)
-        if failure is not None:
-            return self._selection_block(rule, code=BLOCK_INVALID, missing=[failure])
-
-        plan, declaration = self._selection_plan(rule)
-        if plan == "conflict":
-            # No path value is evaluated and no path's publishers are read.
-            return self._selection_block(
-                rule,
-                code=str(declaration.get("code") or BLOCK_INVALID),
-                missing=[str(item) for item in declaration.get("missing") or []],
-                extra_pins=self._selection_activity_pins(rule),
-            )
-        if not _selection_pins_truthful(declaration):
-            return self._selection_block(rule, code=BLOCK_INVALID, missing=[SELECTION_PATH_PIN_CONTRACT_INVALID])
-
-        missing = [req for req in self._selection_requires(rule, plan, declaration) if req not in self.symbols]
-        if missing:
-            causes = self._selection_closure_causes(rule, declaration)
-            return self._selection_block(rule, code=BLOCK_ABSENT, missing=missing, explanation_causes=causes)
-
-        symbol = rule["publishes"]
-        if symbol in self.symbols:
-            winner = self.symbol_publisher.get(symbol)
-            row: dict[str, Any] = {"artifact_id": rule["id"], "disposition": "inapplicable", "pins": []}
-            if winner:
-                row["superseded_by"] = {"role": "package", "id": winner["id"], "version": winner["version"]}
-            self.dispositions.append(row)
-            self.resolved.add(rule["id"])
-            return "inapplicable"
-
-        env = self._selection_env(rule, declaration)
-        access = AccessLog()
-        try:
-            guard = evaluate(declaration.get("when", True), env, access)
-            if not guard:
-                self.dispositions.append({
-                    "artifact_id": rule["id"],
-                    "disposition": "inapplicable",
-                    "guard_result": False,
-                    "pins": self.ledger_pins_for(rule, access),
-                })
-                self.resolved.add(rule["id"])
-                return "inapplicable"
-            value = evaluate(declaration["value"], env, access)
-        except EvalBlocked as exc:
-            self._record_blocked(rule, access, exc.category, [str(item) for item in exc.missing])
-            return "blocked"
-
-        pins = self.pins_for(rule, access)
-        carries_derived = any(pin.get("origin") == "derived" for pin in pins)
-        schema_ver = "v1"
-        body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
-        finding = {
-            "schema": f"derived-finding.{schema_ver}",
-            "id": derived_finding_id(body),
-            "symbol": symbol,
-            "value": body["value"],
-            "version": schema_ver,
-            "pins": pins,
-        }
-        act = {"run_id": self.ctx.run_id, "finding": finding}
-        self.schemas.validate_declared(finding)
-        self.publications.append(Publication(act=act, finding=finding))
-        self.symbol_publisher[symbol] = rule
-        self.dispositions.append({
-            "artifact_id": rule["id"],
-            "disposition": "published",
-            "pins": self.ledger_pins_for(rule, access),
-            "finding_id": finding["id"],
-            "act_id": _content_id("act:publication:", act),
-            "symbol": symbol,
-        })
-        self.symbols[symbol] = value
-        if access.result_fact_type is not None:
-            self.symbol_result_fact_types[symbol] = access.result_fact_type
-        # A downstream ref keeps the pin an ordinary derived symbol has; it
-        # does not itself carry the derived entry pin.
-        self.symbol_pin[symbol] = (finding["id"], schema_ver, "input", "assertion")
-        self.resolved.add(rule["id"])
-        return "published"
-
     def attempt(self, rule: dict[str, Any]) -> str:
         """Fire one eligible rule, recording its outcome. Returns the outcome.
 
@@ -1154,7 +553,7 @@ class _Run:
             "selection" in rule or "aggregation" in rule
         ):
             if is_line2b_declared_selection_rule(rule):
-                return self._attempt_declared_line2b_selection(rule)
+                return _attempt_declared_line2b_selection(self, rule)
             # A copied v9 declarative shape is schema-valid but deliberately
             # has no generic runtime binding path.
             self.record_named_block(
@@ -1176,7 +575,7 @@ class _Run:
             return "blocked"
 
         if is_v13_selection_rule(rule):
-            return self._attempt_v13_selection(rule)
+            return _attempt_v13_selection(self, rule)
         if _never_ordinary(rule):
             # Guard: no other shape may reach ``rule["value"]`` below.
             return self._selection_block(rule, code=BLOCK_INVALID, missing=[SELECTION_TOP_LEVEL_INVALID])
@@ -2774,7 +2173,7 @@ class _Run:
                                     self._finalize_publisher(candidate)
                     plan, declaration = self._selection_plan(rule)
                     if plan != "conflict":
-                        for publisher in self.selection_read_publishers(declaration):
+                        for publisher in selection_read_publishers(self, declaration):
                             if publisher["id"] not in self.resolved:
                                 self._finalize_publisher(publisher)
                 self.attempt(rule)
@@ -2963,19 +2362,19 @@ def _execute(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
     )
     for nominee_rule in ctx.rules:
         if is_nominee_reduction_rule(nominee_rule):
-            if nominee_rule["id"] not in state.resolved and state.is_eligible(nominee_rule):
+            if nominee_rule["id"] not in state.resolved and is_eligible(state, nominee_rule):
                 state.attempt(nominee_rule)
             break
     for aggregate_rule in ctx.rules:
         if is_nominee_aggregate_rule(aggregate_rule):
-            if aggregate_rule["id"] not in state.resolved and state.is_eligible(aggregate_rule):
+            if aggregate_rule["id"] not in state.resolved and is_eligible(state, aggregate_rule):
                 state.attempt(aggregate_rule)
             break
     progress = True
     while progress:
         progress = False
         for rule in ctx.rules:
-            if rule["id"] in state.resolved or not state.is_eligible(rule):
+            if rule["id"] in state.resolved or not is_eligible(state, rule):
                 continue
             if is_attachment(rule):
                 state.attempt_attachment(rule)
