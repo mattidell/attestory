@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import unittest
 from copy import deepcopy
-from packages.derivation.package_validation import _iter_parameter_and_table_refs, _rule_expression_nodes
+from packages.derivation.validation.expressions import _rule_expression_nodes
+from packages.derivation.validation.walkers import _iter_parameter_and_table_refs
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import package_instance_checksum, validate_package
 

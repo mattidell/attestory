@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 
 from packages.derivation import marshal, package_validation as pv
+from packages.derivation.validation import expressions, selection as selection_checks, walkers
 from packages.derivation.rule_ast import (
     NODE_TYPES,
     ParsedAttachmentRule,
@@ -183,7 +184,7 @@ def test_wrong_schema_raises() -> None:
 
 
 def _walk_union(raw: dict[str, Any], walker: Any) -> list[Any]:
-    return [item for expression in pv._rule_expression_nodes(raw) for item in walker(expression)]
+    return [item for expression in expressions._rule_expression_nodes(raw) for item in walker(expression)]
 
 
 def test_rule_symbol_sets_match_the_walkers() -> None:
@@ -192,7 +193,7 @@ def test_rule_symbol_sets_match_the_walkers() -> None:
         label = _label(raw)
         facts = parsed.facts
 
-        refs = _walk_union(raw, pv._iter_ref_names)
+        refs = _walk_union(raw, walkers._iter_ref_names)
         assert parsed.referenced_symbols == set(refs), label
         # The walker revisits a selection arm through the block and again through
         # the arm, so only the sets are comparable here; per-root tests below
@@ -204,26 +205,26 @@ def test_rule_symbol_sets_match_the_walkers() -> None:
         }
         assert parsed.referenced_symbols == marshal_refs, label
 
-        assert parsed.source_sets == set(_walk_union(raw, pv._iter_source_sets)), label
+        assert parsed.source_sets == set(_walk_union(raw, walkers._iter_source_sets)), label
         # Sorted: the typed pass visits node fields in declaration order, the
         # walker in JSON key order. Repeats are kept, so lengths and counts match.
         assert _sorted(parsed.required_symbols) == _sorted(marshal._rule_required_symbols(raw)), label
         assert parsed.requires == tuple(raw.get("requires", [])), label
 
-        assert facts.collect_source_sets == set(_walk_union(raw, pv._iter_collect_source_sets)), label
+        assert facts.collect_source_sets == set(_walk_union(raw, walkers._iter_collect_source_sets)), label
         assert facts.require_closed_source_sets == set(
-            _walk_union(raw, pv._iter_require_closed_source_sets)), label
-        assert facts.bound_source_names == set(_walk_union(raw, pv._iter_bound_source_names)), label
+            _walk_union(raw, walkers._iter_require_closed_source_sets)), label
+        assert facts.bound_source_names == set(_walk_union(raw, walkers._iter_bound_source_names)), label
         assert facts.parameter_and_table_ids == set(
-            _walk_union(raw, pv._iter_parameter_and_table_refs)), label
-        assert facts.cds_member_names == set(_walk_union(raw, pv._iter_cds_member_names)), label
+            _walk_union(raw, walkers._iter_parameter_and_table_refs)), label
+        assert facts.cds_member_names == set(_walk_union(raw, expressions._iter_cds_member_names)), label
         assert facts.category_literal_fact_types == set(
-            _walk_union(raw, pv._iter_category_literal_fact_types)), label
+            _walk_union(raw, expressions._iter_category_literal_fact_types)), label
         assert facts.category_literal_pins == set(
-            _walk_union(raw, pv._iter_category_literal_fact_type_pins)), label
-        assert facts.ref_field_bindings == set(_walk_union(raw, pv._iter_ref_field_bindings)), label
-        assert facts.ops & pv._BOUNDED_SELECTION_DYNAMIC_OPS == set(
-            _walk_union(raw, pv._iter_bounded_selection_dynamic_ops)), label
+            _walk_union(raw, expressions._iter_category_literal_fact_type_pins)), label
+        assert facts.ref_field_bindings == set(_walk_union(raw, expressions._iter_ref_field_bindings)), label
+        assert facts.ops & expressions._BOUNDED_SELECTION_DYNAMIC_OPS == set(
+            _walk_union(raw, expressions._iter_bounded_selection_dynamic_ops)), label
 
 
 def test_rule_node_sets_match_the_walkers() -> None:
@@ -231,7 +232,7 @@ def test_rule_node_sets_match_the_walkers() -> None:
         facts = parse_rule(raw).facts
         label = _label(raw)
         assert {(c.name, c.source_set) for c in facts.collect_exprs} == {
-            (n["name"], n["source_set"]) for n in _walk_union(raw, pv._iter_collect_exprs)}, label
+            (n["name"], n["source_set"]) for n in _walk_union(raw, walkers._iter_collect_exprs)}, label
         assert {
             (n.links, n.reductions, n.empty_parameter.id, n.empty_parameter.version)
             for n in facts.link_coverage_nodes
@@ -240,12 +241,12 @@ def test_rule_node_sets_match_the_walkers() -> None:
              n["empty"]["parameter"]["version"])
             for n in _walk_union(raw, pv._iter_link_coverage_nodes)}, label
         assert {n.links for n in facts.link_count_nodes} == {
-            n["links"] for n in _walk_union(raw, pv._iter_link_count_nodes)}, label
+            n["links"] for n in _walk_union(raw, walkers._iter_link_count_nodes)}, label
         assert {(n.fact_type, n.key) for n in facts.shared_key_count_nodes} == {
-            (n["fact_type"], n["key"]) for n in _walk_union(raw, pv._iter_shared_key_count_nodes)}, label
+            (n["fact_type"], n["key"]) for n in _walk_union(raw, walkers._iter_shared_key_count_nodes)}, label
         assert {(n.key, n.withholding, n.income) for n in facts.require_paired_nodes} == {
             (n["key"], n["withholding"], tuple(n["income"]))
-            for n in _walk_union(raw, pv._iter_require_paired_nodes)}, label
+            for n in _walk_union(raw, walkers._iter_require_paired_nodes)}, label
 
 
 def test_when_and_value_facts_are_per_root() -> None:
@@ -253,12 +254,12 @@ def test_when_and_value_facts_are_per_root() -> None:
         parsed = parse_rule(raw)
         label = _label(raw)
         for root, facts in ((raw.get("when"), parsed.when_facts), (raw.get("value"), parsed.value_facts)):
-            assert facts.ref_names == set(pv._iter_ref_names(root)), label
-            assert facts.source_sets == set(pv._iter_source_sets(root)), label
+            assert facts.ref_names == set(walkers._iter_ref_names(root)), label
+            assert facts.source_sets == set(walkers._iter_source_sets(root)), label
             assert len(facts.link_coverage_nodes) == len(list(pv._iter_link_coverage_nodes(root))), label
-            assert len(facts.link_count_nodes) == len(list(pv._iter_link_count_nodes(root))), label
-            assert facts.ops & pv._BOUNDED_SELECTION_DYNAMIC_OPS == set(
-                pv._iter_bounded_selection_dynamic_ops(root)), label
+            assert len(facts.link_count_nodes) == len(list(walkers._iter_link_count_nodes(root))), label
+            assert facts.ops & expressions._BOUNDED_SELECTION_DYNAMIC_OPS == set(
+                expressions._iter_bounded_selection_dynamic_ops(root)), label
 
 
 def test_selection_arms_match_the_walkers() -> None:
@@ -275,17 +276,17 @@ def test_selection_arms_match_the_walkers() -> None:
         for arm in arms:
             saw_arm = True
             assert arm.requires == tuple(arm.raw.get("requires", [])), label
-            assert arm.when_facts.ref_names == set(pv._iter_ref_names(arm.raw.get("when"))), label
-            assert arm.value_facts.ref_names == set(pv._iter_ref_names(arm.raw.get("value"))), label
+            assert arm.when_facts.ref_names == set(walkers._iter_ref_names(arm.raw.get("when"))), label
+            assert arm.value_facts.ref_names == set(walkers._iter_ref_names(arm.raw.get("value"))), label
             for root, facts in ((arm.raw.get("when"), arm.when_facts), (arm.raw.get("value"), arm.value_facts)):
-                assert facts.parameter_and_table_ids == set(pv._iter_parameter_and_table_refs(root)), label
-                assert facts.bound_source_names == set(pv._iter_bound_source_names(root)), label
-                assert facts.collect_source_sets == set(pv._iter_collect_source_sets(root)), label
+                assert facts.parameter_and_table_ids == set(walkers._iter_parameter_and_table_refs(root)), label
+                assert facts.bound_source_names == set(walkers._iter_bound_source_names(root)), label
+                assert facts.collect_source_sets == set(walkers._iter_collect_source_sets(root)), label
                 assert facts.require_closed_source_sets == set(
-                    pv._iter_require_closed_source_sets(root)), label
-                assert facts.ops & pv._BOUNDED_SELECTION_DYNAMIC_OPS == set(
-                    pv._iter_bounded_selection_dynamic_ops(root)), label
-        assert selection.source_sets == set(pv._iter_source_sets(selection.raw)), label
+                    walkers._iter_require_closed_source_sets(root)), label
+                assert facts.ops & expressions._BOUNDED_SELECTION_DYNAMIC_OPS == set(
+                    expressions._iter_bounded_selection_dynamic_ops(root)), label
+        assert selection.source_sets == set(walkers._iter_source_sets(selection.raw)), label
     assert saw_arm
 
 
@@ -307,7 +308,7 @@ def test_selection_dependency_names_match_the_walker() -> None:
             )
             for satisfied in (frozenset(), collects):
                 assert Counter(selection_dependency_names(node_root, counts, satisfied)) == Counter(
-                    pv._iter_selection_dependency_names(dict_root, counts, satisfied)), label
+                    selection_checks._iter_selection_dependency_names(dict_root, counts, satisfied)), label
 
 
 def parse_expr_nodes(root: Any) -> list[Any]:
@@ -320,15 +321,15 @@ def test_string_literals_match_the_walker() -> None:
     claims = 0
     for raw in RULES:
         parsed = parse_rule(raw)
-        walked = set(_walk_union(raw, pv._iter_string_literals))
+        walked = set(_walk_union(raw, walkers._iter_string_literals))
         assert parsed.string_literals == walked, _label(raw)
         for root, facts in ((raw.get("when"), parsed.when_facts), (raw.get("value"), parsed.value_facts)):
-            assert facts.string_literals == set(pv._iter_string_literals(root)), _label(raw)
-        claims += pv._PLAIN_CASE_SUPPORTED in parsed.string_literals
+            assert facts.string_literals == set(walkers._iter_string_literals(root)), _label(raw)
+        claims += walkers._PLAIN_CASE_SUPPORTED in parsed.string_literals
     assert claims, "no core rule publishes plain-case-supported"
     # A ref that merely names it still trips the walker's guard, so it trips this.
-    assert pv._PLAIN_CASE_SUPPORTED in expr_facts(
-        [parse_expr({"op": "ref", "name": pv._PLAIN_CASE_SUPPORTED})]).string_literals
+    assert walkers._PLAIN_CASE_SUPPORTED in expr_facts(
+        [parse_expr({"op": "ref", "name": walkers._PLAIN_CASE_SUPPORTED})]).string_literals
 
 
 def test_selection_declarations_match_the_closure_helpers() -> None:
@@ -381,13 +382,13 @@ def test_attachments_match_the_walkers() -> None:
         label = _label(raw)
         assert isinstance(parsed, ParsedAttachmentRule)
         assert parsed.source_sets == {
-            family for item in raw["itemizations"] for family in pv._iter_source_sets(item)
+            family for item in raw["itemizations"] for family in walkers._iter_source_sets(item)
         }, label
         assert _sorted(parsed.required_symbols) == _sorted(marshal._rule_required_symbols(raw)), label
-        assert parsed.referenced_symbols == set(pv._iter_ref_names(raw)) == set(), label
+        assert parsed.referenced_symbols == set(walkers._iter_ref_names(raw)) == set(), label
         assert [i.raw for i in parsed.itemizations] == raw["itemizations"], label
         for item in parsed.itemizations:
-            assert item.source_sets == set(pv._iter_source_sets(item.raw)), label
+            assert item.source_sets == set(walkers._iter_source_sets(item.raw)), label
             raw_ops = Counter(_ops_in(item.raw))
             assert Counter(source.op for source in item.row_sources) == raw_ops, label
 

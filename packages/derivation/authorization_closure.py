@@ -29,6 +29,9 @@ from packages.derivation.package_validation import (
     CITATION_NAME_SCHEMAS,
     FAMILY_BLOCK_EXPLANATION_SCHEMAS,
     INPUT_QUESTION_SCHEMAS,
+)
+from packages.derivation.validation.expressions import _rule_expression_nodes
+from packages.derivation.validation.walkers import (
     _citation_name_fact_members,
     _exact_pin_key,
     _iter_bound_source_names,
@@ -40,7 +43,8 @@ from packages.derivation.package_validation import (
     _iter_require_paired_nodes,
     _iter_shared_key_count_nodes,
     _require_paired_names,
-    _rule_expression_nodes,
+)
+from packages.derivation.validation.selection import (
     selection_activity_fact_pins,
     subject_result_read_symbols,
     v13_selection_declarations,

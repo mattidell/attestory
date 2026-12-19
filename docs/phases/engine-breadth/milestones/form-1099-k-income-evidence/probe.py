@@ -28,7 +28,7 @@ sys.path.insert(0, str(REPO))
 
 from packages.derivation.live import live_coordinate_run  # noqa: E402
 from packages.derivation.live_workspace import WorkspaceCapability  # noqa: E402
-from packages.derivation.package_validation import (  # noqa: E402
+from packages.derivation.validation.selection import (  # noqa: E402
     _iter_selection_dependency_names,
 )
 from packages.kernel.facts import fact_id_for  # noqa: E402
