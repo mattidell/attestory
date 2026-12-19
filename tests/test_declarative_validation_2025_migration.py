@@ -395,7 +395,7 @@ class DomainCodeInventory(unittest.TestCase):
                 self.assertNotIn(symbol, text, rel)
         marshal = (REPO / "packages/derivation/marshal.py").read_text()
         self.assertNotIn("Form 8949 row guards", marshal)
-        self.assertIn("LINE_1A_8A_PINS_COVERED_W", (REPO / "packages/derivation/package_validation.py").read_text())
+        self.assertIn("LINE_1A_8A_PINS_COVERED_W", (REPO / "packages/derivation/validation/passes_members.py").read_text())
 
 
 class TaxRegistryMixedFamilyVersions(unittest.TestCase):
