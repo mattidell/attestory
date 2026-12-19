@@ -97,7 +97,6 @@ def is_eligible(state: _Run, rule: dict[str, Any]) -> bool:
         is_line2b_declared_selection_rule,
         is_line2b_nominee_successor,
         is_nominee_aggregate_rule,
-        is_nominee_reduction_rule,
         line2b_effective_requires,
     )
     if is_line2b_declared_selection_rule(rule):
@@ -111,9 +110,8 @@ def is_eligible(state: _Run, rule: dict[str, Any]) -> bool:
         if not declarative_top_level_is_neutral(rule):
             return False
         return any(
-            is_nominee_reduction_rule(candidate)
-            and candidate["id"] in state.resolved
-            for candidate in state.ctx.rules
+            rule_id in state.resolved
+            for rule_id in state.nominee_reduction_rule_ids
         )
     if is_line2b_nominee_successor(rule):
         return all(req in state.symbols for req in line2b_effective_requires(state, rule))
@@ -150,7 +148,7 @@ def _subject_scheduling_eligible(state: _Run, rule: dict[str, Any]) -> bool:
     absent from the package) -- traced as the don't-wait branch.
     """
     for name in _subject_scheduling_predecessor_names(state, rule):
-        producer_ids = [r["id"] for r in state.ctx.rules if r.get("publishes") == name]
+        producer_ids = state.producers_by_symbol.get(name)
         if not producer_ids:
             continue
         if not all(pid in state.resolved for pid in producer_ids):

@@ -32,6 +32,13 @@ from packages.derivation.evaluator import (
     evaluate,
     parameter_exact,
 )
+from packages.derivation.rule_ast import parse_expr, walk
+from packages.derivation.rule_ast.nodes import (
+    ConditionalDependencySetExpr,
+    LinkCountExpr,
+    LinkCoverageExpr,
+    SharedKeyCountExpr,
+)
 from packages.derivation.runner import (
     SourceFact,
     _Run,
@@ -40,6 +47,7 @@ from packages.derivation.runner import (
     _value_str,
     derived_finding_id,
 )
+from packages.derivation.runner_parts.parsed import ParsedExprs
 
 DEPENDENCY_ABSENT = "DEPENDENCY_ABSENT"
 DEPENDENCY_INVALID = "DEPENDENCY_INVALID"
@@ -135,9 +143,7 @@ def _scope(
 
 
 def _fact_type_of(run: _Run, symbol: str) -> str:
-    for binding in run.ctx.input_bindings:
-        if binding.get("symbol") != symbol:
-            continue
+    for binding in run.input_bindings_by_symbol.get(symbol, ()):
         fact_type = binding.get("fact_type")
         if isinstance(fact_type, dict) and fact_type.get("id"):
             return str(fact_type["id"])
@@ -149,9 +155,7 @@ def _fact_type_of(run: _Run, symbol: str) -> str:
 
 def _fact_version_of(run: _Run, symbol: str) -> str | None:
     """The version a binding pins for ``symbol``, if it pins one."""
-    for binding in run.ctx.input_bindings:
-        if binding.get("symbol") != symbol:
-            continue
+    for binding in run.input_bindings_by_symbol.get(symbol, ()):
         fact_type = binding.get("fact_type")
         if isinstance(fact_type, dict) and isinstance(fact_type.get("version"), str):
             return str(fact_type["version"])
@@ -170,8 +174,8 @@ def _optional_default(
     ``derived-finding.v2``. The caller records it.
     """
     binding: Mapping[str, Any] | None = None
-    for candidate in run.ctx.input_bindings:
-        if candidate.get("symbol") == symbol and candidate.get("mode") == "optional_default":
+    for candidate in run.input_bindings_by_symbol.get(symbol, ()):
+        if candidate.get("mode") == "optional_default":
             binding = candidate
             break
     if binding is None:
@@ -186,13 +190,7 @@ def _optional_default(
     # the same id declared earlier in `run.ctx.fact_types` must not silently
     # answer -- or fail to answer -- for the version the binding actually
     # pins.
-    fact_def = next(
-        (
-            item for item in run.ctx.fact_types
-            if item.get("id") == fact_type_id and item.get("version") == fact_type_version
-        ),
-        None,
-    )
+    fact_def = run.fact_types_by_exact_key.get((fact_type_id, fact_type_version))
     if fact_def is None or "optional_default" not in fact_def:
         return None
     parameter = fact_def["optional_default"].get("parameter")
@@ -233,68 +231,80 @@ def _optional_default(
 
 
 def _declared_link_operator_names(
-    expr: Any, fields: tuple[str, ...] = ("links", "reductions"),
+    expr: Any,
+    fields: tuple[str, ...] = ("links", "reductions"),
+    *,
+    parsed: ParsedExprs | None = None,
 ) -> list[str]:
     """Named link operator fields from ``value``, in ``fields`` order.
 
     The node's own fields are not ``ref`` names. ``when`` is not walked.
     """
+    if parsed is not None:
+        nodes = parsed.link_operator_nodes(expr)
+    elif isinstance(expr, dict):
+        nodes = tuple(
+            node
+            for node in walk(parse_expr(expr))
+            if isinstance(node, (LinkCoverageExpr, LinkCountExpr))
+        )
+    else:
+        return []
     names: list[str] = []
-
-    def walk(node: Any) -> None:
-        if isinstance(node, dict):
-            if node.get("op") in ("link_coverage", "link_count"):
-                for key in fields:
-                    name = node.get(key)
-                    if isinstance(name, str) and name and name not in names:
-                        names.append(name)
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for item in node:
-                walk(item)
-
-    walk(expr)
+    for node in nodes:
+        for key in fields:
+            name = getattr(node, key, None)
+            if isinstance(name, str) and name and name not in names:
+                names.append(name)
     return names
 
 
-def _shared_key_count_fact_types(rule: Mapping[str, Any]) -> list[str]:
+def _shared_key_count_fact_types(
+    rule: Mapping[str, Any],
+    *,
+    parsed: ParsedExprs | None = None,
+) -> list[str]:
     """Counted fact-type ids named by ``shared_key_count`` nodes, in order.
 
     ADR 0077 Part 1. ``when`` is walked too, so a node package validation
     would have refused there still reads a bound scope rather than none.
     """
+    when_expr = rule.get("when")
+    value_expr = rule.get("value")
+    if parsed is not None:
+        when_names = parsed.shared_key_count_fact_types(when_expr)
+        value_names = parsed.shared_key_count_fact_types(value_expr)
+        if not when_names:
+            return list(value_names)
+        if not value_names:
+            return list(when_names)
+        return list(dict.fromkeys((*when_names, *value_names)))
     names: list[str] = []
-
-    def walk(node: Any) -> None:
-        if isinstance(node, dict):
-            if node.get("op") == "shared_key_count":
-                name = node.get("fact_type")
-                if isinstance(name, str) and name and name not in names:
-                    names.append(name)
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for item in node:
-                walk(item)
-
-    walk(rule.get("when"))
-    walk(rule.get("value"))
+    for raw in (when_expr, value_expr):
+        if not isinstance(raw, dict):
+            continue
+        for node in walk(parse_expr(raw)):
+            if isinstance(node, SharedKeyCountExpr) and node.fact_type and node.fact_type not in names:
+                names.append(node.fact_type)
     return names
 
 
-def _iter_cds_member_names(expr: Any) -> Iterable[str]:
+def _iter_cds_member_names(
+    expr: Any,
+    *,
+    parsed: ParsedExprs | None = None,
+) -> Iterable[str]:
     """Yield ref names declared as conditional_dependency_set members."""
-    if isinstance(expr, dict):
-        if expr.get("op") == "conditional_dependency_set":
-            for member in expr.get("members", []):
-                if isinstance(member, dict) and member.get("op") == "ref" and isinstance(member.get("name"), str):
-                    yield member["name"]
-        for value in expr.values():
-            yield from _iter_cds_member_names(value)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_cds_member_names(item)
+    if parsed is not None:
+        return parsed.cds_member_names(expr)
+    if not isinstance(expr, dict):
+        return ()
+    return tuple(
+        member.name
+        for node in walk(parse_expr(expr))
+        if isinstance(node, ConditionalDependencySetExpr)
+        for member in node.members
+    )
 
 
 def _present_rows_share_no_key_name(
@@ -362,10 +372,7 @@ def _is_per_subject_type(run: _Run, subject_type: str, symbol: str) -> bool:
     """
     if symbol == subject_type:
         return False
-    subj_ft = next(
-        (item for item in run.ctx.fact_types if item.get("id") == subject_type),
-        None,
-    )
+    subj_ft = run.fact_types_by_id.get(subject_type)
     if subj_ft is None:
         return False
     subj_keys = distinguishing_identity_keys(subj_ft)
@@ -373,10 +380,7 @@ def _is_per_subject_type(run: _Run, subject_type: str, symbol: str) -> bool:
         return False
 
     req_ft_id = _fact_type_of(run, symbol)
-    req_ft = next(
-        (item for item in run.ctx.fact_types if item.get("id") == req_ft_id),
-        None,
-    )
+    req_ft = run.fact_types_by_id.get(req_ft_id)
     if req_ft is None:
         return False
     req_keys = distinguishing_identity_keys(req_ft)
@@ -399,14 +403,14 @@ def _identity_names(run: _Run, fact_type_id: str, fact_type_version: str) -> lis
     caller's existing "identity unreadable" fail-closed path (an empty
     result) applies exactly as it does when the id is absent entirely.
     """
-    for fact_type in run.ctx.fact_types:
-        if fact_type.get("id") == fact_type_id and fact_type.get("version") == fact_type_version:
-            return [
-                key["name"]
-                for key in fact_type.get("identity_keys", [])
-                if isinstance(key, dict) and isinstance(key.get("name"), str)
-            ]
-    return []
+    fact_type = run.fact_types_by_exact_key.get((fact_type_id, fact_type_version))
+    if fact_type is None:
+        return []
+    return [
+        key["name"]
+        for key in fact_type.get("identity_keys", [])
+        if isinstance(key, dict) and isinstance(key.get("name"), str)
+    ]
 
 
 def _presence_declaration(
@@ -653,12 +657,12 @@ def evaluate_subject_scoped_rule(
     inapplicable: list[SubjectInapplicable] = []
     blocked: list[SubjectBlocked] = []
     required = _requires(rule)
-    coverage_names = _declared_link_operator_names(rule.get("value"))
-    link_type_names = _declared_link_operator_names(rule.get("value"), ("links",))
+    coverage_names = _declared_link_operator_names(rule.get("value"), parsed=run.parsed)
+    link_type_names = _declared_link_operator_names(rule.get("value"), ("links",), parsed=run.parsed)
     conditional_members = tuple(
         name for name in dict.fromkeys(
-            list(_iter_cds_member_names(rule.get("when")))
-            + list(_iter_cds_member_names(rule.get("value")))
+            list(_iter_cds_member_names(rule.get("when"), parsed=run.parsed))
+            + list(_iter_cds_member_names(rule.get("value"), parsed=run.parsed))
         )
         if name not in required
     )
@@ -667,7 +671,7 @@ def evaluate_subject_scoped_rule(
     # join is not a containment pass and is not used for it.
     shared_key_rows: dict[str, tuple[SourceFact, ...]] = {
         name: tuple(source for source in sources if source.name == name)
-        for name in _shared_key_count_fact_types(rule)
+        for name in _shared_key_count_fact_types(rule, parsed=run.parsed)
     }
 
     # ADR 0076 Part 2: a rule that declares `joined`/`direction` replaces
@@ -906,7 +910,7 @@ def evaluate_subject_scoped_rule(
             dict(run.ctx.parameters),
             dict(run.ctx.canon),
             fact_types,
-            dict(run.categorical_domains),
+            run.categorical_domains,
             keyed_sources=keyed_sources if coverage_names else {},
             symbol_fact_versions=fact_versions,
             parameter_index=run.ctx.parameter_index,
@@ -928,6 +932,7 @@ def evaluate_subject_scoped_rule(
                 },
             },
             paired_sources=run.paired_sources(),
+            categorical_domain_versions=run.categorical_domain_versions,
         )
         access = AccessLog()
         try:

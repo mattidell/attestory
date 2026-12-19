@@ -98,8 +98,8 @@ def finalize_unreached(state: _Run) -> None:
                     if kind != "derived_activity":
                         continue
                     for member in members:
-                        for candidate in state.ctx.rules:
-                            if candidate.get("publishes") == member and candidate["id"] not in state.resolved:
+                        for candidate in state.producer_rules_by_symbol.get(member, ()):
+                            if candidate["id"] not in state.resolved:
                                 state._finalize_publisher(candidate)
                 plan, declaration = state._selection_plan(rule)
                 if plan != "conflict":

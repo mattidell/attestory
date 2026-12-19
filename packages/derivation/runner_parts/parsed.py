@@ -18,20 +18,36 @@ from __future__ import annotations
 from typing import Any, Iterable
 
 from packages.derivation.rule_ast import Expr, RowSource, parse_expr, parse_row_source, walk
-from packages.derivation.rule_ast.nodes import AnyExpr, LinkCoverageExpr
+from packages.derivation.rule_ast.nodes import (
+    AnyExpr,
+    ConditionalDependencySetExpr,
+    LinkCountExpr,
+    LinkCoverageExpr,
+    SharedKeyCountExpr,
+)
 from packages.derivation.shapes import is_attachment
 
 
 class ParsedExprs:
     """Typed forms of the expression and row-source dicts one run reads."""
 
-    __slots__ = ("_exprs", "_link_coverage", "_row_sources")
+    __slots__ = (
+        "_exprs",
+        "_link_coverage",
+        "_link_operators",
+        "_shared_key_counts",
+        "_cds_members",
+        "_row_sources",
+    )
 
     def __init__(self, rules: Iterable[dict[str, Any]]) -> None:
         # id(raw) -> (raw, parsed). Holding ``raw`` keeps its id from being
         # reused while the entry lives.
         self._exprs: dict[int, tuple[object, Expr]] = {}
         self._link_coverage: dict[int, tuple[object, tuple[LinkCoverageExpr, ...]]] = {}
+        self._link_operators: dict[int, tuple[object, tuple[LinkCoverageExpr | LinkCountExpr, ...]]] = {}
+        self._shared_key_counts: dict[int, tuple[object, tuple[str, ...]]] = {}
+        self._cds_members: dict[int, tuple[object, tuple[str, ...]]] = {}
         self._row_sources: dict[int, tuple[object, RowSource]] = {}
         for rule in rules:
             if is_attachment(rule):
@@ -59,12 +75,60 @@ class ParsedExprs:
 
     def link_coverage_nodes(self, raw: object) -> tuple[LinkCoverageExpr, ...]:
         """The ``link_coverage`` nodes in the expression ``raw``, found once."""
+        if not isinstance(raw, dict):
+            return ()
         hit = self._link_coverage.get(id(raw))
         if hit is not None and hit[0] is raw:
             return hit[1]
         nodes = tuple(node for node in walk(self.expr(raw)) if isinstance(node, LinkCoverageExpr))
         self._link_coverage[id(raw)] = (raw, nodes)
         return nodes
+
+    def link_operator_nodes(self, raw: object) -> tuple[LinkCoverageExpr | LinkCountExpr, ...]:
+        """The ``link_coverage`` and ``link_count`` nodes in ``raw``, found once."""
+        if not isinstance(raw, dict):
+            return ()
+        hit = self._link_operators.get(id(raw))
+        if hit is not None and hit[0] is raw:
+            return hit[1]
+        nodes = tuple(
+            node
+            for node in walk(self.expr(raw))
+            if isinstance(node, (LinkCoverageExpr, LinkCountExpr))
+        )
+        self._link_operators[id(raw)] = (raw, nodes)
+        return nodes
+
+    def shared_key_count_fact_types(self, raw: object) -> tuple[str, ...]:
+        """Counted fact-type ids in ``shared_key_count`` nodes of ``raw``, in order."""
+        if not isinstance(raw, dict):
+            return ()
+        hit = self._shared_key_counts.get(id(raw))
+        if hit is not None and hit[0] is raw:
+            return hit[1]
+        names: list[str] = []
+        for node in walk(self.expr(raw)):
+            if isinstance(node, SharedKeyCountExpr) and node.fact_type and node.fact_type not in names:
+                names.append(node.fact_type)
+        result = tuple(names)
+        self._shared_key_counts[id(raw)] = (raw, result)
+        return result
+
+    def cds_member_names(self, raw: object) -> tuple[str, ...]:
+        """Ref names declared as ``conditional_dependency_set`` members in ``raw``."""
+        if not isinstance(raw, dict):
+            return ()
+        hit = self._cds_members.get(id(raw))
+        if hit is not None and hit[0] is raw:
+            return hit[1]
+        names = tuple(
+            member.name
+            for node in walk(self.expr(raw))
+            if isinstance(node, ConditionalDependencySetExpr)
+            for member in node.members
+        )
+        self._cds_members[id(raw)] = (raw, names)
+        return names
 
     def has_any(self, raw: object) -> bool:
         """Whether the expression ``raw`` contains an ``any``."""
