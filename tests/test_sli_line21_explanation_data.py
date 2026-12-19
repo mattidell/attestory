@@ -14,7 +14,8 @@ import pytest
 
 import tests.test_sli_track5_worksheet_integration as t5
 from packages.tax.sli_relationship_recording import record_borrowing_answer_durably
-from packages.derivation.presentation_projection import PresentationModelError, _validate_line21_explanation
+from packages.derivation.presentation_projection import PresentationModelError
+from packages.derivation.presentation.topics.student_loans.validate import _validate_line21_explanation
 from tests.helpers.sli_worksheet import Outcome, run_worksheet
 
 

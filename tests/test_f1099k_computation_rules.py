@@ -729,7 +729,7 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         # Unit assertion on _f1099k_statement_computation:
         # 1. Figure absent from publications stays "missing"
         # 2. Second statement's figures are never matched
-        from packages.derivation.presentation_projection import _f1099k_statement_computation
+        from packages.derivation.presentation.topics.f1099k import _f1099k_statement_computation
         reason_finding = next(
             pub.finding for pub in outcome.publications
             if isinstance(getattr(pub, "finding", None), Mapping)

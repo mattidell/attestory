@@ -10,7 +10,6 @@ import tempfile
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import patch
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence, cast
 
@@ -19,8 +18,10 @@ import pytest
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.marshal import MortgagePaymentApplicabilityInvalid
 from packages.derivation.package_validation import validate_package
-from packages.derivation.presentation_projection import (
-    PresentationModelError, _validate_mortgage_borrowing_explanation, validate_presentation_model,
+from packages.derivation.presentation_projection import PresentationModelError, validate_presentation_model
+from packages.derivation.presentation.topics.mortgage.borrowing import _mortgage_borrowing_explanation
+from packages.derivation.presentation.topics.mortgage.borrowing_validate import (
+    _validate_mortgage_borrowing_explanation,
 )
 from packages.derivation.projection import compute_derivation_currency
 from packages.kernel.act_log import ActLog
@@ -1280,7 +1281,6 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
 
 def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, Any]]:
     """Project the borrowing block twice, reversing the current-finding walk."""
-    from packages.kernel import currency
 
     class AscendingIds(frozenset[str]):
         def __iter__(self) -> Iterator[str]:
@@ -1293,16 +1293,17 @@ def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, A
     runs: list[SliceRun] = []
     _run_connected_case(engine="slice", observed_slice_run=runs, **case)
     run, = runs
-    view = run.currency
-    with patch.object(currency, "compute_currency", return_value=replace(
-        view, current_finding_ids=AscendingIds(view.current_finding_ids),
-    )):
-        ascending = build_view_model(run).get("mortgageBorrowingExplanation")
-    with patch.object(currency, "compute_currency", return_value=replace(
-        view, current_finding_ids=DescendingIds(view.current_finding_ids),
-    )):
-        descending = build_view_model(run).get("mortgageBorrowingExplanation")
-    return [(ascending, descending)]
+
+    def project(ids: frozenset[str]) -> Any:
+        return _mortgage_borrowing_explanation(
+            run_id=run.forward.run_id, workspace_revision=run.revision,
+            resolved_members=run.slice.members, state=run.state,
+            publications=run.forward.publications, dispositions=run.forward.dispositions,
+            currency=replace(run.currency, current_finding_ids=ids),
+        )
+
+    ids = run.currency.current_finding_ids
+    return [(project(AscendingIds(ids)), project(DescendingIds(ids)))]
 
 
 class MortgageBorrowingPackageTests(unittest.TestCase):

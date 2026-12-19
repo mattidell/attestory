@@ -30,11 +30,10 @@ import unittest
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.presentation_projection import (
-    PresentationModelError,
+from packages.derivation.presentation_projection import PresentationModelError, build_presentation_model
+from packages.derivation.presentation.topics.f1099k import (
     _f1099k_statement_explanation,
     _validate_f1099k_statement_explanation,
-    build_presentation_model,
 )
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog

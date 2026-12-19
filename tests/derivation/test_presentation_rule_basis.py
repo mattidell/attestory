@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from packages.derivation.presentation_projection import PresentationModelError, _exact_rule_basis
+from packages.derivation.presentation_projection import PresentationModelError
+from packages.derivation.presentation.shared import _exact_rule_basis
 
 
 class TestExactRuleBasis(unittest.TestCase):
