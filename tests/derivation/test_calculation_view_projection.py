@@ -7,10 +7,8 @@ from typing import Any, cast
 
 from packages.derivation.presentation.calculation_view import _calculation_view
 from packages.derivation.presentation.shared import _mortgage_answer_description
-from packages.derivation.presentation_projection import (
-    PresentationModelError,
-    _validate_calculation_view,
-)
+from packages.derivation.presentation.validate_parts import _validate_calculation_view
+from packages.derivation.presentation_projection import PresentationModelError
 from packages.kernel.facts import EntityLifecycle, KernelState, project
 from packages.kernel.findings import FindingState
 from packages.kernel.schema_registry import SchemaRegistry

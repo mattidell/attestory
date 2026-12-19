@@ -4,7 +4,8 @@ from typing import Any
 
 import pytest
 
-from packages.derivation.presentation_projection import PresentationModelError, _validate_resolved
+from packages.derivation.presentation.validate_parts import _validate_resolved
+from packages.derivation.presentation_projection import PresentationModelError
 
 
 @pytest.mark.parametrize("extra", [

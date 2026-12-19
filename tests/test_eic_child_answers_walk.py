@@ -13,9 +13,10 @@ import unittest
 from types import SimpleNamespace
 from typing import Any
 
-from packages.derivation.presentation_projection import PresentationModelError, _validate_resolved
+from packages.derivation.presentation_projection import PresentationModelError
 from packages.derivation.presentation.questions.closure import _closure_question_reasons
 from packages.derivation.presentation.questions.roster import _RosterMembers
+from packages.derivation.presentation.validate_parts import _validate_resolved
 from packages.kernel.facts import EntityLifecycle
 
 ROSTER = "demo.child.relationship"  # the roster member fact type (the count's subject)
