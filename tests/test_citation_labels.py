@@ -14,9 +14,9 @@ from packages.derivation.entry_loop import _resolve_adopted_core_surface
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
+from packages.derivation.presentation.labels import _plain_title_clause
 from packages.derivation.presentation_projection import (
     PresentationModelError,
-    _plain_title_clause,
     build_presentation_model,
     validate_presentation_model,
 )

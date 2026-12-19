@@ -5,10 +5,10 @@ import unittest
 from copy import deepcopy
 from typing import Any, cast
 
+from packages.derivation.presentation.calculation_view import _calculation_view
+from packages.derivation.presentation.shared import _mortgage_answer_description
 from packages.derivation.presentation_projection import (
     PresentationModelError,
-    _calculation_view,
-    _mortgage_answer_description,
     _validate_calculation_view,
 )
 from packages.kernel.facts import EntityLifecycle, KernelState, project

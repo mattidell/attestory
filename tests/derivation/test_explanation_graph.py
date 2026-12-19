@@ -135,7 +135,7 @@ def test_runtime_boundaries_reject_published_schema_invalid_shapes() -> None:
 
 
 def test_leaf_projection_layered_diamond_expands_each_shared_finding_once() -> None:
-    from packages.derivation.presentation_projection import _leaf_pins
+    from packages.derivation.presentation.walk import _leaf_pins
     class CountingDict(dict[str, dict[str, Any]]):
         calls = 0
         def get(self, key: str, default: Any = None) -> Any:
