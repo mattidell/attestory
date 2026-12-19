@@ -35,7 +35,9 @@ ask the owner rather than guess.
   and `git branch -a`. Skip any PR slot that already has an open draft PR or
   active branch, and pick the next unclaimed `[parallel]` PR (or wait if only a
   `[serial]` prerequisite remains).
-- Cut a branch from a fresh `main` (see "Branches" below).
+- Cut a branch from a fresh `main` (see "Branches" below), except for a
+  pipelined single-parent successor cut from a ready parent branch while that
+  parent's CI runs (see "Autonomous multi-PR chaining").
 - Work in small, complete steps. Each commit leaves the tree working.
 - Iterate with the inner loop
   (`env -u NO_COLOR -u FORCE_COLOR python3 -m pytest tests/test_<module>.py -q --tb=short --maxfail=3`),
@@ -144,7 +146,12 @@ tell the reviewer which commits that covers and which it does not.
 
 ## Branches
 
-- Cut from `main`. Name the branch for what it does. Existing forms:
+- Cut from `main` (except for a pipelined single-parent successor cut from a
+  ready parent branch while its CI runs; see "Autonomous multi-PR chaining" —
+  if the parent has already merged to `origin/main` before the successor
+  starts, cut directly from `origin/main`, and if `origin/main` has advanced
+  with conflicting changes while the parent is still unmerged, wait for the
+  parent to merge first). Name the branch for what it does. Existing forms:
   `milestone/<key>-<purpose>` for milestone work and `process/<purpose>` for
   process and instruction changes. New conventions from this plan on:
   `stage-<n>/<purpose>` for plan stages and `fix/<purpose>` for small fixes.
@@ -309,26 +316,68 @@ an aged context:
     `Claude main -> Antigravity Gemini main -> Codex main`).
   - **Chaining authorization:** note that the owner authorized autonomous
     multi-PR chaining at step 1, and instruct the launched thread to forward
-    the updated envelope after merging.
-- **Prevent serial overlap and checkout drift by construction:**
+    the updated envelope when handing off (at Ready for pipelined single-parent
+    successors, or after merge at merge-gates).
+- **Prevent serial overlap and checkout drift by construction (with
+  Pipeline-at-Ready):**
   - Start step 1 itself in a fresh isolated worktree off `origin/main` so the
     shared checkout is never left on an old feature branch.
-  - Launch a `[serial]` successor thread **only after** its predecessor PR has
-    merged to `origin/main` (always cut from `origin/main` in a fresh isolated
-    worktree).
+  - **Pipeline single-parent `[serial]` successors at Ready:** Once a PR is
+    curated, reviewed clean, locally verified (including full `pytest` when
+    required), and marked ready with GitHub auto-merge enabled, launch its
+    single-parent successor immediately in a fresh isolated worktree branched
+    from the ready branch (`baseRef` set to the ready branch,
+    `startFromOrigin: false`; if the parent has already merged to `origin/main`
+    before the successor starts, cut directly from `origin/main`, and if
+    `origin/main` has advanced with conflicting changes while the parent is
+    still unmerged, wait for the parent to merge first), passing
+    `<parent-head-sha>` and `<parent-pr>` in the Baton Envelope. The
+    predecessor thread stays alive to watch its own PR merge (repairing any
+    rare CI failure), completes any post-merge plan update for standalone PRs
+    (wave PRs defer plan updates to the wave closeout per §5), and then
+    settles.
+  - **Draft, rebase, and re-review rules on stacked successors:** While stacked
+    on `<parent-head-sha>`, the successor still commits as it goes, runs
+    `python3 tools/envelope_scan.py --range <parent-head-sha>..HEAD` before
+    each push, opens a draft PR targeting the parent branch right after commit
+    1, and runs inner-loop/fast-lane tests plus independent cross-family review
+    scoped to `<parent-head-sha>..HEAD` while the parent's CI runs. Before
+    running `origin/main`-relative benchmarks or marking its own PR ready, it
+    confirms `<parent-pr>` merged to `main`, runs
+    `git fetch origin && git rebase --onto origin/main <parent-head-sha>`,
+    retargets the draft PR base to `main`, runs
+    `python3 tools/envelope_scan.py --range origin/main..HEAD`, inspects
+    `git diff --stat origin/main..HEAD`, and updates the branch with
+    `--force-with-lease`. Consistent with §4 Curation and §Branches, an earlier
+    clean review carries over only when the rebased tree ID matches the
+    reviewed tree ID (`git rev-parse <reviewed-sha>^{tree}` equals
+    `git rev-parse HEAD^{tree}`); on any tree mismatch — including from a
+    post-ready parent CI fix, conflict resolution, or a concurrent `main`
+    merge — run a fresh independent review of `origin/main..HEAD` before
+    marking ready.
+  - **Keep merge-gates where multi-parent or `main` artifacts are required:**
+    Do not stack past wave closeouts (which import `tools/ci-node-durations.json`
+    from `main` and re-profile the merged wave), multi-parent parallel joins,
+    or PRs whose successor depends on a post-merge `main` workflow dispatch;
+    cut those successors from `origin/main` after their parent PR(s) merge.
   - When a `[parallel]` wave becomes unblocked, launch one fresh top-level
     thread per PR (each in its own isolated worktree with its explicit
-    `Assigned PR`) and designate **one closeout coordinator** in the Baton
-    Envelope.
-  - Before launching the `[serial]` closeout PR, the designated closeout
-    coordinator verifies via `gh pr list --state merged` that **every**
-    assigned PR in the wave merged to `main` (stopping instead of launching
-    closeout if any PR is still open, unstarted, or closed unmerged) and checks
-    `gh pr list --state open` and `git branch -r` to confirm no closeout branch
-    or PR already exists.
-- **Settle finished threads in the same turn:** Immediately after passing the
-  baton (or reaching a stop condition), settle the finished thread in the same
-  turn (`t3_thread_organize` with `settle`) so the sidebar stays clean and
+    `Assigned PR`). At a parallel join, either designate one closeout
+    coordinator in the Baton Envelope or allow whichever lane merges last to
+    claim launch rights via an atomic local lock
+    (`mkdir "$(git rev-parse --git-common-dir)/<wave>-closeout.lock"`). In
+    either mode, before launching the closeout or join step, verify via
+    `gh pr list --state merged`, `gh pr list --state open`, and
+    `git ls-remote --heads origin` that every assigned PR in the wave merged to
+    `main` and no closeout branch or PR already exists; if any PR is still
+    open, unstarted, or closed unmerged, if a closeout branch or PR already
+    exists, or if launching fails, release the lock (when held) and stop
+    without launching.
+- **Settle finished threads cleanly:** Settle a thread (`t3_thread_organize`
+  with `settle`) as soon as it has no active PR watch or remaining post-merge
+  duty — either in the same turn after its PR merges and the baton is handed
+  off, or immediately upon reaching a terminal stop condition (including stops
+  before PR creation or after an abandoned PR) — so the sidebar stays clean and
   later status questions are not sent into a cold, high-context thread.
 
 ## Asking the owner
