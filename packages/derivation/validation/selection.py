@@ -4,11 +4,16 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping, TYPE_CHECKING
 
+from packages.derivation.rule_ast import (
+    ParsedRuleArtifact,
+    parse_expr,
+    selection_dependency_names,
+)
+from packages.derivation.rule_ast.nodes import AddExpr, CollectExpr
 from packages.derivation.shapes import is_rule, takes_subject_selection
 from packages.derivation.validation.walkers import (
     _exact_pin_key,
-    _iter_link_count_nodes,
-    _iter_link_coverage_nodes,
+    _parsed_rule,
 )
 
 if TYPE_CHECKING:
@@ -148,9 +153,6 @@ def subject_result_read_symbols(declaration: Mapping[str, Any]) -> list[str]:
     ]
 
 
-_COLLECT_FAMILY_OPS = frozenset({"collect", "count", "collect_categorical_all_equal"})
-
-
 def _activity_satisfied_collects(activity: Any) -> frozenset[tuple[str, str]]:
     """Collect (name, source_set) pairs a path's activity already names."""
     if not isinstance(activity, Mapping) or activity.get("kind") != "source_nonempty":
@@ -173,43 +175,17 @@ def _iter_selection_dependency_names(
 ) -> Iterable[str]:
     """``ref`` names and collect-family names, as Part 4 counts them.
 
-    A name that is only a ``conditional_dependency_set`` member is not
-    yielded (its condition is). A ``count`` whose ``source_set`` is an
-    adopted family and whose ``name`` is that family's member is a
-    closed-family count, not a dependency. When ``satisfied_collects`` is
-    supplied, a ``collect`` (not a ``count`` or categorical read) of a
-    family the path's activity already names is also not a dependency
-    (ADR 0085).
+    Thin wrapper over ``rule_ast.selection_dependency_names`` retained for
+    ``docs/phases/.../form-1099-k-income-evidence/probe.py``.
     """
-    if isinstance(expr, dict):
-        op = expr.get("op")
-        if op == "ref" and isinstance(expr.get("name"), str):
-            yield expr["name"]
-        if op in _COLLECT_FAMILY_OPS and isinstance(expr.get("name"), str):
-            source_set = expr.get("source_set")
-            closed_family_count = (
-                op == "count"
-                and family_members.get(str(source_set)) == expr["name"]
-            )
-            activity_collect = (
-                op == "collect"
-                and isinstance(source_set, str)
-                and (expr["name"], source_set) in satisfied_collects
-            )
-            if not closed_family_count and not activity_collect:
-                yield expr["name"]
-        for key, value in expr.items():
-            if op == "conditional_dependency_set" and key == "members":
-                continue
-            yield from _iter_selection_dependency_names(value, family_members, satisfied_collects)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_selection_dependency_names(item, family_members, satisfied_collects)
+    return selection_dependency_names(parse_expr(expr), family_members, satisfied_collects)
 
 
 def _v13_selection_issues(
     package: Mapping[str, Any],
     resolved: list[tuple[dict[str, Any], dict[str, Any]]],
+    *,
+    parsed_rules: Mapping[tuple[str, str], ParsedRuleArtifact] | None = None,
 ) -> list[MemberIssue]:
     """ADR 0077 Part 4 "Validation" and Part 3 "Validation" for a v13 selection.
 
@@ -308,7 +284,16 @@ def _v13_selection_issues(
             satisfied: frozenset[tuple[str, str]] = frozenset()
             if declaration is not default:
                 satisfied = _activity_satisfied_collects(declaration.get("activity"))
-            value = declaration.get("value")
+            parsed_rule = _parsed_rule(pin, citizen, parsed_rules)
+            parsed_sel = parsed_rule.selection
+            arm = None
+            if parsed_sel is not None:
+                if declaration is default:
+                    arm = parsed_sel.default
+                else:
+                    arm = next((a for a in parsed_sel.paths if a.raw is declaration), None)
+            when_expr = arm.when if arm is not None else parse_expr(declaration.get("when"))
+            value_expr = arm.value if arm is not None else parse_expr(declaration.get("value"))
             reads = declaration.get("reads_subject_results")
             activity = declaration.get("activity")
             family = activity.get("source_family") if isinstance(activity, Mapping) else None
@@ -319,9 +304,9 @@ def _v13_selection_issues(
                 if _guarded_column_sum(declaration, total):
                     # The answer arms are lazy. Eager waits would reject an
                     # allowed sibling arm or the legacy zero exemption.
-                    value = total
-            for expression in (declaration.get("when"), value):
-                for name in _iter_selection_dependency_names(expression, family_members, satisfied):
+                    value_expr = AddExpr((CollectExpr(str(reads[0]["symbol"]), str(family.get("id"))),))
+            for expression in (when_expr, value_expr):
+                for name in selection_dependency_names(expression, family_members, satisfied):
                     if name not in declared and name not in expected:
                         expected.append(name)
             requires = declaration.get("requires")
@@ -352,6 +337,8 @@ def _v13_selection_issues(
 def _reader_role_issues(
     package: Mapping[str, Any],
     resolved: list[tuple[dict[str, Any], dict[str, Any]]],
+    *,
+    parsed_rules: Mapping[tuple[str, str], ParsedRuleArtifact] | None = None,
 ) -> list[MemberIssue]:
     """Validate the closed roles and their declared rule dependencies in v34."""
     from packages.derivation.package_validation import MemberIssue
@@ -399,7 +386,8 @@ def _reader_role_issues(
     for pin, rule in role_rules:
         role = rule.get("reader_role")
         if role == "link-count":
-            nodes = list(_iter_link_count_nodes(rule.get("value")))
+            parsed = _parsed_rule(pin, rule, parsed_rules)
+            nodes = parsed.value_facts.link_count_nodes
             value = rule.get("value")
             if len(nodes) != 1 or not isinstance(value, dict) or value.get("op") != "link_count" or set(value) != {"op", "links"}:
                 issues.append(MemberIssue(pin["id"], pin["version"], "READER_ROLE_INVALID", "link-count value must be the direct link_count expression"))
@@ -417,15 +405,16 @@ def _reader_role_issues(
             if not valid_outcomes(rule.get("value")):
                 issues.append(MemberIssue(pin["id"], pin["version"], "READER_ROLE_INVALID", "statement-scope-classifier outcomes must be literal 1, literal 0, or block"))
         elif role == "statement-scope-disqualifier-count":
-            nodes = list(_iter_link_coverage_nodes(rule.get("value")))
+            parsed = _parsed_rule(pin, rule, parsed_rules)
+            cov_nodes = parsed.value_facts.link_coverage_nodes
             value = rule.get("value")
-            if len(nodes) != 1 or not isinstance(value, dict) or value.get("op") != "link_coverage" or set(value) != {"op", "links", "reductions", "empty"}:
+            if len(cov_nodes) != 1 or not isinstance(value, dict) or value.get("op") != "link_coverage" or set(value) != {"op", "links", "reductions", "empty"}:
                 issues.append(MemberIssue(pin["id"], pin["version"], "READER_ROLE_INVALID", "statement-scope-disqualifier-count value must be the direct link_coverage expression"))
-            elif not producers_for(nodes[0].get("reductions"), "statement-scope-classifier"):
+            elif not producers_for(cov_nodes[0].reductions, "statement-scope-classifier"):
                 issues.append(MemberIssue(pin["id"], pin["version"], "READER_ROLE_DEPENDENCY_MISSING", "reductions must name a statement-scope-classifier publisher"))
             else:
-                _classifier_pin, classifier = producers_for(nodes[0].get("reductions"), "statement-scope-classifier")[0]
-                links = nodes[0].get("links")
+                _classifier_pin, classifier = producers_for(cov_nodes[0].reductions, "statement-scope-classifier")[0]
+                links = cov_nodes[0].links
                 classifier_subject = classifier.get("subject")
                 joined = rule.get("joined")
                 if links != (classifier_subject.get("id") if isinstance(classifier_subject, dict) else None) or not isinstance(joined, dict) or joined.get("id") != links or joined.get("version") != (classifier_subject.get("version") if isinstance(classifier_subject, dict) else None):

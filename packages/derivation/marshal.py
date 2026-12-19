@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Mapping, NoReturn, Sequence
 
+from packages.derivation.rule_ast import parse_citizen
 from packages.derivation.shapes import (
     is_attachment,
     is_group_mapping,
@@ -37,7 +38,7 @@ if TYPE_CHECKING:
 _MARSHAL_SEAL = object()
 
 
-@dataclass(frozen=True, init=False)
+@dataclass(frozen=True, slots=True)
 class MarshalledRunContext:
     """Opaque product of record-state marshalling for the live executor.
 
@@ -47,94 +48,38 @@ class MarshalledRunContext:
     """
 
     _context: RunContext
-    _seal: object = field(repr=False, compare=False)
+    _seal: tuple[object, RunContext] = field(repr=False, compare=False)
 
-    def __init__(self, context: RunContext, seal: object) -> None:
-        if seal is not _MARSHAL_SEAL:
+    def __post_init__(self) -> None:
+        if not self._is_minted():
             raise TypeError("MarshalledRunContext may only be minted by marshal_live_run_context")
-        object.__setattr__(self, "_context", context)
-        object.__setattr__(self, "_seal", seal)
+
+    def __replace__(self, /, **changes: Any) -> NoReturn:
+        raise TypeError("MarshalledRunContext may only be minted by marshal_live_run_context")
+
+    @classmethod
+    def _mint(cls, context: RunContext) -> MarshalledRunContext:
+        return cls(_context=context, _seal=(_MARSHAL_SEAL, context))
 
     def _is_minted(self) -> bool:
-        return self._seal is _MARSHAL_SEAL
-
-
-def _iter_ref_names(expr: Any) -> Iterable[str]:
-    """Yield declared ``ref`` names anywhere in an expression tree.
-
-    Mirrors ``package_validation._iter_ref_names``: a rule-artifact.v3
-    citizen (ADR-0037/0038) can declare a symbol dependency inside `when` -
-    a ``conditional_dependency_set`` member, or an ordinary read guarded by
-    it - without naming it in `requires` at all (ADR-0038 decision 1: a
-    declared-absence fact is never an unconditional `requires`). Duplicated
-    locally rather than imported to keep this module's dependency on
-    package_validation shallow; both walk the same closed expression shape.
-    """
-    if isinstance(expr, dict):
-        if expr.get("op") == "ref" and isinstance(expr.get("name"), str):
-            yield expr["name"]
-        for value in expr.values():
-            yield from _iter_ref_names(value)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_ref_names(item)
+        return (
+            isinstance(self._seal, tuple)
+            and len(self._seal) == 2
+            and self._seal[0] is _MARSHAL_SEAL
+            and self._seal[1] is self._context
+        )
 
 
 def _rule_required_symbols(rule: dict[str, Any]) -> list[str]:
     """Every symbol a rule's own eligibility/completeness surface names.
 
-    Ordinary rule-artifact schemas declare `requires` directly. An
-    attachment-rule.v1 citizen (ADR-0036) has no such field - its analogous
-    symbol surface is its requirement conditional's subtotals plus every
-    completeness answer symbol, base and branch-triggered alike. A
-    rule-artifact.v3 citizen's `when`/`value` may additionally reference
-    symbols outside `requires` entirely (ADR-0038's declared-absence
-    declarations, read only inside a `conditional_dependency_set` node) - the
-    legacy demo-path marshalling fallback must see those too, or a live
-    declaration assertion could never reach a run at all (the same gap Track
-    2 closed for attachment-rule.v1's completeness answers).
+    Reads the precomputed ``required_symbols`` from ``rule_ast.parse_citizen``
+    for rule-artifact and attachment-rule citizens, falling back to ``requires``
+    for any other dict.
     """
-    if is_attachment(rule):
-        # ADR-0053 Decision 1: a categorical `family_nonempty` requirement has
-        # no `subtotals` list - its own presence is the pinned source family,
-        # not a symbol, so it contributes no requirement-side symbol here.
-        symbols = list(rule["requirement"].get("subtotals", []))
-        for trigger in rule["requirement"].get("triggers", []):
-            if isinstance(trigger, dict):
-                symbols.extend(trigger.get("subtotals", []))
-        completeness = rule["completeness"]
-        symbols.extend(a["symbol"] for a in completeness["required_answers"])
-        for branch in completeness.get("branch_requirements", []):
-            symbols.append(branch["when_answer"]["symbol"])
-            symbols.extend(a["symbol"] for a in branch.get("adds_required", []))
-        return symbols
-    symbols = list(rule.get("requires", []))
-    # v6 is v4's grammar plus multiply/divide/collect_categorical_all_equal
-    # (Form 1098-E Student Loan Interest Deduction milestone Tracks 1/6b);
-    # v7 is v6 plus an optional `field` selector on `ref_expr` (ADR-0067).
-    # Both carry the same declared-refs-outside-requires capability as
-    # v3/v4/v5.
-    # v10 is the guarded clause plus link_coverage. Its refs are the same
-    # declared-refs-outside-requires walk; the node's own fields are not refs.
-    # v11 is v10's grammar plus subject/joined/direction (ADR 0076 Parts 1
-    # and 2's admission-only successor); those fields are exact pins and an
-    # enum, not `ref` expressions, so the same walk applies unchanged.
-    if is_rule(rule):
-        symbols.extend(_iter_ref_names(rule.get("when")))
-        symbols.extend(_iter_ref_names(rule.get("value")))
-        selection = rule.get("selection")
-        if isinstance(selection, dict):
-            for path in selection.get("paths", []):
-                if isinstance(path, dict):
-                    symbols.extend(path.get("requires", []))
-                    symbols.extend(_iter_ref_names(path.get("when")))
-                    symbols.extend(_iter_ref_names(path.get("value")))
-            default = selection.get("default")
-            if isinstance(default, dict):
-                symbols.extend(default.get("requires", []))
-                symbols.extend(_iter_ref_names(default.get("when")))
-                symbols.extend(_iter_ref_names(default.get("value")))
-    return symbols
+    if is_attachment(rule) or is_rule(rule):
+        return list(parse_citizen(rule).required_symbols)
+    return list(rule.get("requires", []))
 
 
 def _fact_type_id(fact_id: str) -> str:
@@ -816,7 +761,7 @@ def marshal_live_run_context(
     authoritative_acts: Sequence[Mapping[str, Any]] | None = None,
 ) -> MarshalledRunContext:
     """Create the opaque marshalling result accepted by the production executor."""
-    return MarshalledRunContext(
+    return MarshalledRunContext._mint(
         marshal_run_context(
             run_id=run_id,
             state=state,
@@ -839,6 +784,5 @@ def marshal_live_run_context(
             claim_applicability=claim_applicability,
             mortgage_payment_applicability=mortgage_payment_applicability,
             authoritative_acts=authoritative_acts,
-        ),
-        _MARSHAL_SEAL,
+        )
     )

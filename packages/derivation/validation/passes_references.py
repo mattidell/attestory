@@ -5,14 +5,11 @@ from __future__ import annotations
 from packages.derivation.shapes import is_rule
 from packages.derivation.validation.context import ValidationContext
 from packages.derivation.validation.expressions import (
+    _check_field_ref_pairs,
     _fact_type_for_pin,
     _is_yes_no_domain,
-    _iter_category_literal_fact_type_pins,
-    _iter_category_literal_fact_types,
-    _iter_cds_member_names,
-    _rule_expression_nodes,
-    check_field_ref_bindings,
 )
+from packages.derivation.validation.walkers import _corpus_key
 
 
 def check_conditional_dependency_domains(ctx: ValidationContext) -> None:
@@ -22,6 +19,7 @@ def check_conditional_dependency_domains(ctx: ValidationContext) -> None:
     package = ctx.package
     issues = ctx.issues
     resolved = ctx.resolved
+    parsed_rules = ctx.parsed_rules
     fact_types_by_key = ctx.fact_types_by_key
 
     # 10a. Declared-absence CMDN member domain guard (ADR-0038 production
@@ -58,14 +56,9 @@ def check_conditional_dependency_domains(ctx: ValidationContext) -> None:
         # subject/joined/direction; the same when/value shape applies.
         if not is_rule(citizen):
             continue
-        member_names = {
-            name for expression in _rule_expression_nodes(citizen)
-            for name in _iter_cds_member_names(expression)
-        }
-        categorical_fact_types = {
-            name for expression in _rule_expression_nodes(citizen)
-            for name in _iter_category_literal_fact_types(expression)
-        }
+        parsed = parsed_rules[_corpus_key(pin["id"], pin["version"])]
+        member_names = parsed.facts.cds_member_names
+        categorical_fact_types = parsed.facts.category_literal_fact_types
         for name in sorted(member_names):
             fact_type_id = binding_fact_types_local.get(name, name)
             if fact_type_id not in categorical_fact_types:
@@ -94,6 +87,7 @@ def check_category_literal_pins(ctx: ValidationContext) -> None:
 
     issues = ctx.issues
     resolved = ctx.resolved
+    parsed_rules = ctx.parsed_rules
     fact_types_by_key = ctx.fact_types_by_key
 
     # 10b. category_literal exact-pin fidelity: a category_literal node names
@@ -108,10 +102,10 @@ def check_category_literal_pins(ctx: ValidationContext) -> None:
     # while still not being the exact version the citizen's category_literal
     # names.
     for pin, citizen in resolved:
-        pinned = {
-            pin for expression in _rule_expression_nodes(citizen)
-            for pin in _iter_category_literal_fact_type_pins(expression)
-        }
+        parsed = ctx.parsed_rules.get(_corpus_key(pin["id"], pin["version"]))
+        if parsed is None:
+            continue
+        pinned = parsed.facts.category_literal_pins
         for fact_type_id, fact_type_version in sorted(pinned):
             if (fact_type_id, fact_type_version) not in fact_types_by_key:
                 issues.append(MemberIssue(pin["id"], pin["version"], "CATEGORY_LITERAL_PIN_STALE",
@@ -124,6 +118,7 @@ def check_field_refs(ctx: ValidationContext) -> None:
     """Pass 10c: a ref node's field names a property of its bound fact type (ADR-0067 Decision 4)."""
     issues = ctx.issues
     resolved = ctx.resolved
+    parsed_rules = ctx.parsed_rules
     fact_types_by_key = ctx.fact_types_by_key
     binding_fact_types_local = ctx.binding_fact_types
     binding_versions = ctx.binding_versions
@@ -135,12 +130,40 @@ def check_field_refs(ctx: ValidationContext) -> None:
     for pin, citizen in resolved:
         if not is_rule(citizen):
             continue
-        for expression in _rule_expression_nodes(citizen):
-            field_rule = dict(citizen)
-            field_rule["when"] = expression
-            field_rule["value"] = None
-            issues.extend(check_field_ref_bindings(
-                field_rule, {}, binding_fact_types_local,
+        parsed = ctx.parsed_rules[_corpus_key(pin["id"], pin["version"])]
+        if not parsed.facts.ref_field_bindings:
+            continue
+        roots: list[tuple[tuple[str, str], ...]] = [
+            tuple((ref.name, ref.field) for ref in parsed.when_facts.refs if ref.field is not None),
+            tuple((ref.name, ref.field) for ref in parsed.value_facts.refs if ref.field is not None),
+        ]
+        if parsed.selection is not None:
+            arms = [
+                *parsed.selection.paths,
+                *([parsed.selection.default] if parsed.selection.default is not None else []),
+            ]
+            roots.append(tuple(
+                (ref.name, ref.field)
+                for arm in arms
+                for ref in (*arm.when_facts.refs, *arm.value_facts.refs)
+                if ref.field is not None
+            ))
+            for arm in arms:
+                roots.append(tuple(
+                    (ref.name, ref.field) for ref in arm.when_facts.refs if ref.field is not None
+                ))
+                roots.append(tuple(
+                    (ref.name, ref.field) for ref in arm.value_facts.refs if ref.field is not None
+                ))
+        for pairs in roots:
+            if not pairs:
+                continue
+            issues.extend(_check_field_ref_pairs(
+                str(citizen.get("id", "")),
+                str(citizen.get("version", "")),
+                pairs,
+                {},
+                binding_fact_types_local,
                 fact_types_by_key=fact_types_by_key,
                 binding_versions=binding_versions,
             ))

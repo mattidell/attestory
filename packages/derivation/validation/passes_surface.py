@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from packages.derivation.shapes import is_rule
+from packages.derivation.rule_ast import parse_attachment, parse_rule, walk
+from packages.derivation.rule_ast.nodes import BracketFoldExpr, ParameterExpr, RangeLookupExpr
+from packages.derivation.shapes import is_attachment, is_rule
 from packages.derivation.validation.closure import _SUPPORTED_SEMANTIC_SCHEMAS
 from packages.derivation.validation.context import ValidationContext
-from packages.derivation.validation.expressions import _rule_expression_nodes, _version_at_least
-from packages.derivation.validation.walkers import _corpus_key, _iter_parameter_and_table_refs
+from packages.derivation.validation.expressions import _version_at_least
+from packages.derivation.validation.walkers import _corpus_key
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.tax.schedule1_adjustments_succession import (
     MIGRATION_ID,
@@ -39,6 +41,8 @@ def resolve_members(ctx: ValidationContext) -> None:
     corpus_checksums = ctx.corpus_checksums
     issues = ctx.issues
     resolved = ctx.resolved
+    parsed_rules = ctx.parsed_rules
+    parsed_attachments = ctx.parsed_attachments
 
     for pin in package["members"]:
         key = _corpus_key(pin["id"], pin["version"])
@@ -73,6 +77,10 @@ def resolve_members(ctx: ValidationContext) -> None:
                 continue
 
         resolved.append((pin, citizen))
+        if is_rule(citizen):
+            parsed_rules[key] = parse_rule(citizen)
+        elif is_attachment(citizen):
+            parsed_attachments[key] = parse_attachment(citizen)
 
     member_ids = {pin["id"] for pin in package["members"]}
     citation_keys = {
@@ -91,9 +99,34 @@ def resolve_members(ctx: ValidationContext) -> None:
     for pin, citizen in resolved:
         if not is_rule(citizen):
             continue
-        for expression in _rule_expression_nodes(citizen):
-            for param_id in _iter_parameter_and_table_refs(expression):
-                if len(parameter_versions_by_id.get(param_id, ())) > 1:
+        parsed = parsed_rules[_corpus_key(pin["id"], pin["version"])]
+        ambiguous_ids = {
+            param_id
+            for param_id in parsed.facts.parameter_and_table_ids
+            if len(parameter_versions_by_id.get(param_id, ())) > 1
+        }
+        if not ambiguous_ids:
+            continue
+        roots = [parsed.when, parsed.value]
+        if parsed.selection is not None:
+            arms = [
+                *parsed.selection.paths,
+                *([parsed.selection.default] if parsed.selection.default is not None else []),
+            ]
+            # Preserve exact walk multiplicity across the selection block and each arm.
+            for arm in arms:
+                roots.extend((arm.when, arm.value))
+            for arm in arms:
+                roots.extend((arm.when, arm.value))
+        for root in roots:
+            for node in walk(root):
+                if isinstance(node, ParameterExpr):
+                    param_id = node.parameter_id
+                elif isinstance(node, RangeLookupExpr | BracketFoldExpr):
+                    param_id = node.table_id
+                else:
+                    continue
+                if param_id in ambiguous_ids:
                     issues.append(MemberIssue(
                         pin["id"], pin["version"], "AMBIGUOUS_UNVERSIONED_PARAMETER",
                         f"unversioned parameter/table reader {param_id!r} resolves multiple versions; use an exact-version operation or remove the ambiguous reader",
@@ -154,6 +187,8 @@ def apply_migrations(ctx: ValidationContext) -> None:
     package_id = ctx.package_id
     issues = ctx.issues
     resolved = ctx.resolved
+    parsed_rules = ctx.parsed_rules
+    parsed_attachments = ctx.parsed_attachments
     fact_surface = ctx.fact_surface
     fact_types_by_key = ctx.fact_types_by_key
 

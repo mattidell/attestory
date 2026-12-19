@@ -1,7 +1,5 @@
 """Parsed rule and attachment citizens: frozen, slotted nodes and the symbol
 sets computed from them once, at parse time.
-
-Nothing under ``packages/`` reads this package yet (Stage 6B, 6B-1).
 """
 
 from packages.derivation.rule_ast.nodes import (
