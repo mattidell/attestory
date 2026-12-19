@@ -366,15 +366,16 @@ def itemize_adjustment_rows(
     state: _Run,
     rule: dict[str, Any],
     part: dict[str, Any],
+    part_sum: Decimal,
     governance_pins: list[dict[str, Any]],
     tie_out_violations: list[str],
 ) -> tuple[list[dict[str, Any]], Decimal, list[dict[str, Any]], Outcome]:
-    """One part's adjustment rows: `(adjustment_rows_value, deducted,
-    row_pins, outcome)`. `deducted` is what the part's sum loses."""
+    """One part's adjustment rows: `(adjustment_rows_value, part_sum,
+    row_pins, outcome)`. Each adjustment is subtracted from `part_sum` in
+    declared order."""
     rule_id = rule["id"]
     row_pins: list[dict[str, Any]] = []
     adjustment_rows_value: list[dict[str, Any]] = []
-    deducted = Decimal(0)
     positive_subtotals = [
         row_set["subtotal_symbol"] for row_set in part["row_sets"]
     ]
@@ -418,7 +419,7 @@ def itemize_adjustment_rows(
                 missing,
                 governance_pins,
             )
-            return [], Decimal(0), [], "blocked"
+            return [], part_sum, [], "blocked"
         if status == "omit" or spec is None:
             continue
         rows_spec = spec["rows_spec"]
@@ -429,7 +430,7 @@ def itemize_adjustment_rows(
             state._attachment_block(
                 rule_id, BLOCK_ABSENT, [subtotal_symbol], governance_pins
             )
-            return [], Decimal(0), [], "blocked"
+            return [], part_sum, [], "blocked"
         subtotal_value = Decimal(str(state.symbols[subtotal_symbol]))
         source_ref = (
             rows_spec["source_family"]
@@ -450,9 +451,9 @@ def itemize_adjustment_rows(
             tie_out_violations.append(
                 f"{part['part_id']}:{source_ref}:{subtotal_symbol}"
             )
-        deducted += row_sum
+        part_sum -= row_sum
         row_pins.extend(extra_pins)
-    return adjustment_rows_value, deducted, row_pins, None
+    return adjustment_rows_value, part_sum, row_pins, None
 
 
 def itemize_parts(
@@ -472,12 +473,11 @@ def itemize_parts(
         row_pins.extend(set_pins)
         adjustment_rows_value: list[dict[str, Any]] = []
         if has_adjustment_rows(rule):
-            adjustment_rows_value, deducted, adjustment_pins, outcome = itemize_adjustment_rows(
-                state, rule, part, governance_pins, tie_out_violations
+            adjustment_rows_value, part_sum, adjustment_pins, outcome = itemize_adjustment_rows(
+                state, rule, part, part_sum, governance_pins, tie_out_violations
             )
             if outcome is not None:
                 return [], [], outcome
-            part_sum -= deducted
             row_pins.extend(adjustment_pins)
         tie_symbol = part["tie_out"]["line_symbol"]
         line_value = Decimal(str(state.symbols[tie_symbol]))
