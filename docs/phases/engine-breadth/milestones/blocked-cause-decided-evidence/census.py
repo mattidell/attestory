@@ -25,6 +25,7 @@ REPO = HERE.parents[4]
 sys.path.insert(0, str(REPO))
 
 from packages.derivation import evaluator as ev, runner  # noqa: E402
+from packages.derivation.evaluation import collection as ev_collection  # noqa: E402
 from tools import recorded_replay as rr  # noqa: E402
 
 CORE = "v120"
@@ -113,7 +114,7 @@ def static_census(core):
                 return {bool(child)}, False, False
 
             op = expr["op"]
-            if op in ev._ONLY_TRUE_OPS or op == "conditional_dependency_set":
+            if op in ev_collection._ONLY_TRUE_OPS or op == "conditional_dependency_set":
                 return {True}, True, False
             if op in {"all", "any"}:
                 stops = op == "any"
@@ -222,7 +223,7 @@ def static_census(core):
                     for member in expr["members"]:
                         visit(member, set(), eligible)
                 return
-            children = ev._expr_children(expr)
+            children = ev_collection._expr_children(expr)
             if any(truth(child)[1] for child in children):
                 record("not_pending_child" if op == "not" else "generic_pending_child", truth(expr)[0])
             for child in children:
@@ -307,7 +308,7 @@ def shadow(expr: Any, env: ev.Environment, out: list[str] | None) -> Any:
 
     replacements = {}
     unknown = False
-    for child in ev._expr_children(expr):
+    for child in ev_collection._expr_children(expr):
         result = shadow(child, env, out)
         if result is UNKNOWN:
             unknown = True
@@ -329,9 +330,9 @@ def shadow(expr: Any, env: ev.Environment, out: list[str] | None) -> Any:
     except ev.EvalBlocked as exc:
         # A computed surrogate can reveal another failure, but cannot
         # authorize a new cause from that failure.
-        if not replacements and out is not None and exc.category in ev._COLLECTED_CATEGORIES:
+        if not replacements and out is not None and exc.category in ev_collection._COLLECTED_CATEGORIES:
             out.extend(name for name in exc.missing if isinstance(name, str))
-        return Deferred(True) if op in ev._ONLY_TRUE_OPS else UNKNOWN
+        return Deferred(True) if op in ev_collection._ONLY_TRUE_OPS else UNKNOWN
     return Deferred(value) if replacements else value
 
 
