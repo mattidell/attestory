@@ -29,7 +29,7 @@ from typing import Any, Callable, Iterator, Mapping
 
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.rule_ast import parse_attachment, parse_rule
+from packages.derivation.rule_ast import parsed_attachment, parsed_rule
 from packages.derivation.shapes import is_attachment, is_rule
 from packages.derivation.validation.closure import (
     ANSWER_EXPLANATION_SCHEMAS as ANSWER_EXPLANATION_SCHEMAS,
@@ -65,7 +65,7 @@ def _families_reached(
     """(family_id, relationship) pairs this citizen structurally touches."""
     reached: set[tuple[str, str]] = set()
     if is_rule(citizen):
-        parsed = parse_rule(dict(citizen))
+        parsed = parsed_rule(dict(citizen))
         for symbol in parsed.requires:
             if symbol in families_by_subtotal:
                 reached.add((families_by_subtotal[symbol], "reads_subtotal"))
@@ -73,7 +73,7 @@ def _families_reached(
             reached.add((family_id, "itemizes_members"))
 
     elif is_attachment(citizen):
-        parsed_att = parse_attachment(dict(citizen))
+        parsed_att = parsed_attachment(dict(citizen))
         requirement = citizen.get("requirement", {})
         for symbol in requirement.get("subtotals", []):
             if symbol in families_by_subtotal:

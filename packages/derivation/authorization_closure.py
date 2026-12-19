@@ -30,7 +30,7 @@ from packages.derivation.package_validation import (
     FAMILY_BLOCK_EXPLANATION_SCHEMAS,
     INPUT_QUESTION_SCHEMAS,
 )
-from packages.derivation.rule_ast import RuleAstError, parse_rule
+from packages.derivation.rule_ast import RuleAstError, parsed_rule
 from packages.derivation.validation.walkers import (
     _citation_name_fact_members,
     _exact_pin_key,
@@ -145,7 +145,7 @@ def build_pinned_dependency_edges(
             # such as an empty-args add) may pass unvalidated rule dicts;
             # keep non-expression edges instead of crashing on RuleAstError.
             try:
-                parsed = parse_rule(citizen)
+                parsed = parsed_rule(citizen)
             except RuleAstError:
                 parsed = None
             declared_refs = set(citizen.get("requires", []))

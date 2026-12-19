@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Mapping, NoReturn, Sequence
 
-from packages.derivation.rule_ast import parse_citizen
+from packages.derivation.rule_ast import parsed_citizen
 from packages.derivation.shapes import (
     is_attachment,
     is_group_mapping,
@@ -73,12 +73,12 @@ class MarshalledRunContext:
 def _rule_required_symbols(rule: dict[str, Any]) -> list[str]:
     """Every symbol a rule's own eligibility/completeness surface names.
 
-    Reads the precomputed ``required_symbols`` from ``rule_ast.parse_citizen``
-    for rule-artifact and attachment-rule citizens, falling back to ``requires``
-    for any other dict.
+    Reads the precomputed ``required_symbols`` from ``rule_ast.parsed_citizen``
+    (parsed once per process) for rule-artifact and attachment-rule citizens,
+    falling back to ``requires`` for any other dict.
     """
     if is_attachment(rule) or is_rule(rule):
-        return list(parse_citizen(rule).required_symbols)
+        return list(parsed_citizen(rule).required_symbols)
     return list(rule.get("requires", []))
 
 

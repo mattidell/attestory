@@ -26,6 +26,15 @@ from packages.derivation.rule_ast.parse import (
     parse_row_source,
     parse_rule,
 )
+from packages.derivation.rule_ast.cache import (
+    ParseCacheInfo,
+    cached_citizen,
+    clear_parse_cache,
+    parse_cache_info,
+    parsed_attachment,
+    parsed_citizen,
+    parsed_rule,
+)
 from packages.derivation.rule_ast.symbols import (
     ExprFacts,
     expr_facts,
@@ -36,8 +45,10 @@ from packages.derivation.rule_ast.symbols import (
 
 __all__ = [
     "EXPR_NODE_TYPES", "NODE_TYPES", "ROW_SOURCE_TYPES", "ExactPin", "Expr", "ExprFacts", "Node",
-    "ParsedAttachmentRule", "ParsedCitizen", "ParsedItemization", "ParsedRuleArtifact",
-    "ParsedSelection", "RowSource", "RuleAstError", "Scalar", "SelectionArm", "expr_facts",
-    "parse_attachment", "parse_citizen", "parse_expr", "parse_row_source", "parse_rule",
-    "selection_dependency_names", "string_literals", "walk",
+    "ParseCacheInfo", "ParsedAttachmentRule", "ParsedCitizen", "ParsedItemization",
+    "ParsedRuleArtifact", "ParsedSelection", "RowSource", "RuleAstError", "Scalar", "SelectionArm",
+    "cached_citizen", "clear_parse_cache", "expr_facts", "parse_attachment", "parse_cache_info",
+    "parse_citizen", "parse_expr", "parse_row_source", "parse_rule", "parsed_attachment",
+    "parsed_citizen",
+    "parsed_rule", "selection_dependency_names", "string_literals", "walk",
 ]
