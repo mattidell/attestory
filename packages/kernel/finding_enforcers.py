@@ -14,6 +14,7 @@ from packages.kernel import facts
 from packages.kernel.findings import (
     FindingModelError,
     FindingState,
+    _AdmissionView,
     _NO_CURRENT_VALUE,
     _compute_view,
     _current_value_for_fact,
@@ -79,6 +80,13 @@ def _enforce_closed_on_attestation(
         )
 
 
+def _resolve_view(state: FindingState, view: Any) -> Any:
+    """Resolve only after a touched fact reaches a rule, including direct calls."""
+    if isinstance(view, _AdmissionView):
+        return view.get()
+    return _compute_view(state) if view is None else view
+
+
 def _enforce_subset_invariants(
     state: FindingState,
     registry: SchemaRegistry,
@@ -105,8 +113,6 @@ def _enforce_subset_invariants(
     pairs = getattr(registry, "subset_invariant_pairs", None)
     if not pairs:
         return
-    if view is None:
-        view = _compute_view(state)
     reverse_pairs = {dominant: subordinate for subordinate, dominant in pairs.items()}
     checked: set[tuple[str, str]] = set()
     for fact_id in touched_fact_ids:
@@ -123,6 +129,7 @@ def _enforce_subset_invariants(
         checked.add(key)
         subordinate_id = f"{subordinate_type}|{suffix}"
         dominant_id = f"{dominant_type}|{suffix}"
+        view = _resolve_view(state, view)
         subordinate_value = _current_value_for_fact(state, subordinate_id, view)
         if subordinate_value is _NO_CURRENT_VALUE:
             continue
@@ -293,8 +300,6 @@ def _enforce_companion_presence(
     pairs = getattr(registry, "companion_presence_pairs", None)
     if not pairs:
         return
-    if view is None:
-        view = _compute_view(state)
     value_domains = getattr(registry, "companion_value_domains", None) or {}
     reverse_pairs: dict[str, str] = {}
     for subordinate, companions in pairs.items():
@@ -317,6 +322,7 @@ def _enforce_companion_presence(
         if not companions:
             continue
         subordinate_id = f"{subordinate_type}|{suffix}"
+        view = _resolve_view(state, view)
         subordinate_value = _current_value_for_fact(state, subordinate_id, view)
         if subordinate_value is _NO_CURRENT_VALUE:
             # Companion alone may stand; the bounded consumer requires both.
@@ -359,8 +365,6 @@ def _enforce_companion_equalities(
     pairs = getattr(registry, "companion_equality_pairs", None)
     if not pairs:
         return
-    if view is None:
-        view = _compute_view(state)
     reverse_pairs = {companion: subordinate for subordinate, companion in pairs.items()}
     checked: set[tuple[str, str]] = set()
     for fact_id in touched_fact_ids:
@@ -377,6 +381,7 @@ def _enforce_companion_equalities(
         checked.add(key)
         subordinate_id = f"{subordinate_type}|{suffix}"
         companion_id = f"{companion_type}|{suffix}"
+        view = _resolve_view(state, view)
         subordinate_value = _current_value_for_fact(state, subordinate_id, view)
         companion_value = _current_value_for_fact(state, companion_id, view)
         if subordinate_value is _NO_CURRENT_VALUE or companion_value is _NO_CURRENT_VALUE:
@@ -452,14 +457,13 @@ def _enforce_declaration_signal_contradictions(
     rules = getattr(registry, "declaration_signal_contradictions", None)
     if not rules:
         return
-    if view is None:
-        view = _compute_view(state)
     touched_types = {fact_id.split("|", 1)[0] for fact_id in touched_fact_ids}
     for rule in rules:
         declaration_type = rule["declaration_fact_type"]
         signal_type = rule["signal_fact_type"]
         if declaration_type not in touched_types and signal_type not in touched_types:
             continue
+        view = _resolve_view(state, view)
         declared_values = _current_values_for_fact_type(state, declaration_type, view)
         if rule["declaration_value"] not in declared_values.values():
             continue
