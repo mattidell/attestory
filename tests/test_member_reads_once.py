@@ -158,10 +158,9 @@ class MemberReadsOnceTests(unittest.TestCase):
         self.assertTrue(pr._MEMBER_CACHE)
         pr.clear_member_cache()
         self.assertFalse(pr._MEMBER_CACHE)
-        with mock.patch.object(pr, "_MEMBER_CACHE_LIMIT", 3):
-            pr._member_candidates(self.root)
-            self.assertEqual(len(pr._MEMBER_CACHE), 3)
-            self.assertEqual(pr._json_candidates(self.root), _reference_candidates(self.root))
+        pr._member_candidates(self.root, cache_limit=3)
+        self.assertEqual(len(pr._MEMBER_CACHE), 3)
+        self.assertEqual(pr._json_candidates(self.root), _reference_candidates(self.root))
 
     def test_unreadable_directory_is_empty(self) -> None:
         self.assertEqual(pr._json_candidates(self.root / "absent"), ())

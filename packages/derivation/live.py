@@ -86,6 +86,9 @@ class LiveRunObserver:
     def context(self, context: RunContext) -> None:
         """Called with the marshalled run context, before the run starts."""
 
+    def after_start_record(self, run_id: str) -> None:
+        """Called once the started record is appended, before the run executes."""
+
     def before_presentation(self, inputs: Mapping[str, Any]) -> None:
         """Called with the presentation projector's inputs, before it builds the model."""
 

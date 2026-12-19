@@ -23,7 +23,7 @@ import json
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import (
@@ -123,6 +123,8 @@ def _validation_memo_key(
     citizen_checksums: Mapping[tuple[str, str], str],
     schemas: DerivationSchemas,
     corpus_checksums: Mapping[tuple[str, str], str] | None = None,
+    *,
+    validator: Callable[..., PackageValidation] = validate_package,
 ) -> tuple[Any, ...]:
     known = corpus_checksums or {}
     package_digest = hashlib.sha256(
@@ -142,7 +144,7 @@ def _validation_memo_key(
         json.dumps([[sid, schemas.get(sid)] for sid in schemas.schema_ids()],
                    sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
-    return (validate_package.__code__, package_digest, members, corpus_digest, schema_digest)
+    return (validator.__code__, package_digest, members, corpus_digest, schema_digest)
 
 
 def _validate_once(
@@ -151,20 +153,26 @@ def _validate_once(
     schemas: DerivationSchemas,
     citizen_checksums: Mapping[tuple[str, str], str],
     corpus_checksums: Mapping[tuple[str, str], str] | None = None,
+    *,
+    validator: Callable[..., PackageValidation] = validate_package,
 ) -> PackageValidation:
-    """``validate_package``, computed once per identical package bytes.
+    """``validator`` (``validate_package``), computed once per identical package bytes.
 
     ``corpus_checksums`` is only ever the mapping ``_resolve_member_corpus``
     returns beside the corpus it just copied (see the memo comment above).
+    ``validator`` is a test seam: production never passes it, and the memo
+    keys on the validator's code so another validator never hits this one's entry.
     """
 
     def validate() -> PackageValidation:
         if corpus_checksums is None:
-            return validate_package(package, corpus, schemas, citizen_checksums)
-        return validate_package(package, corpus, schemas, citizen_checksums, corpus_checksums=corpus_checksums)
+            return validator(package, corpus, schemas, citizen_checksums)
+        return validator(package, corpus, schemas, citizen_checksums, corpus_checksums=corpus_checksums)
 
     try:
-        key = _validation_memo_key(package, corpus, citizen_checksums, schemas, corpus_checksums)
+        key = _validation_memo_key(
+            package, corpus, citizen_checksums, schemas, corpus_checksums, validator=validator,
+        )
     except (TypeError, ValueError, KeyError):
         return validate()
     cached = _VALIDATION_MEMO.get(key)
@@ -298,7 +306,7 @@ class MemberCandidate:
         return self._entry.body()
 
 
-def _read_member(path: Path) -> _MemberEntry:
+def _read_member(path: Path, cache_limit: int = _MEMBER_CACHE_LIMIT) -> _MemberEntry:
     """Parse ``path`` (strict UTF-8, one JSON object), reusing a parse of identical bytes."""
     raw = path.read_bytes()
     key = hashlib.sha256(raw).hexdigest()
@@ -311,12 +319,14 @@ def _read_member(path: Path) -> _MemberEntry:
         raise ValueError("JSON document must be an object")
     entry = _MemberEntry(loaded)
     _MEMBER_CACHE[key] = entry
-    while len(_MEMBER_CACHE) > _MEMBER_CACHE_LIMIT:
+    while len(_MEMBER_CACHE) > cache_limit:
         _MEMBER_CACHE.popitem(last=False)
     return entry
 
 
-def _member_candidates(directory: Path) -> tuple[MemberCandidate, ...]:
+def _member_candidates(
+    directory: Path, *, cache_limit: int = _MEMBER_CACHE_LIMIT,
+) -> tuple[MemberCandidate, ...]:
     """Parseable object candidates in a deterministic order, parsed once per content.
 
     A publication surface is allowed to have unrelated or malformed co-located
@@ -330,7 +340,7 @@ def _member_candidates(directory: Path) -> tuple[MemberCandidate, ...]:
     candidates: list[MemberCandidate] = []
     for path in paths:
         try:
-            candidates.append(MemberCandidate(_read_member(path)))
+            candidates.append(MemberCandidate(_read_member(path, cache_limit)))
         except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError):
             continue
     return tuple(candidates)

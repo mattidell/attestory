@@ -25,7 +25,6 @@ import copy
 import random
 import unittest
 from typing import Any, Mapping, cast
-from unittest import mock
 
 from packages.kernel.currency import CurrencyView
 
@@ -73,8 +72,9 @@ class ValidationMemo(unittest.TestCase):
 
     def run_once(self, package: dict[str, Any], checks: Mapping[Any, str] | None = None,
                  schemas: Any = None) -> PackageValidation:
-        with mock.patch.object(pr, "validate_package", self.fake):
-            return pr._validate_once(package, {}, cast(Any, schemas or self.schemas), checks or self.checks)
+        return pr._validate_once(
+            package, {}, cast(Any, schemas or self.schemas), checks or self.checks, validator=self.fake,
+        )
 
     def test_identical_bytes_validate_once_and_match_the_plain_call(self) -> None:
         first = self.run_once(_package())
@@ -107,11 +107,11 @@ class ValidationMemo(unittest.TestCase):
     def test_the_same_checksums_with_a_different_corpus_miss(self) -> None:
         corpus_a: dict[tuple[str, str], dict[str, Any]] = {("demo.a", "v1"): {"id": "demo.a", "n": 1}}
         corpus_b: dict[tuple[str, str], dict[str, Any]] = {("demo.a", "v1"): {"id": "demo.a", "n": 2}}
-        with mock.patch.object(pr, "validate_package", self.fake):
-            pr._validate_once(_package(), corpus_a, cast(Any, self.schemas), self.checks)
-            pr._validate_once(_package(), copy.deepcopy(corpus_a), cast(Any, self.schemas), self.checks)
-            self.assertEqual(self.calls, 1)  # an equal corpus still hits
-            pr._validate_once(_package(), corpus_b, cast(Any, self.schemas), self.checks)
+        schemas = cast(Any, self.schemas)
+        pr._validate_once(_package(), corpus_a, schemas, self.checks, validator=self.fake)
+        pr._validate_once(_package(), copy.deepcopy(corpus_a), schemas, self.checks, validator=self.fake)
+        self.assertEqual(self.calls, 1)  # an equal corpus still hits
+        pr._validate_once(_package(), corpus_b, schemas, self.checks, validator=self.fake)
         self.assertEqual(self.calls, 2)  # identical checksums, different corpus: a miss
 
     def test_a_changed_schema_document_misses(self) -> None:
@@ -126,8 +126,7 @@ class ValidationMemo(unittest.TestCase):
             self.calls += 1
             return PackageValidation(package["id"], True, (), {}, (), ())
 
-        with mock.patch.object(pr, "validate_package", other):
-            result = pr._validate_once(_package(), {}, cast(Any, self.schemas), self.checks)
+        result = pr._validate_once(_package(), {}, cast(Any, self.schemas), self.checks, validator=other)
         self.assertTrue(result.ok)
         self.assertEqual(self.calls, 2)
 

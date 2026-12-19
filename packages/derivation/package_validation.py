@@ -21,9 +21,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping, TypeVar
+from typing import Any, Callable, Iterable, Iterator, Mapping, TypeVar
 
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.derivation.loader import DerivationSchemas, PACKAGE_SCHEMA
@@ -406,8 +408,26 @@ def package_instance_checksum(package: Mapping[str, Any]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+_CITIZEN_CHECKSUM_OBSERVER: ContextVar[Callable[[dict[str, Any]], None] | None] = ContextVar(
+    "citizen_checksum_observer", default=None,
+)
+
+
+@contextmanager
+def observing_citizen_checksums(observer: Callable[[dict[str, Any]], None]) -> Iterator[None]:
+    """Call ``observer`` with each citizen body hashed in this scope. A test seam."""
+    token = _CITIZEN_CHECKSUM_OBSERVER.set(observer)
+    try:
+        yield
+    finally:
+        _CITIZEN_CHECKSUM_OBSERVER.reset(token)
+
+
 def citizen_checksum(citizen: dict[str, Any]) -> str:
     """Return the SHA-256 of canonical citizen bytes."""
+    observer = _CITIZEN_CHECKSUM_OBSERVER.get()
+    if observer is not None:
+        observer(citizen)
     canonical = json.dumps(citizen, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 

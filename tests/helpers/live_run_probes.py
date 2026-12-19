@@ -41,6 +41,9 @@ class _Passing(LiveRunObserver):
     def before_presentation(self, inputs: Mapping[str, Any]) -> None:
         self.inner.before_presentation(inputs)
 
+    def after_start_record(self, run_id: str) -> None:
+        self.inner.after_start_record(run_id)
+
 
 @contextmanager
 def capturing_contexts() -> Iterator[list[RunContext]]:

@@ -23,7 +23,6 @@ from pathlib import Path
 import tempfile
 import unittest
 from typing import Any, Callable, cast
-from unittest import mock
 
 from packages.derivation import package_validation as pv
 from packages.derivation import production_resolver as pr
@@ -60,11 +59,9 @@ def _package() -> dict[str, Any]:
 class _Counter:
     def __init__(self) -> None:
         self.calls = 0
-        self.real = pv.citizen_checksum
 
-    def __call__(self, citizen: dict[str, Any]) -> str:
+    def __call__(self, citizen: dict[str, Any]) -> None:
         self.calls += 1
-        return self.real(citizen)
 
 
 class ValidationChecksumReuse(unittest.TestCase):
@@ -98,7 +95,7 @@ class ValidationChecksumReuse(unittest.TestCase):
 
     def counted(self, call: Callable[[], Any]) -> tuple[Any, int]:
         counter = _Counter()
-        with mock.patch.object(pr, "citizen_checksum", counter), mock.patch.object(pv, "citizen_checksum", counter):
+        with pv.observing_citizen_checksums(counter):
             return call(), counter.calls
 
     def edit_same_size_and_mtime(self, name: str, old: bytes, new: bytes) -> None:
@@ -219,15 +216,14 @@ class ValidationChecksumReuse(unittest.TestCase):
             calls.append(dict(kwargs.get("corpus_checksums") or {}))
             return real(*args, **kwargs)
 
-        with mock.patch.object(pr, "validate_package", spy):
-            for _ in range(2):
-                corpus, sums = self.admit()
-                pr._validate_once(_package(), corpus, self.schemas, self.checks, sums)
-            self.assertEqual(len(calls), 1)  # identical bytes: one validation
-            self.edit_same_size_and_mtime("a.json", b'"n": 1', b'"n": 8')
-            self.checks = self.registry()
+        for _ in range(2):
             corpus, sums = self.admit()
-            pr._validate_once(_package(), corpus, self.schemas, self.checks, sums)
+            pr._validate_once(_package(), corpus, self.schemas, self.checks, sums, validator=spy)
+        self.assertEqual(len(calls), 1)  # identical bytes: one validation
+        self.edit_same_size_and_mtime("a.json", b'"n": 1', b'"n": 8')
+        self.checks = self.registry()
+        corpus, sums = self.admit()
+        pr._validate_once(_package(), corpus, self.schemas, self.checks, sums, validator=spy)
         self.assertEqual(len(calls), 2)
         self.assertNotEqual(calls[0], calls[1])
         self.assertEqual(calls[1], {key: citizen_checksum(body) for key, body in corpus.items()})
