@@ -8,7 +8,8 @@ from typing import cast
 import pytest
 
 from packages.kernel.currency import CurrencyView
-from packages.kernel.findings import FindingModelError, FindingState, _enforce_companion_presence
+from packages.kernel.finding_enforcers import _enforce_companion_presence
+from packages.kernel.findings import FindingModelError, FindingState
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import noncovered_scalar_presence_pairs
 

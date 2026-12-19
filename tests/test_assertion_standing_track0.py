@@ -24,10 +24,11 @@ from typing import Any
 from packages.kernel.act_log import ActLog, ActLogError
 from packages.kernel.schema_registry import SchemaRegistry, SchemaValidationError
 from packages.kernel.currency import compute_currency
+from packages.kernel import finding_enforcers
+from packages.kernel.finding_enforcers import _current_values_for_fact_type
 from packages.kernel.findings import (
     FindingModelError,
     _current_value_for_fact,
-    _current_values_for_fact_type,
     _NO_CURRENT_VALUE,
     apply_assertion,
     project,
@@ -682,7 +683,7 @@ class TestL11ReaderAgreement(Track0Base):
     current answer.
 
     Boundaries: findings.project, currency.compute_currency,
-    findings._current_value_for_fact, findings._current_values_for_fact_type,
+    findings._current_value_for_fact, finding_enforcers._current_values_for_fact_type,
     read_models.build_read_model, and derivation.marshal.marshal_run_context
     (the sole production constructor for evaluator input).
     """
@@ -1468,10 +1469,10 @@ class TestRetractionRespectsAdmissionInvariants(Track0Base):
         from packages.kernel import findings as findings_module
 
         enforcers = (
-            findings_module._enforce_subset_invariants,
-            findings_module._enforce_declaration_signal_contradictions,
-            findings_module._enforce_companion_presence,
-            findings_module._enforce_companion_equalities,
+            finding_enforcers._enforce_subset_invariants,
+            finding_enforcers._enforce_declaration_signal_contradictions,
+            finding_enforcers._enforce_companion_presence,
+            finding_enforcers._enforce_companion_equalities,
         )
 
         dominant = "demo.track0.dominant"
@@ -2000,7 +2001,7 @@ class TestNoAssertionReachableStateBecameUnreachable(Track0Base):
         self.assertIsNone(asserted.exception.__cause__)
         self.assertIsInstance(retracted.exception.__cause__, FindingModelError)
         self.assertEqual(str(retracted.exception.__cause__), str(asserted.exception))
-        self.assertEqual(calls, [findings_module._enforce_subset_invariants] * 2)
+        self.assertEqual(calls, [finding_enforcers._enforce_subset_invariants] * 2)
 
     def test_an_admitted_retraction_matches_never_having_answered(self) -> None:
         """The equivalence that makes 'assertion-reachable' concrete: after
