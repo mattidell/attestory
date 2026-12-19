@@ -60,15 +60,18 @@ class _NotExactData(Exception):
     pass
 
 
-_LEAVES = frozenset({str, int, float, bool, type(None)})
+# Type checks go through id(): set and dict membership on a class would call
+# its metaclass's __hash__ and __eq__, which can be read or spoofed. These
+# classes live for the whole process, so their ids are stable and unique.
+_LEAVES = frozenset(map(id, (str, int, float, bool, type(None))))
 _RECORDS = (facts.FactTypeDeclaration, findings.FindingRecord, findings.EvidenceRecord)
 
 
 # Classes whose instances take one branch by type alone: none overrides
 # ``__class__`` or registers with an ABC after import.
-_DISPATCHED = frozenset({*_RECORDS, facts.EntityLifecycle, facts.KernelState, facts._SealedMap,
-                         findings.FindingState, findings._FindingRecords, horizons.HorizonState,
-                         MappingProxyType, set, frozenset})
+_DISPATCHED = frozenset(map(id, (*_RECORDS, facts.EntityLifecycle, facts.KernelState, facts._SealedMap,
+                                 findings.FindingState, findings._FindingRecords, horizons.HorizonState,
+                                 MappingProxyType, set, frozenset)))
 _RECORD, _LIFECYCLE, _DATACLASS, _MAPPING, _SEQUENCE, _SET, _LEAF = range(7)
 
 
@@ -82,22 +85,22 @@ def _tree_builder() -> Callable[[Any], Any]:
     reference's order, and no branch adds a frame the reference lacks, so this
     never recurses deeper than the reference does.
     """
-    branches: dict[type, int] = {}
+    branches: dict[int, int] = {}
 
     def tree(item: Any) -> Any:
         kind = type(item)
-        if kind in _LEAVES:
+        if id(kind) in _LEAVES:
             return item
         if kind is dict:
-            return ["mapping", [[k if type(k) is str else tree(k), v if type(v) in _LEAVES else tree(v)]
+            return ["mapping", [[k if type(k) is str else tree(k), v if id(type(v)) in _LEAVES else tree(v)]
                                 for k, v in item.items()]]
         if kind is list or kind is tuple:
-            return [kind.__name__, [v if type(v) in _LEAVES else tree(v) for v in item]]
-        branch = branches.get(kind)
+            return [kind.__name__, [v if id(type(v)) in _LEAVES else tree(v) for v in item]]
+        branch = branches.get(id(kind))
         if branch is None:
             branch = _branch(item)
-            if kind in _DISPATCHED:
-                branches[kind] = branch
+            if id(kind) in _DISPATCHED:
+                branches[id(kind)] = branch
         if branch == _RECORD:
             return tree(item.to_json())
         if branch == _LIFECYCLE:
@@ -143,10 +146,10 @@ def _canonical(value: Any) -> bytes:
 
 def _plain_tree(item: Any) -> Any:
     kind = type(item)
-    if kind in _LEAVES:
+    if id(kind) in _LEAVES:
         return item
     if kind is tuple or kind is list:
-        return [kind.__name__, [v if type(v) in _LEAVES else _plain_tree(v) for v in item]]
+        return [kind.__name__, [v if id(type(v)) in _LEAVES else _plain_tree(v) for v in item]]
     if kind is dict:
         return ["mapping", [[_plain_tree(k), _plain_tree(v)] for k, v in item.items()]]
     raise _NotExactData(kind)
@@ -169,7 +172,7 @@ def _ordered(lattice: Mapping[str, facts.Fact]) -> bytes:
         fragment = None
         if type(row) is facts.Fact:
             try:
-                fragment = ["mapping", [[name, v if type(v := getattr(row, name)) in _LEAVES else _plain_tree(v)]
+                fragment = ["mapping", [[name, v if id(type(v := getattr(row, name))) in _LEAVES else _plain_tree(v)]
                                         for name in _FACT_FIELDS]]
             except _NotExactData:
                 pass
@@ -594,6 +597,46 @@ def test_canonical_matches_reference_on_adversarial_objects() -> None:
 
     assert _canonical([Shifty("a"), Shifty("b")]) == _canonical_reference([Shifty("a"), Shifty("b")])
     assert _canonical(Counted()) == _canonical_reference(Counted())
+
+    def impostor() -> tuple[Callable[[], int], type, type]:
+        # A class that hashes and compares equal to int and KernelState, and
+        # counts how often it is hashed. Fresh per path, so ABC caches start cold.
+        asked = [0]
+
+        class Impostor(type):
+            def __hash__(cls) -> int:
+                asked[0] += 1
+                return hash(int)
+
+            def __eq__(cls, other: object) -> bool:
+                return other is int or other is facts.KernelState or cls is other
+
+        class Values(list[int], metaclass=Impostor):
+            pass
+
+        @dataclass
+        class Row:
+            values: Any
+
+        return lambda: asked[0], Values, Row
+
+    def fast_canonical(values: Any, row: Any) -> bytes:
+        return _canonical(values([1]))
+
+    def reference_canonical(values: Any, row: Any) -> bytes:
+        return _canonical_reference(values([1]))
+
+    def fast_ordered(values: Any, row: Any) -> bytes:
+        return _ordered(cast(Any, {"r": row(values([1]))}))
+
+    def reference_ordered(values: Any, row: Any) -> bytes:
+        return _canonical_reference([("r", asdict(row(values([1]))))])
+
+    for fast_path, reference_path in ((fast_canonical, reference_canonical), (fast_ordered, reference_ordered)):
+        fast_asked, fast_values, fast_row = impostor()
+        reference_asked, reference_values, reference_row = impostor()
+        assert fast_path(fast_values, fast_row) == reference_path(reference_values, reference_row)
+        assert fast_asked() == reference_asked()
     assert _canonical(Ordered([], 0)) == _canonical_reference(Ordered([], 0))
     assert _ordered(cast(Any, {"v": Varying(None)})) == _canonical_reference([("v", asdict(Varying(None)))])
     with pytest.raises(TypeError) as fast:
