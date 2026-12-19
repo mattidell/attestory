@@ -199,3 +199,13 @@ def _mortgage_answer_description(fact_type_id: str, value: Any, state: FindingSt
                         if isinstance(row, Mapping) and row.get("const") == value
                         and isinstance(row.get("description"), str)), None)
     return (title if isinstance(title, str) and title else fact_type_id, value_label)
+
+
+def _sli_statement_identity(raw_keys: Any) -> tuple[str, str, str] | None:
+    keys = dict(raw_keys)
+    lender, statement, tax_year = keys.get("lender"), keys.get("statement"), keys.get("tax-year")
+    if not isinstance(lender, str) or not isinstance(statement, str) or not isinstance(tax_year, str):
+        return None
+    if not lender or not statement or not tax_year:
+        return None
+    return (lender, statement, tax_year)

@@ -2208,7 +2208,7 @@ class C11NoBrokerBasisComparisonMechanism(unittest.TestCase):
         # module touches both broker-basis sale objects and derived basis.
         self.assertEqual(
             broker_modules,
-            ["packages/derivation/presentation_projection.py", "packages/tax/loader.py"],
+            ["packages/derivation/presentation/questions/reasons.py", "packages/tax/loader.py"],
         )
         # The only module naming the derived consequence is its PRODUCER.
         self.assertEqual(derived_modules, ["packages/tax/pairing_consequences.py"])

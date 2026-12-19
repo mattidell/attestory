@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from packages.derivation.evaluator import AccessLog, Environment, EvalBlocked, evaluate
-from packages.derivation.presentation_projection import _closure_question_reasons
+from packages.derivation.presentation.questions.closure import _closure_question_reasons
 
 def test_later_ref_is_recorded_only_when_a_compared_set_has_a_member() -> None:
     when = {

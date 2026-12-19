@@ -1,0 +1,98 @@
+"""Roster members a question can name (ADR 0087)."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from packages.kernel.findings import FindingState
+
+
+class _RosterMembers:
+    """What the question walk needs to follow a blocked roster member (ADR 0087).
+
+    A roster count that blocks names a member's subject key, for example
+    ``<member fact type>|child=<entity>,tax-year=2025``. The member's own rows
+    are recorded under ``<symbol>|<subject fact id>`` for each subject result
+    the count reads (``subject_dispatch``). This reads the count's declared
+    ``reads_subject_results``, the per-subject publisher of a name a member row
+    is missing, the declared identity keys of a fact type, and the member's
+    recorded entity label. It adds nothing to the record.
+    """
+
+    def __init__(self, rules_by_id: Mapping[str, Mapping[str, Any]], state: FindingState) -> None:
+        self._rules = rules_by_id
+        self._state = state
+        self._subjects_by_symbol: dict[str, list[str]] = {}
+        for rule in rules_by_id.values():
+            subject = rule.get("subject")
+            if isinstance(subject, Mapping) and isinstance(subject.get("id"), str):
+                self._subjects_by_symbol.setdefault(str(rule.get("publishes")), []).append(subject["id"])
+
+    def reads(self, artifact_id: Any, subject_type: str) -> list[str]:
+        """The subject-result symbols the blocked row's rule reads for members of ``subject_type``."""
+        rule = self._rules.get(str(artifact_id))
+        if rule is None:
+            return []
+        declared: list[Any] = list(rule.get("reads_subject_results") or [])
+        selection = rule.get("selection")
+        if isinstance(selection, Mapping):
+            for path in [*(selection.get("paths") or []), selection.get("default")]:
+                if isinstance(path, Mapping):
+                    declared.extend(path.get("reads_subject_results") or [])
+        found: list[str] = []
+        for read in declared:
+            subject = read.get("subject") if isinstance(read, Mapping) else None
+            symbol = read.get("symbol") if isinstance(read, Mapping) else None
+            if (isinstance(subject, Mapping) and subject.get("id") == subject_type
+                    and isinstance(symbol, str) and symbol not in found):
+                found.append(symbol)
+        return found
+
+    def subjects(self, symbol: str) -> list[str]:
+        """The subject fact types of the per-subject rules that publish ``symbol``."""
+        return list(self._subjects_by_symbol.get(symbol, ()))
+
+    def _member(self, keys: str) -> tuple[str, Mapping[str, Any]] | None:
+        """The one current, labelled entity named in a subject's keys, with its id."""
+        found: list[tuple[str, Mapping[str, Any]]] = []
+        for part in keys.split(","):
+            _, sep, value = part.partition("=")
+            lifecycle = self._state.fact_state.entities.get(value) if sep else None
+            if lifecycle is not None and lifecycle.status == "current":
+                recorded = lifecycle.entity.get("label")
+                if isinstance(recorded, str) and recorded:
+                    found.append((value, lifecycle.entity))
+        return found[0] if len(found) == 1 else None
+
+    def label(self, keys: str) -> str | None:
+        """The recorded label of the one current entity named in a subject's keys."""
+        member = self._member(keys)
+        return str(member[1]["label"]) if member is not None else None
+
+    def reason_label(self, keys: str) -> tuple[str, str, int] | None:
+        """The label, kind, and place among current same-kind peers with that label.
+
+        Entry order is the order the workspace introduced the entities; a
+        member replaced by a successor entity is introduced again, at the end.
+        A unique label within a kind has no displayed ordinal and sorts as zero.
+        """
+        member = self._member(keys)
+        if member is None:
+            return None
+        entity_id, entity = member
+        peers = [eid for eid, lifecycle in self._state.fact_state.entities.items()
+                 if lifecycle.status == "current"
+                 and lifecycle.entity.get("label") == entity.get("label")
+                 and lifecycle.entity.get("kind") == entity.get("kind")]
+        ordinal = peers.index(entity_id) + 1 if len(peers) > 1 else 0
+        return str(entity["label"]), str(entity["kind"]), ordinal
+
+    def keyed_on_member(self, fact_type: str, keys: str) -> bool:
+        """Whether ``fact_type`` is individuated on an entity named in the member's keys."""
+        declaration = self._state.fact_state.fact_types.get(fact_type)
+        identity = declaration.get("identity_keys") if isinstance(declaration, Mapping) else None
+        names = {part.partition("=")[0] for part in keys.split(",")}
+        entity_keys = [key.get("name") for key in identity or []
+                       if isinstance(key, Mapping) and key.get("kind") == "entity"]
+        return bool(entity_keys) and all(name in names for name in entity_keys)

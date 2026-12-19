@@ -8,7 +8,7 @@ gate would switch them off. They key on the core package id only.
 
 from __future__ import annotations
 
-from packages.derivation.presentation_projection import _SaleQuestions
+from packages.derivation.presentation.questions.sale import _SaleQuestions
 from packages.kernel.findings import FindingState
 from packages.tax.core import CORE
 
