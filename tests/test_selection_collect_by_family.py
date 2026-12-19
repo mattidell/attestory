@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Any, cast
 
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.package_validation import MemberIssue, _v13_selection_issues
+from packages.derivation.package_validation import MemberIssue
+from packages.derivation.validation.selection import _v13_selection_issues
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "packages/content/tax/2025"
