@@ -15,6 +15,7 @@ from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import apply_act, project
+from packages.tax._projection import advance_projection, project_or_reuse, projection_scope
 from packages.tax.loader import load_mortgage_borrowing_bundle
 
 BUNDLE_ID = "tax.us.2025.mortgage-borrowing"
@@ -94,8 +95,19 @@ def _read(log: ActLog, expected_revision: int | None) -> LogContents:
     return before
 
 
-def _adopt(staged: list[dict[str, Any]], registry: Any, actor: str, at: str, suffix: str) -> Any:
-    state = project(tuple(copy.deepcopy(row) for row in staged), registry)
+def _before_projection(before: LogContents, registry: Any) -> Any:
+    return project_or_reuse(
+        before.acts,
+        registry,
+        project_fn=lambda acts, reg: project(tuple(copy.deepcopy(row) for row in acts), reg),
+    )
+
+
+def _adopt(
+    staged: list[dict[str, Any]], registry: Any, actor: str, at: str, suffix: str,
+    *, base_state: Any = None,
+) -> Any:
+    state = base_state if base_state is not None else project(tuple(copy.deepcopy(row) for row in staged), registry)
     if all(fact_id in state.fact_state.fact_types for fact_id in _CLAIM_TYPES):
         return state
     bundle = load_mortgage_borrowing_bundle(registry)
@@ -335,7 +347,7 @@ def introduce_mortgage_borrowing_reference_durably(
     apply_act(state, item, registry)
     revision = log.append(item, expected_revision=before.revision)
     return {"reference_id": reference_id, "act": item, "revision": revision,
-            "state": project(log.read().acts, registry)}
+            "state": advance_projection(before.acts, state, log.read().acts, registry)}
 
 
 def _claim_keys(claim: str, borrowing_ref: str, statement_keys: dict[str, str] | None) -> dict[str, str]:
@@ -415,7 +427,8 @@ def withdraw_mortgage_borrowing_claim_durably(
         if submission_id is None or evidence_id is None:
             raise MortgageBorrowingRecordingRefused("withdrawal outcome requires fresh submission and evidence identities")
         if claim == "payment-comparison" and peer_statement_keys is None:
-            state = project(_read(log, expected_revision).acts, registry)
+            before_for_peer = _read(log, expected_revision)
+            state = _before_projection(before_for_peer, registry)
             finding = state.findings.get(finding_id)
             predecessor_evidence_id = (finding.get("evidence_ids", [None])[0]
                                        if finding is not None else None)
@@ -424,6 +437,12 @@ def withdraw_mortgage_borrowing_claim_durably(
             inherited_peer = content.get("peer_statement") if isinstance(content, Mapping) else None
             if isinstance(inherited_peer, Mapping):
                 peer_statement_keys = dict(inherited_peer)
+            with projection_scope(before_for_peer.acts, state, registry):
+                return correct_mortgage_borrowing_claim_durably(
+                    log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
+                    value=WITHDRAWN, submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
+                    statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
+                    expected_revision=expected_revision)
         return correct_mortgage_borrowing_claim_durably(
             log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
             value=WITHDRAWN, submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
@@ -432,7 +451,7 @@ def withdraw_mortgage_borrowing_claim_durably(
     if claim not in {"annual-ceiling", "other-secured-home-debt", "payment-comparison", *_SHARED}:
         raise MortgageBorrowingRecordingRefused("unknown mortgage claim")
     before = _read(log, expected_revision)
-    state = project(before.acts, registry)
+    state = _before_projection(before, registry)
     _validate_borrowing(state, borrowing_ref)
     keys = _claim_keys(claim, borrowing_ref, statement_keys)
     fact_types = (_PAYMENT_COMPARISON_TYPES if claim == "payment-comparison" else
@@ -446,7 +465,7 @@ def withdraw_mortgage_borrowing_claim_durably(
     apply_act(state, item, registry)
     revision = log.append(item, expected_revision=before.revision)
     return {"finding_id": finding_id, "retraction_act": item, "revision": revision,
-            "state": project(log.read().acts, registry)}
+            "state": advance_projection(before.acts, state, log.read().acts, registry)}
 
 
 def _save_claim(
@@ -468,7 +487,8 @@ def _save_claim(
     before = _read(log, expected_revision)
     staged = list(copy.deepcopy(before.acts))
     suffix = hashlib.sha256(f"{submission_id}\0{claim}\0{fact_type}".encode()).hexdigest()[:20]
-    state = _adopt(staged, registry, actor, at, suffix)
+    before_state = _before_projection(before, registry)
+    state = _adopt(staged, registry, actor, at, suffix, base_state=before_state)
     _validate_borrowing(state, borrowing_ref)
     statement_source_finding_id = None
     if claim in {"report-inclusion", "payment-comparison"} and value != WITHDRAWN:
@@ -477,11 +497,10 @@ def _save_claim(
     payment_context = None
     if claim == "payment-comparison" and value != WITHDRAWN:
         assert statement_keys is not None and peer_statement_keys is not None
-        # Support reads the log from before this save. ``_adopt`` may have
-        # appended a bundle, and that projection is then a different act list.
+        # Support reads the log from before this save; ``before_state`` is
+        # always the projection of ``before.acts`` even if ``_adopt`` appended.
         payment_context = current_mortgage_payment_comparison_support(
-            before.acts, registry, borrowing_ref,
-            state=None if len(staged) != len(before.acts) else state)
+            before.acts, registry, borrowing_ref, state=before_state)
         if payment_context is None or comparison_support != payment_context:
             raise MortgageBorrowingRecordingRefused("comparison is not bound to the current exact two-report support")
         expected_pair = {tuple(sorted((key, value) for key, value in row["keys"].items() if key != "borrowing"))
@@ -564,7 +583,7 @@ def _save_claim(
     recovered = log.read()
     return {"claim": claim, "fact_type": fact_type, "finding_id": finding_id, "evidence_id": evidence_id,
             "predecessor_finding_id": predecessor, "revision": revision,
-            "state": project(recovered.acts, registry)}
+            "state": advance_projection(before.acts, before_state, recovered.acts, registry)}
 
 
 def clear_mortgage_borrowing_year_durably(
@@ -575,7 +594,8 @@ def clear_mortgage_borrowing_year_durably(
     if not all(isinstance(value, str) and value.strip() for value in (borrowing_ref, actor, at)):
         raise MortgageBorrowingRecordingRefused("borrowing reference, actor, and time are required")
     before = _read(log, expected_revision)
-    state = project(before.acts, registry)
+    before_state = _before_projection(before, registry)
+    state = before_state
     _validate_borrowing(state, borrowing_ref)
     current = compute_currency(state).current_finding_ids
     lattice = facts_of(state.fact_state, include_displaced=True)
@@ -599,4 +619,4 @@ def clear_mortgage_borrowing_year_durably(
     revision = log.append_batch(staged[len(before.acts):], expected_revision=before.revision)
     recovered = log.read()
     return {"borrowing_ref": borrowing_ref, "ended_finding_ids": sorted(target_ids),
-            "revision": revision, "state": project(recovered.acts, registry)}
+            "revision": revision, "state": advance_projection(before.acts, before_state, recovered.acts, registry)}

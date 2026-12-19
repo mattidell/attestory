@@ -15,6 +15,7 @@ from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import apply_act, project
+from packages.tax._projection import advance_projection, project_or_reuse
 from packages.tax.loader import load_f1098_circumstances_bundle
 
 
@@ -90,7 +91,7 @@ def _adopted_bundle_version(staged: list[dict[str, Any]]) -> str | None:
 
 def _ensure_bundle(
     staged: list[dict[str, Any]], registry: Any, actor: str, at: str, suffix: str,
-    requested_version: str | None = None,
+    requested_version: str | None = None, *, base_state: Any = None,
 ) -> Any:
     """Project ``staged`` and return that state, including a bundle act appended here.
 
@@ -98,7 +99,7 @@ def _ensure_bundle(
     may reuse it until either changes. An appended bundle is applied before
     the return, so the caller does not keep the pre-append projection.
     """
-    state = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    state = base_state if base_state is not None else project(tuple(copy.deepcopy(row) for row in staged), registry)
     adopted = _adopted_bundle_version(staged)
     version = adopted or requested_version or BUNDLE_VERSION
     if version not in SUPPORTED_BUNDLE_VERSIONS or (adopted is not None and requested_version not in (None, adopted)):
@@ -174,6 +175,14 @@ def _stage_answer(
     return fact_id, admission.state
 
 
+def _before_projection(before: LogContents, registry: Any) -> Any:
+    return project_or_reuse(
+        before.acts,
+        registry,
+        project_fn=lambda acts, reg: project(tuple(copy.deepcopy(row) for row in acts), reg),
+    )
+
+
 def record_f1098_statement_answers_durably(
     log: ActLog, registry: Any, *, statement_keys: dict[str, str], answers: dict[str, str],
     submission_id: str, evidence_ids: dict[str, str], actor: str, at: str,
@@ -184,7 +193,8 @@ def record_f1098_statement_answers_durably(
     before = _read_for_save(log, expected_revision)
     suffix = _token(submission_id)
     staged = list(copy.deepcopy(before.acts))
-    state = _ensure_bundle(staged, registry, actor, at, suffix, bundle_version)
+    before_state = _before_projection(before, registry)
+    state = _ensure_bundle(staged, registry, actor, at, suffix, bundle_version, base_state=before_state)
     _validate_answers(staged, registry, statement_keys, answers, evidence_ids, submission_id=submission_id,
                       state=state)
     _require_current_statement(state, statement_keys)
@@ -205,7 +215,7 @@ def record_f1098_statement_answers_durably(
         state = current
         ids.append(finding_id)
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
-                   finding_ids=ids, expected_revision=expected_revision)
+                   finding_ids=ids, expected_revision=expected_revision, before_state=before_state)
 
 
 def _validate_answers(staged: list[dict[str, Any]], registry: Any, keys: dict[str, str],
@@ -259,15 +269,16 @@ def _validate_answers(staged: list[dict[str, Any]], registry: Any, keys: dict[st
 
 def _commit(log: ActLog, registry: Any, before: LogContents, staged: list[dict[str, Any]], *,
             actor: str, at: str, suffix: str, finding_ids: Sequence[str],
-            expected_revision: int) -> dict[str, Any]:
+            expected_revision: int, before_state: Any = None) -> dict[str, Any]:
     additions = staged[len(before.acts):]
     try:
         revision = log.append_batch(additions, expected_revision=expected_revision)
     except ActLogError as exc:
         raise F1098RecordingRefused(f"atomic answer save refused: {exc}") from exc
     fresh = log.read()
+    state = advance_projection(before.acts, before_state, fresh.acts, registry)
     return {"revision": revision, "finding_ids": list(finding_ids),
-            "state": project(fresh.acts, registry), "actor": actor, "at": at}
+            "state": state, "actor": actor, "at": at}
 
 
 def correct_f1098_statement_answer_durably(
@@ -280,7 +291,8 @@ def correct_f1098_statement_answer_durably(
     before = _read_for_save(log, expected_revision)
     suffix = _token(submission_id)
     staged = list(copy.deepcopy(before.acts))
-    state = _ensure_bundle(staged, registry, actor, at, suffix)
+    before_state = _before_projection(before, registry)
+    state = _ensure_bundle(staged, registry, actor, at, suffix, base_state=before_state)
     _require_current_statement(state, statement_keys)
     current_ids = compute_currency(state).current_finding_ids
     question_id = f"tax.us.2025.f1098.{question}"
@@ -305,7 +317,8 @@ def correct_f1098_statement_answer_durably(
                   target_finding_id=predecessor_finding_id, claim_id=submission_id, suffix=suffix,
                   base_state=state)
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
-                   finding_ids=[finding_id], expected_revision=expected_revision)
+                   finding_ids=[finding_id], expected_revision=expected_revision,
+                   before_state=before_state)
 
 
 def answer_f1098_statement_answer_durably(
@@ -318,7 +331,8 @@ def answer_f1098_statement_answer_durably(
     before = _read_for_save(log, expected_revision)
     suffix = _token(submission_id)
     staged = list(copy.deepcopy(before.acts))
-    state = _ensure_bundle(staged, registry, actor, at, suffix, bundle_version)
+    before_state = _before_projection(before, registry)
+    state = _ensure_bundle(staged, registry, actor, at, suffix, bundle_version, base_state=before_state)
     version = _adopted_bundle_version(staged) or BUNDLE_VERSION
     if question not in _questions_for_version(version) | TIMING_QUESTIONS:
         raise F1098RecordingRefused("question is not part of the selected Form 1098 answer set")
@@ -340,7 +354,8 @@ def answer_f1098_statement_answer_durably(
                          evidence_id=evidence_id, contribution_id=contribution_id, finding_id=finding_id,
                          target_finding_id=None, claim_id=submission_id, suffix=suffix, base_state=state)
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
-                   finding_ids=[finding_id], expected_revision=expected_revision)
+                   finding_ids=[finding_id], expected_revision=expected_revision,
+                   before_state=before_state)
 
 
 def answer_f1098_statement_timing_durably(
@@ -368,7 +383,8 @@ def withdraw_f1098_statement_answer_durably(
         raise F1098RecordingRefused("withdrawal must name distinct current findings")
     staged = list(copy.deepcopy(before.acts))
     _require_selected_bundle(staged)
-    state = project(tuple(copy.deepcopy(row) for row in staged), registry)
+    before_state = _before_projection(before, registry)
+    state = before_state
     current_ids = compute_currency(state).current_finding_ids
     lattice = facts_of(state.fact_state, include_displaced=True)
     exact_sources = [(fid, row) for fid, row in state.findings.items() if fid in current_ids
@@ -405,4 +421,5 @@ def withdraw_f1098_statement_answer_durably(
         state = apply_act(state, act, registry)
         staged.append(act)
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
-                   finding_ids=[], expected_revision=expected_revision)
+                   finding_ids=[], expected_revision=expected_revision,
+                   before_state=before_state)

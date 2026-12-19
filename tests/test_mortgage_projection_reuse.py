@@ -104,13 +104,14 @@ class F1098ProjectionReuseTests(unittest.TestCase):
         self.assertEqual(len(staged_a), 1)
         self.assertEqual(len(staged_b), 1)
 
-    def test_first_answer_adopts_the_bundle_and_folds_twice(self) -> None:
+    def test_first_answer_adopts_the_bundle_and_folds_once(self) -> None:
         # Before: bundle fold, the answer's own fold, validation's fold, and
-        # the post-save read. After: the bundle fold (advanced through the
-        # appended act) and the post-save read.
+        # the post-save read. After: one initial fold (advanced through the
+        # appended acts by ``advance_projection`` when the companion registry
+        # is unchanged).
         result, counts = _counted([f1098_recording], lambda: self._answer("paid-the-interest", "yes", "first"))
         folds = counts[f1098_recording.__name__]
-        self.assertEqual(len(folds), 2)
+        self.assertEqual(len(folds), 1)
         self.assertEqual(result["state"], project(self.log.read().acts, self.registry))
         self.assertEqual(_bundle_count(self.log.read().acts, BUNDLE_ID), 1)
         self.assertIn(result["finding_ids"][0], compute_currency(result["state"]).current_finding_ids)
@@ -120,7 +121,7 @@ class F1098ProjectionReuseTests(unittest.TestCase):
         self._answer("paid-the-interest", "yes", "first")
         bundles = _bundle_count(self.log.read().acts, BUNDLE_ID)
         result, counts = _counted([f1098_recording], lambda: self._answer("owes-the-loan", "yes", "second"))
-        self.assertEqual(len(counts[f1098_recording.__name__]), 2)
+        self.assertEqual(len(counts[f1098_recording.__name__]), 1)
         self.assertEqual(_bundle_count(self.log.read().acts, BUNDLE_ID), bundles)
         self.assertEqual(result["state"], project(self.log.read().acts, self.registry))
         current = compute_currency(result["state"]).current_finding_ids
@@ -179,7 +180,7 @@ class F1098ProjectionReuseTests(unittest.TestCase):
             )
 
         corrected, counts = _counted([f1098_recording], _correct)
-        self.assertEqual(len(counts[f1098_recording.__name__]), 2)
+        self.assertEqual(len(counts[f1098_recording.__name__]), 1)
         self.assertEqual(corrected["state"], project(self.log.read().acts, self.registry))
         current = compute_currency(corrected["state"]).current_finding_ids
         self.assertNotIn(first["finding_ids"][0], current)
@@ -205,20 +206,20 @@ class F1098ProjectionReuseTests(unittest.TestCase):
         self.assertNotIn(corrected["finding_ids"][0], after_withdrawal)
         restored, restore_counts = _counted(
             [f1098_recording], lambda: self._answer("paid-the-interest", "yes", "restored"))
-        self.assertEqual(len(restore_counts[f1098_recording.__name__]), 2)
+        self.assertEqual(len(restore_counts[f1098_recording.__name__]), 1)
         restored_current = compute_currency(restored["state"]).current_finding_ids
         self.assertIn(restored["finding_ids"][0], restored_current)
         self.assertNotIn(corrected["finding_ids"][0], restored_current)
         self.assertEqual(restored["state"], project(self.log.read().acts, self.registry))
 
-    def test_nine_answer_record_folds_twice_when_the_bundle_is_appended(self) -> None:
+    def test_nine_answer_record_folds_once_when_the_bundle_is_appended(self) -> None:
         revision = self.log.read().revision
         result, counts = _counted([f1098_recording], lambda: record_f1098_statement_answers_durably(
             self.log, self.registry, statement_keys=KEYS_A, answers=BASE_ANSWERS,
             submission_id="demo.f1098.reuse.nine", evidence_ids=_evidence_ids(BASE_ANSWERS, "demo.f1098.reuse.nine"),
             actor=USER, at="2026-10-27T12:05:00Z", expected_revision=revision,
         ))
-        self.assertEqual(len(counts[f1098_recording.__name__]), 2)
+        self.assertEqual(len(counts[f1098_recording.__name__]), 1)
         self.assertEqual(result["state"], project(self.log.read().acts, self.registry))
         current = compute_currency(result["state"]).current_finding_ids
         self.assertTrue(all(finding_id in current for finding_id in result["finding_ids"]))
@@ -310,14 +311,11 @@ class MortgageProjectionReuseTests(unittest.TestCase):
 
         saved, counts = _counted([mortgage_recording], _call)
         folds = counts[mortgage_recording.__name__]
-        self.assertEqual(len(folds), 2)
-        self.assertEqual(folds[0], before)
-        self.assertEqual(folds[1], len(self.log.read().acts))
-        self.assertGreater(folds[1], folds[0])
+        self.assertEqual(folds, [before])
         self.assertEqual(saved["state"], project(self.log.read().acts, self.registry))
         self.assertEqual(saved["state"].findings[saved["finding_id"]]["value"], "different-payments")
 
-    def test_comparison_before_bundle_adoption_refreshes_after_the_append(self) -> None:
+    def test_comparison_before_bundle_adoption_reuses_before_projection(self) -> None:
         before_acts = len(self.log.read().acts)
         revision = self.log.read().revision
 
@@ -336,7 +334,7 @@ class MortgageProjectionReuseTests(unittest.TestCase):
 
         refused, counts = _counted([mortgage_recording], _call)
         self.assertIsInstance(refused, MortgageBorrowingRecordingRefused)
-        self.assertEqual(counts[mortgage_recording.__name__], [before_acts, before_acts])
+        self.assertEqual(counts[mortgage_recording.__name__], [before_acts])
         self.assertEqual(self.log.read().revision, revision)
         self.assertEqual(_bundle_count(self.log.read().acts, MORTGAGE_BUNDLE_ID), 0)
 
