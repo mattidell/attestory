@@ -47,3 +47,16 @@ class ValidationContext:
     citation_names: list[tuple[dict[str, Any], dict[str, Any]]] = field(default_factory=list)
     # check_input_bindings
     input_symbols: set[str] = field(default_factory=set)
+    # check_attachment_row_sets
+    families_by_key: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
+    compositions_by_key: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
+    row_publishers: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    derived_row_families: dict[str, set[str]] = field(default_factory=dict)
+    derived_subtotal_families: dict[str, str] = field(default_factory=dict)
+    # check_conditional_dependency_domains
+    binding_fact_types: dict[str, str] = field(default_factory=dict)
+    binding_versions: dict[str, str] = field(default_factory=dict)
+    # check_output_ownership
+    output_owners: dict[str, str] = field(default_factory=dict)
+    # check_declarative_constraints
+    final_resolved: list[dict[str, Any]] = field(default_factory=list)
