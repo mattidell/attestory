@@ -8,8 +8,8 @@ from packages.derivation.evaluator import (
     BLOCK_INVALID,
     Environment,
     EvalBlocked,
-    _validate_categorical_value,
 )
+from packages.derivation.evaluation.categories import _validate_categorical_value
 from tests.derivation.test_exact_version_authority import _blocked
 from tests.derivation.test_exact_version_authority import _finding  # type: ignore[attr-defined]
 from tests.derivation.test_exact_version_authority import _for_both

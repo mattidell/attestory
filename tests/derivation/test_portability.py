@@ -117,7 +117,7 @@ class ByteEqualityAcrossRunners(PortabilityFixture):
 class SealedExecution(PortabilityFixture):
     def test_no_ambient_state_imports(self) -> None:
         forbidden = ["import random", "import time", "from datetime", "os.environ", "os.urandom", "time.time"]
-        for module in ["evaluator.py", "runner.py", "reference_runner.py"]:
+        for module in [*sorted(f"evaluation/{p.name}" for p in (SRC / "evaluation").glob("*.py")), "evaluator.py", "runner.py", "reference_runner.py"]:
             source = (SRC / module).read_text("utf-8")
             for needle in forbidden:
                 with self.subTest(module=module, needle=needle):

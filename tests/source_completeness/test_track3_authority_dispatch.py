@@ -226,7 +226,8 @@ class CallerInjection(unittest.TestCase):
         from pathlib import Path
 
         allowed = {
-            Path("packages/derivation/evaluator.py"),  # the two-layer check itself
+            Path("packages/derivation/evaluation/core.py"),  # the two-layer check itself
+            Path("packages/derivation/evaluation/environment.py"),  # the Environment field
             Path("packages/derivation/runner.py"),  # builds the set from admissions
             Path("packages/derivation/runners/derive.py"),  # rejects the legacy key
         }
