@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Mapping
+from functools import lru_cache
 from typing import Any, Sequence
 
 from packages.derivation.presentation.shared import (
@@ -84,58 +85,41 @@ _FUNCTION_WORD_END = re.compile(
 )
 
 
-def _split_sentences(text: str) -> list[str]:
+@lru_cache(maxsize=1024)
+def _split_sentences(text: str) -> tuple[str, ...]:
     """Split on .?! only outside parentheses and quotes."""
     parts: list[str] = []
     buf: list[str] = []
     depth = 0
     quote = False
-    index = 0
-    while index < len(text):
-        char = text[index]
+    pending = False
+    for index, char in enumerate(text):
+        # Wait through whitespace before deciding whether to split. Keep it
+        # verbatim for continuations such as "Pub. 970" and "U.S. citizen".
+        if pending and not char.isspace():
+            if char.isupper() or char in '"(' or _AUTHOR_NOTE.match(text, index):
+                parts.append("".join(buf).strip())
+                buf.clear()
+            pending = False
+
+        buf.append(char)
         if char == '"':
             quote = not quote
-            buf.append(char)
-            index += 1
-            continue
-        if not quote:
+        elif not quote:
             if char == "(":
                 depth += 1
             elif char == ")" and depth:
                 depth -= 1
-        nxt = text[index + 1 :] if index + 1 < len(text) else ""
-        nxt_stripped = nxt.lstrip()
-        # A sentence continues through "Pub. 970" and "U.S. citizen". A new
-        # sentence in these titles starts with a capital letter.
-        starts_sentence = bool(nxt_stripped) and (
-            nxt_stripped[0].isupper()
-            or nxt_stripped[0] in "\"("
-            or _AUTHOR_NOTE.match(nxt_stripped) is not None
-        )
-        if (
-            not quote
-            and depth == 0
-            and char in ".!?"
-            and nxt[:1].isspace()
-            and starts_sentence
-        ):
-            buf.append(char)
-            sentence = "".join(buf).strip()
-            if sentence:
-                parts.append(sentence)
-            buf = []
-            index += 1
-            while index < len(text) and text[index].isspace():
-                index += 1
-            continue
-        buf.append(char)
-        index += 1
+            elif depth == 0 and char in ".!?":
+                pending = index + 1 < len(text) and text[index + 1].isspace()
+
     tail = "".join(buf).strip()
     if tail:
         parts.append(tail)
-    return parts
+    return tuple(parts)
 
 
+@lru_cache(maxsize=1024)
 def _first_sentence(text: str) -> str:
     parts = _split_sentences(text.strip())
     return parts[0] if parts else ""
@@ -237,6 +221,7 @@ def _citation_body_names_the_declaration(body: str) -> bool:
     return bool(re.match(r"[A-Z]", first) and len(first.split()) >= 6)
 
 
+@lru_cache(maxsize=1024)
 def _plain_title_clause(title: str) -> str | None:
     """Copy the declaration a fact-type title already names, or nothing.
 
