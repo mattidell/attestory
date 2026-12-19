@@ -1,8 +1,8 @@
 # Presentation and Explanations
 
 What the person sees, and how every line explains itself. Serves invariants 1,
-8, 9, 10, and 11. Code: `packages/derivation/presentation_projection.py`,
-`explanation.py`, `explanation_graph.py`, `packages/presentation/pages/citation-walk.v1.html`.
+8, 9, 10, and 11. Code: `packages/derivation/presentation_projection.py` (facade) and
+`packages/derivation/presentation/`, `explanation.py`, `explanation_graph.py`, `packages/presentation/pages/citation-walk.v1.html`.
 
 ## The pipeline
 
@@ -92,8 +92,11 @@ the person reported, not as verified.
 
 - **One frozen model, one dumb page.** Keeping all joins in the projector and
   none in the page makes the page swappable and testable against saved
-  models; the cost is a very large projector (`presentation_projection.py`,
-  about 8,700 lines), which Stage 6 splits.
+  models; the cost is a large projector. Stage 6B split it from one 9,100-line file into
+  `packages/derivation/presentation/` (shared helpers, the explanation walk,
+  the calculation view, `questions/`, `topics/`, attachments, the model and
+  its validation), and `presentation_projection.py` is now a facade of about
+  50 lines.
 - **Fail-loud over best-effort.** A section that cannot be shown safely is
   replaced by a visible reason, because a partially correct section the person
   trusts is worse than a visible gap.

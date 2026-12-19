@@ -1,9 +1,11 @@
 # Rule Language and Execution
 
 How tax meaning is declared and how a run executes it. Serves invariants 4, 5,
-7, 9, and 11. Code: `packages/derivation/evaluator.py`, `runner.py`,
+7, 9, and 11. Code: `packages/derivation/evaluator.py` (facade) and
+`evaluation/`, `rule_ast/`, `runner.py` and `runner_parts/`,
 `reference_runner.py`, `subject_dispatch.py`, `pairing_dispatch.py`,
-`declarative_validation.py`, `package_validation.py`.
+`declarative_validation.py`, `package_validation.py` (facade) and
+`validation/`.
 
 ## A rule
 
@@ -89,7 +91,7 @@ hierarchical, overridable standing-assumption primitive is planned for Stage
 
 ## Scheduling
 
-`runner.py` saturates: it fires every rule whose `requires` are satisfied,
+`runner.py` (with the run's steps in `runner_parts/`) saturates: it fires every rule whose `requires` are satisfied,
 publishes, and repeats until nothing more can fire. It contains no form order
 and no form identifiers; applicability and bridges are rules.
 

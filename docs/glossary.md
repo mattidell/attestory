@@ -87,8 +87,9 @@ verifies release and package bytes and refuses rather than guess.
 `requires`, an optional `when` guard, a `value` expression over a closed,
 schema-enumerated operation vocabulary, exactly one `publishes` symbol, a
 `role`, and optionally `basis` and citations. Evaluated by
-`packages/derivation/evaluator.py`; scheduled to a fixpoint by
-`packages/derivation/runner.py`.
+`packages/derivation/evaluator.py` (the code is in `evaluation/`, over the
+parsed nodes of `rule_ast/`); scheduled to a fixpoint by
+`packages/derivation/runner.py` (steps in `runner_parts/`).
 
 **Publication.** A derived finding entering the record through a
 `derived-publication` act, attributed to the user through the adoption pin,

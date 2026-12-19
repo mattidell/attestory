@@ -51,7 +51,8 @@ package, its registry and its release were renumbered to `v1`.
   `admitted_schemas`, `entrypoints`, `input_bindings`, scope (`tax_year`,
   jurisdiction), optional `conflict_semantics`, and a `package_checksum`.
   Year and jurisdiction live in scope, never in ids.
-- `packages/derivation/package_validation.py` builds a typed graph over the
+- `packages/derivation/package_validation.py` (the entry point; the ordered
+  passes are in `packages/derivation/validation/`) builds a typed graph over the
   members and records every defect as a contained issue: every reference
   resolves to an exact member; every member is reachable from an entrypoint;
   each form field has exactly one reachable producer unless declared conflict
@@ -66,7 +67,8 @@ package, its registry and its release were renumbered to `v1`.
 - A rule whose inputs include two or more of the same quantity must have its
   published symbol listed in the package's `composition_obligations`, which
   then requires a matching composition member
-  (`FORCE_DECLARE_COMPOSITION_MISSING` in `package_validation.py`). Re-check
+  (`FORCE_DECLARE_COMPOSITION_MISSING` in
+  `validation/passes_bindings.py`). Re-check
   whether this earns its cost at Stage 2A.
 - A package declares the fact types it reads (`input_bindings`). Companion
   presence pairs and value domains used at admission resolve from the package

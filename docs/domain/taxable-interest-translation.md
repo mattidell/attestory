@@ -140,7 +140,8 @@ explanation / user adoption
       what the person said, what rule translated it, what the product
       concluded, and what remains unsupported (exit criterion 9) --
       the existing pin-walk (packages/derivation/explanation.py) and the
-      presentation projector (packages/derivation/presentation_projection.py)
+      presentation projector (packages/derivation/presentation_projection.py,
+      code in packages/derivation/presentation/)
       are the real, already-wired mechanisms this relies on; this
       milestone did not need to invent a new one
   |
@@ -300,7 +301,7 @@ covering exactly this metadata-only-member scenario
 
 `untranslated_source_findings` is now wired into production output: it is
 no longer a read model a caller must invoke in isolation. `build_presentation_
-model` (`packages/derivation/presentation_projection.py`) calls it with the
+model` (`packages/derivation/presentation/model.py`) calls it with the
 same `state` and `resolved_members` it already holds and carries the result
 as the presentation model's `unsupportedSourceFindings` list — so the
 unsupported boundary (exit criterion 9) is recoverable from the durable
