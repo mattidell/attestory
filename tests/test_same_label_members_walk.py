@@ -16,10 +16,10 @@ import copy
 import unittest
 from typing import Any
 
+from packages.derivation.presentation.walk import _reasons_beside
 from packages.derivation.presentation_projection import (
     PresentationModelError,
     _finalize_question_references,
-    _reasons_beside,
     _validate_resolved,
 )
 from packages.kernel.facts import EntityLifecycle
