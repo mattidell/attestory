@@ -16,15 +16,9 @@ from packages.derivation.validation.closure import (
     _SCOPE_KEYS,
 )
 from packages.derivation.validation.context import ValidationContext
-from packages.derivation.validation.expressions import _rule_expression_nodes
 from packages.derivation.validation.walkers import (
     _corpus_key,
     _exact_pin_key,
-    _iter_bound_source_names,
-    _iter_collect_source_sets,
-    _iter_parameter_and_table_refs,
-    _iter_ref_names,
-    _iter_require_closed_source_sets,
 )
 
 
@@ -38,6 +32,7 @@ def check_members(ctx: ValidationContext) -> None:
     has_admitted = ctx.has_admitted
     issues = ctx.issues
     resolved = ctx.resolved
+    parsed_rules = ctx.parsed_rules
     member_ids = ctx.member_ids
     citation_keys = ctx.citation_keys
     fact_surface = ctx.fact_surface
@@ -60,13 +55,11 @@ def check_members(ctx: ValidationContext) -> None:
             ))
 
         if is_rule(citizen):
+            parsed = parsed_rules[_corpus_key(pin["id"], pin["version"])]
             if pin_role != citizen["role"]:
                 issues.append(MemberIssue(pin["id"], pin["version"], "ROLE_MISMATCH",
                                            f"package role {pin_role!r} != rule role {citizen['role']!r}"))
-            bound_names = {
-                name for expression in _rule_expression_nodes(citizen)
-                for name in _iter_bound_source_names(expression)
-            }
+            bound_names = parsed.facts.bound_source_names
             from packages.tax.nominee_consequences import BOUND_SOURCE_RULE_IDS
 
             if bound_names and citizen["id"] not in BOUND_SOURCE_RULE_IDS:
@@ -79,19 +72,10 @@ def check_members(ctx: ValidationContext) -> None:
             if citizen["id"] in _LINE_1A_8A_NON_CONFUSION_IDS:
                 confused_symbols = sorted({
                     name for name in (
-                        set(citizen.get("requires", []))
-                        | {
-                            ref for expression in _rule_expression_nodes(citizen)
-                            for ref in _iter_ref_names(expression)
-                        }
-                        | {
-                            source_set for expression in _rule_expression_nodes(citizen)
-                            for source_set in _iter_collect_source_sets(expression)
-                        }
-                        | {
-                            source_set for expression in _rule_expression_nodes(citizen)
-                            for source_set in _iter_require_closed_source_sets(expression)
-                        }
+                        set(parsed.requires)
+                        | parsed.referenced_symbols
+                        | parsed.facts.collect_source_sets
+                        | parsed.facts.require_closed_source_sets
                     )
                     if "covered-w" in name
                 })
@@ -177,11 +161,9 @@ def check_members(ctx: ValidationContext) -> None:
                                           f"member scope {member_scope} != package scope {package_scope}"))
 
         if is_rule(citizen):
+            parsed = parsed_rules[_corpus_key(pin["id"], pin["version"])]
             produced.setdefault(citizen["publishes"], []).append(pin["id"])
-            for ref in {
-                name for expression in _rule_expression_nodes(citizen)
-                for name in _iter_parameter_and_table_refs(expression)
-            }:
+            for ref in parsed.facts.parameter_and_table_ids:
                 if ref not in member_ids:
                     issues.append(MemberIssue(pin["id"], pin["version"], "CLOSURE_MISSING_PARAMETER",
                                               f"references {ref!r}, absent from package"))

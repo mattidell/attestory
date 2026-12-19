@@ -16,7 +16,6 @@ from packages.derivation.validation.closure import (
     FAMILY_BLOCK_EXPLANATION_SCHEMAS,
     INPUT_QUESTION_SCHEMAS,
 )
-from packages.derivation.validation.expressions import _rule_expression_nodes
 from packages.derivation.validation.reach_index import ReachIndex
 from packages.derivation.validation.selection import (
     selection_activity_fact_pins,
@@ -26,15 +25,6 @@ from packages.derivation.validation.selection import (
 from packages.derivation.validation.walkers import (
     _corpus_key,
     _exact_pin_key,
-    _iter_bound_source_names,
-    _iter_collect_source_sets,
-    _iter_link_count_nodes,
-    _iter_link_coverage_nodes,
-    _iter_parameter_and_table_refs,
-    _iter_ref_names,
-    _iter_require_paired_nodes,
-    _iter_shared_key_count_nodes,
-    _require_paired_names,
 )
 
 
@@ -91,33 +81,13 @@ def _rule_expression_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[st
     bundles_for_fact = ix.bundles_for_fact
     binding_fact_types = ix.binding_fact_types
 
-    declared_refs = set(citizen.get("requires", []))
-    # Only v3/v4 can declare refs outside `requires`: conditional
-    # dependency members are nested `ref` expressions in `when`.
-    # v1/v2 keep their requires-only edge computation unchanged.
-    # v4/v5 is v3's expression grammar plus `count`/`block`, so it
-    # carries the same declared-refs-outside-requires capability.
-    # v6 is v4's grammar plus `multiply`/`divide`/
-    # `collect_categorical_all_equal` (Form 1098-E Student Loan
-    # Interest Deduction milestone Tracks 1/6b), an additive
-    # expression-language extension only -- it carries the same
-    # declared-refs-outside-requires capability. v11 is v10's
-    # grammar plus subject/joined/direction, none of which are
-    # `ref` expressions; it carries the same capability.
-    if is_rule(citizen):
-        declared_refs.update(
-            ref for expression in _rule_expression_nodes(citizen)
-            for ref in _iter_ref_names(expression)
-        )
+    parsed = ix.parsed_rules[_corpus_key(pin["id"], pin["version"])]
+    declared_refs = set(parsed.requires) | parsed.referenced_symbols
     for req in declared_refs:
         for p_id in produced.get(req, []):
             member_edges.add(p_id)
         member_edges.update(bundles_for_fact.get(binding_fact_types.get(req, ""), set()))
-    bound_names = {
-        name for expression in _rule_expression_nodes(citizen)
-        for name in _iter_bound_source_names(expression)
-    }
-    for bound_name in bound_names:
+    for bound_name in parsed.facts.bound_source_names:
         declaring = bundles_for_fact.get(bound_name)
         if not declaring:
             issues.append(MemberIssue(
@@ -128,17 +98,11 @@ def _rule_expression_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[st
             ))
         else:
             member_edges.update(declaring)
-    for source_set in {
-        value for expression in _rule_expression_nodes(citizen)
-        for value in _iter_collect_source_sets(expression)
-    }:
+    for source_set in parsed.facts.collect_source_sets:
         for p2, c2 in resolved:
             if c2["schema"] == "source-family.v1" and c2["id"] == source_set:
                 member_edges.add(p2["id"])
-    for pid in {
-        name for expression in _rule_expression_nodes(citizen)
-        for name in _iter_parameter_and_table_refs(expression)
-    }:
+    for pid in parsed.facts.parameter_and_table_ids:
         if pid in member_ids:
             member_edges.add(pid)
     comp = citizen.get("composition")
@@ -157,54 +121,40 @@ def _rule_link_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[str, Any
     member_ids = ix.member_ids
     bundles_for_fact = ix.bundles_for_fact
 
+    parsed = ix.parsed_rules[_corpus_key(pin["id"], pin["version"])]
     # link_coverage names a predecessor by publishes, not by ref.
     # The edge is what makes that rule a predecessor. The link
     # fact type and the empty parameter are reached the same way.
-    # v11 admits the same link_coverage node; same edges.
-    if is_rule(citizen):
-        for node in _iter_link_coverage_nodes(citizen.get("value")):
-            links_name = node.get("links")
-            reductions_name = node.get("reductions")
-            if isinstance(reductions_name, str):
-                for producer_id in produced.get(reductions_name, []):
-                    if producer_id != m_id:
-                        member_edges.add(producer_id)
-            if isinstance(links_name, str):
-                for fact_pin, fact in resolved:
-                    if fact.get("schema") == "fact-type.v1" and fact.get("id") == links_name:
-                        member_edges.add(fact_pin["id"])
-                member_edges.update(bundles_for_fact.get(links_name, set()))
-            empty = node.get("empty")
-            parameter = empty.get("parameter") if isinstance(empty, dict) else None
-            if isinstance(parameter, dict) and parameter.get("id") in member_ids:
-                member_edges.add(parameter["id"])
-    if is_rule(citizen):
-        for node in _iter_link_count_nodes(citizen.get("value")):
-            links_name = node.get("links")
-            if isinstance(links_name, str):
-                for fact_pin, fact in resolved:
-                    if fact.get("schema") == "fact-type.v1" and fact.get("id") == links_name:
-                        member_edges.add(fact_pin["id"])
-                member_edges.update(bundles_for_fact.get(links_name, set()))
-    # ADR 0077 Part 1 (and ADR 0078's v14, unchanged here): the
-    # counted fact type is reached the same way a link_count's
-    # links fact type is.
-    if is_rule(citizen):
-        for node in _iter_shared_key_count_nodes(citizen.get("value")):
-            counted_name = node.get("fact_type")
-            if isinstance(counted_name, str):
-                for fact_pin, fact in resolved:
-                    if fact.get("schema") == "fact-type.v1" and fact.get("id") == counted_name:
-                        member_edges.add(fact_pin["id"])
-                member_edges.update(bundles_for_fact.get(counted_name, set()))
-    if is_rule(citizen):
-        for expression in _rule_expression_nodes(citizen):
-            for node in _iter_require_paired_nodes(expression):
-                for fact_name in _require_paired_names(node):
-                    for fact_pin, fact in resolved:
-                        if fact.get("schema") == "fact-type.v1" and fact.get("id") == fact_name:
-                            member_edges.add(fact_pin["id"])
-                    member_edges.update(bundles_for_fact.get(fact_name, set()))
+    for cov_node in parsed.value_facts.link_coverage_nodes:
+        for producer_id in produced.get(cov_node.reductions, []):
+            if producer_id != m_id:
+                member_edges.add(producer_id)
+        for fact_pin, fact in resolved:
+            if fact.get("schema") == "fact-type.v1" and fact.get("id") == cov_node.links:
+                member_edges.add(fact_pin["id"])
+        member_edges.update(bundles_for_fact.get(cov_node.links, set()))
+        if cov_node.empty_parameter.id in member_ids:
+            member_edges.add(cov_node.empty_parameter.id)
+    for count_node in parsed.value_facts.link_count_nodes:
+        for fact_pin, fact in resolved:
+            if fact.get("schema") == "fact-type.v1" and fact.get("id") == count_node.links:
+                member_edges.add(fact_pin["id"])
+        member_edges.update(bundles_for_fact.get(count_node.links, set()))
+    # ADR 0077 Part 1: the counted fact type is reached the same way a
+    # link_count's links fact type is.
+    for shared_node in parsed.value_facts.shared_key_count_nodes:
+        for fact_pin, fact in resolved:
+            if fact.get("schema") == "fact-type.v1" and fact.get("id") == shared_node.fact_type:
+                member_edges.add(fact_pin["id"])
+        member_edges.update(bundles_for_fact.get(shared_node.fact_type, set()))
+    for paired_node in parsed.facts.require_paired_nodes:
+        for fact_name in (paired_node.withholding, *paired_node.income):
+            if not fact_name:
+                continue
+            for fact_pin, fact in resolved:
+                if fact.get("schema") == "fact-type.v1" and fact.get("id") == fact_name:
+                    member_edges.add(fact_pin["id"])
+            member_edges.update(bundles_for_fact.get(fact_name, set()))
 
 
 def _rule_declared_shape_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[str, Any], member_edges: set[str]) -> None:

@@ -78,7 +78,9 @@ def test_v86_own_family_categorical_read_is_not_exempt() -> None:
     # ADR 0085 exempts the member collect only; a categorical read of the
     # activity family is still a dependency.
     body = copy.deepcopy(_load("rule.f1099b-b4-withholding-subtotal.v2.json"))
-    body["selection"]["paths"][0]["value"]["args"][0]["op"] = "collect_categorical_all_equal"
+    node = body["selection"]["paths"][0]["value"]["args"][0]
+    node["op"] = "collect_categorical_all_equal"
+    node["value"] = "yes"
     assert _dep_invalid(_issues("v86", body), SUBTOTAL)
 
 

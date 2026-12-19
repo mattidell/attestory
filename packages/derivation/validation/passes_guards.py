@@ -6,13 +6,7 @@ from typing import Any
 
 from packages.derivation.shapes import is_attachment, is_rule
 from packages.derivation.validation.context import ValidationContext
-from packages.derivation.validation.expressions import _rule_expression_nodes
-from packages.derivation.validation.walkers import (
-    _corpus_key,
-    _iter_bound_source_names,
-    _iter_collect_exprs,
-    _iter_ref_names,
-)
+from packages.derivation.validation.walkers import _corpus_key
 
 
 def check_universe_guard(ctx: ValidationContext) -> None:
@@ -140,20 +134,13 @@ def check_universe_guard(ctx: ValidationContext) -> None:
     for pin, citizen in resolved:
         if not is_rule(citizen):
             continue
-        collect_names: set[str] = set()
-        for expression in _rule_expression_nodes(citizen):
-            for collect in _iter_collect_exprs(expression):
-                name = collect.get("name")
-                if isinstance(name, str):
-                    collect_names.add(name)
-        consumed = collect_names | set(citizen.get("requires", []))
-        consumed.update(
-            ref for expression in _rule_expression_nodes(citizen)
-            for ref in _iter_ref_names(expression)
-        )
-        consumed.update(
-            name for expression in _rule_expression_nodes(citizen)
-            for name in _iter_bound_source_names(expression)
+        parsed = ctx.parsed_rules[_corpus_key(pin["id"], pin["version"])]
+        collect_names = {collect.name for collect in parsed.facts.collect_exprs}
+        consumed = (
+            collect_names
+            | set(parsed.requires)
+            | parsed.referenced_symbols
+            | parsed.facts.bound_source_names
         )
         for forbidden in sorted(consumed & recorded_non_composable):
             issues.append(MemberIssue(pin["id"], pin["version"], "RECORDED_NON_COMPOSABLE_INPUT",

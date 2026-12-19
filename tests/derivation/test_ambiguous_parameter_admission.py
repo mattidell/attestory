@@ -3,8 +3,7 @@ from __future__ import annotations
 
 import unittest
 from copy import deepcopy
-from packages.derivation.validation.expressions import _rule_expression_nodes
-from packages.derivation.validation.walkers import _iter_parameter_and_table_refs
+from packages.derivation.rule_ast import parse_rule
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import package_instance_checksum, validate_package
 
@@ -38,10 +37,7 @@ class AmbiguousParameterAdmission(unittest.TestCase):
                 },
             },
         }
-        refs = {
-            ref for expression in _rule_expression_nodes(selection_rule)
-            for ref in _iter_parameter_and_table_refs(expression)
-        }
+        refs = parse_rule(selection_rule).facts.parameter_and_table_ids
         self.assertEqual(refs, {
             "demo.param.root", "demo.param.path-when", "demo.param.path-value",
             "demo.param.default-when", "demo.param.default-value",

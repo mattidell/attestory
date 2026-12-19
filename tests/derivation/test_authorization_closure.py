@@ -50,7 +50,7 @@ def _corpus() -> dict[str, dict[str, Any]]:
             "publishes": "demo.scale.convention",
             "requires": [],
             "when": True,
-            "value": {"op": "literal", "value": "half-up"},
+            "value": "half-up",
         },
         "demo.family.ordinary": {
             "id": "demo.family.ordinary",
@@ -266,7 +266,7 @@ class RuleScopedClosure(unittest.TestCase):
         digest_before = package_boundary_digest(ROOT, corpus_before)
         corpus_after = copy.deepcopy(corpus_before)
         corpus_after["demo.scale.convention"]["version"] = "v2"
-        corpus_after["demo.scale.convention"]["value"] = {"op": "literal", "value": "half-even"}
+        corpus_after["demo.scale.convention"]["value"] = "half-even"
         digest_after = package_boundary_digest(ROOT, corpus_after)
         self.assertNotEqual(digest_after, digest_before)
 
@@ -274,7 +274,7 @@ class RuleScopedClosure(unittest.TestCase):
         corpus_before = _corpus()
         digest_before = package_boundary_digest(ROOT, corpus_before)
         corpus_after = copy.deepcopy(corpus_before)
-        corpus_after["demo.scale.convention"]["value"] = {"op": "literal", "value": "down"}
+        corpus_after["demo.scale.convention"]["value"] = "down"
         self.assertNotEqual(package_boundary_digest(ROOT, corpus_after), digest_before)
 
 

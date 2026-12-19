@@ -11,6 +11,7 @@ from __future__ import annotations
 from functools import partial
 from typing import Any, Callable, Mapping
 
+from packages.derivation.rule_ast import SelectionArm
 from packages.derivation.shapes import has_declared_shape
 from packages.derivation.validation.closure import (
     _DECLARED_LINE2B_BASE_REQUIRES,
@@ -28,14 +29,7 @@ from packages.derivation.validation.closure import (
     _NOMINEE_REDUCTION_VERSION,
 )
 from packages.derivation.validation.context import ValidationContext
-from packages.derivation.validation.expressions import _iter_bounded_selection_dynamic_ops
-from packages.derivation.validation.walkers import (
-    _iter_bound_source_names,
-    _iter_collect_source_sets,
-    _iter_parameter_and_table_refs,
-    _iter_ref_names,
-    _iter_require_closed_source_sets,
-)
+from packages.derivation.validation.expressions import _BOUNDED_SELECTION_DYNAMIC_OPS
 
 
 _ContractIssue = Callable[[Mapping[str, Any], str, str], None]
@@ -60,6 +54,7 @@ def _check_selection_path(
     path_id: str,
     expected: dict[str, Any],
     path: Mapping[str, Any],
+    arm: SelectionArm,
     expected_requires: Mapping[str, frozenset[str]],
     contract_source_families: Mapping[Any, dict[str, Any]],
     _contract_issue: _ContractIssue,
@@ -129,9 +124,7 @@ def _check_selection_path(
             f"line-2b {path_id} path requires {sorted(actual_requires)}, "
             f"expected {sorted(expected_requires[path_id])}",
         )
-    when_refs = set(_iter_ref_names(path.get("when")))
-    value_refs = set(_iter_ref_names(path.get("value")))
-    expression_refs = when_refs | value_refs
+    expression_refs = arm.facts.ref_names
     if expression_refs != actual_requires:
         _contract_issue(
             citizen,
@@ -140,22 +133,11 @@ def _check_selection_path(
             "do not equal its selected dependency surface",
         )
     dynamic_dependencies = {
-        *(_iter_parameter_and_table_refs(path.get("when"))),
-        *(_iter_parameter_and_table_refs(path.get("value"))),
-        *(_iter_bound_source_names(path.get("when"))),
-        *(_iter_bound_source_names(path.get("value"))),
-        *(_iter_collect_source_sets(path.get("when"))),
-        *(_iter_collect_source_sets(path.get("value"))),
-        *(_iter_require_closed_source_sets(path.get("when"))),
-        *(_iter_require_closed_source_sets(path.get("value"))),
-        *(
-            f"op:{op}"
-            for op in _iter_bounded_selection_dynamic_ops(path.get("when"))
-        ),
-        *(
-            f"op:{op}"
-            for op in _iter_bounded_selection_dynamic_ops(path.get("value"))
-        ),
+        *arm.facts.parameter_and_table_ids,
+        *arm.facts.bound_source_names,
+        *arm.facts.collect_source_sets,
+        *arm.facts.require_closed_source_sets,
+        *(f"op:{op}" for op in arm.facts.ops & _BOUNDED_SELECTION_DYNAMIC_OPS),
     }
     if dynamic_dependencies:
         _contract_issue(
@@ -199,6 +181,7 @@ def _check_selection_path(
 def _check_selection_default(
     citizen: Mapping[str, Any],
     selection: Mapping[str, Any],
+    default_arm: SelectionArm | None,
     _contract_issue: _ContractIssue,
 ) -> None:
     """The line-2b `neither` default: base dependencies, expressions and pins."""
@@ -212,10 +195,8 @@ def _check_selection_default(
             "line-2b neither path must be the ordinary base plus ABP/current "
             "expression with no nominee dependency",
         )
-    if isinstance(default, Mapping):
-        default_when_refs = set(_iter_ref_names(default.get("when")))
-        default_value_refs = set(_iter_ref_names(default.get("value")))
-        default_refs = default_when_refs | default_value_refs
+    if isinstance(default, Mapping) and default_arm is not None:
+        default_refs = default_arm.facts.ref_names
         if default_refs != default_requires:
             _contract_issue(
                 citizen,
@@ -224,22 +205,11 @@ def _check_selection_default(
                 "declared dependency surface",
             )
         default_dynamic_dependencies = {
-            *(_iter_parameter_and_table_refs(default.get("when"))),
-            *(_iter_parameter_and_table_refs(default.get("value"))),
-            *(_iter_bound_source_names(default.get("when"))),
-            *(_iter_bound_source_names(default.get("value"))),
-            *(_iter_collect_source_sets(default.get("when"))),
-            *(_iter_collect_source_sets(default.get("value"))),
-            *(_iter_require_closed_source_sets(default.get("when"))),
-            *(_iter_require_closed_source_sets(default.get("value"))),
-            *(
-                f"op:{op}"
-                for op in _iter_bounded_selection_dynamic_ops(default.get("when"))
-            ),
-            *(
-                f"op:{op}"
-                for op in _iter_bounded_selection_dynamic_ops(default.get("value"))
-            ),
+            *default_arm.facts.parameter_and_table_ids,
+            *default_arm.facts.bound_source_names,
+            *default_arm.facts.collect_source_sets,
+            *default_arm.facts.require_closed_source_sets,
+            *(f"op:{op}" for op in default_arm.facts.ops & _BOUNDED_SELECTION_DYNAMIC_OPS),
         }
         if default_dynamic_dependencies:
             _contract_issue(
@@ -365,15 +335,21 @@ def _check_line2b_selection(
             _DECLARED_LINE2B_DERIVED_SUBTOTAL,
         },
     }
+    parsed_selection = ctx.parsed_rules[(str(citizen["id"]), str(citizen["version"]))].selection
+    assert parsed_selection is not None
+    arms_by_id = {
+        str(arm.raw.get("id")): arm
+        for arm in parsed_selection.paths
+    }
     for path_id, expected in expected_activity.items():
         path = paths.get(path_id)
         if path is None:
             continue
         _check_selection_path(
-            ctx, citizen, path_id, expected, path,
+            ctx, citizen, path_id, expected, path, arms_by_id[path_id],
             expected_requires, contract_source_families, _contract_issue,
         )
-    _check_selection_default(citizen, selection, _contract_issue)
+    _check_selection_default(citizen, selection, parsed_selection.default, _contract_issue)
     refusal = selection.get("refusal", {})
     if (
         refusal.get("code") != "DEPENDENCY_INVALID"

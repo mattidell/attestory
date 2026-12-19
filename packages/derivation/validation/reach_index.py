@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from packages.derivation.rule_ast import ParsedRuleArtifact
 from packages.derivation.validation.closure import CLOSURE_MAPPING_SCHEMAS, FAMILY_BLOCK_EXPLANATION_SCHEMAS
 from packages.derivation.validation.context import ValidationContext
 from packages.derivation.shapes import is_group_mapping
@@ -24,6 +25,7 @@ class ReachIndex:
     issues: list[Any]
     resolved: list[tuple[dict[str, Any], dict[str, Any]]]
     resolved_by_key: dict[tuple[str, str], dict[str, Any]]
+    parsed_rules: dict[tuple[str, str], ParsedRuleArtifact]
     member_ids: set[str]
     produced: dict[str, list[str]]
     citation_keys: set[tuple[str, str]]
@@ -103,6 +105,7 @@ def build_reach_index(ctx: ValidationContext) -> ReachIndex:
         issues=ctx.issues,
         resolved=resolved,
         resolved_by_key=ctx.resolved_by_key,
+        parsed_rules=ctx.parsed_rules,
         member_ids=member_ids,
         produced=ctx.produced,
         citation_keys=ctx.citation_keys,

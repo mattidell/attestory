@@ -29,6 +29,7 @@ from typing import Any, Callable, Iterator, Mapping
 
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.derivation.loader import DerivationSchemas
+from packages.derivation.rule_ast import parse_attachment, parse_rule
 from packages.derivation.shapes import is_attachment, is_rule
 from packages.derivation.validation.closure import (
     ANSWER_EXPLANATION_SCHEMAS as ANSWER_EXPLANATION_SCHEMAS,
@@ -43,7 +44,6 @@ from packages.derivation.validation.context import ValidationContext
 from packages.derivation.validation.expressions import (
     FIELD_REF_NOT_OBJECT as FIELD_REF_NOT_OBJECT,
     FIELD_REF_UNKNOWN_FIELD as FIELD_REF_UNKNOWN_FIELD,
-    _rule_expression_nodes,
     check_field_ref_bindings as check_field_ref_bindings,
 )
 from packages.derivation.validation.graph import (
@@ -59,7 +59,6 @@ from packages.derivation.validation.selection import (
 )
 from packages.derivation.validation.walkers import (
     _iter_link_coverage_nodes as _iter_link_coverage_nodes,
-    _iter_source_sets,
 )
 
 
@@ -69,14 +68,15 @@ def _families_reached(
     """(family_id, relationship) pairs this citizen structurally touches."""
     reached: set[tuple[str, str]] = set()
     if is_rule(citizen):
-        for symbol in citizen.get("requires", []):
+        parsed = parse_rule(dict(citizen))
+        for symbol in parsed.requires:
             if symbol in families_by_subtotal:
                 reached.add((families_by_subtotal[symbol], "reads_subtotal"))
-        for expression in _rule_expression_nodes(citizen):
-            for family_id in _iter_source_sets(expression):
-                reached.add((family_id, "itemizes_members"))
+        for family_id in parsed.source_sets:
+            reached.add((family_id, "itemizes_members"))
 
     elif is_attachment(citizen):
+        parsed_att = parse_attachment(dict(citizen))
         requirement = citizen.get("requirement", {})
         for symbol in requirement.get("subtotals", []):
             if symbol in families_by_subtotal:
@@ -87,9 +87,9 @@ def _families_reached(
             for symbol in trigger.get("subtotals", []):
                 if symbol in families_by_subtotal:
                     reached.add((families_by_subtotal[symbol], "reads_subtotal"))
+        for family_id in parsed_att.source_sets:
+            reached.add((family_id, "itemizes_members"))
         for item in citizen.get("itemizations", []):
-            for family_id in _iter_source_sets(item):
-                reached.add((family_id, "itemizes_members"))
             for row_set in item.get("row_sets", []):
                 symbol = row_set.get("subtotal_symbol")
                 if symbol in families_by_subtotal:

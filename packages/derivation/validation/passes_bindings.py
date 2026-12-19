@@ -57,15 +57,17 @@ def check_input_bindings(ctx: ValidationContext) -> None:
                     issues.append(MemberIssue(package_id, "", "BINDING_DEFAULT_ABSENT",
                                               f"optional_default parameter {param_key} not in package"))
 
+    parsed_rules = ctx.parsed_rules
     issues.extend(_link_coverage_issues(
         package, resolved, fact_surface, parameter_keys, package_id,
+        parsed_rules=parsed_rules,
     ))
-    issues.extend(_subject_relationship_issues(resolved, fact_types_by_key))
-    issues.extend(_shared_key_count_issues(resolved, fact_types_by_key))
-    issues.extend(_require_paired_issues(resolved, fact_types_by_key))
-    issues.extend(_basis_issues(resolved))
-    issues.extend(_v13_selection_issues(package, resolved))
-    issues.extend(_reader_role_issues(package, resolved))
+    issues.extend(_subject_relationship_issues(resolved, fact_types_by_key, parsed_rules=parsed_rules))
+    issues.extend(_shared_key_count_issues(resolved, fact_types_by_key, parsed_rules=parsed_rules))
+    issues.extend(_require_paired_issues(resolved, fact_types_by_key, parsed_rules=parsed_rules))
+    issues.extend(_basis_issues(resolved, parsed_rules=parsed_rules))
+    issues.extend(_v13_selection_issues(package, resolved, parsed_rules=parsed_rules))
+    issues.extend(_reader_role_issues(package, resolved, parsed_rules=parsed_rules))
 
     ctx.input_symbols = input_symbols
 

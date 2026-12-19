@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping, TYPE_CHECKING
 
 from packages.derivation.loader import DerivationSchemas
+from packages.derivation.rule_ast import ParsedAttachmentRule, ParsedRuleArtifact
 
 if TYPE_CHECKING:
     from packages.derivation.package_validation import MemberIssue
@@ -33,6 +34,8 @@ class ValidationContext:
     # resolve_members: (pin, citizen) for every member that resolved.
     resolved: list[tuple[dict[str, Any], dict[str, Any]]] = field(default_factory=list)
     resolved_by_key: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
+    parsed_rules: dict[tuple[str, str], ParsedRuleArtifact] = field(default_factory=dict)
+    parsed_attachments: dict[tuple[str, str], ParsedAttachmentRule] = field(default_factory=dict)
     member_ids: set[str] = field(default_factory=set)
     citation_keys: set[tuple[str, str]] = field(default_factory=set)
     parameter_keys: set[tuple[str, str]] = field(default_factory=set)

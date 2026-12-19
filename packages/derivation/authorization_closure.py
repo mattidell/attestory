@@ -30,19 +30,10 @@ from packages.derivation.package_validation import (
     FAMILY_BLOCK_EXPLANATION_SCHEMAS,
     INPUT_QUESTION_SCHEMAS,
 )
-from packages.derivation.validation.expressions import _rule_expression_nodes
+from packages.derivation.rule_ast import RuleAstError, parse_rule
 from packages.derivation.validation.walkers import (
     _citation_name_fact_members,
     _exact_pin_key,
-    _iter_bound_source_names,
-    _iter_collect_source_sets,
-    _iter_link_coverage_nodes,
-    _iter_link_count_nodes,
-    _iter_parameter_and_table_refs,
-    _iter_ref_names,
-    _iter_require_paired_nodes,
-    _iter_shared_key_count_nodes,
-    _require_paired_names,
 )
 from packages.derivation.validation.selection import (
     selection_activity_fact_pins,
@@ -150,45 +141,35 @@ def build_pinned_dependency_edges(
             pinned_dependencies.update(role_canons)
 
         if is_rule(citizen):
-            when = citizen.get("when", True)
-            value = citizen.get("value", {})
-            expressions = _rule_expression_nodes(citizen)
+            # Callers outside validate_package (e.g. unit-test fixture stubs
+            # such as an empty-args add) may pass unvalidated rule dicts;
+            # keep non-expression edges instead of crashing on RuleAstError.
+            try:
+                parsed = parse_rule(citizen)
+            except RuleAstError:
+                parsed = None
             declared_refs = set(citizen.get("requires", []))
-            declared_refs.update(
-                ref for expression in expressions
-                for ref in _iter_ref_names(expression)
-            )
-            if has_declared_shape(citizen):
-                selection = citizen.get("selection")
-                if isinstance(selection, dict):
-                    for path in selection.get("paths", []):
-                        if isinstance(path, dict):
-                            declared_refs.update(path.get("requires", []))
-                    default = selection.get("default")
-                    if isinstance(default, dict):
-                        declared_refs.update(default.get("requires", []))
+            if parsed is not None:
+                declared_refs.update(parsed.referenced_symbols)
+                if has_declared_shape(citizen) and parsed.selection is not None:
+                    for arm in parsed.selection.paths:
+                        declared_refs.update(arm.requires)
+                    if parsed.selection.default is not None:
+                        declared_refs.update(parsed.selection.default.requires)
             for req in declared_refs:
                 for producer_pin in produced.get(req, []):
                     pinned_dependencies.add(producer_pin)
                 pinned_dependencies.update(
                     bundles_for_fact.get(binding_fact_types.get(req, ""), set())
                 )
-            for source_set in {
-                name for expression in expressions
-                for name in _iter_collect_source_sets(expression)
-            }:
-                pinned_dependencies.update(families_by_id.get(source_set, ()))
-            for name in {
-                value for expression in expressions
-                for value in _iter_bound_source_names(expression)
-            }:
-                pinned_dependencies.update(bundles_for_fact.get(name, set()))
-            for pid in {
-                name for expression in expressions
-                for name in _iter_parameter_and_table_refs(expression)
-            }:
-                if pid in ids:
-                    dependencies.add(pid)
+            if parsed is not None:
+                for source_set in parsed.facts.collect_source_sets:
+                    pinned_dependencies.update(families_by_id.get(source_set, ()))
+                for name in parsed.facts.bound_source_names:
+                    pinned_dependencies.update(bundles_for_fact.get(name, set()))
+                for pid in parsed.facts.parameter_and_table_ids:
+                    if pid in ids:
+                        dependencies.add(pid)
             composition = citizen.get("composition")
             if isinstance(composition, dict) and composition.get("id") in ids:
                 dependencies.add(composition["id"])
@@ -199,42 +180,34 @@ def build_pinned_dependency_edges(
                     pinned_dependencies.update(
                         target for target in pins_by_id[cite_id] if cite_ver is None or target[1] == cite_ver
                     )
-            for node in _iter_link_coverage_nodes(value):
-                links_name = node.get("links")
-                reductions_name = node.get("reductions")
-                if isinstance(reductions_name, str):
-                    for producer_pin in produced.get(reductions_name, []):
+            if parsed is not None:
+                for cov_node in parsed.value_facts.link_coverage_nodes:
+                    for producer_pin in produced.get(cov_node.reductions, []):
                         if producer_pin != pin:
                             pinned_dependencies.add(producer_pin)
-                if isinstance(links_name, str):
                     for other_pin, other in corpus.items():
                         if (
                             other.get("schema") == "fact-type.v1"
-                            and other.get("id") == links_name
+                            and other.get("id") == cov_node.links
                         ):
                             pinned_dependencies.add(other_pin)
-                    pinned_dependencies.update(bundles_for_fact.get(links_name, set()))
-                empty = node.get("empty")
-                parameter = empty.get("parameter") if isinstance(empty, dict) else None
-                if isinstance(parameter, dict) and parameter.get("id") in ids:
-                    dependencies.add(parameter["id"])
-            for node in _iter_link_count_nodes(value):
-                links_name = node.get("links")
-                if isinstance(links_name, str):
+                    pinned_dependencies.update(bundles_for_fact.get(cov_node.links, set()))
+                    if cov_node.empty_parameter.id in ids:
+                        dependencies.add(cov_node.empty_parameter.id)
+                for count_node in parsed.value_facts.link_count_nodes:
                     for other_pin, other in corpus.items():
-                        if other.get("schema") == "fact-type.v1" and other.get("id") == links_name:
+                        if other.get("schema") == "fact-type.v1" and other.get("id") == count_node.links:
                             pinned_dependencies.add(other_pin)
-                    pinned_dependencies.update(bundles_for_fact.get(links_name, set()))
-            for node in _iter_shared_key_count_nodes(value):
-                counted_name = node.get("fact_type")
-                if isinstance(counted_name, str):
+                    pinned_dependencies.update(bundles_for_fact.get(count_node.links, set()))
+                for shared_node in parsed.value_facts.shared_key_count_nodes:
                     for other_pin, other in corpus.items():
-                        if other.get("schema") == "fact-type.v1" and other.get("id") == counted_name:
+                        if other.get("schema") == "fact-type.v1" and other.get("id") == shared_node.fact_type:
                             pinned_dependencies.add(other_pin)
-                    pinned_dependencies.update(bundles_for_fact.get(counted_name, set()))
-            for expression in expressions:
-                for node in _iter_require_paired_nodes(expression):
-                    for fact_name in _require_paired_names(node):
+                    pinned_dependencies.update(bundles_for_fact.get(shared_node.fact_type, set()))
+                for paired_node in parsed.facts.require_paired_nodes:
+                    for fact_name in (paired_node.withholding, *paired_node.income):
+                        if not fact_name:
+                            continue
                         for other_pin, other in corpus.items():
                             if other.get("schema") == "fact-type.v1" and other.get("id") == fact_name:
                                 pinned_dependencies.add(other_pin)

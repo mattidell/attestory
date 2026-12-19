@@ -11,11 +11,7 @@ from packages.derivation.validation.closure import (
     _V7_ADJUSTMENT_SUBTOTALS,
 )
 from packages.derivation.validation.context import ValidationContext
-from packages.derivation.validation.expressions import _rule_expression_nodes
-from packages.derivation.validation.walkers import (
-    _iter_ref_names,
-    _iter_require_closed_source_sets,
-)
+from packages.derivation.validation.walkers import _corpus_key
 
 
 def check_composition_obligations(ctx: ValidationContext) -> None:
@@ -185,8 +181,11 @@ def check_composition_obligations(ctx: ValidationContext) -> None:
                     # above; do not compare the neutral top-level expression
                     # against the historical v7 composition slots.
                     continue
-                composition_value_refs = list(_iter_ref_names(rule_citizen.get("value")))
-                composition_closure_reads = list(_iter_require_closed_source_sets(rule_citizen.get("when")))
+                parsed_rule = ctx.parsed_rules[_corpus_key(rule_pin["id"], rule_pin["version"])]
+                composition_value_refs = [ref.name for ref in parsed_rule.value_facts.refs]
+                composition_closure_reads = [
+                    node.source_set for node in parsed_rule.when_facts.require_closed_exprs
+                ]
                 composition_input_pins = [p["id"] for p in rule_citizen.get("pins", []) if p.get("role") == "input"]
                 for composition_actual, composition_expected, composition_code, composition_label in (
                     (composition_value_refs, expected_subtotals, "COMPOSITION_VALUE_REFS_MISMATCH", "value refs"),
@@ -246,14 +245,6 @@ def check_core_calculations(ctx: ValidationContext) -> None:
             ),
             None,
         )
-        line2b = next(
-            (
-                citizen for pin, citizen in resolved
-                if pin["id"] == "tax.us.2025.rule.form1040-line2b"
-                and pin["version"] == line2b_version
-            ),
-            None,
-        )
         schedule_symbols: set[str] = set()
         if isinstance(attachment, dict):
             for part in attachment.get("itemizations", []):
@@ -263,11 +254,8 @@ def check_core_calculations(ctx: ValidationContext) -> None:
                     for selection_path in selection_paths:
                         if isinstance(selection_path, dict) and isinstance(selection_path.get("subtotal_symbol"), str):
                             schedule_symbols.add(selection_path["subtotal_symbol"])
-        line2b_symbols = {
-            ref
-            for expression in _rule_expression_nodes(line2b or {})
-            for ref in _iter_ref_names(expression)
-        }
+        line2b_parsed = ctx.parsed_rules.get(("tax.us.2025.rule.form1040-line2b", line2b_version))
+        line2b_symbols = line2b_parsed.referenced_symbols if line2b_parsed is not None else frozenset()
         shared_nominee_symbol = "tax.us.2025.interest.derived-nominee-subtotal"
         if shared_nominee_symbol in line2b_symbols and shared_nominee_symbol not in schedule_symbols:
             issues.append(MemberIssue(
