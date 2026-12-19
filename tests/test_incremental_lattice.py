@@ -22,7 +22,7 @@ import pytest
 import jsonschema_rs
 
 from packages.derivation.loader import DerivationSchemas
-from packages.kernel import currency, facts, findings, json_schema
+from packages.kernel import currency, facts, findings, horizons, json_schema
 from packages.kernel import schema_registry
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.tax.loader import (
@@ -64,6 +64,11 @@ _LEAVES = frozenset({str, int, float, bool, type(None)})
 _RECORDS = (facts.FactTypeDeclaration, findings.FindingRecord, findings.EvidenceRecord)
 
 
+# Classes whose instances take one branch by type alone: none overrides
+# ``__class__`` or registers with an ABC after import.
+_DISPATCHED = frozenset({*_RECORDS, facts.EntityLifecycle, facts.KernelState, facts._SealedMap,
+                         findings.FindingState, findings._FindingRecords, horizons.HorizonState,
+                         MappingProxyType, set, frozenset})
 _RECORD, _LIFECYCLE, _DATACLASS, _MAPPING, _SEQUENCE, _SET, _LEAF = range(7)
 
 
@@ -71,9 +76,9 @@ def _tree_builder() -> Callable[[Any], Any]:
     """The reference's ``tree``, dispatching on exact type.
 
     Exact JSON leaves and containers take the first branch the reference would.
-    Any other class is resolved through the reference's branch order, and kept
-    in ``branches`` when the instance reports its own type as its ``__class__``
-    (so ``isinstance`` answers as for the type). Values are read in the
+    Any other value is resolved through the reference's branch order, with the
+    same ``isinstance`` calls, and only the known kernel and builtin classes in
+    ``_DISPATCHED`` keep that branch in ``branches``. Values are read in the
     reference's order, and no branch adds a frame the reference lacks, so this
     never recurses deeper than the reference does.
     """
@@ -88,11 +93,10 @@ def _tree_builder() -> Callable[[Any], Any]:
                                 for k, v in item.items()]]
         if kind is list or kind is tuple:
             return [kind.__name__, [v if type(v) in _LEAVES else tree(v) for v in item]]
-        exact = item.__class__ is kind
-        branch = branches.get(kind) if exact else None
+        branch = branches.get(kind)
         if branch is None:
             branch = _branch(item)
-            if exact:
+            if kind in _DISPATCHED:
                 branches[kind] = branch
         if branch == _RECORD:
             return tree(item.to_json())
@@ -577,7 +581,19 @@ def test_canonical_matches_reference_on_adversarial_objects() -> None:
             self.reads += 1
             return {self.reads}
 
+    @dataclass
+    class Counted:
+        reads: int = 0
+
+        # Every __class__ read shows in the bytes, so the fast path may read
+        # it no more often than the reference does.
+        @property  # type: ignore[misc]
+        def __class__(self) -> type:
+            self.reads += 1
+            return type(self)
+
     assert _canonical([Shifty("a"), Shifty("b")]) == _canonical_reference([Shifty("a"), Shifty("b")])
+    assert _canonical(Counted()) == _canonical_reference(Counted())
     assert _canonical(Ordered([], 0)) == _canonical_reference(Ordered([], 0))
     assert _ordered(cast(Any, {"v": Varying(None)})) == _canonical_reference([("v", asdict(Varying(None)))])
     with pytest.raises(TypeError) as fast:
