@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from packages.derivation.presentation_projection import _closure_question_reasons
+from packages.derivation.presentation.questions.closure import _closure_question_reasons
 from packages.tax.loader import (
     IDENTITY_EXCLUSIVITY_COLLISION_CODE,
     IDENTITY_EXCLUSIVITY_COLLISION_SENTENCE,

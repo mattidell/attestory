@@ -7,12 +7,10 @@ from typing import Any
 import pytest
 
 from packages.derivation.evaluator import AccessLog, Environment, EvalBlocked, evaluate
-from packages.derivation.presentation_projection import (
-    _StatementQuestions,
-    _answer_explanation_sentences,
-    _closure_question_reasons,
-    _expand_withholding_reasons,
-)
+from packages.derivation.presentation.questions.closure import _closure_question_reasons
+from packages.derivation.presentation.questions.groups import _expand_withholding_reasons
+from packages.derivation.presentation.questions.reasons import _answer_explanation_sentences
+from packages.derivation.presentation.questions.statement import _StatementQuestions
 from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
 from packages.kernel.findings import FindingRecord, FindingState
 from packages.tax.loader import withholding_statement_question_entities

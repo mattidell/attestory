@@ -31,8 +31,11 @@ from packages.kernel.currency import CurrencyView
 from packages.derivation import production_resolver as pr
 from packages.derivation.marshal import _rule_required_symbols, marshal_run_context
 from packages.derivation.package_validation import MemberIssue, PackageValidation
-from packages.derivation.presentation_projection import (
-    _closure_question_reasons, _constraint_meanings, _missing_mentions)
+from packages.derivation.presentation.questions.closure import _closure_question_reasons
+from packages.derivation.presentation.questions.reasons import (
+    _constraint_meanings,
+    _missing_mentions,
+)
 
 
 # --- validation memo ---------------------------------------------------------------------------

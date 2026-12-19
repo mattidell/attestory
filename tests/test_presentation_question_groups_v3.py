@@ -14,11 +14,13 @@ from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation.walk import _reasons_beside
 from packages.derivation.presentation_projection import (
     PresentationModelError,
-    _finalize_question_references,
-    _question_group_catalog,
     build_presentation_model,
     project_presentation_v1,
     validate_presentation_model,
+)
+from packages.derivation.presentation.questions.groups import (
+    _finalize_question_references,
+    _question_group_catalog,
 )
 from packages.kernel.facts import EntityLifecycle, KernelState, fact_id_for
 from packages.kernel.findings import FindingState

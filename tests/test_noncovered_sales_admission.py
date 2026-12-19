@@ -12,11 +12,9 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 from packages.derivation.marshal import marshal_closure_authority
-from packages.derivation.presentation_projection import (
-    _closure_question_reasons,
-    _line9_mixed_blocker_explanation,
-    build_presentation_model,
-)
+from packages.derivation.presentation_projection import build_presentation_model
+from packages.derivation.presentation.questions.closure import _closure_question_reasons
+from packages.derivation.presentation.questions.reasons import _line9_mixed_blocker_explanation
 from packages.kernel.findings import FindingState
 from packages.derivation.source_authority import (
     ClosureFindingRecord,

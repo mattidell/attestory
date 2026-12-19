@@ -31,11 +31,8 @@ from typing import Any
 import pytest
 
 from packages.derivation.live_session import _render_page
-from packages.derivation.presentation_projection import (
-    _question_group_id,
-    build_presentation_model,
-    validate_presentation_model,
-)
+from packages.derivation.presentation_projection import build_presentation_model, validate_presentation_model
+from packages.derivation.presentation.questions.groups import _question_group_id
 from packages.derivation.runner import Publication
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingState

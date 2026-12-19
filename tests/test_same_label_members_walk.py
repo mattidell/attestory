@@ -17,11 +17,8 @@ import unittest
 from typing import Any
 
 from packages.derivation.presentation.walk import _reasons_beside
-from packages.derivation.presentation_projection import (
-    PresentationModelError,
-    _finalize_question_references,
-    _validate_resolved,
-)
+from packages.derivation.presentation_projection import PresentationModelError, _validate_resolved
+from packages.derivation.presentation.questions.groups import _finalize_question_references
 from packages.kernel.facts import EntityLifecycle
 from tests.test_eic_child_answers_walk import (
     CLEAR,

@@ -18,7 +18,7 @@ import unittest
 from functools import lru_cache
 from typing import Any
 
-from packages.derivation import presentation_projection as pp
+from packages.derivation.presentation.questions.closure import _closure_question_reasons
 from tests import core_v1
 from tests import test_input_questions as miq
 from tests.helpers import current_core_returns as c
@@ -455,15 +455,15 @@ class BindingMap(unittest.TestCase):
         row = {"code": "DEPENDENCY_ABSENT", "missing": ["tax.us.2025.some-fact"]}
         members = [{"schema": "input-question.v1", "question": "Q?", "fact_type": {"id": "tax.us.2025.some-fact", "version": "v1"}}]
         for mapping in (None, {}, {"filing_status": "tax.us.2025.filing-status"}):
-            self.assertEqual(pp._closure_question_reasons(row, resolved_members=members, by_symbol={}, symbol_fact_types=mapping),
+            self.assertEqual(_closure_question_reasons(row, resolved_members=members, by_symbol={}, symbol_fact_types=mapping),
                              [{"sentence": "Q?"}])
 
     def test_a_binding_symbol_reaches_the_question_of_its_fact_type_only_through_the_map(self) -> None:
         row = {"code": "DEPENDENCY_ABSENT", "missing": ["filing_status"]}
         members = [{"schema": "input-question.v1", "question": "Which?",
                     "fact_type": {"id": "tax.us.2025.filing-status", "version": "v1"}}]
-        self.assertEqual(pp._closure_question_reasons(row, resolved_members=members, by_symbol={}), [])
-        self.assertEqual(pp._closure_question_reasons(row, resolved_members=members, by_symbol={},
+        self.assertEqual(_closure_question_reasons(row, resolved_members=members, by_symbol={}), [])
+        self.assertEqual(_closure_question_reasons(row, resolved_members=members, by_symbol={},
                                                       symbol_fact_types={"filing_status": "tax.us.2025.filing-status"}),
                          [{"sentence": "Which?"}])
 
