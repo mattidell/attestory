@@ -209,3 +209,48 @@ def _sli_statement_identity(raw_keys: Any) -> tuple[str, str, str] | None:
     if not lender or not statement or not tax_year:
         return None
     return (lender, statement, tax_year)
+
+
+def _exact_rule_basis(
+    finding: Mapping[str, Any], *, resolved_members: Sequence[Mapping[str, Any]],
+    expected_rule_id: str | None = None,
+) -> tuple[Mapping[str, Any] | None, Mapping[str, Any]]:
+    """Load the declared basis from the exact computation rule pinned by a result."""
+    pins = [
+        pin for pin in finding.get("pins", []) or []
+        if isinstance(pin, Mapping) and pin.get("role") == "computation"
+        and (expected_rule_id is None or pin.get("id") == expected_rule_id)
+    ]
+    if len(pins) != 1:
+        raise PresentationModelError("result does not name exactly one producing computation rule")
+    pin = pins[0]
+    matches = [
+        member for member in resolved_members
+        if member.get("id") == pin.get("id") and member.get("version") == pin.get("version")
+        and "publishes" in member
+    ]
+    if len(matches) != 1:
+        raise PresentationModelError(
+            f"computation pin {pin.get('id')!r}@{pin.get('version')!r} has no unique exact resolved rule",
+        )
+    basis = matches[0].get("basis")
+    if basis is None:
+        return None, pin
+    if not isinstance(basis, Mapping) or set(basis) != {"said", "derived", "assumed", "left_with_person"}:
+        raise PresentationModelError(f"{pin.get('id')}@{pin.get('version')} has a malformed declared basis")
+    if any(not isinstance(basis[key], list) or not all(isinstance(item, str) and item for item in basis[key])
+           for key in ("said", "derived", "assumed", "left_with_person")):
+        raise PresentationModelError(f"{pin.get('id')}@{pin.get('version')} has malformed basis groups")
+    return basis, pin
+
+
+def _require_keys(obj: Mapping[str, Any], required: frozenset[str], optional: frozenset[str], path: str) -> None:
+    if not isinstance(obj, dict):
+        raise PresentationModelError(f"{path}: expected an object")
+    keys = set(obj)
+    missing = required - keys
+    if missing:
+        raise PresentationModelError(f"{path}: missing key(s) {sorted(missing)}")
+    unknown = keys - required - optional
+    if unknown:
+        raise PresentationModelError(f"{path}: unknown key(s) {sorted(unknown)}")

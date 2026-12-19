@@ -18,7 +18,8 @@ import pytest
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
-from packages.derivation.presentation_projection import PresentationModelError, _mortgage_basis_answers
+from packages.derivation.presentation_projection import PresentationModelError
+from packages.derivation.presentation.topics.mortgage.basis import _mortgage_basis_answers
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
 from packages.kernel.facts import facts_of
