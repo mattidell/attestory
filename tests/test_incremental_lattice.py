@@ -64,15 +64,20 @@ _LEAVES = frozenset({str, int, float, bool, type(None)})
 _RECORDS = (facts.FactTypeDeclaration, findings.FindingRecord, findings.EvidenceRecord)
 
 
+_RECORD, _LIFECYCLE, _DATACLASS, _MAPPING, _SEQUENCE, _SET, _LEAF = range(7)
+
+
 def _tree_builder() -> Callable[[Any], Any]:
     """The reference's ``tree``, dispatching on exact type.
 
     Exact JSON leaves and containers take the first branch the reference would.
-    Any other class is resolved once per builder through the reference's branch
-    order and kept in ``branches``, so the slotted kernel records skip the
-    ``is_dataclass`` and ``Mapping`` checks on every later instance.
+    Any other class is resolved through the reference's branch order, and kept
+    in ``branches`` when the instance reports its own type as its ``__class__``
+    (so ``isinstance`` answers as for the type). Values are read in the
+    reference's order, and no branch adds a frame the reference lacks, so this
+    never recurses deeper than the reference does.
     """
-    branches: dict[type, Callable[[Any], Any]] = {}
+    branches: dict[type, int] = {}
 
     def tree(item: Any) -> Any:
         kind = type(item)
@@ -83,28 +88,42 @@ def _tree_builder() -> Callable[[Any], Any]:
                                 for k, v in item.items()]]
         if kind is list or kind is tuple:
             return [kind.__name__, [v if type(v) in _LEAVES else tree(v) for v in item]]
-        branch = branches.get(kind)
+        exact = item.__class__ is kind
+        branch = branches.get(kind) if exact else None
         if branch is None:
-            branch = branches[kind] = _branch(item)
-        return branch(item)
+            branch = _branch(item)
+            if exact:
+                branches[kind] = branch
+        if branch == _RECORD:
+            return tree(item.to_json())
+        if branch == _LIFECYCLE:
+            life = [("entity", item.entity_json()), ("status", item.status), ("successor_id", item.successor_id)]
+            return ["mapping", [[name, tree(value)] for name, value in life]]
+        if branch == _DATACLASS:
+            values = [(field.name, getattr(item, field.name)) for field in fields(item)]
+            return ["mapping", [[tree(name), tree(value)] for name, value in values]]
+        if branch == _MAPPING:
+            return ["mapping", [[tree(k), tree(v)] for k, v in item.items()]]
+        if branch == _SEQUENCE:
+            return [kind.__name__, [tree(v) for v in item]]
+        if branch == _SET:
+            return [kind.__name__, sorted((tree(v) for v in item), key=lambda v: json.dumps(v, sort_keys=True))]
+        return item
 
-    def _branch(item: Any) -> Callable[[Any], Any]:
+    def _branch(item: Any) -> int:
         if isinstance(item, _RECORDS):
-            return lambda record: tree(record.to_json())
+            return _RECORD
         if isinstance(item, facts.EntityLifecycle):
-            return lambda life: ["mapping", [["entity", tree(life.entity_json())], ["status", tree(life.status)],
-                                             ["successor_id", tree(life.successor_id)]]]
+            return _LIFECYCLE
         if is_dataclass(item):
-            names = tuple(field.name for field in fields(item))
-            return lambda record: ["mapping", [[name, tree(getattr(record, name))] for name in names]]
+            return _DATACLASS
         if isinstance(item, Mapping):
-            return lambda mapping: ["mapping", [[tree(k), tree(v)] for k, v in mapping.items()]]
+            return _MAPPING
         if isinstance(item, (tuple, list)):
-            return lambda sequence: [type(sequence).__name__, [tree(v) for v in sequence]]
+            return _SEQUENCE
         if isinstance(item, (set, frozenset)):
-            return lambda members: [type(members).__name__, sorted(
-                (tree(v) for v in members), key=lambda v: json.dumps(v, sort_keys=True))]
-        return lambda leaf: leaf
+            return _SET
+        return _LEAF
 
     return tree
 
@@ -129,26 +148,28 @@ def _plain_tree(item: Any) -> Any:
     raise _NotExactData(kind)
 
 
+_FACT_FIELDS = tuple(field.name for field in fields(facts.Fact))
+
+
 def _ordered(lattice: Mapping[str, facts.Fact]) -> bytes:
     """``_canonical([(key, asdict(row)) ...])`` without copying plain rows.
 
     ``asdict`` rebuilds exact dict, list and tuple data as the same types and
-    returns exact leaves as they are, so a dataclass row holding only those
-    serializes from its fields directly. Any other value takes ``asdict``.
+    returns exact leaves as they are, so an exact ``facts.Fact`` (frozen and
+    slotted: its reads have no effects) holding only those serializes from its
+    fields directly. Any other row or value takes ``asdict``.
     """
     tree = _tree_builder()
-    names: dict[type, tuple[str, ...]] = {}
     rows = []
     for key, row in lattice.items():
-        kind = type(row)
-        if kind not in names:
-            names[kind] = tuple(field.name for field in fields(row)) if is_dataclass(row) else ()
-        try:
-            if not names[kind]:
-                raise _NotExactData(kind)
-            fragment = ["mapping", [[name, v if type(v := getattr(row, name)) in _LEAVES else _plain_tree(v)]
-                                    for name in names[kind]]]
-        except _NotExactData:
+        fragment = None
+        if type(row) is facts.Fact:
+            try:
+                fragment = ["mapping", [[name, v if type(v := getattr(row, name)) in _LEAVES else _plain_tree(v)]
+                                        for name in _FACT_FIELDS]]
+            except _NotExactData:
+                pass
+        if fragment is None:
             fragment = tree(asdict(row))
         rows.append(["tuple", [key if type(key) is str else tree(key), fragment]])
     return _dumps(["list", rows])
@@ -269,10 +290,10 @@ def _registry_config(registry: SchemaRegistry) -> dict[str, Any]:
 
 
 class _ExactDataPickler(pickle.Pickler):
-    # Serialize only, never load. The C pickler writes exact dict, list, tuple,
-    # set, frozenset, str, bytes, int, float, bool and None itself and consults
-    # this hook for every other object, so a subclass or custom object anywhere
-    # refuses the fingerprint.
+    # Serialize only, never load. The C pickler writes exact None, bool, int,
+    # float, str, bytes, bytearray, dict, set, frozenset, list, tuple and
+    # PickleBuffer itself and consults this hook for every other object, so a
+    # subclass or custom object anywhere refuses the fingerprint.
     def reducer_override(self, obj: Any) -> Any:
         raise _NotExactData(type(obj))
 
@@ -286,7 +307,9 @@ def _exact_fingerprint(value: Any) -> bytes | None:
     buffer = io.BytesIO()
     try:
         _ExactDataPickler(buffer, protocol=5).dump(value)
-    except _NotExactData:
+    except Exception:
+        # Refused, or not picklable at all (a PickleBuffer over a strided
+        # view): take the uncached path, which keeps the reference's answer.
         return None
     return buffer.getvalue()
 
@@ -521,6 +544,51 @@ def test_canonical_emits_the_frozen_reference_bytes() -> None:
 
 class DemoMember(str):
     pass
+
+
+def test_canonical_matches_reference_on_adversarial_objects() -> None:
+    class Shifty(str):
+        # A per-instance __class__ changes what isinstance answers.
+        @property  # type: ignore[misc]
+        def __class__(self) -> type:
+            return list if str(self) == "b" else str
+
+    @dataclass
+    class Ordered:
+        x: list[int]
+        y: int
+
+        def __getattribute__(self, name: str) -> Any:
+            # Reading y changes x, so the reference's read order shows in bytes.
+            value = object.__getattribute__(self, name)
+            if name == "y":
+                object.__getattribute__(self, "x").append(1)
+            return value
+
+    @dataclass
+    class Varying:
+        x: Any
+        reads: int = 0
+
+        def __getattribute__(self, name: str) -> Any:
+            # Each read of x differs, so a second read would show in bytes.
+            if name != "x":
+                return object.__getattribute__(self, name)
+            self.reads += 1
+            return {self.reads}
+
+    assert _canonical([Shifty("a"), Shifty("b")]) == _canonical_reference([Shifty("a"), Shifty("b")])
+    assert _canonical(Ordered([], 0)) == _canonical_reference(Ordered([], 0))
+    assert _ordered(cast(Any, {"v": Varying(None)})) == _canonical_reference([("v", asdict(Varying(None)))])
+    with pytest.raises(TypeError) as fast:
+        _ordered(cast(Any, {"r": Varying}))
+    with pytest.raises(TypeError) as reference:
+        asdict(cast(Any, Varying))
+    assert str(fast.value) == str(reference.value)
+    # Exact data the C pickler takes but cannot write skips the memo.
+    registry = _registry()
+    setattr(registry, "demo_buffer", pickle.PickleBuffer(memoryview(b"demo-data")[::2]))
+    assert _registry_phase((), registry, {}) is None and _registry_phase((), registry) is None
 
 
 def test_registry_phase_memo_misses_on_in_place_nested_schema_change() -> None:
