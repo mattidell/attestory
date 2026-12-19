@@ -55,6 +55,22 @@ def categorical_domain_key(fact_type_id: str, version: str) -> str:
     return f"{fact_type_id}{_CATEGORICAL_VERSION_SEP}{version}"
 
 
+def index_categorical_domain_versions(
+    categorical_domains: Mapping[str, list[str]],
+) -> dict[str, tuple[str, ...]]:
+    """Index ``fact_type_id -> versions`` from versioned ``categorical_domains`` keys.
+
+    Keys are minted by ``categorical_domain_key`` with ``_CATEGORICAL_VERSION_SEP``
+    (ASCII unit separator ``\\x1f``), which fact-type ids never contain.
+    """
+    grouped: dict[str, list[str]] = {}
+    for key in categorical_domains:
+        fact_type_id, sep, version = key.partition(_CATEGORICAL_VERSION_SEP)
+        if sep:
+            grouped.setdefault(fact_type_id, []).append(version)
+    return {fact_type_id: tuple(versions) for fact_type_id, versions in grouped.items()}
+
+
 def _indexed_versions(
     index: Mapping[str, Mapping[str, Any]] | None, param_id: str,
 ) -> Mapping[str, Any] | None:
@@ -242,6 +258,28 @@ class Environment:
     paired_sources: Mapping[str, tuple[PairedSourceRow, ...]] | None = None
     # A collector can reason about valid answers before the symbol is bound.
     declared_input_types: Mapping[str, tuple[str, str]] = field(default_factory=dict)
+    # Precomputed ``fact_type_id -> versions`` index over ``categorical_domains``.
+    # Filled once per run on ``_Run`` and built in ``__post_init__`` when omitted
+    # or when ``dataclasses.replace`` swaps ``categorical_domains``.
+    categorical_domain_versions: Mapping[str, tuple[str, ...]] | None = None
+    _indexed_categorical_domains: object = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if (
+            self.categorical_domain_versions is None
+            or (
+                self._indexed_categorical_domains is not None
+                and self._indexed_categorical_domains is not self.categorical_domains
+            )
+        ):
+            object.__setattr__(
+                self,
+                "categorical_domain_versions",
+                index_categorical_domain_versions(self.categorical_domains)
+                if self.categorical_domains
+                else {},
+            )
+        object.__setattr__(self, "_indexed_categorical_domains", self.categorical_domains)
 
 
 @dataclass(frozen=True)

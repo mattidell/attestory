@@ -15,9 +15,12 @@ from packages.derivation.evaluation.environment import (
 from packages.derivation.rule_ast.nodes import RefExpr
 
 
-def _domain_versions(env: Environment, fact_type_id: str) -> list[str]:
+def _domain_versions(env: Environment, fact_type_id: str) -> tuple[str, ...]:
+    versions = env.categorical_domain_versions
+    if versions is not None:
+        return versions.get(fact_type_id, ())
     prefix = fact_type_id + _CATEGORICAL_VERSION_SEP
-    return [key[len(prefix):] for key in env.categorical_domains if key.startswith(prefix)]
+    return tuple(key[len(prefix):] for key in env.categorical_domains if key.startswith(prefix))
 
 
 def _resolve_categorical_domain(

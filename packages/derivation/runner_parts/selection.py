@@ -202,11 +202,8 @@ def _attempt_declared_line2b_selection(state: _Run, rule: dict[str, Any]) -> str
 # ------------------------------------------------------------------
 
 
-def _derived_activity_publishers(state: _Run, fact_type_id: str) -> list[str]:
-    return [
-        candidate["id"] for candidate in state.ctx.rules
-        if candidate.get("publishes") == fact_type_id
-    ]
+def _derived_activity_publishers(state: _Run, fact_type_id: str) -> tuple[str, ...]:
+    return state.producers_by_symbol.get(fact_type_id, ())
 
 
 def _selection_activity_decided(state: _Run, rule: dict[str, Any]) -> bool:
@@ -282,7 +279,18 @@ def _selection_activity_pins(state: _Run, rule: dict[str, Any]) -> list[dict[str
 def selection_read_publishers(state: _Run, declaration: dict[str, Any]) -> list[dict[str, Any]]:
     """Every rule publishing a symbol the declaration reads."""
     symbols = {read["symbol"] for read in _declared_reads(declaration)}
-    return [candidate for candidate in state.ctx.rules if candidate.get("publishes") in symbols]
+    if not symbols:
+        return []
+    if len(symbols) == 1:
+        symbol = next(iter(symbols))
+        return list(state.producer_rules_by_symbol.get(symbol, ()))
+    matched = [
+        rule
+        for symbol in symbols
+        for rule in state.producer_rules_by_symbol.get(symbol, ())
+    ]
+    matched.sort(key=lambda rule: state._rule_order[rule["id"]])
+    return matched
 
 def _selection_requires(rule: dict[str, Any], plan: str, declaration: dict[str, Any]) -> list[str]:
     validation = rule.get("validation_requires", ())
@@ -324,9 +332,7 @@ def _subject_results(state: _Run, read: dict[str, Any]) -> SubjectResults:
     """
     symbol = read["symbol"]
     subject_type = read["subject"]["id"]
-    publisher_ids = {
-        candidate["id"] for candidate in state.ctx.rules if candidate.get("publishes") == symbol
-    }
+    publisher_ids = set(state.producers_by_symbol.get(symbol, ()))
     subjects = sorted({
         source.fact_id or source.finding_id
         for source in state.live_sources

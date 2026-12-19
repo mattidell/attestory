@@ -24,6 +24,7 @@ from typing import (
     Any,
 )
 
+from packages.derivation.evaluation.environment import index_categorical_domain_versions
 from packages.derivation.evaluator import (
     Environment,
     PairedSourceRow,
@@ -196,6 +197,52 @@ class _Run:
         self.ctx = ctx
         self.schemas = schemas
         self.parsed = ParsedExprs(ctx.rules)
+
+        # Per-run pure indexes over the run's immutable inputs (rules,
+        # input_bindings, fact_types). Shared by both runners without carrying
+        # any traversal state.
+        from packages.tax.nominee_consequences import is_nominee_reduction_rule
+
+        producers: dict[str, list[str]] = {}
+        producer_rules: dict[str, list[dict[str, Any]]] = {}
+        nominee_reduction_ids: list[str] = []
+        rule_order: dict[str, int] = {}
+        for idx, rule in enumerate(ctx.rules):
+            rule_id = rule["id"]
+            rule_order[rule_id] = idx
+            publishes = rule.get("publishes")
+            if isinstance(publishes, str):
+                producers.setdefault(publishes, []).append(rule_id)
+                producer_rules.setdefault(publishes, []).append(rule)
+            if is_nominee_reduction_rule(rule):
+                nominee_reduction_ids.append(rule_id)
+        self.producers_by_symbol: dict[str, tuple[str, ...]] = {
+            symbol: tuple(ids) for symbol, ids in producers.items()
+        }
+        self.producer_rules_by_symbol: dict[str, tuple[dict[str, Any], ...]] = {
+            symbol: tuple(rules) for symbol, rules in producer_rules.items()
+        }
+        self.nominee_reduction_rule_ids: tuple[str, ...] = tuple(nominee_reduction_ids)
+        self._rule_order: dict[str, int] = rule_order
+
+        bindings_by_symbol: dict[str, list[dict[str, Any]]] = {}
+        for binding in ctx.input_bindings:
+            symbol = binding.get("symbol")
+            if isinstance(symbol, str):
+                bindings_by_symbol.setdefault(symbol, []).append(binding)
+        self.input_bindings_by_symbol: dict[str, tuple[dict[str, Any], ...]] = {
+            symbol: tuple(bindings) for symbol, bindings in bindings_by_symbol.items()
+        }
+
+        self.fact_types_by_id: dict[str, dict[str, Any]] = {}
+        self.fact_types_by_exact_key: dict[tuple[str, str], dict[str, Any]] = {}
+        for ft in ctx.fact_types:
+            ft_id = ft.get("id")
+            if isinstance(ft_id, str):
+                self.fact_types_by_id.setdefault(ft_id, ft)
+                ft_ver = ft.get("version")
+                if isinstance(ft_ver, str):
+                    self.fact_types_by_exact_key.setdefault((ft_id, ft_ver), ft)
         # Single dispatch: the admitted family set is computed here from
         # adopted mappings and record state; both runners share it, and no
         # other constructor path exists (ADR-0014 decision 4).
@@ -258,6 +305,9 @@ class _Run:
         for fact_id, entries in enums_by_id.items():
             if len(entries) == 1:
                 self.categorical_domains[fact_id] = entries[0][1]
+        self.categorical_domain_versions = index_categorical_domain_versions(
+            self.categorical_domains
+        )
 
         self.symbols: dict[str, Any] = {}
         # symbol -> (finding_id, version, pin-role, provenance)
@@ -267,13 +317,13 @@ class _Run:
             self.symbols[i.symbol] = i.value
             fact_type_id = i.symbol
             fact_type_version: str | None = None
-            for binding in ctx.input_bindings:
-                if binding["symbol"] == i.symbol:
-                    fact_type_id = binding["fact_type"]["id"]
-                    raw_version = binding["fact_type"].get("version")
-                    if isinstance(raw_version, str):
-                        fact_type_version = raw_version
-                    break
+            symbol_bindings = self.input_bindings_by_symbol.get(i.symbol)
+            if symbol_bindings:
+                binding = symbol_bindings[0]
+                fact_type_id = binding["fact_type"]["id"]
+                raw_version = binding["fact_type"].get("version")
+                if isinstance(raw_version, str):
+                    fact_type_version = raw_version
             self.symbol_fact_types[i.symbol] = fact_type_id
             if fact_type_version is not None:
                 self.symbol_fact_versions[i.symbol] = fact_type_version
@@ -395,6 +445,7 @@ class _Run:
             record_later_any_refs=True,
             paired_sources=self.paired_sources(),
             declared_input_types=self.declared_input_types,
+            categorical_domain_versions=self.categorical_domain_versions,
         )
 
     def recorded_column_env(self, rule: dict[str, Any]) -> Environment:
