@@ -163,6 +163,20 @@ jobs:
         timeout-minutes: 3
         run: node tools/presentation_harness/chrome-startup-probe.mjs test-results/chrome-probe.jsonl
 
+      # Hosted runners are not one machine type. Recording the model lets a
+      # reader see fleet variance next to the timings (tools/perf_probe.py
+      # ci-summary reads it back; older artifacts lack it and read "unknown").
+      - name: Record runner CPU model
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p test-results
+          MODEL="$(lscpu 2>/dev/null | sed -n 's/^Model name:[[:space:]]*//p' | head -n 1)"
+          if [ -z "$MODEL" ]; then
+            MODEL="$(sed -n 's/^model name[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo 2>/dev/null | head -n 1)"
+          fi
+          echo "${MODEL:-unknown}" > test-results/runner-cpu.txt
+
       - name: Publish shard durations and CPU
         if: always()
         uses: actions/upload-artifact@v4
