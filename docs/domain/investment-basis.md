@@ -198,7 +198,8 @@ hypothetical adjusted-basis projection this milestone has not yet built.
    what remains unsupported, and what a correction would change. The
    existing pin-walk (`packages/derivation/explanation.py`) and
    presentation projector
-   (`packages/derivation/presentation_projection.py`) are the real,
+   (`packages/derivation/presentation_projection.py`, code in
+   `packages/derivation/presentation/`) are the real,
    already-wired mechanisms a basis presentation would rely on; nothing
    about basis specifically is wired into them yet.
 
@@ -406,10 +407,11 @@ fully, and both must be stated precisely rather than dismissed:
   `if`/`then` conditional validation exists anywhere in it). But
   membership in the family is selected purely by **fact type** at
   runtime — `declaration["member_predicate"]["fact_type"]`, read
-  directly in `packages/derivation/runner.py`'s member-selection logic,
+  directly in the runner's member-selection logic
+  (`packages/derivation/runner_parts/attachments.py`),
   with `packages/derivation/marshal.py` filtering current findings by
   the same fact-type identity — not by inspecting any field's *value*.
-  (`packages/derivation/package_validation.py` separately validates that
+  (`packages/derivation/package_validation.py` and `validation/` separately validate that
   a package's *manifest* is well-formed and closed — a build-time
   package-shape check, not the runtime admission gate; it is not cited
   here as evidence for what a live run actually selects.) No committed
