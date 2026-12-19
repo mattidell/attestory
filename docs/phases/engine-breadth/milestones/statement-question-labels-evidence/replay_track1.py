@@ -18,7 +18,8 @@ from replay_baseline import baseline, baseline_ref
 
 import design
 import probe
-from packages.derivation import evaluator, live
+from packages.derivation import live
+from packages.derivation.evaluation import core as evaluator
 from tools import recorded_replay as rr
 
 CORE = "v108"

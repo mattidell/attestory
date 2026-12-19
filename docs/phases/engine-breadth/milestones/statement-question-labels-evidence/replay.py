@@ -35,7 +35,8 @@ for path in (str(REPO), str(HERE)):
         sys.path.insert(0, path)
 
 from tools import recorded_replay as rr  # noqa: E402
-from packages.derivation import evaluator, live  # noqa: E402
+from packages.derivation import live  # noqa: E402
+from packages.derivation.evaluation import core as evaluator  # noqa: E402
 from replay_baseline import baseline  # noqa: E402
 
 EXPECT = HERE / "replay_expectations.json"
