@@ -12,7 +12,7 @@ turns it on.
 | --- | --- |
 | `src/lib.rs` | The `attestory_native` module: `BUILD_HASH`, `EXPERIMENTS`, `ping()`, and one registration call per experiment |
 | `src/canonical.rs` | Experiment `canonical` (7C-1): the strict-JSON check's fast path, canonical JSON text and its SHA-256 |
-| `src/vm.rs` | Experiment `vm` (7C-3): Rust interpreter over 7C-2's bytecode. A stub until 7C-3 |
+| `src/vm.rs` | Experiment `vm` (7C-3): a Rust interpreter over 7C-2's bytecode |
 | `build.rs` | Bakes a SHA-256 over every build input into `BUILD_HASH` |
 | `pyproject.toml` | `maturin` build configuration |
 
@@ -113,6 +113,37 @@ under `canonical` a value that failed only because the caller's stack was
 nearly exhausted (`RecursionError`) now passes. That failure was a resource
 limit, not an acceptance rule. `check` runs the pure walk too and keeps the
 original outcome.
+
+## Experiment `vm`
+
+A Rust interpreter over the bytecode of
+`packages/derivation/rule_ast/bytecode.py`, reached through
+`native_evaluate` in `packages/derivation/evaluation/vm.py`. It is on under
+`ATTESTORY_EVAL=native` (or `ATTESTORY_NATIVE=1` / `vm`), and
+`ATTESTORY_EVAL=native-check` (or `ATTESTORY_NATIVE=check` / `vm-check`)
+runs it beside the tree walker and raises `EvalParityError` on the first
+difference, exactly as 7C-2's `check` does for the Python VM. Set both
+variables and they must agree.
+
+- **Per rule.** `vm_compile` turns a deep program into a `Program`, or
+  returns `None` when any instruction is one it does not run (`DIVIDE`, the
+  table lookups, `DATE_COMPARE`, the categorical collect, `READ`,
+  `FALLBACK`). A rule then runs on the Rust VM from start to end or on the
+  Python VM from start to end. A shallow program (a caller's `read`
+  callback) and an `any` under `record_later_any_refs` also stay on the
+  Python VM. `vm.native_coverage()` counts both kinds of rule; a bare
+  literal is neither.
+- **Values stay Python objects.** The Rust side replaces the dispatch loop,
+  the value stack and the environment reads. `Decimal` arithmetic and
+  comparison are the same C calls the Python VM makes, under the caller's
+  `Decimal` context, and the helpers the Python VM shares with the walker
+  (categorical validation, `_as_decimal` beyond an exact `Decimal` or a
+  machine-sized `int`, parameter lookups, the ten leaf operations) are
+  called, not copied. Each `AccessLog` write and `EvalBlocked` happens in
+  the Python VM's order.
+- **Opcodes.** `vm.rs` repeats the opcode numbers it runs;
+  `tests/test_native_vm.py` checks them against `bytecode.py` from source,
+  so a renumbering fails even where nothing is built.
 
 ## Linux evidence
 

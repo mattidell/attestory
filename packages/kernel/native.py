@@ -192,6 +192,20 @@ def experiment(
     return mode, module
 
 
+def require(name: str, *, loader: Callable[[], ModuleType] = _load_once) -> ModuleType:
+    """The verified module, which must register ``name``.
+
+    For a caller with its own switch (``ATTESTORY_EVAL=native`` for ``vm``):
+    it asked for the experiment, so a build without it is an error.
+    """
+    if name not in EXPERIMENTS:
+        raise NativeGuardError(f"unknown native experiment {name!r}; known: {EXPERIMENTS}.")
+    module = loader()
+    if name not in getattr(module, "EXPERIMENTS", ()):
+        raise NativeGuardError(f"{MODULE_NAME} does not register {name!r}. {REMEDY}")
+    return module
+
+
 def dispatch(
     name: str,
     where: str,
