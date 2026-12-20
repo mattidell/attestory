@@ -7,11 +7,11 @@ name: verify
 # Drafts fail in the first step and do not start the suite. A cancelled run
 # is not a success. Push and ready_for_review are full-gate events.
 #
-# The suite is the same collection as one pytest process, packed into four
-# runners. No marker filter is added. Pure prose doc changes (allowlisted in
-# tools/ci_gate.py) may skip the four shards after precheck passes; verify
-# recomputes the diff itself and fails closed otherwise. quick still runs the
-# fast lane on drafts and on ready pulls.
+# The suite is the same collection as one pytest process, packed into two
+# standard runners (SHARD_COUNT in tools/ci_gate.py). No marker filter is
+# added. Pure prose doc changes (allowlisted in tools/ci_gate.py) may skip the
+# shards after precheck passes; verify recomputes the diff itself and fails
+# closed otherwise. quick still runs the fast lane on drafts and on ready pulls.
 
 on:
   pull_request:
@@ -122,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@v4
 
@@ -155,7 +155,7 @@ jobs:
           DEMO_CHROME_TRACE: test-results/chrome-startup.jsonl
         run: |
           mkdir -p test-results
-          python3 -m tools.ci_gate run-shard --index ${{ matrix.shard }} --count 4 --durations tools/ci-node-durations.json --results-dir test-results
+          python3 -m tools.ci_gate run-shard --index ${{ matrix.shard }} --count 2 --durations tools/ci-node-durations.json --results-dir test-results
 
       - name: Observe isolated and parallel Chrome startup
         if: ${{ !cancelled() }}
@@ -242,4 +242,4 @@ jobs:
 
       - name: Prove each collected test ran once
         if: steps.scope.outputs.docs_only != 'true'
-        run: python3 -m tools.ci_gate coverage --artifacts ci-shard-artifacts --shard-count 4
+        run: python3 -m tools.ci_gate coverage --artifacts ci-shard-artifacts --shard-count 2

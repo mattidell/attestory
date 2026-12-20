@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence, TypedDict
 
-SHARD_COUNT = 4
+SHARD_COUNT = 2
 WORKERS_PER_SHARD = 4
 WEIGHTS_PATH = Path("tools/ci-node-durations.json")
 WEIGHT_CLOCK = (
