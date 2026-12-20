@@ -106,14 +106,18 @@ proves a behavior.
 ## CI
 
 `verify` is the required check. `tools/ci_gate.py` packs the full suite onto
-`SHARD_COUNT` standard runners (2) by longest-first greedy packing over
+`SHARD_COUNT` standard runners (4) by longest-first greedy packing over
 `tools/ci-node-durations.json`, and its coverage step proves each collected
 test ran exactly once. The weights are JUnit testcase wall seconds imported
 with `python3 -m tools.ci_gate import-durations` from a `main` run's shard
 artifacts; a test with no weight takes the median. Re-import them after a
 change that moves suite time noticeably. Larger or paid runners are not used.
-The GitHub runner fleet mixes CPU models that differ by about 1.4×, so wait
-time on 2 runners varies by several minutes on identical code.
+The count is chosen for the shortest wait, not the fewest runners: the
+repository is public, so standard runners cost nothing, and setup is under a
+minute per shard. In Stage 7D, two runners raised the median wait by about
+4–8 min against one four-runner sample. The GitHub runner fleet mixes CPU
+models that differ by about 1.4×, so the wait varies by minutes on identical
+code.
 
 ## Measuring
 
@@ -167,6 +171,5 @@ The protocol:
   and a larger young-generation threshold together cut about a quarter of
   suite time with no code change.
 - Fewer CI runners do not save much. From 4 to 2, job-minutes stayed about
-  flat (about 35 against 31) and the wait grew from about 11 to 19 min,
-  because setup was a small share of each job and the fleet's speed spread
-  dominates.
+  flat (about 35 against 31) and the wait grew from about 11 to 15–19 min,
+  because setup was a small share of each job. CI went back to four runners.
