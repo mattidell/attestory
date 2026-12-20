@@ -50,7 +50,15 @@ if TYPE_CHECKING:
     from importlib.machinery import ModuleSpec
     from types import ModuleType
 
-ALLOWLIST: tuple[str, ...] = ("packages/derivation/shapes.py",)
+ALLOWLIST: tuple[str, ...] = (
+    "packages/derivation/authorization_closure.py",
+    "packages/derivation/live.py",
+    "packages/derivation/marshal.py",
+    "packages/derivation/production_resolver.py",
+    "packages/derivation/rule_ast/symbols.py",
+    "packages/kernel/facts.py",
+    "packages/kernel/json_schema.py",
+)
 
 ENV_VAR = "ATTESTORY_ACCEL"
 MODES = ("off", "auto", "require")
@@ -145,8 +153,8 @@ def compiled_files(root: str, allowlist: Sequence[str], *, full: bool) -> list[s
     if full:
         _walk_compiled(root, "packages", found, frozenset())
     else:
-        for relpath in allowlist:
-            _list_compiled(root, os.path.dirname(relpath), found)
+        for reldir in {os.path.dirname(relpath) for relpath in allowlist}:
+            _list_compiled(root, reldir, found)
     return sorted(found)
 
 

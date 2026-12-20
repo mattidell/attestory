@@ -22,6 +22,8 @@ from typing import Any, Callable, Iterator, NamedTuple
 
 import jsonschema_rs
 
+from packages.mypyc_compat import mypyc_attr
+
 Path = tuple[str | int, ...]
 
 
@@ -72,6 +74,7 @@ def check_schema(document: object) -> None:
         raise SchemaDocumentError(str(exc)) from None
 
 
+@mypyc_attr(allow_interpreted_subclasses=True)
 class Validator:
     """A compiled schema with strict JSON input handling."""
 

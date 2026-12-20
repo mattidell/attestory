@@ -22,12 +22,20 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field, fields
 from importlib.metadata import version
-from types import MappingProxyType
-from typing import Any, Generic, NamedTuple, Self, TypeVar, cast
+from typing import Any, NamedTuple, Self, TypeVar, cast
 
 from packages.kernel import json_schema
+from packages.kernel.fact_records import (
+    FactTypeDeclaration as FactTypeDeclaration,
+    _copy_json,
+    _freeze_json,
+    _LatticeKey,
+    _SealedMap as _SealedMap,
+    _Weakrefable,
+)
 
 from packages.kernel.schema_registry import SchemaRegistry
+from packages.mypyc_compat import mypyc_attr
 
 BUNDLE_SCHEMA = "bundle.v1"
 FACT_TYPE_SCHEMA = "fact-type.v1"
@@ -59,6 +67,7 @@ class Fact:
         return self
 
 
+@mypyc_attr(allow_interpreted_subclasses=True)
 class LatticeObserver:
     """Optional observation of completed lattice work in the caller's scope."""
 
@@ -93,50 +102,6 @@ def observing_lattices(observer: _Observer) -> Iterator[_Observer]:
         _LATTICE_OBSERVER.reset(token)
 
 
-_Row = TypeVar("_Row")
-
-
-@dataclass(frozen=True, slots=True, eq=False, init=False)
-class _SealedMap(Mapping[str, _Row], Generic[_Row]):
-    """An ordered map with no writable alias to its backing store."""
-
-    _rows: Mapping[str, _Row]
-
-    def __init__(self, rows: Mapping[str, _Row]) -> None:
-        object.__setattr__(self, "_rows", MappingProxyType(dict(rows)))
-
-    def __getitem__(self, key: str) -> _Row:
-        return self._rows[key]
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._rows)
-
-    def __len__(self) -> int:
-        return len(self._rows)
-
-    def __copy__(self) -> Self:
-        return self
-
-    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
-        return self
-
-
-def _freeze_json(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
-    if isinstance(value, (list, tuple)):
-        return tuple(_freeze_json(item) for item in value)
-    return value
-
-
-def _copy_json(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return {key: _copy_json(item) for key, item in value.items()}
-    if isinstance(value, tuple):
-        return [_copy_json(item) for item in value]
-    return value
-
-
 def _matches_json(frozen: Any, raw: Any) -> bool:
     """Test readoption without losing object order or scalar distinctions."""
     if isinstance(frozen, Mapping):
@@ -151,59 +116,6 @@ def _matches_json(frozen: Any, raw: Any) -> bool:
     if type(frozen) is not type(raw):
         return False
     return bool(repr(frozen) == repr(raw) if isinstance(frozen, float) else frozen == raw)
-
-
-class _LatticeKey(NamedTuple):
-    name: str
-    entity_kind: str | None
-    literals: tuple[str, ...] = ()
-
-
-@dataclass(frozen=True, slots=True, eq=False, init=False)
-class FactTypeDeclaration(Mapping[str, Any]):
-    """An admitted declaration, with identity keys parsed for lattice reads."""
-
-    _body: Mapping[str, Any]
-    type_id: str
-    nature: str
-    identity_keys: tuple[_LatticeKey, ...]
-    supersession_policy: str | None
-    supersession_gate: str | None
-
-    def __init__(self, body: Mapping[str, Any]) -> None:
-        frozen = _freeze_json(body)
-        object.__setattr__(self, "_body", frozen)
-        object.__setattr__(self, "type_id", frozen["id"])
-        object.__setattr__(self, "nature", frozen["nature"])
-        object.__setattr__(self, "identity_keys", tuple(
-            _LatticeKey(key["name"], key.get("entity_kind")) if key["kind"] == "entity"
-            else _LatticeKey(key["name"], None, key.get("values", ()))
-            for key in frozen.get("identity_keys", ())
-        ))
-        supersession = frozen.get("supersession", {})
-        object.__setattr__(self, "supersession_policy", supersession.get("policy"))
-        object.__setattr__(self, "supersession_gate", supersession.get("gate", {}).get("fact_type"))
-
-    def __getitem__(self, key: str) -> Any:
-        return self._body[key]
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._body)
-
-    def __len__(self) -> int:
-        return len(self._body)
-
-    def __copy__(self) -> Self:
-        return self
-
-    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
-        return self
-
-    def value_schema_json(self) -> dict[str, Any]:
-        return cast(dict[str, Any], _copy_json(self._body["value_schema"]))
-
-    def to_json(self) -> dict[str, Any]:
-        return cast(dict[str, Any], _copy_json(self._body))
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -233,6 +145,12 @@ class EntityLifecycle:
 
     def entity_json(self) -> dict[str, Any]:
         return cast(dict[str, Any], _copy_json(self.entity))
+
+
+# `object.__setattr__(self, "_historical", ...)` with a literal name crashes
+# mypyc, which looks the attribute up on the subclass only, though it is
+# inherited. A name held in a variable takes the generic setattr path instead.
+_HISTORICAL_ATTR = "_historical"
 
 
 class _HistoricalLatticeSlot:
@@ -274,13 +192,18 @@ class KernelState(_HistoricalLatticeSlot):
         object.__setattr__(self, "retired_fact_type_ids", retired_fact_type_ids)
         object.__setattr__(self, "retired_by", retired_by)
         object.__setattr__(self, "adopted_migrations", adopted_migrations)
-        object.__setattr__(self, "_historical", None)
+        object.__setattr__(self, _HISTORICAL_ATTR, None)
+
+    def __getstate__(self) -> list[Any]:
+        # The slots dataclass's own format, spelled out: compiled, the class
+        # would otherwise hand over every attribute, the memo included.
+        return [getattr(self, field.name) for field in fields(self)]
 
     def __setstate__(self, state: list[Any]) -> None:
         # Keep the dataclass copy/pickle format and start with an empty memo.
         for field, value in zip(fields(self), state):
             object.__setattr__(self, field.name, value)
-        object.__setattr__(self, "_historical", None)
+        object.__setattr__(self, _HISTORICAL_ATTR, None)
 
     def with_entities(self, entities: Mapping[str, EntityLifecycle]) -> KernelState:
         return KernelState(
@@ -588,7 +511,9 @@ class _LatticeDeclaration(NamedTuple):
 
 _DeclarationRows = tuple[_LatticeDeclaration, ...]
 _EntityRows = tuple[tuple[str, str], ...]
-_LatticeMetadata = tuple[_DeclarationRows, _EntityRows]
+# Variable-length so mypyc keeps one boxed tuple: a fixed-length tuple type is
+# unboxed, and the identity tests on metadata (``is``) would never hold.
+_LatticeMetadata = tuple[Any, ...]
 _Coordinate = str | int
 _Position = tuple[_Coordinate, ...]
 _Axes = tuple[tuple[_Coordinate, ...], ...]
@@ -677,7 +602,7 @@ class _LatticeProduct:
             yield fact_id, rows[positions[-1]]
 
 
-class _LatticeIndex:
+class _LatticeIndex(_Weakrefable):
     """Projection-local delta construction; never owns a public dictionary."""
 
     def __init__(
@@ -717,7 +642,9 @@ class _LatticeIndex:
             else:
                 entities = source[2][1]
                 rebuilt_entities = False
-            source = (state.fact_types, state.entities, (declared[1], entities))
+            # One boxed tuple, so the same object comes back out of ``source``.
+            metadata: _LatticeMetadata = (declared[1], entities)
+            source = (state.fact_types, state.entities, metadata)
             self._source = source
             observer = _LATTICE_OBSERVER.get()
             if observer is not None and (rebuilt_declarations or rebuilt_entities):
@@ -810,9 +737,10 @@ class _LatticeView(Mapping[str, Fact]):
         return result
 
 
+@mypyc_attr(native_class=False)
 @dataclass(frozen=True)
 class _HistoricalSnapshot:
-    owner: object
+    owner: Any
     metadata: _LatticeMetadata
     generation: int
 

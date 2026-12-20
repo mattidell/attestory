@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Mapping, NoReturn, Sequence
+from typing import Any, Mapping, NoReturn, Sequence
 
 from packages.derivation.rule_ast import parsed_citizen
 from packages.derivation.shapes import (
@@ -31,8 +31,9 @@ from packages.kernel import facts as kernel_facts
 from packages.kernel.currency import CurrencyView
 from packages.kernel.findings import FindingRecord, FindingState
 
-if TYPE_CHECKING:
-    from packages.derivation.runner import RunContext
+# A runtime import: mypyc looks up the dataclass field annotations of
+# ``MarshalledRunContext`` in the module namespace when it creates the class.
+from packages.derivation.runner import RunContext
 
 
 _MARSHAL_SEAL = object()
@@ -290,10 +291,13 @@ def marshal_closure_authority(
                         )
                     adopted_family_versions[fid] = fver
 
+    # Typed Any: compiled, a ChainKey unpack is checked against its declared
+    # (str, str, scope-tuple) shape, and test doubles carry other scope keys.
+    current_by_chain: dict[Any, str] = state.horizon_state.current_by_chain
     current_horizons: dict[str, str] = {}
     for family_id, version in sorted(adopted_family_versions.items()):
         chains_by_scope: dict[Any, list[str]] = {}
-        for (c_fid, c_ver, c_scope) in state.horizon_state.current_by_chain:
+        for (c_fid, c_ver, c_scope) in current_by_chain:
             if c_fid == family_id:
                 chains_by_scope.setdefault(c_scope, []).append(c_ver)
 
@@ -305,9 +309,7 @@ def marshal_closure_authority(
 
         matching = [
             horizon_id
-            for (c_fid, c_ver, _scope), horizon_id in sorted(
-                state.horizon_state.current_by_chain.items()
-            )
+            for (c_fid, c_ver, _scope), horizon_id in sorted(current_by_chain.items())
             if c_fid == family_id and c_ver == version
         ]
         if len(matching) > 1:
