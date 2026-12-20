@@ -38,7 +38,9 @@ def fake_compile(root: Path, allowlist: Sequence[str], *, group: str | None = No
     suffix = accel_guard.running_interpreter()[1]
     for relpath in allowlist:
         (root / (relpath[: -len(".py")] + suffix)).write_bytes(b"compiled " + relpath.encode())
-    runtime = f"{group}__mypyc{suffix}" if group else FIRST[: -len(".py")] + "__mypyc" + suffix
+    if group is None and len(allowlist) > 1:
+        group = "d256f8eff5da9c206936"
+    runtime = f"{group}__mypyc{suffix}" if group else allowlist[0][: -len(".py")] + "__mypyc" + suffix
     (root / runtime).write_bytes(b"runtime")
 
 
@@ -283,18 +285,19 @@ class ReviewedGapTests(TreeCase):
         suffix = self.suffix()
         directory = os.path.dirname(FIRST)
         stem = FIRST[: -len(".py")]
+        single = (FIRST,)
         multi = (FIRST, OTHER_MODULE)
         for artifact in (stem + suffix, stem + "__mypyc" + suffix, stem + ".abi3.so", stem + ".so"):
-            self.assertTrue(accel_guard.artifact_owned(artifact, ALLOW), artifact)
+            self.assertTrue(accel_guard.artifact_owned(artifact, single), artifact)
         for artifact in (
             f"demo__mypyc{suffix}", "demo__mypyc.so", f"{stem}.demo.so", f"{directory}/other{suffix}",
             f"{stem}.notes", f"d256f8eff5da9c206936__mypyc{suffix}", f"{stem}.cpu.so",
             f"{stem}.abi3.backup.so", f"{stem}.cpython-x-darwin.so", f"{stem}.cpython-314.so",
             f"{stem}.cpython-314-dar.win.so", f"{stem}.cp313.so",
         ):
-            self.assertFalse(accel_guard.artifact_owned(artifact, ALLOW), artifact)
+            self.assertFalse(accel_guard.artifact_owned(artifact, single), artifact)
         for artifact in (f"{stem}.cpython-313-x86_64-linux-gnu.so", f"{stem}.cp313-win_amd64.pyd"):
-            self.assertTrue(accel_guard.artifact_owned(artifact, ALLOW), artifact)
+            self.assertTrue(accel_guard.artifact_owned(artifact, single), artifact)
         self.assertTrue(accel_guard.artifact_owned(f"d256f8eff5da9c206936__mypyc{suffix}", multi))
         self.assertTrue(accel_guard.artifact_owned(stem + suffix, multi))
         self.assertFalse(accel_guard.artifact_owned(stem + "__mypyc" + suffix, multi))
