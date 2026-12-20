@@ -22,7 +22,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field, fields
 from importlib.metadata import version
-from typing import Any, NamedTuple, Self, TypeVar, cast
+from typing import Any, Final, NamedTuple, Self, TypeVar, cast, final
 
 from packages.kernel import json_schema
 from packages.kernel.fact_records import (
@@ -37,15 +37,16 @@ from packages.kernel.fact_records import (
 from packages.kernel.schema_registry import SchemaRegistry
 from packages.mypyc_compat import mypyc_attr
 
-BUNDLE_SCHEMA = "bundle.v1"
-FACT_TYPE_SCHEMA = "fact-type.v1"
-ENTITY_SCHEMA = "entity.v1"
+BUNDLE_SCHEMA: Final = "bundle.v1"
+FACT_TYPE_SCHEMA: Final = "fact-type.v1"
+ENTITY_SCHEMA: Final = "entity.v1"
 
 
 class FactModelError(Exception):
     """An act's content is semantically inadmissible for the workspace."""
 
 
+@final
 @dataclass(frozen=True, slots=True)
 class Fact:
     """A particular question as it applies to this workspace.
@@ -63,7 +64,7 @@ class Fact:
     def __copy__(self) -> Self:
         return self
 
-    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+    def __deepcopy__(self, _memo: dict[int, object]) -> Self:
         return self
 
 
@@ -88,7 +89,9 @@ class LatticeObserver:
         """See each delta update's construction count, including zero and overwritten ids."""
 
 
-_LATTICE_OBSERVER: ContextVar[LatticeObserver | None] = ContextVar("lattice_observer", default=None)
+_LATTICE_OBSERVER: Final[ContextVar[LatticeObserver | None]] = ContextVar(
+    "lattice_observer", default=None
+)
 _Observer = TypeVar("_Observer", bound=LatticeObserver)
 
 
@@ -102,7 +105,7 @@ def observing_lattices(observer: _Observer) -> Iterator[_Observer]:
         _LATTICE_OBSERVER.reset(token)
 
 
-def _matches_json(frozen: Any, raw: Any) -> bool:
+def _matches_json(frozen: object, raw: object) -> bool:
     """Test readoption without losing object order or scalar distinctions."""
     if isinstance(frozen, Mapping):
         return isinstance(raw, Mapping) and len(frozen) == len(raw) and all(
@@ -118,6 +121,7 @@ def _matches_json(frozen: Any, raw: Any) -> bool:
     return bool(repr(frozen) == repr(raw) if isinstance(frozen, float) else frozen == raw)
 
 
+@final
 @dataclass(frozen=True, slots=True, init=False)
 class EntityLifecycle:
     """Derived lifecycle for one entity citizen."""
@@ -140,7 +144,7 @@ class EntityLifecycle:
     def __copy__(self) -> Self:
         return self
 
-    def __deepcopy__(self, _memo: dict[int, Any]) -> Self:
+    def __deepcopy__(self, _memo: dict[int, object]) -> Self:
         return self
 
     def entity_json(self) -> dict[str, Any]:
@@ -159,6 +163,7 @@ class _HistoricalLatticeSlot:
     _historical: _HistoricalSnapshot | dict[str, Fact] | None
 
 
+@final
 @dataclass(frozen=True, slots=True, init=False)
 class KernelState(_HistoricalLatticeSlot):
     """The fold state of a workspace projection (grows by track)."""
@@ -194,12 +199,12 @@ class KernelState(_HistoricalLatticeSlot):
         object.__setattr__(self, "adopted_migrations", adopted_migrations)
         object.__setattr__(self, _HISTORICAL_ATTR, None)
 
-    def __getstate__(self) -> list[Any]:
+    def __getstate__(self) -> list[object]:
         # The slots dataclass's own format, spelled out: compiled, the class
         # would otherwise hand over every attribute, the memo included.
         return [getattr(self, field.name) for field in fields(self)]
 
-    def __setstate__(self, state: list[Any]) -> None:
+    def __setstate__(self, state: list[object]) -> None:
         # Keep the dataclass copy/pickle format and start with an empty memo.
         for field, value in zip(fields(self), state):
             object.__setattr__(self, field.name, value)
@@ -227,10 +232,10 @@ def initial_state() -> KernelState:
 # Successful value_schema checks only. The key is the canonical document, the
 # jsonschema-rs version, and the draft this function actually calls. An invalid
 # schema is never stored, so the next fold checks it again and raises.
-_VALUE_SCHEMA_DRAFT = "Draft202012"
-_JSONSCHEMA_VERSION = version("jsonschema-rs")
-_VALUE_SCHEMA_CHECKS: OrderedDict[tuple[str, str, str], None] = OrderedDict()
-_VALUE_SCHEMA_CHECKS_MAX = 4096
+_VALUE_SCHEMA_DRAFT: Final = "Draft202012"
+_JSONSCHEMA_VERSION: Final = version("jsonschema-rs")
+_VALUE_SCHEMA_CHECKS: Final[OrderedDict[tuple[str, str, str], None]] = OrderedDict()
+_VALUE_SCHEMA_CHECKS_MAX: Final = 4096
 
 
 def _is_strict_json(value: object) -> bool:
@@ -448,8 +453,8 @@ def superseded_entity_ids(state: KernelState) -> frozenset[str]:
 
 
 def _fact_id(fact_type_id: str, keys: tuple[tuple[str, str], ...]) -> str:
-    bound = ",".join(f"{name}={value}" for name, value in keys)
-    return f"{fact_type_id}|{bound}"
+    bound = [f"{name}={value}" for name, value in keys]
+    return f"{fact_type_id}|{','.join(bound)}"
 
 
 def fact_id_for(fact_type_id: str, keys: tuple[tuple[str, str], ...]) -> str:
@@ -473,6 +478,8 @@ def _project_fact_lattice(
         if include_displaced or lifecycle.status == "current":
             entities_by_kind.setdefault(lifecycle.kind, []).append(entity_id)
     for fact_type in state.fact_types.values():
+        type_id = fact_type.type_id
+        nature = fact_type.nature
         per_key_bindings: list[list[tuple[str, str, str | None]]] = []
         for key in fact_type.identity_keys:
             bindings: list[tuple[str, str, str | None]] = []
@@ -484,17 +491,20 @@ def _project_fact_lattice(
                     bindings.append((key.name, value, None))
             per_key_bindings.append(bindings)
         for combination in itertools.product(*per_key_bindings):
-            keys = tuple((name, value) for name, value, _ in combination)
-            individuated_by = tuple(
-                entity_id for _, _, entity_id in combination if entity_id is not None
-            )
-            fact_id = _fact_id(fact_type.type_id, keys)
+            bound: list[tuple[str, str]] = []
+            owners: list[str] = []
+            for name, value, owner in combination:
+                bound.append((name, value))
+                if owner is not None:
+                    owners.append(owner)
+            keys = tuple(bound)
+            fact_id = _fact_id(type_id, keys)
             lattice[fact_id] = Fact(
                 fact_id=fact_id,
-                fact_type_id=fact_type.type_id,
-                nature=fact_type.nature,
+                fact_type_id=type_id,
+                nature=nature,
                 keys=keys,
-                individuated_by=individuated_by,
+                individuated_by=tuple(owners),
             )
     observer = _LATTICE_OBSERVER.get()
     if observer is not None:
@@ -511,14 +521,53 @@ class _LatticeDeclaration(NamedTuple):
 
 _DeclarationRows = tuple[_LatticeDeclaration, ...]
 _EntityRows = tuple[tuple[str, str], ...]
-# Variable-length so mypyc keeps one boxed tuple: a fixed-length tuple type is
-# unboxed, and the identity tests on metadata (``is``) would never hold.
-_LatticeMetadata = tuple[Any, ...]
 _Coordinate = str | int
 _Position = tuple[_Coordinate, ...]
 _Axes = tuple[tuple[_Coordinate, ...], ...]
 
 
+@final
+class _LatticeMetadata:
+    """The ordered declaration and entity rows a lattice view is built from.
+
+    An object rather than a pair: mypyc unboxes a fixed-length tuple, and the
+    metadata reuse path compares metadata by identity (``is``) as well as by
+    value.
+    """
+
+    __slots__ = ("declarations", "entities")
+
+    def __init__(self, declarations: _DeclarationRows, entities: _EntityRows) -> None:
+        self.declarations = declarations
+        self.entities = entities
+
+    def __eq__(self, other: object) -> bool:
+        return (
+            isinstance(other, _LatticeMetadata)
+            and self.declarations == other.declarations
+            and self.entities == other.entities
+        )
+
+    def __hash__(self) -> int:
+        return hash((self.declarations, self.entities))
+
+
+@final
+class _FactRows:
+    """The combinations that render one fact id, kept in sorted order."""
+
+    __slots__ = ("positions", "rows")
+
+    def __init__(self) -> None:
+        self.positions: list[_Position] = []
+        self.rows: dict[_Position, Fact] = {}
+
+
+def _first_position(item: tuple[str, _FactRows]) -> _Position:
+    return item[1].positions[0]
+
+
+@final
 @dataclass(slots=True)
 class _LatticeDeclarations:
     """One exact declaration map and its ordered rows, shared across modes."""
@@ -526,6 +575,7 @@ class _LatticeDeclarations:
     source: tuple[Mapping[str, FactTypeDeclaration], _DeclarationRows] | None = None
 
 
+@final
 class _LatticeProduct:
     """Combination records for one declaration, including overwritten ids.
 
@@ -537,37 +587,47 @@ class _LatticeProduct:
     def __init__(self, declaration: _LatticeDeclaration, axes: _Axes) -> None:
         self.declaration = declaration
         self.axes = axes
+        # The declaration's fields, read once: each combination needs them.
+        self._type_id = declaration.type_id
+        self._nature = declaration.nature
+        self._names = [key.name for key in declaration.keys]
+        # None for an entity key; the declared values for a literal key.
+        self._literals: list[tuple[str, ...] | None] = [
+            None if key.entity_kind is not None else key.literals for key in declaration.keys
+        ]
         self.by_combination: dict[_Position, str] = {}
-        self.by_id: dict[str, tuple[list[_Position], dict[_Position, Fact]]] = {}
+        self.by_id: dict[str, _FactRows] = {}
         for combination in itertools.product(*axes):
             self._add(combination)
 
     def _add(self, combination: _Position) -> None:
         keys: list[tuple[str, str]] = []
         owners: list[str] = []
-        for key, token in zip(self.declaration.keys, combination):
-            if key.entity_kind is not None:
+        for name, literals, token in zip(self._names, self._literals, combination):
+            if literals is None:
                 assert isinstance(token, str)
-                keys.append((key.name, token))
+                keys.append((name, token))
                 owners.append(token)
             else:
                 assert isinstance(token, int)
-                keys.append((key.name, key.literals[token]))
+                keys.append((name, literals[token]))
         bindings = tuple(keys)
-        fact_id = _fact_id(self.declaration.type_id, bindings)
-        fact = Fact(fact_id, self.declaration.type_id, self.declaration.nature,
-                    bindings, tuple(owners))
-        positions, rows = self.by_id.setdefault(fact_id, ([], {}))
-        insort(positions, combination)
-        rows[combination] = fact
+        fact_id = _fact_id(self._type_id, bindings)
+        fact = Fact(fact_id, self._type_id, self._nature, bindings, tuple(owners))
+        found = self.by_id.get(fact_id)
+        if found is None:
+            found = _FactRows()
+            self.by_id[fact_id] = found
+        insort(found.positions, combination)
+        found.rows[combination] = fact
         self.by_combination[combination] = fact_id
 
     def _remove(self, combination: _Position) -> None:
         fact_id = self.by_combination.pop(combination)
-        positions, rows = self.by_id[fact_id]
-        positions.pop(bisect_left(positions, combination))
-        del rows[combination]
-        if not positions:
+        found = self.by_id[fact_id]
+        found.positions.pop(bisect_left(found.positions, combination))
+        del found.rows[combination]
+        if not found.positions:
             del self.by_id[fact_id]
 
     def update_axes(self, axes: _Axes, *, count_additions: bool) -> int:
@@ -595,13 +655,16 @@ class _LatticeProduct:
 
     def get(self, fact_id: str) -> Fact | None:
         found = self.by_id.get(fact_id)
-        return None if found is None else found[1][found[0][-1]]
+        return None if found is None else found.rows[found.positions[-1]]
 
-    def ordered(self) -> Iterator[tuple[str, Fact]]:
-        for fact_id, (positions, rows) in sorted(self.by_id.items(), key=lambda item: item[1][0][0]):
-            yield fact_id, rows[positions[-1]]
+    def ordered(self) -> list[tuple[str, Fact]]:
+        return [
+            (fact_id, found.rows[found.positions[-1]])
+            for fact_id, found in sorted(self.by_id.items(), key=_first_position)
+        ]
 
 
+@final
 class _LatticeIndex(_Weakrefable):
     """Projection-local delta construction; never owns a public dictionary."""
 
@@ -640,10 +703,9 @@ class _LatticeIndex(_Weakrefable):
                     if self.include_displaced or lifecycle.status == "current"
                 ))
             else:
-                entities = source[2][1]
+                entities = source[2].entities
                 rebuilt_entities = False
-            # One boxed tuple, so the same object comes back out of ``source``.
-            metadata: _LatticeMetadata = (declared[1], entities)
+            metadata = _LatticeMetadata(declared[1], entities)
             source = (state.fact_types, state.entities, metadata)
             self._source = source
             observer = _LATTICE_OBSERVER.get()
@@ -663,7 +725,8 @@ class _LatticeIndex(_Weakrefable):
         return _LatticeView(self, self.generation, metadata)
 
     def update(self, metadata: _LatticeMetadata) -> None:
-        declarations, entities = metadata
+        declarations = metadata.declarations
+        entities = metadata.entities
         observer = _LATTICE_OBSERVER.get()
         facts_built = 0
         by_kind: dict[str, list[str]] = {}
@@ -693,6 +756,7 @@ class _LatticeIndex(_Weakrefable):
             observer.on_delta_facts(facts_built, include_displaced=self.include_displaced)
 
 
+@final
 class _LatticeView(Mapping[str, Fact]):
     """Private lookup view; materialization is always a fresh ordered dict."""
 
@@ -737,6 +801,7 @@ class _LatticeView(Mapping[str, Fact]):
         return result
 
 
+@final
 @mypyc_attr(native_class=False)
 @dataclass(frozen=True)
 class _HistoricalSnapshot:
@@ -745,6 +810,7 @@ class _HistoricalSnapshot:
     generation: int
 
 
+@final
 class _ReplayLattices:
     def __init__(self, parent: _ReplayLattices | None) -> None:
         self.owner_thread = threading.get_ident()
@@ -755,13 +821,14 @@ class _ReplayLattices:
         self.historical = _LatticeIndex(include_displaced=True, declarations=declarations)
 
 
+@final
 class _FullReplay:
     def __init__(self) -> None:
         self.owner_thread = threading.get_ident()
         self.identity = object()
 
 
-_REPLAY_LATTICES: ContextVar[_ReplayLattices | _FullReplay | None] = ContextVar(
+_REPLAY_LATTICES: Final[ContextVar[_ReplayLattices | _FullReplay | None]] = ContextVar(
     "replay_lattices", default=None
 )
 
@@ -800,7 +867,7 @@ def _current_lattice_for_replay(state: KernelState) -> Mapping[str, Fact] | None
 
 # Serialize publication only. Index construction and observers can run
 # outside the lock, even if two readers materialize the same snapshot.
-_HISTORICAL_PUBLICATION = threading.Lock()
+_HISTORICAL_PUBLICATION: Final = threading.Lock()
 
 
 def _snapshot_index(snapshot: _HistoricalSnapshot) -> _LatticeIndex:
@@ -886,7 +953,7 @@ def facts_of(state: KernelState, *, include_displaced: bool = False) -> dict[str
     return lattice
 
 
-_APPLIERS = {
+_APPLIERS: Final = {
     "bundle-adoption": apply_bundle_adoption,
     "entity-introduced": apply_entity_introduced,
     "entity-superseded": apply_entity_superseded,

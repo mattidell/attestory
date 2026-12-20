@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any, Callable, Iterator, NamedTuple
+from typing import Any, Callable, Final, Iterator, NamedTuple, final
 
 import jsonschema_rs
 
@@ -27,6 +27,7 @@ from packages.mypyc_compat import mypyc_attr
 Path = tuple[str | int, ...]
 
 
+@final
 class SchemaDocumentError(Exception):
     """A schema document is not valid draft 2020-12 JSON Schema."""
 
@@ -42,7 +43,7 @@ class InstanceError(NamedTuple):
     message: str
 
 
-_document_check: ContextVar[Callable[[], None] | None] = ContextVar(
+_document_check: Final[ContextVar[Callable[[], None] | None]] = ContextVar(
     "schema_document_check", default=None
 )
 
