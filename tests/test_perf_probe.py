@@ -104,6 +104,26 @@ class NodeWorkloadTests(unittest.TestCase):
         for output in ("1 skipped in 0.01s", "2 passed in 1.00s", "1 passed, 1 skipped in 1.00s", "1 deselected in 0.01s", ""):
             self.assertIsNotNone(perf_probe.single_pass_problem(output), output)
 
+    def test_a_per_case_preset_must_pass_every_test_its_tree_collects(self) -> None:
+        self.assertEqual(perf_probe.PER_CASE_PRESETS, {perf_probe.node_id("node:age-blindness")})
+        self.assertIsNone(perf_probe.single_pass_problem("39 passed in 29.10s", 39))
+        for output in ("1 passed in 0.12s", "38 passed, 1 skipped in 29.10s", "39 passed, 1 failed in 29.10s"):
+            self.assertIsNotNone(perf_probe.single_pass_problem(output, 39), output)
+
+    def test_collected_count_reads_this_tree_and_a_split_and_an_unsplit_test(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            (root / "test_demo.py").write_text(
+                "import pytest\n"
+                "@pytest.mark.parametrize('n', range(3))\n"
+                "def test_split(n): pass\n"
+                "def test_whole(): pass\n"
+            )
+            self.assertEqual(perf_probe.collected_count("test_demo.py::test_split", root), 3)
+            self.assertEqual(perf_probe.collected_count("test_demo.py::test_whole", root), 1)
+            with self.assertRaises(RuntimeError):
+                perf_probe.collected_count("test_demo.py::test_missing", root)
+
 
 class WorktreeTests(unittest.TestCase):
     def test_temporary_worktree_is_removed_on_error(self) -> None:

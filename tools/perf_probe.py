@@ -73,6 +73,10 @@ PRESETS = {
     ),
     "age-blindness": "tests/test_age_blindness_asked.py::test_authority_matrix_and_late_on_the_current_core",
 }
+# A preset whose id is a function parametrized per case selects one test per
+# case, and a base revision from before the split selects one. It must pass
+# every test its own tree collects. Every other id must select exactly one.
+PER_CASE_PRESETS = frozenset({PRESETS["age-blindness"]})
 NODE_PREFIX = "node:"
 
 
@@ -186,19 +190,32 @@ def pytest_env() -> dict[str, str]:
     return env
 
 
-_SINGLE_PASS = re.compile(r"1 passed(?:, \d+ (?:warnings?|subtests passed))* in [0-9.]+s\b.*")
+_COLLECTED = re.compile(r"(\d+) tests? collected")
 
 
-def single_pass_problem(output: str) -> str | None:
-    """None when pytest's summary says exactly one test ran and passed.
+def collected_count(pytest_id: str, root: Path) -> int:
+    """How many tests ``pytest_id`` selects in the tree at ``root``."""
+    command = [sys.executable, "-m", "pytest", pytest_id, "--collect-only", "-q", "-n", "0",
+               "-p", "no:cacheprovider", "--no-header"]
+    completed = subprocess.run(command, cwd=root, env=pytest_env(), capture_output=True, text=True, check=False)
+    match = _COLLECTED.search(completed.stdout)
+    if completed.returncode != 0 or match is None:
+        raise RuntimeError(f"{pytest_id}: could not count the collected tests:\n{completed.stdout[-2000:]}")
+    return int(match.group(1))
 
-    A zero exit also covers a skipped test or an id that selects several, and
-    neither is a measurement of one test.
+
+def single_pass_problem(output: str, expected: int = 1) -> str | None:
+    """None when pytest's summary says exactly ``expected`` tests ran and passed.
+
+    A zero exit also covers a skipped test or an id that selects a different
+    number, and neither is a measurement of the workload.
     """
+    summary = re.compile(rf"{expected} passed(?:, \d+ (?:warnings?|subtests passed))* in [0-9.]+s\b.*")
     lines = [line.strip().strip("=").strip() for line in output.splitlines() if line.strip()]
-    if lines and _SINGLE_PASS.fullmatch(lines[-1]):
+    if lines and summary.fullmatch(lines[-1]):
         return None
-    return f"expected exactly one passing test, got {lines[-1] if lines else 'no output'!r}"
+    what = "exactly one passing test" if expected == 1 else f"exactly {expected} passing tests"
+    return f"expected {what}, got {lines[-1] if lines else 'no output'!r}"
 
 
 def run_node_once(pytest_id: str, root: Path) -> tuple[float, float]:
@@ -211,7 +228,8 @@ def run_node_once(pytest_id: str, root: Path) -> tuple[float, float]:
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
     if completed.returncode != 0:
         raise RuntimeError(f"{pytest_id} exited {completed.returncode}:\n{completed.stdout[-2000:]}")
-    problem = single_pass_problem(completed.stdout)
+    expected = collected_count(pytest_id, root) if pytest_id in PER_CASE_PRESETS else 1
+    problem = single_pass_problem(completed.stdout, expected)
     if problem:
         raise RuntimeError(f"{pytest_id}: {problem}:\n{completed.stdout[-2000:]}")
     return wall, (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)

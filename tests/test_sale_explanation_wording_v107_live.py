@@ -8,6 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.loader import DerivationSchemas
@@ -46,6 +48,12 @@ def _load() -> tuple[Any, Any]:
     return h, probe
 
 
+# One case per (kind, term, variant), so xdist spreads the live runs. An
+# import-time load names its owner: no test hook has run for this module yet.
+_CASES = evidence_loader.load(INVENTORY, "sew_t1_inventory_probe", owner=__name__).CASES
+SALE_CASES = [(kind, term, variant) for kind, term, variants in _CASES for variant in variants]
+
+
 def _run(h: Any, core: Any, name: str, acts: list[dict[str, Any]]) -> dict[str, Any]:
     surface = core.surface()
     finished = h._handover(
@@ -73,7 +81,12 @@ def test_current_core_validates() -> None:
     assert result.ok, result.issues
 
 
-def test_current_sale_cases_show_the_declared_reasons_and_questions() -> None:
+def test_sale_case_inventory_has_30_blocked_cases() -> None:
+    assert sum(variant != "valid_loss" for _, _, variant in SALE_CASES) == 30
+
+
+@pytest.mark.parametrize(("kind", "term", "variant"), SALE_CASES, ids=[".".join(case) for case in SALE_CASES])
+def test_current_sale_case_shows_the_declared_reasons_and_questions(kind: str, term: str, variant: str) -> None:
     h, probe = _load()
     core = h.CURRENT
     rows = _wording()
@@ -83,29 +96,24 @@ def test_current_sale_cases_show_the_declared_reasons_and_questions() -> None:
         (r["family_id"], r["block_code"]): r["new"]
         for r in json.loads(code_b_wording.read_text(encoding="utf-8"))["replacements"]
     })
-    checked = 0
-    for kind, term, variants in probe.CASES:
-        family = FAMILY_PREFIX[kind] + term
-        for variant in variants:
-            name = f"{kind}.{term}.{variant}"
-            model = _run(h, core, name, probe.build_sale_case(kind, term, variant, core, h, ccr))
-            line7a = next(s["resolved"] for s in model["sections"] if s["id"] == "line-7a")
-            if variant == "valid_loss":
-                assert line7a["disposition"] == "published_value", name
-                assert line7a["value"] == -500, name
-                continue
-            assert line7a["disposition"] == "blocked", name
-            sentences = [r["sentence"] for r in line7a["reasons"]]
-            assert explanation[(family, variant)] in sentences, (name, sentences)
-            groups = {g["id"]: g for g in model.get("questionGroups", [])}
-            linked = [groups[r["groupId"]] for r in line7a.get("questionRefs", [])]
-            if variant in AMOUNT_CODES or variant == FLAG_CODE:
-                suffix = "box-1g-flag" if variant == FLAG_CODE else "sale-amount"
-                asked = core_v1.load_content(f"input-question.{QUESTION_STEM[kind]}-{term}-{suffix}.json")
-                assert [(g["question"], g["answerTarget"]["factTypeId"]) for g in linked] == [
-                    (asked["question"], asked["fact_type"]["id"])
-                ], (name, linked)
-            else:
-                assert linked == [], (name, linked)
-            checked += 1
-    assert checked == 30
+    family = FAMILY_PREFIX[kind] + term
+    name = f"{kind}.{term}.{variant}"
+    model = _run(h, core, name, probe.build_sale_case(kind, term, variant, core, h, ccr))
+    line7a = next(s["resolved"] for s in model["sections"] if s["id"] == "line-7a")
+    if variant == "valid_loss":
+        assert line7a["disposition"] == "published_value", name
+        assert line7a["value"] == -500, name
+        return
+    assert line7a["disposition"] == "blocked", name
+    sentences = [r["sentence"] for r in line7a["reasons"]]
+    assert explanation[(family, variant)] in sentences, (name, sentences)
+    groups = {g["id"]: g for g in model.get("questionGroups", [])}
+    linked = [groups[r["groupId"]] for r in line7a.get("questionRefs", [])]
+    if variant in AMOUNT_CODES or variant == FLAG_CODE:
+        suffix = "box-1g-flag" if variant == FLAG_CODE else "sale-amount"
+        asked = core_v1.load_content(f"input-question.{QUESTION_STEM[kind]}-{term}-{suffix}.json")
+        assert [(g["question"], g["answerTarget"]["factTypeId"]) for g in linked] == [
+            (asked["question"], asked["fact_type"]["id"])
+        ], (name, linked)
+    else:
+        assert linked == [], (name, linked)

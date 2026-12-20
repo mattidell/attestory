@@ -10,6 +10,9 @@ anchors), never a number read off a run. A case that leaves a question open
 withholds that answer from the finish, which would otherwise copy it from
 the base return. The reference outputs never answer these questions yes, so
 this module is the coverage of the additional standard deduction.
+
+The distinct act lists are grouped at collection time, so each group is its own
+test case and xdist spreads the runs across workers.
 """
 
 from __future__ import annotations
@@ -247,18 +250,14 @@ def test_hand_anchors_are_the_chart(age_track0: ModuleType) -> None:
     assert dependent["form1040.line-16"] == 2675
 
 
-def test_authority_matrix_and_late_on_the_current_core(age_track0: ModuleType) -> None:
-    """Each distinct act list runs once, through live_coordinate_run and the presentation model."""
-    track = age_track0
-    core = _current(track)
+def _groups(track: ModuleType) -> dict[str, dict[str, Any]]:
+    """The cases that share one act list, keyed by that list's digest, in spec order."""
     groups: dict[str, dict[str, Any]] = {}
-    order: list[str] = []
 
     def _add(kind: str, label: str, spec: dict[str, Any], acts: list[dict[str, Any]]) -> None:
         digest = _digest(acts)
         if digest not in groups:
             groups[digest] = {"acts": acts, "rows": []}
-            order.append(digest)
         groups[digest]["rows"].append((kind, label, spec))
 
     for spec in cast(list[dict[str, Any]], track.authority_specs()):
@@ -268,30 +267,44 @@ def test_authority_matrix_and_late_on_the_current_core(age_track0: ModuleType) -
     for trace in cast(list[dict[str, Any]], track.late_steps()):
         for step in cast(list[dict[str, Any]], trace["steps"]):
             _add("late", f"{trace['id']}/{step['name']}", step, cast(list[dict[str, Any]], step["acts"]))
+    return groups
 
+
+# An import-time load names its owner: no test hook has run for this module yet.
+GROUPS = _groups(evidence_loader.load(EVIDENCE / "track0.py", "aba_t1_age_track0", owner=__name__))
+
+
+@pytest.fixture(scope="module")
+def current_core(age_track0: ModuleType) -> Any:
+    return _current(age_track0)
+
+
+@pytest.mark.parametrize("digest", [pytest.param(d, id=d[:12]) for d in GROUPS])
+def test_authority_matrix_and_late_on_the_current_core(
+    age_track0: ModuleType, current_core: Any, digest: str
+) -> None:
+    """Each distinct act list runs once, through live_coordinate_run and the presentation model."""
+    track = age_track0
+    group = GROUPS[digest]
     started = time.perf_counter()
     failures: list[str] = []
-    for index, digest in enumerate(order, 1):
-        group = groups[digest]
-        withhold = _withheld([spec for _, _, spec in group["rows"]])
-        acts = _with_status_answers(track, group["acts"])
-        result = cast(dict[str, Any], track.execute(core, acts, f"demo.aba.t1.{digest[:12]}", withhold))
-        if result.get("outcome") == "success" and (
-            "questions" not in result or "blocked_fields" not in result
-        ):
-            failures.append(f"{digest[:12]} did not read the presentation model")
-        for kind, label, spec in group["rows"]:
-            if kind == "authority":
-                bad = _authority_failures(track, spec, result)
-            elif kind == "matrix":
-                bad = _matrix_failures(track, spec, result)
-            else:
-                bad = _late_failures(track, spec, result)
-            missing = _shown(spec, result) if result.get("outcome") == "success" else []
-            if bad or missing:
-                failures.append(f"{label}: {bad or missing}")
-        if index % 10 == 0 or index == len(order):
-            print(f"ABA_CASES {index}/{len(order)}", flush=True)
+    withhold = _withheld([spec for _, _, spec in group["rows"]])
+    acts = _with_status_answers(track, group["acts"])
+    result = cast(dict[str, Any], track.execute(current_core, acts, f"demo.aba.t1.{digest[:12]}", withhold))
+    if result.get("outcome") == "success" and (
+        "questions" not in result or "blocked_fields" not in result
+    ):
+        failures.append(f"{digest[:12]} did not read the presentation model")
+    for kind, label, spec in group["rows"]:
+        if kind == "authority":
+            bad = _authority_failures(track, spec, result)
+        elif kind == "matrix":
+            bad = _matrix_failures(track, spec, result)
+        else:
+            bad = _late_failures(track, spec, result)
+        missing = _shown(spec, result) if result.get("outcome") == "success" else []
+        if bad or missing:
+            failures.append(f"{label}: {bad or missing}")
     wall = time.perf_counter() - started
-    print(f"ABA_CASES runs={len(order)} wall_s={wall:.1f} failed={len(failures)}", flush=True)
+    print(f"ABA_CASES {digest[:12]} rows={len(group['rows'])} wall_s={wall:.1f} failed={len(failures)}", flush=True)
     assert failures == []
