@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6A, 4b and 6B done. Stage 7A is complete. Waves 7B → 7C → 7D precede an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6A, 4b and 6B done. Stages 7A and 7B are complete. Waves 7B → 7C → 7D precede an owner design pause before Stages 2B and 3.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -161,7 +161,7 @@ flowchart TD
 | **4b** | `[x]` Done (pilot #378–#382, browser #384, mortgage #386, goldens #390 and closeout) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | CI fell from 19,356 to 13,809 worker-s. Live tests still account for 99.1%, including slow slices marked for the fast-lane budget. |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
-| **7** | `[~]` 7A complete, 7B next | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an owner keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite under the 5-min cache TTL; CI on 1–2 runners; a measured lesson for each technique |
+| **7** | `[~]` 7A and 7B complete (7B-3 skipped by its rubric), 7C next | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an owner keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite under the 5-min cache TTL; CI on 1–2 runners; a measured lesson for each technique |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
@@ -641,6 +641,7 @@ flowchart TD
 - **Lane files (7A).** Lane K owns `packages/kernel/**`, `packages/tax/**`, `tests/test_incremental_lattice.py` and the kernel and tax tests it touches. Lane D owns `packages/derivation/**` and `tests/derivation/**`, plus the presentation and runner tests it touches. Neither edits `tools/perf_probe.py`; 7A-0 lands every workload both lanes need. If lane D finds a needed change in `packages/tax/` (the eligibility helpers `is_eligible` imports), it waits for K3 to merge, or says so on its PR. **7B-2:** K owns the allowlisted `packages/kernel/` modules and D the allowlisted `packages/derivation/` modules. **7C:** 7C-1 and 7C-2 run in parallel. 7C-1 owns the crate (`lab/native/**`) and `packages/kernel/canonical.py`. 7C-2 is pure Python under `packages/derivation/` and does not touch the crate. 7C-3 edits the crate after both merge. **7D:** 7D-1 owns test modules; 7D-2 owns `pytest.ini`, `tests/conftest.py`, `tests/helpers/` fixtures and the `setup-python` version in `.github/workflows/ci.yml`; 7D-3 edits `ci.yml` after both. A skipped 7B-3 (the rubric said no) is a valid terminal state, and 7B-Z closes the wave without it.
 - **Closeout coordinators.** The lane D thread closes 7A; the 7B-2D thread closes 7B; the 7C-3 thread stops at Gate C; the 7D-2 thread closes 7D. Before launching a closeout, the coordinator checks `gh pr list --state merged` for every PR in the wave, and `gh pr list --state open` and `git branch -r` for an existing closeout. If anything is open, unstarted or closed without merging, it stops instead.
 - **Stop gates.** *Gate A* (7A-Z) and *Gate B* (7B-Z) continue automatically. The owner asked to push to the maximum, and an accelerator that fails its rubric is kept out of the default path, not escalated. *Gate C* (after 7C-3) is an **owner stop**: the thread reports the rubric table and waits for keep or archive per experiment. The chain also stops on any corpus difference, a slowdown under decision 7, a needed product or contract decision, or a paid-runner question (7D-3).
+- **Owner directive (2026-12-19), superseding the stop gates above.** The chain runs 7A through 7D without owner stops. *Gate C* is automatic: 7C-3 applies the Gate C rubric to 7C-1 and 7C-3 separately and hands explicit keep or archive verdicts to 7C-Z. 7D-3 never uses paid runners: one standard runner if the suite is predicted under about 10 min, otherwise the smallest standard count that fits. A flat or slower intermediate result on a stepping-stone PR (7B-1, 7C-2) is recorded in its lesson row, not a stop. The chain still stops on a corpus difference, a portability divergence, a broken invariant, failing tests, or an unresolvable regression of more than 2% on full local suite user CPU.
 - **Providers** follow `docs/workflow.md` (roles and the Baton Envelope). Every PR gets a cross-family review. 7C's Rust PRs get a reviewer who reads Rust, and their first-pass review is `high` effort.
 
 #### Stage 7A — Measurement harness and pure-Python algorithmic and caching wins
@@ -910,14 +911,14 @@ The lab asks how much of the remaining cost is the interpreter itself, on two se
 
 | Measure | Post-6B | Post-7A | Post-7B | Post-7C | Post-7D |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Local full `pytest` wall / user CPU | 824.6 s / 5,936 s | 458.3 s / 3,200.7 s | | | |
-| CI worker-s / summed shard-min / slowest shard | 14,091 / 63.2 / 18.6 min | 7,931 / 33.6 / 10.6 min | | | |
+| Local full `pytest` wall / user CPU | 824.6 s / 5,936 s | 458.3 s / 3,200.7 s | 436.0 s / 3,044.4 s | | |
+| CI worker-s / summed shard-min / slowest shard | 14,091 / 63.2 / 18.6 min | 7,931 / 33.6 / 10.6 min | 7,901 / 33.6 / 10.2 min | | |
 | CI runners | 4 | 4 | 4 | 4 | |
-| `runner.run` / `run_reference` / `live_coordinate_run` | 110.8 / 1,542.8 / 1,164.6 ms | 76.9 / 86.0 / 507.4 ms | | | |
-| `findings.project` (Track 5) | 40.4 ms | 41.1 ms | | | |
-| `compute_currency` (Track 5) | 114 µs | 135 µs | | | |
-| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 109.80 / 21.14 / 52.49 s | 38.22 / 9.39 / 30.07 s | | | |
-| Lesson rows recorded | #411 baseline | K1–K3, D1–D4 | | | |
+| `runner.run` / `run_reference` / `live_coordinate_run` | 110.8 / 1,542.8 / 1,164.6 ms | 76.9 / 86.0 / 507.4 ms | 71.3 / 77.5 / 478.9 ms | | |
+| `findings.project` (Track 5) | 40.4 ms | 41.1 ms | 40.3 ms | | |
+| `compute_currency` (Track 5) | 114 µs | 135 µs | 130 µs | | |
+| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 109.80 / 21.14 / 52.49 s | 38.22 / 9.39 / 30.07 s | 33.80 / 8.83 / 28.72 s | | |
+| Lesson rows recorded | #411 baseline | K1–K3, D1–D4 | 7B-0, 7B-1, 7B-2K, 7B-2D (2×2) | | |
 
 #### 7A results and lessons
 
@@ -936,6 +937,35 @@ The harness (#411) measured up to 1.2% variation in an identity A/B. Each row be
 | D2 #415, derivation | Per-run indexes, parsed expressions and exact-dict checks, run / live | 114.1 (2.5) → 80.8 (2.0) ms / 698.4 (9.5) → 666.7 (10.3) ms | 846.9 / 4,998.7 | Indexing fixed inputs saved 29% on the forward run without sharing traversal state. |
 | D3 #417, reference runner | Memoize fully explored demand subtrees by epoch, reference | 983.0 (4.3) → 89.8 (1.1) ms | 567 / 4,195 | Avoiding repeated walks cut resolve calls from 2.67 million to 8,589 while preserving all 537 attempts in order. |
 | D4 #419, rule AST | Cache parsed citizens by content, live / run | 633.9 (20.3) → 514.9 (8.5) ms / 82.1 (5.8) → 81.7 (3.1) ms | 463 / 3,271 | Closure and marshalling benefited. On the forward run the key cost absorbed the parse saving, leaving R3’s 2.6% overhead unrecovered. |
+
+#### 7B results and lessons
+
+**mypyc is not in CI. 7B-3 was skipped by its rubric.** The rubric asked typed-compiled to beat typed-pure by at least 1.3× on full local suite user CPU. With both typing lanes merged (`main` at `07c3d016e`), one full `pytest` per mode under the heavy-run lock gave typed pure (`ATTESTORY_ACCEL=off`) 5,420 passed, 436.0 s wall / 3,044.4 s user CPU, and typed compiled (`ATTESTORY_ACCEL=require`, fresh build) 5,420 passed, 418.8 s / 2,814.8 s. That is **1.08×**. The corpus (929 lists, no unexpected differences) and the portability test passed in both modes on each lane. Most suite time is outside the seven-module allowlist (the runner, the evaluator, the lattice oracle's serializer and the JSON encoder), and typing helped plain CPython about as much as it helped compiled code. `tools/build_mypyc.py` and the stale-binary guard stay for local use; `ATTESTORY_ACCEL` defaults to `auto`, so a checkout with no build runs pure. CI keeps four pure shards.
+
+**Build cost.** A clean local build of the seven modules (eight `.so` files with mypyc's shared runtime) takes about 11 s on this machine (11.0–12.9 s across 7B-1, 7B-2K and 7B-2D). No CI build step exists, so CI pays nothing.
+
+**Post-7B column.** Local numbers are the default pure path on `main` at `07c3d016e`: the full suite above, and `perf_probe.py run` with seven repeats under `ATTESTORY_ACCEL=off`. CI is [main run 50579782030](https://github.com/mattidell/attestory/actions/runs/50579782030) after #424, attempts 1–3 with all jobs each time; all passed, four shards each. Worker-s were 8,472 / 7,667 / 7,901, summed JUnit sessions 2,181 / 1,959 / 2,014 s, slowest session 668.5 / 613.2 / 602.5 s and user CPU 8,087 / 7,337 / 7,486 s; the column takes the medians. CI against Post-7A is flat (7,931 → 7,901 worker-s): CI runs pure, and the pure typing gains are a few percent, inside the runner spread. The weights in `tools/ci-node-durations.json` come from attempt 1 (5,467 matches, zero missing or stale).
+
+**The 2×2** (full local suite, one run per cell, Apple M1 Max, CPython 3.14.3, mypy 2.4.1). As-is is 7B-1 (#422); typed is `main` after #423 and #424.
+
+| Full suite wall / user CPU | Pure CPython | Compiled (mypyc) | Compiled vs pure, user CPU |
+| :--- | ---: | ---: | ---: |
+| As is (7B-1) | 451.6 s / 3,194 s | 422.8 s / 2,883 s | 1.11× |
+| Typed (both lanes) | 436.0 s / 3,044.4 s | 418.8 s / 2,814.8 s | 1.08× |
+| Typed vs as is, user CPU | −4.7% | −2.4% | |
+
+Typing gained more on CPython than under compilation, so the compiled advantage shrank. Each lane's own measurements were taken on its own head, with the other lane untyped:
+
+| PR and layer | Technique and workload | Before → after (IQR) | Full wall / user CPU (s) | Lesson |
+| :--- | :--- | :--- | ---: | :--- |
+| 7B-0 #421, build and guard | mypyc on `shapes.py` alone, compiled vs pure, live | 506.6 → 497.9 ms (IQRs 1–14 ms) | 455 / 3,211 pure | One tiny module compiled alone stays inside noise, so the guard could be trusted before the real build. The guard costs about 1.4 ms per process. |
+| 7B-1 #422, seven modules as is | Compiled vs pure, project / live / slowest mortgage / lattice blocked-current | 41.1 (0.2) → 33.3 (0.3) ms / 513.2 (6.4) → 451.4 (4.5) ms / 9.02 (0.04) → 7.16 (0.05) s / 37.74 (0.48) → 32.31 (0.35) s | 451.6 / 3,194 pure; 422.8 / 2,883 compiled | Compiling unchanged code saved 6–10% on the suite and up to 21% on targeted workloads. `run` and `reference` stayed flat because their time is off the list. The cost lay in object-model hazards (frozen dataclasses over ABCs, tuple identity, weakrefs, pickling, interpreted subclasses, one type per local name), not in the compile. |
+| 7B-2K #423, kernel typing | Typed records, `@final`, no generators or lambdas in per-fact loops; lattice blocked-current pure / compiled | 37.84 (0.08) → 33.46 (0.25) s / 32.06 (0.13) → 31.97 (0.18) s | 437.7 / 3,076 pure; 442.2 / 2,875 compiled | Removing generators and repeated attribute reads cut the lattice workload 12% on CPython; compiled code was already fast there and gained under 3%. |
+| 7B-2D #424, derivation typing | Explicit walks instead of recursive generators and per-visit `fields()`; run / reference / live, pure A/B and compiled vs 7B-1 | pure −8.0% / −6.2% / −3.5%; compiled −11.6% / −7.3% / −3.6% | 451.7 / 3,162 pure; 417.9 / 2,828 compiled | The gain came from removing reflection and generators and showed on CPython about as much as compiled. The walkers still read uncompiled node classes and raw dicts, and the runner and evaluator are off the list. |
+
+**Open items carried forward.**
+- *Compiled flake risk.* Once, a compiled fast-lane xdist worker crashed in `tests/test_incremental_lattice.py::test_historical_first_read_snapshot_survives_fold_without_retaining_index`, which exercises compiled `kernel/facts.py` through weakrefs and garbage collection. It did not reproduce alone (three runs), in the full compiled runs, or on the rebased 7B-2D head. Any future compiled CI must treat it as a known risk to reproduce or rule out first.
+- *Algorithmic leads, outside typing.* `authorization_closure.build_pinned_dependency_edges` rescans the whole corpus for each link-coverage, shared-key and require-paired node. `marshal_run_context`'s sources loop recomputes each finding's type id once per emission name. Both are candidates for a later pure-Python pass.
 
 ---
 
