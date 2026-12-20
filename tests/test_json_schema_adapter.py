@@ -209,6 +209,15 @@ class ErrorShape(unittest.TestCase):
         json_schema.check_schema(_OBJECT)
         json_schema.check_schema(True)
 
+    def test_an_unresolvable_reference_is_a_schema_document_error(self) -> None:
+        # The second handler in ``check_schema``; compiled, it must not trip
+        # over the first handler's exception type.
+        for document in ({"$ref": "#/$defs/missing"}, {"$ref": "urn:demo:missing"}):
+            with self.subTest(document=document):
+                with self.assertRaises(json_schema.SchemaDocumentError) as caught:
+                    json_schema.check_schema(document)
+                self.assertTrue(caught.exception.message)
+
 
 def _mutate(document: dict[str, Any], rng: random.Random) -> dict[str, Any]:
     """A copy with one value replaced, removed, or one unexpected key added."""

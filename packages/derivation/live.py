@@ -53,6 +53,7 @@ from packages.tax.loader import (
 )
 from packages.tax.ssa_benefits import validate_projected_source_boundary
 from packages.derivation.live_workspace import LiveWorkspace, WorkspaceCapability, bootstrap_workspace
+from packages.mypyc_compat import mypyc_attr
 
 if TYPE_CHECKING:
     from packages.derivation.production_resolver import ResolvedGraph
@@ -61,6 +62,7 @@ if TYPE_CHECKING:
 RUN_REQUEST_SCHEMA = "run-request.v1"
 
 
+@mypyc_attr(allow_interpreted_subclasses=True)
 class LiveRunObserver:
     """Sees what a live run hands between its steps; the default does nothing.
 
@@ -251,6 +253,7 @@ class RunMaterial:
     parameter_index: dict[str, dict[str, dict[str, Any]]]
 
 
+@mypyc_attr(native_class=False)
 class _ResolvedRunMaterial(tuple[
     list[dict[str, Any]],
     dict[str, dict[str, Any]],
@@ -284,7 +287,7 @@ class _ResolvedRunMaterial(tuple[
         emission_only_names: list[str],
         parameter_index: Mapping[str, Mapping[str, Mapping[str, Any]]] | None = None,
     ) -> _ResolvedRunMaterial:
-        material = super().__new__(
+        material = tuple.__new__(
             cls,
             (rules, parameters, families, mappings, fact_types, bindings, collect_names),
         )
@@ -858,9 +861,9 @@ def live_coordinate_run(
                 context._context.sources,
                 reporting_year=reporting_year,
             )
-        except NomineeIdentityError as exc:
+        except NomineeIdentityError as identity_error:  # not ``exc``: mypyc types a name once per function
             return LiveCoordinatorOutcome(
-                refusal=Refusal(reason="NOMINEE_IDENTITY", detail=str(exc)),
+                refusal=Refusal(reason="NOMINEE_IDENTITY", detail=str(identity_error)),
                 output_path=None,
                 run_id=None,
                 presentation_path=None,
