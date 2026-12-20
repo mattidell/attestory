@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from threading import Event
 from typing import Any, Mapping, Sequence
 
+from packages.kernel.canonical import canonical_json
 from packages.derivation.entry_loop import (
     CURRENT_SEED_PROFILE,
     ENTRY_SEED_FIXTURES,
@@ -42,7 +43,7 @@ def _evaluation_fixture(repo_root: Path, seed_profile: str) -> dict[str, Any]:
 
 
 def _canonical(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return canonical_json(value).encode("utf-8")
 
 
 def _starting_state_fingerprint(

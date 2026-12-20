@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import replace
 from decimal import Decimal
 from typing import Any, Mapping
 
+from packages.kernel.canonical import canonical_json
 from packages.derivation.evaluator import (
     BLOCK_CLOSURE,
     Environment,
@@ -252,7 +252,7 @@ def _activity_members(activity: Any) -> tuple[str | None, list[str]]:
 
 
 def _canonical(payload: Any) -> str:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return canonical_json(payload)
 
 
 def _content_id(prefix: str, payload: Any) -> str:

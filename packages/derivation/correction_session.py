@@ -45,6 +45,7 @@ from packages.derivation.records import RecordStream, RecordStreamCorruption
 from packages.derivation.response_seam import ResponseAlteration, send_altered
 from packages.derivation.surface_resolver import ResolvedSurface, resolve_surface_artifact
 from packages.kernel.act_log import ActLog
+from packages.kernel.canonical import canonical_json
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import project
@@ -1504,7 +1505,7 @@ def build_correction_surface(
 
 
 def _canonical_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return canonical_json(value).encode("utf-8")
 
 
 class CorrectionRuntimeLike(Protocol):

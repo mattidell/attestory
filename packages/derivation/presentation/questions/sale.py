@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
@@ -14,6 +12,7 @@ from packages.derivation.presentation.questions.statement import _StatementQuest
 from packages.derivation.presentation.shared import _UNSAFE_STRING_PATTERN
 from packages.derivation.presentation.walk import _SaleQuestionTrace
 from packages.derivation.shapes import is_rule
+from packages.kernel.canonical import canonical_sha256
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import Fact, FactTypeDeclaration, fact_id_for, facts_of
 from packages.kernel.findings import FindingState
@@ -179,8 +178,7 @@ class _SaleQuestions:
                 or re.fullmatch(r"v[1-9][0-9]*", rule["version"]) is None):
             return None
         semantics = {key: value for key, value in rule.items() if key not in _SALE_RULE_METADATA}
-        encoded = json.dumps(semantics, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        if hashlib.sha256(encoded).hexdigest() != _SALE_PAIRING_SIGNATURES[line]:
+        if canonical_sha256(semantics) != _SALE_PAIRING_SIGNATURES[line]:
             return None
         family = source.removesuffix("-txn")
         source_sets = {

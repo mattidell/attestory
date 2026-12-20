@@ -19,10 +19,9 @@ This module does not edit ``package_validation.py``.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Any, Final, Mapping
 
+from packages.kernel.canonical import canonical_sha256
 from packages.derivation.package_validation import (
     CLOSURE_MAPPING_SCHEMAS,
     ANSWER_EXPLANATION_SCHEMAS,
@@ -79,8 +78,7 @@ def _binding_fact_types(package: Mapping[str, Any] | None) -> dict[str, str]:
 
 
 def _citizen_fingerprint(citizen: Citizen) -> str:
-    canonical = json.dumps(citizen, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode()).hexdigest()
+    return canonical_sha256(citizen)
 
 
 def build_dependency_edges(
@@ -488,5 +486,4 @@ def package_boundary_digest(
         }
         for pin in sorted(visited)
     ]
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode()).hexdigest()
+    return canonical_sha256(payload)

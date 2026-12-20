@@ -22,6 +22,7 @@ from typing import Any, Callable, Final, Iterator, NamedTuple, final
 
 import jsonschema_rs
 
+from packages.kernel import native
 from packages.mypyc_compat import mypyc_attr
 
 Path = tuple[str | int, ...]
@@ -131,9 +132,33 @@ def _plain_json(value: object) -> bool:
     return False
 
 
+# Under ATTESTORY_NATIVE the `canonical` experiment (packages/kernel/native.py)
+# can recognize plain JSON in Rust. The switch is read once, at import.
+_STRICT_MODE, _STRICT_NATIVE = native.experiment("canonical")
+
+
 def _not_json(value: object, path: Path) -> InstanceError | None:
-    if _plain_json(value):
+    # Each branch calls the Python walks directly from here, so they meet the
+    # recursion limit at the same depth as before the seam. Native uses no
+    # Python frames, so under ``canonical`` a value that only failed because
+    # the caller's stack was nearly exhausted now passes; check mode runs the
+    # pure walk too and keeps the original outcome.
+    module = _STRICT_NATIVE
+    if module is None:
+        if _plain_json(value):
+            return None
+        return _json_fault(value, path)
+    if module.plain_json(value):
+        # Neither recognizer runs the value's own code, so running both is
+        # unobservable; the fault walk, which can, runs at most once.
+        if _STRICT_MODE == "check" and not _plain_json(value):
+            raise native.NativeParityError(
+                "native experiment 'canonical' differs from pure at json_schema._not_json: "
+                "native accepted a value pure does not"
+            )
         return None
+    # Native declined: not plain, or too deep or cyclic for it. The fault walk
+    # accepts everything ``_plain_json`` does, so its answer is pure's.
     return _json_fault(value, path)
 
 

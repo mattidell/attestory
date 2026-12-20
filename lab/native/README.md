@@ -11,7 +11,7 @@ turns it on.
 | File | Role |
 | --- | --- |
 | `src/lib.rs` | The `attestory_native` module: `BUILD_HASH`, `EXPERIMENTS`, `ping()`, and one registration call per experiment |
-| `src/canonical.rs` | Experiment `canonical` (7C-1): strict-JSON check, canonical bytes, SHA-256. A stub until 7C-1 |
+| `src/canonical.rs` | Experiment `canonical` (7C-1): the strict-JSON check's fast path, canonical JSON text and its SHA-256 |
 | `src/vm.rs` | Experiment `vm` (7C-3): Rust interpreter over 7C-2's bytecode. A stub until 7C-3 |
 | `build.rs` | Bakes a SHA-256 over every build input into `BUILD_HASH` |
 | `pyproject.toml` | `maturin` build configuration |
@@ -78,6 +78,41 @@ parity tests as `tests/test_native_<experiment>.py`, and dispatch
 `native-lab.yml` on the branch (`gh workflow run native-lab.yml --ref <branch>`)
 to record the Linux build time and result. Keep the crate under about 1,500
 lines of Rust (the Gate C transparency criterion).
+
+## Experiment `canonical`
+
+Two contracts, each with a pure Python reference that stays authoritative:
+
+- **Strict check.** `plain_json(value)` is `_plain_json` in
+  `packages/kernel/json_schema.py`. A false answer sends `_not_json` to the
+  Python fault walk, so the first fault, its path and its message always come
+  from Python.
+- **Canonical serialization.** `canonical_json(value)` and
+  `canonical_sha256(value)` are `packages/kernel/canonical.py`:
+  `json.dumps(value, sort_keys=True, separators=(",", ":"))` and the SHA-256
+  hex of its bytes. They serialize only exact `dict`, `list`, `str`, `int`
+  (within `i64`), finite `float`, `bool` and `None`, with exact `str` keys,
+  and return `None` ("not handled") for anything else: a tuple, a subclass, a
+  non-string key, NaN or an infinity, a lone surrogate, a larger `int`, or
+  nesting deeper than 256 containers. The Python side then calls `json.dumps`,
+  so every acceptance rule and error stays `json.dumps`'s own.
+
+Floats use Ryu's shortest round-trip digits, laid out as `float.__repr__`
+does. Rust's own `{:e}` was tried first and picks a different 17-digit string
+than CPython for some values (`1059438285926254.2`); Ryu and CPython both pick
+the digits nearest the exact value. `tests/test_native_canonical.py` checks
+200,000 random bit patterns on every run.
+
+`canonical.py` and `json_schema.py` read the switch once, when they are
+imported. With it off they call no native code and never import the module.
+Native runs first and runs none of the value's own code; when it declines,
+the Python walk runs once, alone, and `check` compares only native answers.
+
+One difference is accepted by design: the Rust walks use no Python stack, so
+under `canonical` a value that failed only because the caller's stack was
+nearly exhausted (`RecursionError`) now passes. That failure was a resource
+limit, not an acceptance rule. `check` runs the pure walk too and keeps the
+original outcome.
 
 ## Linux evidence
 

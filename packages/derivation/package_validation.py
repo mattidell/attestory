@@ -19,7 +19,6 @@ The it2 attack corpus is the acceptance bar (round-2 adversary parity):
 
 from __future__ import annotations
 
-import hashlib
 import json
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -27,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping
 
+from packages.kernel.canonical import canonical_sha256
 from packages.kernel.schema_registry import SchemaValidationError
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.rule_ast import parsed_attachment, parsed_rule
@@ -144,8 +144,7 @@ def package_instance_checksum(package: Mapping[str, Any]) -> str:
     rewrite an already published package version.
     """
     body = {key: value for key, value in package.items() if key != "package_checksum"}
-    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return canonical_sha256(body)
 
 
 _CITIZEN_CHECKSUM_OBSERVER: ContextVar[Callable[[dict[str, Any]], None] | None] = ContextVar(
@@ -168,8 +167,7 @@ def citizen_checksum(citizen: dict[str, Any]) -> str:
     observer = _CITIZEN_CHECKSUM_OBSERVER.get()
     if observer is not None:
         observer(citizen)
-    canonical = json.dumps(citizen, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return canonical_sha256(citizen)
 
 
 def load_published_package_checksums(path: Path) -> dict[tuple[str, str], str]:

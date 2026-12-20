@@ -12,6 +12,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = { version = "0.30.1", features = ["extension-module"] }
+ryu = "1.0.22"
+sha2 = "0.11.3"
 
 [build-dependencies]
 sha2 = "0.11.3"

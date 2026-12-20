@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Any, Iterator, Sequence
 
+from packages.kernel.canonical import canonical_json
 from packages.kernel.findings import (
     FindingModelError,
     FindingState,
@@ -303,7 +304,7 @@ class ActLog:
             raise ActLogError(f"duplicate act_id: {act['act_id']}")
         # One act, one projection. No fold is kept for a later call.
         self._check_act_against_prefix(contents.acts, act, None)
-        line = json.dumps(act, sort_keys=True, separators=(",", ":"))
+        line = canonical_json(act)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._path.open("ab") as handle:
             handle.write(line.encode("utf-8") + b"\n")
@@ -369,7 +370,7 @@ class ActLog:
         with pending.open("wb") as handle:
             handle.write(raw)
             for index, act in enumerate(acts):
-                line = json.dumps(act, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                line = canonical_json(act).encode("utf-8")
                 _observer.write_line(handle, line + b"\n", index)
             handle.flush()
             os.fsync(handle.fileno())
