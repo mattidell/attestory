@@ -23,7 +23,7 @@ import json
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Final, Iterator, Mapping, Sequence, final
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import (
@@ -42,6 +42,7 @@ ADOPTION_SCHEMA = "act-package-adoption.v1"
 RELEASE_SCHEMA = "release-registry.v1"
 
 
+@final
 @dataclass(frozen=True)
 class Refusal:
     """A typed, fail-closed resolution refusal. Never an authorization."""
@@ -55,6 +56,7 @@ class Refusal:
         return False
 
 
+@final
 @dataclass(frozen=True)
 class ResolvedGraph:
     """An exclusive, verified member graph cleared by the hard gate."""
@@ -69,6 +71,7 @@ class ResolvedGraph:
         return True
 
 
+@final
 @dataclass(frozen=True)
 class PublicationSurface:
     """The immutable publication surface the resolver reads bytes from.
@@ -218,15 +221,40 @@ def _copy_json(value: Any) -> Any:
     """A private deep copy of a parsed JSON value (dict, list, scalars only)."""
     kind = type(value)
     if kind is dict:
-        return {key: _copy_json(item) for key, item in value.items()}
+        return _copy_json_object(value)
     if kind is list:
-        return [_copy_json(item) for item in value]
+        return _copy_json_array(value)
     return value
 
 
-_JSON_SCALARS = (str, int, float, bool, type(None))
+def _copy_json_object(value: dict[str, object]) -> dict[str, object]:
+    copied: dict[str, object] = {}
+    for key, item in value.items():
+        if type(item) is dict:
+            copied[key] = _copy_json_object(item)
+        elif type(item) is list:
+            copied[key] = _copy_json_array(item)
+        else:
+            copied[key] = item
+    return copied
 
 
+def _copy_json_array(value: list[object]) -> list[object]:
+    copied: list[object] = []
+    for item in value:
+        if type(item) is dict:
+            copied.append(_copy_json_object(item))
+        elif type(item) is list:
+            copied.append(_copy_json_array(item))
+        else:
+            copied.append(item)
+    return copied
+
+
+_JSON_SCALARS: Final = (str, int, float, bool, type(None))
+
+
+@final
 class _MemberView(Mapping[str, Any]):
     """A read-only view of a shared parse that never hands out a shared object.
 
@@ -259,6 +287,7 @@ class _MemberView(Mapping[str, Any]):
         return key in self._body
 
 
+@final
 class _MemberEntry:
     """One distinct file content: its parse and (lazily) its canonical checksum.
 
@@ -283,6 +312,7 @@ class _MemberEntry:
         return _copy_json(self._body)  # type: ignore[no-any-return]
 
 
+@final
 @dataclass(frozen=True)
 class MemberCandidate:
     """A parseable object file on a surface.

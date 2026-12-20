@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from contextlib import contextmanager
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Final, Iterator, Mapping, Sequence, final
 
 from packages.derivation.authorization import authorization_provenance
 from packages.derivation.authorization_closure import Corpus
@@ -118,6 +118,7 @@ class LiveRunError(Exception):
     """A live run request or marshalling step is inadmissible."""
 
 
+@final
 class TransportContractError(LiveRunError):
     """A required input declaration for subject transport violates the transport contract."""
 
@@ -151,6 +152,7 @@ F1099K_ALLOWED_PER_STATEMENT_INPUTS: frozenset[str] = frozenset({
 })
 
 
+@final
 @dataclass(frozen=True)
 class LiveCoordinatorOutcome:
     """A capability-gated live attempt, with no repository-facing payload."""
@@ -176,68 +178,84 @@ class LiveCoordinatorOutcome:
     f1099k_orphan_reviews: Mapping[str, Any] | None = None
 
 
-def _iter_link_coverage_link_types(expr: Any) -> Iterable[str]:
-    """Yield ``links`` from every link coverage or count node.
+_LINK_OPS: Final = ("link_coverage", "link_count")
+_SHARED_KEY_COUNT_OPS: Final = ("shared_key_count",)
+_REQUIRE_PAIRED_OPS: Final = ("require_paired",)
+_COLLECT_CATEGORICAL_OPS: Final = ("collect_categorical_all_equal",)
 
-    Same recursion as ``_iter_collect_categorical_names``. ``reductions`` is
-    not yielded: it is not a collect name and not an emission name. The
-    reduction row arrives as a same-run live source. The walk adds no
-    source-family member and no closure read.
+
+def _op_nodes(expr: object, ops: tuple[str, ...]) -> list[dict[str, object]]:
+    """Every dict under ``expr`` whose ``op`` is in ``ops``, parents first.
+
+    The walk visits every dict value and list item of the raw expression, as
+    each walker below did with its own recursive generator.
     """
+    found: list[dict[str, object]] = []
+    _op_nodes_into(expr, ops, found)
+    return found
+
+
+def _op_nodes_into(expr: object, ops: tuple[str, ...], found: list[dict[str, object]]) -> None:
     if isinstance(expr, dict):
-        if expr.get("op") in ("link_coverage", "link_count"):
-            links = expr.get("links")
-            if isinstance(links, str) and links:
-                yield links
+        if expr.get("op") in ops:
+            found.append(expr)
         for value in expr.values():
-            yield from _iter_link_coverage_link_types(value)
+            _op_nodes_into(value, ops, found)
     elif isinstance(expr, list):
         for item in expr:
-            yield from _iter_link_coverage_link_types(item)
+            _op_nodes_into(item, ops, found)
 
 
-def _iter_shared_key_count_fact_types(expr: Any) -> Iterable[str]:
-    """Yield ``fact_type`` from every ``shared_key_count`` node (ADR 0077 Part 1).
+def _link_coverage_link_types(expr: object) -> list[str]:
+    """``links`` from every link coverage or count node.
+
+    ``reductions`` is not returned: it is not a collect name and not an
+    emission name. The reduction row arrives as a same-run live source. The
+    walk adds no source-family member and no closure read.
+    """
+    names: list[str] = []
+    for node in _op_nodes(expr, _LINK_OPS):
+        links = node.get("links")
+        if isinstance(links, str) and links:
+            names.append(links)
+    return names
+
+
+def _shared_key_count_fact_types(expr: object) -> list[str]:
+    """``fact_type`` from every ``shared_key_count`` node (ADR 0077 Part 1).
 
     The counted rows are keyed sources the per-subject dispatcher reads by
     name. Without them in the run's sources every count would silently be
     zero. Not a collect name: the rows are counted, never summed.
     """
-    if isinstance(expr, dict):
-        if expr.get("op") == "shared_key_count":
-            fact_type = expr.get("fact_type")
-            if isinstance(fact_type, str) and fact_type:
-                yield fact_type
-        for value in expr.values():
-            yield from _iter_shared_key_count_fact_types(value)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_shared_key_count_fact_types(item)
+    names: list[str] = []
+    for node in _op_nodes(expr, _SHARED_KEY_COUNT_OPS):
+        fact_type = node.get("fact_type")
+        if isinstance(fact_type, str) and fact_type:
+            names.append(fact_type)
+    return names
 
 
-def _iter_require_paired_fact_types(expr: Any) -> Iterable[str]:
-    """Yield the withholding fact type and each income fact type.
+def _require_paired_fact_types(expr: object) -> list[str]:
+    """The withholding fact type and each income fact type, per node.
 
     The rows are keyed sources. A name already collected stays a collect
     name; this walk only admits a name the families do not already collect.
     """
-    if isinstance(expr, dict):
-        if expr.get("op") == "require_paired":
-            withholding = expr.get("withholding")
-            if isinstance(withholding, str) and withholding:
-                yield withholding
-            income = expr.get("income")
-            if isinstance(income, list):
-                for name in income:
-                    if isinstance(name, str) and name:
-                        yield name
-        for value in expr.values():
-            yield from _iter_require_paired_fact_types(value)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_require_paired_fact_types(item)
+    names: list[str] = []
+    for node in _op_nodes(expr, _REQUIRE_PAIRED_OPS):
+        withholding = node.get("withholding")
+        if isinstance(withholding, str) and withholding:
+            names.append(withholding)
+        income = node.get("income")
+        if isinstance(income, list):
+            for name in income:
+                if isinstance(name, str) and name:
+                    names.append(name)
+    return names
 
 
+@final
 @dataclass(frozen=True)
 class RunMaterial:
     """Runner inputs compiled from one validated package's members."""
@@ -253,6 +271,7 @@ class RunMaterial:
     parameter_index: dict[str, dict[str, dict[str, Any]]]
 
 
+@final
 @mypyc_attr(native_class=False)
 class _ResolvedRunMaterial(tuple[
     list[dict[str, Any]],
@@ -302,8 +321,8 @@ class _ResolvedRunMaterial(tuple[
         return material
 
 
-def _iter_collect_categorical_names(expr: Any) -> Iterable[str]:
-    """Yield ``name`` values from every ``collect_categorical_all_equal`` node.
+def _collect_categorical_names(expr: object) -> list[str]:
+    """``name`` values from every ``collect_categorical_all_equal`` node.
 
     Track 6b repair (f1098e-student-loan-interest-agi): a rule reading a
     per-member categorical witness via this op needs its fact type
@@ -313,14 +332,12 @@ def _iter_collect_categorical_names(expr: Any) -> Iterable[str]:
     per-rule declaration inside `when`/`value`, so it is discovered by
     walking the rule content directly rather than from a family citizen.
     """
-    if isinstance(expr, dict):
-        if expr.get("op") == "collect_categorical_all_equal" and isinstance(expr.get("name"), str):
-            yield expr["name"]
-        for value in expr.values():
-            yield from _iter_collect_categorical_names(value)
-    elif isinstance(expr, list):
-        for item in expr:
-            yield from _iter_collect_categorical_names(item)
+    names: list[str] = []
+    for node in _op_nodes(expr, _COLLECT_CATEGORICAL_OPS):
+        name = node.get("name")
+        if isinstance(name, str):
+            names.append(name)
+    return names
 
 
 def _parameters_by_exact_version(
@@ -407,7 +424,7 @@ def compile_run_material(
     # Track 6b repair: any rule reading a per-member categorical witness via
     # collect_categorical_all_equal needs its fact type registered as a
     # collect source name too, or marshal.py would never populate
-    # env.sources for it (see _iter_collect_categorical_names above).
+    # env.sources for it (see _collect_categorical_names above).
     for rule in rules:
         expressions = [rule.get("when"), rule.get("value")]
         declared_reads: set[str] = set()
@@ -419,7 +436,7 @@ def compile_run_material(
             expressions.extend((declaration.get("when"), declaration.get("value")))
             declared_reads.update(subject_result_read_symbols(declaration))
         for expression in expressions:
-            for name in _iter_collect_categorical_names(expression):
+            for name in _collect_categorical_names(expression):
                 if name not in collect_names and name not in declared_reads:
                     collect_names.append(name)
     # link_coverage/link_count emit ``links`` only, and not as a collect name. The
@@ -428,10 +445,10 @@ def compile_run_material(
     # ``reductions`` is on neither list.
     emission_only: list[str] = []
     for rule in rules:
-        for name in _iter_link_coverage_link_types(rule.get("value")):
+        for name in _link_coverage_link_types(rule.get("value")):
             if name not in collect_names and name not in emission_only:
                 emission_only.append(name)
-        for name in _iter_shared_key_count_fact_types(rule.get("value")):
+        for name in _shared_key_count_fact_types(rule.get("value")):
             if name not in collect_names and name not in emission_only:
                 emission_only.append(name)
     for rule in rules:
@@ -439,7 +456,7 @@ def compile_run_material(
         for declaration in v13_selection_declarations(rule):
             expressions.extend((declaration.get("when"), declaration.get("value")))
         for expression in expressions:
-            for name in _iter_require_paired_fact_types(expression):
+            for name in _require_paired_fact_types(expression):
                 if name not in collect_names and name not in emission_only:
                     emission_only.append(name)
     # ADR-0076 Parts 1/2 (Track 5c): a v11 rule's own ``subject`` and

@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Mapping
+from typing import Any, Final, Mapping
 
 from packages.derivation.package_validation import (
     CLOSURE_MAPPING_SCHEMAS,
@@ -60,9 +60,9 @@ def _pinned_corpus(corpus: Corpus) -> dict[MemberPin, Citizen]:
         for key, citizen in corpus.items()
     }
 
-_FORM_FIELD_SCHEMAS = frozenset({"form-field.v1"})
-_BUNDLE_SCHEMAS = frozenset({"bundle.v1"})
-_SOURCE_FAMILY_SCHEMAS = frozenset({"source-family.v1"})
+_FORM_FIELD_SCHEMAS: Final = frozenset({"form-field.v1"})
+_BUNDLE_SCHEMAS: Final = frozenset({"bundle.v1"})
+_SOURCE_FAMILY_SCHEMAS: Final = frozenset({"source-family.v1"})
 
 
 def _binding_fact_types(package: Mapping[str, Any] | None) -> dict[str, str]:

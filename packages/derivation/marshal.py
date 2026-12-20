@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Mapping, NoReturn, Sequence
+from typing import Any, Mapping, NoReturn, Sequence, final
 
 from packages.derivation.rule_ast import parsed_citizen
 from packages.derivation.shapes import (
@@ -39,6 +39,7 @@ from packages.derivation.runner import RunContext
 _MARSHAL_SEAL = object()
 
 
+@final
 @dataclass(frozen=True, slots=True)
 class MarshalledRunContext:
     """Opaque product of record-state marshalling for the live executor.
@@ -108,11 +109,12 @@ def _agreeing_values(findings: list[dict[str, Any]]) -> bool:
     dependence is a real defect only when the picked finding could change
     the disposition; that risk exists only on disagreement.
     """
-    def _key(value: Any) -> str:
-        return json.dumps(value, sort_keys=True) if isinstance(value, dict) else str(value)
-
-    values = {_key(f["value"]) for f in findings}
+    values = {_agreement_key(f["value"]) for f in findings}
     return len(values) <= 1
+
+
+def _agreement_key(value: object) -> str:
+    return json.dumps(value, sort_keys=True) if isinstance(value, dict) else str(value)
 
 
 def _input_role(finding: dict[str, Any]) -> str:
@@ -130,6 +132,7 @@ def _fact_keys(fact_id: str) -> dict[str, str]:
     return keys
 
 
+@final
 class ClaimApplicabilityMissing(ValueError):
     """A current statement inclusion was marshalled without its applicability reading.
 
@@ -139,10 +142,12 @@ class ClaimApplicabilityMissing(ValueError):
     """
 
 
+@final
 class MortgagePaymentApplicabilityMissing(ValueError):
     """A current mortgage payment comparison was marshalled without its reading."""
 
 
+@final
 class MortgagePaymentApplicabilityInvalid(ValueError):
     """Supplied mortgage applicability did not exactly match this projection."""
 
