@@ -18,6 +18,10 @@ generated/user/
 /build/
 generated/mypyc/
 
+# Native lab builds (lab/native/, Stage 7C): cargo's build tree. The module
+# itself installs into a lab virtualenv under temp/, never into the tree.
+/lab/native/target/
+
 # Owner-held live-run tooling (ADR-0031): untracked by absolute rule, never
 # committed even accidentally by a future `git add -A`.
 /tools/scaffold_live_acts.py

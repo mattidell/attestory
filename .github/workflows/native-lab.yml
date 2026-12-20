@@ -1,0 +1,65 @@
+name: native-lab
+
+# Stage 7C native lab evidence (lab/native/README.md). Dispatch only: never on
+# pull requests or pushes, and not a required check. Builds the crate from
+# clean (no cached target directory) with a cached toolchain and crate
+# registry, records the build time, and runs the lab tests against the build.
+#
+#   gh workflow run native-lab.yml --ref <branch>
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: "1.93.0"
+  MATURIN_VERSION: "1.16.0"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Cache Rust toolchain and crate registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: native-lab-${{ runner.os }}-rust-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('lab/native/Cargo.lock') }}
+          restore-keys: native-lab-${{ runner.os }}-rust-${{ env.RUST_TOOLCHAIN }}-
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+          rustc --version
+
+      - name: Lab virtualenv
+        run: |
+          python -m venv temp/native-venv
+          temp/native-venv/bin/pip install -r requirements.txt "maturin==$MATURIN_VERSION"
+
+      - name: Build from clean (maturin develop --release)
+        run: |
+          rm -rf lab/native/target
+          start=$(date +%s)
+          VIRTUAL_ENV="$PWD/temp/native-venv" temp/native-venv/bin/maturin develop --release -m lab/native/Cargo.toml
+          elapsed=$(( $(date +%s) - start ))
+          echo "Clean release build: ${elapsed} s ($(rustc --version), $(uname -m))" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lab tests
+        env:
+          NATIVE_LAB_EXPECT_BUILT: "1"
+        run: temp/native-venv/bin/python -m pytest tests/test_native_*.py -q --tb=short -rs

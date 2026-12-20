@@ -1,0 +1,88 @@
+# Native lab (`lab/native/`)
+
+Stage 7C of `docs/plans/simplification-and-python-plan.md` asks how much of
+the remaining cost is the interpreter itself. This crate holds the Rust side
+of that question. Nothing in the default path depends on it: plain CPython is
+the reference semantics, and every experiment is off unless `ATTESTORY_NATIVE`
+turns it on.
+
+## Layout
+
+| File | Role |
+| --- | --- |
+| `src/lib.rs` | The `attestory_native` module: `BUILD_HASH`, `EXPERIMENTS`, `ping()`, and one registration call per experiment |
+| `src/canonical.rs` | Experiment `canonical` (7C-1): strict-JSON check, canonical bytes, SHA-256. A stub until 7C-1 |
+| `src/vm.rs` | Experiment `vm` (7C-3): Rust interpreter over 7C-2's bytecode. A stub until 7C-3 |
+| `build.rs` | Bakes a SHA-256 over every build input into `BUILD_HASH` |
+| `pyproject.toml` | `maturin` build configuration |
+
+The Python seam is `packages/kernel/native.py`. It is the only way code
+reaches the module.
+
+## Build
+
+Build into a lab virtualenv under the ignored `temp/`, never into the shared
+interpreter. From the repository root:
+
+```sh
+python3 -m venv temp/native-venv
+temp/native-venv/bin/pip install -r requirements.txt maturin==1.16.0
+VIRTUAL_ENV="$PWD/temp/native-venv" temp/native-venv/bin/maturin develop --release -m lab/native/Cargo.toml
+```
+
+A clean release build took about 12 s on Apple Silicon with rustc 1.93.0.
+Cargo's build tree is `lab/native/target/` (ignored); the module itself is
+installed into the virtualenv's `site-packages`.
+
+Then run the lab tests with that interpreter:
+
+```sh
+env -u NO_COLOR -u FORCE_COLOR temp/native-venv/bin/python -m pytest tests/test_native_guard.py -q
+```
+
+`tests/test_native_*.py` is the lab's test set; `native-lab.yml` runs it.
+
+## Freshness
+
+`build.rs` hashes `Cargo.toml`, `Cargo.lock`, `build.rs`, `pyproject.toml`
+and every file under `src/` (domain tag, then each path in byte order with a
+NUL, its length as 8 big-endian bytes and its contents). `native.py`
+recomputes the same hash from the checkout when it loads the module and
+refuses a build whose hash differs. After any edit to the crate, rebuild
+before turning the switch on. The two implementations of the scheme must stay
+identical; `tests/test_native_guard.py` pins it and checks the real build
+against the checkout.
+
+## Switch
+
+`ATTESTORY_NATIVE` takes one value:
+
+| Value | Effect |
+| --- | --- |
+| unset, empty, `0`, `off` | Nothing native runs and the module is never imported |
+| `1` | Every experiment the build registers runs natively |
+| `check` | Every registered experiment runs native and pure side by side, returns the pure outcome, and raises `NativeParityError` with the call site on the first difference |
+| `canonical`, `vm` | Only that experiment, natively |
+| `canonical-check`, `vm-check` | Only that experiment, side by side |
+
+Any value but off fails loudly (`NativeGuardError`) when the module is not
+built or is stale. Naming an experiment the build does not register is also
+an error. An experiment reaches its Rust code through
+`native.dispatch(name, where, pure, native)`.
+
+## Adding an experiment
+
+Fill in its module's `register`: add its functions to the module and push its
+name onto `experiments`. Route a call site through `native.dispatch`, add its
+parity tests as `tests/test_native_<experiment>.py`, and dispatch
+`native-lab.yml` on the branch (`gh workflow run native-lab.yml --ref <branch>`)
+to record the Linux build time and result. Keep the crate under about 1,500
+lines of Rust (the Gate C transparency criterion).
+
+## Linux evidence
+
+`.github/workflows/native-lab.yml` runs only on `workflow_dispatch`. It builds
+the crate from clean on `ubuntu-latest` with a cached toolchain and registry,
+reports the build time in the job summary, and runs `tests/test_native_*.py`
+with `NATIVE_LAB_EXPECT_BUILT=1`, so a missing build fails instead of
+skipping. It is not a required check.
