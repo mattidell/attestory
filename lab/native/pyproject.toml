@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "attestory-native"
+version = "0.0.0"
+description = "Stage 7C native ceiling lab (opt-in, never the default path)"
+requires-python = ">=3.11"
+
+[tool.maturin]
+module-name = "attestory_native"
