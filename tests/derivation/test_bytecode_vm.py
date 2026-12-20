@@ -443,7 +443,7 @@ def test_switch_values() -> None:
     assert eval_mode({"ATTESTORY_EVAL": ""}) == "tree"
     assert [eval_mode({"ATTESTORY_EVAL": m}) for m in ("tree", "bytecode", "check")] == ["tree", "bytecode", "check"]
     with pytest.raises(ValueError):
-        eval_mode({"ATTESTORY_EVAL": "native"})
+        eval_mode({"ATTESTORY_EVAL": "rust"})
     assert vm.selected_evaluate("tree") is tree_evaluate
     assert vm.selected_evaluate("bytecode") is vm.vm_evaluate
     assert vm.selected_evaluate("check") is vm.check_evaluate

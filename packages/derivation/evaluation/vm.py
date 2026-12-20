@@ -8,6 +8,11 @@
 - ``bytecode``: :func:`vm_evaluate`.
 - ``check``: :func:`check_evaluate`, which runs both and raises
   :class:`EvalParityError` on the first difference.
+- ``native``: :func:`native_evaluate`, the Rust VM of the native lab
+  (``lab/native/src/vm.rs``) for each rule it can run, and this VM for the
+  rest.
+- ``native-check``: :func:`native_check_evaluate`, ``check`` with
+  :func:`native_evaluate` in place of :func:`vm_evaluate`.
 
 Any other value fails the import. The tree walker stays the reference
 semantics: a ``FALLBACK`` instruction calls it, and check mode returns its
@@ -29,7 +34,7 @@ reused while the entry lives. The cache is cleared when it grows past
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
-from decimal import Decimal
+from decimal import Decimal, getcontext, localcontext
 from typing import Any, Callable, Final, NamedTuple, Protocol, TypeAlias
 
 from packages.derivation.evaluation.categories import (
@@ -130,6 +135,9 @@ def selected_evaluate(mode: str) -> Evaluate:
         return vm_evaluate
     if mode == "check":
         return check_evaluate
+    if mode in ("native", "native-check"):
+        _load_native()
+        return native_evaluate if mode == "native" else native_check_evaluate
     return tree_evaluate
 
 
@@ -184,6 +192,7 @@ def program(node: Node, *, shallow: bool) -> Program:
 def clear_program_cache() -> None:
     _DEEP.clear()
     _SHALLOW.clear()
+    _NATIVE.clear()
 
 
 # -- the VM ------------------------------------------------------------------
@@ -557,6 +566,100 @@ def run(code: Program, env: Environment, access: AccessLog, read: Read | None) -
     return pop()
 
 
+# -- the native VM (Stage 7C-3) ----------------------------------------------
+#
+# ``vm_compile`` turns a deep program into a Rust ``Program``, or returns None
+# when the program holds an instruction the Rust VM does not run. A rule runs
+# there whole, or here whole: a shallow program (one with a caller's
+# ``read``), a program it cannot compile and an ``any`` that records later
+# refs all run on this VM.
+
+
+class NativeCoverage(NamedTuple):
+    """Rules (top-level evaluations of a node) the Rust VM ran, and those it left to this VM.
+
+    A bare literal runs no program and counts as neither.
+    """
+
+    native: int
+    fallback: int
+
+
+_native_coverage = [0, 0]
+
+
+def native_coverage() -> NativeCoverage:
+    return NativeCoverage(_native_coverage[0], _native_coverage[1])
+
+
+def reset_native_coverage() -> None:
+    _native_coverage[0] = _native_coverage[1] = 0
+
+
+_native: Any = None
+_NATIVE: dict[int, tuple[Node, Any]] = {}
+
+
+def _load_native() -> Any:
+    """The verified extension module, configured with the helpers it calls."""
+    global _native
+    if _native is None:
+        from packages.kernel import native
+
+        module = native.require("vm")
+        module.vm_configure({
+            "EvalBlocked": EvalBlocked,
+            "BLOCK_ABSENT": BLOCK_ABSENT,
+            "BLOCK_INVALID": BLOCK_INVALID,
+            "BLOCK_LOOKUP_MISS": BLOCK_LOOKUP_MISS,
+            "BLOCK_CATEGORICAL_DOMAIN_MISMATCH": BLOCK_CATEGORICAL_DOMAIN_MISMATCH,
+            "Decimal": Decimal,
+            "_as_decimal": _as_decimal,
+            "_compare": _compare,
+            "_flatten": _flatten,
+            "_validate_categorical_value": _validate_categorical_value,
+            "_validate_ref_categorical_value": _validate_ref_categorical_value,
+            "_categorical_ref_operand": _categorical_ref_operand,
+            "categorical_domain_key": categorical_domain_key,
+            "parameter_unversioned": parameter_unversioned,
+            "parameter_version_count": parameter_version_count,
+            "_ROUND_MODES": _ROUND_MODES,
+            "max": max,
+            "leaves": _LEAF_HANDLERS,
+        })
+        _native = module
+    return _native
+
+
+def native_program(node: Node) -> Any:
+    """The cached Rust program for ``node``, or None if the Rust VM cannot run it."""
+    entry = _NATIVE.get(id(node))
+    if entry is not None and entry[0] is node:
+        return entry[1]
+    compiled = _load_native().vm_compile(program(node, shallow=False))
+    if len(_NATIVE) >= _CACHE_LIMIT:
+        _NATIVE.clear()
+    _NATIVE[id(node)] = (node, compiled)
+    return compiled
+
+
+def native_evaluate(
+    expr: Expr | Node | dict[str, Any], env: Environment, access: AccessLog, *,
+    read: Read | None = None,
+) -> Any:
+    """``evaluate`` on the Rust VM, or on this VM for a rule the Rust VM cannot run."""
+    node = parse_expr(expr) if isinstance(expr, dict) else expr
+    if not isinstance(node, Node):
+        return vm_evaluate(node, env, access, read=read)
+    if read is None:
+        compiled = native_program(node)
+        if compiled is not None and not (compiled.has_any and env.record_later_any_refs):
+            _native_coverage[0] += 1
+            return compiled.run(env, access)
+    _native_coverage[1] += 1
+    return vm_evaluate(node, env, access, read=read)
+
+
 # -- check mode ----------------------------------------------------------------
 
 
@@ -760,17 +863,37 @@ def check_evaluate(
     during the call through some other reference to the caller's sets is
     not seen by that run's log; it reaches the caller's sets unchanged.
     """
+    return _check(vm_evaluate, expr, env, access, read)
+
+
+def native_check_evaluate(
+    expr: Expr | Node | dict[str, Any], env: Environment, access: AccessLog, *,
+    read: Read | None = None,
+) -> Any:
+    """:func:`check_evaluate`, comparing :func:`native_evaluate` with the walker."""
+    return _check(native_evaluate, expr, env, access, read)
+
+
+def _check(
+    candidate: Evaluate, expr: Expr | Node | dict[str, Any], env: Environment, access: AccessLog,
+    read: Read | None,
+) -> Any:
     node = parse_expr(expr) if isinstance(expr, dict) else expr
     tree_log, pairs = _copy_log(access)
     vm_log, _vm_pairs = _copy_log(access)
+    # The walker runs in the caller's Decimal context and the VM in a copy of
+    # it as the walker began, so neither sees the other's flags.
+    start = getcontext().copy()
     if read is None:
         tree_outcome = _outcome(lambda: tree_evaluate(node, env, tree_log))
-        vm_outcome = _outcome(lambda: vm_evaluate(node, env, vm_log))
+        with localcontext(start) as vm_context:
+            vm_outcome = _outcome(lambda: candidate(node, env, vm_log))
     else:
         recorder = _Recorder(read)
         tree_outcome = _outcome(lambda: tree_evaluate(node, env, tree_log, read=recorder))
         replay = _Replay(recorder.calls)
-        vm_outcome = _outcome(lambda: vm_evaluate(node, env, vm_log, read=replay))
+        with localcontext(start) as vm_context:
+            vm_outcome = _outcome(lambda: candidate(node, env, vm_log, read=replay))
         if replay.problem is not None:
             raise EvalParityError(f"evaluator check: {replay.problem}")
         if replay.index != len(recorder.calls):
@@ -784,6 +907,10 @@ def check_evaluate(
         difference = first_difference(getattr(tree_log, name), getattr(vm_log, name), f"AccessLog.{name}")
     if difference is None and _aliases(tree_log) != _aliases(vm_log):
         difference = "AccessLog: fields share set objects differently"
+    # A replayed callback does not repeat its own Decimal work, so flags are
+    # compared only without one.
+    if difference is None and read is None and dict(getcontext().flags) != dict(vm_context.flags):
+        difference = "the Decimal context's flags"
     if difference is not None:
         op = node.op if isinstance(node, Node) else type(node).__name__
         raise EvalParityError(f"evaluator check ({op}): tree and VM differ at {difference}")
