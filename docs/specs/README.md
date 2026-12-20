@@ -15,6 +15,7 @@ Read `docs/design-invariants.md` for the commitments these keep and
 | [schemas-and-packages.md](schemas-and-packages.md) | JSON Schema citizens, published manifests, the pre-1.0 squash, packages, validation, production resolution, UI surface adoption. |
 | [rule-language-and-execution.md](rule-language-and-execution.md) | Rules, the expression vocabulary, blocking, defaults and `basis`, source families, scheduling, attachments, portability. |
 | [presentation-and-explanations.md](presentation-and-explanations.md) | The presentation model, page rules, explanation walks, question walks, wording rules. |
+| [performance.md](performance.md) | Hot paths and the rules that keep them sound, caches, accelerators and their guard, test execution, CI packing, the measurement protocol and `perf_probe.py`, lessons from Stage 7. |
 | [workspace-authorization.md](workspace-authorization.md) | Standing authorization of a workspace as the record for one taxpayer and year. |
 
 Tax-form specifics live in the JSON content (`packages/content/tax/2025/`)
