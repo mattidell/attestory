@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from packages.kernel.canonical import canonical_json
 from packages.derivation.loader import DERIVATION_RECORD_SCHEMA, DerivationSchemas
 
 RECORD_STREAM_FILENAME = "derivation_records.jsonl"
@@ -123,7 +124,7 @@ class RecordStream:
         self._schemas.validate_declared(record)
         contents = self.read()
         self._check_pairing([*contents.records, record])
-        line = json.dumps(record, sort_keys=True, separators=(",", ":"))
+        line = canonical_json(record)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._path.open("ab") as handle:
             handle.write(line.encode("utf-8") + b"\n")

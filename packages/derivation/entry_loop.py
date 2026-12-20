@@ -52,6 +52,7 @@ from packages.derivation.surface_resolver import (
     resolve_surface_artifact,
 )
 from packages.kernel.act_log import ActLog
+from packages.kernel.canonical import canonical_json
 from packages.kernel.contribution import ContributionError, apply_contribution_batch
 from packages.kernel.currency import compute_currency
 from packages.kernel.findings import project
@@ -552,7 +553,7 @@ def build_entry_surface(
 
 
 def _canonical_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return canonical_json(value).encode("utf-8")
 
 
 def _derived_id(prefix: str, value: Any) -> str:

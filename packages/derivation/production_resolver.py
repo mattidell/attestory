@@ -36,6 +36,7 @@ from packages.derivation.package_validation import (
     validate_package,
     verify_published_package,
 )
+from packages.kernel.canonical import canonical_sha256
 from packages.kernel.schema_registry import SchemaValidationError
 
 ADOPTION_SCHEMA = "act-package-adoption.v1"
@@ -130,9 +131,7 @@ def _validation_memo_key(
     validator: Callable[..., PackageValidation] = validate_package,
 ) -> tuple[Any, ...]:
     known = corpus_checksums or {}
-    package_digest = hashlib.sha256(
-        json.dumps(package, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    package_digest = canonical_sha256(package)
     members = tuple(
         (pin["id"], pin["version"], citizen_checksums.get((pin["id"], pin["version"])))
         for pin in package.get("members", [])
@@ -143,10 +142,7 @@ def _validation_memo_key(
             for (ident, version), body in corpus.items()
         )
     )
-    schema_digest = hashlib.sha256(
-        json.dumps([[sid, schemas.get(sid)] for sid in schemas.schema_ids()],
-                   sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    schema_digest = canonical_sha256([[sid, schemas.get(sid)] for sid in schemas.schema_ids()])
     return (validator.__code__, package_digest, members, corpus_digest, schema_digest)
 
 
