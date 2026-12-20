@@ -11,6 +11,13 @@ private-archive/
 uploads/
 generated/user/
 
+# mypyc builds (tools/build_mypyc.py, Stage 7B): compiled modules sit next to
+# their sources, the build tree and manifest live under generated/mypyc/.
+*.so
+*.pyd
+/build/
+generated/mypyc/
+
 # Owner-held live-run tooling (ADR-0031): untracked by absolute rule, never
 # committed even accidentally by a future `git add -A`.
 /tools/scaffold_live_acts.py
