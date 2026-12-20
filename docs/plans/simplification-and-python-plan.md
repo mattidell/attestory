@@ -161,7 +161,7 @@ flowchart TD
 | **4b** | `[x]` Done (pilot #378–#382, browser #384, mortgage #386, goldens #390 and closeout) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | CI fell from 19,356 to 13,809 worker-s. Live tests still account for 99.1%, including slow slices marked for the fast-lane budget. |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
-| **7** | `[~]` 7A, 7B and 7C complete (7B-3 skipped by its rubric; both 7C experiments archived by Gate C), 7D next | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite under the 5-min cache TTL; CI on 1–2 runners; a measured lesson for each technique |
+| **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI on 2 standard runners at 5,534 worker-s (−61%), with a 15.4 min median wait against the 10-min target; a measured lesson for each technique (`docs/specs/performance.md`) |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
@@ -910,14 +910,14 @@ The lab asks how much of the remaining cost is the interpreter itself, on two se
 
 | Measure | Post-6B | Post-7A | Post-7B | Post-7C | Post-7D |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Local full `pytest` wall / user CPU | 824.6 s / 5,936 s | 458.3 s / 3,200.7 s | 436.0 s / 3,044.4 s | 441.9 s / 3,088.6 s | |
-| CI worker-s / summed shard-min / slowest shard | 14,091 / 63.2 / 18.6 min | 7,931 / 33.6 / 10.6 min | 7,901 / 33.6 / 10.2 min | 7,833 / 33.4 / 10.9 min | |
-| CI runners | 4 | 4 | 4 | 4 | |
-| `runner.run` / `run_reference` / `live_coordinate_run` | 110.8 / 1,542.8 / 1,164.6 ms | 76.9 / 86.0 / 507.4 ms | 71.3 / 77.5 / 478.9 ms | 72.0 / 80.1 / 481.7 ms | |
-| `findings.project` (Track 5) | 40.4 ms | 41.1 ms | 40.3 ms | 41.4 ms | |
-| `compute_currency` (Track 5) | 114 µs | 135 µs | 130 µs | 130 µs | |
-| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 109.80 / 21.14 / 52.49 s | 38.22 / 9.39 / 30.07 s | 33.80 / 8.83 / 28.72 s | 34.22 / 8.85 / 28.60 s | |
-| Lesson rows recorded | #411 baseline | K1–K3, D1–D4 | 7B-0, 7B-1, 7B-2K, 7B-2D (2×2) | 7C-0, 7C-1, 7C-2, 7C-3; Gate C archived both | |
+| Local full `pytest` wall / user CPU | 824.6 s / 5,936 s | 458.3 s / 3,200.7 s | 436.0 s / 3,044.4 s | 441.9 s / 3,088.6 s | 415.8 s / 2,853.7 s |
+| CI worker-s / summed shard-min / slowest shard | 14,091 / 63.2 / 18.6 min | 7,931 / 33.6 / 10.6 min | 7,901 / 33.6 / 10.2 min | 7,833 / 33.4 / 10.9 min | 5,534 / 23.5 / 13.6 min |
+| CI runners | 4 | 4 | 4 | 4 | 2 |
+| `runner.run` / `run_reference` / `live_coordinate_run` | 110.8 / 1,542.8 / 1,164.6 ms | 76.9 / 86.0 / 507.4 ms | 71.3 / 77.5 / 478.9 ms | 72.0 / 80.1 / 481.7 ms | 71.6 / 80.3 / 484.9 ms |
+| `findings.project` (Track 5) | 40.4 ms | 41.1 ms | 40.3 ms | 41.4 ms | 41.3 ms |
+| `compute_currency` (Track 5) | 114 µs | 135 µs | 130 µs | 130 µs | 128 µs |
+| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 109.80 / 21.14 / 52.49 s | 38.22 / 9.39 / 30.07 s | 33.80 / 8.83 / 28.72 s | 34.22 / 8.85 / 28.60 s | 31.34 / 8.44 / 28.02 s |
+| Lesson rows recorded | #411 baseline | K1–K3, D1–D4 | 7B-0, 7B-1, 7B-2K, 7B-2D (2×2) | 7C-0, 7C-1, 7C-2, 7C-3; Gate C archived both | 7D-1, 7D-2 (one per knob), 7D-3 |
 
 #### 7A results and lessons
 
@@ -990,6 +990,37 @@ Typing gained more on CPython than under compilation, so the compiled advantage 
 **Why exactness erased the gain.** 7C-3's first high-effort review found native paths drifting from Python's protocols: `isinstance` against an exact type, `__class__` and proxies, `list.extend` length hints, a generator's `StopIteration` becoming `RuntimeError`, attribute lookup before argument evaluation, and Decimal context flags in check mode. Each fix called back into Python. The 50 rules that stayed in Python were 34 `any` under `record_later_any_refs` and 16 holding `divide`, a table lookup or a categorical collect.
 
 **Post-7C column.** After the archive, the default path is Post-7B's plus the pure `canonical.py` routing, so this column checks that nothing regressed. It does not measure a gain. Local numbers come from this PR's head: one full `pytest` under the heavy-run lock (5,422 passed, 441.9 s wall / 3,088.6 s user CPU, +1.5% user CPU against Post-7B, under the 2% line), and `perf_probe.py run` with seven repeats in one session (IQRs: run 0.35 ms, reference 1.0 ms, live 6.4 ms, lattice 0.30 s, mortgage 0.04 s, age-blindness 0.17 s). CI is [main run 50601312582](https://github.com/mattidell/attestory/actions/runs/50601312582) after #429 at `c9fb15ada`, four shards, all jobs re-run each time and every attempt green. Re-running replaces a run's artifacts, and attempt 1's were gone before they were downloaded, so the column takes attempts 2–4. Worker-s were 7,364 / 9,252 / 7,833, summed JUnit sessions 1,880 / 2,362 / 2,001 s, slowest session 594.2 / 652.1 / 698.1 s and user CPU 7,026 / 8,814 / 7,508 s; the column takes the medians. CI against Post-7B is flat (7,901 → 7,833 worker-s), inside the runner spread. The weights in `tools/ci-node-durations.json` come from attempt 2: 5,467 matches, 116 stale rows (the removed lab tests) and 2 missing (`tests/test_canonical.py`, which take the median weight).
+
+#### 7D results and lessons
+
+**CI runs on two standard runners, and the suite runs faster everywhere it runs.** 7D-1 split three serial multi-run tests per case. 7D-2 kept a larger GC threshold and CPython 3.14 in CI. 7D-3 cut the shard count from four to two. Every original case is still covered with the same assertions per case: 7D-1 restructured three test bodies to run per case and replaced one `checked == 30` guard with an inventory test over the case list, and 7D-3 made three workflow-contract tests derive their shard count from `SHARD_COUNT`. No fixture, marker or `FAST_LANE_BUDGET_SECONDS` changed, and no change touched `packages/`.
+
+| PR and layer | Technique and workload | Before → after (IQR) | Full wall / user CPU (s) | Lesson |
+| :--- | :--- | :--- | ---: | :--- |
+| 7D-1 #431, test layout | Parametrize three serial multi-run live tests per case (39, 38 and 38 cases); `node:age-blindness` serial `-n 0`, 3 repeats (below decision 7's seven) | 31.27 (0.3) → 31.31 (2.4) s (+0.1%) | 441.1 / 3,079.7 | A loop over independent runs is free to split: serially it costs nothing. Any gain is under xdist and was not measured alone: three 57–89 s single-worker tests become cases of about 1.5 s that worksteal can place. 5,469 → 5,584 collected nodes. The lattice prefix fold stays one test per fixture, because each prefix folds from the one before. |
+| 7D-2 #432, runner | `--dist load` against `worksteal`; full suite | 437 / 3,030 → 622.8 / 3,173.5 (+42% wall) | rejected | With a few long tests, `load` leaves workers idle at the tail. |
+| 7D-2 #432, runner | Worker count, `-n 8` and `-n 12` against `-n auto` (10); full suite | `-n 8` 458.8 / 2,800.1 (+5% wall, −7.6% CPU); `-n 12` about −2% wall, flat CPU | rejected | Fewer workers save CPU and lengthen the tail; more than cores is inside noise. |
+| 7D-2 #432, runner | Per-worker warm-up of registries and the core package; full suite | 433.6 / 3,021.4 (−0.8% / −0.3%) | rejected | Workers import every module at collection, and a registry costs about 5 ms to build. |
+| 7D-2 #432, runner | `gc.freeze()` after collection; full suite | 535.5 and 494.9 / 3,466.6 and 3,508.0 (+22.5% and +13.2% wall / +14.4% and +15.8% CPU) | rejected | Under 3.14's collector, freezing made later collections cost more. |
+| 7D-2 #432, runner | **GC threshold (50,000, 20, 20)** in `tests/conftest.py`; full suite | 437 / 3,030 → median 407.5 / 2,783.3 of three runs (−6.8% / −8.1%) | kept | The suite allocates large graphs in bursts, so the default young threshold collects often and frees little. 200,000 did no better and 10,000 gained half. On 3.13 it cut user CPU about 20%. |
+| 7D-2 #432, CI interpreter | **CPython 3.14 against 3.13** (`setup-python`); full suite locally | 3.13 about 560 / 3,691 → 3.14 about 437 / 3,030 (−22% / −18%) | kept | CI had stayed on 3.13 while the code ran locally on 3.14. The interpreter alone saved about a fifth. Final head: 410.4 / 2,804.1. |
+| 7D-3 #433, CI | Four shards → two standard runners (`SHARD_COUNT = 2`); three `verify` runs of the PR head | 4-shard `main` sample: 6,489 worker-s, slowest job about 9.7 min, wait about 11.2 min → 2 runners: median 7,786 worker-s, slowest job 17.7 min, wait 19.1 min | no local change | One runner would need about 28 min, so two. Job-minutes stayed about flat (about 35 against 31) and the wait grew. Those three runs landed mostly on EPYC 7763 hosts, which run the same work about 1.4× slower than EPYC 9V45/9V74. |
+
+**Post-7D column.** Local numbers come from `main` at `f5076fe0d` (this PR changes no code). Full `pytest` ran twice under the heavy-run lock with no other pytest process: 5,537 passed, 418.4 s / 2,879.5 s and 413.2 s / 2,827.8 s. The column takes their mean, −7.6% user CPU against Post-7C. `perf_probe.py run` used seven repeats in one session (IQRs: project 1.1 ms, run 0.34 ms, reference 3.2 ms, live 7.7 ms, lattice 0.37 s, mortgage 0.04 s, age-blindness 0.17 s). The in-process workloads (`project` through `live`) do not load `tests/conftest.py`, so 7D's GC threshold does not reach them and they stay flat. The `node:` workloads run pytest, which loads it: lattice −8.4% and mortgage −4.6% against Post-7C. Age-blindness (−2.0%) now runs 39 cases instead of one test. CI is [main run 50637923604](https://github.com/mattidell/attestory/actions/runs/50637923604), the push of the 7D-3 merge, two runners, attempts 1–3 with all jobs re-run each time and every attempt green. Artifacts were downloaded before each re-run. Worker-s were 5,534 / 6,737 / 5,246, summed JUnit sessions 1,411 / 1,723 / 1,339 s, slowest session 814.1 / 887.8 / 784.4 s and user CPU 5,210 / 6,508 / 4,918 s; the column takes the medians. The slowest shard job, including setup, took 14.2 / 15.4 / 13.9 min and the workflow wait 15.4 / 16.7 / 15.0 min (median 15.4). This run landed on faster hosts (EPYC 9V74, Xeon 6975P-C and Xeon 8573C) than 7D-3's three samples, which accounts for most of the 7,786 → 5,534 worker-s difference. The weights in `tools/ci-node-durations.json` come from attempt 1: 5,584 matches, zero missing or stale. The three tests 7D-1 split now carry per-case weights. Attempt 1's shards were uneven (597 and 814 s) on the old weights and mixed hosts.
+
+#### Stage 7 outcome
+
+Stage 7 is complete. Against Post-6B, the local full suite fell from 824.6 s / 5,936 s to 415.8 s / 2,853.7 s (−50% wall, −52% user CPU). CI fell from 14,091 to 5,534 worker-s (−61%) on half the runners. Every production change matched all 929 reference cases and the portability test, and plain CPython stays the only path CI runs.
+
+| Target | Result | Met |
+| :--- | :--- | :--- |
+| Local full `pytest` under 300 s (stretch 90 s) | 415.8 s | No |
+| CI `verify` under 10 min on 1–2 runners (stretch 5 min) | 2 runners; median wait 15.4 min, 13.6 min slowest session; 19.1 min on 7D-3's slower hosts | No |
+| A measured lesson for each technique | 7A-0 through 7D-3, carried in above; the durable ones are in [`docs/specs/performance.md`](../specs/performance.md) | Yes |
+
+Most of the gain came from the cheapest layer. 7A's plain-Python algorithm and cache fixes cut 46% of user CPU, and 7D's runner settings about 8% more. mypyc (1.08×) and both native experiments failed their gates and are not in CI. The remaining suite time is spread across the runner, the evaluator, the lattice oracle and live coordinator tests. Neither target is close to a single remaining hotspot, so a further cut means a new measured plan, such as moving live case grids to rule slices (`docs/workflow.md`, "Test layers"), or a third runner if the CI wait matters more than runner-minutes. Neither is started here.
+
+**Open items carried forward.** The algorithmic leads recorded under 7B (`build_pinned_dependency_edges` rescans and the `marshal_run_context` sources loop). Known flakes: `tests/test_chrome_test_resources.py::test_owner_without_trace_fails_at_injected_allowance` (`BrokenPipeError`) and the one-off xdist worker crash in `tests/test_incremental_lattice.py::test_historical_first_read_snapshot_survives_fold_without_retaining_index` (7B).
 
 ---
 
