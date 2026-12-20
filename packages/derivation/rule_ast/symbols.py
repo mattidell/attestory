@@ -9,7 +9,7 @@ walkers computed; ``tests/derivation/test_rule_ast.py`` holds the parity.
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
-from typing import Iterable, Iterator, Mapping
+from typing import Final, Iterable, Iterator, Mapping, final
 
 from packages.derivation.rule_ast.nodes import (
     BoundSourcesExpr,
@@ -39,31 +39,59 @@ from packages.derivation.rule_ast.nodes import (
 
 # Operands a comparison only tests: a literal there is compared against,
 # never published.
-_COMPARED_OPERANDS: Mapping[str, tuple[str, ...]] = {
+_COMPARED_OPERANDS: Final[Mapping[str, tuple[str, ...]]] = {
     "compare": ("left", "right"),
     "categorical_compare": ("left", "right"),
     "collect_categorical_all_equal": ("value",),
 }
 
+# Field names per node class, in declaration order. A node class's fields are
+# fixed when the class is defined, so this is a pure function of the class;
+# ``dataclasses.fields`` rebuilt the same tuple on every visit.
+_FIELD_NAMES: Final[dict[type, tuple[str, ...]]] = {}
+
+
+def _field_names(node: object) -> tuple[str, ...]:
+    kind = type(node)
+    names = _FIELD_NAMES.get(kind)
+    if names is None:
+        names = tuple(field.name for field in fields(node))  # type: ignore[arg-type]
+        _FIELD_NAMES[kind] = names
+    return names
+
+
+def _child_nodes(node: Node) -> list[Node]:
+    found: list[Node] = []
+    for name in _field_names(node):
+        value = getattr(node, name)
+        if isinstance(value, Node):
+            found.append(value)
+        elif isinstance(value, tuple):
+            for item in value:
+                if isinstance(item, Node):
+                    found.append(item)
+    return found
+
 
 def children(node: Node) -> Iterator[Node]:
     """Direct child nodes of ``node``, in declaration order (scalars are not nodes)."""
-    for field in fields(node):  # type: ignore[arg-type]
-        value = getattr(node, field.name)
-        if isinstance(value, Node):
-            yield value
-        elif isinstance(value, tuple):
-            yield from (item for item in value if isinstance(item, Node))
+    return iter(_child_nodes(node))
 
 
 def walk(root: Node | Scalar) -> Iterator[Node]:
     """Every node in the tree rooted at ``root``, parents before children."""
-    if isinstance(root, Node):
-        yield root
-        for child in children(root):
-            yield from walk(child)
+    if not isinstance(root, Node):
+        return
+    stack: list[Node] = [root]
+    while stack:
+        node = stack.pop()
+        yield node
+        found = _child_nodes(node)
+        found.reverse()
+        stack.extend(found)
 
 
+@final
 @dataclass(frozen=True, slots=True)
 class ExprFacts:
     """Everything one or more expression roots name.
@@ -187,20 +215,29 @@ def string_literals(root: Expr | ExactPin) -> Iterator[str]:
     found. An operand a comparison only tests is skipped: it is compared
     against, never published.
     """
+    found: list[str] = []
+    _string_literals_into(root, found)
+    yield from found
+
+
+def _string_literals_into(root: object, found: list[str]) -> None:
     if isinstance(root, str):
-        yield root
+        found.append(root)
     elif isinstance(root, ExactPin):
-        yield root.id
-        yield root.version
+        found.append(root.id)
+        found.append(root.version)
     elif isinstance(root, Node):
-        yield root.op
+        found.append(root.op)
         compared = _COMPARED_OPERANDS.get(root.op, ())
-        for field in fields(root):
-            if field.name in compared:
+        for name in _field_names(root):
+            if name in compared:
                 continue
-            value = getattr(root, field.name)
-            for item in value if isinstance(value, tuple) else (value,):
-                yield from string_literals(item)
+            value = getattr(root, name)
+            if isinstance(value, tuple):
+                for item in value:
+                    _string_literals_into(item, found)
+            else:
+                _string_literals_into(value, found)
 
 
 def selection_dependency_names(
@@ -216,10 +253,21 @@ def selection_dependency_names(
     not a dependency. A ``collect`` of a (name, family) the path's activity
     already names is also not a dependency (ADR 0085).
     """
+    found: list[str] = []
+    _selection_dependency_names_into(root, family_members, satisfied_collects, found)
+    yield from found
+
+
+def _selection_dependency_names_into(
+    root: object,
+    family_members: Mapping[str, str],
+    satisfied_collects: frozenset[tuple[str, str]],
+    found: list[str],
+) -> None:
     if not isinstance(root, Node):
         return
     if isinstance(root, RefExpr):
-        yield root.name
+        found.append(root.name)
     elif isinstance(root, CollectExpr | CountExpr | CollectCategoricalAllEqualExpr):
         source_set = None if isinstance(root, CollectCategoricalAllEqualExpr) else root.source_set
         closed_family_count = (
@@ -229,10 +277,14 @@ def selection_dependency_names(
             isinstance(root, CollectExpr) and (root.name, root.source_set) in satisfied_collects
         )
         if not closed_family_count and not activity_collect:
-            yield root.name
-    for field in fields(root):
-        if isinstance(root, ConditionalDependencySetExpr) and field.name == "members":
+            found.append(root.name)
+    skip_members = isinstance(root, ConditionalDependencySetExpr)
+    for name in _field_names(root):
+        if skip_members and name == "members":
             continue
-        value = getattr(root, field.name)
-        for child in (value if isinstance(value, tuple) else (value,)):
-            yield from selection_dependency_names(child, family_members, satisfied_collects)
+        value = getattr(root, name)
+        if isinstance(value, tuple):
+            for child in value:
+                _selection_dependency_names_into(child, family_members, satisfied_collects, found)
+        else:
+            _selection_dependency_names_into(value, family_members, satisfied_collects, found)
