@@ -11,6 +11,8 @@ import re
 import unittest
 from pathlib import Path
 
+from tools.ci_gate import SHARD_COUNT
+
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
 INSTALL = "python3 tools/install_envelope_hooks.py"
 _JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
@@ -167,7 +169,7 @@ jobs:
         self.assertNotIn("--deselect", shard_run)
         self.assertNotIn("\n-m ", "\n" + shard_run)
         self.assertNotIn("pytest -m", shard_run)
-        self.assertIn("--count 4", shard_run)
+        self.assertIn(f"--count {SHARD_COUNT}", shard_run)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ from pathlib import Path
 from types import ModuleType
 import pytest
 
+from tools.ci_gate import SHARD_COUNT
 from tools.ci_historical_ref import (
     PARAMETER_PATH,
     REF_SPEC,
@@ -113,9 +114,10 @@ class WorkflowTests(unittest.TestCase):
             "\n  verify:\n    needs: [precheck, suite-shard]\n    if: always()\n",
             text,
         )
-        self.assertIn("shard: [0, 1, 2, 3]", text)
-        self.assertIn("--count 4", text)
-        self.assertIn("--shard-count 4", text)
+        matrix = "shard: [" + ", ".join(str(index) for index in range(SHARD_COUNT)) + "]"
+        self.assertIn(matrix, text)
+        self.assertIn(f"--count {SHARD_COUNT}", text)
+        self.assertIn(f"--shard-count {SHARD_COUNT}", text)
         self.assertEqual(text.count("python3 -m tools.ci_historical_ref prepare"), 1)
         checkout = _load(
             Path(__file__).with_name("test_ci_shard_checkout.py"),
