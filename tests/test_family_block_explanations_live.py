@@ -15,6 +15,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+import pytest
+
 from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from packages.derivation.presentation_projection import validate_presentation_model
@@ -48,6 +50,12 @@ def _load_probe() -> tuple[Any, Any]:
     h = evidence_loader.load(AUDIT_HARNESS, "sbe_t1_audit_harness")
     probe = evidence_loader.load(EVIDENCE / "inventory_probe.py", "sbe_t1_inventory_probe")
     return h, probe
+
+
+# One case per (kind, term, variant), so xdist spreads the live runs. An
+# import-time load names its owner: no test hook has run for this module yet.
+_CASES = evidence_loader.load(EVIDENCE / "inventory_probe.py", "sbe_t1_inventory_probe", owner=__name__).CASES
+SALE_CASES = [(kind, term, variant) for kind, term, variants in _CASES for variant in variants]
 
 
 def _run_case(h: Any, name: str, acts: list[dict[str, Any]]) -> dict[str, Any]:
@@ -86,7 +94,8 @@ def _run_case(h: Any, name: str, acts: list[dict[str, Any]]) -> dict[str, Any]:
         return model
 
 
-def test_all_38_synthetic_cases_plain_reasons_and_question_links() -> None:
+@pytest.mark.parametrize(("kind", "term", "variant"), SALE_CASES, ids=[".".join(case) for case in SALE_CASES])
+def test_synthetic_case_plain_reasons_and_question_links(kind: str, term: str, variant: str) -> None:
     h, probe = _load_probe()
     explanations = _explanations()
     fam_prefix = {
@@ -96,33 +105,31 @@ def test_all_38_synthetic_cases_plain_reasons_and_question_links() -> None:
         "codeb": P + "f1099b.code-b-",
     }
 
-    for kind, term, variants in probe.CASES:
-        fam_id = fam_prefix[kind] + term
-        for variant in variants:
-            cname = f"{kind}.{term}.{variant}"
-            m106 = _run_case(h, cname, probe.build_sale_case(kind, term, variant, h.CURRENT, h, ccr))
+    fam_id = fam_prefix[kind] + term
+    cname = f"{kind}.{term}.{variant}"
+    m106 = _run_case(h, cname, probe.build_sale_case(kind, term, variant, h.CURRENT, h, ccr))
 
-            blocked = [s for s in m106["sections"] if s["resolved"]["disposition"] == "blocked"]
-            qgroups = m106.get("questionGroups", [])
-            if variant == "valid_loss":
-                assert blocked == [], cname
-                assert qgroups == [], cname
-                continue
+    blocked = [s for s in m106["sections"] if s["resolved"]["disposition"] == "blocked"]
+    qgroups = m106.get("questionGroups", [])
+    if variant == "valid_loss":
+        assert blocked == [], cname
+        assert qgroups == [], cname
+        return
 
-            assert len(blocked) > 0, cname
-            sample = blocked[0]["resolved"]
-            sentences = [r.get("sentence") for r in sample.get("reasons", [])]
-            assert explanations[(fam_id, variant)] in sentences, (cname, sentences)
-            if variant in QUESTION_CODES:
-                assert len(qgroups) == 1, (cname, qgroups)
-                [group] = qgroups
-                assert group["answerTarget"]["factTypeId"] == fam_id + "-txn", (cname, group["answerTarget"])
-                assert [ref["groupId"] for ref in sample.get("questionRefs", [])] == [group["id"]], (cname, sample)
-                assert group["question"] in sentences, (cname, sentences)
-                assert all(s["resolved"].get("questionRefs") for s in blocked), cname
-            else:
-                assert qgroups == [], (cname, qgroups)
-                assert sample.get("questionRefs", []) == [], (cname, sample)
+    assert len(blocked) > 0, cname
+    sample = blocked[0]["resolved"]
+    sentences = [r.get("sentence") for r in sample.get("reasons", [])]
+    assert explanations[(fam_id, variant)] in sentences, (cname, sentences)
+    if variant in QUESTION_CODES:
+        assert len(qgroups) == 1, (cname, qgroups)
+        [group] = qgroups
+        assert group["answerTarget"]["factTypeId"] == fam_id + "-txn", (cname, group["answerTarget"])
+        assert [ref["groupId"] for ref in sample.get("questionRefs", [])] == [group["id"]], (cname, sample)
+        assert group["question"] in sentences, (cname, sentences)
+        assert all(s["resolved"].get("questionRefs") for s in blocked), cname
+    else:
+        assert qgroups == [], (cname, qgroups)
+        assert sample.get("questionRefs", []) == [], (cname, sample)
 
 
 def test_two_sale_disambiguation_targets_only_violating_sale() -> None:
