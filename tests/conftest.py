@@ -23,6 +23,7 @@ and the ungated run still executes every test.
 
 from __future__ import annotations
 
+import gc
 import os
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,18 @@ LIVE_SOURCE_TOKENS = (
 # live-coordinator test costs. A test between the two is the interesting case
 # and should be looked at, which is what failing does.
 FAST_LANE_BUDGET_SECONDS = 3.0
+
+# The suite builds large object graphs (registries, parsed rules, lattice
+# folds) and allocates them in bursts, so CPython's default young-generation
+# threshold triggers collections that find little to free. Measured on the full
+# suite (Apple M1 Max, `-n auto`): a young threshold of 50,000 cut user CPU about
+# 8% and wall about 7% on CPython 3.14, and about 20% of user CPU on 3.13, with
+# every test passing. 200,000 did no better; 10,000 gained about half as much.
+# Tests that depend on collection call `gc.collect()` themselves. This module is
+# imported by the xdist controller and by every worker. A subprocess starts with
+# the default.
+GC_THRESHOLD = (50_000, 20, 20)
+gc.set_threshold(*GC_THRESHOLD)
 
 _MODULE_IS_LIVE: dict[str, bool] = {}
 
