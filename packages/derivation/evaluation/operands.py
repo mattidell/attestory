@@ -12,7 +12,7 @@ from packages.derivation.evaluation.categories import (
     _validate_ref_categorical_value,
 )
 from packages.derivation.evaluation.core import (
-    tree_evaluate,
+    evaluate,
 )
 from packages.derivation.evaluation.dates import (
     _parse_iso_date,
@@ -60,7 +60,7 @@ _ROUND_MODES = {
 
 def evaluate_args(
     args: Sequence[Expr], env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> list[Any]:
     return [read(a, env, access) for a in args]
 
@@ -89,7 +89,7 @@ def _compare(left: Decimal, right: Decimal, cmp: str) -> bool:
 
 def _date_compare(
     expr: DateCompareExpr, env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> bool:
     """ADR 0078: compare one date-valued expression with one fixed ISO date.
 
@@ -118,7 +118,7 @@ def _date_compare(
 
 def _round(
     expr: RoundExpr, env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> Decimal:
     canon = env.canon["round"]["spec"]
     mode = read(expr.mode, env, access)
@@ -131,7 +131,7 @@ def _round(
 
 def _divide(
     expr: DivideExpr, env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> Decimal:
     """left / right, floored to at least `min_decimal_places` decimal digits.
 
@@ -156,7 +156,7 @@ def _divide(
 
 def _range_lookup(
     expr: RangeLookupExpr | BracketFoldExpr, env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> Decimal:
     canon = env.canon["range_lookup"]["spec"]
     param = parameter_unversioned(env.parameters, expr.table_id, env.parameter_index)
@@ -179,7 +179,7 @@ def _range_lookup(
 
 def _bracket_fold(
     expr: RangeLookupExpr | BracketFoldExpr, env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> Decimal:
     canon = env.canon["bracket_fold"]["spec"]
     param = parameter_unversioned(env.parameters, expr.table_id, env.parameter_index)
@@ -203,7 +203,7 @@ def _bracket_fold(
 
 def _eval_categorical_operand(
     expr: Expr, env: Environment, access: AccessLog,
-    read: Callable[[Any, Environment, AccessLog], Any] = tree_evaluate,
+    read: Callable[[Any, Environment, AccessLog], Any] = evaluate,
 ) -> tuple[str, str]:
     if isinstance(expr, CategoryLiteralExpr):
         val = expr.value
