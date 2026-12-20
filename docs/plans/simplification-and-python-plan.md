@@ -848,7 +848,7 @@ The lab asks how much of the remaining cost is the interpreter itself, on two se
   - a positive native-executed count on `run` and `live` (an implementation that always falls back fails here);
   - the rubric table is filled.
 
-**Gate C keep-or-archive rubric.** Each experiment (7C-1 canonical, 7C-3 VM) is judged separately, so one can be kept while the other is archived. The owner decides.
+**Gate C keep-or-archive rubric.** Each experiment (7C-1 canonical, 7C-3 VM) is judged separately, so one can be kept while the other is archived. 7C-3 applies the rubric strictly and hands explicit verdicts to 7C-Z, with no owner stop (owner directive, 2026-12-19).
 
 | Criterion | Keep needs |
 | :--- | :--- |
@@ -857,7 +857,7 @@ The lab asks how much of the remaining cost is the interpreter itself, on two se
 | Cost | Builds from clean in under 3 min with a cached toolchain, on macOS arm64 (this machine) and Linux x86_64 (`native-lab.yml`); adds at most one CI build step; no new required runtime dependency for a user running from source |
 | Transparency | Default off or exact fallback; plain Python stays the reference semantics and keeps running in the required gate (decision 2, 7B-3's `pure-parity`); the Rust is under about 1,500 lines and has its own README |
 
-##### 7C-Z `[serial]` Closeout: integrate or archive, per experiment (after the owner's Gate C decision)
+##### 7C-Z `[serial]` Closeout: integrate or archive, per experiment (after 7C-3's Gate C verdicts)
 - **Scope:**
   - **For each kept experiment:**
     - in `precheck`, a `PyO3`/`maturin` build step, cached by the crate's build-input hash and uploaded like 7B's artifact;
@@ -896,10 +896,10 @@ The lab asks how much of the remaining cost is the interpreter itself, on two se
 - **Done:** a lesson row per knob, kept or rejected.
 
 ##### 7D-3 `[serial]` Collapse CI from 4 shards to 1–2 runners
-- **Scope:** `.github/workflows/ci.yml` (shard matrix), `tools/ci_gate.py` (`SHARD_COUNT`, `--count` and packing), `tests/test_ci_gate.py`. The existing weights pack for any shard count, so the re-import waits for 7D-Z (decision 9). One runner if the Post-7D-2 suite is predicted under about 10 min on a standard runner, otherwise two. The required check stays `verify`, and per-test coverage still proves each collected test ran exactly once. If neither fits on standard runners, **stop and ask the owner** before using larger (possibly paid) runners.
+- **Scope:** `.github/workflows/ci.yml` (shard matrix), `tools/ci_gate.py` (`SHARD_COUNT`, `--count` and packing), `tests/test_ci_gate.py`. The existing weights pack for any shard count, so the re-import waits for 7D-Z (decision 9). One runner if the Post-7D-2 suite is predicted under about 10 min on a standard runner, otherwise two, or the smallest standard-runner count that fits. The required check stays `verify`, and per-test coverage still proves each collected test ran exactly once. Never use larger or paid runners (owner directive, 2026-12-19).
 - **Out of scope:** removing the docs-only fast path, `quick` or the `pure-parity` gate; `tools/ci-node-durations.json`.
 - **Verify:** `pytest tests/test_ci_gate.py`; `mypy`; three full `verify` runs of the PR head (decision 7: re-run all jobs, never failed only), median recorded; envelope scan.
-- **Done:** `verify` green on 1–2 runners, with the median wall recorded.
+- **Done:** `verify` green on the smallest standard-runner count that fits (target 1–2), with the median wall recorded.
 
 ##### 7D-Z `[serial]` Closeout and Stage 7 scorecard
 - **Scope:** this plan (Stage 7 status, outcome and the final scorecard); `tools/ci-node-durations.json` imported from the first `main` CI run on the collapsed runners; a new living spec `docs/specs/performance.md` (and its row in `docs/specs/README.md`) holding what stays true after Stage 7: the hot paths and their invariants (decisions 3–6), how to build and guard any accelerator, the measurement protocol and `perf_probe.py`, and the lessons that generalize.
