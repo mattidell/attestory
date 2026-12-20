@@ -161,7 +161,7 @@ flowchart TD
 | **4b** | `[x]` Done (pilot #378–#382, browser #384, mortgage #386, goldens #390 and closeout) | Move tax case grids to rule-slice tests and page checks to the view model; one live witness per input path; retire what that makes redundant | 1–2 weeks | CI fell from 19,356 to 13,809 worker-s. Live tests still account for 99.1%, including slow slices marked for the fast-lane budget. |
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
-| **7** | `[~]` 7A and 7B complete (7B-3 skipped by its rubric), 7C next | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite under the 5-min cache TTL; CI on 1–2 runners; a measured lesson for each technique |
+| **7** | `[~]` 7A, 7B and 7C complete (7B-3 skipped by its rubric; both 7C experiments archived by Gate C), 7D next | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite under the 5-min cache TTL; CI on 1–2 runners; a measured lesson for each technique |
 | **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
@@ -910,14 +910,14 @@ The lab asks how much of the remaining cost is the interpreter itself, on two se
 
 | Measure | Post-6B | Post-7A | Post-7B | Post-7C | Post-7D |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Local full `pytest` wall / user CPU | 824.6 s / 5,936 s | 458.3 s / 3,200.7 s | 436.0 s / 3,044.4 s | | |
-| CI worker-s / summed shard-min / slowest shard | 14,091 / 63.2 / 18.6 min | 7,931 / 33.6 / 10.6 min | 7,901 / 33.6 / 10.2 min | | |
+| Local full `pytest` wall / user CPU | 824.6 s / 5,936 s | 458.3 s / 3,200.7 s | 436.0 s / 3,044.4 s | 441.9 s / 3,088.6 s | |
+| CI worker-s / summed shard-min / slowest shard | 14,091 / 63.2 / 18.6 min | 7,931 / 33.6 / 10.6 min | 7,901 / 33.6 / 10.2 min | 7,833 / 33.4 / 10.9 min | |
 | CI runners | 4 | 4 | 4 | 4 | |
-| `runner.run` / `run_reference` / `live_coordinate_run` | 110.8 / 1,542.8 / 1,164.6 ms | 76.9 / 86.0 / 507.4 ms | 71.3 / 77.5 / 478.9 ms | | |
-| `findings.project` (Track 5) | 40.4 ms | 41.1 ms | 40.3 ms | | |
-| `compute_currency` (Track 5) | 114 µs | 135 µs | 130 µs | | |
-| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 109.80 / 21.14 / 52.49 s | 38.22 / 9.39 / 30.07 s | 33.80 / 8.83 / 28.72 s | | |
-| Lesson rows recorded | #411 baseline | K1–K3, D1–D4 | 7B-0, 7B-1, 7B-2K, 7B-2D (2×2) | | |
+| `runner.run` / `run_reference` / `live_coordinate_run` | 110.8 / 1,542.8 / 1,164.6 ms | 76.9 / 86.0 / 507.4 ms | 71.3 / 77.5 / 478.9 ms | 72.0 / 80.1 / 481.7 ms | |
+| `findings.project` (Track 5) | 40.4 ms | 41.1 ms | 40.3 ms | 41.4 ms | |
+| `compute_currency` (Track 5) | 114 µs | 135 µs | 130 µs | 130 µs | |
+| `lattice-blocked-current` / `mortgage-slowest` / `age-blindness` (local) | 109.80 / 21.14 / 52.49 s | 38.22 / 9.39 / 30.07 s | 33.80 / 8.83 / 28.72 s | 34.22 / 8.85 / 28.60 s | |
+| Lesson rows recorded | #411 baseline | K1–K3, D1–D4 | 7B-0, 7B-1, 7B-2K, 7B-2D (2×2) | 7C-0, 7C-1, 7C-2, 7C-3; Gate C archived both | |
 
 #### 7A results and lessons
 
@@ -965,6 +965,31 @@ Typing gained more on CPython than under compilation, so the compiled advantage 
 **Open items carried forward.**
 - *Compiled flake risk.* Once, a compiled fast-lane xdist worker crashed in `tests/test_incremental_lattice.py::test_historical_first_read_snapshot_survives_fold_without_retaining_index`, which exercises compiled `kernel/facts.py` through weakrefs and garbage collection. It did not reproduce alone (three runs), in the full compiled runs, or on the rebased 7B-2D head. Any future compiled CI must treat it as a known risk to reproduce or rule out first.
 - *Algorithmic leads, outside typing.* `authorization_closure.build_pinned_dependency_edges` rescans the whole corpus for each link-coverage, shared-key and require-paired node. `marshal_run_context`'s sources loop recomputes each finding's type id once per emission name. Both are candidates for a later pure-Python pass.
+
+#### 7C results and lessons
+
+**Both native experiments were archived by Gate C.** Each passed parity, cost and transparency and failed the gain criterion. The code is on `lab/stage-7c-native` at `c9fb15ada`, and [`docs/archive/stage-7/native-lab.md`](../archive/stage-7/native-lab.md) carries the lessons. 7C-Z removed `lab/native/`, `packages/kernel/native.py`, `native-lab.yml`, the native tests and every seam. 7C-2's pure-Python bytecode VM went too: it existed only as 7C-3's substrate and ran the evaluator 17% slower than the tree walk, so `ATTESTORY_EVAL` is gone and `git grep -n "ATTESTORY_NATIVE\|ATTESTORY_EVAL" packages tests` returns nothing. `packages/kernel/canonical.py` stays as plain Python, because it gave the 14 identical `json.dumps(..., sort_keys=True, separators=(",", ":"))` calls one definition. `tests/test_canonical.py` holds its contract.
+
+**Gate C** (Apple M1 Max, CPython 3.14.3; native and pure measured on the same head):
+
+| Criterion | 7C-1 `canonical` (#427) | 7C-3 `vm` (#429) |
+| :--- | :--- | :--- |
+| Parity | Pass: `ATTESTORY_NATIVE=check` full suite with zero differences; the corpus under check; 200,000 float bit patterns, a seeded generator and every content citizen | Pass: `ATTESTORY_EVAL=native-check` full suite (5,532 passed) with zero differences; the 929-case corpus under native-check; a seeded generator and every content expression |
+| Gain (at least 15% of full-suite user CPU) | **Fail: −6.1%** (pure 439.8 / 3,072.3 s → native 418.6 / 2,885.3 s) | **Fail: +0.2%** (pure 442.5 / 3,066.0 s → native 441.6 / 3,071.2 s) |
+| Cost (clean build under 3 min, macOS arm64 and Linux x86_64) | Pass: macOS 14.73 s cargo, 16.65 s `maturin develop`; Linux 10.91 s ([run 50589922925](https://github.com/mattidell/attestory/actions/runs/50589922925)); crates `ryu`, `sha2` | Pass: macOS 12 s; Linux 12 s ([run 50597223768](https://github.com/mattidell/attestory/actions/runs/50597223768)) and 13 s on the final head ([run 50599951984](https://github.com/mattidell/attestory/actions/runs/50599951984)); no new crate |
+| Transparency | Pass | Pass: off by default; exact fallback per rule; 1,234 lines of Rust (`vm.rs` 845); README |
+| **Verdict** | **Archive** | **Archive** |
+
+| PR and layer | Technique and workload | Before → after (IQR) | Full wall / user CPU (s) | Lesson |
+| :--- | :--- | :--- | ---: | :--- |
+| 7C-0 #426, lab scaffold | Crate, build-input hash guard, dispatch-only `native-lab.yml` | none (no seam) | 445.2 / 3,059.4 | Unset, the guard costs nothing, because the extension is never imported. The first `--ref main` dispatch was green (link on #426), which gated 7C-1 and 7C-2. |
+| 7C-1 #427, kernel JSON | Rust strict-JSON check, canonical bytes and SHA-256; project / run / reference / live / slowest mortgage | 40.95 (0.8, 0.9) → 40.15 (2.8, 1.4) ms / 71.4 (0.6, 0.5) → 66.6 (2.4, 0.3) ms / 79.7 (1.7, 1.5) → 73.8 (3.4, 0.5) ms / 482.5 (8.6, 4.6) → 448.1 (5.6, 5.9) ms, one IQR per alternating round / 8,634 (33.5, 35.6) → 7,839 (49.0, 52.0) ms (−9.2%) | 439.8 / 3,072.3 pure; 418.6 / 2,885.3 native; 445.3 / 3,117.3 check | JSON recognition and serialization are under a tenth of suite CPU, so even a much faster Rust walk cannot reach 15%. |
+| 7C-2 #428, evaluator | Flat bytecode and a pure-Python stack VM; evaluator alone / run / reference / live | 3.88 (0.03) → 4.54 (0.57) ms (+17%) / 71.2 (0.3–0.8) → 72.5 (2.7–3.8) ms / 78.8 (0.6–1.2) → 80.3 (1.0–2.2) ms / 479.5 (10–12) → 486.9 (4–14) ms; 2,445 nodes executed as bytecode, 42 fallbacks (98.3%) | 450.7 / 3,061.4 tree; 446.3 / 3,088.0 bytecode; 463.7 / 3,278.1 check | `if`/`elif` dispatch plus stack traffic costs more than direct handler calls, and evaluation is about 5% of a run. |
+| 7C-3 #429, evaluator | Rust dispatch over Python-object values; tree / bytecode / native, run / reference / live / evaluator alone | 71.3 (0.5) / 73.6 (1.2) / 71.8 (2.6) ms; 79.3 (0.7) / 80.4 (2.1) / 84.1 (6.2) ms; 487.3 (21.6) / 498.7 (14.1) / 484.0 (18.1) ms; 3.92 / 4.47 / 4.16 ms; 350 of 400 rules native (87.5%) | 442.5 / 3,066.0 pure; 441.6 / 3,071.2 native; 467.1 / 3,302.3 native-check | Moving dispatch to Rust beat the Python VM by 7% but stayed 6% behind the tree walk. Exact parity kept every value a Python object and every shared helper a Python call. |
+
+**Why exactness erased the gain.** 7C-3's first high-effort review found native paths drifting from Python's protocols: `isinstance` against an exact type, `__class__` and proxies, `list.extend` length hints, a generator's `StopIteration` becoming `RuntimeError`, attribute lookup before argument evaluation, and Decimal context flags in check mode. Each fix called back into Python. The 50 rules that stayed in Python were 34 `any` under `record_later_any_refs` and 16 holding `divide`, a table lookup or a categorical collect.
+
+**Post-7C column.** After the archive, the default path is Post-7B's plus the pure `canonical.py` routing, so this column checks that nothing regressed. It does not measure a gain. Local numbers come from this PR's head: one full `pytest` under the heavy-run lock (5,422 passed, 441.9 s wall / 3,088.6 s user CPU, +1.5% user CPU against Post-7B, under the 2% line), and `perf_probe.py run` with seven repeats in one session (IQRs: run 0.35 ms, reference 1.0 ms, live 6.4 ms, lattice 0.30 s, mortgage 0.04 s, age-blindness 0.17 s). CI is [main run 50601312582](https://github.com/mattidell/attestory/actions/runs/50601312582) after #429 at `c9fb15ada`, four shards, all jobs re-run each time and every attempt green. Re-running replaces a run's artifacts, and attempt 1's were gone before they were downloaded, so the column takes attempts 2–4. Worker-s were 7,364 / 9,252 / 7,833, summed JUnit sessions 1,880 / 2,362 / 2,001 s, slowest session 594.2 / 652.1 / 698.1 s and user CPU 7,026 / 8,814 / 7,508 s; the column takes the medians. CI against Post-7B is flat (7,901 → 7,833 worker-s), inside the runner spread. The weights in `tools/ci-node-durations.json` come from attempt 2: 5,467 matches, 116 stale rows (the removed lab tests) and 2 missing (`tests/test_canonical.py`, which take the median weight).
 
 ---
 
