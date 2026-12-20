@@ -117,7 +117,7 @@ def _any_recording_later_refs(expr: AnyExpr, env: Environment, access: AccessLog
     args = expr.args
     for index, arm in enumerate(args):
         try:
-            if bool(evaluate(arm, env, access)):
+            if bool(tree_evaluate(arm, env, access)):
                 return True
         except EvalBlocked as exc:
             if exc.category == BLOCK_CLOSURE and exc.from_count and _compared_set_has_member(arm, env):
@@ -139,20 +139,22 @@ def _any_recording_later_refs(expr: AnyExpr, env: Environment, access: AccessLog
     return False
 
 
-def evaluate(
+def tree_evaluate(
     expr: Expr | Node | dict[str, Any], env: Environment, access: AccessLog, *,
     read: Read | None = None,
 ) -> Any:
     """Evaluate while retaining the exact type of a category-producing node.
 
     The runner passes parsed nodes. A dict, from a caller outside the runner,
-    is parsed first.
+    is parsed first. This tree walk is the reference semantics; ``evaluate``
+    is this function unless ``ATTESTORY_EVAL`` selects the bytecode VM
+    (``vm.py``).
     """
     node = parse_expr(expr) if isinstance(expr, dict) else expr
     if not isinstance(node, Node):
         access.result_fact_type = None
         return node  # string/number/bool/null literal
-    value = _HANDLERS[type(node)](node, env, access, evaluate if read is None else read)
+    value = _HANDLERS[type(node)](node, env, access, tree_evaluate if read is None else read)
     result_type: tuple[str, str] | None = None
     if isinstance(node, CategoryLiteralExpr):
         pin = node.fact_type
@@ -479,3 +481,10 @@ _HANDLERS: Mapping[type[Node], Callable[[Any, Environment, AccessLog, Read], Any
     SharedKeyCountExpr: _shared_key_count_op,
     RequirePairedExpr: _require_paired_op,
 }
+
+# ``ATTESTORY_EVAL`` is read once, here. Unset, ``evaluate`` is the walker
+# itself, so the default path carries no switch.
+from packages.derivation.evaluation.vm import Evaluate, selected_evaluate  # noqa: E402
+from packages.derivation.evaluation_switch import eval_mode  # noqa: E402
+
+evaluate: Evaluate = selected_evaluate(eval_mode())
