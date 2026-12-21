@@ -70,9 +70,15 @@ still decides some admission (statement-class boundaries, coordinators); see
 Everything the workspace holds names its JSON Schema version and is validated
 strictly. There are no tolerant readers and no repairing parsers; malformed
 input is rejected, not fixed. A new kind of thing gets a schema before any
-instance exists. Published versions do not change in place (pre-1.0 this is
-relaxed for the one-time squash described in the simplification plan; from
-1.0 it is strict again).
+instance exists. Published versions do not change in place.
+(Pre-1.0 exception. Through Stage 2B, edit pre-1.0 `v1` schemas in place
+without a `v2` file or version dispatch. Keep changes additive (optional
+properties, enum values or `$defs`) unless the PR explains why. Replace
+only the edited file's line in `published.json` with its new
+`shasum -a 256` digest. Never delete entries.
+Publish new schemas with `write_manifest`. Edit content citizens in place
+with the same `(id, version)` and run `python3 tools/republish_core.py` to
+refresh dependent checksums. Strict additive immutability returns at 1.0.)
 
 ### 7. Every derived value pins what it stood on
 

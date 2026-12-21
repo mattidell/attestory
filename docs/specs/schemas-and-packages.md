@@ -26,10 +26,13 @@ how the live run gets exactly that content. Serves invariants 5 and 6.
   and must be declared.
 
 **Pre-1.0 exception.** There are no live users and no workspaces to preserve.
-Stage 2A of the simplification plan squashes every schema family and the 2025
-content to a clean `v1` once, tagging `pre-1.0-squash` first; versioning,
-immutability, pinning, handover, and migration refusal are then tested on
-small synthetic `v1 → v2` fixtures. Strict immutability resumes at 1.0.
+Through Stage 2B, edit pre-1.0 `v1` schemas in place without a `v2` file
+or version dispatch. Keep changes additive (optional properties, enum values
+or `$defs`) unless the PR explains why. Replace only the edited file's line
+in `published.json` with its new `shasum -a 256` digest. Never delete entries.
+Publish new schemas with `write_manifest`. Edit content citizens in place
+with the same `(id, version)` and run `python3 tools/republish_core.py` to
+refresh dependent checksums. Strict additive immutability returns at 1.0.
 
 After the squash (Stage 2A-2) every family has one schema, `<family>.v1`.
 Where the live content had layouts that do not share one shape, the v1

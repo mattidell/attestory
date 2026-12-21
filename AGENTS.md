@@ -82,10 +82,13 @@ Branch names, the commit lock and commit conventions are in `docs/workflow.md`.
 
 ## Schemas
 
-Stage 2A of the simplification plan squashes pre-release schema versions to a
-clean `v1`; strict additive immutability returns at 1.0. Do not edit a
-published schema or its `published.json` checksum outside Stage 2A; until then
-add a new version file (`tests/test_schema_registry.py` still enforces this).
+Through Stage 2B, edit pre-1.0 `v1` schemas in place without a `v2` file
+or version dispatch. Keep changes additive (optional properties, enum values
+or `$defs`) unless the PR explains why. Replace only the edited file's line
+in `published.json` with its new `shasum -a 256` digest. Never delete entries.
+Publish new schemas with `write_manifest`. Edit content citizens in place
+with the same `(id, version)` and run `python3 tools/republish_core.py` to
+refresh dependent checksums. Strict additive immutability returns at 1.0.
 
 ## Archives
 

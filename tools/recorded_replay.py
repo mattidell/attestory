@@ -182,97 +182,14 @@ def resolve_core(core_spec: Any, harness: Any | None = None) -> Any:
     raise ValueError(f"Cannot resolve core from specification: {core_spec!r}")
 
 
-_RECORDED_LISTS_CACHE: list[tuple[str, Acts]] | None = None
+def _committed_returns() -> list[tuple[str, Acts]]:
+    """Replay the migrated recorded subset without loading historical cores."""
+    from tools.reference_outputs import load_inputs, materialize
 
-
-def recorded_lists() -> list[tuple[str, Acts]]:
-    """Return every recorded fixture's act lists, once each by digest.
-
-    Returns the same (key, acts) list, in the same order, as question-wording's
-    neighbour_tasks():
-    - v83: the 298 lists the v86 test replays.
-    - v84: the box 7 Track 0 grid.
-    - v85: the no-sale box 4 Track 0 grid.
-    - v82: the sale family audit Track 0 runs.
-    - v81: the 213 code B returns as exported, uncorrected.
-    """
-    global _RECORDED_LISTS_CACHE
-    if _RECORDED_LISTS_CACHE is not None:
-        return list(_RECORDED_LISTS_CACHE)
-    test = _get_test()
-    harness = _get_harness()
-    expected = json.loads((REPO / "tests/fixtures/f1099b_backup_withholding_v83/expected.json").read_text(encoding="utf-8"))
-    asks = set(json.loads((REPO / "docs/phases/engine-breadth/milestones/f1099b-box4-only-evidence/track0-neighbour.json").read_text(encoding="utf-8"))["asks_no_sale_present_ids"])
-
-    track = test.track0()
-    cases = dict(test.decided_cases(track))
-    with tempfile.TemporaryDirectory() as tmp:
-        exported = test.export_returns(Path(tmp))
-    returns = test.return_acts(track, exported)
-    core = harness.Core("v86", "v84", "v84")
-
-    v83_raw: list[tuple[str, Acts]] = []
-    for key in expected["track0"]:
-        v83_raw.append((f"track0/{key}", cases[key]))
-    for key in expected["returns"]:
-        v83_raw.append((f"returns/{key}", returns[key]))
-    for key in expected["zero_sample"]:
-        v83_raw.append((f"zero/{key}", test.with_zero(track, returns[key], core)))
-
-    out: list[tuple[str, Acts]] = []
-    for key, acts in v83_raw:
-        if key in asks:
-            acts = harness.say(acts, PRESENT_NO_SALE_BOX4, "no", "qw.restore")
-        out.append((f"v83/{key}", acts))
-
-    b7 = _module("rr_box7_test", REPO / "tests/test_f1099b_box7_loss_v84.py").box7_cases()
-    for group in ("authority", "matrix", "surface", "reuse"):
-        for case_id, spec in sorted(b7[group].items()):
-            out.append((f"v84/{group}/{case_id}", spec["acts"]))
-    for trace in b7["late"]:
-        for index, step in enumerate(trace.get("steps") or []):
-            if isinstance(step, dict) and "acts" in step:
-                out.append((f"v84/late/{trace['id']}/{index}", step["acts"]))
-
-    b4 = _module("rr_box4_test", REPO / "tests/test_f1099b_box4_only_v85.py").box4_cases()
-    for group in ("authority", "matrix", "surface", "reuse"):
-        for case_id, spec in sorted(b4[group].items()):
-            out.append((f"v85/{group}/{case_id}", spec["acts"]))
-    for trace in b4["late"]:
-        for index, step in enumerate(trace.get("steps") or []):
-            if isinstance(step, dict) and "acts" in step:
-                out.append((f"v85/late/{trace['id']}/{index}", step["acts"]))
-
-    sfa = _module("rr_sfa_test", REPO / "tests/test_sale_family_audit_v82.py")
-    t = sfa.track0()
-    core82 = sfa.v82(t)
-    for name, mode in sfa.track0_keys(t):
-        out.append((f"v82/{name}/{mode}", sfa.track0_acts(t, name, mode, core82)))
-
-    for group in ("case", "v80", "neighbour"):
-        for name in sorted(exported.get(group, {})):
-            out.append((f"v81/{group}/{name}", exported[group][name]))
-
-    # Release evidence loader owner if set to avoid leaking engine state
-    try:
-        from tests import evidence_loader
-
-        owner = evidence_loader.current_owner()
-        if owner:
-            evidence_loader.release(owner)
-    except (ImportError, AttributeError):
-        pass
-
-    seen: dict[str, str] = {}
-    unique: list[tuple[str, Acts]] = []
-    for key, acts in out:
-        digest = hashlib.sha256(json.dumps(acts, sort_keys=True).encode("utf-8")).hexdigest()
-        if digest in seen:
-            continue
-        seen[digest] = key
-        unique.append((key, acts))
-    _RECORDED_LISTS_CACHE = unique
-    return list(unique)
+    return [
+        (key.removeprefix("recorded/"), materialize(person))
+        for key, person in load_inputs().items() if key.startswith("recorded/")
+    ]
 
 
 def _diff(left: Any, right: Any) -> list[str]:
@@ -587,7 +504,7 @@ def run_neighbour(
     """Run neighbour comparison between two cores and produce classification rows."""
     core_a = resolve_core(core_a_spec)
     core_b = resolve_core(core_b_spec)
-    lists = recorded_lists()
+    lists = _committed_returns()
     results = replay(lists, (core_a, core_b), neighbour_classify_per_list, workers=workers, part=part)
 
     by_set: dict[str, Counter[str]] = {}
@@ -606,13 +523,7 @@ def run_neighbour(
         if row["class"] != "identical"
     ]
     summary = {
-        "sets": {
-            "v83": "tests/fixtures/f1099b_backup_withholding_v83/expected.json: the 298 lists the v86 test replays",
-            "v84": "tests/fixtures/f1099b_box7_loss_v84/expected.json: the box 7 Track 0 grid (box7_cases)",
-            "v85": "tests/fixtures/f1099b_box4_only_v85/expected.json: the no-sale box 4 Track 0 grid (box4_cases)",
-            "v82": "tests/fixtures/sale_family_audit_v82/expected.json: the Track 0 runs, built for v82",
-            "v81": "tests/fixtures/code_b_sales_v81/expected.json: the 213 exported returns, uncorrected",
-        },
+        "sets": sorted(by_set),
         "distinct_lists": len(results),
         "runs": len(results),
         "counts": {key: dict(value) for key, value in sorted(by_set.items())},
@@ -1230,7 +1141,7 @@ def run_full(
 ) -> dict[str, Any]:
     """Full-surface comparison of two cores over the recorded lists (parallel)."""
     core_a, core_b = resolve_core(core_a_spec), resolve_core(core_b_spec)
-    chosen = recorded_lists() if lists is None else lists
+    chosen = _committed_returns() if lists is None else lists
     results = replay(chosen, (core_a, core_b), FullSurfaceCompare(expectations), workers=workers, part=part)
     classes = Counter(row["class"] for row in results.values())
     specs = [_as_expectation(e) for e in expectations]
