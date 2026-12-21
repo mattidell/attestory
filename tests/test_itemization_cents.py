@@ -34,9 +34,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 P = "tax.us.2025."
-BASE_BLOCKED = {
-    (artifact, "DEPENDENCY_ABSENT") for artifact in w2g.BASE_BLOCKED
-}
 USER = "demo.user.filer-1"
 YEAR = "2025"
 pytestmark = pytest.mark.live
@@ -383,25 +380,25 @@ class Track4LinesDrivenLive(unittest.TestCase):
 
     def test_line_2a_over_two_box_8_amounts_rounds_the_sum_once(self) -> None:
         run = ccr.run_current_core(ccr.add_tax_exempt_interest_1099int(ccr.base_return(), [100.40, 100.40]), "demo.ic.live.2a.b8")
-        self.assertEqual(run.blocked_names(), BASE_BLOCKED)
+        self.assertEqual(run.blocked_names(), set())
         self.assertEqual(run.value(ccr.BOX8_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(ccr.LINE2A), Decimal("201"))
 
     def test_line_2a_over_two_box_12_amounts_rounds_the_sum_once(self) -> None:
         run = ccr.run_current_core(ccr.add_exempt_interest_dividends_1099div(ccr.base_return(), [100.40, 100.40]), "demo.ic.live.2a.b12")
-        self.assertEqual(run.blocked_names(), BASE_BLOCKED)
+        self.assertEqual(run.blocked_names(), set())
         self.assertEqual(run.value(ccr.BOX12_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(ccr.LINE2A), Decimal("201"))
 
     def test_line_2a_adds_box_8_and_box_12_before_it_rounds(self) -> None:
         acts = ccr.add_tax_exempt_interest_1099int(ccr.base_return(), [100.40])
         run = ccr.run_current_core(ccr.add_exempt_interest_dividends_1099div(acts, [100.40]), "demo.ic.live.2a.both")
-        self.assertEqual(run.blocked_names(), BASE_BLOCKED)
+        self.assertEqual(run.blocked_names(), set())
         self.assertEqual(run.value(ccr.LINE2A), Decimal("201"))  # 100.40 + 100.40 = 200.80, not 100 + 100
 
     def test_schedule_8812_line_21_rounds_the_box_4_and_box_6_sum_once(self) -> None:
         run = ccr.run_current_core(ccr.part_ii_b_return(box4=100.40, box6=100.40), "demo.ic.live.8812")
-        self.assertEqual(run.blocked_names(), BASE_BLOCKED)
+        self.assertEqual(run.blocked_names(), set())
         self.assertEqual(run.value(P + "w2.box4-total"), Decimal("100.4"))
         self.assertEqual(run.value(P + "w2.box6-total"), Decimal("100.4"))
         self.assertEqual(run.value(ccr.SCH8812_LINE21), Decimal("201"))
@@ -411,7 +408,7 @@ class Track4LinesDrivenLive(unittest.TestCase):
 
     def test_schedule_1_line_21_rounds_the_two_form_1098_e_amounts_once(self) -> None:
         run = ccr.run_current_core(ccr.add_student_loan_interest_1098e(ccr.base_return(), [100.40, 100.40]), "demo.ic.live.sli")
-        self.assertEqual(run.blocked_names(), BASE_BLOCKED)
+        self.assertEqual(run.blocked_names(), set())
         self.assertEqual(run.value(SLI_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(LINE21), Decimal("201"))
         # Hand: AGI 50,000 - 201 = 49,799; taxable 49,799 - 15,750 = 34,049; Tax Table row 34,000-34,050

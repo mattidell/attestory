@@ -34,7 +34,6 @@ SENTENCE = ("Also answer yes if a Form 1099-B you received shows an amount above
 COMPUTES = ("alone/as-asked", "zero/as-asked", "control/base", "sale/as-asked")
 REFUSES = ("alone/business", "alone/business-all", "alone/other-income", "sale/business")
 REFUSED_LINES = ("form1040.line-8", "form1040.line-9", "form1040.line-34", "form1040.line-37")
-SPOUSE_ONLY = {"ctc.spouse-ssn-or-itin-effective", "odc.spouse-tin-effective"}
 
 
 @lru_cache(maxsize=1)
@@ -65,7 +64,7 @@ def test_the_probe_names_the_nine_returns() -> None:
 def test_box_13_answered_no_still_computes_as_the_questions_are_worded(key: str) -> None:
     run = _run(key)
     assert run["stop"] == "saturated"
-    assert {row[0] for row in run["blocked_rules"]} <= SPOUSE_ONLY
+    assert run["blocked_rules"] == []
     assert run["reason_sentences"] == []
     assert _line(run, "schedule1.line-10") == ("computed_zero", 0)
     assert run["attachments"]["schedule-1"] == "guard_inapplicable"

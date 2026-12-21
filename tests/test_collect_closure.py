@@ -260,10 +260,6 @@ def test_unclosed_family_blocks_and_the_lines_behind_wait(family: str) -> None:
         assert not result.has(line), (family, line)
 
 
-_SPOUSE_ONLY_BLOCKED = {
-    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
-    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
-}
 # The synthetic 1099-DIV, 1099-R and SSA-1099 statements in _case record only
 # the target income box and leave federal tax withheld unstated, so line 25b
 # and its downstream payment lines stay blocked on those three cases.
@@ -285,7 +281,7 @@ _WITHHOLDING_UNSTATED_FAMILIES = {
 
 
 def _unexpected_blocked(result: Result, family: str) -> set[tuple[str, str]]:
-    allowed = set(_SPOUSE_ONLY_BLOCKED)
+    allowed: set[tuple[str, str]] = set()
     if family in _WITHHOLDING_UNSTATED_FAMILIES:
         allowed |= _WITHHOLDING_DOWNSTREAM_BLOCKED
     return {

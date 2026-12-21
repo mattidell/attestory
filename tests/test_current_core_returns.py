@@ -36,21 +36,13 @@ NEEDED = P + "ctc.sch8812.part-ii-b-needed"
 SCH1_LINE26 = P + "schedule1.line26-total-adjustments"
 
 
-# A single return gives no spouse answer. The current core still evaluates the spouse's
-# effective identification answers, which block, but only a joint return's gates read them.
-SPOUSE_ONLY = {
-    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
-    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
-}
-
-
 def _run(acts: list[dict[str, object]], name: str) -> CurrentRun:
     return c.run_current_core(acts, f"demo.ccr.{name}")
 
 
 def _assert_complete(case: unittest.TestCase, run: CurrentRun) -> None:
-    """Nothing is blocked but the spouse answers a single return does not read."""
-    case.assertEqual(run.blocked_names() - SPOUSE_ONLY, set())
+    """Nothing is blocked on a complete single return."""
+    case.assertEqual(run.blocked_names(), set())
 
 
 class BaseReturn(unittest.TestCase):

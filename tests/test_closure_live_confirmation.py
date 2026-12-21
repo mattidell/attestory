@@ -37,12 +37,6 @@ pytestmark = pytest.mark.live
 Builder = Callable[[], list[dict[str, object]]]
 
 ATTACHMENT = P + "schedule1.disposition"
-# The child tax credit's and other dependents credit's spouse-TIN rules read spouse facts a
-# single return never records; they block on every such return and change no line here.
-SPOUSE_ONLY = {
-    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
-    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
-}
 
 # name -> (build the return, family, target symbol, expected answered value, rule that blocks)
 ENTRIES: dict[str, tuple[Builder, str, str, str, str]] = {
@@ -70,7 +64,7 @@ def test_unanswered_family_publishes_no_partial_amount_on_any_line(entry: str) -
     build, family, target, expected, rule = ENTRIES[entry]
     answered, unanswered = _pair(build(), family, entry)
     # Answered: a complete return, the target line publishes the hand value.
-    assert answered.blocked_names() - SPOUSE_ONLY == set()
+    assert answered.blocked_names() == set()
     assert answered.value(target) == Decimal(expected)
     # Unanswered: the target is held, and the rule that reads the subtotal says why.
     assert target not in unanswered.pubs

@@ -5,7 +5,7 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.ctc.spouse-ssn-or-itin-effective",
-  "notes": "The current explicit answer wins and no other answer is read. Otherwise a current proving answer (eic.spouse-valid-ssn-current-yes, senior-deduction.spouse-valid-ssn-current-yes, odc.spouse-tin-current-yes) settles it as 'yes'; otherwise the existing question is asked.",
+  "notes": "On a joint return, the current explicit answer wins and no other answer is read. Otherwise a current proving answer (eic.spouse-valid-ssn-current-yes, senior-deduction.spouse-valid-ssn-current-yes, odc.spouse-tin-current-yes) settles it as 'yes'; otherwise the existing question is asked. Non-joint returns are inapplicable.",
   "pins": [],
   "publishes": "tax.us.2025.ctc.spouse-ssn-or-itin-effective",
   "requires": [],
@@ -21,6 +21,11 @@
     "default": {
       "id": "neither",
       "pins": [
+        {
+          "id": "filing_status",
+          "role": "choice",
+          "version": "v1"
+        },
         {
           "id": "tax.us.2025.eic.spouse-valid-ssn-current-yes",
           "origin": "assertion",
@@ -42,6 +47,7 @@
       ],
       "reads_subject_results": [],
       "requires": [
+        "filing_status",
         "tax.us.2025.eic.spouse-valid-ssn-current-yes",
         "tax.us.2025.senior-deduction.spouse-valid-ssn-current-yes",
         "tax.us.2025.odc.spouse-tin-current-yes"
@@ -96,7 +102,22 @@
           "op": "any"
         }
       },
-      "when": true
+      "when": {
+        "cmp": "eq",
+        "left": {
+          "name": "filing_status",
+          "op": "ref"
+        },
+        "op": "categorical_compare",
+        "right": {
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "op": "category_literal",
+          "value": "married_filing_jointly"
+        }
+      }
     },
     "mode": "exclusive_presence",
     "paths": [
@@ -113,6 +134,11 @@
         "id": "answered",
         "pins": [
           {
+            "id": "filing_status",
+            "role": "choice",
+            "version": "v1"
+          },
+          {
             "id": "tax.us.2025.ctc.spouse-ssn-or-itin",
             "origin": "assertion",
             "role": "input",
@@ -121,6 +147,7 @@
         ],
         "reads_subject_results": [],
         "requires": [
+          "filing_status",
           "tax.us.2025.ctc.spouse-ssn-or-itin"
         ],
         "value": {
@@ -158,7 +185,22 @@
             }
           }
         },
-        "when": true
+        "when": {
+          "cmp": "eq",
+          "left": {
+            "name": "filing_status",
+            "op": "ref"
+          },
+          "op": "categorical_compare",
+          "right": {
+            "fact_type": {
+              "id": "tax.us.2025.filing-status",
+              "version": "v1"
+            },
+            "op": "category_literal",
+            "value": "married_filing_jointly"
+          }
+        }
       }
     ],
     "refusal": {

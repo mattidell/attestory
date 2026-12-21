@@ -29,10 +29,6 @@ OWED = P + "payments.line37-amount-owed"
 LOSSES_SUBTOTAL = P + "gambling.losses-subtotal"
 WINNINGS = P + "gambling.b1-winnings-subtotal"
 SCHEDULE_A = P + "scheduleA.disposition"
-SINGLE_BLOCKS = {
-    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
-    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
-}
 
 
 def _num(run: c.CurrentRun, symbol: str) -> str | None:
@@ -69,19 +65,19 @@ class GamblingLossesCases(unittest.TestCase):
     def test_w2g_with_no_losses_uses_the_standard_deduction(self) -> None:
         run = _run(_w2g([(6000.0, 1440.0)], []), "c0")
         _expect(self, run, l16="0", l12e="15750", agi="56000", taxable="40250", tax="4595", refund="1345")
-        self.assertEqual(run.blocked_names(), SINGLE_BLOCKS)
+        self.assertEqual(run.blocked_names(), set())
 
     def test_smaller_losses_leave_the_standard_deduction_in_place(self) -> None:
         run = _run(_w2g([(6000.0, 1440.0)], [2000.0]), "c1")
         _expect(self, run, l16="2000", l12e="15750", agi="56000", taxable="40250", tax="4595", refund="1345")
-        self.assertEqual(run.blocked_names(), SINGLE_BLOCKS)
+        self.assertEqual(run.blocked_names(), set())
         self.assertNotIn(SCHEDULE_A, run.pubs)
 
     def test_case_2_losses_alone_decide_to_itemize(self) -> None:
         acts = c.declare_no_other_line16(_w2g([(20000.0, 4800.0)], [20000.0]))
         run = _run(acts, "c2")
         _expect(self, run, l16="20000", total="20000", l12e="20000", agi="70000", taxable="50000", tax="5920", refund="3380")
-        self.assertEqual(run.blocked_names(), SINGLE_BLOCKS)
+        self.assertEqual(run.blocked_names(), set())
         self.assertTrue(run.pubs[SCHEDULE_A]["value"]["required"])
         # The same winnings without the losses stay on the standard deduction.
         base = _run(_w2g([(20000.0, 4800.0)], []), "c2.base")
@@ -91,7 +87,7 @@ class GamblingLossesCases(unittest.TestCase):
         acts = c.declare_no_other_line16(_w2g([(6000.0, 1440.0)], [2000.0], itemizer=20000.0))
         run = _run(acts, "c3")
         _expect(self, run, l16="2000", total="22000", l12e="22000", taxable="34000", tax="3845", refund="2095")
-        self.assertEqual(run.blocked_names(), SINGLE_BLOCKS)
+        self.assertEqual(run.blocked_names(), set())
         value = run.pubs[SCHEDULE_A]["value"]
         self.assertTrue(value["required"])
         self.assertEqual(Decimal(str(value["triggers"][0]["value"])), 6250)
@@ -103,7 +99,7 @@ class GamblingLossesCases(unittest.TestCase):
             acts = c.declare_no_other_line16(_w2g([(6000.0, 1440.0)], losses, itemizer=20000.0))
             run = _run(acts, f"c4.{len(losses)}")
             _expect(self, run, l16="6000", total="26000", l12e="26000", taxable="30000", tax="3365", refund="2575")
-            self.assertEqual(run.blocked_names(), SINGLE_BLOCKS)
+            self.assertEqual(run.blocked_names(), set())
             # The part of the losses that does not count is the two published symbols' difference.
             self.assertEqual(run.value(LOSSES_SUBTOTAL) - run.value(LINE16), 3000)  # type: ignore[operator]
 
@@ -115,7 +111,7 @@ class GamblingLossesCases(unittest.TestCase):
         acts = c.declare_no_other_line16(c.add_gambling_losses(c.add_mortgage_itemizer(c.base_return(), 20000.0), [2000.0]))
         run = _run(acts, "c5")
         _expect(self, run, l16="0", total="20000", l12e="20000", taxable="30000", tax="3365", refund="1135")
-        self.assertEqual(run.blocked_names(), SINGLE_BLOCKS)
+        self.assertEqual(run.blocked_names(), set())
         std = _run(c.add_gambling_losses(c.base_return(), [2000.0]), "c5b")
         _expect(self, std, l16="0", l12e="15750", taxable="34250", tax="3875", refund="625")
 

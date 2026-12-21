@@ -218,6 +218,9 @@ def test_current_core_names_from_current_facts_once(case: str, act_lists: dict[s
                          "value": before["field_states"][index]["value"],
                          "sentences": [r["sentence"] for r in before["field_states"][index]["reasons"]]}
                   for name, index in fields.items()}
+        # Stage 2B-1c: on a childless return, Schedule 8812 line 18a stops at line 16b == 0
+        # and publishes 0, so line 20 is computed_zero (0) rather than 7,125.
+        frozen["form.sch8812.line-20"] = {"disposition": "computed_zero", "value": 0, "sentences": []}
         assert json.dumps(_states(model), sort_keys=True) == json.dumps(frozen, sort_keys=True)
         assert _section(model, "form1040.line-16")["resolved"]["value"] == 3875
         return

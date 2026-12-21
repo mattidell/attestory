@@ -44,10 +44,6 @@ LINE8A, LINE16, TOTAL, LINE12E = (P + "schedule-a.line8a", P + "schedule-a.line1
 WINNINGS = P + "gambling.b1-winnings-subtotal"
 LOSSES = P + "gambling.losses-subtotal"
 PART_8A, PART_16 = "line-8a-home-mortgage-interest", "line-16-gambling-losses"
-SPOUSE_ONLY = {
-    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
-    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
-}
 
 
 class Run:
@@ -58,9 +54,8 @@ class Run:
         return Decimal(str(self.pubs[symbol]["value"]))
 
     def blocked(self) -> set[tuple[str, str]]:
-        """Blocked rows, without the spouse-TIN rules a single return always leaves blocked."""
-        rows = {(str(r["artifact_id"]).replace(P, ""), str(r.get("code"))) for r in self.dispositions if r.get("disposition") == "blocked"}
-        return rows - SPOUSE_ONLY
+        """Blocked rows on the run."""
+        return {(str(r["artifact_id"]).replace(P, ""), str(r.get("code"))) for r in self.dispositions if r.get("disposition") == "blocked"}
 
     def disposition(self, rule_id: str) -> dict[str, Any]:
         return next(r for r in self.dispositions if r.get("artifact_id") == P + rule_id)

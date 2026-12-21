@@ -27,11 +27,8 @@ def _core() -> Any:
     return probe.h.CURRENT
 
 
-SPOUSE_ONLY = {"ctc.spouse-ssn-or-itin-effective", "odc.spouse-tin-effective"}
-
-
 def _matches(row: dict[str, Any], source: dict[str, Any]) -> None:
-    blocked = bool({str(rule).split(":", 1)[0] for rule in row.get("blocked_rules") or []} - SPOUSE_ONLY)
+    blocked = bool(row.get("blocked_rules") or [])
     assert row["credit"] == source["credit"]
     assert blocked is source["blocked"]
     assert row["asked"]["separated-spouse"] is source["ask_separated"]
