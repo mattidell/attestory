@@ -94,6 +94,20 @@ class PortabilityFixture(unittest.TestCase):
 
 
 class ByteEqualityAcrossRunners(PortabilityFixture):
+    def test_object_default_is_canonical_json(self) -> None:
+        posture = {"id": "demo.posture", "version": "v1"}
+        parameter = {"id": "demo.posture-off", "version": "v1"}
+        ctx = self.context(
+            rules=[], inputs=[], sources=[],
+            parameters={parameter["id"]: {**parameter, "values": {"overrides": [], "default": "off"}}},
+            fact_types=[{**posture, "optional_default": {"parameter": parameter}}],
+            input_bindings=[{"symbol": "demo.switch", "mode": "optional_default", "fact_type": posture}],
+        )
+        self._assert_portable(ctx)
+        finding, = run(ctx, self.schemas).publications
+        self.assertEqual(finding.finding["value"], '{"default":"off","overrides":[]}')
+        self.assertEqual(finding.finding["resolved_input"]["origin"], "declared_default")
+
     def _assert_portable(self, ctx: RunContext) -> None:
         primary = run(ctx, self.schemas)
         reference = run_reference(ctx, self.schemas)

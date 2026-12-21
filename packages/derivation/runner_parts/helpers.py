@@ -29,6 +29,8 @@ from packages.derivation.runner_parts.records import RunContext
 
 
 def _value_str(value: Any) -> str:
+    if isinstance(value, (dict, list)):
+        return canonical_json(value)
     if isinstance(value, Decimal):
         return format(value, "f")
     if isinstance(value, bool):
