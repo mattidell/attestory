@@ -1,7 +1,7 @@
 """Rendering mechanics of the saved citation-walk page, on a synthetic model.
 
 The product page receives synthetic flat and shared models. The example
-page is checked separately for the known v1 disclosure regression.
+page is checked separately for the v1 shared explanation disclosure.
 
 - shared branches expand lazily, reuse a node and focus the original;
 - links to independent reviews open only their own disclosure;
@@ -326,18 +326,8 @@ class CitationWalkPageMechanics(unittest.TestCase):
         })
 
 
-class _MissingDisclosure(AssertionError):
-    """The example's v1-specific failure, after the section itself drew."""
-
-
 @pytest.mark.skipif(dump_chrome() is None, reason="no headless Chromium available")
-@pytest.mark.parametrize("example", [
-    False,
-    pytest.param(True, marks=pytest.mark.xfail(
-        strict=True, raises=_MissingDisclosure,
-        reason="Section 5a item 10: the example skips the v1 shared explanation graph.",
-    )),
-])
+@pytest.mark.parametrize("example", [False, True])
 def test_shared_explanation_disclosure_is_available(example: bool) -> None:
     probe = """<script>(() => {
       const out = document.createElement("pre"); out.id = "demo-mechanics";
@@ -349,8 +339,7 @@ def test_shared_explanation_disclosure_is_available(example: bool) -> None:
     })();</script>"""
     observed = _observe(_shared_model(), probe=probe, example=example)
     assert observed["drawn"]
-    if not observed["available"]:
-        raise _MissingDisclosure("v1 shared explanation unavailable")
+    assert observed["available"]
 
 
 if __name__ == "__main__":

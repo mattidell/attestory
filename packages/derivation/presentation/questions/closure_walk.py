@@ -7,7 +7,6 @@ from typing import Any, Callable, Sequence
 
 from packages.derivation.presentation.questions.reasons import _constraint_meanings
 from packages.derivation.presentation.questions.roster import _RosterMembers
-from packages.derivation.presentation.questions.sale import _SaleQuestions
 from packages.derivation.presentation.questions.statement import _StatementQuestions
 from packages.derivation.presentation.walk import _WalkFrame
 from packages.derivation.shapes import has_derived_rows
@@ -18,7 +17,7 @@ class _ClosureWalk:
 
     Holds what ``_closure_question_reasons`` accumulates while walking: the
     families, fact types and sentences the walk reaches, and the roster
-    members, paired rows and sale traces it records on the way.
+    members and paired rows it records on the way.
     """
 
     def __init__(
@@ -42,7 +41,6 @@ class _ClosureWalk:
         collision_category_labels: Mapping[str, str] | None,
         statement_questions: _StatementQuestions | None,
         answer_explanations: Mapping[str, str] | None,
-        sale_questions: _SaleQuestions | None,
         labels_selection_blocks: bool,
     ) -> None:
         self.by_symbol = by_symbol
@@ -60,7 +58,6 @@ class _ClosureWalk:
         self.collision_category_labels = collision_category_labels
         self.statement_questions = statement_questions
         self.answer_explanations = answer_explanations
-        self.sale_questions = sale_questions
         self.labels_selection_blocks = labels_selection_blocks
         self.families: set[str] = set()
         self.facts: set[str] = set()
@@ -159,8 +156,6 @@ class _ClosureWalk:
         if bound in self.input_questions:
             self.add_answer_explanation(key, bound)
             self.frames[-1].facts.add(bound)
-            if self.sale_questions is not None and self.sale_questions.applies(bound) and not fixing:
-                self.frames[-1].sale_traces[bound, id(current), key] = (bound, current, key, None)
             if self.statement_questions is not None and self.statement_questions.applies(bound):
                 if current is not None and key == bound:
                     self.paired_rows[id(current)] = current
@@ -184,8 +179,6 @@ class _ClosureWalk:
             if key.startswith(fact_type + "|"):
                 self.add_answer_explanation(key, fact_type)
                 self.frames[-1].facts.add(fact_type)
-                if self.sale_questions is not None and self.sale_questions.applies(fact_type):
-                    self.frames[-1].sale_traces[fact_type, id(None), key] = (fact_type, None, key, None)
                 if self.statement_questions is not None and self.statement_questions.applies(fact_type):
                     self.frames[-1].unattributed.add(fact_type)
                 if key in self.question_target_ids.get(fact_type, set()):
@@ -300,8 +293,6 @@ class _ClosureWalk:
                     fix_ft_id = str(fix_ft["id"])
                     flag_question = sale_flag_question(fix_ft_id) if key == "BOX_1G_AMOUNT_WITHOUT_FLAG" else None
                     lookup = flag_question if flag_question in self.input_questions else fix_ft_id
-                    if self.sale_questions is not None and self.sale_questions.applies(fix_ft_id):
-                        self.frames[-1].sale_traces[fix_ft_id, id(current), key] = (fix_ft_id, current, key, declared)
                     matched_target = False
                     for member_fact_id in sorted((self.member_violation_targets or {}).get((family_id, key), ())):
                         if "|" in member_fact_id:
@@ -461,8 +452,6 @@ class _ClosureWalk:
                 frame.member_facts.add((key, keys))
             else:
                 frame.facts.add(key)
-                if self.sale_questions is not None and self.sale_questions.applies(key):
-                    frame.sale_traces[key, id(None), key] = (key, None, key, None)
                 if self.statement_questions is not None and self.statement_questions.applies(key):
                     frame.unattributed.add(key)
         return True

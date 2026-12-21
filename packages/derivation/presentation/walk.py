@@ -13,15 +13,13 @@ from packages.derivation.presentation.shared import (
 )
 from packages.kernel.findings import FindingState
 
-_SaleQuestionTrace = tuple[str, Mapping[str, Any] | None, str, Mapping[str, Any] | None]
-
 
 class _WalkFrame:
     """What one closure walk added, examined and skipped (see the walk memo)."""
 
     __slots__ = (
         "families", "facts", "fact_targets", "unbound_fact_types",
-        "extras", "answer_sentences", "member_facts", "paired", "unattributed", "examined", "hits", "sale_traces",
+        "extras", "answer_sentences", "member_facts", "paired", "unattributed", "examined", "hits",
         "selection_reasons",
     )
 
@@ -45,7 +43,6 @@ class _WalkFrame:
         # fact types also reached some other way, which stay unlabelled.
         self.paired: set[tuple[str, int]] = set()
         self.unattributed: set[str] = set()
-        self.sale_traces: dict[tuple[str, int, str], _SaleQuestionTrace] = {}
         self.selection_reasons: dict[tuple[str, str, str, str], dict[str, Any]] = {}
         self.examined: set[str] = set()
         self.hits: set[str] = set()
@@ -60,7 +57,6 @@ class _WalkFrame:
         self.member_facts |= other.member_facts
         self.paired |= other.paired
         self.unattributed |= other.unattributed
-        self.sale_traces.update(other.sale_traces)
         self.selection_reasons.update(other.selection_reasons)
         self.examined |= other.examined
         self.hits |= other.hits
