@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from packages.derivation.rule_ast import layered_symbols
 from packages.derivation.shapes import (
     eager_adjustment_requires,
     has_conditional_parts,
@@ -73,6 +74,24 @@ def _requires(state: _Run, rule: dict[str, Any]) -> list[str]:
     return list(rule["requires"])
 
 
+def _layered_upstream_producers(state: _Run, rule_id: str) -> set[str]:
+    """Every producer in the transitive dependency cone of a layered rule's symbol children."""
+    layer = state.layers[rule_id]
+    seen: set[str] = {rule_id}
+    producers: set[str] = set()
+    pending: list[str] = [child.symbol for child in layer.children if child.symbol]
+    while pending:
+        name = pending.pop()
+        for producer in state.producer_rules_by_symbol.get(name, ()):
+            pid = producer["id"]
+            if pid in seen:
+                continue
+            seen.add(pid)
+            producers.add(pid)
+            pending.extend(demand_names(state, producer))
+    return producers
+
+
 def is_eligible(state: _Run, rule: dict[str, Any]) -> bool:
     from packages.tax.pairing_consequences import (
         aggregate_supportability_eligibility,
@@ -83,6 +102,12 @@ def is_eligible(state: _Run, rule: dict[str, Any]) -> bool:
         subtotal_eligibility,
     )
 
+    if rule["id"] in state.layers:
+        # Optional helpers and their upstream producers may block or be
+        # inapplicable, so every transitive producer must settle before this
+        # node can treat any helper chain as absent.
+        if any(pid not in state.resolved for pid in _layered_upstream_producers(state, rule["id"])):
+            return False
     if is_v13_selection_rule(rule):
         return _selection_eligible(state, rule)
     if is_current_year_subtotal_rule(rule):
@@ -160,6 +185,8 @@ def demand_names(state: _Run, rule: dict[str, Any]) -> list[str]:
     """Names a demand-driven scheduler resolves before trying ``rule``."""
     if not is_v13_selection_rule(rule) or _selection_contract_failure(rule) is not None:
         names = _requires(state, rule)
+        if layer := state.layers.get(rule["id"]):
+            names.extend(layered_symbols(layer))
         if not is_attachment(rule):
             for key in ("when", "value"):
                 for member in state.parsed.cds_member_names(rule.get(key)):

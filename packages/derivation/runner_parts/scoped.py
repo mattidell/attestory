@@ -176,6 +176,8 @@ def evaluate_subject_scoped_rule(
         )
         blocked_row["missing"] = list(blocked_outcome.missing)
         blocked_row["symbol"] = blocked_outcome.symbol
+        if layer := state.layers.get(rule_id):
+            blocked_row["resolution"] = blocked_outcome.resolution or {"node": layer.node.id, "items": []}
         state.dispositions.append(blocked_row)
     state.resolved.add(rule_id)
     return result

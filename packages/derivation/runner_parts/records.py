@@ -101,6 +101,13 @@ class RunContext:
     # after the current shared answer. Empty on fixture paths that do not
     # supply the log; v2 and v3 admission does not read the field.
     authoritative_acts: tuple[Any, ...] = ()
+    # Keep keyed answers separate from collect sources. A scalar binding
+    # cannot distinguish two disagreeing rows from a wholly absent answer.
+    layered_sources: dict[str, list[SourceFact]] = field(default_factory=dict)
+    # Input symbols with current findings that marshalling left unbound
+    # (for example, disagreeing rows), so layered helpers cannot treat
+    # their absence as a genuine gap.
+    unbound_inputs: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)

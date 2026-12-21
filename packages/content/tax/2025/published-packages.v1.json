@@ -3106,6 +3106,11 @@
       "version": "v1"
     },
     {
+      "checksum": "f5ef959a6ad49f40594436dab43d13bee2d7d6566c7b4c6de26f2e2d88bff66c",
+      "id": "tax.us.2025.parameter.posture-off",
+      "version": "v1"
+    },
+    {
       "checksum": "3fab7a36d81df9eacbeb4fe4b78039d4c9ecd6c23b0f443bdf315df98b84a3ee",
       "id": "tax.us.2025.parameter.preferential-fifteen-ceiling",
       "version": "v1"
@@ -6236,6 +6241,11 @@
       "version": "v1"
     },
     {
+      "checksum": "a5c138718d8a669cb4c0397e65a8b4934b8b88f4f82e9023a49bb38a134ab950",
+      "id": "tax.us.2025.workspace-posture.vocabulary",
+      "version": "v1"
+    },
+    {
       "checksum": "d606ae4699d0d5d28a304ac4d33e1ebbe8b5eaa3a0227dc8e3456a6221cb0df5",
       "id": "tax.us.nominee-allocation.vocabulary",
       "version": "v1"
@@ -6248,7 +6258,7 @@
   ],
   "packages": [
     {
-      "checksum": "3ad813d91bdfad24fa97b4f08289dbce943e1f2a6080b7fca226a8f979c6a8ae",
+      "checksum": "c7324e342f79d1455cc20a05dd62231d3e874f9be4d8bb72b37242c38cd441a1",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

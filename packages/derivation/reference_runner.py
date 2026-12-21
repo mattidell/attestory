@@ -22,6 +22,7 @@ from typing import Any, Callable
 
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext, RunResult, _Run
+from packages.derivation.runner_parts.finalize import settle_layered_predecessor
 from packages.derivation.runner_parts.scheduling import demand_names, is_eligible
 from packages.derivation.shapes import is_attachment
 
@@ -109,6 +110,9 @@ def run_reference(
         for target in sorted(producers):
             resolve(target)
         changed = len(state.resolved) > before
+        if not changed and settle_layered_predecessor(state):
+            attempts += 1
+            changed = True
 
     state.finalize_unreached()
     return state.result()

@@ -2616,6 +2616,10 @@
     {
       "id": "tax.us.2025.citation-name.w2g-scope.no-sch1-other-income-except-w2g",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.workspace-posture.vocabulary",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -2915,6 +2919,22 @@
       },
       "mode": "required",
       "symbol": "spouse_separate_condition"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.posture.ordinary-defaults"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.posture.source-completeness",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.posture.source-completeness"
     }
   ],
   "members": [
@@ -10411,9 +10431,21 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.workspace-posture.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.posture-off",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "3ad813d91bdfad24fa97b4f08289dbce943e1f2a6080b7fca226a8f979c6a8ae",
+  "package_checksum": "c7324e342f79d1455cc20a05dd62231d3e874f9be4d8bb72b37242c38cd441a1",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

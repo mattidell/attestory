@@ -38,6 +38,11 @@ LINE_CODES = {
         "This line is waiting on missing information.",
         "Add or confirm the missing information.",
     ),
+    "LAYER_CONFLICT": (
+        "A saved answer disagrees with the details on record.",
+        "Conflicting answers affect this line.",
+        "Review the answer and its supporting details, then correct whichever is wrong.",
+    ),
     "DEPENDENCY_INVALID": (
         "A rule could not use the saved information as it stands.",
         "This line could not use the saved information as it stands.",
@@ -119,6 +124,11 @@ ATTACHMENT_CODES = {
         "Required information is missing.",
         "This attachment is waiting on missing information.",
         "Add the missing information this attachment requires.",
+    ),
+    "LAYER_CONFLICT": (
+        "A saved answer disagrees with the details on record.",
+        "Conflicting answers affect this attachment.",
+        "Review the answer and its supporting details, then correct whichever is wrong.",
     ),
     "DEPENDENCY_INVALID": (
         "A rule could not use the saved information as it stands.",

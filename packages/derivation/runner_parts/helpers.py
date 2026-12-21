@@ -29,6 +29,8 @@ from packages.derivation.runner_parts.records import RunContext
 
 
 def _value_str(value: Any) -> str:
+    if isinstance(value, (dict, list)):
+        return canonical_json(value)
     if isinstance(value, Decimal):
         return format(value, "f")
     if isinstance(value, bool):
@@ -61,6 +63,7 @@ RECORD_CODES = frozenset(
     {
         "DEPENDENCY_ABSENT",
         "DEPENDENCY_INVALID",
+        "LAYER_CONFLICT",
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED",
         "VALUE_INVALID",
@@ -260,8 +263,11 @@ def _content_id(prefix: str, payload: Any) -> str:
 
 
 def derived_finding_id(finding: Mapping[str, Any]) -> str:
-    """Content identity of a publication over its symbol, value, and pins."""
-    return _content_id("finding:derived:", {key: finding[key] for key in ("symbol", "value", "pins")})
+    """A layered publication also commits to its recorded resolution."""
+    body = {key: finding[key] for key in ("symbol", "value", "pins")}
+    if "resolution" in finding:
+        body["resolution"] = finding["resolution"]
+    return _content_id("finding:derived:", body)
 
 
 def itemized_subject_results(

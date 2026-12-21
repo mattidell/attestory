@@ -50,6 +50,7 @@ from packages.derivation.runner_parts.records import (
     RunResult as RunResult,
 )
 from packages.derivation.runner_parts.parsed import ParsedExprs
+from packages.derivation.rule_ast import Layered, parsed_rule
 from packages.derivation.runner_parts.helpers import (
     _value_str as _value_str,
     ITEMIZATION_TIE_OUT_VIOLATION as ITEMIZATION_TIE_OUT_VIOLATION,
@@ -121,6 +122,7 @@ from packages.derivation.runner_parts.publication import (
     publish_symbol_finding,
 )
 from packages.derivation.runner_parts.finalize import (
+    settle_layered_predecessor,
     _finalize_publisher,
     finalize_unreached,
 )
@@ -197,6 +199,11 @@ class _Run:
         self.ctx = ctx
         self.schemas = schemas
         self.parsed = ParsedExprs(ctx.rules)
+        self.layers: dict[str, Layered] = {}
+        self.assumed_findings: set[str] = set()
+        self.disagreed_default_symbols: dict[str, str] = {}
+        self.disagreed_default_findings: set[str] = set()
+        self.checked_publications = 0
 
         # Per-run pure indexes over the run's immutable inputs (rules,
         # input_bindings, fact_types). Shared by both runners without carrying
@@ -210,6 +217,10 @@ class _Run:
         for idx, rule in enumerate(ctx.rules):
             rule_id = rule["id"]
             rule_order[rule_id] = idx
+            if "layered" in rule:
+                layer = parsed_rule(rule).layered
+                assert layer is not None
+                self.layers[rule_id] = layer
             publishes = rule.get("publishes")
             if isinstance(publishes, str):
                 producers.setdefault(publishes, []).append(rule_id)
@@ -518,6 +529,8 @@ def _execute(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
             else:
                 state.attempt(rule)
             progress = True
+        if not progress:
+            progress = settle_layered_predecessor(state)
     state.finalize_unreached()
     return state.result()
 
