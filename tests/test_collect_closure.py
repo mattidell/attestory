@@ -341,6 +341,12 @@ def test_unclosed_interest_set_blocks_line_2b(suffix: str) -> None:
 def test_answering_the_interest_closure_adds_the_amount_to_line_2b(suffix: str) -> None:
     result = _case(P + suffix, True, "v1")
     base = _base_result("v1")
+    assert not any(P + suffix in missing for _, missing in result.unclosed()), suffix
+    if float(base.values[P + "interest.taxable-total"]) + INTEREST_GAPS[suffix] < 0:
+        # An adjustment larger than the interest is an overage: line 2b's guard publishes nothing.
+        assert not result.has("interest.taxable-total"), suffix
+        assert not any(str(r["artifact_id"]).endswith("rule.form1040-line2b") for r in result.blocked), suffix
+        return
     assert result.has("interest.taxable-total"), suffix
     assert result.value("interest.taxable-total") == float(base.values[P + "interest.taxable-total"]) + INTEREST_GAPS[suffix], suffix
 
