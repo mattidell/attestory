@@ -18,6 +18,7 @@ from packages.derivation.validation.passes_composition import (
 )
 from packages.derivation.validation.passes_constraints import check_declarative_constraints, check_output_ownership
 from packages.derivation.validation.passes_guards import check_attachment_answer_encoding, check_universe_guard
+from packages.derivation.validation.passes_layered import check_layered_rules
 from packages.derivation.validation.passes_members import check_explanation_members, check_members
 from packages.derivation.validation.passes_nominee import check_declared_nominee_contract
 from packages.derivation.validation.passes_reachability import check_inbound_reachability
@@ -56,6 +57,7 @@ PASSES: tuple[ValidationPass, ...] = (
     check_conditional_dependency_domains,
     check_category_literal_pins,
     check_field_refs,
+    check_layered_rules,
     check_output_ownership,
     check_declarative_constraints,
 )

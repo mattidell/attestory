@@ -25,6 +25,7 @@ from packages.derivation.rule_ast.nodes import (
     CountExpr,
     ExactPin,
     Expr,
+    Layered,
     LinkCountExpr,
     LinkCoverageExpr,
     Node,
@@ -204,6 +205,36 @@ def expr_facts(roots: Iterable[Expr]) -> ExprFacts:
         shared_key_count_nodes=tuple(shared),
         require_paired_nodes=tuple(paired),
     )
+
+
+def layered_symbols(layered: Layered) -> tuple[str, ...]:
+    """The symbols a layered block reads: the node, then each child in declared
+    order, then the posture. This is the order the runners demand them in."""
+    names = [layered.node.id, *(child.source for child in layered.children)]
+    if layered.standing_default is not None:
+        names.append(layered.standing_default.posture.id)
+    return tuple(names)
+
+
+def layered_fact_pins(layered: Layered) -> frozenset[ExactPin]:
+    """The fact types a layered block pins: node, fact-type children, posture."""
+    pins = {layered.node, *(child.fact_type for child in layered.children if child.fact_type is not None)}
+    if layered.standing_default is not None:
+        pins.add(layered.standing_default.posture)
+    return frozenset(pins)
+
+
+def layered_values(layered: Layered) -> frozenset[str]:
+    """Every string a layered block can publish: the node's values, the
+    default's and, for ``same``, the child's. The other combiners only test
+    a child's values."""
+    found: set[str] = {*layered.qualifies, *layered.fails}
+    if layered.combine == "same":
+        for child in layered.children:
+            found.update(value for value in (*child.qualifies, *child.fails) if isinstance(value, str))
+    if layered.standing_default is not None:
+        found.add(layered.standing_default.value)
+    return frozenset(found)
 
 
 def string_literals(root: Expr | ExactPin) -> Iterator[str]:

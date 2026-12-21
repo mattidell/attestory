@@ -15,10 +15,14 @@ from packages.derivation import marshal, package_validation as pv
 from packages.derivation.validation import expressions, walkers
 from packages.derivation.rule_ast import (
     NODE_TYPES,
+    ExactPin,
+    LayeredChild,
     ParsedAttachmentRule,
     ParsedRuleArtifact,
     RuleAstError,
+    StandingDefault,
     expr_facts,
+    layered_symbols,
     parse_attachment,
     parse_citizen,
     parse_expr,
@@ -269,6 +273,95 @@ def test_precomputed_rule_sets_match_expected() -> None:
     assert walkers._PLAIN_CASE_SUPPORTED in parsed.string_literals
 
 
+def _layered_rule(**changes: Any) -> dict[str, Any]:
+    def pin(fact_id: str) -> dict[str, str]:
+        return {"id": fact_id, "version": "v1"}
+
+    block: dict[str, Any] = {
+        "node": {"fact_type": pin("demo.node"), "qualifies": ["yes"], "fails": ["no"], "description": "Demo node."},
+        "children": [
+            {"symbol": "demo.proof", "qualifies": [1], "fails": [0], "description": "Demo proof."},
+            {"fact_type": pin("demo.child"), "qualifies": ["met"], "fails": ["unmet"], "description": "Demo child."},
+        ],
+        "combine": "all",
+        "standing_default": {"posture": pin("demo.posture"), "scope": "demo-topic", "value": "yes"},
+        "left_with_person": ["Demo judgment."],
+        **changes,
+    }
+    return {
+        "schema": "rule-artifact.v1", "id": "demo.rule.ast-layered", "version": "v1",
+        "requires": ["demo.req"], "when": {"op": "ref", "name": "demo.gate"}, "layered": block,
+    }
+
+
+def test_layered_block_parses_and_joins_the_symbol_sets() -> None:
+    raw = _layered_rule()
+    parsed = parse_rule(raw)
+    layered = parsed.layered
+    assert layered is not None and parsed.selection is None
+    assert (layered.node, layered.qualifies, layered.fails, layered.description) == (
+        ExactPin("demo.node", "v1"), ("yes",), ("no",), "Demo node.")
+    assert layered.children == (
+        LayeredChild("demo.proof", None, "demo.proof", (1,), (0,), "Demo proof."),
+        LayeredChild("demo.child", ExactPin("demo.child", "v1"), None, ("met",), ("unmet",), "Demo child."),
+    )
+    assert layered.combine == "all" and layered.left_with_person == ("Demo judgment.",)
+    assert layered.standing_default == StandingDefault(ExactPin("demo.posture", "v1"), "demo-topic", "yes")
+
+    # The node, then the children as declared, then the posture.
+    order = ["demo.node", "demo.proof", "demo.child", "demo.posture"]
+    assert list(layered_symbols(layered)) == order
+    assert list(parsed.required_symbols) == ["demo.req", "demo.gate", *order]
+    assert list(parsed.required_symbols) == marshal._rule_required_symbols(raw)
+    assert parsed.referenced_symbols == {"demo.gate", *order}
+    assert parsed.facts.ref_names == {"demo.gate"}
+    # The node publishes its own values; "all" only tests the children's.
+    assert {"yes", "no"} <= parsed.string_literals
+    assert not {"met", "unmet"} & parsed.string_literals
+
+
+def test_only_a_same_child_can_publish_its_values() -> None:
+    child = {"symbol": "demo.answer", "qualifies": ["plain-case-supported"], "fails": [], "description": "Demo."}
+    for combine, publishes in (("all", False), ("any_proves", False), ("same", True)):
+        parsed = parse_rule(_layered_rule(children=[child], combine=combine))
+        assert (walkers._PLAIN_CASE_SUPPORTED in parsed.string_literals) is publishes, combine
+
+
+def test_layered_block_without_children_or_default() -> None:
+    raw = _layered_rule(children=[])
+    raw["layered"].pop("standing_default")
+    parsed = parse_rule(raw)
+    assert parsed.layered is not None and parsed.layered.standing_default is None
+    assert parsed.required_symbols == ("demo.req", "demo.gate", "demo.node")
+
+
+def test_layered_integer_values_accept_an_integral_float() -> None:
+    child = {"symbol": "demo.proof", "qualifies": [1.0], "fails": [], "description": "Demo proof."}
+    parsed = parse_rule(_layered_rule(children=[child]))
+    assert parsed.layered is not None
+    value = parsed.layered.children[0].qualifies[0]
+    assert value == 1 and type(value) is int
+
+
+def test_malformed_layered_blocks_raise() -> None:
+    child = {"symbol": "demo.proof", "qualifies": [1], "fails": [0], "description": "Demo proof."}
+    pin = {"id": "demo.child", "version": "v1"}
+    node = _layered_rule()["layered"]["node"]
+    malformed: list[dict[str, Any]] = [
+        {"node": None}, {"node": {**node, "fact_type": "demo.node"}}, {"node": {**node, "qualifies": [1]}},
+        {"children": None}, {"children": [3]}, {"children": [{**child, "fact_type": pin}]},
+        {"children": [{key: value for key, value in child.items() if key != "symbol"}]},
+        {"children": [{**child, "qualifies": [True]}]}, {"children": [{**child, "qualifies": [0.5]}]},
+        {"children": [{**child, "description": None}]}, {"combine": None}, {"left_with_person": None},
+        {"standing_default": "yes"}, {"standing_default": {"posture": pin, "value": "yes"}},
+    ]
+    for changes in malformed:
+        with pytest.raises(RuleAstError, match="layered"):
+            parse_rule(_layered_rule(**changes))
+    with pytest.raises(RuleAstError, match="layered"):
+        parse_rule({**_layered_rule(), "layered": None})
+
+
 def test_core_rule_invariants() -> None:
     saw_arm = False
     claims = 0
@@ -276,7 +369,9 @@ def test_core_rule_invariants() -> None:
         parsed = parse_rule(raw)
         label = _label(raw)
         assert parsed.requires == tuple(raw.get("requires", [])), label
-        assert parsed.referenced_symbols == {ref.name for ref in parsed.facts.refs}, label
+        layered = layered_symbols(parsed.layered) if parsed.layered is not None else ()
+        assert (parsed.layered is not None) == ("layered" in raw), label
+        assert parsed.referenced_symbols == {ref.name for ref in parsed.facts.refs} | set(layered), label
         assert list(parsed.required_symbols) == marshal._rule_required_symbols(raw), label
         assert parsed.when_facts.ref_names | parsed.value_facts.ref_names <= parsed.referenced_symbols, label
         for root, facts in ((raw.get("when"), parsed.when_facts), (raw.get("value"), parsed.value_facts)):

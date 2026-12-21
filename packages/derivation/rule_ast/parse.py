@@ -37,6 +37,9 @@ from packages.derivation.rule_ast.nodes import (
     EnumeratePublishedExpr,
     ExactPin,
     Expr,
+    Layered,
+    LayeredChild,
+    LayeredValue,
     LinkCountExpr,
     LinkCoverageExpr,
     MaxExpr,
@@ -50,9 +53,10 @@ from packages.derivation.rule_ast.nodes import (
     RoundExpr,
     RowSource,
     SharedKeyCountExpr,
+    StandingDefault,
     SubtractExpr,
 )
-from packages.derivation.rule_ast.symbols import ExprFacts, expr_facts
+from packages.derivation.rule_ast.symbols import ExprFacts, expr_facts, layered_symbols, layered_values
 from packages.derivation.shapes import ATTACHMENT_RULE_SCHEMA, RULE_ARTIFACT_SCHEMA
 
 
@@ -324,7 +328,8 @@ class ParsedRuleArtifact:
     ``facts`` covers every expression root (``when``, ``value`` and each
     selection arm's). ``referenced_symbols``, ``source_sets`` and
     ``required_symbols`` are the three sets validation, authorization closure
-    and marshalling each recomputed.
+    and marshalling each recomputed. A ``layered`` block adds its node,
+    children and posture to ``referenced_symbols`` and ``required_symbols``.
     """
 
     raw: dict[str, Any] = field(repr=False, compare=False)
@@ -332,17 +337,20 @@ class ParsedRuleArtifact:
     when: Expr
     value: Expr
     selection: ParsedSelection | None
+    layered: Layered | None
     when_facts: ExprFacts
     value_facts: ExprFacts
     facts: ExprFacts
-    # Every ``ref`` name in any expression root.
+    # Every ``ref`` name in any expression root, and the layered block's symbols.
     referenced_symbols: frozenset[str]
     # Every source set or family an expression root or the selection block names.
     source_sets: frozenset[str]
     # ``requires`` plus every ref outside it, selection arms included, with
-    # repeats, in node-field order (the marshalling fallback's surface).
+    # repeats, in node-field order, then the layered block's symbols in demand
+    # order (the marshalling fallback's surface).
     required_symbols: tuple[str, ...]
-    # Every string the rule's expressions and selection declarations carry.
+    # Every string the rule's expressions and selection declarations carry,
+    # and every value its layered block can publish.
     string_literals: frozenset[str]
 
 
@@ -453,6 +461,82 @@ def _parse_selection(raw: Mapping[str, Any]) -> ParsedSelection:
     )
 
 
+def _layered_values(raw: Mapping[str, Any], key: str, label: str) -> tuple[LayeredValue, ...]:
+    values = raw.get(key)
+    if not isinstance(values, list):
+        raise RuleAstError(f"layered {label}: {key!r} must be a list")
+    parsed: list[LayeredValue] = []
+    for value in values:
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)  # the schema's "integer" admits 2.0
+        if isinstance(value, bool) or not isinstance(value, str | int):
+            raise RuleAstError(f"layered {label}: {key!r} must hold strings or integers")
+        parsed.append(value)
+    return tuple(parsed)
+
+
+def _layered_strings(raw: Mapping[str, Any], key: str, label: str) -> tuple[str, ...]:
+    values = _layered_values(raw, key, label)
+    if not all(isinstance(item, str) for item in values):
+        raise RuleAstError(f"layered {label}: {key!r} must be a list of strings")
+    return tuple(str(item) for item in values)
+
+
+def _layered_text(raw: Mapping[str, Any], key: str, label: str) -> str:
+    value = raw.get(key)
+    if not isinstance(value, str):
+        raise RuleAstError(f"layered {label}: {key!r} must be a string")
+    return value
+
+
+def _parse_layered_child(raw: object, index: int) -> LayeredChild:
+    label = f"child {index}"
+    if not isinstance(raw, dict) or ("fact_type" in raw) == ("symbol" in raw):
+        raise RuleAstError(f"layered {label}: declares exactly one of 'fact_type' or 'symbol'")
+    fact_type = _pin_of(raw["fact_type"], f"layered {label}: 'fact_type'") if "fact_type" in raw else None
+    symbol = _layered_text(raw, "symbol", label) if fact_type is None else None
+    return LayeredChild(
+        source=fact_type.id if fact_type is not None else str(symbol),
+        fact_type=fact_type,
+        symbol=symbol,
+        qualifies=_layered_values(raw, "qualifies", label),
+        fails=_layered_values(raw, "fails", label),
+        description=_layered_text(raw, "description", label),
+    )
+
+
+def _parse_layered(raw: object) -> Layered:
+    """A rule's ``layered`` block (Stage 2B decision 5)."""
+    if not isinstance(raw, dict):
+        raise RuleAstError("'layered' must be an object")
+    node = raw.get("node")
+    if not isinstance(node, dict):
+        raise RuleAstError("layered: 'node' must be an object")
+    children = raw.get("children")
+    if not isinstance(children, list):
+        raise RuleAstError("layered: 'children' must be a list")
+    default_raw = raw.get("standing_default")
+    standing_default = None
+    if default_raw is not None:
+        if not isinstance(default_raw, dict):
+            raise RuleAstError("layered: 'standing_default' must be an object")
+        standing_default = StandingDefault(
+            posture=_pin_of(default_raw.get("posture"), "layered standing_default: 'posture'"),
+            scope=_layered_text(default_raw, "scope", "standing_default"),
+            value=_layered_text(default_raw, "value", "standing_default"),
+        )
+    return Layered(
+        node=_pin_of(node.get("fact_type"), "layered node: 'fact_type'"),
+        qualifies=_layered_strings(node, "qualifies", "node"),
+        fails=_layered_strings(node, "fails", "node"),
+        description=_layered_text(node, "description", "node"),
+        children=tuple(_parse_layered_child(child, index) for index, child in enumerate(children)),
+        combine=_layered_text(raw, "combine", "block"),
+        standing_default=standing_default,
+        left_with_person=_layered_strings(raw, "left_with_person", "block"),
+    )
+
+
 def parse_rule(raw: dict[str, Any]) -> ParsedRuleArtifact:
     """Parse a ``rule-artifact.v1`` citizen."""
     if raw.get("schema") != RULE_ARTIFACT_SCHEMA:
@@ -460,6 +544,8 @@ def parse_rule(raw: dict[str, Any]) -> ParsedRuleArtifact:
     when, value = parse_expr(raw.get("when")), parse_expr(raw.get("value"))
     selection_raw = raw.get("selection")
     selection = _parse_selection(selection_raw) if isinstance(selection_raw, dict) else None
+    layered = _parse_layered(raw["layered"]) if "layered" in raw else None
+    layered_names = layered_symbols(layered) if layered is not None else ()
     arms = [] if selection is None else [
         *selection.paths, *([selection.default] if selection.default is not None else []),
     ]
@@ -476,21 +562,24 @@ def parse_rule(raw: dict[str, Any]) -> ParsedRuleArtifact:
         required.extend(arm.requires)
         required.extend(ref.name for ref in arm.when_facts.refs)
         required.extend(ref.name for ref in arm.value_facts.refs)
+    required.extend(layered_names)
     return ParsedRuleArtifact(
         raw=raw,
         requires=requires,
         when=when,
         value=value,
         selection=selection,
+        layered=layered,
         when_facts=when_facts,
         value_facts=value_facts,
         facts=facts,
-        referenced_symbols=facts.ref_names,
+        referenced_symbols=facts.ref_names.union(layered_names),
         source_sets=facts.source_sets | (selection.source_sets if selection else frozenset()),
         required_symbols=tuple(required),
         string_literals=facts.string_literals.union(
             *(arm.declared_strings | arm.facts.string_literals for arm in arms),
             *([selection.declared_strings] if selection else []),
+            *([layered_values(layered)] if layered else []),
         ),
     )
 

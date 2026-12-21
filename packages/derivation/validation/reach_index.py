@@ -56,7 +56,7 @@ def build_reach_index(ctx: ValidationContext) -> ReachIndex:
     citation_fact_members = (
         _citation_name_fact_members(
             ((pin["id"], pin["version"]), citizen) for pin, citizen in resolved
-        ) if exact_surface else {}
+        ) if exact_surface or any(parsed.layered is not None for parsed in ctx.parsed_rules.values()) else {}
     )
     bundles_for_fact: dict[str, set[str]] = {}
     for bundle_pin, bundle in resolved:
