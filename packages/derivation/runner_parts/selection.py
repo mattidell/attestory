@@ -20,6 +20,7 @@ from packages.derivation.derived_enumeration import (
 )
 from packages.derivation.source_authority import mapping_family_rows
 from packages.derivation.runner_parts.records import Publication
+from packages.derivation.runner_parts.pins import closure_resolution
 from packages.derivation.runner_parts.helpers import (
     _value_str,
     SELECTION_PATH_PIN_CONTRACT_INVALID,
@@ -172,12 +173,14 @@ def _attempt_declared_line2b_selection(state: _Run, rule: dict[str, Any]) -> str
     body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
     finding = {
         "schema": "derived-finding.v1",
-        "id": _content_id("finding:derived:", body),
         "symbol": symbol,
         "value": body["value"],
         "version": "v1",
         "pins": pins,
     }
+    if (resolution := closure_resolution(state, pins)) is not None:
+        finding["resolution"] = resolution
+    finding["id"] = derived_finding_id(finding)
     act = {"run_id": state.ctx.run_id, "finding": finding}
     state.schemas.validate_declared(finding)
     state.publications.append(Publication(act=act, finding=finding))
@@ -500,12 +503,14 @@ def _attempt_v13_selection(state: _Run, rule: dict[str, Any]) -> str:
     body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
     finding = {
         "schema": f"derived-finding.{schema_ver}",
-        "id": derived_finding_id(body),
         "symbol": symbol,
         "value": body["value"],
         "version": schema_ver,
         "pins": pins,
     }
+    if (resolution := closure_resolution(state, pins)) is not None:
+        finding["resolution"] = resolution
+    finding["id"] = derived_finding_id(finding)
     act = {"run_id": state.ctx.run_id, "finding": finding}
     state.schemas.validate_declared(finding)
     state.publications.append(Publication(act=act, finding=finding))

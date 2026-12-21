@@ -25,6 +25,9 @@ from typing import Any, Collection, Mapping, Sequence
 from packages.derivation.shapes import is_group_mapping
 
 
+SOURCE_COMPLETENESS_POSTURE = "tax.us.2025.posture.source-completeness"
+
+
 class SourceAuthorityError(Exception):
     """A mapping/declaration pair violates the ratified authority contract."""
 
@@ -222,6 +225,10 @@ class ClosureAdmission:
     decision 5): the exact mapping version, the declaration it honors, and
     the exact current closure finding. The horizon identity travels inside
     the closure finding's fact key.
+
+    A posture admission carries the posture finding as its closure finding.
+    No closure fact keys its horizon, so the run records the horizon it saw
+    (``None`` when the family has none) with the fact type that would answer.
     """
 
     family_id: str
@@ -229,8 +236,57 @@ class ClosureAdmission:
     mapping_version: str
     declaration_id: str
     declaration_version: str
-    horizon_id: str
+    horizon_id: str | None
     closure_finding_id: str
+    closure_fact_type: str = ""
+    closure_horizon_key: str | None = None
+
+
+def posture_closure_admissions(
+    mappings: Sequence[Mapping[str, Any]],
+    declarations: Sequence[Mapping[str, Any]],
+    closure_findings: Sequence[ClosureFindingRecord],
+    current_horizons: Mapping[str, str],
+    *,
+    families: Collection[str],
+    posture_finding_id: str,
+) -> dict[str, ClosureAdmission]:
+    """Admit each family the source-completeness posture covers and no answer does.
+
+    ``families`` are the ones the posture is on for. Any current answer on a
+    mapping covering the family, whatever it says, keeps that answer's own
+    meaning, so the posture never overrides or contradicts it. Members do not
+    matter: ``require_closed`` asks a non-empty family the same question.
+    Call after ``resolve_closure_admissions``, which validates the pairs.
+    """
+    versions = {declaration["id"]: declaration["version"] for declaration in declarations}
+    admissions: dict[str, ClosureAdmission] = {}
+    for mapping in mappings:
+        grouped = is_group_mapping(mapping)
+        fact_type = pin_id(mapping.get("closure_fact_type"))
+        horizon_key = None if grouped else str(mapping["closure_horizon_key"])
+        for row in mapping_family_rows(mapping):
+            family_id = str(row["family"]["id"])
+            if family_id not in families:
+                continue
+            current = current_horizons.get(family_id)
+            if any(
+                record.fact_type == fact_type and (grouped or record.horizon_id == current)
+                for record in closure_findings
+            ):
+                continue
+            admissions[family_id] = ClosureAdmission(
+                family_id=family_id,
+                mapping_id=str(mapping["id"]),
+                mapping_version=str(mapping["version"]),
+                declaration_id=family_id,
+                declaration_version=str(versions[family_id]),
+                horizon_id=current,
+                closure_finding_id=posture_finding_id,
+                closure_fact_type=fact_type,
+                closure_horizon_key=horizon_key,
+            )
+    return admissions
 
 
 def families_refused_for_unreported_basis(

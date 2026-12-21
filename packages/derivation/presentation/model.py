@@ -19,7 +19,10 @@ from packages.derivation.presentation.labels import (
     _label_f1099k_box4_trace,
     _tie_breaker_decisions,
 )
-from packages.derivation.presentation.questions.closure import _closure_question_reasons
+from packages.derivation.presentation.questions.closure import (
+    _assumed_closures,
+    _closure_question_reasons,
+)
 from packages.derivation.presentation.questions.groups import (
     _expand_withholding_reasons,
     _finalize_question_references,
@@ -278,6 +281,13 @@ def _build_field_sections(
         )
         if resolved["disposition"] in _NUMERIC_DISPOSITIONS | _CATEGORICAL_DISPOSITIONS:
             _require_declared_field_citation_chain(field, row, rules_by_id, citations)
+        if row["disposition"] == "published":
+            assumed = _assumed_closures(
+                str(row["finding_id"]), publications_by_id=publications_by_id,
+                resolved_members=resolved_members,
+            )
+            if assumed:
+                resolved["assumedClosures"] = assumed
         producer = rules_by_id.get(str(row.get("artifact_id")))
         selection_attached = False
         row_question_candidates: list[dict[str, Any]] = []

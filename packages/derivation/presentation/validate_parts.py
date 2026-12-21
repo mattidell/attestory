@@ -77,6 +77,19 @@ def _validate_authorization_provenance(authorization: Any, path: str) -> None:
         raise PresentationModelError(f"{path}.admitted: expected boolean")
 
 
+def _validate_assumed_closures(resolved: Mapping[str, Any], path: str) -> None:
+    if "assumedClosures" not in resolved:
+        return
+    rows = resolved["assumedClosures"]
+    if not isinstance(rows, list) or not rows:
+        raise PresentationModelError(f"{path}.assumedClosures: expected a non-empty list")
+    for index, row in enumerate(rows):
+        rp = f"{path}.assumedClosures[{index}]"
+        _require_keys(row, frozenset({"family", "question"}), frozenset(), rp)
+        if not all(isinstance(row[key], str) and row[key] for key in ("family", "question")):
+            raise PresentationModelError(f"{rp}: expected non-empty strings")
+
+
 def _validate_resolved(resolved: Mapping[str, Any], path: str) -> None:
     if not isinstance(resolved, dict) or "disposition" not in resolved:
         raise PresentationModelError(f"{path}: missing disposition")

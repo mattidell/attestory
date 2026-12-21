@@ -120,9 +120,13 @@ def _scan_publications(run: _Run) -> None:
         run.checked_publications += 1
         fid = finding["id"]
         pins = finding["pins"]
-        if "posture" in finding.get("resolution", {}) or any(
+        resolution = finding.get("resolution", {})
+        if "posture" in resolution or any(
             pin["role"] == "input" and pin["id"] in run.assumed_findings
             for pin in pins
+        ) or any(
+            basis["family"] in run.assumed_closures
+            for basis in resolution.get("closure_basis", ())
         ):
             run.assumed_findings.add(fid)
         resolved_input = finding.get("resolved_input")

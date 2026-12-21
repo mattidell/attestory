@@ -736,6 +736,13 @@ def marshal_run_context(
     closure_records, current_horizons = marshal_closure_authority(
         state, currency, mappings
     )
+    member_types = {_fact_type_id(finding["fact_id"]) for finding in current_findings}
+    occupied_families = frozenset(
+        str(row["family"]["id"])
+        for mapping in mappings
+        for row in mapping_family_rows(mapping)
+        if pin_id(row.get("member_fact_type")) in member_types
+    )
 
     return RunContext(
         run_id=run_id,
@@ -752,6 +759,7 @@ def marshal_run_context(
         closure_mappings=mappings,
         closure_findings=list(closure_records),
         current_horizons=dict(current_horizons),
+        occupied_families=occupied_families,
         fact_types=ftypes,
         input_bindings=bindings,
         companion_presence_pairs=dict(companion_presence_pairs or {}),

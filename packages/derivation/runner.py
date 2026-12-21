@@ -40,6 +40,9 @@ from packages.derivation.shapes import (
 from packages.derivation.source_authority import (
     audit_collect_authority,
     group_member_counts,
+    SOURCE_COMPLETENESS_POSTURE,
+    ClosureAdmission,
+    posture_closure_admissions,
     resolve_closure_admissions,
 )
 from packages.derivation.runner_parts.records import (
@@ -49,7 +52,9 @@ from packages.derivation.runner_parts.records import (
     Publication as Publication,
     RunResult as RunResult,
 )
+from packages.derivation.runner_parts.layered import posture_on
 from packages.derivation.runner_parts.parsed import ParsedExprs
+from packages.derivation.validation.passes_layered import posture_scopes
 from packages.derivation.rule_ast import Layered, parsed_rule
 from packages.derivation.runner_parts.helpers import (
     _value_str as _value_str,
@@ -254,32 +259,10 @@ class _Run:
                 ft_ver = ft.get("version")
                 if isinstance(ft_ver, str):
                     self.fact_types_by_exact_key.setdefault((ft_id, ft_ver), ft)
-        # Single dispatch: the admitted family set is computed here from
-        # adopted mappings and record state; both runners share it, and no
-        # other constructor path exists (ADR-0014 decision 4).
         audit_collect_authority(
             ctx.rules, ctx.closure_mappings, ctx.family_declarations
         )
         self.refused_covered_families = _refused_covered_families(ctx)
-        recorded_admissions = resolve_closure_admissions(
-            ctx.closure_mappings,
-            ctx.family_declarations,
-            ctx.closure_findings,
-            ctx.current_horizons,
-            member_counts=group_member_counts(ctx.closure_mappings, ctx.sources),
-            acts=tuple(ctx.authoritative_acts),
-        )
-        self.admissions = {
-            family: admission for family, admission in recorded_admissions.items()
-            if family not in self.refused_covered_families
-        }
-        self.recorded_column_admissions = {
-            family: recorded_admissions[family]
-            for rule in ctx.rules
-            if (family := rule.get("recorded_column_family")) in self.refused_covered_families
-            and family in recorded_admissions
-        }
-
         self.symbol_fact_types: dict[str, str] = {}
         self.symbol_fact_versions: dict[str, str] = {}
         self.symbol_result_fact_types: dict[str, tuple[str, str]] = {}
@@ -400,6 +383,8 @@ class _Run:
                         self.symbols[symbol] = param_val
                         self.symbol_pin[symbol] = (finding_id, "v1", "input", "declared_default")
 
+        self._admit_closures(ctx)
+
         self.sources: dict[str, list[str]] = {}
         self.source_fids: dict[str, list[str]] = {}
         self._paired_source_rows: dict[str, list[PairedSourceRow]] = {}
@@ -432,6 +417,53 @@ class _Run:
         self.dispositions: list[dict[str, Any]] = []
         self.blocked: list[dict[str, Any]] = []
         self.symbol_publisher: dict[str, dict[str, Any]] = {}
+
+    def _admit_closures(self, ctx: RunContext) -> None:
+        """Single dispatch: the admitted family set is computed here from
+        adopted mappings and record state; both runners share it, and no
+        other constructor path exists (ADR-0014 decision 4). Runs after the
+        inputs are bound, because the source-completeness posture is one.
+        """
+        recorded_admissions = resolve_closure_admissions(
+            ctx.closure_mappings,
+            ctx.family_declarations,
+            ctx.closure_findings,
+            ctx.current_horizons,
+            member_counts=group_member_counts(ctx.closure_mappings, ctx.sources),
+            acts=tuple(ctx.authoritative_acts),
+        )
+        self.posture_admissions: dict[str, ClosureAdmission] = {}
+        for binding in ctx.input_bindings:
+            symbol = binding["symbol"]
+            pin = self.symbol_pin.get(symbol)
+            if (binding["fact_type"]["id"] != SOURCE_COMPLETENESS_POSTURE
+                    or pin is None or pin[3] != "assertion"):
+                continue
+            self.posture_admissions = posture_closure_admissions(
+                ctx.closure_mappings,
+                ctx.family_declarations,
+                ctx.closure_findings,
+                ctx.current_horizons,
+                families={
+                    family for family in posture_scopes(self.fact_types_by_id[SOURCE_COMPLETENESS_POSTURE]) or ()
+                    if posture_on(self.symbols[symbol], family)
+                },
+                posture_finding_id=pin[0],
+            )
+        recorded_admissions.update(self.posture_admissions)
+        # An empty family's result rests wholly on the posture, so layered
+        # rules treat it as assumed rather than as evidence.
+        self.assumed_closures = frozenset(self.posture_admissions) - ctx.occupied_families
+        self.admissions = {
+            family: admission for family, admission in recorded_admissions.items()
+            if family not in self.refused_covered_families
+        }
+        self.recorded_column_admissions = {
+            family: recorded_admissions[family]
+            for rule in ctx.rules
+            if (family := rule.get("recorded_column_family")) in self.refused_covered_families
+            and family in recorded_admissions
+        }
 
     def source_finding_version(self, finding_id: str) -> str:
         version = self.source_finding_versions.get(finding_id)

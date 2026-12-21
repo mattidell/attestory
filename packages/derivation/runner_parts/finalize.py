@@ -13,6 +13,7 @@ from packages.derivation.shapes import (
     has_declared_shape,
     is_attachment,
 )
+from packages.derivation.runner_parts.pins import closure_resolution
 from packages.derivation.runner_parts.records import (
     Publication,
 )
@@ -26,6 +27,7 @@ from packages.derivation.runner_parts.helpers import (
     _selection_contract_failure,
     _activity_members,
     _content_id,
+    derived_finding_id,
 )
 from packages.derivation.runner_parts.selection import (
     selection_read_publishers,
@@ -290,12 +292,14 @@ def finalize_unreached(state: _Run, *, only: dict[str, Any] | None = None) -> No
         body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
         finding = {
             "schema": f"derived-finding.{schema_ver}",
-            "id": _content_id("finding:derived:", body),
             "symbol": symbol,
             "value": body["value"],
             "version": schema_ver,
             "pins": pins,
         }
+        if (resolution := closure_resolution(state, pins)) is not None:
+            finding["resolution"] = resolution
+        finding["id"] = derived_finding_id(finding)
         act = {"run_id": state.ctx.run_id, "finding": finding}
         state.schemas.validate_declared(finding)
         state.publications.append(Publication(act=act, finding=finding))

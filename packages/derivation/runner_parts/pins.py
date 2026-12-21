@@ -142,6 +142,47 @@ def dependency_pins_for_access(state: _Run, access: AccessLog) -> list[dict[str,
     return pins
 
 
+def closure_resolution(state: _Run, pins: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The posture closures a finding with these pins stood on, if any.
+
+    Adding a member or answering the closure question displaces no pinned
+    finding, so currency reads this record instead
+    (``projection.compute_derivation_currency``).
+    """
+    admissions = getattr(state, "posture_admissions", None)
+    if not admissions:
+        return None
+    named = {(pin["role"], pin["id"]) for pin in pins}
+    basis: list[dict[str, Any]] = []
+    for family_id, admission in sorted(admissions.items()):
+        if (("input", admission.closure_finding_id) not in named
+                or ("package", admission.declaration_id) not in named):
+            continue
+        row = {
+            "family": family_id,
+            "family_version": admission.declaration_version,
+            "closure_fact_type": admission.closure_fact_type,
+        }
+        if admission.horizon_id is not None:
+            row["horizon_id"] = admission.horizon_id
+        if admission.closure_horizon_key is not None:
+            row["closure_horizon_key"] = admission.closure_horizon_key
+        basis.append(row)
+    return {"closure_basis": basis} if basis else None
+
+
+def posture_pins(state: _Run, family_id: str) -> list[dict[str, Any]]:
+    """Pins for a family only the posture closed, empty for any other."""
+    admission = getattr(state, "posture_admissions", {}).get(family_id)
+    if admission is None:
+        return []
+    return [
+        {"role": "package", "id": admission.mapping_id, "version": admission.mapping_version},
+        {"role": "package", "id": admission.declaration_id, "version": admission.declaration_version},
+        {"role": "input", "id": admission.closure_finding_id, "version": "v1", "origin": "assertion"},
+    ]
+
+
 def pins_for(state: _Run, rule: dict[str, Any], access: AccessLog) -> list[dict[str, Any]]:
     pins: list[dict[str, Any]] = [
         {"role": rule["role"], "id": rule["id"], "version": rule["version"]}

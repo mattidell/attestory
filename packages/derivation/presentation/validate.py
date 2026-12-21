@@ -18,6 +18,7 @@ from packages.derivation.presentation.shared import (
     _require_keys,
 )
 from packages.derivation.presentation.topics.f1099b import _f8949_pinned_parts
+from packages.derivation.presentation.validate_parts import _validate_assumed_closures
 from packages.kernel.facts import fact_id_for
 
 
@@ -36,6 +37,7 @@ def project_presentation_v1(model: Mapping[str, Any]) -> dict[str, Any]:
                 row = dict(section)
                 resolved = dict(row["resolved"])
                 resolved.pop("questionRefs", None)
+                resolved.pop("assumedClosures", None)
                 row["resolved"] = resolved
                 projected_sections.append(row)
             result["sections"] = projected_sections
@@ -135,6 +137,12 @@ def _validate_question_groups(model: Mapping[str, Any]) -> None:
         if not isinstance(section, Mapping) or not isinstance(section.get("resolved"), Mapping):
             continue
         resolved = section["resolved"]
+        if "assumedClosures" in resolved:
+            if resolved.get("disposition") not in _NUMERIC_DISPOSITIONS | _CATEGORICAL_DISPOSITIONS:
+                raise PresentationModelError(
+                    f"$.sections[{section_index}].resolved.assumedClosures: only a published line assumes"
+                )
+            _validate_assumed_closures(resolved, f"$.sections[{section_index}].resolved")
         refs = resolved.get("questionRefs")
         if refs is None:
             continue
@@ -291,6 +299,7 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
                 row = dict(section)
                 resolved = dict(row["resolved"])
                 resolved.pop("questionRefs", None)
+                resolved.pop("assumedClosures", None)
                 row["resolved"] = resolved
                 legacy_sections.append(row)
             legacy["sections"] = legacy_sections
