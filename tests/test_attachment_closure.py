@@ -20,7 +20,6 @@ from packages.kernel.facts import fact_id_for
 from tests.test_collect_closure import (
     P,
     Result,
-    _SPOUSE_ONLY_BLOCKED,
     _adopt,
     _add_member,
     _base_return,
@@ -75,9 +74,8 @@ def _attachment_case(suffix: str, answered: bool) -> Result:
 
 
 def _unexpected_blocked(result: Result) -> set[tuple[str, str]]:
-    """Blocked rows other than the spouse-TIN rules a single return always leaves blocked."""
-    blocked = {(str(r["artifact_id"]).removeprefix(P), str(r["code"])) for r in result.blocked}
-    return blocked - set(_SPOUSE_ONLY_BLOCKED)
+    """Blocked rows on the run."""
+    return {(str(r["artifact_id"]).removeprefix(P), str(r["code"])) for r in result.blocked}
 
 
 def _parts(result: Result, symbol: str) -> dict[str, float]:

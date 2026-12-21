@@ -1,65 +1,9 @@
 {
-  "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.ctc-sch8812-line-18a",
-  "version": "v1",
-  "scope": {
-    "tax_year": 2025,
-    "jurisdiction": "US-federal",
-    "family": "individual-income-tax"
-  },
-  "role": "computation",
-  "requires": [
-    "tax.us.2025.wages.total-w2-box1",
-    "tax.us.2025.eic.no-unsupported-situations"
-  ],
-  "pins": [
-    {
-      "id": "tax.us.2025.wages.total-w2-box1",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.eic.no-unsupported-situations",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
-  "when": true,
-  "value": {
-    "op": "choose",
-    "when": {
-      "op": "categorical_compare",
-      "cmp": "eq",
-      "left": {
-        "op": "ref",
-        "name": "tax.us.2025.eic.no-unsupported-situations"
-      },
-      "right": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.eic.no-unsupported-situations",
-          "version": "v1"
-        },
-        "value": "yes"
-      }
-    },
-    "then": {
-      "op": "ref",
-      "name": "tax.us.2025.wages.total-w2-box1"
-    },
-    "else": {
-      "op": "block",
-      "code": "DEPENDENCY_INVALID"
-    }
-  },
-  "publishes": "tax.us.2025.ctc.sch8812.line-18a",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.wages.total-w2-box1",
-      "tax.us.2025.eic.no-unsupported-situations"
+      "tax.us.2025.ctc.sch8812.line-16b",
+      "tax.us.2025.ctc.sch8812.line-16a"
     ]
   },
   "citations": [
@@ -68,5 +12,109 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 18a earned income, for the class: W-2 box 1 wages. Form 2555, combat pay, Medicaid waiver and Schedule SE items are absent by the unsupported-situations answer."
+  "id": "tax.us.2025.rule.ctc-sch8812-line-18a",
+  "notes": "Line 18a earned income when Schedule 8812 Part II-A line 16b is positive (at least one qualifying child under 17 with a valid SSN): stops at line 16a == 0 (publishing 0 without reading eic.no-unsupported-situations or wages) and reads eic.no-unsupported-situations and W-2 box 1 wages only when both line 16b and line 16a are positive. Companion to rule.ctc-sch8812-line-18a-zero-16b, which handles line 16b == 0 without requiring line 16a.",
+  "pins": [
+    {
+      "id": "tax.us.2025.ctc.sch8812.line-16b",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ctc.sch8812.line-16a",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.ctc.sch8812.line-18a",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.line-16b",
+    "tax.us.2025.ctc.sch8812.line-16a"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "else": 0,
+    "op": "choose",
+    "then": {
+      "else": {
+        "code": "DEPENDENCY_INVALID",
+        "op": "block"
+      },
+      "op": "choose",
+      "then": {
+        "name": "tax.us.2025.wages.total-w2-box1",
+        "op": "ref"
+      },
+      "when": {
+        "args": [
+          {
+            "condition": {
+              "cmp": "gt",
+              "left": {
+                "name": "tax.us.2025.ctc.sch8812.line-16a",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 0
+            },
+            "members": [
+              {
+                "name": "tax.us.2025.eic.no-unsupported-situations",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.wages.total-w2-box1",
+                "op": "ref"
+              }
+            ],
+            "op": "conditional_dependency_set"
+          },
+          {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.eic.no-unsupported-situations",
+              "op": "ref"
+            },
+            "op": "categorical_compare",
+            "right": {
+              "fact_type": {
+                "id": "tax.us.2025.eic.no-unsupported-situations",
+                "version": "v1"
+              },
+              "op": "category_literal",
+              "value": "yes"
+            }
+          }
+        ],
+        "op": "all"
+      }
+    },
+    "when": {
+      "cmp": "gt",
+      "left": {
+        "name": "tax.us.2025.ctc.sch8812.line-16a",
+        "op": "ref"
+      },
+      "op": "compare",
+      "right": 0
+    }
+  },
+  "version": "v1",
+  "when": {
+    "cmp": "gt",
+    "left": {
+      "name": "tax.us.2025.ctc.sch8812.line-16b",
+      "op": "ref"
+    },
+    "op": "compare",
+    "right": 0
+  }
 }

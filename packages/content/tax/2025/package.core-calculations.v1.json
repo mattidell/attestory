@@ -27,6 +27,13 @@
   "conflict_semantics": [
     {
       "selected_producer": {
+        "id": "tax.us.2025.rule.ctc-sch8812-line-18a",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.ctc.sch8812.line-18a"
+    },
+    {
+      "selected_producer": {
         "id": "tax.us.2025.rule.schedule-a-total",
         "version": "v1"
       },
@@ -10398,9 +10405,15 @@
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc-sch8812-line-18a-zero-16b",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "c8e03c0ad37f4fc26e940115808f8fcbed1e8045bac7e5953d82da66fb61240f",
+  "package_checksum": "3ad813d91bdfad24fa97b4f08289dbce943e1f2a6080b7fca226a8f979c6a8ae",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

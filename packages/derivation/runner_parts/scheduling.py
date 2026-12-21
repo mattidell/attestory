@@ -159,9 +159,15 @@ def _subject_scheduling_eligible(state: _Run, rule: dict[str, Any]) -> bool:
 def demand_names(state: _Run, rule: dict[str, Any]) -> list[str]:
     """Names a demand-driven scheduler resolves before trying ``rule``."""
     if not is_v13_selection_rule(rule) or _selection_contract_failure(rule) is not None:
-        return _requires(state, rule)
+        names = _requires(state, rule)
+        if not is_attachment(rule):
+            for key in ("when", "value"):
+                for member in state.parsed.cds_member_names(rule.get(key)):
+                    if member not in names:
+                        names.append(member)
+        return names
     if not _selection_activity_decided(state, rule):
-        names: list[str] = []
+        names = []
         for path in (rule.get("selection") or {}).get("paths") or []:
             kind, members = _activity_members(path.get("activity") if isinstance(path, dict) else None)
             if kind == "derived_activity":
@@ -170,7 +176,12 @@ def demand_names(state: _Run, rule: dict[str, Any]) -> list[str]:
     plan, declaration = _selection_plan(state, rule)
     if plan == "conflict":
         return []
-    return [
+    names = [
         *_selection_requires(rule, plan, declaration),
         *(read["symbol"] for read in _declared_reads(declaration)),
     ]
+    for key in ("when", "value"):
+        for member in state.parsed.cds_member_names(declaration.get(key)):
+            if member not in names:
+                names.append(member)
+    return names

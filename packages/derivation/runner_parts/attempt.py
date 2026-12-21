@@ -209,9 +209,25 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
         state._record_blocked(rule, access, "DEPENDENCY_ABSENT", missing)
         return "blocked"
 
-    # 2. Else, if the output symbol is already published by another producer under conflict semantics
+    # 2. Evaluate guard first when it settles false, matching finalize_unreached:
+    # a mutually-exclusive-guard rule whose own guard is false is inapplicable
+    # by guard_result regardless of whether a sibling producer already published.
     symbol = rule["publishes"]
     if symbol in state.symbols:
+        guard_access = AccessLog()
+        try:
+            guard = evaluate(state.parsed.expr(rule["when"]), state.env(), guard_access)
+        except EvalBlocked:
+            guard = True
+        if not guard:
+            state.dispositions.append({
+                "artifact_id": rule_id,
+                "disposition": "inapplicable",
+                "guard_result": False,
+                "pins": state.ledger_pins_for(rule, guard_access),
+            })
+            state.resolved.add(rule_id)
+            return "inapplicable"
         winner = state.symbol_publisher.get(symbol)
         disposition_row = {
             "artifact_id": rule_id,

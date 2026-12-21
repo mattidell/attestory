@@ -462,18 +462,11 @@ STATUSES = ("single", JOINT_STATUS, "married_filing_separately", "head_of_househ
 ONE_ODC = {"demo-child-1": odc_child()}
 
 
-_SPOUSE_ONLY_BLOCKED = {
-    ("rule.odc.spouse-tin-effective", "DEPENDENCY_ABSENT"),
-    ("rule.ctc.spouse-ssn-or-itin-effective", "DEPENDENCY_ABSENT"),
-}
-
-
 class ChildAndRelativeCases(unittest.TestCase):
     def test_child_tax_credit_only_return_publishes_line_19(self) -> None:
         """Two children marked no for the other-dependent credit, with no TIN answer.
 
-        Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked apart
-        from the single-return spouse identification rules.
+        Line 19 is the child tax credit: 2,200 each, 4,400. Nothing is blocked.
         """
         kids = {
             "demo-child-1": without(ctc_child(), C_TIN),
@@ -485,7 +478,7 @@ class ChildAndRelativeCases(unittest.TestCase):
         unexpected = {
             (str(row["artifact_id"]).removeprefix("tax.us.2025."), str(row["code"]))
             for row in blocked
-        } - _SPOUSE_ONLY_BLOCKED
+        }
         self.assertEqual(unexpected, set())
         self.assertEqual(int(value(pubs, LINE19)), 4400)
         self.assertEqual(int(value(pubs, COUNT_CTC)), 2)

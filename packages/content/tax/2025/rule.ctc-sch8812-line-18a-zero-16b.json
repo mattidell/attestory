@@ -1,0 +1,46 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.ctc.sch8812.line-16b"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule8812.part-ii-a",
+      "version": "v1"
+    }
+  ],
+  "id": "tax.us.2025.rule.ctc-sch8812-line-18a-zero-16b",
+  "notes": "Schedule 8812 Part II-A line 18a when line 16b is zero (no qualifying child under 17 with a valid SSN): Part II-A line 16b stops the additional child tax credit, so line 18a publishes 0 without waiting on line 16a or reading eic.no-unsupported-situations or wages. Companion to rule.ctc-sch8812-line-18a (mutually exclusive line-16b == 0 vs line-16b > 0 guards, matching the schedule-a-total split).",
+  "pins": [
+    {
+      "id": "tax.us.2025.ctc.sch8812.line-16b",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.ctc.sch8812.line-18a",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.line-16b"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": 0,
+  "version": "v1",
+  "when": {
+    "cmp": "eq",
+    "left": {
+      "name": "tax.us.2025.ctc.sch8812.line-16b",
+      "op": "ref"
+    },
+    "op": "compare",
+    "right": 0
+  }
+}
