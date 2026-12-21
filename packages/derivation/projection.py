@@ -13,6 +13,11 @@ carry a `symbol`, not a `fact_id`, and never enter the kernel's correction-root
 detection. A stale derived value leaves current state by displacement along the
 edge, not by same-fact correction; producing its replacement is re-derivation,
 which is out of scope (decision 6).
+
+One root is derived from the record instead of an edge. A result that rests on
+the source-completeness posture cannot pin the member or closure answer that
+did not yet exist, so its recorded ``resolution.closure_basis`` is compared
+with the current horizon and current answers.
 """
 
 from __future__ import annotations
@@ -26,7 +31,7 @@ from packages.kernel.currency import (
     compute_currency,
     displacement_closure,
 )
-from packages.kernel.findings import project
+from packages.kernel.findings import FindingState, project
 from packages.kernel.schema_registry import SchemaRegistry
 
 _DEPENDENCY_ROLES = frozenset({"input", "choice"})
@@ -63,14 +68,65 @@ class DerivationCurrencyView:
     reasons: dict[str, tuple[DisplacementReason, ...]]
 
 
+def _outdated_closures(
+    kernel_currency: CurrencyView,
+    derived: dict[str, dict[str, Any]],
+    state: FindingState | None,
+) -> dict[str, DisplacementReason]:
+    """Derived findings whose posture-closed basis the record has moved past."""
+    bases = {
+        finding_id: rows
+        for finding_id, finding in derived.items()
+        if (rows := finding.get("resolution", {}).get("closure_basis"))
+    }
+    if not bases:
+        return {}
+    if state is None:
+        raise ValueError("a recorded closure basis needs the projected state to judge it")
+
+    horizons: dict[tuple[str, str], set[str]] = {}
+    for (family_id, version, _scope), horizon_id in state.horizon_state.current_by_chain.items():
+        horizons.setdefault((family_id, version), set()).add(horizon_id)
+    answers: dict[str, list[tuple[str, set[str]]]] = {}
+    for finding_id in sorted(kernel_currency.current_finding_ids):
+        if (answer := state.findings.get(finding_id)) is None:
+            continue
+        fact_type, _, bound = answer["fact_id"].partition("|")
+        answers.setdefault(fact_type, []).append((finding_id, set(bound.split(","))))
+
+    outdated: dict[str, DisplacementReason] = {}
+    for finding_id, rows in bases.items():
+        for row in rows:
+            current = horizons.get((row["family"], row["family_version"]), set())
+            seen = row.get("horizon_id")
+            if current != ({seen} if seen is not None else set()):
+                by = min(current) if current else str(seen)
+                outdated[finding_id] = DisplacementReason(kind="closure-horizon", by=by)
+                break
+            key = row.get("closure_horizon_key")
+            # A grouped mapping's answer is not keyed on a horizon.
+            explicit = next((
+                answer_id for answer_id, bindings in answers.get(row["closure_fact_type"], ())
+                if key is None or any(f"{key}={horizon_id}" in bindings for horizon_id in current)
+            ), None)
+            if explicit is not None:
+                outdated[finding_id] = DisplacementReason(kind="closure-answer", by=explicit)
+                break
+    return outdated
+
+
 def compute_derivation_currency(
     kernel_currency: CurrencyView,
     derived: dict[str, dict[str, Any]],
+    state: FindingState | None = None,
 ) -> DerivationCurrencyView:
     """Propagate the kernel's displacement into derived findings."""
     edges = derivation_edges(derived)
-    roots = set(kernel_currency.displaced_finding_ids)
+    outdated = _outdated_closures(kernel_currency, derived, state)
+    roots = set(kernel_currency.displaced_finding_ids) | set(outdated)
     closure, reasons = displacement_closure(roots, {"derivation": edges})
+    for finding_id, reason in outdated.items():
+        reasons[finding_id] = (reason, *reasons.get(finding_id, ()))
     derived_ids = set(derived)
     displaced = derived_ids & closure
     return DerivationCurrencyView(
@@ -85,6 +141,7 @@ def workspace_currency(
     registry: SchemaRegistry,
 ) -> tuple[CurrencyView, DerivationCurrencyView]:
     """Both currency views over one act log: kernel findings and derived findings."""
-    kernel_currency = compute_currency(project(acts, registry))
+    state = project(acts, registry)
+    kernel_currency = compute_currency(state)
     derived = derived_findings_from_acts(acts)
-    return kernel_currency, compute_derivation_currency(kernel_currency, derived)
+    return kernel_currency, compute_derivation_currency(kernel_currency, derived, state)

@@ -8,12 +8,14 @@ from packages.derivation.evaluator import (
     BLOCK_CLOSURE,
     AccessLog,
 )
+from packages.derivation.runner_parts.pins import closure_resolution
 from packages.derivation.runner_parts.records import (
     Publication,
 )
 from packages.derivation.runner_parts.helpers import (
     _content_id,
     _sorted_pins,
+    derived_finding_id,
 )
 
 if TYPE_CHECKING:
@@ -197,11 +199,12 @@ def _evaluate_family_validation(state: _Run, rule: dict[str, Any], access: Acces
     pins.append(declaration_pin)
 
     cf_pin = {"role": "input", "id": admission.closure_finding_id, "version": "v1"}
-    hz_pin = {"role": "input", "id": admission.horizon_id, "version": "v1"}
+    hz_pin: dict[str, Any] = {"role": "input", "id": admission.horizon_id, "version": "v1"}
     cf_pin["origin"] = "assertion"
     hz_pin["origin"] = "assertion"
     pins.append(cf_pin)
-    pins.append(hz_pin)
+    if admission.horizon_id is not None:
+        pins.append(hz_pin)
 
     # Add result pins for each successful member
     for res in member_results:
@@ -216,16 +219,14 @@ def _evaluate_family_validation(state: _Run, rule: dict[str, Any], access: Acces
     schema_ver = "v1"
     finding = {
         "schema": f"derived-finding.{schema_ver}",
-        "id": _content_id("finding:derived:", {
-            "symbol": symbol,
-            "value": "true",
-            "pins": sorted_pins,
-        }),
         "symbol": symbol,
         "value": "true",
         "version": schema_ver,
         "pins": sorted_pins,
     }
+    if (resolution := closure_resolution(state, sorted_pins)) is not None:
+        finding["resolution"] = resolution
+    finding["id"] = derived_finding_id(finding)
     state.schemas.validate_declared(finding)
     act = {"run_id": state.ctx.run_id, "finding": finding}
     state.publications.append(Publication(act=act, finding=finding))

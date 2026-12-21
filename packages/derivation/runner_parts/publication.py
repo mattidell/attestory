@@ -16,6 +16,7 @@ from packages.derivation.runner_parts.helpers import (
     derived_finding_id,
     _sorted_pins,
 )
+from packages.derivation.runner_parts.pins import closure_resolution
 
 if TYPE_CHECKING:
     from packages.derivation.runner import _Run
@@ -30,6 +31,8 @@ def make_finding(
         "schema": "derived-finding.v1", "version": "v1",
         "symbol": symbol, "value": _value_str(value), "pins": pins,
     }
+    if (closure := closure_resolution(state, pins)) is not None:
+        resolution = {**(resolution or {}), **closure}
     if resolution is not None:
         finding["resolution"] = resolution
     finding["id"] = derived_finding_id(finding)
@@ -190,12 +193,14 @@ def publish_symbol_finding(
     body = {"symbol": symbol, "value": value, "pins": sorted_pins}
     finding = {
         "schema": "derived-finding.v1",
-        "id": _content_id("finding:derived:", body),
         "symbol": symbol,
         "value": value,
         "version": "v1",
         "pins": sorted_pins,
     }
+    if (resolution := closure_resolution(state, sorted_pins)) is not None:
+        finding["resolution"] = resolution
+    finding["id"] = derived_finding_id(finding)
     state.schemas.validate_declared(finding)
     state._record_derived_publication(finding, rule_id=rule_id)
     state._append_live_source(

@@ -76,6 +76,8 @@ class RunContext:
     closure_mappings: list[dict[str, Any]] = field(default_factory=list)
     closure_findings: list[ClosureFindingRecord] = field(default_factory=list)
     current_horizons: dict[str, str] = field(default_factory=dict)
+    # Source families with at least one current member in record state.
+    occupied_families: frozenset[str] = frozenset()
     fact_types: list[dict[str, Any]] = field(default_factory=list)
     input_bindings: list[dict[str, Any]] = field(default_factory=list)
     companion_presence_pairs: dict[str, str | list[str]] = field(default_factory=dict)

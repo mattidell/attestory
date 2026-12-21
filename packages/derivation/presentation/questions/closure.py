@@ -52,6 +52,36 @@ def _declared_questions(
     return questions, input_questions, family_block_explanations
 
 
+def _assumed_closures(
+    finding_id: str,
+    *,
+    publications_by_id: Mapping[str, Mapping[str, Any]],
+    resolved_members: Sequence[Mapping[str, Any]],
+) -> list[dict[str, str]]:
+    """The closure questions a published line assumed instead of asking.
+
+    Follows the line's input pins down to every result that recorded a
+    source-completeness closure, and names each family's declared question.
+    """
+    families: set[str] = set()
+    pending, seen = [finding_id], set()
+    while pending:
+        current = pending.pop()
+        finding = publications_by_id.get(current)
+        if finding is None or current in seen:
+            continue
+        seen.add(current)
+        families.update(row["family"] for row in finding.get("resolution", {}).get("closure_basis", ()))
+        pending.extend(pin["id"] for pin in finding.get("pins", ()) if pin.get("role") == "input")
+    if not families:
+        return []
+    questions = _declared_questions(resolved_members)[0]
+    return [
+        {"family": family, "question": questions[family]}
+        for family in sorted(families) if family in questions
+    ]
+
+
 def _explained_reasons(
     walk: _ClosureWalk,
     *,

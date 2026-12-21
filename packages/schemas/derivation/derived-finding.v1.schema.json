@@ -45,42 +45,126 @@
       "additionalProperties": false
     },
     "resolution": {
-      "allOf": [
+      "anyOf": [
         {
-          "$ref": "#/$defs/resolution"
-        },
-        {
-          "required": [
-            "level"
-          ],
-          "not": {
-            "required": [
-              "conflict"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "level": {
-                "const": "shortcut"
+          "allOf": [
+            {
+              "$ref": "#/$defs/resolution"
+            },
+            {
+              "required": [
+                "level"
+              ],
+              "not": {
+                "required": [
+                  "conflict"
+                ]
               }
             },
-            "required": [
-              "level"
-            ]
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "shortcut"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "items": {
+                          "contains": {
+                            "properties": {
+                              "provenance": {
+                                "enum": [
+                                  "assumed"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "provenance"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "posture"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "granular"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "items": {
+                    "contains": {
+                      "properties": {
+                        "provenance": {
+                          "enum": [
+                            "said",
+                            "derived",
+                            "unresolved"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "provenance"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "standing_default"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "required": [
+                  "posture"
+                ],
+                "not": {
                   "properties": {
                     "items": {
                       "contains": {
                         "properties": {
                           "provenance": {
                             "enum": [
-                              "assumed"
+                              "said",
+                              "derived",
+                              "unresolved"
                             ]
                           }
                         },
@@ -93,118 +177,41 @@
                   "required": [
                     "items"
                   ]
-                },
-                {
-                  "required": [
-                    "posture"
-                  ]
                 }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "level": {
-                "const": "granular"
               }
             },
-            "required": [
-              "level"
-            ]
-          },
-          "then": {
-            "properties": {
-              "items": {
-                "contains": {
-                  "properties": {
-                    "provenance": {
-                      "enum": [
-                        "said",
-                        "derived",
-                        "unresolved"
+            {
+              "if": {
+                "properties": {
+                  "items": {
+                    "contains": {
+                      "properties": {
+                        "provenance": {
+                          "enum": [
+                            "assumed"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "provenance"
                       ]
                     }
-                  },
-                  "required": [
-                    "provenance"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "items"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "level": {
-                "const": "standing_default"
-              }
-            },
-            "required": [
-              "level"
-            ]
-          },
-          "then": {
-            "required": [
-              "posture"
-            ],
-            "not": {
-              "properties": {
-                "items": {
-                  "contains": {
-                    "properties": {
-                      "provenance": {
-                        "enum": [
-                          "said",
-                          "derived",
-                          "unresolved"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "provenance"
-                    ]
                   }
-                }
+                },
+                "required": [
+                  "items"
+                ]
               },
-              "required": [
-                "items"
-              ]
+              "then": {
+                "required": [
+                  "posture"
+                ]
+              }
             }
-          }
+          ]
         },
         {
-          "if": {
-            "properties": {
-              "items": {
-                "contains": {
-                  "properties": {
-                    "provenance": {
-                      "enum": [
-                        "assumed"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "provenance"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "items"
-            ]
-          },
-          "then": {
-            "required": [
-              "posture"
-            ]
-          }
+          "$ref": "#/$defs/closure_resolution"
         }
       ]
     }
@@ -317,6 +324,9 @@
         },
         "conflict": {
           "$ref": "#/$defs/resolution_conflict"
+        },
+        "closure_basis": {
+          "$ref": "#/$defs/closure_basis"
         }
       },
       "required": [
@@ -443,6 +453,55 @@
         "finding_id"
       ],
       "additionalProperties": false
+    },
+    "closure_resolution": {
+      "description": "The source families a result treated as complete because of the source-completeness posture, sorted by family. The horizon is the one the run saw, absent when the family had none. Currency displaces the result when a basis horizon is no longer current or an explicit closure answer covering the family becomes current.",
+      "type": "object",
+      "properties": {
+        "closure_basis": {
+          "$ref": "#/$defs/closure_basis"
+        }
+      },
+      "required": [
+        "closure_basis"
+      ],
+      "additionalProperties": false
+    },
+    "closure_basis": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "closure_fact_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "horizon_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "closure_horizon_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "family",
+          "family_version",
+          "closure_fact_type"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "allOf": [

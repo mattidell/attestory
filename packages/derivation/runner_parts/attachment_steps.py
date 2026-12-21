@@ -27,6 +27,7 @@ from packages.derivation.shapes import (
     has_exclusive_adjustment_selection,
     is_attachment,
 )
+from packages.derivation.runner_parts.pins import closure_resolution, posture_pins
 from packages.derivation.runner_parts.records import (
     Publication,
 )
@@ -534,17 +535,27 @@ def publish_attachment(
         **({"omitted_parts": omitted_parts} if has_conditional_parts(rule) else {}),
     }
     symbol = rule["publishes"]
-    pins = _sorted_pins(base_pins + itemization_pins + answer_pins + row_pins)
+    # A part omitted because its family is empty, or a derived row set, reads
+    # the family's admission without any row of its own to pin.
+    consulted = [spec["source_family"]["id"] for spec in state._derived_attachment_rows(rule)]
+    consulted += [
+        part["authority"]["source_family"]["id"] for part in rule.get("itemizations", [])
+        if part.get("applies_when") == "family_nonempty"
+    ]
+    closure_pins = [pin for family_id in consulted for pin in posture_pins(state, family_id)]
+    pins = _sorted_pins(base_pins + itemization_pins + answer_pins + row_pins + closure_pins)
     schema_ver = "v1"
     body = {"symbol": symbol, "value": value, "pins": pins}
     finding = {
         "schema": f"derived-finding.{schema_ver}",
-        "id": derived_finding_id(body),
         "symbol": symbol,
         "value": value,
         "version": schema_ver,
         "pins": pins,
     }
+    if (resolution := closure_resolution(state, pins)) is not None:
+        finding["resolution"] = resolution
+    finding["id"] = derived_finding_id(finding)
     act = {"run_id": state.ctx.run_id, "finding": finding}
     state.schemas.validate_declared(finding)
     state.publications.append(Publication(act=act, finding=finding))
