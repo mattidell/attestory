@@ -95,12 +95,48 @@ def _sale_finding(
     }
 
 
+def _validate_sale(
+    state: FindingState, registry: Any, *, fact_id: str, value: Mapping[str, Any], action: str,
+) -> None:
+    """Refuse a sale its family's declared member constraints or identity exclusivity forbid.
+
+    Recording and correcting both call this, so neither accepts what the other refuses.
+    """
+    from packages.derivation.declarative_validation import Evaluator, identity_tuple
+
+    family = SALE_FAMILIES[fact_id.partition("|")[0]]
+    declaration = _pinned_family({}, family["id"], family["version"], registry)
+    if declaration is None:
+        raise ActLogError("sale family declaration is absent")
+    violations = Evaluator().evaluate_member(declaration.get("member_constraints", []), value)
+    if violations:
+        raise ActLogError(f"{action} violates " + ", ".join(sorted({item.block_code for item in violations})))
+    for rule in declaration.get("identity_exclusivity", []):
+        other = rule["incompatible_family"]
+        counterpart = _pinned_family({}, other["id"], other["version"], registry)
+        if counterpart is None:
+            raise ActLogError("incompatible sale family declaration is absent")
+        counterpart_type = counterpart["member_predicate"]["fact_type"]
+        components = rule["components"]
+        identity = identity_tuple(fact_id=fact_id, member_value=value, components=components)
+        current_ids = compute_currency(state).current_finding_ids
+        for fid in current_ids:
+            finding = state.findings.get(fid)
+            if (finding and finding["fact_id"].partition("|")[0] == counterpart_type
+                    and identity_tuple(fact_id=finding["fact_id"], member_value=finding["value"],
+                                       components=components) == identity):
+                raise ActLogError(f"{action} violates IDENTITY_EXCLUSIVITY_COLLISION")
+
+
 def record_sale(
     log: ActLog, *, fact_type: str, identity: Sequence[tuple[str, str]], value: Mapping[str, Any],
     scope: dict[str, str], submission_id: str, actor: str, at: str, expected_revision: int,
     evidence_ids: Sequence[str] = (),
 ) -> int:
-    """Record a new or restored sale in one member transition at the current horizon."""
+    """Record a new or restored sale in one member transition at the current horizon.
+
+    Refuses what ``correct_sale`` refuses: the family's member constraints and identity exclusivity.
+    """
     if fact_type not in SALE_FAMILIES:
         raise ValueError("enter amounts on the sale object")
     contents = _current_log(log, expected_revision)
@@ -109,15 +145,21 @@ def record_sale(
     predecessor = current_horizon_id(state.horizon_state, family, scope)
     if predecessor is None:
         raise ActLogError("sale family has no current horizon in this scope")
-    finding = _sale_finding(fact_id_for(fact_type, tuple(identity)), value, submission_id, evidence_ids)
-    return log.append({
+    fact_id = fact_id_for(fact_type, tuple(identity))
+    finding = _sale_finding(fact_id, value, submission_id, evidence_ids)
+    act = {
         "schema": "act.v1", "act_id": submission_id, "kind": "member-transition",
         "actor": actor, "at": at, "committed_against": expected_revision,
         "payload": {
             "family": family, "scope": scope, "member": {"action": "assert", "finding": finding},
             "successor": {"id": f"{submission_id}.horizon", "predecessor": predecessor},
         },
-    }, expected_revision=expected_revision)
+    }
+    # Schema validation first, then the declared checks, in the order correction uses.
+    registry = companion_registry_in_force(contents.acts, log.registry)
+    apply_act(state, act, registry)
+    _validate_sale(state, registry, fact_id=fact_id, value=value, action="sale entry")
+    return log.append(act, expected_revision=expected_revision)
 
 
 def _current_sale(log: ActLog, contents: LogContents, fact_id: str) -> tuple[FindingState, dict[str, Any]]:
@@ -143,30 +185,7 @@ def _append_correction(
     }
     registry = companion_registry_in_force(contents.acts, log.registry)
     apply_act(state, act, registry)
-    from packages.derivation.declarative_validation import Evaluator, identity_tuple
-
-    family = SALE_FAMILIES[fact_id.partition("|")[0]]
-    declaration = _pinned_family({}, family["id"], family["version"], registry)
-    if declaration is None:
-        raise ActLogError("sale family declaration is absent")
-    violations = Evaluator().evaluate_member(declaration.get("member_constraints", []), value)
-    if violations:
-        raise ActLogError("sale correction violates " + ", ".join(sorted({item.block_code for item in violations})))
-    for rule in declaration.get("identity_exclusivity", []):
-        other = rule["incompatible_family"]
-        counterpart = _pinned_family({}, other["id"], other["version"], registry)
-        if counterpart is None:
-            raise ActLogError("incompatible sale family declaration is absent")
-        counterpart_type = counterpart["member_predicate"]["fact_type"]
-        components = rule["components"]
-        identity = identity_tuple(fact_id=fact_id, member_value=value, components=components)
-        current_ids = compute_currency(state).current_finding_ids
-        for fid in current_ids:
-            finding = state.findings.get(fid)
-            if (finding and finding["fact_id"].partition("|")[0] == counterpart_type
-                    and identity_tuple(fact_id=finding["fact_id"], member_value=finding["value"],
-                                       components=components) == identity):
-                raise ActLogError("sale correction violates IDENTITY_EXCLUSIVITY_COLLISION")
+    _validate_sale(state, registry, fact_id=fact_id, value=value, action="sale correction")
     return log.append(act, expected_revision=expected_revision)
 
 
