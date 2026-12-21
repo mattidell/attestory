@@ -7,6 +7,7 @@ from prepared acts. See tests/fixtures/reference_outputs/README.md.
 from __future__ import annotations
 
 import argparse
+import copy
 import concurrent.futures
 from fnmatch import fnmatchcase
 import gzip
@@ -814,6 +815,75 @@ def assemble(scratch: Path) -> None:
         path = scratch / "lists" / _scratch_name(key)
         records[key] = normalize(_load_gz(path.with_suffix(".saved.json.gz")))
     _dump_xz(RECORDS, {"format": RECORD_FORMAT, "records": records})
+
+
+def _qualified_dividends(acts: Acts) -> None:
+    """Populate dividends and zero withholding on the wages return's existing 1099-DIV statement."""
+    for box, name, amount in (
+        ("1a", "box1a-ordinary", 1000), ("1b", "box1b-qualified", 600), ("b4", "box4-withholding", 0),
+    ):
+        family = f"tax.us.2025.f1099div.{box}"
+        genesis = next(a["payload"] for a in acts if a["kind"] == "horizon-genesis"
+                       and a["payload"]["family"]["id"] == family)
+        ident = f"demo.coverage.div{box}"
+        closure = next(a for a in acts if a["kind"] == "assertion"
+                       and a["payload"]["finding"]["fact_id"].startswith(f"{family}.source-closure|"))
+        acts.remove(closure)
+        closure["payload"]["finding"]["fact_id"] = (
+            f"{family}.source-closure|family-horizon={ident}.h1,tax-year=2025")
+        acts.append({"act_id": f"{ident}.member", "kind": "member-transition", "payload": {
+            "family": genesis["family"], "scope": genesis["scope"],
+            "successor": {"id": f"{ident}.h1", "predecessor": genesis["horizon_id"]},
+            "member": {"action": "assert", "finding": {
+                "id": ident, "basis": "attested", "evidence_ids": [], "value": amount,
+                "fact_id": (f"tax.us.2025.f1099div.{name}|payer=demo.cgd.t2.payer,"
+                            "statement=demo.cgd.t2.stmt,tax-year=2025"),
+            }},
+        }})
+        acts.append(closure)
+
+
+def coverage_demos() -> dict[str, Acts]:
+    """Build the Stage 2B dividend and age/blindness returns for add."""
+    base = load_inputs()["demo/coverage/wages-120000"]
+
+    def build(*yes: str, joint: bool = False, dividends: bool = False) -> Acts:
+        person = copy.deepcopy(base)
+        acts = person["acts"]
+        answers = {a["payload"]["finding"]["fact_id"]: a["payload"]["finding"]
+                   for a in acts if a["kind"] == "assertion"}
+
+        def assert_answer(name: str, value: bool | str) -> None:
+            fact = f"tax.us.2025.{name}|tax-year=2025"
+            finding: Json = {"id": f"demo.coverage.{name}", "fact_id": fact,
+                       "value": value, "basis": "attested", "evidence_ids": []}
+            acts.append({"act_id": f"demo.coverage.{name}.assert", "kind": "assertion",
+                         "payload": {"finding": finding}})
+
+        if joint:
+            answers["tax.us.2025.filing-status|tax-year=2025"]["value"] = "married_filing_jointly"
+            for name in ("spouse-over-65", "spouse-blind"):
+                assert_answer(name, name in yes)
+        for name in yes:
+            if name.startswith("taxpayer-"):
+                answers[f"tax.us.2025.{name}|tax-year=2025"]["value"] = True
+            if name.endswith("-over-65"):
+                who = name.split("-")[0]
+                assert_answer(f"senior-deduction.{who}-valid-ssn", "yes")
+        if dividends:
+            _qualified_dividends(acts)
+        return materialize(person)
+
+    return {
+        "demo/coverage/qualified-dividends-single": build(dividends=True),
+        "demo/coverage/qualified-dividends-joint": build(joint=True, dividends=True),
+        "demo/coverage/age65-single": build("taxpayer-over-65"),
+        "demo/coverage/blind-single": build("taxpayer-blind"),
+        "demo/coverage/spouse-age65-joint": build("spouse-over-65", joint=True),
+        "demo/coverage/spouse-blind-joint": build("spouse-blind", joint=True),
+        "demo/coverage/both-age65-blind-joint": build(
+            "taxpayer-over-65", "taxpayer-blind", "spouse-over-65", "spouse-blind", joint=True),
+    }
 
 
 def add(demos: Mapping[str, Acts]) -> None:
