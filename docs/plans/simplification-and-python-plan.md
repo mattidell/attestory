@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. The owner design pause settled Stage 2B (2026-12-20); its 25 PRs are planned in §5 and not started. Stage 3 follows 2B.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. The owner design pause settled Stage 2B (2026-12-20); its 26 PRs are planned in §5 and not started. Stage 3 follows 2B.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -162,7 +162,7 @@ flowchart TD
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
 | **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI at 5,534 worker-s (−61%), with a 15.4 min median wait on 2 standard runners against the 10-min target, then moved back to 4 runners for the shorter wait (owner decision, 2026-12-20); a measured lesson for each technique (`docs/specs/performance.md`) |
-| **2B** | `[ ]` Planned (design pause settled 2026-12-20; 25 PRs in waves 2B-1 to 2B-4, not started) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 25 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
+| **2B** | `[ ]` Planned (design pause settled 2026-12-20; 26 PRs in waves 2B-1 to 2B-4, not started) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 26 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
@@ -240,6 +240,7 @@ flowchart TD
 4. **One generic assumption projector** in `packages/derivation/presentation/`, driven by the recorded resolution (`said`, `derived`, `assumed`, `left_with_person`, `conflict`, and the children available to drill into), replaces prose-only `basis` and the per-topic `basis.py` code.
 5. **Four waves:** 2B-1 clean ground (§5a items 1–6 and 8–11), 2B-2 the primitive and the projector, 2B-3 the student-loan and mortgage pilot, 2B-4 the whole-return rollout, §5a item 7 and the living docs. The stage ends ready for Stage 3.
 6. **Balanced provider rotation** across Claude, Codex, Antigravity and Grok Build, with a cross-family review on every PR and Pipeline-at-Ready on single-parent serial chains (below).
+7. **Confirm before superseding** (owner, 2026-12-20, after #436). When a new answer contradicts an explicit answer already on record at another level of the same node, the app knows it at run time. It tells the person which earlier answer the new one would supersede, and records the new answer only once the person confirms. An answer that only replaces a standing default needs no confirmation.
 
 #### Inventory at base `e6e3afa98`
 
@@ -267,7 +268,7 @@ flowchart TD
    - (d) *dependency change*: `depends_on` or `missing` changes only by names the PR retires or adds;
    - (e) *value change*: anything else, including any changed `value`, `disposition`, `code`, `guard_result`, `no_groups_selected`, `outcome`, `run` field, line or attachment.
 
-   With posture off, class (e) is allowed only for the PR's named §5a fixes and for the shortcut-against-proof conflicts of decision 5. The summary gives counts per rule for every class, and before → after values for every path in (d) and (e). The PR body carries the summary, and the reviewer reads (d) and (e) in full against the PR's list before the author runs `refresh`. A refreshed record is the new oracle, so `allowed_differences.json` stays empty at every merge. 2B-1a rewrites the README's allowlist policy to say so.
+   With posture off, class (e) is allowed only for three things: the PR's named §5a fixes; the shortcut-against-proof conflicts of decision 5; and, in 2B-3c, a mortgage local/shared disagreement whose block code moves from `DEPENDENCY_INVALID` to `LAYER_CONFLICT` with the same lines blocked. The summary gives counts per rule for every class, and before → after values for every path in (d) and (e). The PR body carries the summary, and the reviewer reads (d) and (e) in full against the PR's list before the author runs `refresh`. A refreshed record is the new oracle, so `allowed_differences.json` stays empty at every merge. 2B-1a rewrites the README's allowlist policy to say so.
 3. **Schemas and content stay editable in place through Stage 2B** (§2a: pre-1.0 flexibility holds until after 2B). How the check works: `SchemaRegistry` hashes every `*.schema.json` against its directory's `published.json`. A mismatch raises `published schema was mutated`, so every test that loads the registry fails until the entry changes. `write_manifest` adds entries for new files but refuses to republish a changed entry or drop one. `tests/test_schema_registry.py` tests those mechanisms on a temporary `demo-citizen` directory and never reads the real manifests, so it neither blocks nor checks an in-place edit. **The rule:** a 2B PR changes a `v1` schema in place, with no `v2` file and no version dispatch. Changes are additive (new optional properties, enum values or `$defs`) unless the PR says why. The PR replaces that file's single line in `published.json` with its new `shasum -a 256` and never deletes entries. A new schema file is published with `write_manifest`. Content citizens keep their `(id, version)` when edited, and `tools/republish_core.py` refreshes every checksum that depends on them. **This is a prerequisite:** 2B-1a rewrites the "Schemas" paragraph of `AGENTS.md`, invariant 6's pre-1.0 parenthetical in `docs/design-invariants.md`, and the pre-1.0 paragraph of `docs/specs/schemas-and-packages.md` to cover Stage 2B, before any PR edits a published schema or citizen. Strict additive immutability returns at 1.0.
 4. **Postures are two object-valued facts, one per return.** A new `workspace-posture.bundle.json` declares `tax.us.2025.posture.ordinary-defaults` and `tax.us.2025.posture.source-completeness`, keyed on the tax year. Each value is `{"default": "on"|"off", "overrides": [{"scope": <id>, "value": "on"|"off"}]}`, with `overrides` sorted and unique by scope, and `scope` an enum declared in the fact type: topic ids for ordinary defaults, family ids for source completeness. Both bind `optional_default` to a `posture-off` parameter, so an absent posture is visible as a declared default. 2B-2b makes an object-valued declared default publish canonical JSON (`packages/kernel/canonical.py`), never `str()`, on both runners. Every change, whether the workspace switch or one override, is a correction of that one fact. *Why one fact:* displacement spreads only along pins, and a result cannot pin the absence of an override. If an override were a separate fact, adding one would leave earlier defaulted results current. With one fact, every change displaces every result that pinned the posture. **Precedence:** an explicit answer to the item (its shortcut or a child) beats the topic or family override, which beats the posture's `default`. The per-item override is the explicit answer itself, so items need no ids of their own. The input path is `packages/tax/posture_recording.py`. A page control is not in 2B (open question 2).
 5. **The layered rule.** `rule-artifact.v1` gains `layered`, which excludes `value` and `selection`. Its fields:
@@ -293,7 +294,7 @@ flowchart TD
    | absent | undetermined | on, and `standing_default` declared | `all`: absent children take their first `qualifies` value (`assumed`) and the node qualifies. `same`: the child is assumed at `standing_default.value`. `any_proves` or no children: `standing_default.value`, with no child assumed. Level `granular` if any child is explicit, otherwise `standing_default`. Pins the posture finding |
    | absent | undetermined | off, or no `standing_default` | blocked `DEPENDENCY_ABSENT`, naming the node and the absent children |
 
-   The conflict row applies to every combiner, including `any_proves`. Today the proof-backed wrappers let an answered shortcut win and skip the proof (for example `rule.sli-scope.no-form-2555-effective.v1.json`). Under owner decision 3, an explicit answer is never silently ignored, so a shortcut "no" against a proof from another context becomes `LAYER_CONFLICT`. Each migration PR lists every corpus list where this happens as class (e) and adds a regression case for it.
+   An input path that follows decision 14 never writes the conflict row: it asks the person to confirm first. The row stays as the honest result for any record that holds both answers anyway, such as an earlier record, an import, or a path that skips the preview. The conflict row applies to every combiner, including `any_proves`. Today the proof-backed wrappers let an answered shortcut win and skip the proof (for example `rule.sli-scope.no-form-2555-effective.v1.json`). Under owner decision 3, an explicit answer is never silently ignored, so a shortcut "no" against a proof from another context becomes `LAYER_CONFLICT`. Each migration PR lists every corpus list where this happens as class (e) and adds a regression case for it.
 
    "Posture for scope" follows decision 4's precedence. For `all` and `any_proves`, validation requires `standing_default.value` to be the node's `qualifies` value.
 6. **Tier guard, in package validation (`validation/passes_layered.py`).** Validation refuses a standing default on:
@@ -334,6 +335,27 @@ flowchart TD
     - Full `pytest`, corpus `compare`/`refresh` and `perf_probe` take the shared heavy-run lock (`mkdir "$(git rev-parse --git-common-dir)/stage7-heavy-run.lock"`).
     - At most three lanes run at once per machine.
     - Performance is reported, not gated: 2B-2b records a `perf_probe.py` A/B, and each closeout records the full local suite.
+14. **Supersession preview and confirmation** (owner decision 7). Built in 2B-2e.
+    - **Preview by re-running, not by re-implementing.** `packages/derivation/supersession.py` `preview_supersession(state, package, proposed)` takes the current record, the adopted package and a staged submission: one or more proposed answers. It runs the ordinary forward runner twice, once on the record and once on the record with the submission appended. These are hypothetical runs, never published. So a contradiction that reaches a layered rule through helper symbols (for example `sli-scope.no-form-2555-effective` reading a proof built from an EIC answer) is found exactly as the run would find it. No tax logic in Python is involved beyond the shared runner.
+    - **Only conflicts the submission takes part in.** The preview selects each `LAYER_CONFLICT` in the second run that is new or changed against the first run and whose `resolution` traces, through pins, to a proposed answer. A conflict that already stood before, and does not involve the submission, is left alone and never offered.
+    - **What gets superseded.** The preview follows the opposite side of each selected conflict through pins down to asserted findings (origin `assertion`), deduplicated:
+      - A child contradicting a shortcut supersedes the shortcut.
+      - A shortcut contradicting children supersedes only the deciding children.
+      - A proposed answer contradicting a proof supersedes the asserted answers the proof was derived from.
+      - When the opposite side reaches no single retractable answer, the preview marks the conflict `not_retractable` and names the evidence: for example a statement amount, a roster member, an aggregate of several members, or a derived finding with no asserted input. The guard then refuses the submission with that evidence named, so the person changes it at its source. It never guesses which member to remove.
+    - **Preview contents.** The result is plain JSON, `supersession-preview.v1`, with:
+      - the workspace revision it was computed on;
+      - the proposed answers;
+      - for each finding to be superseded: its id, fact type, subject keys, value, level, the layered rule involved and the adopted `input-question` sentence;
+      - any `not_retractable` conflicts.
+
+      The preview is a response, never held in the workspace, and computes no tax value of its own.
+    - **Confirmation.** `packages/tax/answer_supersession.py` wraps the topic recorders, and gives plain input-question answers (such as the `f1098e.no-*` answers, which have no recorder today) a generic `record_answers_durably`.
+      - A submission with a non-empty preview is refused with a typed `SupersessionRequired` carrying the preview, unless the caller confirms with both of these: `revision=` equal to the preview's revision; and `supersede=` equal to exactly the preview's finding ids.
+      - A stale, partial or other-revision confirmation is refused in the same way, as correction authority refuses a superseded finding id.
+      - On confirmation, the recorder stages the submission exactly as it does today. It then stages one retraction (`act-finding-retracted.v1`) per superseded finding that belongs to a different fact, and commits the answers and retractions together in one `ActLog.append_batch`. Recorders already stage and then commit once (`record_f1098_statement_answers_durably` through `_commit`), and each wired recorder gains a `supersede` step before its commit. A superseded finding of the same fact is displaced by the new answer as an ordinary correction.
+      - Because the write is one batch, it commits at `append_batch`'s atomic rename. An interruption before the rename leaves the prior revision intact. An interruption after it leaves the whole supersession committed, even if the caller never sees success. Neither outcome leaves a partial supersession. If the person declines, nothing is written.
+    - **Boundaries.** The kernel stays generic: it admits contradicting answers, and the layered meaning stays in content and derivation. A standing default is never in a preview. Postures are never superseded this way.
 
 **§5a mapping:** items 1 and 2 → 2B-1b; 3 and 8 → 2B-1d; 4 → 2B-1f; 5 and 10 → 2B-1e; 6 and 9 → 2B-1c; 7 → the 2B-4 lanes, recorded in 2B-4g; 11 → 2B-1a.
 
@@ -343,7 +365,7 @@ flowchart TD
 flowchart TD
     A["2B-1a oracle + republish tools + 2B policy"] --> B["1b line 2b + QDCG"] & C["1c spouse IDs + 8812 18a"] & D["1d sale validation + 25b label"] & E["1e dead sale code + harness"] & F["1f corpus coverage"]
     B & C & D & E & F --> Z1["2B-1Z closeout"]
-    Z1 --> P2a["2B-2a contracts"] --> P2b["2B-2b layered runners + postures"] --> P2c["2B-2c source completeness"] --> P2d["2B-2d generic projector"] --> Z2["2B-2Z closeout + specs"]
+    Z1 --> P2a["2B-2a contracts"] --> P2b["2B-2b layered runners + postures"] --> P2c["2B-2c source completeness"] --> P2d["2B-2d generic projector"] --> P2e["2B-2e supersession preview + guard"] --> Z2["2B-2Z closeout + specs"]
     Z2 --> S1["3a SLI layered"] --> S2["3b SLI projector"]
     Z2 --> M1["3c mortgage layered"]
     S2 & M1 --> M2["3d mortgage projector"] --> Z3["2B-3Z closeout"]
@@ -434,6 +456,7 @@ This wave is serial because each PR builds on the contracts and records of the o
     - `derivation-record.v1`: `resolution` on a disposition and `LAYER_CONFLICT`.
     - `npe-walk.v1`: `LAYER_CONFLICT`.
     - `presentation-model.v1`: `assumptionTree`.
+    - New `supersession-preview.v1` (decision 14), with positive and negative `demo.*` instances in the contracts test.
   - **`packages/derivation/rule_ast/`** (`nodes.py`, `parse.py`, `symbols.py`): a `layered` node whose required and referenced symbols include the node, its children and the posture. Extend the parity test in `tests/derivation/test_rule_ast.py`.
   - **New `validation/passes_layered.py`**, registered in `validation/passes.py`. It enforces decision 6, the scope enum, `qualifies`/`fails` values in each child's domain, the `standing_default.value` rule, `same` having one child, and one producer per node.
   - **New `tests/derivation/test_layered_contracts.py`:** positive and negative `demo.*` citizens, one per combiner, plus a symbol child, an unresolved child value and a childless node.
@@ -484,11 +507,23 @@ This wave is serial because each PR builds on the contracts and records of the o
 - **Verify:** the new tests; `tests/test_citation_walk_page_mechanics.py`; `mypy`; full `pytest`; envelope scan.
 - **Done:** every provenance class, a conflict and a posture-closed family show on the view model. The tree holds no value the run did not publish or record. `assumptions.py` imports nothing from `presentation/topics/`.
 
+##### 2B-2e `[serial]` Supersession preview and the confirmation guard (after 2B-2d)
+- **Scope:**
+  - Decision 14: new `packages/derivation/supersession.py` (`preview_supersession`, over the forward runner) and new `packages/tax/answer_supersession.py` (`SupersessionRequired`, the confirmation check, retraction appends, `record_answers_durably`).
+  - `presentation/assumptions.py` names, on a conflict node, the answers a confirmation would supersede.
+  - **Tests:**
+    - `tests/derivation/test_supersession_preview.py` (synthetic slices): a child against a shortcut; a shortcut against deciding children only; an answer against a proof built through a helper symbol, in both directions; several proofs at once; a proof from aggregate evidence (`not_retractable`); an answer that matches; an answer that replaces only a standing default (empty preview); an unresolved child (empty preview); a pre-existing unrelated conflict (left alone); and a batch with two contradictions sharing one superseded finding (deduplicated).
+    - `tests/test_answer_supersession_live.py` (live witness): an unconfirmed contradicting answer is refused with the preview and writes nothing; a stale `supersede=` or `revision=` is refused; a confirmed answer leaves no `LAYER_CONFLICT` and the superseded finding displaced in `workspace_currency`; a confirmed batch through a batch recorder stays atomic; an injected interruption before the commit (`tests/helpers/act_log_faults.py`) leaves the log at its prior revision, and one just after the rename leaves the whole supersession current. That is checked for a single answer, a Form 1098 batch, and a supersession with several retractions, including one where the first retraction alone would end the conflict.
+- **Out of scope:** wiring topic recorders (2B-3, 2B-4); kernel admission.
+- **Verify:** the new tests; portability; `mypy`; full `pytest`; envelope scan.
+- **Done:** every case above passes, and `supersession.py` contains no rule evaluation of its own: `git grep -n "evaluation\.\|rule_ast" packages/derivation/supersession.py` shows only runner entry points.
+
 ##### 2B-2Z `[serial]` Closeout and specs
 - **Scope:**
   - `docs/specs/rule-language-and-execution.md`: rewrite "Defaults and standing assumptions" to cover layered rules, the combiners and resolution table, postures, the tier guard, `LAYER_CONFLICT` and closure under posture.
   - `docs/specs/presentation-and-explanations.md`: the assumption tree.
-  - `docs/specs/act-log-and-currency.md`: a posture is an ordinary fact; how a correction and a member change displace.
+  - `docs/specs/act-log-and-currency.md`: a posture is an ordinary fact; how a correction and a member change displace; how a confirmed supersession uses a retraction or a correction.
+  - `docs/specs/presentation-and-explanations.md` and `rule-language-and-execution.md`: the supersession preview, and when the conflict row can still appear.
   - This plan and the shard weights.
 - **Out of scope:** code; the invariants and glossary (2B-4Z).
 - **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
@@ -513,12 +548,13 @@ Content PRs (3a, 3c) keep every rule's `basis` and every presentation reader wor
     - a child `cannot-tell`: unresolved;
     - each helper with yes, no, cannot-tell and no answer, and with zero, one and two inclusions;
     - shortcut "yes": `said`;
-    - shortcut "yes" with a child "no": `LAYER_CONFLICT`;
+    - shortcut "yes" with a child "no" already on record: `LAYER_CONFLICT`;
+    - recording that child "no" through the SLI recorders while the shortcut "yes" is current: refused with a preview naming the shortcut, then confirmed, leaving the node failed and the shortcut retracted.
     - posture off: today's blocks.
 
-    Retarget the tests that name retired ids, and add one live witness for a child answer.
+    Retarget the tests that name retired ids, and add one live witness for a child answer. The SLI recorders go through `answer_supersession.py`: in `packages/tax/sli_relationship_recording.py`, `record_submission_durably`, `answer_relationship_claim_durably`, `correct_relationship_claim_durably`, `record_borrowing_answer_durably` and `correct_borrowing_answer_durably`; and `record_answers_durably` for the five `f1098e.no-*` answers and the new shortcut.
   - Republish, then refresh.
-- **Out of scope:** `presentation/topics/student_loans/` and `validation/walkers.py` (3b); the relationship-recording chain beyond the helpers it reads; mortgage.
+- **Out of scope:** `presentation/topics/student_loans/` and `validation/walkers.py` (3b); changing what the relationship-recording chain records, other than routing its recorders through the guard; mortgage.
 - **Verify:** new and retargeted tests. The corpus summary should hold only classes (a)–(d) for SLI rows. Class (e) under posture off is allowed only for decision 5's shortcut-against-proof conflicts, each list named in the PR body with a regression case. Then portability, `mypy`, full `pytest` and envelope scan.
 - **Done:** all seven states and the helper cases pass on both runners, and `git grep -n "sli-answer-status" packages/content tests` returns nothing.
 
@@ -533,7 +569,8 @@ Content PRs (3a, 3c) keep every rule's `basis` and every presentation reader wor
     - one child overridden;
     - a child unresolved;
     - the shortcut answered;
-    - the shortcut against a child, shown as a conflict.
+    - an answer against the shortcut: `correction_session.py` returns the supersession preview in its response, shows the earlier answer and its question, and records only after the person confirms;
+    - the shortcut against a child already on record, shown as a conflict.
 
     Retarget the presentation tests that import removed names.
   - Republish.
@@ -546,9 +583,9 @@ Content PRs (3a, 3c) keep every rule's `basis` and every presentation reader wor
   - **The five answers.** The five `tax.us.2025.rule.*-effective-answer.json` become layered rules per borrowing inclusion. The shortcut is the shared borrowing answer and the one child is the statement-local answer (`combine: same`). The PR names each child's source, and the ten local and shared count helpers stay where they are that source. Disagreement becomes `LAYER_CONFLICT` instead of a bare `DEPENDENCY_INVALID`.
   - **Standing defaults.** Scope `mortgage-interest`, with standing defaults only where the 2025 instructions' ordinary case supports one; the PR names each value and its source. There is none for `what-the-money-paid-for`, which is a classification.
   - **Also in scope:** `rule.f1098-scope.mortgage-statement-effective.json`. `tax.us.2025.rule.f1098-line8a.v6` keeps its `basis` until 3d. The three Form 1098 `optional_default` bindings stay (decision 9).
-  - **Tests.** New `tests/test_mortgage_layered_slice.py` through `tests/helpers/mortgage_slice.py`; retarget the mortgage tests that name retired ids; one live witness. Ledger.
+  - **Tests.** New `tests/test_mortgage_layered_slice.py` through `tests/helpers/mortgage_slice.py`; retarget the mortgage tests that name retired ids; one live witness, including a confirmed supersession. The mortgage recorders (`mortgage_borrowing_review.py` `record_mortgage_borrowing_review_answer` and `correct_mortgage_borrowing_review_answer`; `mortgage_borrowing_recording.py` `record_mortgage_borrowing_claim_durably` and `correct_mortgage_borrowing_claim_durably`; `f1098_statement_recording.py` `record_f1098_statement_answers_durably` and `correct_f1098_statement_answer_durably`) go through `answer_supersession.py`. Ledger.
   - Republish, then refresh.
-- **Out of scope:** borrowing recording; `presentation/topics/mortgage/` (3d).
+- **Out of scope:** changing what borrowing recording records, other than routing its recorders through the guard; `presentation/topics/mortgage/` (3d).
 - **Verify:** the new and retargeted tests; the corpus summary holds only classes (a)–(d) for mortgage rows, except for decision 5 conflicts, each named with a regression case (local/shared disagreement already blocks today, so a block code moving from `DEPENDENCY_INVALID` to `LAYER_CONFLICT` is one of these); portability; `mypy`; full `pytest`; envelope scan.
 - **Done:** local/shared agreement, disagreement (conflict), shortcut only, child only, and posture on and off all pass on both runners.
 
@@ -575,6 +612,7 @@ Each lane does the same work for its area:
 - It declares layered rules with standing defaults for the area's Tier 2 questions, using the classes in `rationale.json`.
 - It folds the area's `*-effective` wrappers and `*-current-yes/-no` proofs into `any_proves` symbol children. A proof is retired only when no reader remains; otherwise it is left for 4g.
 - It settles the area's share of §5a item 7. Absence questions (where `"no"` is material) are absorbed by a standing default or reworded. IRS-phrased eligibility tests keep their wording, with the reason recorded in the ledger.
+- Any recorder for the area's answers goes through `answer_supersession.py`.
 - It republishes and refreshes, with classes (a)–(d) only. Class (e) under posture off is allowed only for decision 5's shortcut-against-proof conflicts, each list named in the PR body with a regression case.
 
 The lanes share a verify, called *the wave check* below: a rule-slice grid (posture on, posture off, topic override, shortcut, and a conflict where children exist) on both runners; the retargeted tests; the corpus summary; portability; `mypy`; full `pytest`; and the envelope scan.
@@ -636,7 +674,7 @@ The lanes share a verify, called *the wave check* below: a rule-slice grid (post
 ##### 2B-4Z `[serial]` Closeout and living docs
 - **Scope:**
   - `docs/design-invariants.md`: invariant 9 covers postures, layered rules and the tier guard.
-  - `docs/glossary.md`: add posture, layered rule, shortcut, standing default, zoom-in and `LAYER_CONFLICT`; revise "Basis" and "Standing assumption".
+  - `docs/glossary.md`: add posture, layered rule, shortcut, standing default, zoom-in, `LAYER_CONFLICT` and supersession preview; revise "Basis" and "Standing assumption".
   - Final passes on the 2B-2Z specs.
   - This plan: §4 status, §5a item 7, and a measured snapshot (input questions asked before line 37 on the Stage 3 scenarios with postures off and on, rules retired, local suite and CI).
   - Shard weights.
@@ -664,6 +702,7 @@ Builders rotate across the four live providers, and every review is cross-family
 | 2B-2b | `codex` (`high`) | `claudeAgent` / `claude-opus-5-5` (`high`) | |
 | 2B-2c | `antigravity` | `codex` | |
 | 2B-2d | `claudeAgent` / `claude-sonnet-5-5` | `antigravity` | |
+| 2B-2e | `antigravity` | `codex` | |
 | 2B-2Z | `grok` | `codex` | yes |
 | 2B-3a | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
 | 2B-3b | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
@@ -679,7 +718,7 @@ Builders rotate across the four live providers, and every review is cross-family
 | 2B-4g | `antigravity` | `claudeAgent` / `claude-sonnet-5-5` | |
 | 2B-4Z | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
 
-Builders: Claude 7, Codex 7, Antigravity 5, Grok 6 (25 PRs). If a provider is out of quota, take the next row's builder and keep the reviewer cross-family.
+Builders: Claude 7, Codex 7, Antigravity 6, Grok 6 (26 PRs). If a provider is out of quota, take the next row's builder and keep the reviewer cross-family.
 
 **Baton Envelope for Stage 2B** (used only when the owner asks to chain; `docs/workflow.md`, "Autonomous multi-PR chaining"):
 - **Chain scope and stop:** Waves 2B-1 to 2B-4, stopping after 2B-4Z merges, without starting Stage 3. Stop early on any of:
@@ -688,7 +727,7 @@ Builders: Claude 7, Codex 7, Antigravity 5, Grok 6 (25 PRs). If a provider is ou
   - a portability divergence;
   - failing tests.
 - **Assigned PR:** one slot from the list above, with its builder and reviewer from the table.
-- **Pipeline-at-Ready edges** (single-parent serial): 2B-2a → 2B-2b → 2B-2c → 2B-2d, and 2B-3a → 2B-3b.
+- **Pipeline-at-Ready edges** (single-parent serial): 2B-2a → 2B-2b → 2B-2c → 2B-2d → 2B-2e, and 2B-3a → 2B-3b.
 - **Merge gates** (cut from `origin/main` after merge): the 2B-1a fan-out, the wave starts after each closeout, 2B-3d (two parents), 2B-4g (six parents), and every closeout (each imports shard weights from `main`).
 - **Closeout coordinator:** whichever lane merges last claims `mkdir "$(git rev-parse --git-common-dir)/stage-2b-<wave>-closeout.lock"`. Before launching, it confirms with `gh pr list --state merged`, `gh pr list --state open` and `git ls-remote --heads origin` that every wave PR merged and no closeout exists; otherwise it releases the lock and stops.
 - **Concurrency:** at most three lanes at once per machine, launched in the order under "Order".
@@ -699,7 +738,7 @@ Builders: Claude 7, Codex 7, Antigravity 5, Grok 6 (25 PRs). If a provider is ou
 2. **Does Stage 3 need an on-page posture control?** Recommended: no. 2B provides the recorder (`set_posture`) and prepared scenario workspaces (2B-4g), and Stage 3 shows whether a control is worth building. Adding one later is a presentation-and-entry PR on whichever line (engine or UI) the owner picks.
 3. **May an election take a standing default of "no election"?** The design pause listed elections in the rollout. However, invariant 9 and `docs/specs/rule-language-and-execution.md` say computation never chooses an elective fact, and defaulting "no" declines a benefit. Recommended: no; elections stay asked, and the tree shows them as left with the person. Allowing it later costs one validation rule, the invariant edit and a lane's content.
 
-**Exit criteria (whole stage):** no invisible default, meaning every operative standing default appears in the derivation record and in `assumptionTree` with its posture pin; posture off matches today's records apart from the changes listed above; both runners stay byte-identical; independent review confirms Tier 1, Tier 2 and Tier 3 stay separate.
+**Exit criteria (whole stage):** no invisible default, meaning every operative standing default appears in the derivation record and in `assumptionTree` with its posture pin; posture off matches today's records apart from the changes listed above; both runners stay byte-identical; every recorder that writes a layered node's facts asks for confirmation before superseding an explicit answer; independent review confirms Tier 1, Tier 2 and Tier 3 stay separate.
 
 ---
 
