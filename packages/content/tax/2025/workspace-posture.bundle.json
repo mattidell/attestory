@@ -1,0 +1,187 @@
+{
+  "schema": "bundle.v1",
+  "id": "tax.us.2025.workspace-posture.vocabulary",
+  "version": "v1",
+  "label": "Workspace postures for the 2025 return",
+  "fact_types": [
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.posture.ordinary-defaults",
+      "version": "v1",
+      "title": "Use ordinary defaults for unanswered questions",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "object",
+        "properties": {
+          "default": {
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "overrides": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "enum": [
+                    "f1098-statement",
+                    "f1099k-statement",
+                    "itemized-deductions",
+                    "mortgage-interest",
+                    "student-loan-interest"
+                  ]
+                },
+                "value": {
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                }
+              },
+              "required": [
+                "scope",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "default",
+          "overrides"
+        ],
+        "additionalProperties": false
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.posture-off",
+          "version": "v1"
+        }
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.posture.source-completeness",
+      "version": "v1",
+      "title": "Treat empty groups of source documents as complete",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "object",
+        "properties": {
+          "default": {
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "overrides": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "enum": [
+                    "tax.us.2025.f1098",
+                    "tax.us.2025.f1098e.1",
+                    "tax.us.2025.f1099b.code-b-lt",
+                    "tax.us.2025.f1099b.code-b-st",
+                    "tax.us.2025.f1099b.covered-lt",
+                    "tax.us.2025.f1099b.covered-st",
+                    "tax.us.2025.f1099b.covered-w-lt",
+                    "tax.us.2025.f1099b.covered-w-st",
+                    "tax.us.2025.f1099b.noncovered-lt",
+                    "tax.us.2025.f1099b.noncovered-st",
+                    "tax.us.2025.f1099div.12",
+                    "tax.us.2025.f1099div.1a",
+                    "tax.us.2025.f1099div.1b",
+                    "tax.us.2025.f1099div.2a",
+                    "tax.us.2025.f1099div.7",
+                    "tax.us.2025.f1099div.b4",
+                    "tax.us.2025.f1099g.1",
+                    "tax.us.2025.f1099g.b4",
+                    "tax.us.2025.f1099int.b1",
+                    "tax.us.2025.f1099int.b10",
+                    "tax.us.2025.f1099int.b3",
+                    "tax.us.2025.f1099int.b4",
+                    "tax.us.2025.f1099int.b8",
+                    "tax.us.2025.f1099k",
+                    "tax.us.2025.f1099k.b4",
+                    "tax.us.2025.f1099oid.b1",
+                    "tax.us.2025.f1099oid.b5",
+                    "tax.us.2025.f1099r.box4",
+                    "tax.us.2025.f1099r.ira-fully-taxable",
+                    "tax.us.2025.f8949.no1099b-lt",
+                    "tax.us.2025.f8949.no1099b-st",
+                    "tax.us.2025.form1065-k1.box5",
+                    "tax.us.2025.gambling.losses",
+                    "tax.us.2025.non-form-interest",
+                    "tax.us.2025.scheduleb.adjustment.abp-adjustment",
+                    "tax.us.2025.scheduleb.adjustment.nominee",
+                    "tax.us.2025.ssa1099.b6",
+                    "tax.us.2025.ssa1099.benefits",
+                    "tax.us.2025.w2",
+                    "tax.us.2025.w2-box2",
+                    "tax.us.2025.w2-box4",
+                    "tax.us.2025.w2-box6",
+                    "tax.us.2025.w2g.b1",
+                    "tax.us.2025.w2g.b4"
+                  ]
+                },
+                "value": {
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                }
+              },
+              "required": [
+                "scope",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "default",
+          "overrides"
+        ],
+        "additionalProperties": false
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.posture-off",
+          "version": "v1"
+        }
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    }
+  ]
+}
