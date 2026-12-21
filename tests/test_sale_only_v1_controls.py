@@ -5,12 +5,13 @@ log seeded with a finished v1 return and never run the coordinator:
 
 - ``record_sale`` refuses an amount entered on a companion fact type, and
   records a sale as one member transition at its family's current horizon;
-- ``correct_sale`` and ``correct_sale_field`` check the whole replacement
-  sale against its family's member constraints before anything is appended,
-  and refuse a stale revision.
+- ``record_sale``, ``correct_sale`` and ``correct_sale_field`` check the whole
+  sale against its family's member constraints and identity exclusivity before
+  anything is appended; the correcting ones also refuse a stale revision.
 
-``record_sale`` does not evaluate the member constraints itself: a recorded
-sale that breaks them is blocked by the run, not at entry.
+``record_sale`` runs the same member-constraint and identity-exclusivity
+checks as ``correct_sale`` (one shared helper), so it refuses exactly what
+``correct_sale`` refuses.
 
 The live refusal of a companion recorded beside a sale
 (``RETIRED_SALE_COMPANION``) is in
@@ -31,9 +32,12 @@ import pytest
 
 from packages.kernel.act_log import ActLog, ActLogError
 from packages.kernel.currency import compute_currency
-from packages.kernel.findings import project
+from packages.kernel.findings import FindingModelError, project
+from packages.kernel.facts import fact_id_for
+from packages.kernel.horizons import current_horizon_id
 from packages.tax.loader import retired_sale_companions
-from packages.tax.sale_recording import correct_sale, correct_sale_field, record_sale
+from packages.tax.loader import _pinned_family
+from packages.tax.sale_recording import SALE_FAMILIES, correct_sale, correct_sale_field, record_sale
 from tests import core_v1
 from tests.test_refund_or_amount_owed_track1 import _finish
 from tools import recorded_replay as rr
@@ -79,10 +83,11 @@ def _sale(entries: list[Json]) -> Json:
     return dict(sale)
 
 
-def _log(path: Path, *, seed_only: bool = False) -> ActLog:
-    """Save the finished return, or only its seed (no answers and no sale)."""
+def _log(path: Path, *, seed_only: bool = False, entries: list[Json] | None = None) -> ActLog:
+    """Save the finished return, or only its seed (no answers and no sale), or the given acts."""
     log = ActLog(path, registry())
-    entries = [act for act in acts() if not seed_only or act["kind"] in SEED_KINDS]
+    entries = entries if entries is not None else [
+        act for act in acts() if not seed_only or act["kind"] in SEED_KINDS]
     adoption, = (act for act in entries if act["kind"] == "package-adoption")
     ordered = [adoption, *(act for act in entries if act is not adoption)]
     for index, act in enumerate(ordered):
@@ -195,3 +200,133 @@ def test_correct_sale_field_checks_the_answer_in_the_whole_sale(tmp_path: Path) 
                                   actor="demo.user", at=AT, expected_revision=before.revision)
     assert revision == before.revision + 1
     assert _sale(list(log.read().acts))["value"] == {**sale["value"], "wash_disallowed": 30}
+
+
+SCOPE = {"tax-year": "2025", "subject": "demo.primary"}
+FAMILY_KINDS = [  # (harness sale kind, term) for each family that declares member constraints
+    (kind, term) for kind in ("noncovered", "no1099b", "codeb", "w") for term in ("st", "lt")
+]
+
+
+def _violation(code: str, kind: str, term: str, value: Json) -> Json:
+    """The value changed so that it breaks the member constraint ``code``."""
+    wash = "box_1g_wash_sale_disallowed_amount" if kind == "w" else "wash_disallowed"
+    changes: dict[str, Json] = {
+        "ADJUSTMENT_EXCEEDS_LOSS": {wash: 1300},
+        "CODE_W_ON_GAIN": {"proceeds": 3000},
+        "HOLDING_PERIOD_MISMATCH": {"long_term": "no" if term == "lt" else "yes"},
+        "BASIS_WAS_REPORTED": {"basis_reported_to_irs": "yes"},
+        "CODE_B_WITHOUT_CORRECTION": {"corrected_basis": value.get("basis")},
+        "BOX_1G_FLAG_WITHOUT_AMOUNT": {"box_1g_wash_sale_adjustment": "yes", wash: None},
+        "BOX_1G_AMOUNT_WITHOUT_FLAG": {"box_1g_wash_sale_adjustment": "no"},
+    }
+    return {key: item for key, item in {**value, **changes[code]}.items() if item is not None}
+
+
+def _sale_logs(path: Path, kind: str, term: str) -> tuple[ActLog, ActLog, Json]:
+    """Two seeded logs and the sale (a loss, so code W is possible): one holding it as current, for
+    ``correct_sale``, and one with only its entities introduced, for ``record_sale``."""
+    h = rr._get_harness()
+    seed = [act for act in acts() if act["kind"] in SEED_KINDS]
+    full = [dict(act) for act in h.sale(list(seed), kind, term, proceeds=1000, basis=2000, wash=20,
+                                         tag="demo.v1ctl.matrix")]
+    entities = [act for act in full[len(seed):] if act["kind"] == "entity-introduced"]
+    corrected = _log(path / "corrected", entries=full)
+    recorded = _log(path / "recorded", entries=[*seed, *entities])
+    state = project(corrected.read().acts, registry())
+    sale, = (state.findings[fid] for fid in compute_currency(state).current_finding_ids
+             if fid in state.findings and state.findings[fid]["fact_id"].partition("|")[0] in SALE_FAMILIES)
+    return corrected, recorded, dict(sale)
+
+
+def _declared_codes(fact_type: str) -> set[str]:
+    family = SALE_FAMILIES[fact_type]
+    declaration = _pinned_family({}, family["id"], family["version"], registry())
+    assert declaration is not None
+    return {constraint["block_code"] for constraint in declaration.get("member_constraints", [])}
+
+
+@pytest.mark.live  # One seeded ActLog (~300 acts) per family.
+@pytest.mark.parametrize(("kind", "term"), FAMILY_KINDS)
+def test_record_sale_refuses_what_correct_sale_refuses(tmp_path: Path, kind: str, term: str) -> None:
+    corrected, recorded, sale = _sale_logs(tmp_path, kind, term)
+    fact_type = sale["fact_id"].partition("|")[0]
+    before, seeded = corrected.read(), recorded.read()
+    codes = _declared_codes(fact_type)
+    # A new declared constraint fails here until ``_violation`` covers it.
+    assert codes and codes <= set(_VIOLATION_CODES), (fact_type, codes)
+    for code in sorted(codes):
+        value = _violation(code, kind, term, sale["value"])
+        with pytest.raises(ActLogError, match=code):
+            correct_sale(corrected, fact_id=sale["fact_id"], value=value, submission_id=f"demo.v1ctl.bad-correction.{code}",
+                         actor="demo.user", at=AT, expected_revision=before.revision)
+        with pytest.raises(ActLogError, match=code):
+            record_sale(recorded, fact_type=fact_type, identity=_identity(sale), value=value, scope=SCOPE,
+                        submission_id=f"demo.v1ctl.bad-entry.{code}", actor="demo.user", at=AT,
+                        expected_revision=seeded.revision)
+    assert corrected.read() == before and recorded.read() == seeded
+
+
+_VIOLATION_CODES = (
+    "ADJUSTMENT_EXCEEDS_LOSS", "CODE_W_ON_GAIN", "HOLDING_PERIOD_MISMATCH", "BASIS_WAS_REPORTED",
+    "CODE_B_WITHOUT_CORRECTION", "BOX_1G_FLAG_WITHOUT_AMOUNT", "BOX_1G_AMOUNT_WITHOUT_FLAG",
+)
+
+
+@pytest.mark.live  # One seeded ActLog (~300 acts).
+@pytest.mark.parametrize("change", [{"wash_disallowed": True}, {"basis": "demo-not-a-number"}], ids=["boolean", "nonnumeric"])
+def test_record_sale_refuses_a_malformed_sale_as_correct_sale_does(tmp_path: Path, change: Json) -> None:
+    corrected_log, recorded_log, sale = _sale_logs(tmp_path, "no1099b", "st")
+    before, seeded = corrected_log.read(), recorded_log.read()
+    value = {**sale["value"], **change}
+    with pytest.raises(FindingModelError) as corrected:
+        correct_sale(corrected_log, fact_id=sale["fact_id"], value=value, submission_id="demo.v1ctl.malformed-correction",
+                     actor="demo.user", at=AT, expected_revision=before.revision)
+    with pytest.raises(FindingModelError) as recorded:
+        record_sale(recorded_log, fact_type=SALE_TYPE, identity=_identity(sale), value=value, scope=SCOPE,
+                    submission_id="demo.v1ctl.malformed-entry", actor="demo.user", at=AT,
+                    expected_revision=seeded.revision)
+    assert type(recorded.value) is type(corrected.value)
+    assert corrected_log.read() == before and recorded_log.read() == seeded
+
+
+@pytest.mark.live  # Full ActLog validation on the seeded return.
+def test_record_sale_refuses_an_identity_collision_as_correct_sale_does(tmp_path: Path) -> None:
+    noncovered = P + "f1099b.noncovered-st-txn"
+    family = {"id": P + "f1099b.noncovered-st", "version": "v1"}
+    h = rr._get_harness()
+    seed = [act for act in acts() if act["kind"] in SEED_KINDS]
+    entries = [dict(act) for act in h.sale(seed, "covered", "st", proceeds=1000, basis=900, tag="demo.v1ctl.col")]
+    covered_sale = next(act["payload"]["member"]["finding"] for act in reversed(entries)
+                        if act["kind"] == "member-transition" and "member" in act["payload"]
+                        and act["payload"]["family"]["id"] == P + "f1099b.covered-st")
+    identity = _identity(covered_sale)
+    value = {"proceeds": 1000, "basis": 900, "wash_disallowed": 0,
+             "basis_reported_to_irs": "no", "long_term": "no"}
+    log = _log(tmp_path / "log", entries=entries)
+    before = log.read()
+    with pytest.raises(ActLogError, match="IDENTITY_EXCLUSIVITY_COLLISION"):
+        record_sale(log, fact_type=noncovered, identity=identity, value=value, scope=SCOPE,
+                    submission_id="demo.v1ctl.collides", actor="demo.user", at=AT,
+                    expected_revision=before.revision)
+    assert log.read() == before
+    # Put the colliding sale in the log without the check, then correct it.
+    fact_id = fact_id_for(noncovered, identity)
+    state = project(before.acts, log.registry)
+    log.append({
+        "schema": "act.v1", "act_id": "demo.v1ctl.forced", "kind": "member-transition",
+        "actor": "demo.user", "at": AT, "committed_against": before.revision,
+        "payload": {
+            "family": family, "scope": SCOPE,
+            "member": {"action": "assert", "finding": {
+                "schema": "finding.v1", "id": "demo.v1ctl.forced.sale", "fact_id": fact_id,
+                "value": value, "basis": "attested", "evidence_ids": []}},
+            "successor": {"id": "demo.v1ctl.forced.horizon",
+                          "predecessor": current_horizon_id(state.horizon_state, family, SCOPE)},
+        },
+    }, expected_revision=before.revision)
+    forced = log.read()
+    with pytest.raises(ActLogError, match="IDENTITY_EXCLUSIVITY_COLLISION"):
+        correct_sale(log, fact_id=fact_id, value=value, submission_id="demo.v1ctl.correct-collision",
+                     actor="demo.user", at=AT, expected_revision=forced.revision)
+    assert log.read() == forced

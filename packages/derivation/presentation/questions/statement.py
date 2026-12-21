@@ -316,8 +316,10 @@ class _StatementQuestions:
             fact_id = finding.get("fact_id") if isinstance(finding, Mapping) else None
             fact = facts.get(fact_id) if isinstance(fact_id, str) else None
             if fact is None:
-                # A resolved derived publication cannot be a source row in the pairing.
-                if withholding and not (pin.get("origin") == "derived" and pin_id in self._publications):
+                # A resolved derived publication cannot be a source row in the pairing. The
+                # runner pins a ref'd publication (line 25b's ``box4-amounts-ready``) with
+                # ``origin="assertion"``, so the publications map decides, not the pin's origin.
+                if withholding and pin_id not in self._publications:
                     return None
                 continue
             if withholding and fact.fact_type_id in paired_types and pin_id not in self._current_ids():
