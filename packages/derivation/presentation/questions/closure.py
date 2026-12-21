@@ -9,7 +9,6 @@ from packages.derivation.presentation.questions.closure_walk import _ClosureWalk
 from packages.derivation.presentation.questions.groups import _selection_reason_order, _statement_reasons
 from packages.derivation.presentation.questions.reasons import _missing_mentions
 from packages.derivation.presentation.questions.roster import _RosterMembers
-from packages.derivation.presentation.questions.sale import _SaleQuestions
 from packages.derivation.presentation.questions.statement import _StatementQuestions
 from packages.derivation.shapes import is_group_mapping
 
@@ -57,10 +56,8 @@ def _explained_reasons(
     walk: _ClosureWalk,
     *,
     statement_questions: _StatementQuestions | None,
-    sale_questions: _SaleQuestions | None,
     roster_members: _RosterMembers | None,
     withholding_reasons_out: dict[str, list[dict[str, Any]]] | None,
-    sale_reasons_out: dict[str, list[dict[str, Any]]] | None,
 ) -> list[dict[str, Any]]:
     """Reasons for a fully explained walk: sorted sentences, then one per roster member."""
     root = walk.root
@@ -81,16 +78,6 @@ def _explained_reasons(
         other_sentences={questions[family] for family in families} | extras,
         withholding_reasons_out=withholding_reasons_out,
     )
-    if sale_questions is not None and root.sale_traces and sale_reasons_out is not None:
-        traced_types = {trace[0] for trace in root.sale_traces.values()}
-        other_sentences = (
-            {questions[family] for family in families} | extras | set(labelled) | set(withholding_reasons_out or ())
-            | {input_questions[fact] for fact in facts - traced_types}
-            | {input_questions[fact] for fact, _ in member_facts}
-        )
-        sale_reasons_out.update(
-            sale_questions.reasons(root.sale_traces.values(), input_questions, other_sentences),
-        )
     reasons = []
     for text in sorted(sentences):
         reasons.extend(labelled.get(text) or [{"sentence": text}])
@@ -251,8 +238,6 @@ def _closure_question_reasons(
     answer_explanations: Mapping[str, str] | None = None,
     answer_sentences_out: set[str] | None = None,
     withholding_reasons_out: dict[str, list[dict[str, Any]]] | None = None,
-    sale_questions: _SaleQuestions | None = None,
-    sale_reasons_out: dict[str, list[dict[str, Any]]] | None = None,
     labels_selection_blocks: bool = False,
 ) -> list[dict[str, Any]]:
     """The declared question for every cause a blocked line waits on and a filer can answer.
@@ -328,7 +313,6 @@ def _closure_question_reasons(
         collision_category_labels=collision_category_labels,
         statement_questions=statement_questions,
         answer_explanations=answer_explanations,
-        sale_questions=sale_questions,
         labels_selection_blocks=labels_selection_blocks,
     )
     all_roots_explained = walk.reach(row, frozenset())
@@ -341,10 +325,8 @@ def _closure_question_reasons(
         reasons = _explained_reasons(
             walk,
             statement_questions=statement_questions,
-            sale_questions=sale_questions,
             roster_members=roster_members,
             withholding_reasons_out=withholding_reasons_out,
-            sale_reasons_out=sale_reasons_out,
         )
     else:
         reasons = _partial_reasons(

@@ -33,7 +33,6 @@ from packages.derivation.presentation.questions.reasons import (
     _selection_blocked_reasons,
 )
 from packages.derivation.presentation.questions.roster import _RosterMembers
-from packages.derivation.presentation.questions.sale import _SaleQuestions
 from packages.derivation.presentation.questions.statement import _StatementQuestions
 from packages.derivation.presentation.shared import (
     FIELD_SCHEMAS,
@@ -77,9 +76,8 @@ def _index_citations(
 
 def _index_publications(
     publications: Sequence[Any], *, run_id: str,
-) -> tuple[dict[str, Mapping[str, Any]], dict[str, Mapping[str, Any]], dict[str, Mapping[str, Any]]]:
+) -> tuple[dict[str, Mapping[str, Any]], dict[str, Mapping[str, Any]]]:
     publications_by_id: dict[str, Mapping[str, Any]] = {}
-    publication_act_findings: dict[str, Mapping[str, Any]] = {}
     publication_acts: dict[str, Mapping[str, Any]] = {}
     for publication in publications:
         finding = publication.finding
@@ -92,8 +90,7 @@ def _index_publications(
         act = getattr(publication, "act", None)
         if isinstance(act, Mapping) and act.get("run_id") == run_id and isinstance(act.get("finding"), Mapping):
             publication_acts[finding_id] = act
-            publication_act_findings[finding_id] = act["finding"]
-    return publications_by_id, publication_act_findings, publication_acts
+    return publications_by_id, publication_acts
 
 
 def _collect_member_violation_targets(
@@ -213,7 +210,6 @@ def _build_field_sections(
     collision_category_labels: Mapping[str, str] | None,
     roster_members: _RosterMembers,
     statement_questions: _StatementQuestions | None,
-    sale_questions: _SaleQuestions,
     labels_selection_blocks: bool,
     question_refs_by_family: Mapping[str, list[dict[str, Any]]],
     question_refs_by_fact_type: Mapping[str, list[dict[str, Any]]],
@@ -236,7 +232,6 @@ def _build_field_sections(
         row: Mapping[str, Any],
         row_question_candidates: list[dict[str, Any]],
         withholding_reasons: dict[str, list[dict[str, Any]]],
-        sale_reasons: dict[str, list[dict[str, Any]]],
         answer_sentences: set[str],
     ) -> list[dict[str, Any]]:
         closure_options: dict[str, Any] = {
@@ -244,8 +239,6 @@ def _build_field_sections(
             "by_symbol": by_symbol,
             "question_refs_out": row_question_candidates,
             "withholding_reasons_out": withholding_reasons,
-            "sale_reasons_out": sale_reasons,
-            "sale_questions": sale_questions,
             "question_refs_by_family": question_refs_by_family,
             "question_refs_by_fact_type": question_refs_by_fact_type,
             "symbol_fact_types": symbol_fact_types,
@@ -289,7 +282,6 @@ def _build_field_sections(
         selection_attached = False
         row_question_candidates: list[dict[str, Any]] = []
         withholding_reasons: dict[str, list[dict[str, Any]]] = {}
-        sale_reasons: dict[str, list[dict[str, Any]]] = {}
         answer_sentences: set[str] = set()
         if (resolved["disposition"] == "blocked" and producer is not None
                 and takes_subject_selection(producer) and "selection" in producer):
@@ -302,7 +294,7 @@ def _build_field_sections(
                 selection_attached = True
         if resolved["disposition"] == "blocked" and "reasons" not in resolved:
             closure_reasons = field_closure_reasons(
-                field, row, row_question_candidates, withholding_reasons, sale_reasons, answer_sentences,
+                field, row, row_question_candidates, withholding_reasons, answer_sentences,
             )
             if closure_reasons:
                 resolved["reasons"] = closure_reasons
@@ -311,7 +303,7 @@ def _build_field_sections(
             # the closure walk. From core v75 the walk still runs, and its
             # question is named beside that reason.
             closure_reasons = field_closure_reasons(
-                field, row, row_question_candidates, withholding_reasons, sale_reasons, answer_sentences,
+                field, row, row_question_candidates, withholding_reasons, answer_sentences,
             )
             if closure_reasons:
                 selection_reasons = resolved["reasons"]
@@ -329,10 +321,9 @@ def _build_field_sections(
             )
             if question_refs:
                 resolved["questionRefs"] = question_refs
-        display_reasons = withholding_reasons | sale_reasons
-        if display_reasons:
+        if withholding_reasons:
             resolved["reasons"] = _expand_withholding_reasons(
-                resolved["reasons"], resolved.get("questionRefs", ()), display_reasons,
+                resolved["reasons"], resolved.get("questionRefs", ()), withholding_reasons,
             )
         for reference in resolved.get("questionRefs", ()):
             explanation = amount_explanations.get(reference["groupId"])
@@ -513,7 +504,7 @@ def build_presentation_model(
     attachments = [m for m in resolved_members if is_attachment(m)]
     rules_by_id = _rules_by_id(resolved_members)
     citation_names, citations = _index_citations(resolved_members)
-    publications_by_id, publication_act_findings, publication_acts = _index_publications(
+    publications_by_id, publication_acts = _index_publications(
         publications, run_id=run_id,
     )
     by_symbol = _dispositions_by_symbol(dispositions, rules_by_id)
@@ -535,9 +526,6 @@ def build_presentation_model(
         else None
     )
     labels_selection_blocks = adopted_package is not None
-    sale_questions = _SaleQuestions(
-        adopted_package, state, current_finding_ids, resolved_members, publications_by_id, publication_act_findings,
-    )
     answer_explanations = _answer_explanation_sentences(
         resolved_members, state, current_finding_ids=current_finding_ids,
     )
@@ -578,7 +566,6 @@ def build_presentation_model(
         collision_category_labels=collision_category_labels,
         roster_members=roster_members,
         statement_questions=statement_questions,
-        sale_questions=sale_questions,
         labels_selection_blocks=labels_selection_blocks,
         question_refs_by_family=question_refs_by_family,
         question_refs_by_fact_type=question_refs_by_fact_type,
