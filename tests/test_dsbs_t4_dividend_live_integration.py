@@ -60,7 +60,6 @@ FOREIGN_ACCOUNT_SYMBOL = "tax.us.2025.scheduleb.foreign-account"
 FOREIGN_TRUST_SYMBOL = "tax.us.2025.scheduleb.foreign-trust"
 COUNTRY_SYMBOL = "tax.us.2025.scheduleb.7b-country"
 CG_DIST_SYMBOL = "tax.us.2025.capital-gain-distributions"
-SCHED_D_SYMBOL = "tax.us.2025.schedule-d-required"
 SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 
 
@@ -91,14 +90,12 @@ def _dividend_acts(
     foreign_trust: str | None = "no",
     country: str | None = None,
     cg_dist: str | None = "no",
-    sched_d: str | None = "no",
 ) -> list[dict[str, object]]:
     """A synthetic live record, finished onto the current core: W-2 + 1099-INT (closure-backed
     zero throughout, never a member) + 1099-DIV + the Part III answers Schedule
-    B reads and the capital-gain-distributions declaration line 16 reads (the
-    ``schedule-d-required`` declaration is still recorded, but line 16 reads
-    the Exception 1 conclusion instead), so one run can be checked against
-    both simultaneously — the composition neither
+    B reads and the capital-gain-distributions declaration line 16 reads
+    (line 16 reads the Exception 1 conclusion for Schedule D), so one run
+    can be checked against both simultaneously — the composition neither
     tests/test_dsbs_t2_schedule_b.py (no line 16) nor
     tests/test_dsbs_t3_line16_coordinator.py (no Schedule B attachment)
     exercises.
@@ -189,8 +186,6 @@ def _dividend_acts(
         add("assertion", {"finding": _attested_finding("demo.dsbs.t4.finding.country", f"{COUNTRY_SYMBOL}|tax-year=2025", country)})
     if cg_dist is not None:
         add("assertion", {"finding": _attested_finding("demo.dsbs.t4.finding.cg-dist", f"{CG_DIST_SYMBOL}|tax-year=2025", cg_dist)})
-    if sched_d is not None:
-        add("assertion", {"finding": _attested_finding("demo.dsbs.t4.finding.sched-d", f"{SCHED_D_SYMBOL}|tax-year=2025", sched_d)})
 
     closures = [
         ("demo.dsbs.t4.closure.w2", "tax.us.2025.w2.source-closure", w2_horizon),
@@ -209,7 +204,7 @@ def _dividend_acts(
     withhold = tuple(
         symbol for symbol, value in (
             (FOREIGN_ACCOUNT_SYMBOL, foreign_account), (FOREIGN_TRUST_SYMBOL, foreign_trust),
-            (COUNTRY_SYMBOL, country), (CG_DIST_SYMBOL, cg_dist), (SCHED_D_SYMBOL, sched_d),
+            (COUNTRY_SYMBOL, country), (CG_DIST_SYMBOL, cg_dist),
         )
         if value is None
     )
@@ -303,7 +298,7 @@ class ScheduleBRequiredWithQdcgWorksheet(unittest.TestCase):
             _dividend_acts(
                 box1a=2000, box1b=600,
                 foreign_account="no", foreign_trust="no",
-                cg_dist="no", sched_d="no",
+                cg_dist="no",
             ),
             "demo.dsbs.t4.required",
         )
@@ -321,9 +316,8 @@ class ScheduleBRequiredWithQdcgWorksheet(unittest.TestCase):
         line16_pins = {p["id"] for p in line16["pins"]}
         self.assertIn("demo.dsbs.t4.finding.cg-dist", line16_pins)
         # Schedule D's requirement reaches line 16 as the Exception 1
-        # conclusion; the taxpayer schedule-d-required answer is not read.
+        # conclusion.
         self.assertIn(rows[SCHED_D_CONCLUSION_RULE]["finding_id"], line16_pins)
-        self.assertNotIn("demo.dsbs.t4.finding.sched-d", line16_pins)
         self.assertIn(rows[LINE_3A_RULE]["finding_id"], line16_pins)
 
 
@@ -341,7 +335,7 @@ class ScheduleBNotRequiredWithQdcgWorksheet(unittest.TestCase):
             _dividend_acts(
                 box1a=None, box1b=None,
                 foreign_account="no", foreign_trust="no",
-                cg_dist=None, sched_d=None,
+                cg_dist=None,
             ),
             "demo.dsbs.t4.not-required",
         )
@@ -362,7 +356,6 @@ class ScheduleBNotRequiredWithQdcgWorksheet(unittest.TestCase):
         # for) is absent from line 16's pins too.
         line16_pin_ids = {p["id"] for p in line16["pins"]}
         self.assertNotIn(CG_DIST_SYMBOL, line16_pin_ids)
-        self.assertNotIn(SCHED_D_SYMBOL, line16_pin_ids)
         self.assertNotIn(ATTACHMENT_SYMBOL, line16_pin_ids)
 
 

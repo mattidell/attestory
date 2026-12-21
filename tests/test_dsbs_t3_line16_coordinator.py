@@ -16,8 +16,7 @@ box1b varies per class to select the qualified-positive vs. qualified-zero
 path.
 
 On the current core, whether Schedule D is required is the Exception 1
-conclusion (``rule.schedule-d-required.conclusion``), not the taxpayer's
-``schedule-d-required`` declaration, which line 16 no longer reads; and a
+conclusion (``rule.schedule-d-required.conclusion``); and a
 capital-gain-distributions "yes" routes line 16 to the Schedule D worksheet
 instead of making it inapplicable. ``QualifiedDividendArithmetic`` checks the
 worksheet amount against hand values from the 2025 Tax Table; the reference
@@ -47,9 +46,7 @@ SCOPE = {"jurisdiction": "us", "year": "2025"}
 
 LINE_16_RULE = "tax.us.2025.rule.form1040-line16"
 CG_DIST_SYMBOL = "tax.us.2025.capital-gain-distributions"
-SCHED_D_SYMBOL = "tax.us.2025.schedule-d-required"
 CG_DIST_FACT_ID = f"{CG_DIST_SYMBOL}|tax-year=2025"
-SCHED_D_FACT_ID = f"{SCHED_D_SYMBOL}|tax-year=2025"
 
 SCHED_D_CONCLUSION_RULE = "tax.us.2025.rule.schedule-d-required.conclusion"
 TOTAL_TAX = "tax.us.2025.tax.total-tax"
@@ -77,15 +74,14 @@ def _dsbs_t3_acts(
     box1a: float | None = 600,
     box1b: float | None = None,
     cg_dist: str | None = None,
-    sched_d: str | None = None,
     cg_dist_successor: str | None = None,
 ) -> list[dict[str, object]]:
     """A synthetic live record, finished onto the current core.
 
     ``box1a``/``box1b`` are the single demo 1099-DIV statement's box
     amounts (``None`` means no member is recorded for that box).
-    ``cg_dist``/``sched_d`` are the two declared-absence answers (``None``
-    means that declaration is never asserted - the absence golden).
+    ``cg_dist`` is the capital-gain-distributions declared-absence answer
+    (``None`` means that declaration is never asserted - the absence golden).
     ``cg_dist_successor``, when given, corrects the capital-gain-
     distributions declaration to a new value after the base facts (the
     supersession golden).
@@ -169,8 +165,6 @@ def _dsbs_t3_acts(
 
     if cg_dist is not None:
         add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.cg-dist", CG_DIST_FACT_ID, cg_dist)})
-    if sched_d is not None:
-        add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.sched-d", SCHED_D_FACT_ID, sched_d)})
     if cg_dist_successor is not None:
         add("assertion", {"finding": _attested_finding("demo.dsbs.t3.finding.cg-dist.successor", CG_DIST_FACT_ID, cg_dist_successor)})
 
@@ -187,7 +181,7 @@ def _dsbs_t3_acts(
         add("assertion", {"finding": _attested_finding(finding_id, f"{fact_type}|family-horizon={horizon_id},tax-year=2025", True)})
 
     withhold = tuple(
-        symbol for symbol, value in ((CG_DIST_SYMBOL, cg_dist), (SCHED_D_SYMBOL, sched_d)) if value is None
+        symbol for symbol, value in ((CG_DIST_SYMBOL, cg_dist),) if value is None
     )
     finished = finish(acts, note="demo.dsbs.t3", withhold=withhold, actor=USER)
     for symbol in withhold:
@@ -240,7 +234,7 @@ class QualifiedPositiveDeclaredNo(unittest.TestCase):
 
     def test_line16_publishes_pinning_the_declaration_and_conclusion(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="no"),
+            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no"),
             "demo.dsbs.t3.qpositive-both-no",
         )
         rows = _by_artifact(report)
@@ -249,8 +243,6 @@ class QualifiedPositiveDeclaredNo(unittest.TestCase):
         pin_ids = {p["id"] for p in row["pins"]}
         self.assertIn("demo.dsbs.t3.finding.cg-dist", pin_ids)
         self.assertIn(rows[SCHED_D_CONCLUSION_RULE]["finding_id"], pin_ids)
-        # The taxpayer schedule-d-required declaration is not read.
-        self.assertNotIn("demo.dsbs.t3.finding.sched-d", pin_ids)
         # The qualified-dividends condition is line 3a's own derived
         # finding (Q), pinned as an ordinary input, never the raw box1b
         # source finding directly (line 3a already pins that).
@@ -269,39 +261,36 @@ class QualifiedDividendArithmetic(unittest.TestCase):
 
     def test_qualified_dividends_lower_line16_by_the_worksheet_amount(self) -> None:
         with_qualified = _line16_value(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="no"), "demo.dsbs.t3.value-qualified")
+            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no"), "demo.dsbs.t3.value-qualified")
         without_qualified = _line16_value(
-            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None, sched_d=None), "demo.dsbs.t3.value-ordinary")
+            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None), "demo.dsbs.t3.value-ordinary")
         self.assertEqual(without_qualified, 11387)
         self.assertEqual(with_qualified, 11345)
 
 
 class QualifiedZeroReduction(unittest.TestCase):
-    """Golden class 2: ordinary-bracket result unchanged, neither
-    declaration read, named, or pinned."""
+    """Golden class 2: ordinary-bracket result unchanged, the
+    capital-gain-distributions declaration unread, unnamed, and unpinned."""
 
     def test_ordinary_bracket_result_unchanged_and_declarations_untouched(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None, sched_d=None),
+            _dsbs_t3_acts(box1a=600, box1b=0, cg_dist=None),
             "demo.dsbs.t3.qzero",
         )
         row = _by_artifact(report)[LINE_16_RULE]
         self.assertEqual(row["disposition"], "published")
         pin_ids = {p["id"] for p in row["pins"]}
         self.assertNotIn(CG_DIST_SYMBOL, pin_ids)
-        self.assertNotIn(SCHED_D_SYMBOL, pin_ids)
         self.assertNotIn("demo.dsbs.t3.finding.cg-dist", pin_ids)
-        self.assertNotIn("demo.dsbs.t3.finding.sched-d", pin_ids)
 
 
 class QualifiedPositiveBothAbsent(unittest.TestCase):
-    """Golden class 3: qualified-positive, both declarations absent - the
-    walk names the capital-gain-distributions declaration alone; the
-    schedule-d-required declaration is not one line 16 waits for."""
+    """Golden class 3: qualified-positive, the capital-gain-distributions
+    declaration absent - the walk names that declaration."""
 
     def test_walk_names_the_missing_capital_gain_declaration_only(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None, sched_d=None),
+            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None),
             "demo.dsbs.t3.qpositive-both-absent",
         )
         row = _by_artifact(report)[LINE_16_RULE]
@@ -316,7 +305,7 @@ class QualifiedPositiveExactlyOneAbsent(unittest.TestCase):
 
     def test_only_capital_gain_distributions_absent(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None, sched_d="no"),
+            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist=None),
             "demo.dsbs.t3.qpositive-cg-absent",
         )
         row = _by_artifact(report)[LINE_16_RULE]
@@ -331,7 +320,7 @@ class PresentYesOutcomes(unittest.TestCase):
 
     def test_capital_gain_distributions_yes(self) -> None:
         report = _run_tmp(
-            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="yes", sched_d="no"),
+            _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="yes"),
             "demo.dsbs.t3.cg-yes",
         )
         row = _by_artifact(report)[LINE_16_RULE]
@@ -350,7 +339,7 @@ class DeclarationSupersessionDisplacement(unittest.TestCase):
     two-edge model, no third edge kind."""
 
     def test_superseding_a_pinned_declaration_displaces_the_published_result(self) -> None:
-        base_acts = _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no", sched_d="no")
+        base_acts = _dsbs_t3_acts(box1a=600, box1b=600, cg_dist="no")
         original_report = _run_tmp(base_acts, "demo.dsbs.t3.displacement-original")
         original_row = _by_artifact(original_report)[LINE_16_RULE]
         self.assertEqual(original_row["disposition"], "published")
@@ -359,7 +348,7 @@ class DeclarationSupersessionDisplacement(unittest.TestCase):
         self.assertIn(original_cg_finding_id, original_pin_ids)
 
         superseded_acts = _dsbs_t3_acts(
-            box1a=600, box1b=600, cg_dist="no", sched_d="no", cg_dist_successor="yes",
+            box1a=600, box1b=600, cg_dist="no", cg_dist_successor="yes",
         )
         superseded_report = _run_tmp(superseded_acts, "demo.dsbs.t3.displacement-superseded")
         superseded_row = _by_artifact(superseded_report)[LINE_16_RULE]

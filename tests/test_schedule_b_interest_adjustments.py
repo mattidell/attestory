@@ -329,20 +329,22 @@ class AdjustmentLifecycleCases(unittest.TestCase):
         _, late = _run(acts, "demo.sbia.late")
         self.assertEqual(_section(late, "line-2b")["resolved"]["disposition"], "blocked")
 
-    @pytest.mark.xfail(
-        strict=True,
-        raises=AssertionError,
-        reason=(
-            "Real content regression in rule.form1040-line2b.v8.json (commit a43c00982): "
-            "selection branches set when=true, dropping the positive >= adjustments guard "
-            "documented in form1040.line-2b.form-field.v7.json (SIA-N4) and publishing -200."
-        ),
-    )
     def test_overage_never_publishes_negative_line2b(self) -> None:
-        _, model = _run(_adjustment_acts(values={"nominee": [1200]}, box1_interest=1000), "demo.sbia.overage")
+        report, model = _run(_adjustment_acts(values={"nominee": [1200]}, box1_interest=1000), "demo.sbia.overage")
+        rows = {row["artifact_id"]: row for row in report["dispositions"]}
+        taxable = rows["tax.us.2025.rule.form1040-line2b"]
+        self.assertEqual(taxable["disposition"], "inapplicable")
+        self.assertIs(taxable["guard_result"], False)
         line2b = _section(model, "line-2b")["resolved"]
-        self.assertNotEqual(line2b.get("value"), -200)
-        self.assertEqual(line2b["disposition"], "guard_inapplicable")
+        self.assertNotIn("value", line2b)
+        self.assertEqual(line2b["disposition"], "blocked")
+        rounded = rows["tax.us.2025.rule.form1040-line2b-rounded"]
+        self.assertEqual(rounded["disposition"], "blocked")
+        self.assertEqual(rounded["code"], "DEPENDENCY_ABSENT")
+        self.assertEqual(rounded["missing"], ["tax.us.2025.interest.taxable-total"])
+        line9 = rows["tax.us.2025.rule.form1040-line9"]
+        self.assertEqual(line9["disposition"], "blocked")
+        self.assertEqual(_section(model, "line-9")["resolved"]["disposition"], "blocked")
 
     def test_compact_presentation_mutation_keeps_sibling_section(self) -> None:
         _, model = _run(_adjustment_acts(values={"nominee": [100]}), "demo.sbia.malformed")

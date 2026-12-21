@@ -156,7 +156,56 @@
           "op": "add"
         }
       },
-      "when": true
+      "when": {
+        "cmp": "gte",
+        "left": {
+          "args": [
+            {
+              "name": "tax.us.2025.interest.b1-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.b3-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.oid-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.non-form-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.form1065-k1-box5-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.b10-market-discount-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.oid-b5-market-discount-subtotal",
+              "op": "ref"
+            }
+          ],
+          "op": "add"
+        },
+        "op": "compare",
+        "right": {
+          "args": [
+            {
+              "name": "tax.us.2025.interest.scheduleb-abp-adjustment-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.interest.current-year-adjustment-subtotal",
+              "op": "ref"
+            }
+          ],
+          "op": "add"
+        }
+      }
     },
     "mode": "exclusive_presence",
     "paths": [
@@ -300,7 +349,60 @@
             "op": "add"
           }
         },
-        "when": true
+        "when": {
+          "cmp": "gte",
+          "left": {
+            "args": [
+              {
+                "name": "tax.us.2025.interest.b1-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.b3-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.oid-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.non-form-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.form1065-k1-box5-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.b10-market-discount-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.oid-b5-market-discount-subtotal",
+                "op": "ref"
+              }
+            ],
+            "op": "add"
+          },
+          "op": "compare",
+          "right": {
+            "args": [
+              {
+                "name": "tax.us.2025.interest.scheduleb-nominee-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.scheduleb-abp-adjustment-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.current-year-adjustment-subtotal",
+                "op": "ref"
+              }
+            ],
+            "op": "add"
+          }
+        }
       },
       {
         "activity": {
@@ -438,7 +540,60 @@
             "op": "add"
           }
         },
-        "when": true
+        "when": {
+          "cmp": "gte",
+          "left": {
+            "args": [
+              {
+                "name": "tax.us.2025.interest.b1-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.b3-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.oid-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.non-form-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.form1065-k1-box5-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.b10-market-discount-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.oid-b5-market-discount-subtotal",
+                "op": "ref"
+              }
+            ],
+            "op": "add"
+          },
+          "op": "compare",
+          "right": {
+            "args": [
+              {
+                "name": "tax.us.2025.interest.derived-nominee-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.scheduleb-abp-adjustment-subtotal",
+                "op": "ref"
+              },
+              {
+                "name": "tax.us.2025.interest.current-year-adjustment-subtotal",
+                "op": "ref"
+              }
+            ],
+            "op": "add"
+          }
+        }
       }
     ],
     "refusal": {

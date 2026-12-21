@@ -3176,7 +3176,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9aea45b21a62b675e1041f2c4d09885813bcac7b166109cce048f0349668fe1a",
+      "checksum": "62fa76bdcd980115290523f233dfd5ad394b3f55797db2f0d0fdd5fb42c630ec",
       "id": "tax.us.2025.qdcg.vocabulary",
       "version": "v1"
     },
@@ -4871,7 +4871,7 @@
       "version": "v5"
     },
     {
-      "checksum": "5bbbc008200050504c3aea901dfcf81100f5459b6a14df7f696598c165a85af0",
+      "checksum": "0bcfbc1832889f35b36a7dcfc20023a7a3ebb7b12674e1237bcac4063ab5ad95",
       "id": "tax.us.2025.rule.form1040-line2b",
       "version": "v8"
     },
