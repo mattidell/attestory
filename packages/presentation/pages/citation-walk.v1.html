@@ -139,6 +139,7 @@
 <main id="main">
   <div id="question-groups-root"></div>
   <div id="sections-root"></div>
+  <div id="assumption-tree-root"></div>
   <div id="mortgage-explanation-root"></div>
   <div id="attachment-status-root"></div>
   <div id="citation-groups-root"></div>
@@ -192,6 +193,7 @@ const REASON_TEXT = Object.freeze({
   "unrecognized-attachment-code": "This attachment reported a status code this page does not recognize. No detail can be shown safely.",
   "malformed-mortgage-explanation": "The saved mortgage explanation could not be displayed safely. No account detail can be shown.",
   "malformed-shared-explanation": "The saved explanation could not be displayed safely.",
+  "malformed-assumption-tree": "The saved assumptions summary could not be displayed safely.",
   "malformed-question-groups": "The saved question links could not be displayed safely.",
   "malformed-line21-explanation": "This section's saved explanation could not be displayed safely.",
   "malformed-blocked-reason": "This line's saved explanation for why it could not be calculated is incomplete. No detail can be shown safely.",
@@ -1559,6 +1561,7 @@ function renderLine(container, section) {
     const text = instruction.render === "{value}" ? String(value) : instruction.render;
     container.appendChild(el("p", { class: "line-value" }, [text]));
     container.appendChild(el("p", { class: "explain" }, [instruction.explain]));
+    renderAssumedClosures(container, resolved);
     if (hasLine21Block) {
       renderLine21Explanation(container, section, MODEL.line21Explanation);
       renderLine21Citations(container, section, field, true);
@@ -1575,6 +1578,7 @@ function renderLine(container, section) {
     if (typeof shown !== "string") throw new SectionError("missing-instruction");
     container.appendChild(el("p", { class: "line-value", role: "status", "aria-label": field.label + ": " + shown }, [shown]));
     container.appendChild(el("p", { class: "explain" }, [instruction.explain]));
+    renderAssumedClosures(container, resolved);
     container.appendChild(renderFieldCitation(fieldCitationSiteId(section.id), field));
     return;
   }
@@ -1992,7 +1996,216 @@ for (const section of MODEL.sections || []) {
   }, section, (section.field && section.field.label) || section.id);
 }
 
+function renderAssumedClosures(container, resolved) {
+  const closures = resolved && resolved.assumedClosures;
+  if (!Array.isArray(closures) || !closures.length) return;
+  const items = closures.map((row) => {
+    if (!row || typeof row.family !== "string" || !row.family || typeof row.question !== "string" || !row.question) {
+      throw new SectionError("malformed-assumption-tree");
+    }
+    return el("li", { "data-assumed-family": row.family }, [row.question]);
+  });
+  container.appendChild(el("details", { class: "assumed-closures" }, [
+    el("summary", null, ["Assumed complete (" + items.length + ")"]),
+    el("ul", null, items),
+  ]));
+}
+
+function renderAssumptionTree(container, tree) {
+  if (!tree || typeof tree !== "object" || !Array.isArray(tree.roots) || !tree.nodes || typeof tree.nodes !== "object") {
+    throw new SectionError("malformed-assumption-tree");
+  }
+  const closureQuestionByFamily = Object.create(null);
+  for (const section of MODEL.sections || []) {
+    const closures = section && section.resolved && section.resolved.assumedClosures;
+    if (!Array.isArray(closures)) continue;
+    for (const row of closures) {
+      if (row && typeof row.family === "string" && row.family && typeof row.question === "string" && row.question) {
+        if (!closureQuestionByFamily[row.family]) closureQuestionByFamily[row.family] = row.question;
+      }
+    }
+  }
+  const nodes = tree.nodes;
+  const active = new Set();
+  const checked = new Set();
+  function validateNode(nodeId) {
+    if (active.has(nodeId)) throw new SectionError("malformed-assumption-tree");
+    if (checked.has(nodeId)) return;
+    const node = nodes[nodeId];
+    if (!node || typeof node !== "object" || node.nodeId !== nodeId || typeof node.symbol !== "string" || !node.symbol ||
+        (node.status !== "published" && node.status !== "blocked") ||
+        !Array.isArray(node.said) || !Array.isArray(node.derived) || !Array.isArray(node.assumed) ||
+        !Array.isArray(node.unresolved) || !Array.isArray(node.missing) ||
+        !Array.isArray(node.leftWithPerson) || !Array.isArray(node.children)) {
+      throw new SectionError("malformed-assumption-tree");
+    }
+    if (node.conflict !== undefined) {
+      if (!node.conflict || typeof node.conflict !== "object" ||
+          !Array.isArray(node.conflict.children) || !node.conflict.children.length) {
+        throw new SectionError("malformed-assumption-tree");
+      }
+    }
+    if (node.postureClosedFamilies !== undefined && !Array.isArray(node.postureClosedFamilies)) {
+      throw new SectionError("malformed-assumption-tree");
+    }
+    if (node.subjectKeys !== undefined && !Array.isArray(node.subjectKeys)) {
+      throw new SectionError("malformed-assumption-tree");
+    }
+    if (node.basis !== undefined) {
+      if (!node.basis || typeof node.basis !== "object" ||
+          !Array.isArray(node.basis.said) || !Array.isArray(node.basis.derived) ||
+          !Array.isArray(node.basis.assumed) || !Array.isArray(node.basis.leftWithPerson)) {
+        throw new SectionError("malformed-assumption-tree");
+      }
+    }
+    active.add(nodeId);
+    for (const childId of node.children) {
+      if (typeof childId !== "string" || !nodes[childId]) throw new SectionError("malformed-assumption-tree");
+      validateNode(childId);
+    }
+    active.delete(nodeId);
+    checked.add(nodeId);
+  }
+  for (const rootId of tree.roots) {
+    if (typeof rootId !== "string" || !nodes[rootId]) throw new SectionError("malformed-assumption-tree");
+    validateNode(rootId);
+  }
+  container.appendChild(el("h2", null, ["Assumptions and basis"]));
+  const visited = new Map();
+
+  function nodeTitle(node) {
+    if (typeof node.description === "string" && node.description) return node.description;
+    const baseSymbol = node.symbol.split("|")[0];
+    return FIELD_LABEL_BY_SYMBOL[node.symbol] || FIELD_LABEL_BY_SYMBOL[baseSymbol] || node.symbol;
+  }
+
+  function formatSubjectKeys(keys) {
+    if (!Array.isArray(keys) || !keys.length) return "";
+    const parts = keys.map((entry) => {
+      if (!entry || typeof entry.name !== "string" || !entry.name || typeof entry.value !== "string" || !entry.value) {
+        throw new SectionError("malformed-assumption-tree");
+      }
+      return entry.name + ": " + entry.value;
+    });
+    return parts.join(", ");
+  }
+
+  function formatItem(item) {
+    if (!item || typeof item !== "object" || typeof item.source !== "string" || !item.source) {
+      throw new SectionError("malformed-assumption-tree");
+    }
+    const label = typeof item.description === "string" && item.description ? item.description : item.source;
+    const parts = [label];
+    if (item.value !== undefined && item.value !== null && item.value !== "") {
+      parts.push(" (" + String(item.value) + ")");
+    }
+    if (item.posture && typeof item.posture.scope === "string" && item.posture.scope) {
+      parts.push(" [posture: " + item.posture.scope + "]");
+    }
+    return parts.join("");
+  }
+
+  function appendGroup(parent, heading, entries, kind, formatter) {
+    if (!entries || !entries.length) return;
+    parent.appendChild(el("div", { class: "assumption-group", "data-assumption-group": kind }, [
+      el("h3", null, [heading]),
+      el("ul", null, entries.map((entry) => el("li", null, [formatter(entry)]))),
+    ]));
+  }
+
+  function renderNode(nodeId) {
+    const node = nodes[nodeId];
+    const title = nodeTitle(node);
+    const subjectText = formatSubjectKeys(node.subjectKeys);
+    if (visited.has(nodeId)) {
+      const refBtn = el("button", {
+        type: "button",
+        class: "assumption-reuse",
+        "data-assumption-reuse": nodeId,
+      }, ["Jump to " + title + (subjectText ? " (" + subjectText + ")" : "")]);
+      refBtn.addEventListener("click", () => {
+        const original = visited.get(nodeId);
+        let ancestor = original;
+        while (ancestor) {
+          if (ancestor.tagName === "DETAILS") ancestor.open = true;
+          ancestor = ancestor.parentElement;
+        }
+        const summary = original.querySelector("summary");
+        if (summary) summary.focus();
+        original.scrollIntoView({ block: "nearest" });
+      });
+      return refBtn;
+    }
+    const statusLabel = node.code === "LAYER_CONFLICT"
+      ? "conflict"
+      : node.level
+        ? node.level.replace(/_/g, " ")
+        : node.status;
+    const valueSuffix = node.status === "published" && node.value !== undefined && node.value !== null && node.value !== ""
+      ? ": " + String(node.value)
+      : "";
+    const summaryText = title + (subjectText ? " (" + subjectText + ")" : "") + " — " + statusLabel + valueSuffix;
+    const details = el("details", {
+      class: "assumption-node",
+      "data-assumption-node": nodeId,
+      "data-assumption-status": node.status,
+      ...(node.level ? { "data-assumption-level": node.level } : {}),
+      ...(node.code ? { "data-assumption-code": node.code } : {}),
+    }, [el("summary", null, [summaryText])]);
+    visited.set(nodeId, details);
+    const body = el("div", { class: "assumption-body" }, []);
+    if (subjectText) {
+      body.appendChild(el("p", { class: "assumption-subject" }, ["Applies to: " + subjectText]));
+    }
+    if (node.conflict) {
+      const shortcut = formatItem(node.conflict.shortcut);
+      const conflictChildren = node.conflict.children.map((c) => el("li", null, [formatItem(c)]));
+      body.appendChild(el("div", { class: "assumption-conflict", role: "alert" }, [
+        el("strong", null, ["Conflicting answers"]),
+        el("p", null, ["Shortcut answer: " + shortcut]),
+        el("ul", null, conflictChildren),
+      ]));
+    }
+    appendGroup(body, "Assumed", node.assumed, "assumed", formatItem);
+    appendGroup(body, "Assumed complete families", node.postureClosedFamilies, "posture-closed-families", (row) => {
+      if (!row || typeof row.family !== "string" || !row.family || !row.posture || typeof row.posture.scope !== "string") {
+        throw new SectionError("malformed-assumption-tree");
+      }
+      const label = closureQuestionByFamily[row.family] || row.family;
+      return el("span", {
+        "data-assumed-family": row.family,
+        ...(row.horizonId ? { "data-assumed-horizon": row.horizonId } : {}),
+      }, [label]);
+    });
+    appendGroup(body, "What you said", node.said, "said", formatItem);
+    appendGroup(body, "Derived", node.derived, "derived", formatItem);
+    appendGroup(body, "Unresolved", node.unresolved, "unresolved", formatItem);
+    appendGroup(body, "Missing", node.missing, "missing", formatItem);
+    appendGroup(body, "Left with you", node.leftWithPerson, "left-with-person", (s) => String(s));
+    if (node.basis && typeof node.basis === "object") {
+      appendGroup(body, "Basis — said", node.basis.said, "basis-said", (s) => String(s));
+      appendGroup(body, "Basis — derived", node.basis.derived, "basis-derived", (s) => String(s));
+      appendGroup(body, "Basis — assumed", node.basis.assumed, "basis-assumed", (s) => String(s));
+      appendGroup(body, "Basis — left with you", node.basis.leftWithPerson, "basis-left-with-person", (s) => String(s));
+    }
+    if (node.children.length) {
+      const childWrap = el("div", { class: "assumption-children" }, node.children.map((cid) => renderNode(cid)));
+      body.appendChild(childWrap);
+    }
+    details.appendChild(body);
+    return details;
+  }
+
+  for (const rootId of tree.roots) {
+    container.appendChild(renderNode(rootId));
+  }
+}
+
 const attachmentStatusRoot = document.getElementById("attachment-status-root");
+if (MODEL.assumptionTree !== undefined) {
+  renderSafely("assumption-tree-root", renderAssumptionTree,
+    MODEL.assumptionTree, "Assumptions and basis");
+}
 if (MODEL.mortgageInterestExplanation !== undefined) {
   renderSafely("mortgage-explanation-root", renderMortgageExplanation,
     MODEL.mortgageInterestExplanation, "Mortgage interest explanation");

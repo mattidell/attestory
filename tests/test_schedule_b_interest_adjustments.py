@@ -338,6 +338,10 @@ class AdjustmentLifecycleCases(unittest.TestCase):
         line2b = _section(model, "line-2b")["resolved"]
         self.assertNotIn("value", line2b)
         self.assertEqual(line2b["disposition"], "blocked")
+        self.assertEqual(
+            line2b.get("reasons"),
+            [{"sentence": "No taxable-interest value is published because the explicit adjustment classes exceed the positive-interest basis."}],
+        )
         rounded = rows["tax.us.2025.rule.form1040-line2b-rounded"]
         self.assertEqual(rounded["disposition"], "blocked")
         self.assertEqual(rounded["code"], "DEPENDENCY_ABSENT")

@@ -18,7 +18,10 @@ from packages.derivation.presentation.shared import (
     _require_keys,
 )
 from packages.derivation.presentation.topics.f1099b import _f8949_pinned_parts
-from packages.derivation.presentation.validate_parts import _validate_assumed_closures
+from packages.derivation.presentation.validate_parts import (
+    _validate_assumed_closures,
+    _validate_assumption_tree,
+)
 from packages.kernel.facts import fact_id_for
 
 
@@ -32,6 +35,7 @@ def project_presentation_v1(model: Mapping[str, Any]) -> dict[str, Any]:
         result.pop("dispositionNodes")
         if result["schema"] == PRESENTATION_MODEL_VERSION:
             result.pop("questionGroups")
+            result.pop("assumptionTree", None)
             projected_sections = []
             for section in result["sections"]:
                 row = dict(section)
@@ -223,6 +227,7 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
             validate_output_schema(schema_name, model)
             if schema_name == PRESENTATION_MODEL_VERSION:
                 _validate_question_groups(model)
+                _validate_assumption_tree(model)
             graph = model["explanationGraph"]
             validate_graph(graph)
             pinned_parts = _f8949_pinned_parts(model, graph) if schema_name == PRESENTATION_MODEL_VERSION else None
@@ -294,6 +299,7 @@ def validate_presentation_model(model: Mapping[str, Any]) -> None:
         legacy.pop("dispositionNodes")
         if schema_name == PRESENTATION_MODEL_VERSION:
             legacy.pop("questionGroups")
+            legacy.pop("assumptionTree", None)
             legacy_sections = []
             for section in legacy["sections"]:
                 row = dict(section)

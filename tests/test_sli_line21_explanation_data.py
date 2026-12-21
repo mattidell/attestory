@@ -595,6 +595,7 @@ class UnrelatedSectionsUnaffected(unittest.TestCase):
                 "schema", "runId", "pinLabels", "sections", "citationGroups",
                 "attachments", "unsupportedSourceFindings", "authorization",
                 "explanationGraph", "sectionRoots", "dispositionNodes", "questionGroups",
+                "assumptionTree",
             })
 
 
