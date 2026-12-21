@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "derivation/supersession-preview.v1",
+  "title": "Supersession preview",
+  "description": "What a staged submission would supersede, computed by re-running the record with and without it. A response, never held in the workspace, and it computes no tax value of its own. Arrays are sorted: proposed by fact_id, supersede by finding_id, involved by rule id then level, not_retractable by rule id then node.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "supersession-preview.v1"
+    },
+    "workspace_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "proposed": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/proposed_answer"
+      }
+    },
+    "supersede": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/superseded_finding"
+      }
+    },
+    "not_retractable": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/not_retractable"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "workspace_revision",
+    "proposed",
+    "supersede",
+    "not_retractable"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "exact_pin": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "subject_key": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "proposed_answer": {
+      "description": "One staged answer: the fact it would assert and the value.",
+      "type": "object",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_type": {
+          "$ref": "#/$defs/exact_pin"
+        },
+        "value": {}
+      },
+      "required": [
+        "fact_id",
+        "fact_type",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "superseded_finding": {
+      "description": "An asserted finding a confirmation would supersede, once however many selected conflicts reach it. question is the adopted input-question sentence, or null when no adopted question asks the fact.",
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_type": {
+          "$ref": "#/$defs/exact_pin"
+        },
+        "subject_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subject_key"
+          }
+        },
+        "value": {},
+        "involved": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/involvement"
+          }
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "finding_id",
+        "fact_type",
+        "subject_keys",
+        "value",
+        "involved",
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "involvement": {
+      "description": "A layered rule whose conflict reaches the finding, and the level the finding holds in it: the node's shortcut, or granular (a child, or an answer a child's proof was derived from).",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/exact_pin"
+        },
+        "level": {
+          "enum": [
+            "shortcut",
+            "granular"
+          ]
+        }
+      },
+      "required": [
+        "rule",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "not_retractable": {
+      "description": "A selected conflict whose opposite side reaches no single retractable answer. The guard refuses the submission and names the evidence, so the person changes it at its source.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/exact_pin"
+        },
+        "node": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      },
+      "required": [
+        "rule",
+        "node",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "statement_amount",
+            "roster_member",
+            "aggregate",
+            "derived"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finding_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "finding_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

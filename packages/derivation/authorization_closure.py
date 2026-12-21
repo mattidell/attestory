@@ -29,7 +29,7 @@ from packages.derivation.package_validation import (
     FAMILY_BLOCK_EXPLANATION_SCHEMAS,
     INPUT_QUESTION_SCHEMAS,
 )
-from packages.derivation.rule_ast import RuleAstError, parsed_rule
+from packages.derivation.rule_ast import RuleAstError, layered_fact_pins, parsed_rule
 from packages.derivation.validation.walkers import (
     _citation_name_fact_members,
     _exact_pin_key,
@@ -109,7 +109,7 @@ def build_pinned_dependency_edges(
     binding_fact_types = _binding_fact_types(package)
     citation_fact_members = (
         _citation_name_fact_members(corpus.items())
-        if any(citizen.get("schema") in CITATION_NAME_SCHEMAS for citizen in corpus.values())
+        if any(citizen.get("schema") in CITATION_NAME_SCHEMAS or "layered" in citizen for citizen in corpus.values())
         else {}
     )
 
@@ -168,6 +168,10 @@ def build_pinned_dependency_edges(
                 for pid in parsed.facts.parameter_and_table_ids:
                     if pid in ids:
                         dependencies.add(pid)
+                if parsed.layered is not None:
+                    for layered_pin in layered_fact_pins(parsed.layered):
+                        pinned_dependencies.update(
+                            citation_fact_members.get((layered_pin.id, layered_pin.version), set()))
             composition = citizen.get("composition")
             if isinstance(composition, dict) and composition.get("id") in ids:
                 dependencies.add(composition["id"])

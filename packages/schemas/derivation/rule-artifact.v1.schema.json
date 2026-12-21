@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "derivation/rule-artifact.v1",
   "title": "Rule artifact",
-  "description": "A declarative rule: requires, pins, guard and value expression, or a subject-reading presence selection, a declared path selection, or a sum aggregation; optional basis, subject, reader role and constrained-family accounting. Canonical pre-1.0 baseline (Stage 2A squash); earlier versions are in git history at tag pre-1.0-squash.",
+  "description": "A declarative rule: requires, pins, guard and value expression, or a subject-reading presence selection, a declared path selection, a sum aggregation, or a layered node (a shortcut answer, children and an optional standing default); optional basis, subject, reader role and constrained-family accounting. Canonical pre-1.0 baseline (Stage 2A squash); earlier versions are in git history at tag pre-1.0-squash.",
   "type": "object",
   "properties": {
     "schema": {
@@ -152,6 +152,9 @@
     },
     "aggregation": {
       "$ref": "#/$defs/aggregation"
+    },
+    "layered": {
+      "$ref": "#/$defs/layered"
     }
   },
   "required": [
@@ -191,6 +194,11 @@
             "required": [
               "aggregation"
             ]
+          },
+          {
+            "required": [
+              "layered"
+            ]
           }
         ]
       }
@@ -210,6 +218,11 @@
             "required": [
               "aggregation"
             ]
+          },
+          {
+            "required": [
+              "layered"
+            ]
           }
         ]
       }
@@ -228,6 +241,35 @@
           {
             "required": [
               "selection"
+            ]
+          },
+          {
+            "required": [
+              "layered"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "layered"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "value"
+            ]
+          },
+          {
+            "required": [
+              "selection"
+            ]
+          },
+          {
+            "required": [
+              "aggregation"
             ]
           }
         ]
@@ -1395,6 +1437,195 @@
         "requires",
         "pins",
         "when",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "layered": {
+      "description": "A layered node (Stage 2B decision 5). The node resolves from its explicit shortcut answer, from its children under combine, or from a standing default while the named posture is on for the scope and no explicit answer supplies it. Excludes value, selection and aggregation.",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/layered_node"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layered_child"
+          }
+        },
+        "combine": {
+          "enum": [
+            "all",
+            "any_proves",
+            "same"
+          ]
+        },
+        "standing_default": {
+          "$ref": "#/$defs/standing_default"
+        },
+        "left_with_person": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "required": [
+        "node",
+        "children",
+        "combine",
+        "left_with_person"
+      ],
+      "additionalProperties": false
+    },
+    "layered_node": {
+      "description": "The categorical fact type whose explicit answer is the shortcut, with the values that qualify and fail the node.",
+      "type": "object",
+      "properties": {
+        "fact_type": {
+          "$ref": "#/$defs/exact_pin"
+        },
+        "qualifies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "fails": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "fact_type",
+        "qualifies",
+        "fails",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "layered_child": {
+      "description": "A child of a layered node: an explicit answer (fact_type) or a helper rule's result (symbol). A value in neither qualifies nor fails is unresolved.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "fact_type": {
+              "$ref": "#/$defs/exact_pin"
+            },
+            "qualifies": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "fails": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "fact_type",
+            "qualifies",
+            "fails",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "minLength": 1
+            },
+            "qualifies": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "fails": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "symbol",
+            "qualifies",
+            "fails",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "standing_default": {
+      "description": "The value the node takes while the posture fact resolves on for scope and no explicit answer supplies the node.",
+      "type": "object",
+      "properties": {
+        "posture": {
+          "$ref": "#/$defs/exact_pin"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "posture",
+        "scope",
         "value"
       ],
       "additionalProperties": false

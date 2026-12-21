@@ -92,7 +92,8 @@
               "SOURCE_SET_UNCLOSED",
               "VALUE_INVALID",
               "ITEMIZATION_TIE_OUT_VIOLATION",
-              "COMPLETENESS_VALUE_VIOLATION"
+              "COMPLETENESS_VALUE_VIOLATION",
+              "LAYER_CONFLICT"
             ]
           },
           "unmet_references": {

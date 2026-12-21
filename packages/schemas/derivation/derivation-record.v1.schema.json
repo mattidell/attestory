@@ -214,6 +214,76 @@
               "missing"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "published",
+                  "inapplicable"
+                ]
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "resolution"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "LAYER_CONFLICT"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "resolution": {
+                "required": [
+                  "conflict"
+                ]
+              }
+            },
+            "required": [
+              "resolution"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resolution": {
+                "required": [
+                  "conflict"
+                ]
+              }
+            },
+            "required": [
+              "resolution"
+            ]
+          },
+          "then": {
+            "properties": {
+              "code": {
+                "const": "LAYER_CONFLICT"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
         }
       ],
       "properties": {
@@ -249,7 +319,8 @@
             "ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES",
             "FAMILY_VALIDATION_BLOCKED",
             "LOOKUP_MISS",
-            "EXCLUSIVE_PRESENCE_CONFLICT"
+            "EXCLUSIVE_PRESENCE_CONFLICT",
+            "LAYER_CONFLICT"
           ]
         },
         "disposition": {
@@ -281,6 +352,50 @@
             "$ref": "#/$defs/pin"
           },
           "type": "array"
+        },
+        "resolution": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/resolution"
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "level"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "posture"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "items": {
+                        "contains": {
+                          "properties": {
+                            "provenance": {
+                              "enum": [
+                                "assumed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "provenance"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         },
         "superseded_by": {
           "$ref": "#/$defs/pin"
@@ -360,6 +475,160 @@
         "role",
         "id",
         "version"
+      ],
+      "type": "object"
+    },
+    "resolution": {
+      "additionalProperties": false,
+      "description": "How a layered node resolved: the node's fact type id, the level that supplied the value (published results only), every source read with its provenance, sorted by source, the posture that supplied a standing default, and on a LAYER_CONFLICT block the two sides. The node's own shortcut answer is the item whose source is node.",
+      "properties": {
+        "conflict": {
+          "$ref": "#/$defs/resolution_conflict"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/resolution_item"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "level": {
+          "enum": [
+            "shortcut",
+            "granular",
+            "standing_default"
+          ]
+        },
+        "node": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "posture": {
+          "$ref": "#/$defs/resolution_posture"
+        }
+      },
+      "required": [
+        "node",
+        "items"
+      ],
+      "type": "object"
+    },
+    "resolution_conflict": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/resolution_side"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "shortcut": {
+          "$ref": "#/$defs/resolution_side"
+        }
+      },
+      "required": [
+        "shortcut",
+        "children"
+      ],
+      "type": "object"
+    },
+    "resolution_item": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "not": {
+              "required": [
+                "finding_id"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "provenance": {
+                "enum": [
+                  "said",
+                  "derived",
+                  "unresolved"
+                ]
+              }
+            },
+            "required": [
+              "provenance"
+            ]
+          },
+          "then": {
+            "required": [
+              "finding_id"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "finding_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "said",
+            "derived",
+            "assumed",
+            "unresolved",
+            "missing"
+          ]
+        },
+        "source": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "resolution_posture": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "posture": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "posture",
+        "scope",
+        "finding_id"
+      ],
+      "type": "object"
+    },
+    "resolution_side": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "finding_id"
       ],
       "type": "object"
     }

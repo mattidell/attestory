@@ -314,6 +314,49 @@ Expr: TypeAlias = (
 
 RowSource: TypeAlias = CollectMembersExpr | EnumeratePublishedExpr | CollectSubjectResultsExpr
 
+
+# -- layered declarations (not nodes) ------------------------------------------
+#
+# A rule's ``layered`` block is a declaration, like ``selection``: it has no
+# ``op`` and is not in the closed expression union.
+
+LayeredValue: TypeAlias = str | int
+
+
+@dataclass(frozen=True, slots=True)
+class LayeredChild:
+    """One child: an explicit answer (``fact_type``) or a helper rule's result
+    (``symbol``). ``source`` is the fact type id or the symbol, whichever it is."""
+
+    source: str
+    fact_type: ExactPin | None
+    symbol: str | None
+    qualifies: tuple[LayeredValue, ...]
+    fails: tuple[LayeredValue, ...]
+    description: str
+
+
+@dataclass(frozen=True, slots=True)
+class StandingDefault:
+    posture: ExactPin
+    scope: str
+    value: str
+
+
+@dataclass(frozen=True, slots=True)
+class Layered:
+    """A rule's ``layered`` block: the node, its children and how they combine."""
+
+    node: ExactPin
+    qualifies: tuple[str, ...]
+    fails: tuple[str, ...]
+    description: str
+    children: tuple[LayeredChild, ...]
+    combine: str
+    standing_default: StandingDefault | None
+    left_with_person: tuple[str, ...]
+
+
 EXPR_NODE_TYPES: tuple[type[Node], ...] = (
     RefExpr, CollectExpr, CountExpr, CollectCategoricalAllEqualExpr, BoundSourcesExpr,
     RequireClosedExpr, ParameterExpr, RangeLookupExpr, BracketFoldExpr, LinkCoverageExpr,

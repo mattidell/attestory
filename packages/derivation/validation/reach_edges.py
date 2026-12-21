@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from packages.derivation.shapes import has_conditional_parts, has_declared_shape, is_attachment, is_group_mapping, is_rule
+from packages.derivation.rule_ast import layered_fact_pins
 from packages.derivation.validation.closure import (
     ANSWER_EXPLANATION_SCHEMAS,
     CITATION_NAME_SCHEMAS,
@@ -105,6 +106,12 @@ def _rule_expression_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[st
     for pid in parsed.facts.parameter_and_table_ids:
         if pid in member_ids:
             member_edges.add(pid)
+    # A layered block pins its node, fact-type children and posture exactly;
+    # they need no input binding to be dependencies.
+    if parsed.layered is not None:
+        for layered_pin in layered_fact_pins(parsed.layered):
+            declaring_keys = ix.citation_fact_members.get((layered_pin.id, layered_pin.version), set())
+            member_edges.update(key[0] for key in declaring_keys)
     comp = citizen.get("composition")
     if comp and comp["id"] in member_ids:
         member_edges.add(comp["id"])
