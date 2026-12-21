@@ -1,12 +1,13 @@
 """Track 3 deliverable 1: declared-absence fact-type citizens and their
 package admission (ADR-0038 decision 1, production condition 1).
 
-Covers: the two committed fact types validate on the ADR-0032/ADR-0036
-categorical taxpayer-assertion pattern (bundle-adoption, not bare members,
-per the Track 2 ``scheduleb.bundle.json`` precedent); and package admission
-rejects a ``conditional_dependency_set`` member fact type whose domain is
-not exactly {yes, no} - a boolean encoding, an open string domain, and a
-non-yes/no-labeled two-value enum are each separately proven rejected.
+Covers: the committed capital-gain-distributions fact type validates on the
+ADR-0032/ADR-0036 categorical taxpayer-assertion pattern (bundle-adoption,
+not bare members, per the Track 2 ``scheduleb.bundle.json`` precedent); and
+package admission rejects a ``conditional_dependency_set`` member fact type
+whose domain is not exactly {yes, no} - a boolean encoding, an open string
+domain, and a non-yes/no-labeled two-value enum are each separately proven
+rejected.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from tests import core_v1
 CONTENT = TAX_CONTENT_DIR
 BUNDLE_FILE = "qdcg.bundle.json"
 CG_DIST = "tax.us.2025.capital-gain-distributions"
-SCHED_D = "tax.us.2025.schedule-d-required"
+SCHED_D_CONCLUSION = "tax.us.2025.schedule-d-required.conclusion"
 
 
 def load(name: str) -> dict[str, Any]:
@@ -43,10 +44,10 @@ class DeclaredAbsenceBundleCitizens(unittest.TestCase):
         bundle = load(BUNDLE_FILE)
         self.registry.validate_declared(bundle)
 
-    def test_bundle_carries_exactly_the_two_declared_absence_fact_types(self) -> None:
+    def test_bundle_carries_exactly_the_capital_gain_declared_absence_fact_type(self) -> None:
         bundle = load(BUNDLE_FILE)
         ids = {ft["id"] for ft in bundle["fact_types"]}
-        self.assertEqual(ids, {CG_DIST, SCHED_D})
+        self.assertEqual(ids, {CG_DIST})
 
     def test_each_fact_type_is_categorical_yes_no_never_boolean_no_default(self) -> None:
         bundle = load(BUNDLE_FILE)
@@ -69,11 +70,10 @@ class DeclaredAbsenceBundleCitizens(unittest.TestCase):
         bundle_ids = {ft["id"] for ft in bundle["fact_types"]}
         rule = core_v1.load_content("rule.form1040-line16.json")
         self.assertIn(CG_DIST, bundle_ids)
-        self.assertIn(SCHED_D, bundle_ids)
         self.assertEqual(rule["schema"], "rule-artifact.v1")
         text = json.dumps(rule)
         self.assertIn(f'"{CG_DIST}"', text)
-        self.assertIn(f'"{SCHED_D}.conclusion"', text)
+        self.assertIn(f'"{SCHED_D_CONCLUSION}"', text)
 
 
 def _demo_fact_type(fact_id: str, value_schema: dict[str, Any]) -> dict[str, Any]:
@@ -246,10 +246,10 @@ class DeclaredAbsenceDomainAdmissionGuard(unittest.TestCase):
         self.assertIn("CONDITIONAL_DEPENDENCY_MEMBER_FACT_TYPE_ABSENT", self._codes(result))
 
     def test_committed_qdcg_bundle_conforms_to_the_guard(self) -> None:
-        """The committed bundle's two fact types, exercised through the same
-        admission path with a demo v3 rule referencing them, are admitted."""
+        """The committed bundle's remaining fact type, exercised through the same
+        admission path with a demo v3 rule referencing it, is admitted."""
         bundle = load(BUNDLE_FILE)
-        rule = _demo_cds_rule([CG_DIST, SCHED_D])
+        rule = _demo_cds_rule([CG_DIST])
         result = self._validate([bundle, rule])
         self.assertTrue(result.ok, msg=str(result.issues))
 

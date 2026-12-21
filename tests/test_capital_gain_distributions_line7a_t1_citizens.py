@@ -205,7 +205,7 @@ class ExceptionOneComponents(TrackOneRegistry):
         ids = {ft["id"] for ft in bundle["fact_types"]}
         self.assertIn("tax.us.2025.schedule-d-required.conclusion", ids)
         self.assertTrue(set(COMPONENT_IDS).isdisjoint({"tax.us.2025.schedule-d-required.conclusion"}))
-        self.assertNotIn("tax.us.2025.schedule-d-required", ids)
+        self.assertNotIn("tax.us.2025.schedule-d-required.conclusion".removesuffix(".conclusion"), ids)
 
 
 class CheckedConclusionBinding(TrackOneRegistry):
