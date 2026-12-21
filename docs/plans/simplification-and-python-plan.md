@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6A, 4b and 6B done. Stages 7A and 7B are complete. Waves 7B → 7C → 7D precede an owner design pause before Stages 2B and 3.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. The owner design pause settled Stage 2B (2026-12-20); its 25 PRs are planned in §5 and not started. Stage 3 follows 2B.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -147,7 +147,7 @@ flowchart TD
     S6A --> S4b["Stage 4b: Test Layering (student-loan pilot, then mortgage & snapshots)"]
     S4b --> S6B["Stage 6B: Derivation Typing & Monolith Split"]
     S6B --> G{"Decision Gate: Is CI & local speed now fast enough?"}
-    G -->|"Yes — skip mypyc"| S2B["Stage 2B: First-Class Standing Assumptions (basis) — Owner Design Pause"]
+    G -->|"Yes — skip mypyc"| S2B["Stage 2B: Layered facts, postures and one assumption projector (4 waves)"]
     G -->|"Need more CPU headroom"| S7["Stage 7: 7A algorithms, 7B mypyc, 7C native lab, 7D CI collapse"]
     S7 --> S2B
     S2B --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
@@ -162,7 +162,7 @@ flowchart TD
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
 | **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI at 5,534 worker-s (−61%), with a 15.4 min median wait on 2 standard runners against the 10-min target, then moved back to 4 runners for the shorter wait (owner decision, 2026-12-20); a measured lesson for each technique (`docs/specs/performance.md`) |
-| **2B** | `[ ]` Deferred (post-4–7) | Promote hierarchical `basis` standing assumptions as first-class rule/UX primitive (owner design pause) | 3–5 days | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
+| **2B** | `[ ]` Planned (design pause settled 2026-12-20; 25 PRs in waves 2B-1 to 2B-4, not started) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 25 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
@@ -228,22 +228,478 @@ flowchart TD
 
 ---
 
-### Stage 2B — First-Class Hierarchical Standing Assumptions (`basis`)
+### Stage 2B — Layered Facts, Workspace Postures and One Assumption Projector
 
-**Goal:** Promote the 4-group `basis` structure (`said`, `derived`, `assumed`, `left_with_the_person`) into a clean, first-class rule/derivation/presentation primitive so granular `input-question` citizens stay organized behind higher-level standing assumptions rather than forcing blocking interrogation.
+**Goal:** A return computes as soon as its documents are in, on standing defaults the person can see, pin, override item by item, or turn off. Granular questions stay, organized behind higher-level nodes the person answers only when they want to. Everything stays deterministic, declared in content, and explained from what the run recorded.
 
-**Deliverables:**
-1. **Engine & Schema Support:**
-   - First-class support for Tier 2 standing assumptions in canonical `rule-artifact.v1`, derivation records, and presentation projection: an operative standing assumption is explicitly pinned in the derivation record (never invisible) and distinguishes *unreviewed assumption*, *user-acknowledged responsibility*, and *user-asserted override*.
-   - Support hierarchical pinning (e.g., high-level *"this student loan qualifies"* carries default standing assumptions for downstream `input-question` facts like enrollment/accreditation, any of which can be inspected, acknowledged, or overridden individually).
-2. **Canonical 2025 Content Adoption:**
-   - Convert appropriate pre-existing mandatory-blocking eligibility/absence checks on the canonical 2025 package (starting with student loan interest and Schedule 1 absences, plus other clear Tier 2 conditions) into visible, pinned standing assumptions.
-3. **Tests:**
-   - Verify default calculation proceeds with pinned assumption visibility, drilling down shows exact downstream responsibilities, acknowledging records an accountable act, and overriding flips/blocks the calculation identically to direct assertion.
+#### Owner decisions (design pause, 2026-12-20)
 
-**Verification / Exit Criteria:**
-- Zero invisible defaults: every operative standing assumption appears in the derivation record and presentation explanation tree.
-- Full CI green; independent review confirms clean separation of Tier 1 (required), Tier 2 (standing assumption), and Tier 3 (open judgment).
+1. **Deterministic and downstream of tax obligations.** The 163 input questions stay. Nothing non-deterministic enters the runtime, and no general finance content is added. Plain-language descriptions on nodes are authoring and reading aids (for a person or their own LLM), never runtime inputs.
+2. **Two workspace postures, stored as ordinary acts.** *Ordinary defaults* (workspace-wide, overridable per topic or per item) and *source completeness* (workspace-wide across the source families, overridable per family). A result that used a standing default pins the posture finding, so turning a posture off displaces it through ordinary currency, with no special invalidation.
+3. **One layered-fact primitive** replaces the "input fact or derived symbol" split behind the hand-written `*-effective` wrappers. A node resolves from (1) its children, with partial zoom-in, (2) a direct shortcut answer on the node, or (3) a standing default, which applies only while the posture is on and no explicit answer supplies the node. An explicit answer always overrides a standing default without conflict. An explicit shortcut that contradicts explicit child answers is an explicit conflict. Tier 1 facts (amounts, filing status, dependents, open judgment calls) never get a standing default. All new contracts are plain JSON Schema data a later Rust port can implement from the spec.
+4. **One generic assumption projector** in `packages/derivation/presentation/`, driven by the recorded resolution (`said`, `derived`, `assumed`, `left_with_person`, `conflict`, and the children available to drill into), replaces prose-only `basis` and the per-topic `basis.py` code.
+5. **Four waves:** 2B-1 clean ground (§5a items 1–6 and 8–11), 2B-2 the primitive and the projector, 2B-3 the student-loan and mortgage pilot, 2B-4 the whole-return rollout, §5a item 7 and the living docs. The stage ends ready for Stage 3.
+6. **Balanced provider rotation** across Claude, Codex, Antigravity and Grok Build, with a cross-family review on every PR and Pipeline-at-Ready on single-parent serial chains (below).
+
+#### Inventory at base `e6e3afa98`
+
+| What | Today | Where |
+| :--- | :--- | :--- |
+| Input questions | 163. Default classes from `docs/plans/question-rationale/report.md`: 59 scope exclusions, 27 document boxes, 17 closures, 14 per-person eligibility, 10 identity, 4 elections, 2 prior-return, 10 other, and 20 with no default | `packages/content/tax/2025/input-question.*.json` |
+| Wrapper rules | 19 wrappers: 18 `*-effective` rules (`selection.mode: exclusive_presence`, an `answered` path, else a default path built from other evidence) and `f1099b.no-sale-box4-effective-presence` (path `explicit`). Their default paths read the 18 `*-current-yes`/`*-current-no` proofs (numeric 1/0 indicators), aggregate evidence (`f1099b.no-sale-box4-effective-presence`) or roster evidence (`ctc.other-dependent-effective`). 110 rules use `exclusive_presence` in all, counting both `rule.*` and `tax.us.2025.rule.*` files | `rule.*-effective*.json`, `rule.*-current-{yes,no}.v1.json` |
+| Mortgage wrappers | 5 `*-effective-answer` rules per borrowing inclusion (the local statement answer or the shared borrowing answer; disagreement blocks `DEPENDENCY_INVALID`), read through 10 local and shared count rules | `tax.us.2025.rule.*-effective-answer.json`, `*-local-*-count.json`, `mortgage-shared-*-count.v2.json` |
+| Declared defaults | 20 `optional_default` bindings (16 Form 1099-K, 3 Form 1098, `deductions.itemized`), always on, published pinning a parameter with `resolved_input.origin: declared_default`; the value passes through `_value_str` (`runner_parts/helpers.py`), which falls back to Python `str()` for objects | `runner.py` 344–390, `subject_dispatch.py` `_optional_default` (:166) |
+| Rule `basis` | 4 rules: `rule.form1040-standard-deduction.v3`, `rule.sli-statement-combined-standing`, `rule.sli-statement-loan-support`, `tax.us.2025.rule.f1098-line8a.v6`. Validation requires `basis` on `plain-case-supported` producers (`validation/walkers.py` `_basis_issues`, :352), and the topic readers reject its absence | rule-artifact `$defs/basis` |
+| Bespoke explanation code | `presentation/topics/student_loans/` 1,183 lines (`basis.py` 188, `said.py` 172); `presentation/topics/mortgage/` 1,504 lines (`basis.py` 240, `borrowing.py` 603); `line21Explanation`, `mortgage*Explanation` and `f1099kStatementExplanation` in `presentation-model.v1` | `packages/derivation/presentation/topics/` |
+| Source closure | 49 families. 45 `source-closure-mapping` citizens cover 48 (`f1099b.b4` closes through `rule.closure-check.*`); three grouped mappings (`f1099b.noncovered`, `f8949.no1099b`, `f1099b.code-b`) cover six families, where "no" admits an empty family and "yes" holds until a later member; 4 families are rosters (`ctc.child-roster`, `eic.child-roster`, `odc.child-roster`, `odc.relative-roster`). Closure is read only for an empty family (`evaluation/core.py` `_collect`) | `source_authority.py`, `validation/closure.py`, `marshal.py`, `runner_parts/pins.py` |
+| Currency of derived results | `compute_derivation_currency` (`packages/derivation/projection.py`) displaces a derived finding only when a finding it pins is displaced; a superseded horizon or a new member displaces nothing derived unless a pinned finding goes with it | `packages/kernel/currency.py`, `projection.py` `workspace_currency` |
+| Runners | The per-rule step `_Run.attempt` (`runner_parts/attempt.py`) is shared; `reference_runner.py` (114 lines) keeps its own demand order through `demand_names` (`runner_parts/scheduling.py`); parity is `tests/derivation/test_portability.py` | `runner.py`, `runner_parts/`, `reference_runner.py` |
+| Core v1 republication | Unchanged since 2A-2. A content edit must update the citizen and package checksums in `published-packages.v1.json`, `package_checksum`, the release's `package_registry_sha256` (`packages/sample_data/student_loan_worksheet_integration/publication_surface/releases/`), and the package checksum and bundle bodies in 6 committed act logs (`packages/sample_data/entry_loop_current/`, `sli_correction_t1/`). The package's `members` and `input_bindings` are not sorted. No tool does any of this | `tools/package_successor.py` builds successors only |
+| Reference corpus | 929 lists: 764 recorded (775 minus 11 that cannot migrate) and 165 demo; `allowed_differences.json` empty. Records cannot be rebuilt today: `build` calls `tools/recorded_replay.recorded_lists()`, which fails reading the removed `package.core-calculations.v81.json` (§5a item 11) | `tools/reference_outputs.py`, `tests/fixtures/reference_outputs/` |
+
+#### Planner decisions (all of Stage 2B; a builder who finds one wrong says so on its PR)
+
+1. **Posture off is today's product.** An absent posture is off. With both postures off, every one of the 929 lists keeps its record except for changes a PR names under decision 2. Posture-on behavior is tested below the corpus (decision 10), and 2B-4g adds posture-on lists to the corpus.
+2. **Corpus protocol for an intended change.** Run the full corpus with `python3 tools/reference_outputs.py compare --summary` (2B-1a). The summary assigns every changed path to exactly one of five classes, and it fails rather than print a summary with an unclassified path:
+   - (a) *producer move*: a row removed and a row added with the same symbol and equal fields;
+   - (b) *retired*: a row of a rule the PR retires, or a `publications/` entry of a symbol it retires;
+   - (c) *added*: a row of a rule the PR adds, or a `publications/` entry of a symbol it adds (the two posture declared defaults in 2B-2b);
+   - (d) *dependency change*: `depends_on` or `missing` changes only by names the PR retires or adds;
+   - (e) *value change*: anything else, including any changed `value`, `disposition`, `code`, `guard_result`, `no_groups_selected`, `outcome`, `run` field, line or attachment.
+
+   With posture off, class (e) is allowed only for the PR's named §5a fixes and for the shortcut-against-proof conflicts of decision 5. The summary gives counts per rule for every class, and before → after values for every path in (d) and (e). The PR body carries the summary, and the reviewer reads (d) and (e) in full against the PR's list before the author runs `refresh`. A refreshed record is the new oracle, so `allowed_differences.json` stays empty at every merge. 2B-1a rewrites the README's allowlist policy to say so.
+3. **Schemas and content stay editable in place through Stage 2B** (§2a: pre-1.0 flexibility holds until after 2B). How the check works: `SchemaRegistry` hashes every `*.schema.json` against its directory's `published.json`. A mismatch raises `published schema was mutated`, so every test that loads the registry fails until the entry changes. `write_manifest` adds entries for new files but refuses to republish a changed entry or drop one. `tests/test_schema_registry.py` tests those mechanisms on a temporary `demo-citizen` directory and never reads the real manifests, so it neither blocks nor checks an in-place edit. **The rule:** a 2B PR changes a `v1` schema in place, with no `v2` file and no version dispatch. Changes are additive (new optional properties, enum values or `$defs`) unless the PR says why. The PR replaces that file's single line in `published.json` with its new `shasum -a 256` and never deletes entries. A new schema file is published with `write_manifest`. Content citizens keep their `(id, version)` when edited, and `tools/republish_core.py` refreshes every checksum that depends on them. **This is a prerequisite:** 2B-1a rewrites the "Schemas" paragraph of `AGENTS.md`, invariant 6's pre-1.0 parenthetical in `docs/design-invariants.md`, and the pre-1.0 paragraph of `docs/specs/schemas-and-packages.md` to cover Stage 2B, before any PR edits a published schema or citizen. Strict additive immutability returns at 1.0.
+4. **Postures are two object-valued facts, one per return.** A new `workspace-posture.bundle.json` declares `tax.us.2025.posture.ordinary-defaults` and `tax.us.2025.posture.source-completeness`, keyed on the tax year. Each value is `{"default": "on"|"off", "overrides": [{"scope": <id>, "value": "on"|"off"}]}`, with `overrides` sorted and unique by scope, and `scope` an enum declared in the fact type: topic ids for ordinary defaults, family ids for source completeness. Both bind `optional_default` to a `posture-off` parameter, so an absent posture is visible as a declared default. 2B-2b makes an object-valued declared default publish canonical JSON (`packages/kernel/canonical.py`), never `str()`, on both runners. Every change, whether the workspace switch or one override, is a correction of that one fact. *Why one fact:* displacement spreads only along pins, and a result cannot pin the absence of an override. If an override were a separate fact, adding one would leave earlier defaulted results current. With one fact, every change displaces every result that pinned the posture. **Precedence:** an explicit answer to the item (its shortcut or a child) beats the topic or family override, which beats the posture's `default`. The per-item override is the explicit answer itself, so items need no ids of their own. The input path is `packages/tax/posture_recording.py`. A page control is not in 2B (open question 2).
+5. **The layered rule.** `rule-artifact.v1` gains `layered`, which excludes `value` and `selection`. Its fields:
+   - `node`: the categorical fact type whose explicit answer is the shortcut, with the node's `qualifies` and `fails` values.
+   - `children`: possibly empty. Each child is either a `fact_type` (an explicit answer) or a `symbol` (a helper rule's result; this carries aggregates, rosters, joins such as the SLI inclusion-to-borrowing link, and the numeric proofs). Each child lists its `qualifies` values and `fails` values; any other value, such as `cannot-tell`, is *unresolved*. A symbol child counts as explicit only if its own finding records nothing `assumed`.
+   - `combine`, from a closed set: `all`, `any_proves` or `same`.
+   - `standing_default` (optional): `{posture, scope, value}`.
+   - Plain-language `description`, per node and per child, and `left_with_person`.
+
+   A layered rule may be per-subject. Let G be the children evaluated on explicit answers only:
+   - **`all`:** G *fails* if any child fails. It *qualifies* if every child qualifies. It is *unresolved* if a child is unresolved and none fails. Otherwise, including with no children, it is *undetermined*.
+   - **`any_proves`:** G qualifies if any child qualifies. Otherwise it is undetermined, even when every child is explicit and none proves.
+   - **`same`:** exactly one child, whose value is the node's value. G is undetermined while that child is absent.
+
+   Resolution is the same on both runners, in the shared per-rule step. S is the explicit shortcut answer:
+
+   | S | G | Posture for scope | Result |
+   | :--- | :--- | :--- | :--- |
+   | answered | undetermined, unresolved, or equal to S | any | S, level `shortcut`; explicit children recorded as `said` |
+   | answered | qualifies or fails, and not S | any | blocked `LAYER_CONFLICT`, naming S's finding and the deciding children |
+   | absent | qualifies or fails | any | G, level `granular`; the children it read are `said` |
+   | absent | unresolved | any | blocked `DEPENDENCY_INVALID`, naming the unresolved child; an explicit answer is never replaced by a default |
+   | absent | undetermined | on, and `standing_default` declared | `all`: absent children take their first `qualifies` value (`assumed`) and the node qualifies. `same`: the child is assumed at `standing_default.value`. `any_proves` or no children: `standing_default.value`, with no child assumed. Level `granular` if any child is explicit, otherwise `standing_default`. Pins the posture finding |
+   | absent | undetermined | off, or no `standing_default` | blocked `DEPENDENCY_ABSENT`, naming the node and the absent children |
+
+   The conflict row applies to every combiner, including `any_proves`. Today the proof-backed wrappers let an answered shortcut win and skip the proof (for example `rule.sli-scope.no-form-2555-effective.v1.json`). Under owner decision 3, an explicit answer is never silently ignored, so a shortcut "no" against a proof from another context becomes `LAYER_CONFLICT`. Each migration PR lists every corpus list where this happens as class (e) and adds a regression case for it.
+
+   "Posture for scope" follows decision 4's precedence. For `all` and `any_proves`, validation requires `standing_default.value` to be the node's `qualifies` value.
+6. **Tier guard, in package validation (`validation/passes_layered.py`).** Validation refuses a standing default on:
+   - a numeric fact;
+   - `tax.us.2025.filing-status`;
+   - any fact keyed on a child or relative roster entity (dependents, per-child eligibility, tie-breakers);
+   - an identity attribute (age, blindness, SSN validity; the report says these may default only from the same attribute);
+   - any elective fact (`nature: elective`; open question 3).
+
+   Source completeness never closes the four roster families. Tier 3 questions get no layered default.
+7. **Provenance.** One `resolution` shape: `{node, level, items: [{source, provenance: said|derived|assumed|unresolved|missing, finding_id?}], posture?: {posture, scope, finding_id}, conflict?: {shortcut, children}}`, with `items` sorted by `source`.
+   - A published layered result carries it on `derived-finding.v1`.
+   - A blocked one carries it on its disposition in `derivation-record.v1`, so `npe-walk.v1` and the projector read what the run recorded and re-evaluate nothing.
+   - The posture pin is an ordinary `input` pin (origin `assertion`), so it is a displacement edge.
+   - `LAYER_CONFLICT` is a new block code in the derivation record and the npe walk.
+   - `presentation-model.v1` gains `assumptionTree`.
+   - The 20 existing `optional_default` bindings keep their `declared_default` meaning (decision 9).
+8. **Source completeness lives in closure admission, for empty families only.** A non-empty family never reads closure, so the posture matters only when a family has no members. It covers 44 document families: the 48 mapped families minus the 4 rosters. The eligible families are the source-completeness scope enum, and `source-closure-mapping.v1` does not change.
+   - **When it admits.** While the posture is on for a family and no explicit closure answer is current on any mapping covering it, an empty family is admitted as closed. An explicit answer keeps today's semantics, grouped mappings included, and is never a conflict. `refused_families` still drops a family after admission.
+   - **What the admission records.** `closure_finding_id` is the posture finding, so `runner_parts/pins.py` pins it. The admission also records the horizon it saw, or none if the family has no horizon, and the subtotal's `resolution` records that closure basis `{family, horizon_id}`.
+   - **Displacement.** Adding a member displaces no pinned finding. So 2B-2c adds one root to `compute_derivation_currency`, derived from the record: a derived finding whose recorded closure basis is the posture is displaced when either of two things holds. (i) The basis names a horizon that is no longer the family's current one, or names none when the family now has one. (ii) An explicit closure answer covering the family is now current on any mapping, grouped mappings included, even on the same horizon. This is a root, not a new edge kind, so invariant 3's two edges stay.
+   - **Stop.** If the current horizon cannot be read from the act log without new kernel state, the builder stops and asks.
+9. **The 20 existing `optional_default` bindings stay always on** in 2B. Gating them by posture would make posture off block more than today, which breaks decision 1 (open question 1).
+10. **Test layers** (`docs/workflow.md`, "Test layers").
+    - Resolution and posture case grids run at the rule slice on both runners (`tests/helpers/rule_slice.py`).
+    - What the person sees is asserted on the view model (`tests/helpers/view_model.py`).
+    - One live witness covers each input path: recording a posture, a shortcut answer, a child answer, and a closure under posture.
+    - Currency claims are checked through `workspace_currency` with real acts, not `compute_currency` alone.
+    - Browser tests run on synthetic models with no tax copy.
+    - Every PR touching `packages/derivation/` or `packages/kernel/` runs `tests/derivation/test_portability.py` and full `pytest` once at the end. `FAST_LANE_BUDGET_SECONDS` is never raised.
+11. **Shared files.** Control-plane files (this plan and `tools/ci-node-durations.json`) change only in closeouts, and ledgers go under `docs/archive/stage-2b/`.
+    - **Package composition is scripted.** Members and `input_bindings` change only through `tools/republish_core.py members add|remove` and `bindings add|remove`, whose commands each PR lists in its body. After a rebase, take `origin/main`'s package, replay those commands, then run `republish_core.py` and `refresh`.
+    - **Generated files are never hand-merged:** `published-packages.v1.json`, `package_checksum`, the release, the sample act logs, `published.json` lines and `records.json.xz`.
+    - "Disjoint" in a `[parallel]` tag means authored files.
+12. **Portable contracts.** New contracts use plain JSON (closed enums, sorted arrays, string categories, decimals as today) and carry no Python-only meaning. The combiner definitions and the resolution table go into `docs/specs/rule-language-and-execution.md` verbatim in 2B-2Z.
+13. **Conventions.**
+    - Branches are `stage-2b/<slot>-<purpose>`, and test commands follow Stage 7 decision 10.
+    - Full `pytest`, corpus `compare`/`refresh` and `perf_probe` take the shared heavy-run lock (`mkdir "$(git rev-parse --git-common-dir)/stage7-heavy-run.lock"`).
+    - At most three lanes run at once per machine.
+    - Performance is reported, not gated: 2B-2b records a `perf_probe.py` A/B, and each closeout records the full local suite.
+
+**§5a mapping:** items 1 and 2 → 2B-1b; 3 and 8 → 2B-1d; 4 → 2B-1f; 5 and 10 → 2B-1e; 6 and 9 → 2B-1c; 7 → the 2B-4 lanes, recorded in 2B-4g; 11 → 2B-1a.
+
+#### Order
+
+```mermaid
+flowchart TD
+    A["2B-1a oracle + republish tools + 2B policy"] --> B["1b line 2b + QDCG"] & C["1c spouse IDs + 8812 18a"] & D["1d sale validation + 25b label"] & E["1e dead sale code + harness"] & F["1f corpus coverage"]
+    B & C & D & E & F --> Z1["2B-1Z closeout"]
+    Z1 --> P2a["2B-2a contracts"] --> P2b["2B-2b layered runners + postures"] --> P2c["2B-2c source completeness"] --> P2d["2B-2d generic projector"] --> Z2["2B-2Z closeout + specs"]
+    Z2 --> S1["3a SLI layered"] --> S2["3b SLI projector"]
+    Z2 --> M1["3c mortgage layered"]
+    S2 & M1 --> M2["3d mortgage projector"] --> Z3["2B-3Z closeout"]
+    Z3 --> R1["4a Schedule 1"] & R2["4b line 2a, W-2G, 1-A, return lines"] & R3["4c direct FTC"] & R4["4d SS benefits"] & R5["4e capital"] & R6["4f credits"]
+    R1 & R2 & R3 & R4 & R5 & R6 --> R7["4g sweep + posture-on corpus + Stage 3 scenarios"] --> Z4["2B-4Z closeout + docs"]
+```
+
+Waves are serial, and each starts after the previous closeout merges. Each `[parallel]` lane starts from `origin/main` after its prerequisite merges. Under the three-lane cap, launch in this order: Wave 2B-1 starts with 1c, 1d and 1b, then 1e and 1f; Wave 2B-4 starts with 4a, 4c and 4f, then 4b, 4e and 4d.
+
+#### Wave 2B-1 — Clean ground
+
+##### 2B-1a `[serial]` Oracle refresh, core republication tools, and the 2B edit policy (§5a 11)
+- **Scope:**
+  - **`tools/reference_outputs.py`:**
+    - New `refresh` reruns every committed input on this tree and rewrites `records.json.xz`.
+    - New `add` appends demo lists' version-free inputs and records.
+    - `compare --summary` produces the five classes of decision 2.
+    - `corpus()`/`build` stop calling `tools/recorded_replay.recorded_lists()`, because the 764 recorded lists already live in `inputs.json.xz`.
+  - **Removed cores:** retire `recorded_lists()` and the v81/v82 Track 0 loaders that read removed cores. Move `docs/phases/engine-breadth/milestones/sale-family-audit-evidence/prototype.py` to `docs/archive/stage-2b/`, along with `rerun_v81.py`, `track0.py` and `probe.py` if `git grep` finds nothing under `tests/` or `tools/` loading them. `audit_harness.py` stays.
+  - **New `tools/republish_core.py`:** refreshes every checksum, the release and the sample act logs in the inventory; `members`/`bindings` subcommands (decision 11); `--check` fails on drift.
+  - **Tests:** new `tests/test_republish_core.py` and `tests/test_reference_outputs_tool.py`; the latter checks the five classes on synthetic records.
+  - **Docs:** `tests/fixtures/reference_outputs/README.md` (refresh and allowlist policy); the decision 3 policy text in `AGENTS.md`, `docs/design-invariants.md` (invariant 6) and `docs/specs/schemas-and-packages.md`.
+- **Out of scope:** content, schema or engine changes; any record change.
+- **Verify:** `pytest tests/test_republish_core.py tests/test_reference_outputs_tool.py tests/test_reference_outputs.py tests/test_f1099k_box4_withholding_live.py`. `refresh` on the unchanged tree leaves `records.json.xz` byte-identical. `republish_core.py --check` passes. Then `mypy`, fast lane and envelope scan.
+- **Done:** nothing under `tools/` reads a removed core, `refresh` is an identity on `main`, `--check` passes, and no instruction file still limits in-place edits to Stage 2A.
+
+##### 2B-1b `[parallel]` Line 2b overage guard; drop the unused QDCG answer (§5a 1, 2)
+- **Scope:**
+  - `rule.form1040-line2b.v8.json`: restore the `positive_total >= adjustments_total` guard on all three selection branches, as `form1040.line-2b.form-field.v7.json` documents.
+  - Remove `tax.us.2025.schedule-d-required` from `qdcg.bundle.json` and from its readers (`tests/helpers/production_shaped_run.py:181`). Confirm that `packages/presentation/pages/citation-walk.v1.html:1506` matches only the `.conclusion` fact.
+  - Drop the strict `xfail` on `tests/test_schedule_b_interest_adjustments.py::AdjustmentLifecycleCases::test_overage_never_publishes_negative_line2b`.
+  - Republish, then refresh the corpus.
+- **Out of scope:** other line 2b behavior; Exception 1 and `schedule-d-required.conclusion`.
+- **Verify:** the two test modules plus `tests/test_capital_gain_distributions_line7a_t1_citizens.py`. The corpus summary's class (e) should hold only line 2b rows and lines, plus line 9 on overage lists. `republish_core.py --check`, `mypy`, fast lane and envelope scan.
+- **Done:** $1,200 of nominee interest against $1,000 in box 1 leaves line 2b `guard_inapplicable`, and `git grep -n '"tax.us.2025.schedule-d-required"' packages tests` returns nothing.
+
+##### 2B-1c `[parallel]` No spouse IDs on single returns; no EIC question on a childless Schedule 8812 (§5a 6, 9)
+- **Scope:**
+  - `rule.ctc.spouse-ssn-or-itin-effective.v1.json` and `rule.odc.spouse-tin-effective.v1.json` become inapplicable unless the return is married filing jointly. Confirm that `rule.ctc-spouse-gate.v2.json` and `rule.odc-spouse-gate.v2.json` read them only when there is a spouse.
+  - `rule.ctc-sch8812-line-18a.json` reads `eic.no-unsupported-situations` only where the additional child tax credit is reachable. The PR states the guard and its instruction source.
+  - Update the tests that asserted the old asks (`git grep -ln "spouse-ssn-or-itin-effective\|odc.spouse-tin-effective\|sch8812.line-18a" tests`).
+  - Add a rule-slice grid of single and joint filers, with and without children, on both runners.
+  - Republish, then refresh.
+- **Out of scope:** spouse questions on joint returns; EIC's own questions; layered rules (2B-4f).
+- **Verify:** the targeted tests. Class (e) should hold only the two spouse rules moving from blocked to inapplicable on single-filer lists, and line 18a plus Form 1040 lines 19, 24 and 28–37 releasing on childless lists. Then `mypy`, fast lane and envelope scan.
+- **Done:** a single, childless return asks neither question, and the summary matches the expected set.
+
+##### 2B-1d `[parallel]` Symmetric sale validation; line 25b statement label (§5a 3, 8)
+- **Scope:**
+  - `packages/tax/sale_recording.py`: `record_sale` runs the same declarative family validation and identity-exclusivity checks as `_append_correction`, through one shared helper. Find the sale tests with `git grep -ln record_sale tests`.
+  - Line 25b: attribute the statement on the `box4-amounts-ready` path in `_StatementQuestions.targets` (`presentation/questions/statement.py`). Prefer that over reordering `rule.form1040-line25b.v11.json`, since it changes no pin or id.
+  - Remove `_LINE25B_REGRESSION_XFAIL` (17 cases) from `tests/test_statement_question_labels_live.py`.
+- **Out of scope:** sale correction behavior; other statement labels.
+- **Verify:** the two areas' tests. The corpus should show no change if the fix is in presentation; if the rule changes, the summary covers line 25b only, followed by republish and refresh. Then `mypy`, full `pytest` and envelope scan.
+- **Done:** one parametrized test shows `record_sale` refusing every sale `correct_sale` refuses, and the 17 cases pass with no marker.
+
+##### 2B-1e `[parallel]` Dead sale-naming code; the example harness (§5a 5, 10)
+- **Scope:**
+  - Delete `packages/derivation/presentation/questions/sale.py` (400 lines). `_SaleQuestions` matches only the per-column sale facts retired with archived ADR 0092 and never fires on core v1.
+  - Remove its uses in `presentation/model.py`, `questions/closure.py`, `questions/closure_walk.py`, `walk.py` (`_SaleQuestionTrace`) and `tests/test_core_v1_gates.py`.
+  - In `tools/presentation_harness/examples/pages/citation-walk.v1.html:316`, render `explanationGraph` for `presentation-model.v1`.
+  - Drop the strict `xfail` param of `tests/test_citation_walk_page_mechanics.py::test_shared_explanation_disclosure_is_available`.
+- **Out of scope:** per-sale question naming (not planned); the product page.
+- **Verify:** `pytest tests/test_citation_walk_page_mechanics.py tests/test_core_v1_gates.py tests/derivation/test_explanation_graph.py tests/test_reference_outputs.py`; the full corpus `compare` shows no difference; `mypy`, full `pytest` and envelope scan.
+- **Done:** `git grep -n "_SaleQuestions\|_SaleQuestionTrace" packages tests` returns nothing, and the example case passes with no marker.
+
+##### 2B-1f `[parallel]` Corpus coverage: qualified dividends and age or blindness "yes" (§5a 4)
+- **Scope:** new `demo/coverage/` builders in `tools/reference_outputs.py` (positive Form 1099-DIV box 1b reaching line 3a and the QDCG worksheet; taxpayer and spouse 65 or older or blind on single and joint returns), appended with `add`; the two `.xz` files; README counts.
+- **Out of scope:** existing records; content.
+- **Verify:** full `compare`; `pytest tests/test_reference_outputs.py tests/test_reference_outputs_normalize.py`; envelope scan.
+- **Done:** the README's nonzero-values table lists line 3a and the age and blindness additions to the standard deduction, each reached by at least two lists, and `compare` is clean.
+
+##### 2B-1Z `[serial]` Closeout
+- **Scope:** this plan (§4 status; mark §5a items 1–6 and 8–11 done with PR numbers); `tools/ci-node-durations.json` from the first `main` run after the last lane merges; ledgers.
+- **Out of scope:** code.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** every 2B-1 PR is recorded and the weights match that run (zero missing or stale).
+
+#### Wave 2B-2 — The primitive and the projector
+
+This wave is serial because each PR builds on the contracts and records of the one before.
+
+##### 2B-2a `[serial]` Contracts: layered rules, provenance, conflict and the assumption tree
+- **Scope:**
+  - **In-place schema edits** (decision 3), with their `published.json` lines:
+    - `rule-artifact.v1`: `$defs/layered`, with fact-type and symbol children.
+    - `derived-finding.v1`: `resolution`.
+    - `derivation-record.v1`: `resolution` on a disposition and `LAYER_CONFLICT`.
+    - `npe-walk.v1`: `LAYER_CONFLICT`.
+    - `presentation-model.v1`: `assumptionTree`.
+  - **`packages/derivation/rule_ast/`** (`nodes.py`, `parse.py`, `symbols.py`): a `layered` node whose required and referenced symbols include the node, its children and the posture. Extend the parity test in `tests/derivation/test_rule_ast.py`.
+  - **New `validation/passes_layered.py`**, registered in `validation/passes.py`. It enforces decision 6, the scope enum, `qualifies`/`fails` values in each child's domain, the `standing_default.value` rule, `same` having one child, and one producer per node.
+  - **New `tests/derivation/test_layered_contracts.py`:** positive and negative `demo.*` citizens, one per combiner, plus a symbol child, an unresolved child value and a childless node.
+- **Out of scope:** runner behavior; core v1 content.
+- **Verify:** `pytest tests/derivation/test_layered_contracts.py tests/derivation/test_rule_ast.py tests/test_schema_registry.py tests/derivation/test_language_schemas.py tests/test_reference_outputs.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** every new field validates or fails as declared, every core v1 citizen still validates, and no runner module reads `layered` yet.
+
+##### 2B-2b `[serial]` Layered resolution on both runners; posture facts and their recorder
+- **Scope:**
+  - **Runners:**
+    - New `packages/derivation/runner_parts/layered.py` (decision 5), called from `_Run.attempt` (`runner_parts/attempt.py`).
+    - `subject_dispatch.py` handles per-subject nodes, alongside `_optional_default`.
+    - `demand_names` and `reference_runner.py` demand the node, then its children, then the posture, in a fixed order.
+    - `marshal.py` marshals posture bindings and child symbols.
+    - `runner_parts/pins.py` and `publication.py` add the posture pin and the published `resolution`; `finalize.py` and `records.py` add the disposition `resolution` and `LAYER_CONFLICT`.
+    - `runner.py` and `runner_parts/helpers.py` publish an object-valued declared default as canonical JSON.
+  - **Content and recorder:**
+    - `workspace-posture.bundle.json` and the `posture-off` parameter, added through `republish_core.py members`/`bindings`.
+    - New `packages/tax/posture_recording.py` (`set_posture`).
+  - **Tests:**
+    - `tests/derivation/test_layered_resolution.py`: every combiner rule and table row as a case grid on a synthetic slice, both runners.
+    - New layered cases in `tests/derivation/test_portability.py`.
+    - `tests/test_posture_recording_live.py`: the live witness runs recorder, ActLog, resolution, marshalling, coordinator and saved output. Then a posture correction displaces the default through `workspace_currency`.
+  - Republish, then refresh.
+- **Out of scope:** layered rules in core v1 (2B-3); closure postures (2B-2c); presentation (2B-2d).
+- **Verify:** the new tests; `pytest tests/derivation/test_portability.py tests/test_reference_outputs.py`. The corpus summary should show only class (c): the two posture `publications/` entries on every list. Run `perf_probe.py ab --base origin/main` (`run`, `reference`, `live`) and put the result in the PR body. Then `mypy`, full `pytest` and envelope scan.
+- **Done:** every combiner rule and table row passes on both runners with byte-identical findings. `workspace_currency` shows a posture correction displacing every result that pinned the posture. Records are otherwise unchanged.
+
+##### 2B-2c `[serial]` Source completeness in closure admission
+- **Scope:**
+  - Decision 8, in `packages/derivation/source_authority.py`, `validation/closure.py`, the closure path in `marshal.py` and `evaluation/core.py` (`_collect`), and `runner_parts/pins.py`.
+  - The derived-currency root in `packages/derivation/projection.py` (`compute_derivation_currency`).
+  - The 44-family scope enum in `workspace-posture.bundle.json`.
+  - `presentation/questions/closure.py` shows a posture-closed family's closure question as an assumption, not a block.
+  - **Tests:** a rule-slice grid on both runners covering an empty family; one member; explicit yes and explicit no; a grouped mapping's "no" and "yes"; a family with no horizon; a refused family; a family override off; and workspace off. Plus live witnesses, through `workspace_currency`, for the three displacements of a posture-closed run: adding a member; recording an explicit closure answer on the same horizon (single and grouped mapping); and correcting the posture. Republish.
+- **Out of scope:** rosters; `rule.closure-check.*`; `presentation/assumptions.py` (2B-2d).
+- **Verify:** the new tests; the full corpus `compare` shows no difference with posture off; portability; `mypy`; full `pytest`; envelope scan.
+- **Done:** with the posture on, an empty Form 1099-INT family publishes a zero subtotal whose `resolution` records the posture and the horizon. Adding a member, or correcting the posture to off, displaces it in `workspace_currency`. Every explicit closure answer behaves as today.
+
+##### 2B-2d `[serial]` One generic assumption projector
+- **Scope:**
+  - **New `packages/derivation/presentation/assumptions.py`** (at most 600 lines). For each layered result, it builds an `assumptionTree` node from the recorded `resolution` (the finding's when published, the disposition's when blocked), the pins, and the declared `description` and `left_with_person`.
+  - **What a tree node carries:** `said`, `derived`, `assumed` (with the posture scope and finding), `unresolved`, `missing`, `left_with_person`, `conflict` (both sides), the posture-closed families from 2B-2c, and the children to drill into.
+  - **Rule `basis`:** it also renders a rule's declared `basis` groups, so one projector covers both.
+  - **Wiring:** call it from `presentation/model.py`. `validate_parts.py` and `validate.py` validate the tree and fail loudly. `packages/presentation/pages/citation-walk.v1.html` renders it from constructed nodes.
+  - **Tests:** new `tests/derivation/test_assumption_tree.py` (view model on the 2B-2b and 2B-2c slices, including a blocked conflict and a blocked missing input), and one browser mechanics test on a synthetic model.
+- **Out of scope:** removing topic modules (2B-3).
+- **Verify:** the new tests; `tests/test_citation_walk_page_mechanics.py`; `mypy`; full `pytest`; envelope scan.
+- **Done:** every provenance class, a conflict and a posture-closed family show on the view model. The tree holds no value the run did not publish or record. `assumptions.py` imports nothing from `presentation/topics/`.
+
+##### 2B-2Z `[serial]` Closeout and specs
+- **Scope:**
+  - `docs/specs/rule-language-and-execution.md`: rewrite "Defaults and standing assumptions" to cover layered rules, the combiners and resolution table, postures, the tier guard, `LAYER_CONFLICT` and closure under posture.
+  - `docs/specs/presentation-and-explanations.md`: the assumption tree.
+  - `docs/specs/act-log-and-currency.md`: a posture is an ordinary fact; how a correction and a member change displace.
+  - This plan and the shard weights.
+- **Out of scope:** code; the invariants and glossary (2B-4Z).
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** a 2B-3 builder can implement a pilot from the specs alone.
+
+#### Wave 2B-3 — Student loan and mortgage pilot
+
+Content PRs (3a, 3c) keep every rule's `basis` and every presentation reader working. The presentation PRs (3b, 3d) retire `basis` together with its validation requirement and its readers, so each PR passes on its own.
+
+##### 2B-3a `[parallel]` lane S 1/2: student loan interest on layered rules
+- **Scope:**
+  - **The per-statement node.** `tax.us.2025.sli.loan-qualifies` gets a new fact type and a shortcut input question, with `combine: all` and scope `student-loan-interest`. Its children are:
+    - the five `f1098e.no-*` answers, as fact-type children;
+    - the linked borrowing's enrollment and loan-cost answers, as symbol children. The existing `rule.sli-inclusion-enrollment-answer-count.json` and `rule.sli-inclusion-loan-cost-answer-count.json` publish `shared_key_count`, which cannot tell yes from no, so 3a adds two per-statement helpers that publish the categorical answer: `sli.statement-enrollment-answer` and `sli.statement-loan-cost-answer`. Each follows the statement's single current inclusion to its borrowing and reads presence, then value, as `rule.sli-inclusion-support-reason.json` does. No inclusion means absent, and more than one means `DEPENDENCY_INVALID`. `cannot-tell` stays unresolved.
+  - **The scope wrappers.** The four `rule.sli-scope.*-effective` wrappers become layered rules with `any_proves` symbol children over the existing proofs.
+  - **Readers.** `rule.sli-worksheet.v7.json`, `rule.sli-statement-loan-support.json` and `rule.sli-statement-combined-standing.json` read the node.
+  - **Retirement.** Retire the five `rule.sli-answer-status-*.json` and the replaced wrappers, and copy their `basis` sentences into the node and child declarations; the rules' own `basis` stays until 3b. Ledger `docs/archive/stage-2b/3a-sli.md`.
+  - **Tests.** New `tests/test_sli_layered_slice.py` (both runners) covers seven states:
+    - posture on: line 21 computes with every child assumed;
+    - one child "no": the node fails and the other children are untouched;
+    - one child "yes": mixed provenance;
+    - a child `cannot-tell`: unresolved;
+    - each helper with yes, no, cannot-tell and no answer, and with zero, one and two inclusions;
+    - shortcut "yes": `said`;
+    - shortcut "yes" with a child "no": `LAYER_CONFLICT`;
+    - posture off: today's blocks.
+
+    Retarget the tests that name retired ids, and add one live witness for a child answer.
+  - Republish, then refresh.
+- **Out of scope:** `presentation/topics/student_loans/` and `validation/walkers.py` (3b); the relationship-recording chain beyond the helpers it reads; mortgage.
+- **Verify:** new and retargeted tests. The corpus summary should hold only classes (a)–(d) for SLI rows. Class (e) under posture off is allowed only for decision 5's shortcut-against-proof conflicts, each list named in the PR body with a regression case. Then portability, `mypy`, full `pytest` and envelope scan.
+- **Done:** all seven states and the helper cases pass on both runners, and `git grep -n "sli-answer-status" packages/content tests` returns nothing.
+
+##### 2B-3b `[serial]` lane S 2/2: the student-loan explanation from the projector (after 3a)
+- **Scope:**
+  - **Topic code.** In `presentation/topics/student_loans/`, remove the basis and said code in favor of `assumptionTree`: `basis.py`, `said.py`, and whatever in `explanation.py`, `policy.py` and `validate.py` only served them.
+  - **`basis` itself.** Remove `basis` from the two SLI rules, and let `validation/walkers.py` `_basis_issues` accept a layered rule's declarations in its place.
+  - **`line21Explanation`.** It keeps only what the tree lacks, or its schema property goes if nothing remains. Update its readers in `correction_session.py` (`_line21_section_reasons`, `_line21_view`).
+  - **Projector.** Make the changes the pilot needs; this lane owns `presentation/assumptions.py` in Wave 2B-3.
+  - **Tests.** New `tests/test_sli_layered_view_model.py` walks five UX steps:
+    - defaults on, the line computed and the assumptions visible;
+    - one child overridden;
+    - a child unresolved;
+    - the shortcut answered;
+    - the shortcut against a child, shown as a conflict.
+
+    Retarget the presentation tests that import removed names.
+  - Republish.
+- **Out of scope:** mortgage; projector redesign beyond the pilot.
+- **Verify:** view-model tests; the remaining `tests/test_sli_correction*` live witnesses; page mechanics; the full corpus `compare` (no change); `mypy`; full `pytest`; envelope scan.
+- **Done:** the walk reads correctly by meaning, `git grep -n "_sli_support_basis\|_sli_cover_basis\|_sli_collect_said" packages` returns nothing, and `topics/student_loans/` shrinks.
+
+##### 2B-3c `[parallel]` lane M 1/2: mortgage on layered rules
+- **Scope:**
+  - **The five answers.** The five `tax.us.2025.rule.*-effective-answer.json` become layered rules per borrowing inclusion. The shortcut is the shared borrowing answer and the one child is the statement-local answer (`combine: same`). The PR names each child's source, and the ten local and shared count helpers stay where they are that source. Disagreement becomes `LAYER_CONFLICT` instead of a bare `DEPENDENCY_INVALID`.
+  - **Standing defaults.** Scope `mortgage-interest`, with standing defaults only where the 2025 instructions' ordinary case supports one; the PR names each value and its source. There is none for `what-the-money-paid-for`, which is a classification.
+  - **Also in scope:** `rule.f1098-scope.mortgage-statement-effective.json`. `tax.us.2025.rule.f1098-line8a.v6` keeps its `basis` until 3d. The three Form 1098 `optional_default` bindings stay (decision 9).
+  - **Tests.** New `tests/test_mortgage_layered_slice.py` through `tests/helpers/mortgage_slice.py`; retarget the mortgage tests that name retired ids; one live witness. Ledger.
+  - Republish, then refresh.
+- **Out of scope:** borrowing recording; `presentation/topics/mortgage/` (3d).
+- **Verify:** the new and retargeted tests; the corpus summary holds only classes (a)–(d) for mortgage rows, except for decision 5 conflicts, each named with a regression case (local/shared disagreement already blocks today, so a block code moving from `DEPENDENCY_INVALID` to `LAYER_CONFLICT` is one of these); portability; `mypy`; full `pytest`; envelope scan.
+- **Done:** local/shared agreement, disagreement (conflict), shortcut only, child only, and posture on and off all pass on both runners.
+
+##### 2B-3d `[serial]` lane M 2/2: mortgage explanations from the projector (after 3b and 3c)
+- **Scope:**
+  - Retire `presentation/topics/mortgage/basis.py`. Replace `_attach_answer_conflicts` and `_attach_derived_answers` in `borrowing.py` with tree nodes. Slim `borrowing_validate.py` and `interest.py`.
+  - Remove `basis` from `tax.us.2025.rule.f1098-line8a.v6`.
+  - `mortgageBorrowingExplanation` and `mortgageInterestExplanation` keep only what the tree lacks.
+  - View-model tests run 3b's walk for a borrowing, and the mortgage presentation tests are retargeted.
+  - Republish.
+- **Out of scope:** SLI; the Form 1099-K topic.
+- **Verify:** view-model tests; `tests/test_mortgage_borrowing_calculation.py` and the mortgage live witnesses; page mechanics; the full corpus `compare` (no change); `mypy`; full `pytest`; envelope scan.
+- **Done:** `basis.py` is gone, the walk reads correctly, and `topics/mortgage/` shrinks.
+
+##### 2B-3Z `[serial]` Closeout
+- **Scope:** this plan, including a table naming, for each topic, the test that shows each state of the walk; shard weights; ledgers.
+- **Out of scope:** code.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** every 2B-3 PR is recorded, and the weights match the first `main` run after 3d.
+
+#### Wave 2B-4 — Whole-return rollout and docs
+
+Each lane does the same work for its area:
+- It declares layered rules with standing defaults for the area's Tier 2 questions, using the classes in `rationale.json`.
+- It folds the area's `*-effective` wrappers and `*-current-yes/-no` proofs into `any_proves` symbol children. A proof is retired only when no reader remains; otherwise it is left for 4g.
+- It settles the area's share of §5a item 7. Absence questions (where `"no"` is material) are absorbed by a standing default or reworded. IRS-phrased eligibility tests keep their wording, with the reason recorded in the ledger.
+- It republishes and refreshes, with classes (a)–(d) only. Class (e) under posture off is allowed only for decision 5's shortcut-against-proof conflicts, each list named in the PR body with a regression case.
+
+The lanes share a verify, called *the wave check* below: a rule-slice grid (posture on, posture off, topic override, shortcut, and a conflict where children exist) on both runners; the retargeted tests; the corpus summary; portability; `mypy`; full `pytest`; and the envelope scan.
+
+##### 2B-4a `[parallel]` Schedule 1, Parts I and II
+- **Scope:** `schedule1-part1-scope-*` (9) and `schedule1-adjustments-scope-*` (13). Retire `schedule1-adjustments-scope.no-line15-deductible-se-effective.v1`, `…no-line24z-writein-effective.v1` and their proofs. Ledger.
+- **Out of scope:** other areas' files; Schedule 1 amounts.
+- **Verify:** the wave check.
+- **Done:** a W-2-only return with both postures on reaches line 37 with no Schedule 1 question asked, and every assumed item shows in the tree.
+
+##### 2B-4b `[parallel]` Line 2a, W-2G, Schedule 1-A and QBI, and return-level lines
+- **Scope:** `line2a-scope-*` (8), `w2g-scope-*`, `schedule1a-*`, `qbi-*`, `schedule2-partii-scope-*`, `lines29-31-scope-*` and `line38-scope-*`. Retire `line2a-scope.f1099int-tax-exempt-effective`. Ledger.
+- **Out of scope:** `line26-estimated-payments` and `line36-applied-to-2026` (amounts, Tier 1); other areas.
+- **Verify:** the wave check.
+- **Done:** a return with Form 1099-INT box 8 reaches line 2a on assumptions.
+
+##### 2B-4c `[parallel]` Direct foreign tax credit scope
+- **Scope:** `direct-ftc-scope-*` (23). Retire `direct-ftc-scope.no-schedule2-regular-tax-add-effective.v1`. `direct-ftc-election` gets no standing default (decision 6, open question 3). The "foreign tax creditable" and "16-day holding period" tests keep their wording. Ledger.
+- **Out of scope:** Form 1116; other areas.
+- **Verify:** the wave check, plus three cases: the election unanswered, declined, and made.
+- **Done:** with the election unanswered, the credit blocks and lists the election as left with the person. With an explicit election and the posture on, a Form 1099-DIV box 7 return under the $300/$600 limit computes the credit on assumed scope answers.
+
+##### 2B-4d `[parallel]` Social Security benefits scope (bounded)
+- **Scope:** `ss-benefits-scope-*` (10) and `ssa1099-box6`. Retire `ss-benefits-scope.no-form-2555-effective`, `…no-form-4563-effective` and `…no-traditional-ira-deduction-effective` once no reader remains. Ledger.
+- **Out of scope:** other areas.
+- **Verify:** the wave check.
+- **Done:** an SSA-1099 return computes line 6b on assumptions.
+
+##### 2B-4e `[parallel]` Capital gains: Exception 1, Schedule D boundary, sale document boxes
+- **Scope:**
+  - `exception1-*` (4, all absence questions under §5a item 7).
+  - `schedule-d-boundary-*` (5 in all, including the 2 in-class questions).
+  - The Form 1099-B and Form 8949 document-box questions (`f1099b-*`, `f8949-no1099b-*`).
+  - Retire `f1099b.no-sale-box4-effective-presence.v1`, with its aggregate evidence as a symbol child. Ledger.
+- **Out of scope:** sale amounts and sale recording.
+- **Verify:** the wave check.
+- **Done:** a box 2a-only return takes line 7a with no Exception 1 question asked, and a covered-sale return reaches Schedule D on assumptions.
+
+##### 2B-4f `[parallel]` Credits, return-level only
+- **Scope:**
+  - **Questions:** the return-level CTC, ODC, EIC and Schedule 8812 scope questions (`ctc-no-puerto-rico-or-4563-exclusion`, `sch8812-line2b-no-form-2555-amounts`, `eic-no-unsupported-situations`).
+  - **Wrappers:** fold `ctc.spouse-ssn-or-itin-effective`, `odc.spouse-tin-effective`, `odc.taxpayer-tin-effective`, `odc.no-form-2555-effective`, `eic.not-claimable-as-dependent-effective` and `ctc.other-dependent-effective` into layered rules with `any_proves` symbol children (the roster evidence among them). They get no standing default, because they are identity attributes (decision 6).
+  - **Wording:** the citizenship, SSN, main-home, joint-return and `dtb-child-other-will-claim` tests keep their IRS wording.
+  - Ledger.
+- **Out of scope:** per-child eligibility, rosters, filing status, the marital tests and the tie-breaker, which all keep blocking.
+- **Verify:** the wave check.
+- **Done:** a single return with one child computes CTC once the Tier 1 child facts are answered, with no return-level scope question asked.
+
+##### 2B-4g `[serial]` Sweep, posture-on corpus, Stage 3 scenarios (after 4a–4f)
+- **Scope:**
+  - Retire every remaining wrapper and proof with no reader (`git grep` of each id).
+  - Add posture-on lists (both postures on, one override, one conflict, one posture-closed family) to the corpus with `add`.
+  - Add synthetic `demo.*` workspaces for Stage 3's scenarios (a)–(c) under `packages/sample_data/stage3/`, built by a generator in `tools/` with `--check`.
+  - Record the disposition of the 26 questions under item 7 in `docs/plans/question-rationale/report.md`.
+- **Out of scope:** new layered rules.
+- **Verify:** full corpus `compare --summary`, with classes (b) and (d) only for the retired proofs; the generator's `--check`; `mypy`; full `pytest`; envelope scan.
+- **Done:** `git grep -c "exclusive_presence" packages/content/tax/2025` has fallen from 110, with the remaining uses listed and justified in the PR, and each Stage 3 scenario opens on the page with its assumptions visible.
+
+##### 2B-4Z `[serial]` Closeout and living docs
+- **Scope:**
+  - `docs/design-invariants.md`: invariant 9 covers postures, layered rules and the tier guard.
+  - `docs/glossary.md`: add posture, layered rule, shortcut, standing default, zoom-in and `LAYER_CONFLICT`; revise "Basis" and "Standing assumption".
+  - Final passes on the 2B-2Z specs.
+  - This plan: §4 status, §5a item 7, and a measured snapshot (input questions asked before line 37 on the Stage 3 scenarios with postures off and on, rules retired, local suite and CI).
+  - Shard weights.
+- **Out of scope:** code.
+- **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
+- **Done:** no living doc says the primitive is planned, and Stage 3 can start.
+
+#### Execution: rotation, effort and baton
+
+Builders rotate across the four live providers, and every review is cross-family.
+- **Effort.** `medium` for builds, repairs and first-pass reviews; `high` for 2B-2a and 2B-2b, for both the build and the first-pass review; `low` for re-checks.
+- **Grok-sized.** The flag marks a PR that is tightly bounded: at most 30–40 turns, with a clean file scope.
+- **Frontier PRs.** The schema and runner PRs (2B-2a, 2B-2b) go to Claude Opus and Codex at `high`.
+
+| PR | Builder (`providerInstanceId` / model) | Reviewer | Grok-sized |
+| :--- | :--- | :--- | :---: |
+| 2B-1a | `codex` / `gpt-6.3-astra` | `claudeAgent` / `claude-sonnet-5-5` | |
+| 2B-1b | `grok` / `grok-4.7` | `codex` | yes |
+| 2B-1c | `antigravity` / `gemini-4-neon` | `codex` | |
+| 2B-1d | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
+| 2B-1e | `grok` / `grok-4.7` | `antigravity` | yes |
+| 2B-1f | `codex` | `antigravity` | |
+| 2B-1Z | `grok` | `codex` (`low`) | yes |
+| 2B-2a | `claudeAgent` / `claude-opus-5-5` (`high`) | `codex` (`high`) | |
+| 2B-2b | `codex` (`high`) | `claudeAgent` / `claude-opus-5-5` (`high`) | |
+| 2B-2c | `antigravity` | `codex` | |
+| 2B-2d | `claudeAgent` / `claude-sonnet-5-5` | `antigravity` | |
+| 2B-2Z | `grok` | `codex` | yes |
+| 2B-3a | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
+| 2B-3b | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
+| 2B-3c | `antigravity` | `claudeAgent` / `claude-sonnet-5-5` | |
+| 2B-3d | `codex` | `antigravity` | |
+| 2B-3Z | `grok` | `codex` (`low`) | yes |
+| 2B-4a | `antigravity` | `codex` | |
+| 2B-4b | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
+| 2B-4c | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
+| 2B-4d | `grok` | `antigravity` | yes |
+| 2B-4e | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
+| 2B-4f | `claudeAgent` / `claude-opus-5-5` | `codex` | |
+| 2B-4g | `antigravity` | `claudeAgent` / `claude-sonnet-5-5` | |
+| 2B-4Z | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
+
+Builders: Claude 7, Codex 7, Antigravity 5, Grok 6 (25 PRs). If a provider is out of quota, take the next row's builder and keep the reviewer cross-family.
+
+**Baton Envelope for Stage 2B** (used only when the owner asks to chain; `docs/workflow.md`, "Autonomous multi-PR chaining"):
+- **Chain scope and stop:** Waves 2B-1 to 2B-4, stopping after 2B-4Z merges, without starting Stage 3. Stop early on any of:
+  - an owner product question the plan does not settle;
+  - a corpus difference outside the PR's declared classes;
+  - a portability divergence;
+  - failing tests.
+- **Assigned PR:** one slot from the list above, with its builder and reviewer from the table.
+- **Pipeline-at-Ready edges** (single-parent serial): 2B-2a → 2B-2b → 2B-2c → 2B-2d, and 2B-3a → 2B-3b.
+- **Merge gates** (cut from `origin/main` after merge): the 2B-1a fan-out, the wave starts after each closeout, 2B-3d (two parents), 2B-4g (six parents), and every closeout (each imports shard weights from `main`).
+- **Closeout coordinator:** whichever lane merges last claims `mkdir "$(git rev-parse --git-common-dir)/stage-2b-<wave>-closeout.lock"`. Before launching, it confirms with `gh pr list --state merged`, `gh pr list --state open` and `git ls-remote --heads origin` that every wave PR merged and no closeout exists; otherwise it releases the lock and stops.
+- **Concurrency:** at most three lanes at once per machine, launched in the order under "Order".
+
+#### Open owner questions (the plan proceeds on the recommendation)
+
+1. **Should the 20 existing `optional_default` bindings (Form 1099-K circumstances, Form 1098 circumstances, itemized deductions) become posture-gated?** Recommended: not in 2B. Gating them would make posture off block more than today. Changing later costs one small content PR plus a corpus refresh.
+2. **Does Stage 3 need an on-page posture control?** Recommended: no. 2B provides the recorder (`set_posture`) and prepared scenario workspaces (2B-4g), and Stage 3 shows whether a control is worth building. Adding one later is a presentation-and-entry PR on whichever line (engine or UI) the owner picks.
+3. **May an election take a standing default of "no election"?** The design pause listed elections in the rollout. However, invariant 9 and `docs/specs/rule-language-and-execution.md` say computation never chooses an elective fact, and defaulting "no" declines a benefit. Recommended: no; elections stay asked, and the tree shows them as left with the person. Allowing it later costs one validation rule, the invariant edit and a lane's content.
+
+**Exit criteria (whole stage):** no invisible default, meaning every operative standing default appears in the derivation record and in `assumptionTree` with its posture pin; posture off matches today's records apart from the changes listed above; both runners stay byte-identical; independent review confirms Tier 1, Tier 2 and Tier 3 stay separate.
 
 ---
 
@@ -252,7 +708,7 @@ flowchart TD
 **Goal:** Validate the real user experience as Customer Zero before further engineering investment.
 
 **Deliverables (Owner-Led, ~1–2 hours):**
-- Step through **2–3 realistic synthetic end-to-end scenarios**:
+- Step through **2–3 realistic synthetic end-to-end scenarios** (2B-4g commits them as `demo.*` workspaces under `packages/sample_data/stage3/`):
   - (a) W-2 + 1099-INT + 1098-E student loan interest
   - (b) 1099-B / Form 8949 sales + Form 1098 mortgage interest
   - (c) An override/exception case where a standing assumption does *not* hold
@@ -1028,7 +1484,7 @@ Most of the gain came from the cheapest layer. 7A's plain-Python algorithm and c
 
 ## 5a. Post-Stage 4–7 / Pre-2B Deferred Product & Content Backlog
 
-Items surfaced during Stage 2A-3 and intentionally deferred until the post-4–7 product design pass (Stage 2B) establishes the unified model for questions, findings, facts, and defaults:
+Items surfaced during Stage 2A-3 and intentionally deferred until the post-4–7 product design pass (Stage 2B) establishes the unified model for questions, findings, facts, and defaults. Stage 2B plans every item (Stage 2B, "§5a mapping"):
 
 1. **Form 1040 line 2b negative-income overage bug (`rule.form1040-line2b.v8.json`):** Introduced in `a43c00982` (core v38, pre-Stage 2A). All three selection branches (`neither`, `legacy`, `new`) use `"when": true`, dropping the `positive_total >= adjustments_total` guard still documented in `form1040.line-2b.form-field.v7.json`. A `$1,200` nominee adjustment against `$1,000` Box 1 interest publishes `-200` on line 2b and lowers line 9 (`50,000 → 49,800`). Guarded by strict `xfail` in `tests/test_schedule_b_interest_adjustments.py::AdjustmentLifecycleCases::test_overage_never_publishes_negative_line2b`.
 2. **Unused QDCG answer (`schedule-d-required`):** Still declared in the QDCG vocabulary even though no question asks it and line 16 reads Exception 1 instead. Owner call: remove in the post-4–7 pass.
@@ -1039,7 +1495,7 @@ Items surfaced during Stage 2A-3 and intentionally deferred until the post-4–7
 7. **Question rationales:** Re-evaluate the 26 `"no"`-is-material questions (~10 absence-phrased reword candidates, ~16 IRS-phrased eligibility tests) in `docs/plans/question-rationale/report.md` once the Stage 2B standing-assumption design is set.
 8. **Form 1040 line 25b `statementLabel` drop (`rule.form1040-line25b.v11.json` / `packages/derivation/presentation/questions/statement.py`, `_StatementQuestions.targets`):** `rule.form1040-line25b.v11.json` evaluates `box4-amounts-ready` before `require_paired` and the runner pins that finding with `origin="assertion"`, causing `_StatementQuestions.targets` to fail closed and drop `statementLabel` on line 25b questions. Guarded by strict `xfail` (`_LINE25B_REGRESSION_XFAIL`, 17 cases) in `tests/test_statement_question_labels_live.py` so fixing it will fail loudly and prompt removing the marker.
 9. **Schedule 8812 line 18a reads EIC `no-unsupported-situations` on every return (`rule.ctc-sch8812-line-18a`):** Even a childless return with income far above EIC limits blocks Schedule 8812 (and downstream Form 1040 lines 19, 24, 28–37) until `eic.no-unsupported-situations` is answered, even though EIC itself would not ask it there. Candidate over-asking to settle in the Stage 2B question/defaults pass.
-10. **Example citation-walk HTML renderer skips `explanationGraph` on `presentation-model.v1` (`tools/presentation_harness/examples/pages/citation-walk.v1.html:316`):** `sharedSection()` returns `null` when `FIXTURE.schema === "presentation-model.v1"`, while the engine now emits only `presentation-model.v1` (`PRESENTATION_MODEL_VERSION` in `packages/derivation/presentation/shared.py`). The real product page passes; the example-harness variant is guarded by a strict `xfail` in `tests/test_f1099k_box4_withholding_live.py::test_rendered_box4_trace_names_each_colliding_statement_and_its_amount[harness]`.
+10. **Example citation-walk HTML renderer skips `explanationGraph` on `presentation-model.v1` (`tools/presentation_harness/examples/pages/citation-walk.v1.html:316`):** `sharedSection()` returns `null` when `FIXTURE.schema === "presentation-model.v1"`, while the engine now emits only `presentation-model.v1` (`PRESENTATION_MODEL_VERSION` in `packages/derivation/presentation/shared.py`). The real product page passes; the example-harness variant is guarded by a strict `xfail` param in `tests/test_citation_walk_page_mechanics.py::test_shared_explanation_disclosure_is_available`.
 11. **Broken Form 1099-B Track 0 evidence loader (`docs/phases/engine-breadth/milestones/sale-family-audit-evidence/prototype.py`):** Reads removed `package.core-calculations.v81.json` at import time, breaking `tools/recorded_replay.recorded_lists()` and `tools/reference_outputs.py corpus()`. Decide in the post-4–7 pass whether to retire or retarget the corpus helper.
 
 ---
