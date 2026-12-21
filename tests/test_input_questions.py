@@ -117,13 +117,17 @@ def drop(acts: list[dict[str, object]], *fact_types: str) -> list[dict[str, obje
 
 
 def blocked(model: dict[str, Any]) -> dict[str, list[str] | None]:
-    """Blocked line -> its reason sentences (None when it keeps the generic text)."""
+    """Blocked line -> its distinct reason sentences (None when it keeps the generic text).
+
+    A statement-labelled reason repeats its question's sentence beside the unlabelled one
+    (ADR 0089), so repeats collapse: this module asks which questions a line names.
+    """
     out: dict[str, list[str] | None] = {}
     for section in model["sections"]:
         resolved = section["resolved"]
         if resolved["disposition"] == "blocked":
             reasons = resolved.get("reasons")
-            out[str(section["field"]["line"])] = [r["sentence"] for r in reasons] if reasons else None
+            out[str(section["field"]["line"])] = list(dict.fromkeys(r["sentence"] for r in reasons)) if reasons else None
     return out
 
 

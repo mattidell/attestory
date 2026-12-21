@@ -18,18 +18,6 @@ MILESTONES = REPO / "docs/phases/engine-breadth/milestones"
 PROBE = MILESTONES / "statement-question-labels-evidence/probe.py"
 WITHHOLDING_PROBE = MILESTONES / "statement-labels-forms-evidence/probe.py"
 
-_LINE25B_REGRESSION_XFAIL = pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Real core v1 regression (introduced in core v120): rule.form1040-line25b.v11.json "
-        "evaluates ref('tax.us.2025.f1099k.box4-amounts-ready') before require_paired; "
-        "packages/derivation/runner.py pins that derived finding with origin='assertion', "
-        "so _StatementQuestions.targets in presentation_projection.py fails closed on "
-        "pin.get('origin') == 'derived' and drops statementLabel on line 25b."
-    ),
-)
-
 
 def _say_stmt(
     h: Any, acts: rr.Acts, fact_type: str, statement: str, value: Any,
@@ -118,11 +106,11 @@ def test_the_model_names_each_unanswered_statement(case: str) -> None:
 
 
 @pytest.mark.parametrize("name", [
-    *(pytest.param(f"demo.{form}.{shape}", marks=_LINE25B_REGRESSION_XFAIL)
+    *(f"demo.{form}.{shape}"
       for form in ("int", "div", "ira", "g", "ssa")
       for shape in ("single", "two-missing", "three-one-zero")),
-    pytest.param("demo.int.same-label", marks=_LINE25B_REGRESSION_XFAIL),
-    pytest.param("demo.int.withholding-only-offset", marks=_LINE25B_REGRESSION_XFAIL),
+    "demo.int.same-label",
+    "demo.int.withholding-only-offset",
     "demo.int.unclosed",
 ])
 def test_line25b_names_unanswered_withholding_statements(name: str) -> None:
