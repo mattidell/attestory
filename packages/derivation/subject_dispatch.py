@@ -45,9 +45,10 @@ from packages.derivation.runner import (
     _content_id,
     _sorted_pins,
     _value_str,
-    derived_finding_id,
 )
 from packages.derivation.runner_parts.parsed import ParsedExprs
+from packages.derivation.runner_parts.layered import resolve
+from packages.derivation.runner_parts.publication import make_finding
 
 DEPENDENCY_ABSENT = "DEPENDENCY_ABSENT"
 DEPENDENCY_INVALID = "DEPENDENCY_INVALID"
@@ -72,6 +73,7 @@ class SubjectBlocked:
     code: str
     missing: tuple[str, ...]
     pins: tuple[dict[str, Any], ...]
+    resolution: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -607,23 +609,6 @@ def _pins_naming(
     )
 
 
-def _publication(
-    run: _Run, symbol: str, value: Any, pins: list[dict[str, Any]]
-) -> dict[str, Any]:
-    rendered = _value_str(value)
-    body = {"symbol": symbol, "value": rendered, "pins": pins}
-    finding = {
-        "schema": "derived-finding.v1",
-        "id": derived_finding_id(body),
-        "symbol": symbol,
-        "value": rendered,
-        "version": "v1",
-        "pins": pins,
-    }
-    run.schemas.validate_declared(finding)
-    return finding
-
-
 def _one_source(matched: Sequence[SourceFact]) -> SourceFact | None:
     """The only match, or the sort-first match when every value agrees.
 
@@ -657,6 +642,7 @@ def evaluate_subject_scoped_rule(
     inapplicable: list[SubjectInapplicable] = []
     blocked: list[SubjectBlocked] = []
     required = _requires(rule)
+    layer = run.layers.get(rule["id"])
     coverage_names = _declared_link_operator_names(rule.get("value"), parsed=run.parsed)
     link_type_names = _declared_link_operator_names(rule.get("value"), ("links",), parsed=run.parsed)
     conditional_members = tuple(
@@ -980,9 +966,13 @@ def evaluate_subject_scoped_rule(
             ))
             continue
         try:
-            value = evaluate(rule["value"], env, access)
+            if layer is None:
+                value = evaluate(rule["value"], env, access)
+            else:
+                value = resolve(run, layer, access, subject=subject, local_pins=symbol_pin)
         except EvalBlocked as exc:
             blocked.append(SubjectBlocked(
+                resolution=access.resolution,
                 subject_fact_id=subject_fact_id,
                 symbol=symbol,
                 code=exc.category,
@@ -991,7 +981,7 @@ def evaluate_subject_scoped_rule(
             ))
             continue
         pins = _assemble_pins(run, rule, access, symbol_pin, *maps, subject_type)
-        publications.append(_publication(run, symbol, value, pins))
+        publications.append(make_finding(run, symbol, value, pins, access.resolution))
         publication_keys.append(subject.keys)
         publication_result_types.append(access.result_fact_type)
 

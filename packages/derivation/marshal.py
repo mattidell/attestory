@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Mapping, NoReturn, Sequence, final
 
-from packages.derivation.rule_ast import parsed_citizen
+from packages.derivation.rule_ast import layered_fact_pins, parsed_citizen, parsed_rule
 from packages.derivation.shapes import (
     is_attachment,
     is_group_mapping,
@@ -487,6 +487,7 @@ def marshal_run_context(
 
     inputs: list[InputFinding] = []
     used_finding_ids: set[str] = set()
+    unbound_inputs: set[str] = set()
     for binding in bindings:
         symbol = binding["symbol"]
         fact_type_id = binding["fact_type"]["id"]
@@ -526,6 +527,7 @@ def marshal_run_context(
                 # above, so the runner's own ordinary DEPENDENCY_ABSENT/
                 # completeness machinery produces a blocked disposition,
                 # never an unguarded pick or a crash.
+                unbound_inputs.add(symbol)
                 continue
             finding = matches[0]
             inputs.append(
@@ -537,32 +539,54 @@ def marshal_run_context(
                 )
             )
             used_finding_ids.add(finding["id"])
+        else:
+            unbound_inputs.add(symbol)
 
+    binding_fact_types = {
+        b["symbol"]: b["fact_type"]["id"]
+        for b in bindings
+        if isinstance(b.get("symbol"), str)
+        and isinstance(b.get("fact_type"), Mapping)
+        and isinstance(b["fact_type"].get("id"), str)
+    }
     sources: list[SourceFact] = []
+    layered_sources: dict[str, list[SourceFact]] = {}
+    for rule in rules:
+        if "layered" in rule:
+            layer = parsed_rule(rule).layered
+            assert layer is not None
+            for pin in layered_fact_pins(layer):
+                layered_sources.setdefault(pin.id, [])
+
+    def _source_row(name: str, finding: Mapping[str, Any]) -> SourceFact:
+        raw_value = finding["value"]
+        # An object-valued member (e.g. a whole-transaction fact
+        # type) is rendered as JSON, not Python repr, so runner-side
+        # per-member reads can parse the object back losslessly; a
+        # scalar keeps its existing decimal string rendering
+        # untouched.
+        value = json.dumps(raw_value, sort_keys=True) if isinstance(raw_value, dict) else str(raw_value)
+        fact_id = finding["fact_id"]
+        lattice_fact = _lattice.get(fact_id)
+        return SourceFact(
+            name=name, value=value, finding_id=finding["id"], fact_id=fact_id,
+            keys=lattice_fact.keys if lattice_fact is not None else None,
+        )
+
     for name in sorted(emission_names):
+        target_type = binding_fact_types.get(name, name)
         for finding in current_findings:
             # Collectable sources match by fact type id prefix or exact type.
             fact_id = finding["fact_id"]
-            if _fact_type_id(fact_id) == name or _fact_id_has_type(fact_id, name):
-                raw_value = finding["value"]
-                # An object-valued member (e.g. a whole-transaction fact
-                # type) is rendered as JSON, not Python repr, so runner-side
-                # per-member reads can parse the object back losslessly; a
-                # scalar keeps its existing decimal string rendering
-                # untouched.
-                value = json.dumps(raw_value, sort_keys=True) if isinstance(raw_value, dict) else str(raw_value)
-                lattice_fact = _lattice.get(fact_id)
-                sources.append(
-                    SourceFact(
-                        name=name,
-                        value=value,
-                        finding_id=finding["id"],
-                        fact_id=fact_id,
-                        keys=lattice_fact.keys if lattice_fact is not None else None,
-                    )
-                )
+            if _fact_type_id(fact_id) == target_type or _fact_id_has_type(fact_id, target_type):
+                sources.append(_source_row(name, finding))
                 if name in collect_names:
                     used_finding_ids.add(finding["id"])
+    for name in sorted(layered_sources):
+        for finding in current_findings:
+            fact_id = finding["fact_id"]
+            if _fact_type_id(fact_id) == name or _fact_id_has_type(fact_id, name):
+                layered_sources[name].append(_source_row(name, finding))
     # ADR 0077 Part 5 replay step 3: one marker per omitted inclusion, in
     # finding-id order. It pins the omitted inclusion's finding. No act is
     # written; the marker exists only in this run's sources.
@@ -697,6 +721,7 @@ def marshal_run_context(
 
     for type_id, type_matches in sorted(fallback_matches.items()):
         if len(type_matches) > 1 and not _agreeing_values(type_matches):
+            unbound_inputs.add(type_id)
             continue
         finding = type_matches[0]
         inputs.append(
@@ -719,6 +744,8 @@ def marshal_run_context(
         canon=dict(canon),
         inputs=inputs,
         sources=sources,
+        layered_sources=layered_sources,
+        unbound_inputs=frozenset(unbound_inputs),
         adoption_pin=dict(adoption_pin),
         governance_pins=[dict(p) for p in governance_pins],
         family_declarations=families,

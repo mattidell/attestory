@@ -179,6 +179,7 @@ class AccessLog:
     # Exact categorical type of the expression's result, when the expression
     # itself produces a category. Runtime-only metadata; never serialized.
     result_fact_type: tuple[str, str] | None = None
+    resolution: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

@@ -40,6 +40,7 @@ class _FakeRun:
     """The slice of `_Run` the traversal touches, over a made-up rule graph."""
 
     def __init__(self, ctx: Any, schemas: Any) -> None:
+        self.layers: dict[str, Any] = {}
         self.symbols: set[str] = set()
         self.resolved: set[str] = set()
 

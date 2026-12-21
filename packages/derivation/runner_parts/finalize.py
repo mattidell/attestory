@@ -43,9 +43,60 @@ def _finalize_publisher(state: _Run, rule: dict[str, Any]) -> None:
         state.attempt(rule)
 
 
-def finalize_unreached(state: _Run) -> None:
-    """Rules that never became eligible saturate blocked on their gap."""
+def _first_unsettled_upstream(state: _Run, root: dict[str, Any]) -> dict[str, Any] | None:
+    """Deepest unresolved producer reachable through ``demand_names`` (including past resolved helpers)."""
+    from packages.derivation.runner_parts.scheduling import demand_names
+
+    visited: set[str] = {root["id"]}
+
+    def dfs(rule: dict[str, Any]) -> dict[str, Any] | None:
+        for name in demand_names(state, rule):
+            for producer in state.producer_rules_by_symbol.get(name, ()):
+                pid = producer["id"]
+                if pid in visited:
+                    continue
+                visited.add(pid)
+                if (deeper := dfs(producer)) is not None:
+                    return deeper
+                if pid not in state.resolved:
+                    return producer
+        return None
+
+    return dfs(root)
+
+
+def settle_layered_predecessor(state: _Run) -> bool:
+    """At saturation settle one stranded dependency, then resume traversal.
+
+    A helper or an alternative upstream producer missing a hard requirement
+    (or skipped after a sibling published) may remain unresolved at saturation.
+    Settling the deepest unresolved producer lets every layered consumer see
+    the complete disposition graph before resolving.
+    """
+    from packages.derivation.runner_parts.scheduling import is_eligible
+
+    if not state.layers:
+        return False
     for rule in state.ctx.rules:
+        if rule["id"] not in state.layers or rule["id"] in state.resolved:
+            continue
+        target = _first_unsettled_upstream(state, rule)
+        if target is None:
+            finalize_unreached(state, only=rule)
+        elif is_eligible(state, target):
+            if is_attachment(target):
+                state.attempt_attachment(target)
+            else:
+                state.attempt(target)
+        else:
+            finalize_unreached(state, only=target)
+        return True
+    return False
+
+
+def finalize_unreached(state: _Run, *, only: dict[str, Any] | None = None) -> None:
+    """Rules that never became eligible saturate blocked on their gap."""
+    for rule in (state.ctx.rules if only is None else [only]):
         if rule["id"] in state.resolved:
             continue
 
@@ -109,7 +160,7 @@ def finalize_unreached(state: _Run) -> None:
             state.attempt(rule)
             continue
 
-        if _never_ordinary(rule):
+        if _never_ordinary(rule) and rule["id"] not in state.layers:
             state.attempt(rule)
             continue
 
@@ -134,6 +185,12 @@ def finalize_unreached(state: _Run) -> None:
                 "pins": state.ledger_pins_for(rule, guard_access),
             })
             state.resolved.add(rule["id"])
+            continue
+
+        if rule["id"] in state.layers:
+            # Preserve false-guard precedence above, then use the layered
+            # block path. The ordinary fallback requires a value expression.
+            state.attempt(rule)
             continue
 
         # 1. If any dependency is absent -> blocked.

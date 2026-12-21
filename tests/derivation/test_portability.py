@@ -115,6 +115,55 @@ class ByteEqualityAcrossRunners(PortabilityFixture):
         self.assertEqual(_blocked_blob(primary), _blocked_blob(reference))
         _assert_reference_attempt_order_unchanged(self, ctx, self.schemas)
 
+    def test_layered_proof_is_demanded_before_the_shortcut(self) -> None:
+        from tests.derivation import test_layered_contracts as demo
+        from packages.derivation.runner import _Run
+        from packages.derivation.runner_parts.scheduling import demand_names
+
+        rules = demo._rules()
+        node, proof = rules[demo.RULE_ANY], rules[demo.RULE_PROOF]
+        ctx = self.context(rules=[node, proof], sources=[], fact_types=demo._fact_types(), inputs=[
+            InputFinding(demo.SOURCE, "yes", "demo.proof-source", "input"),
+            InputFinding(demo.ANY_NODE, "no", "demo.shortcut", "input"),
+        ])
+        self.assertEqual(demand_names(_Run(ctx, self.schemas), node),
+                         [demo.ANY_NODE, demo.PROOF, demo.POSTURE])
+        self._assert_portable(ctx)
+        attempts: list[str] = []
+        result = run_reference(ctx, self.schemas, on_attempt=attempts.append)
+        self.assertEqual(attempts, [demo.RULE_PROOF, demo.RULE_ANY])
+        self.assertEqual(result.blocked[0]["code"], "LAYER_CONFLICT")
+
+    def test_layered_without_a_default_stays_absent(self) -> None:
+        from tests.derivation import test_layered_contracts as demo
+
+        rule = demo._rules()[demo.RULE_CHILDLESS]
+        del rule["layered"]["standing_default"]
+        ctx = self.context(rules=[rule], sources=[], inputs=[
+            InputFinding(demo.POSTURE, {"default": "on", "overrides": []}, "demo.posture", "input"),
+        ])
+        self._assert_portable(ctx)
+        self.assertEqual(run(ctx, self.schemas).blocked[0]["missing"], [demo.CHILDLESS])
+
+    def test_false_layer_guard_precedes_a_missing_requirement(self) -> None:
+        from tests.derivation import test_layered_contracts as demo
+
+        rule = demo._rules()[demo.RULE_CHILDLESS]
+        rule.update(when=False, requires=[demo.SOURCE])
+        ctx = self.context(rules=[rule], sources=[], inputs=[])
+        self._assert_portable(ctx)
+        self.assertEqual(run(ctx, self.schemas).dispositions[0]["disposition"], "inapplicable")
+
+    def test_an_alias_cannot_impersonate_a_layered_fact(self) -> None:
+        from tests.derivation import test_layered_contracts as demo
+
+        rule = demo._rules()[demo.RULE_CHILDLESS]
+        ctx = self.context(rules=[rule], sources=[], inputs=[
+            InputFinding(demo.CHILDLESS, "yes", "demo.unrelated", "input"),
+        ], input_bindings=[{"symbol": demo.CHILDLESS, "fact_type": demo._pin(demo.LOCAL), "mode": "required"}])
+        self._assert_portable(ctx)
+        self.assertEqual(run(ctx, self.schemas).blocked[0]["missing"], [demo.CHILDLESS])
+
     def test_full_chain_is_byte_identical(self) -> None:
         self._assert_portable(self.context())
 

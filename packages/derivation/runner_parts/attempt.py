@@ -16,11 +16,12 @@ from packages.derivation.shapes import (
 from packages.derivation.source_authority import (
     covered_flag_block,
 )
+from packages.derivation.runner_parts.layered import resolve
+from packages.derivation.runner_parts.publication import make_finding
 from packages.derivation.runner_parts.records import (
     Publication,
 )
 from packages.derivation.runner_parts.helpers import (
-    _value_str,
     _LEDGER_EXCLUDED_PIN_ROLES,
     RECORD_CODES,
     SELECTION_TOP_LEVEL_INVALID,
@@ -109,7 +110,7 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
 
     if is_v13_selection_rule(rule):
         return _attempt_v13_selection(state, rule)
-    if _never_ordinary(rule):
+    if _never_ordinary(rule) and rule_id not in state.layers:
         # Guard: no other shape may reach ``rule["value"]`` below.
         return state._selection_block(rule, code=BLOCK_INVALID, missing=[SELECTION_TOP_LEVEL_INVALID])
 
@@ -228,6 +229,17 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
             })
             state.resolved.add(rule_id)
             return "inapplicable"
+        if rule_id in state.layers:
+            from packages.derivation.runner_parts.layered import _uses_assumption
+
+            existing_pin = state.symbol_pin.get(symbol)
+            if existing_pin is not None and _uses_assumption(state, existing_pin[0]):
+                layer_access = AccessLog()
+                try:
+                    resolve(state, state.layers[rule_id], layer_access)
+                except EvalBlocked as exc:
+                    state._record_blocked(rule, layer_access, exc.category, exc.missing)
+                    return "blocked"
         winner = state.symbol_publisher.get(symbol)
         disposition_row = {
             "artifact_id": rule_id,
@@ -259,7 +271,10 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
 
     # 4. Evaluate value
     try:
-        value = evaluate(state.parsed.expr(rule["value"]), state.env(), access)
+        if rule_id in state.layers:
+            value = resolve(state, state.layers[rule_id], access)
+        else:
+            value = evaluate(state.parsed.expr(rule["value"]), state.env(), access)
     except EvalBlocked as exc:
         state._record_blocked(rule, access, exc.category, exc.missing)
         return "blocked"
@@ -272,18 +287,8 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
             provenance = "declared_default"
             break
 
-    schema_ver = "v1"
-    body = {"symbol": symbol, "value": _value_str(value), "pins": pins}
-    finding = {
-        "schema": f"derived-finding.{schema_ver}",
-        "id": _content_id("finding:derived:", body),
-        "symbol": symbol,
-        "value": body["value"],
-        "version": schema_ver,
-        "pins": pins,
-    }
+    finding = make_finding(state, symbol, value, pins, access.resolution)
     act = {"run_id": state.ctx.run_id, "finding": finding}
-    state.schemas.validate_declared(finding)
     state.publications.append(Publication(act=act, finding=finding))
 
     state.symbol_publisher[symbol] = rule
@@ -302,7 +307,7 @@ def attempt(state: _Run, rule: dict[str, Any]) -> str:
     if access.result_fact_type is not None:
         state.symbol_result_fact_types[symbol] = access.result_fact_type
     # Downstream refs to this symbol pin THIS derived finding, as an input.
-    state.symbol_pin[symbol] = (finding["id"], schema_ver, "input", provenance)
+    state.symbol_pin[symbol] = (finding["id"], finding["version"], "input", provenance)
     state.resolved.add(rule_id)
     return "published"
 
@@ -360,6 +365,8 @@ def _record_blocked(state: _Run, rule: dict[str, Any], access: AccessLog, code: 
         code if code in RECORD_CODES else "DEPENDENCY_INVALID"
     )
     disposition_row["missing"] = missing
+    if rule_id in state.layers:
+        disposition_row["resolution"] = access.resolution or {"node": state.layers[rule_id].node.id, "items": []}
     state.dispositions.append(disposition_row)
     state.resolved.add(rule_id)
 

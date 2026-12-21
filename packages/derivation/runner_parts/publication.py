@@ -12,11 +12,29 @@ from packages.derivation.runner_parts.helpers import (
     _LEDGER_EXCLUDED_PIN_ROLES,
     RECORD_CODES,
     _content_id,
+    _value_str,
+    derived_finding_id,
     _sorted_pins,
 )
 
 if TYPE_CHECKING:
     from packages.derivation.runner import _Run
+
+
+def make_finding(
+    state: _Run, symbol: str, value: Any, pins: list[dict[str, Any]],
+    resolution: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Publish the same content-addressed body at either subject scope."""
+    finding: dict[str, Any] = {
+        "schema": "derived-finding.v1", "version": "v1",
+        "symbol": symbol, "value": _value_str(value), "pins": pins,
+    }
+    if resolution is not None:
+        finding["resolution"] = resolution
+    finding["id"] = derived_finding_id(finding)
+    state.schemas.validate_declared(finding)
+    return finding
 
 
 def _encode_source_value(state: _Run, value: Any) -> str:
