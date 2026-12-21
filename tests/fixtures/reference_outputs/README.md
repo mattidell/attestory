@@ -1,4 +1,4 @@
-# Reference outputs (Stage 2A oracle)
+# Reference outputs (Stage 2A and 2B oracle)
 
 The oracle for "the pre-1.0 squash changes no tax behavior"
 (`docs/plans/simplification-and-python-plan.md`, Stage 2A, PR 2A-1). Built
@@ -15,7 +15,7 @@ which `envelope_scan` cannot read).
 | `inputs.json.xz` | Per list, its version-free person acts and the ids of the bundles it adopts (below). Distinct acts are stored once in `pool`; `lists` names them by index. |
 | `records.json.xz` | One invariant record per list, from the run on core `v125` (registry and release `v123`). |
 | `excluded.json` | Lists that could not be migrated or prepared for v125, with the stage and reason. They are outside the oracle. |
-| `allowed_differences.json` | The reviewed allowlist of intended differences. Empty at generation. |
+| `allowed_differences.json` | Empty at every merge. |
 
 Both `.xz` files are canonical JSON (sorted keys, no whitespace),
 xz-compressed, so regenerating unchanged content gives the same bytes. Read
@@ -52,7 +52,7 @@ the same record as the full migrated history did.
 
 | Source | Lists | What it is |
 | --- | --- | --- |
-| `recorded/v81` to `v85` | 764 | The 775 lists of `tools/recorded_replay.recorded_lists()`, migrated with `migrate_recorded_acts` as the censuses did; 11 cannot migrate. |
+| `recorded/v81` to `v85` | 764 | Migrated from 775 historical lists. Eleven could not migrate. The committed inputs are now the source. |
 | `demo/citation-labels-plain` | 5 | That census's current-core returns. |
 | `demo/box7-loss-reason` | 20 | Its targeted starts (reused by box7-reason-polish). |
 | `demo/line10-both-questions` | 24 | Its targeted starts (Form 1099-K statements). |
@@ -144,36 +144,47 @@ above; Form 1099-K box 4 and line 37 are thin), two dependencies on derived
 findings with the same symbol read the same, and the excluded lists are not
 covered.
 
-## Intended differences
+## Reviewing intended changes
 
-When a later change deliberately drops or changes a behavior, add an entry to
-`allowed_differences.json` instead of regenerating:
+Run `python3 tools/reference_outputs.py compare --summary` before refreshing.
+Repeat `--retired NAME`, `--added NAME` and `--pinned NAME` for the PR's
+rule ids, publication symbols and dependency names. Include a publication
+replaced by an assertion under `--retired`. For example,
 
-```json
-{"allowed": [
-  {"list": "recorded/v84/*", "path": "rows/tax.us.2025.rule.example/*",
-   "reason": "One line: what changed and why it is intended."}
-]}
+```sh
+python3 tools/reference_outputs.py compare --summary \
+  --retired demo.old --added demo.new --pinned demo.posture
 ```
 
-`list` and `path` are `fnmatch` globs (`*` also matches `/`) over list keys
-and record paths (`rows/<rule>/<field>`, `lines/<field id>/<field>`,
-`publications/<symbol>/<field>`, `attachments/<id>/<field>`, `run/<field>`,
-`outcome`). Every entry needs a reason, and the full comparison fails on an
-entry that matches nothing, so the list stays honest. Regenerate the records
-only when most of them legitimately change.
+The JSON counts changed paths by rule for producer moves (equal whole rows
+paired once by symbol), retired entries, added entries, dependency changes
+limited to declared names, and other value changes. Unknown paths fail the
+command. Include the summary in the PR. The reviewer checks every before
+and after value for dependency and value changes against the PR's named
+changes before the author runs `python3 tools/reference_outputs.py refresh`.
+That command replays all committed inputs and replaces only the records.
+Run `python3 tools/reference_outputs.py compare` again to check the result.
+The refreshed records are the oracle. Never allowlist refreshed changes.
+Keep `allowed_differences.json` empty at every merge.
+
+## Adding synthetic lists
+
+Run `python3 tools/reference_outputs.py add temp/demos.json` with a JSON
+object mapping new keys such as `demo/example/one` to arrays of prepared
+current-core acts. Use synthetic data only. The command reduces each list
+with `person_acts`, appends new acts to the shared pool and records a replay
+of the version-free input. Existing keys cannot be replaced. Check the
+new records with `show` and `compare`.
 
 ## Running the check
 
-* `pytest tests/test_reference_outputs.py`: one list from each source
-  (live lane, part of the full suite).
-* `REFERENCE_OUTPUTS=1 pytest tests/test_reference_outputs.py`, or
-  `python3 tools/reference_outputs.py compare`: every list, in parallel
-  (about 3 minutes on 10 cores).
+* `pytest tests/test_reference_outputs.py` runs one list from each source.
+* `REFERENCE_OUTPUTS=1 pytest tests/test_reference_outputs.py` or
+  `python3 tools/reference_outputs.py compare` runs every list in parallel.
+* For scratch inspection, run `python3 tools/reference_outputs.py build
+  --scratch temp/reference` with a fresh directory. The source for every
+  list is the committed input file. `assemble --scratch temp/reference`
+  re-normalizes saved runs without rebuilding inputs or historical exclusions.
 
-## Regenerating
-
-`python3 tools/reference_outputs.py build --scratch <dir>` then
-`assemble --scratch <dir>`. Building needs the old-core helpers the recorded
-lists come from (`tools/recorded_replay.py`, the milestone evidence scripts
-and older test modules); the check itself does not.
+Take the shared Stage 7 heavy-run lock for full comparisons and refreshes
+as specified in the Stage 2B plan.

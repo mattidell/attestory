@@ -274,7 +274,7 @@ def test_run_full_reports_every_unused_expectation_by_identity(monkeypatch: pyte
     snaps = {"core-a": rr.snapshot(model, report), "core-b": rr.snapshot(new_model, new_report)}
     monkeypatch.setattr(rr, "resolve_core", lambda core: core)
     monkeypatch.setattr(rr, "snapshot_run", lambda core, acts, run_id: snaps[core])
-    monkeypatch.setattr(rr, "recorded_lists", lambda: [("demo/one", []), ("demo/two", [])])
+    monkeypatch.setattr(rr, "_committed_returns", lambda: [("demo/one", []), ("demo/two", [])])
     monkeypatch.setattr(
         rr, "replay", lambda lists, cores, per_list, workers=None, part=None: {k: per_list(k, a, tuple(cores)) for k, a in lists},
     )
