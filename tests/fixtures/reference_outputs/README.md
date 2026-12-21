@@ -13,7 +13,7 @@ which `envelope_scan` cannot read).
 | File | What it holds |
 | --- | --- |
 | `inputs.json.xz` | Per list, its version-free person acts and the ids of the bundles it adopts (below). Distinct acts are stored once in `pool`; `lists` names them by index. |
-| `records.json.xz` | One invariant record per list, from the run on core `v125` (registry and release `v123`). |
+| `records.json.xz` | One invariant record per list. The original 929 came from core `v125` (registry and release `v123`), and Stage 2B additions use core `v1`. |
 | `excluded.json` | Lists that could not be migrated or prepared for v125, with the stage and reason. They are outside the oracle. |
 | `allowed_differences.json` | Empty at every merge. |
 
@@ -45,7 +45,7 @@ checked out: it adopts the current package's version of each named bundle,
 fills each family pin with the current package's family version, numbers the
 envelopes, sets every finding to the newest kernel finding schema
 (`finding.vN` under `packages/schemas/kernel/`), and appends the adoption of
-the newest core-calculations package and release. Proof: every one of the 929 lists, run this way on v125, gives
+the newest core-calculations package and release. Proof: every one of the original 929 lists, run this way on v125, gives
 the same record as the full migrated history did.
 
 ## Corpus
@@ -57,12 +57,12 @@ the same record as the full migrated history did.
 | `demo/box7-loss-reason` | 20 | Its targeted starts (reused by box7-reason-polish). |
 | `demo/line10-both-questions` | 24 | Its targeted starts (Form 1099-K statements). |
 | `demo/blocked-cause-named` | 39 | Its personas (also blocked-cause-decided's); one cannot prepare. |
-| `demo/coverage` | 32 | Complete returns per form family (wages at three levels, Form 1098 mortgage, Form 1098-E, Form W-2G, foreign tax, tax-exempt interest, one to three children, Form 1099-K box 4), with and without estimated payments, the 1099-K box 4 family closed by the product's own writers so the bottom line publishes. |
+| `demo/coverage` | 39 | Complete returns per form family (wages at three levels, Form 1098 mortgage, Form 1098-E, Form W-2G, foreign tax, tax-exempt interest, one to three children, Form 1099-K box 4), with and without estimated payments, the 1099-K box 4 family closed by the product's own writers so the bottom line publishes. Seven more single and joint returns cover qualified dividends, age and blindness. |
 | `demo/eic` | 16 | The EIC census probe's head-of-household and single/joint returns. |
 | `demo/sch8812-line2b` | 25 | Schedule 8812 line 2b controls across its five templates. |
 | `demo/ctc`, `demo/dtb` | 4 | The child tax credit and dependent tie-breaker presentation returns. |
 
-Total 929 in the oracle, 12 excluded (`excluded.json`). Not included:
+Total 936 in the oracle, 12 excluded (`excluded.json`). Not included:
 block-code-kept, f1099k-box4-withholding and f8949-row-codes, whose census
 scripts build their cases inline.
 
@@ -71,7 +71,14 @@ published value for the named symbol, or the page line's value):
 Schedule A line 8a from Form 1098 (`tax.us.2025.schedule-a.line8a`) 5;
 Form W-2G Schedule 1 line 8b 6 and line 25c 6; student loan Schedule 1 line
 21 7; EIC line 27a 19; Schedule 8812 line 14 9 and Form 1040 line 19 9;
-Form 1099-K box 4 line 25b 4; line 24 39; line 34 21; line 37 5.
+Form 1099-K box 4 line 25b 4; line 24 46; line 34 21; line 37 12.
+Form 1040 line 3a is positive in 2 lists, both using the Qualified Dividends
+and Capital Gain Tax Worksheet for line 16. The additional standard deduction
+(`tax.us.2025.dependents-worksheet.line4b`) is positive in 5 lists. Matching
+the published box count to the checked inputs gives 3 lists for age 65 or
+older and 3 for blindness. Each of the four boxes (taxpayer age, taxpayer
+blindness, spouse age, spouse blindness) contributes in 2 lists, including
+one joint return with all four boxes checked.
 
 ## What a record keeps (the invariants it guards)
 
@@ -175,6 +182,14 @@ current-core acts. Use synthetic data only. The command reduces each list
 with `person_acts`, appends new acts to the shared pool and records a replay
 of the version-free input. Existing keys cannot be replaced. Check the
 new records with `show` and `compare`.
+
+To replay the seven Stage 2B additions on a base without their keys, run
+
+```sh
+mkdir -p temp
+python3 -c 'import json; from tools.reference_outputs import coverage_demos; print(json.dumps(coverage_demos()))' > temp/demos.json
+python3 tools/reference_outputs.py add temp/demos.json
+```
 
 ## Running the check
 
