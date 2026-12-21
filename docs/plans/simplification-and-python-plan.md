@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. The owner design pause settled Stage 2B (2026-12-20); its 26 PRs are planned in §5 and not started. Stage 3 follows 2B.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. The owner design pause settled Stage 2B (2026-12-20); its 27 PRs are planned in §5 and not started. Stage 3 follows 2B.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -162,7 +162,7 @@ flowchart TD
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
 | **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI at 5,534 worker-s (−61%), with a 15.4 min median wait on 2 standard runners against the 10-min target, then moved back to 4 runners for the shorter wait (owner decision, 2026-12-20); a measured lesson for each technique (`docs/specs/performance.md`) |
-| **2B** | `[ ]` Planned (design pause settled 2026-12-20; 26 PRs in waves 2B-1 to 2B-4, not started) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 26 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
+| **2B** | `[ ]` Planned (design pause settled 2026-12-20; 27 PRs in waves 2B-1 to 2B-4, not started) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 27 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
@@ -260,17 +260,17 @@ flowchart TD
 
 #### Planner decisions (all of Stage 2B; a builder who finds one wrong says so on its PR)
 
-1. **Posture off is today's product.** An absent posture is off. With both postures off, every one of the 929 lists keeps its record except for changes a PR names under decision 2. Posture-on behavior is tested below the corpus (decision 10), and 2B-4g adds posture-on lists to the corpus.
+1. **Posture off is today's product, except for the 20 declared defaults.** An absent posture is off. From 2B-2f the 20 existing declared defaults are gated by the ordinary-defaults posture (decision 9), and every one of the 929 lists uses at least one of them. So from 2B-2f, `materialize` gives each list that records no ordinary-defaults act of its own (every list before 2B-4g) `ordinary-defaults` set to `{"default": "off", "overrides": [the three declared-default scopes, "on"]}`. That reproduces today's behavior exactly and keeps every newer standing default off. With that posture, every list keeps its record except for changes a PR names under decision 2. Posture-on behavior is tested below the corpus (decision 10), and 2B-4g adds posture-on lists to the corpus.
 2. **Corpus protocol for an intended change.** Run the full corpus with `python3 tools/reference_outputs.py compare --summary` (2B-1a). The summary assigns every changed path to exactly one of five classes, and it fails rather than print a summary with an unclassified path:
    - (a) *producer move*: a row removed and a row added with the same symbol and equal fields;
-   - (b) *retired*: a row of a rule the PR retires, or a `publications/` entry of a symbol it retires;
+   - (b) *retired*: a row of a rule the PR retires; a `publications/` entry of a symbol it retires; or a `publications/` entry the PR replaces with an assertion (the ordinary-defaults posture in 2B-2f);
    - (c) *added*: a row of a rule the PR adds, or a `publications/` entry of a symbol it adds (the two posture declared defaults in 2B-2b);
-   - (d) *dependency change*: `depends_on` or `missing` changes only by names the PR retires or adds;
+   - (d) *dependency change*: `depends_on` or `missing` changes only by names the PR retires, adds or newly pins (the posture finding that 2B-2f pins on the gated defaults);
    - (e) *value change*: anything else, including any changed `value`, `disposition`, `code`, `guard_result`, `no_groups_selected`, `outcome`, `run` field, line or attachment.
 
    With posture off, class (e) is allowed only for three things: the PR's named §5a fixes; the shortcut-against-proof conflicts of decision 5; and, in 2B-3c, a mortgage local/shared disagreement whose block code moves from `DEPENDENCY_INVALID` to `LAYER_CONFLICT` with the same lines blocked. The summary gives counts per rule for every class, and before → after values for every path in (d) and (e). The PR body carries the summary, and the reviewer reads (d) and (e) in full against the PR's list before the author runs `refresh`. A refreshed record is the new oracle, so `allowed_differences.json` stays empty at every merge. 2B-1a rewrites the README's allowlist policy to say so.
 3. **Schemas and content stay editable in place through Stage 2B** (§2a: pre-1.0 flexibility holds until after 2B). How the check works: `SchemaRegistry` hashes every `*.schema.json` against its directory's `published.json`. A mismatch raises `published schema was mutated`, so every test that loads the registry fails until the entry changes. `write_manifest` adds entries for new files but refuses to republish a changed entry or drop one. `tests/test_schema_registry.py` tests those mechanisms on a temporary `demo-citizen` directory and never reads the real manifests, so it neither blocks nor checks an in-place edit. **The rule:** a 2B PR changes a `v1` schema in place, with no `v2` file and no version dispatch. Changes are additive (new optional properties, enum values or `$defs`) unless the PR says why. The PR replaces that file's single line in `published.json` with its new `shasum -a 256` and never deletes entries. A new schema file is published with `write_manifest`. Content citizens keep their `(id, version)` when edited, and `tools/republish_core.py` refreshes every checksum that depends on them. **This is a prerequisite:** 2B-1a rewrites the "Schemas" paragraph of `AGENTS.md`, invariant 6's pre-1.0 parenthetical in `docs/design-invariants.md`, and the pre-1.0 paragraph of `docs/specs/schemas-and-packages.md` to cover Stage 2B, before any PR edits a published schema or citizen. Strict additive immutability returns at 1.0.
-4. **Postures are two object-valued facts, one per return.** A new `workspace-posture.bundle.json` declares `tax.us.2025.posture.ordinary-defaults` and `tax.us.2025.posture.source-completeness`, keyed on the tax year. Each value is `{"default": "on"|"off", "overrides": [{"scope": <id>, "value": "on"|"off"}]}`, with `overrides` sorted and unique by scope, and `scope` an enum declared in the fact type: topic ids for ordinary defaults, family ids for source completeness. Both bind `optional_default` to a `posture-off` parameter, so an absent posture is visible as a declared default. 2B-2b makes an object-valued declared default publish canonical JSON (`packages/kernel/canonical.py`), never `str()`, on both runners. Every change, whether the workspace switch or one override, is a correction of that one fact. *Why one fact:* displacement spreads only along pins, and a result cannot pin the absence of an override. If an override were a separate fact, adding one would leave earlier defaulted results current. With one fact, every change displaces every result that pinned the posture. **Precedence:** an explicit answer to the item (its shortcut or a child) beats the topic or family override, which beats the posture's `default`. The per-item override is the explicit answer itself, so items need no ids of their own. The input path is `packages/tax/posture_recording.py`. A page control is not in 2B (open question 2).
+4. **Postures are two object-valued facts, one per return.** A new `workspace-posture.bundle.json` declares `tax.us.2025.posture.ordinary-defaults` and `tax.us.2025.posture.source-completeness`, keyed on the tax year. Each value is `{"default": "on"|"off", "overrides": [{"scope": <id>, "value": "on"|"off"}]}`, with `overrides` sorted and unique by scope, and `scope` an enum declared in the fact type: topic ids for ordinary defaults, family ids for source completeness. Both bind `optional_default` to a `posture-off` parameter, so an absent posture is visible as a declared default. 2B-2b makes an object-valued declared default publish canonical JSON (`packages/kernel/canonical.py`), never `str()`, on both runners. Every change, whether the workspace switch or one override, is a correction of that one fact. *Why one fact:* displacement spreads only along pins, and a result cannot pin the absence of an override. If an override were a separate fact, adding one would leave earlier defaulted results current. With one fact, every change displaces every result that pinned the posture. **Precedence:** an explicit answer to the item (its shortcut or a child) beats the topic or family override, which beats the posture's `default`. The per-item override is the explicit answer itself, so items need no ids of their own. The input path is `packages/tax/posture_recording.py`. A page control is not in 2B (owner question 2: no page control in 2B).
 5. **The layered rule.** `rule-artifact.v1` gains `layered`, which excludes `value` and `selection`. Its fields:
    - `node`: the categorical fact type whose explicit answer is the shortcut, with the node's `qualifies` and `fails` values.
    - `children`: possibly empty. Each child is either a `fact_type` (an explicit answer) or a `symbol` (a helper rule's result; this carries aggregates, rosters, joins such as the SLI inclusion-to-borrowing link, and the numeric proofs). Each child lists its `qualifies` values and `fails` values; any other value, such as `cannot-tell`, is *unresolved*. A symbol child counts as explicit only if its own finding records nothing `assumed`.
@@ -302,7 +302,7 @@ flowchart TD
    - `tax.us.2025.filing-status`;
    - any fact keyed on a child or relative roster entity (dependents, per-child eligibility, tie-breakers);
    - an identity attribute (age, blindness, SSN validity; the report says these may default only from the same attribute);
-   - any elective fact (`nature: elective`; open question 3).
+   - any elective fact (`nature: elective`; owner question 3: none).
 
    Source completeness never closes the four roster families. Tier 3 questions get no layered default.
 7. **Provenance.** One `resolution` shape: `{node, level, items: [{source, provenance: said|derived|assumed|unresolved|missing, finding_id?}], posture?: {posture, scope, finding_id}, conflict?: {shortcut, children}}`, with `items` sorted by `source`.
@@ -311,13 +311,23 @@ flowchart TD
    - The posture pin is an ordinary `input` pin (origin `assertion`), so it is a displacement edge.
    - `LAYER_CONFLICT` is a new block code in the derivation record and the npe walk.
    - `presentation-model.v1` gains `assumptionTree`.
-   - The 20 existing `optional_default` bindings keep their `declared_default` meaning (decision 9).
+   - The 20 existing `optional_default` bindings keep their `declared_default` origin and gain the posture pin (decision 9).
 8. **Source completeness lives in closure admission, for empty families only.** A non-empty family never reads closure, so the posture matters only when a family has no members. It covers 44 document families: the 48 mapped families minus the 4 rosters. The eligible families are the source-completeness scope enum, and `source-closure-mapping.v1` does not change.
    - **When it admits.** While the posture is on for a family and no explicit closure answer is current on any mapping covering it, an empty family is admitted as closed. An explicit answer keeps today's semantics, grouped mappings included, and is never a conflict. `refused_families` still drops a family after admission.
    - **What the admission records.** `closure_finding_id` is the posture finding, so `runner_parts/pins.py` pins it. The admission also records the horizon it saw, or none if the family has no horizon, and the subtotal's `resolution` records that closure basis `{family, horizon_id}`.
    - **Displacement.** Adding a member displaces no pinned finding. So 2B-2c adds one root to `compute_derivation_currency`, derived from the record: a derived finding whose recorded closure basis is the posture is displaced when either of two things holds. (i) The basis names a horizon that is no longer the family's current one, or names none when the family now has one. (ii) An explicit closure answer covering the family is now current on any mapping, grouped mappings included, even on the same horizon. This is a root, not a new edge kind, so invariant 3's two edges stay.
    - **Stop.** If the current horizon cannot be read from the act log without new kernel state, the builder stops and asks.
-9. **The 20 existing `optional_default` bindings stay always on** in 2B. Gating them by posture would make posture off block more than today, which breaks decision 1 (open question 1).
+9. **The 20 existing declared defaults are gated by the ordinary-defaults posture** (owner, 2026-12-20, owner question 1). They are the 16 Form 1099-K bindings, the 3 Form 1098 bindings and `deductions.itemized`.
+   - **Mechanism.** Each `input_bindings` entry with `mode: optional_default` gains `posture_scope`: `f1099k-statement` (16), `f1098-statement` (3) or `itemized-deductions` (1). The runner (`runner.py` 344–390) and `subject_dispatch._optional_default` publish the default only while the posture resolves on for that scope.
+   - **Provenance.** The default keeps `resolved_input.origin: declared_default` and its parameter pin. It gains a pin to the posture finding, so turning the scope off displaces it, and a `resolution` with level `standing_default`, so the tree shows it as assumed.
+   - **What turning it off means.** The person then answers each of these before its lines compute. For `deductions.itemized`, whose default is 0 (the standard deduction), that means every return asks for its itemized deductions. That burden is accepted (owner, 2026-12-20). The experience layer handles it. It will offer higher-level, simpler questions (the layered rules' shortcuts) in place of a topic's granular ones, and probably further kinds of default toggles, each its own posture the way source completeness is. The engine plan adds no extra questions, wording or special cases to soften posture off.
+   - **Scope of the rule.** These grandfathered defaults keep their existing parameters. Three of them are numeric, each with its own meaning:
+     - `deductions.itemized` = 0: a return-level assumption, no itemized deductions, so the standard deduction;
+     - `f1099k.box4-federal-withholding` = 0: a blank Form 1099-K box 4 means no withholding;
+     - `f1098.box9-number-of-properties` = 1: a blank Form 1098 box 9 means one property.
+
+     Validation exempts exactly these three fact types, by id, from decision 6's refusal of numeric standing defaults. That refusal still applies to layered rules and to any new declared default.
+   - **The posture facts themselves** stay ungated: they bind `posture-off`, with no `posture_scope`.
 10. **Test layers** (`docs/workflow.md`, "Test layers").
     - Resolution and posture case grids run at the rule slice on both runners (`tests/helpers/rule_slice.py`).
     - What the person sees is asserted on the view model (`tests/helpers/view_model.py`).
@@ -365,7 +375,7 @@ flowchart TD
 flowchart TD
     A["2B-1a oracle + republish tools + 2B policy"] --> B["1b line 2b + QDCG"] & C["1c spouse IDs + 8812 18a"] & D["1d sale validation + 25b label"] & E["1e dead sale code + harness"] & F["1f corpus coverage"]
     B & C & D & E & F --> Z1["2B-1Z closeout"]
-    Z1 --> P2a["2B-2a contracts"] --> P2b["2B-2b layered runners + postures"] --> P2c["2B-2c source completeness"] --> P2d["2B-2d generic projector"] --> P2e["2B-2e supersession preview + guard"] --> Z2["2B-2Z closeout + specs"]
+    Z1 --> P2a["2B-2a contracts"] --> P2b["2B-2b layered runners + postures"] --> P2c["2B-2c source completeness"] --> P2d["2B-2d generic projector"] --> P2e["2B-2e supersession preview + guard"] --> P2f["2B-2f gate the 20 declared defaults"] --> Z2["2B-2Z closeout + specs"]
     Z2 --> S1["3a SLI layered"] --> S2["3b SLI projector"]
     Z2 --> M1["3c mortgage layered"]
     S2 & M1 --> M2["3d mortgage projector"] --> Z3["2B-3Z closeout"]
@@ -518,6 +528,20 @@ This wave is serial because each PR builds on the contracts and records of the o
 - **Verify:** the new tests; portability; `mypy`; full `pytest`; envelope scan.
 - **Done:** every case above passes, and `supersession.py` contains no rule evaluation of its own: `git grep -n "evaluation\.\|rule_ast" packages/derivation/supersession.py` shows only runner entry points.
 
+##### 2B-2f `[serial]` Gate the 20 declared defaults by posture (after 2B-2e)
+- **Scope:**
+  - Decision 9: `posture_scope` on `input_bindings` in `artifact-package.v1` (in place, decision 3, with its `published.json` line), validated in `validation/passes_bindings.py` (the scope is in the posture enum, and the mode is `optional_default`).
+  - The three scope ids in `workspace-posture.bundle.json`.
+  - The gate and the posture pin in `runner.py`, `subject_dispatch.py` and `runner_parts/pins.py`.
+  - The 20 bindings in `package.core-calculations.v1.json`, through `republish_core.py bindings`.
+  - `presentation/topics/f1099k.py`'s declared-default reader, plus `assumptions.py`, show the posture.
+  - `tools/reference_outputs.py` `materialize` appends the decision 1 posture act only to a list that records no ordinary-defaults act of its own, with a test of both paths.
+  - **Tests:** a rule-slice grid on both runners (each scope on, each off, workspace on with one scope off, an explicit answer with the scope off); a live witness that turns `itemized-deductions` off on a W-2 return, sees line 12 block on the itemized amount, answers it and sees it compute; and `workspace_currency` showing the toggle displacing the old default.
+  - Republish, then refresh.
+- **Out of scope:** new defaults; changing any default's value.
+- **Verify:** the new tests. The corpus summary should hold exactly two kinds of change. Class (b): the `publications/` entry of `tax.us.2025.posture.ordinary-defaults` goes, since the posture is now asserted. Class (d): each published gated default's `publications/…/depends_on` gains the posture finding. No consuming row changes, because rows pin the gated default, not the posture. Run `tests/derivation/test_portability.py`, `mypy`, full `pytest` and the envelope scan.
+- **Done:** with the materialized posture, every list's values, dispositions and lines are unchanged. With the posture absent, a W-2-only return blocks on `deductions.itemized` and tells the person what is missing.
+
 ##### 2B-2Z `[serial]` Closeout and specs
 - **Scope:**
   - `docs/specs/rule-language-and-execution.md`: rewrite "Defaults and standing assumptions" to cover layered rules, the combiners and resolution table, postures, the tier guard, `LAYER_CONFLICT` and closure under posture.
@@ -582,7 +606,7 @@ Content PRs (3a, 3c) keep every rule's `basis` and every presentation reader wor
 - **Scope:**
   - **The five answers.** The five `tax.us.2025.rule.*-effective-answer.json` become layered rules per borrowing inclusion. The shortcut is the shared borrowing answer and the one child is the statement-local answer (`combine: same`). The PR names each child's source, and the ten local and shared count helpers stay where they are that source. Disagreement becomes `LAYER_CONFLICT` instead of a bare `DEPENDENCY_INVALID`.
   - **Standing defaults.** Scope `mortgage-interest`, with standing defaults only where the 2025 instructions' ordinary case supports one; the PR names each value and its source. There is none for `what-the-money-paid-for`, which is a classification.
-  - **Also in scope:** `rule.f1098-scope.mortgage-statement-effective.json`. `tax.us.2025.rule.f1098-line8a.v6` keeps its `basis` until 3d. The three Form 1098 `optional_default` bindings stay (decision 9).
+  - **Also in scope:** `rule.f1098-scope.mortgage-statement-effective.json`. `tax.us.2025.rule.f1098-line8a.v6` keeps its `basis` until 3d. The three Form 1098 `optional_default` bindings are gated by posture in 2B-2f (decision 9); this PR leaves them as 2B-2f set them.
   - **Tests.** New `tests/test_mortgage_layered_slice.py` through `tests/helpers/mortgage_slice.py`; retarget the mortgage tests that name retired ids; one live witness, including a confirmed supersession. The mortgage recorders (`mortgage_borrowing_review.py` `record_mortgage_borrowing_review_answer` and `correct_mortgage_borrowing_review_answer`; `mortgage_borrowing_recording.py` `record_mortgage_borrowing_claim_durably` and `correct_mortgage_borrowing_claim_durably`; `f1098_statement_recording.py` `record_f1098_statement_answers_durably` and `correct_f1098_statement_answer_durably`) go through `answer_supersession.py`. Ledger.
   - Republish, then refresh.
 - **Out of scope:** changing what borrowing recording records, other than routing its recorders through the guard; `presentation/topics/mortgage/` (3d).
@@ -630,7 +654,7 @@ The lanes share a verify, called *the wave check* below: a rule-slice grid (post
 - **Done:** a return with Form 1099-INT box 8 reaches line 2a on assumptions.
 
 ##### 2B-4c `[parallel]` Direct foreign tax credit scope
-- **Scope:** `direct-ftc-scope-*` (23). Retire `direct-ftc-scope.no-schedule2-regular-tax-add-effective.v1`. `direct-ftc-election` gets no standing default (decision 6, open question 3). The "foreign tax creditable" and "16-day holding period" tests keep their wording. Ledger.
+- **Scope:** `direct-ftc-scope-*` (23). Retire `direct-ftc-scope.no-schedule2-regular-tax-add-effective.v1`. `direct-ftc-election` gets no standing default (decision 6, owner question 3: none). The "foreign tax creditable" and "16-day holding period" tests keep their wording. Ledger.
 - **Out of scope:** Form 1116; other areas.
 - **Verify:** the wave check, plus three cases: the election unanswered, declined, and made.
 - **Done:** with the election unanswered, the credit blocks and lists the election as left with the person. With an explicit election and the posture on, a Form 1099-DIV box 7 return under the $300/$600 limit computes the credit on assumed scope answers.
@@ -703,6 +727,7 @@ Builders rotate across the four live providers, and every review is cross-family
 | 2B-2c | `antigravity` | `codex` | |
 | 2B-2d | `claudeAgent` / `claude-sonnet-5-5` | `antigravity` | |
 | 2B-2e | `antigravity` | `codex` | |
+| 2B-2f | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
 | 2B-2Z | `grok` | `codex` | yes |
 | 2B-3a | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
 | 2B-3b | `claudeAgent` / `claude-sonnet-5-5` | `codex` | |
@@ -718,7 +743,7 @@ Builders rotate across the four live providers, and every review is cross-family
 | 2B-4g | `antigravity` | `claudeAgent` / `claude-sonnet-5-5` | |
 | 2B-4Z | `codex` | `claudeAgent` / `claude-sonnet-5-5` | |
 
-Builders: Claude 7, Codex 7, Antigravity 6, Grok 6 (26 PRs). If a provider is out of quota, take the next row's builder and keep the reviewer cross-family.
+Builders: Claude 8, Codex 7, Antigravity 6, Grok 6 (27 PRs). If a provider is out of quota, take the next row's builder and keep the reviewer cross-family.
 
 **Baton Envelope for Stage 2B** (used only when the owner asks to chain; `docs/workflow.md`, "Autonomous multi-PR chaining"):
 - **Chain scope and stop:** Waves 2B-1 to 2B-4, stopping after 2B-4Z merges, without starting Stage 3. Stop early on any of:
@@ -727,18 +752,18 @@ Builders: Claude 7, Codex 7, Antigravity 6, Grok 6 (26 PRs). If a provider is ou
   - a portability divergence;
   - failing tests.
 - **Assigned PR:** one slot from the list above, with its builder and reviewer from the table.
-- **Pipeline-at-Ready edges** (single-parent serial): 2B-2a → 2B-2b → 2B-2c → 2B-2d → 2B-2e, and 2B-3a → 2B-3b.
+- **Pipeline-at-Ready edges** (single-parent serial): 2B-2a → 2B-2b → 2B-2c → 2B-2d → 2B-2e → 2B-2f, and 2B-3a → 2B-3b.
 - **Merge gates** (cut from `origin/main` after merge): the 2B-1a fan-out, the wave starts after each closeout, 2B-3d (two parents), 2B-4g (six parents), and every closeout (each imports shard weights from `main`).
 - **Closeout coordinator:** whichever lane merges last claims `mkdir "$(git rev-parse --git-common-dir)/stage-2b-<wave>-closeout.lock"`. Before launching, it confirms with `gh pr list --state merged`, `gh pr list --state open` and `git ls-remote --heads origin` that every wave PR merged and no closeout exists; otherwise it releases the lock and stops.
 - **Concurrency:** at most three lanes at once per machine, launched in the order under "Order".
 
-#### Open owner questions (the plan proceeds on the recommendation)
+#### Owner questions (all answered 2026-12-20)
 
-1. **Should the 20 existing `optional_default` bindings (Form 1099-K circumstances, Form 1098 circumstances, itemized deductions) become posture-gated?** Recommended: not in 2B. Gating them would make posture off block more than today. Changing later costs one small content PR plus a corpus refresh.
-2. **Does Stage 3 need an on-page posture control?** Recommended: no. 2B provides the recorder (`set_posture`) and prepared scenario workspaces (2B-4g), and Stage 3 shows whether a control is worth building. Adding one later is a presentation-and-entry PR on whichever line (engine or UI) the owner picks.
-3. **May an election take a standing default of "no election"?** The design pause listed elections in the rollout. However, invariant 9 and `docs/specs/rule-language-and-execution.md` say computation never chooses an elective fact, and defaulting "no" declines a benefit. Recommended: no; elections stay asked, and the tree shows them as left with the person. Allowing it later costs one validation rule, the invariant edit and a lane's content.
+1. ~~Should the 20 existing `optional_default` bindings become posture-gated?~~ **Answered yes** (owner, 2026-12-20): decision 9 and 2B-2f.
+2. ~~Does Stage 3 need an on-page posture control?~~ **Answered no.** 2B provides the recorder (`set_posture`) and prepared scenario workspaces (2B-4g). A posture switch, simpler higher-level questions and any further kinds of default toggle are later work for the experience layer, informed by Stage 3.
+3. ~~May an election take a standing default of "no election"?~~ **Answered no.** Elections stay asked and show as left with the person (decision 6). Invariant 9 and the rule-language spec stand.
 
-**Exit criteria (whole stage):** no invisible default, meaning every operative standing default appears in the derivation record and in `assumptionTree` with its posture pin; posture off matches today's records apart from the changes listed above; both runners stay byte-identical; every recorder that writes a layered node's facts asks for confirmation before superseding an explicit answer; independent review confirms Tier 1, Tier 2 and Tier 3 stay separate.
+**Exit criteria (whole stage):** no invisible default, meaning every operative standing default appears in the derivation record and in `assumptionTree` with its posture pin; run with decision 1's corpus posture, the corpus matches today's records apart from the changes listed above; both runners stay byte-identical; every recorder that writes a layered node's facts asks for confirmation before superseding an explicit answer; independent review confirms Tier 1, Tier 2 and Tier 3 stay separate.
 
 ---
 
