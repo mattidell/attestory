@@ -327,6 +327,119 @@ class CitationWalkPageMechanics(unittest.TestCase):
 
 
 @pytest.mark.skipif(dump_chrome() is None, reason="no headless Chromium available")
+def test_assumption_tree_and_assumed_closures_mechanics() -> None:
+    model = _shared_model()
+    model["sections"][0]["resolved"]["assumedClosures"] = [
+        {"family": "demo.family.a", "question": "Demo assumed closure question?"},
+    ]
+    model["assumptionTree"] = {
+        "roots": ["demo-root"],
+        "nodes": {
+            "demo-root": {
+                "nodeId": "demo-root",
+                "rule": {"id": "demo.rule.a", "version": "v1"},
+                "symbol": "demo.symbol.line-a",
+                "node": "demo.fact.root",
+                "subjectKeys": [{"name": "statement", "value": "demo.stmt.1"}],
+                "status": "published",
+                "level": "granular",
+                "findingId": "demo.line-a",
+                "value": "yes",
+                "said": [{"source": "demo.fact.said", "description": "Demo said item.", "findingId": "demo.raw", "value": "yes"}],
+                "derived": [],
+                "assumed": [{"source": "demo.fact.assumed", "description": "Demo assumed item.",
+                             "posture": {"posture": "demo.posture", "scope": "demo-scope", "findingId": "demo.p"}}],
+                "unresolved": [],
+                "missing": [],
+                "leftWithPerson": ["Demo responsibility."],
+                "postureClosedFamilies": [{"family": "demo.family.a", "horizonId": "demo.h0",
+                                           "posture": {"posture": "demo.posture", "scope": "demo.family.a", "findingId": "demo.p"}}],
+                "basis": {"said": ["Demo basis said."], "derived": [], "assumed": [], "leftWithPerson": []},
+                "children": ["demo-conflict"],
+            },
+            "demo-conflict": {
+                "nodeId": "demo-conflict",
+                "rule": {"id": "demo.rule.b", "version": "v1"},
+                "symbol": "demo.symbol.child",
+                "node": "demo.fact.child",
+                "status": "blocked",
+                "code": "LAYER_CONFLICT",
+                "description": "Demo conflicting child.",
+                "said": [],
+                "derived": [],
+                "assumed": [],
+                "unresolved": [],
+                "missing": [],
+                "leftWithPerson": [],
+                "conflict": {
+                    "shortcut": {"source": "demo.fact.child", "findingId": "demo.s", "value": "yes"},
+                    "children": [{"source": "demo.fact.detail", "findingId": "demo.d", "value": "no"}],
+                },
+                "children": [],
+            },
+        },
+    }
+    probe = """<script>(() => {
+      const root = document.getElementById("assumption-tree-root");
+      const top = root.querySelector("details[data-assumption-node='demo-root']");
+      const collapsed = top.open;
+      top.querySelector("summary").click();
+      const child = root.querySelector("details[data-assumption-node='demo-conflict']");
+      child.querySelector("summary").click();
+      const topSummary = top.querySelector("summary").textContent;
+      const closureText = top.querySelector("[data-assumption-group='posture-closed-families']").textContent;
+      const lineClosure = document.querySelector("#line-a details.assumed-closures");
+      const out = document.createElement("pre"); out.id = "demo-mechanics";
+      out.textContent = JSON.stringify({
+        collapsed,
+        opened: top.open && child.open,
+        showsFieldTitleAndValue: topSummary.includes("Demo line a") && topSummary.includes("yes"),
+        showsSubjectKey: topSummary.includes("statement: demo.stmt.1"),
+        showsClosureQuestion: closureText.includes("Demo assumed closure question?"),
+        hasConflictAlert: !!child.querySelector(".assumption-conflict[role='alert']"),
+        hasAssumedGroup: !!top.querySelector("[data-assumption-group='assumed']"),
+        hasClosureGroup: !!top.querySelector("[data-assumption-group='posture-closed-families']"),
+        hasBasisGroup: !!top.querySelector("[data-assumption-group='basis-said']"),
+        hasLineClosure: !!lineClosure && !!lineClosure.querySelector("[data-assumed-family='demo.family.a']"),
+        error: !!root.querySelector(".section-error"),
+      });
+      document.body.appendChild(out);
+    })();</script>"""
+    assert _observe(model, probe=probe) == {
+        "collapsed": False,
+        "opened": True,
+        "showsFieldTitleAndValue": True,
+        "showsSubjectKey": True,
+        "showsClosureQuestion": True,
+        "hasConflictAlert": True,
+        "hasAssumedGroup": True,
+        "hasClosureGroup": True,
+        "hasBasisGroup": True,
+        "hasLineClosure": True,
+        "error": False,
+    }
+
+    for key, patch in (
+        ("demo-conflict", {"children": ["demo-root"]}),
+        ("demo-root", {"assumed": "bad"}),
+    ):
+        damaged = json.loads(json.dumps(model))
+        damaged["assumptionTree"]["nodes"][key].update(patch)
+        error_probe = """<script>(() => {
+          const out = document.createElement("pre"); out.id = "demo-mechanics";
+          out.textContent = JSON.stringify({
+            treeError: !!document.querySelector("#assumption-tree-root .section-error"),
+            lineError: !!document.querySelector("#line-a .section-error"),
+          });
+          document.body.appendChild(out);
+        })();</script>"""
+        assert _observe(model, payload=damaged, probe=error_probe) == {
+            "treeError": True,
+            "lineError": False,
+        }
+
+
+@pytest.mark.skipif(dump_chrome() is None, reason="no headless Chromium available")
 @pytest.mark.parametrize("example", [False, True])
 def test_shared_explanation_disclosure_is_available(example: bool) -> None:
     probe = """<script>(() => {

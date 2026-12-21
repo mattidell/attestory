@@ -90,6 +90,64 @@ def _validate_assumed_closures(resolved: Mapping[str, Any], path: str) -> None:
             raise PresentationModelError(f"{rp}: expected non-empty strings")
 
 
+def _validate_assumption_tree(model: Mapping[str, Any]) -> None:
+    """Validate cross-node invariants of ``assumptionTree`` beyond JSON Schema."""
+    if "assumptionTree" not in model:
+        return
+    tree = model["assumptionTree"]
+    path = "$.assumptionTree"
+    _require_keys(tree, frozenset({"roots", "nodes"}), frozenset(), path)
+    roots = tree["roots"]
+    nodes = tree["nodes"]
+    if not isinstance(roots, list) or not isinstance(nodes, dict):
+        raise PresentationModelError(f"{path}: expected roots list and nodes mapping")
+    seen_roots: set[str] = set()
+    for index, root_id in enumerate(roots):
+        if not isinstance(root_id, str) or not root_id or root_id not in nodes:
+            raise PresentationModelError(f"{path}.roots[{index}]: unknown root node {root_id!r}")
+        if root_id in seen_roots:
+            raise PresentationModelError(f"{path}.roots[{index}]: duplicate root node {root_id!r}")
+        seen_roots.add(root_id)
+    if nodes and not roots:
+        raise PresentationModelError(f"{path}.roots: non-empty tree must name at least one root")
+
+    for key, node in nodes.items():
+        np = f"{path}.nodes.{key}"
+        if not isinstance(node, dict):
+            raise PresentationModelError(f"{np}: expected an object")
+        if node.get("nodeId") != key:
+            raise PresentationModelError(f"{np}.nodeId: must match map key {key!r}")
+        children = node.get("children")
+        if not isinstance(children, list):
+            raise PresentationModelError(f"{np}.children: expected a list")
+        seen_children: set[str] = set()
+        for ci, child_id in enumerate(children):
+            if not isinstance(child_id, str) or not child_id or child_id not in nodes:
+                raise PresentationModelError(f"{np}.children[{ci}]: unknown child node {child_id!r}")
+            if child_id in seen_children:
+                raise PresentationModelError(f"{np}.children[{ci}]: duplicate child node {child_id!r}")
+            seen_children.add(child_id)
+
+    active: set[str] = set()
+    done: set[str] = set()
+
+    def check_acyclic(node_id: str) -> None:
+        if node_id in active:
+            raise PresentationModelError(f"{path}.nodes.{node_id}: cyclic assumption tree")
+        if node_id in done:
+            return
+        active.add(node_id)
+        for child_id in nodes[node_id]["children"]:
+            check_acyclic(child_id)
+        active.remove(node_id)
+        done.add(node_id)
+
+    for node_id in nodes:
+        check_acyclic(node_id)
+
+    _check_no_unsafe_strings(tree, path)
+
+
 def _validate_resolved(resolved: Mapping[str, Any], path: str) -> None:
     if not isinstance(resolved, dict) or "disposition" not in resolved:
         raise PresentationModelError(f"{path}: missing disposition")

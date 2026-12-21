@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from packages.derivation.explanation_graph import GraphBuilder
+from packages.derivation.presentation.assumptions import build_assumption_tree
 from packages.derivation.presentation.attachments import _resolve_attachment
 from packages.derivation.presentation.calculation_view import _calculation_view, _resolve_field_row
 from packages.derivation.presentation.citations import (
@@ -189,6 +190,43 @@ def _store_field_citation_labels(
         _store_pin_label(pin_labels, citation_id, field_label)
 
 
+def _upstream_guard_inapplicable_reason(
+    row: Mapping[str, Any],
+    field: Mapping[str, Any],
+    producer: Mapping[str, Any] | None,
+    by_symbol: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> str | None:
+    """Carry an upstream guard-inapplicable explanation onto a rounding wrapper.
+
+    A pure rounding wrapper (``when: true``, ``value: round(ref(dep))``) has no
+    guard of its own, so its field's ``guard_inapplicable`` sentence describes
+    the wrapped total's guard (for example Form 1040 line 2b's overage guard).
+    Other blocked fields declare ``guard_inapplicable`` for their own guard and
+    must never inherit it from an upstream rule.
+    """
+    if row.get("disposition") != "blocked" or row.get("code") != "DEPENDENCY_ABSENT":
+        return None
+    if producer is None or producer.get("when") is not True:
+        return None
+    value = producer.get("value")
+    if not isinstance(value, Mapping) or value.get("op") != "round":
+        return None
+    inner = value.get("value")
+    if not isinstance(inner, Mapping) or inner.get("op") != "ref":
+        return None
+    wrapped = inner.get("name")
+    if not isinstance(wrapped, str) or not wrapped or row.get("missing") != [wrapped]:
+        return None
+    dep_rows = by_symbol.get(wrapped, ())
+    if not dep_rows or any(r.get("disposition") in {"published", "blocked"} for r in dep_rows):
+        return None
+    if not any(r.get("disposition") == "inapplicable" and r.get("guard_result") is False for r in dep_rows):
+        return None
+    guard_entry = (field.get("dispositions") or {}).get("guard_inapplicable")
+    explain = guard_entry.get("explain") if isinstance(guard_entry, Mapping) else None
+    return explain if isinstance(explain, str) and explain.strip() else None
+
+
 def _build_field_sections(
     *,
     fields: Sequence[Mapping[str, Any]],
@@ -308,6 +346,10 @@ def _build_field_sections(
             )
             if closure_reasons:
                 resolved["reasons"] = closure_reasons
+            else:
+                guard_reason = _upstream_guard_inapplicable_reason(row, field, producer, by_symbol)
+                if guard_reason is not None:
+                    resolved["reasons"] = [{"sentence": guard_reason}]
         elif selection_attached and names_closure_question and resolved["disposition"] == "blocked":
             # The selection reason is already attached, which used to skip
             # the closure walk. From core v75 the walk still runs, and its
@@ -646,6 +688,14 @@ def build_presentation_model(
     )
     if calculation_view is not None:
         model["calculationView"] = calculation_view
+    assumption_tree = build_assumption_tree(
+        resolved_members=resolved_members,
+        state=state,
+        publications_by_id=publications_by_id,
+        dispositions=dispositions,
+    )
+    if assumption_tree is not None:
+        model["assumptionTree"] = assumption_tree
     topic_inputs = TopicInputs(
         run_id=run_id, workspace_revision=workspace_revision, resolved_members=resolved_members,
         state=state, publications=publications, publications_by_id=publications_by_id,
