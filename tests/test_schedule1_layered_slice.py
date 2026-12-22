@@ -30,7 +30,33 @@ LINE15_EFF = LINE15 + "-effective"
 LINE15_RULE = P + "rule.schedule1-adjustments-scope.no-line15-deductible-se-effective"
 LINE24Z = P + "schedule1-adjustments-scope.no-line24z-writein"
 LINE24Z_EFF = LINE24Z + "-effective"
+LINE24Z_RULE = P + "rule.schedule1-adjustments-scope.no-line24z-writein-effective"
 LINE25 = P + "schedule1-adjustments-scope.no-line25-other-adjustments"
+PART1_EFFECTIVE = (
+    P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+    P + "schedule1-part1-scope.no-sch1-line2a-alimony-effective",
+    P + "schedule1-part1-scope.no-sch1-line3-business-effective",
+    P + "schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+    P + "schedule1-part1-scope.no-sch1-line5-rental-effective",
+    P + "schedule1-part1-scope.no-sch1-line6-farm-effective",
+    P + "schedule1-part1-scope.no-unemployment-repayment-effective",
+    P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+    P + "schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
+)
+ADJUST_EFFECTIVE = (
+    P + "schedule1-adjustments-scope.no-line11-educator-effective",
+    P + "schedule1-adjustments-scope.no-line12-business-expenses-effective",
+    P + "schedule1-adjustments-scope.no-line13-hsa-effective",
+    P + "schedule1-adjustments-scope.no-line14-moving-effective",
+    P + "schedule1-adjustments-scope.no-line15-deductible-se-effective",
+    P + "schedule1-adjustments-scope.no-line16-se-retirement-effective",
+    P + "schedule1-adjustments-scope.no-line17-se-health-effective",
+    P + "schedule1-adjustments-scope.no-line18-penalty-effective",
+    P + "schedule1-adjustments-scope.no-line19-alimony-paid-effective",
+    P + "schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+    P + "schedule1-adjustments-scope.no-line23-archer-msa-effective",
+    P + "schedule1-adjustments-scope.no-line25-other-adjustments-effective",
+)
 SCH2 = P + "schedule2-partii-scope.no-line21-additional-taxes"
 SCH2_PROOF = SCH2 + "-current-yes"
 LINE10 = P + "rule.schedule1-line10"
@@ -161,6 +187,13 @@ def test_line24z_follows_line25_yes() -> None:
     assert finding["value"] == "yes"
 
 
+def test_line24z_shortcut_against_line25_proof_conflicts() -> None:
+    result = _run({POSTURE: OFF, LINE24Z: "no", LINE25: "yes"})
+    blocked = _block(result, LINE24Z_RULE)
+    assert blocked is not None
+    assert blocked["code"] == "LAYER_CONFLICT"
+
+
 def test_zero_proof_does_not_block_the_standing_default() -> None:
     result = _run({POSTURE: ON, SCH2: "no"})
     finding = _finding(result, LINE15_EFF)
@@ -171,11 +204,25 @@ def test_zero_proof_does_not_block_the_standing_default() -> None:
     assert finding["resolution"]["level"] == "granular"
 
 
-@pytest.mark.parametrize("rule_id,symbol", [(LINE10, P + "schedule1.line10-additional-income"),
-                                            (LINE26, P + "schedule1.line26-total-adjustments")])
-def test_readers_see_effective_symbols(rule_id: str, symbol: str) -> None:
-    slice_ = _slice()
-    member = next(m for m in slice_.members if m["id"] == rule_id)
-    text = json.dumps(member)
-    assert "-effective" in text
-    assert symbol
+def _requires(rule: dict[str, Any]) -> set[str]:
+    names = set(rule.get("requires") or [])
+    for path in (rule.get("selection") or {}).get("paths") or []:
+        names.update(path.get("requires") or [])
+    return names
+
+
+def test_readers_require_every_effective_symbol() -> None:
+    line10 = json.loads((CONTENT / "rule.schedule1-line10.v3.json").read_text())
+    line26 = json.loads((CONTENT / "rule.schedule1-line26.v2.json").read_text())
+    attachment = json.loads((CONTENT / "rule.attachment.schedule-1.v6.json").read_text())
+    sli = json.loads((CONTENT / "rule.sli-worksheet.v7.json").read_text())
+    ssbw = json.loads((CONTENT / "rule.ss-benefits-worksheet.v5.json").read_text())
+    assert set(PART1_EFFECTIVE) <= _requires(line10)
+    assert set(ADJUST_EFFECTIVE) <= set(line26["requires"])
+    assert {answer["symbol"] for answer in attachment["completeness"]["required_answers"]} >= set(PART1_EFFECTIVE)
+    assert set(ADJUST_EFFECTIVE) <= _requires(sli)
+    ssbw_names = {member["name"] for arg in ssbw["when"]["args"] if arg.get("op") == "conditional_dependency_set" for member in arg["members"]}
+    assert set(ADJUST_EFFECTIVE) | {LINE24Z_EFF} <= ssbw_names
+    raw = {name[: -len("-effective")] for name in (*PART1_EFFECTIVE, *ADJUST_EFFECTIVE, LINE24Z_EFF)}
+    for reader in (line10, line26, sli, ssbw):
+        assert raw.isdisjoint(_requires(reader) | set(reader.get("requires") or []))

@@ -110,18 +110,23 @@ def test_w2_only_postures_on_reaches_line37_with_assumptions_shown() -> None:
         if group.get("answerTarget")
     }
     assert asked.isdisjoint(SCOPE_FACTS)
-    tree = result["model"]["assumptionTree"]["nodes"]
-    assumed = {
-        node["symbol"].split("|", 1)[0]
-        for node in tree.values()
-        if node.get("level") == "standing_default" or node.get("assumed")
+    tree = {
+        str(node.get("symbol", "")).split("|", 1)[0]: node
+        for node in result["model"]["assumptionTree"]["nodes"].values()
     }
-    for fact in (
-        P + "schedule1-part1-scope.no-sch1-line3-business-effective",
-        P + "schedule1-adjustments-scope.no-line11-educator-effective",
-        P + "schedule1-adjustments-scope.no-line15-deductible-se-effective",
-    ):
-        assert fact in assumed or any(fact in str(node) for node in tree.values())
+    line15 = P + "schedule1-adjustments-scope.no-line15-deductible-se"
+    for fact in SCOPE_FACTS:
+        node = tree[fact + "-effective"]
+        if fact == line15:
+            assert node["level"] == "granular"
+            assert [item["source"] for item in node["derived"]] == [
+                P + "schedule2-partii-scope.no-line21-additional-taxes-current-yes"
+            ]
+            assert node["assumed"] == []
+        else:
+            assert node["level"] == "standing_default"
+            assert [item["source"] for item in node["assumed"]] == [fact]
+            assert node["assumed"][0]["value"] == "yes"
 
 
 def test_recording_a_scope_answer_goes_through_supersession() -> None:
