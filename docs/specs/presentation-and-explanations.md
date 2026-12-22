@@ -9,7 +9,7 @@ What the person sees, and how every line explains itself. Serves invariants 1,
 1. A live run (`packages/derivation/live.py`) produces publications,
    one disposition per rule, and the projected record state.
 2. `build_presentation_model` turns exactly those, plus the resolved package
-   members, into a `presentation-model.v3` document, validated against its
+   members, into a `presentation-model.v1` document, validated against its
    schema before anything is written. If the projector rejects (missing or
    ambiguous join, unknown disposition, untraceable lineage), neither the
    result file nor the presentation file is left behind.
@@ -24,7 +24,8 @@ attachment state, or diagnostic. Every string on the page is either a value
 the run published or recorded, or text declared on a resolved citizen: a form
 field's label and citation, an attachment's title, an input question's
 sentence, a family block explanation, an answer explanation, a citation name,
-a rule's `basis` sentences. Derived or diagnostic values shown for context
+a rule's `basis` sentences, a layered node's `description` and
+`left_with_person`. Derived or diagnostic values shown for context
 carry no authority of their own.
 
 ## Page rules
@@ -66,7 +67,9 @@ carry no authority of their own.
   (`npe-walk`): blocked with the missing names, inapplicable with its guard
   result, or an explicit "no disposition recorded" naming the run's closing
   phase. A walk explains one run at one workspace revision; it says so, so a
-  later answer is not implied to be reflected.
+  later answer is not implied to be reflected. `LAYER_CONFLICT` is a walk
+  code; the walk's unmet names are the node and the deciding children. The
+  assumption tree carries both sides from the recorded `resolution`.
 - **Question walks** follow a blocked line to the facts that would release it
   and show the adopted `input-question.v1` sentence for each. They follow a
   per-subject key to that member's own rows (`memberLabel`), give one reason per
@@ -78,7 +81,72 @@ carry no authority of their own.
   content, not Python strings.
 - **Basis.** Where a rule declares `basis`, the explanation shows what the
   person said, what was derived, what was assumed, and what is left with the
-  person.
+  person. The assumption tree also renders those groups, so one projector
+  covers both `basis` and layered results. Wave 2B-3 retires topic `basis`
+  readers on the pilot once the tree is the explanation.
+
+## The assumption tree
+
+`packages/derivation/presentation/assumptions.py` builds `assumptionTree` on
+`presentation-model.v1` from what the run published or recorded: a published
+finding's `resolution`, a blocked disposition's `resolution`, input pins,
+`closure_basis`, declared `layered` descriptions and `left_with_person`, and
+declared rule `basis` groups. It imports nothing from `presentation/topics/`.
+`validate_parts.py` and `validate.py` validate the tree and fail loudly:
+root and child ids must exist, a node's key must equal its `nodeId`, the
+graph must be acyclic, and serialization strings must be safe.
+
+The tree is `{roots, nodes}`. Each node carries:
+
+- `nodeId`, `symbol`, `status` (`published` or `blocked`), and either `rule`
+  or `defaultParameter` (a declared default has no producing rule);
+- optional `node`, `level` (`shortcut`, `granular`, `standing_default`),
+  `findingId`, `value`, `code`, `description`, `subjectKeys`;
+- `said`, `derived`, `assumed`, `unresolved`, `missing` — the recorded
+  provenance, each item naming its `source` and, when the run recorded one,
+  the finding and value;
+- `leftWithPerson` from the layered declaration;
+- optional `conflict` (both sides) and `conflict.supersedes` (the answers a
+  confirmation would retract, by which side the person keeps);
+- optional `postureClosedFamilies` from `closure_basis`;
+- optional `basis` groups;
+- `children`: the nearest tree nodes to drill into, following pins, assumed
+  helper children, and blocked missing symbols, without linking unrelated
+  subjects.
+
+The tree holds no value the run did not publish or record. A rule that only
+declares `basis` has a node with neither `node` nor `level`. A gated
+declared default appears with `defaultParameter`, level `standing_default`,
+and its posture on the assumed item. When a standing default supplies a
+childless or `any_proves` node and no child is `assumed`, the node itself is
+recorded under `assumed` with its published value and posture, so the
+posture stays visible. Synthesized family member-validation findings that
+carry only `closure_basis` are not standalone tree nodes; the consuming
+subtotal already lists the same family under `postureClosedFamilies`.
+
+`citation-walk.v1.html` renders the tree from constructed nodes inside
+`#assumption-tree-root`, with blast containment. Published lines also show
+`resolved.assumedClosures` as a compact disclosure. The page does not yet
+render `conflict.supersedes`; there is no page control for postures or
+confirmation in this engine stage.
+
+On a line 2b overage, the rounded form line stays `blocked` and carries the
+field's declared `guard_inapplicable.explain` sentence, so the person sees
+the overage rather than a missing-family story.
+
+## Supersession preview
+
+The preview (`rule-language-and-execution.md`) is a response to a recorder,
+not a field of the presentation model. A view-model or correction session
+that records a layered node's facts returns that preview when confirmation
+is required, shows the earlier answer and its question, and records only
+after the person confirms.
+
+The conflict row can still appear on the tree when the record already holds
+both answers: an earlier record, an import, or a path that skipped the
+preview. An input path that goes through `answer_supersession.py` never
+writes that row. The tree then shows both sides and, when each side traces
+to retractable answers, what keeping one side would supersede.
 
 ## Wording rules
 
@@ -86,7 +154,8 @@ The page explains; it does not advise (invariant 11). A subtotal is labeled as
 a subtotal, not as complete income. A blocked classification explains the
 standard and what is unresolved, never which way to answer. No badge or
 citation implies IRS acceptance. A value is described as computed from what
-the person reported, not as verified.
+the person reported, not as verified. An assumed value is shown as assumed,
+with the posture that supplied it, never as something the person said.
 
 ## Tradeoffs & Rationale
 
@@ -97,6 +166,9 @@ the person reported, not as verified.
   the calculation view, `questions/`, `topics/`, attachments, the model and
   its validation), and `presentation_projection.py` is now a facade of about
   50 lines.
+- **One projector for assumptions.** Topic `basis.py` modules shrink as each
+  topic moves onto `assumptionTree`. The projector reads recorded
+  `resolution` and never re-evaluates a rule.
 - **Fail-loud over best-effort.** A section that cannot be shown safely is
   replaced by a visible reason, because a partially correct section the person
   trusts is worse than a visible gap.

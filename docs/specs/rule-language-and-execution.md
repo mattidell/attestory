@@ -13,7 +13,8 @@ A rule artifact (`rule-artifact.vN`) is one guarded clause:
 
 - `requires` — the symbols it depends on;
 - `when` — an optional guard; false means `inapplicable`, never zero;
-- `value` — an expression tree;
+- `value` — an expression tree, or a `layered` block (below) in place of
+  `value` and `selection`;
 - `publishes` — exactly one output symbol;
 - `blocked` — the declared code when it cannot publish;
 - `role` — `computation`, `applicability`, `field-mapping`, or
@@ -52,30 +53,282 @@ raises a typed block:
   (`missing`), and a conditional dependency set names *every* absent member,
   not just the first.
 - `DEPENDENCY_INVALID` — present but unusable (a malformed date, a null
-  identity key, a statement with income but no paired withholding row).
-- `SOURCE_SET_UNCLOSED` — a source family has no members and no closure
-  answer. **Zero is never assumed**: an empty family counts as zero only when
-  the person has said the set is complete, through an adopted closure mapping
-  keyed on the current horizon. One closure answer may cover several listed
-  families.
+  identity key, a statement with income but no paired withholding row). A
+  layered node also uses this code when an explicit child is unresolved, or
+  when keyed answers or helper rows cannot be joined.
+- `SOURCE_SET_UNCLOSED` — a source family has no closure. **Zero is never
+  assumed** from silence: an empty family counts as zero only when the person
+  has said the set is complete, through an adopted closure mapping keyed on
+  the current horizon, or when the source-completeness posture admits the
+  family (below). One closure answer may cover several listed families.
+- `LAYER_CONFLICT` — an explicit shortcut and explicit children of one
+  layered node disagree. The block names the shortcut finding and the
+  deciding children.
 - `LOOKUP_MISS`, `CATEGORICAL_DOMAIN_MISMATCH` — a lookup or category outside
   the declared domain.
 
 ## Defaults and standing assumptions
 
-There are no invisible defaults. Two mechanisms exist today:
+There are no invisible defaults. Every operative default is pinned, and a
+result that used one carries a `resolution` the explanation can show.
 
-- An optional input may carry a declared default; when used it is pinned with
-  `origin: declared_default` (`subject_dispatch.py`), so the explanation shows
-  it.
-- A rule may declare `basis` in four groups — `said`, `derived`, `assumed`,
-  `left_with_person` — that the page shows beside the pins. A rule that can
-  publish `plain-case-supported` must have non-empty `assumed` and
-  `left_with_person` (`package_validation._basis_issues`).
+### Workspace postures
 
-Elective facts (`nature: "elective"`) are never chosen by computation. A
-hierarchical, overridable standing-assumption primitive is planned for Stage
-2B and is not built.
+Two object-valued facts, one per return, live in
+`workspace-posture.bundle.json`:
+
+- `tax.us.2025.posture.ordinary-defaults` — topic scopes for standing
+  defaults and the gated declared defaults;
+- `tax.us.2025.posture.source-completeness` — one scope per eligible
+  document family.
+
+Each value is `{"default": "on"|"off", "overrides": [{"scope": <id>,
+"value": "on"|"off"}]}`. `overrides` is sorted and unique by scope. `scope`
+is an enum on the fact type: topic ids for ordinary defaults, family ids for
+source completeness. Both bind `optional_default` to the `posture-off`
+parameter, with no `posture_scope`, so an absent posture publishes as a
+visible declared default whose value is off. An object-valued declared
+default publishes canonical JSON (`packages/kernel/canonical.py`), never
+Python `str()`.
+
+A scope is on when the posture's `default` is on, unless an override for
+that scope says otherwise. An explicit answer to the item (its shortcut or a
+child) beats the topic or family override, which beats the posture's
+`default`. The per-item override is the explicit answer itself.
+
+The input path is `packages/tax/posture_recording.py` `set_posture`. It
+replaces the whole setting in one save and adopts the vocabulary on first
+use. Every change, whether the workspace switch or one override, is a
+correction of that one fact, so every result that pinned the posture is
+displaced (`act-log-and-currency.md`). A page control is not part of this
+engine.
+
+### Declared optional defaults
+
+An `input_bindings` entry with `mode: optional_default` may carry
+`posture_scope`. The runner (`runner.py`) and
+`subject_dispatch._optional_default` publish the default only while
+ordinary-defaults resolves on for that scope. The published finding keeps
+`resolved_input.origin: declared_default` and its parameter pin, gains an
+`input` pin to the posture finding, and carries `resolution` with level
+`standing_default`. Turning the scope off publishes nothing, so consumers
+block `DEPENDENCY_ABSENT`.
+
+The twenty core bindings are gated this way: sixteen Form 1099-K
+(`f1099k-statement`), three Form 1098 (`f1098-statement`) and
+`deductions.itemized` (`itemized-deductions`). Validation
+(`validation/passes_bindings.py`) requires `posture_scope` only on
+`optional_default`, and only for a scope of the ordinary-defaults posture.
+It applies the tier guard to the bound fact, with two exact-id exemptions
+that skip only the numeric check:
+
+- the three grandfathered numeric defaults:
+  `deductions.itemized` = 0, `f1099k.box4-federal-withholding` = 0,
+  `f1098.box9-number-of-properties` = 1;
+- the seven Form 1099-K facts whose schema is
+  `oneOf(number, "cannot-tell" | "not-asked")` and whose declared default is
+  `"not-asked"`: `agreed-item-price`, `buyer-paid-shipping`,
+  `platform-fees`, `purchase-cost`, `refund-amount`,
+  `sales-tax-collected-by-platform`, `seller-paid-shipping`.
+
+Any new numeric declared default is refused, including one that also admits
+`"not-asked"`. The two posture facts themselves stay ungated.
+
+### Layered rules
+
+A `layered` block (`rule-artifact.v1` `$defs/layered`) is the one primitive
+for a shortcut, its children, and an optional standing default. It excludes
+`value`, `selection` and `aggregation`. Its fields:
+
+- `node`: the categorical fact type whose explicit answer is the shortcut,
+  with the node's `qualifies` and `fails` values, and a plain-language
+  `description`.
+- `children`: possibly empty. Each child is either a `fact_type` (an
+  explicit answer) or a `symbol` (a helper rule's result; this carries
+  aggregates, rosters, joins such as an inclusion-to-borrowing link, and
+  numeric proofs). Each child lists its `qualifies` values and `fails`
+  values; any other value, such as `cannot-tell`, is *unresolved*. A symbol
+  child counts as explicit only if its own finding records nothing
+  `assumed`.
+- `combine`, from a closed set: `all`, `any_proves` or `same`.
+- `standing_default` (optional): `{posture, scope, value}`.
+- Plain-language `description`, per node and per child, and
+  `left_with_person`.
+
+A layered rule may be per-subject. Both runners demand the node, then each
+child in declared order, then the posture (`layered_symbols` in
+`rule_ast/symbols.py`). `requires` must not name those symbols: the layered
+block treats them as optional. Resolution lives in
+`packages/derivation/runner_parts/layered.py` and is called from the shared
+per-rule step (`runner_parts/attempt.py`).
+
+Let G be the children evaluated on explicit answers only:
+
+- **`all`:** G *fails* if any child fails. It *qualifies* if every child qualifies. It is *unresolved* if a child is unresolved and none fails. Otherwise, including with no children, it is *undetermined*.
+- **`any_proves`:** G qualifies if any child qualifies. Otherwise it is undetermined, even when every child is explicit and none proves.
+- **`same`:** exactly one child, whose value is the node's value. G is undetermined while that child is absent.
+
+Resolution is the same on both runners, in the shared per-rule step. S is the explicit shortcut answer:
+
+| S | G | Posture for scope | Result |
+| :--- | :--- | :--- | :--- |
+| answered | undetermined, unresolved, or equal to S | any | S, level `shortcut`; explicit children recorded as `said` |
+| answered | qualifies or fails, and not S | any | blocked `LAYER_CONFLICT`, naming S's finding and the deciding children |
+| absent | qualifies or fails | any | G, level `granular`; the children it read are `said` |
+| absent | unresolved | any | blocked `DEPENDENCY_INVALID`, naming the unresolved child; an explicit answer is never replaced by a default |
+| absent | undetermined | on, and `standing_default` declared | `all`: absent children take their first `qualifies` value (`assumed`) and the node qualifies. `same`: the child is assumed at `standing_default.value`. `any_proves` or no children: `standing_default.value`, with no child assumed. Level `granular` if any child is explicit, otherwise `standing_default`. Pins the posture finding |
+| absent | undetermined | off, or no `standing_default` | blocked `DEPENDENCY_ABSENT`, naming the node and the absent children |
+
+An input path that follows the supersession preview never writes the conflict row: it asks the person to confirm first. The row stays as the honest result for any record that holds both answers anyway, such as an earlier record, an import, or a path that skips the preview. The conflict row applies to every combiner, including `any_proves`. Today the proof-backed wrappers let an answered shortcut win and skip the proof (for example `rule.sli-scope.no-form-2555-effective.v1.json`). Under the layered rule, an explicit answer is never silently ignored, so a shortcut "no" against a proof from another context becomes `LAYER_CONFLICT`.
+
+"Posture for scope" follows the precedence above. For `all` and `any_proves`, validation requires `standing_default.value` to be the node's `qualifies` value.
+
+`all` needs one qualifying and one failing node value;
+`any_proves` needs one qualifying value. `same` needs exactly one child,
+whose qualifying and failing values sit on the same sides as the node's.
+One layered producer may publish a given node.
+
+A helper that depended on a standing assumption, even through intervening
+input pins, is not explicit evidence. A helper that only tests a guarded
+fact is allowed; a helper that republishes a guarded fact unchanged is
+refused as a child that would be assumed. A numeric symbol child cannot be
+assumed under `all`, so a rule that uses numeric proofs with a standing
+default uses `any_proves`. Entity-keyed answers join only on shared
+identity. Disagreeing or unjoinable rows block rather than authorize a
+default, unless an explicit shortcut or deciding sibling already settles
+the node. A helper keyed only by year supplies a return-wide result.
+
+### Provenance
+
+One `resolution` shape:
+`{node, level, items: [{source, provenance: said|derived|assumed|unresolved|missing, finding_id?}], posture?: {posture, scope, finding_id}, conflict?: {shortcut, children}, closure_basis?: [...]}`,
+with `items` sorted by `source`.
+
+- A published layered result carries it on `derived-finding.v1`.
+- A blocked one carries it on its disposition in `derivation-record.v1`, so
+  `npe-walk.v1` and the projector read what the run recorded and
+  re-evaluate nothing.
+- The posture pin is an ordinary `input` pin (origin `assertion`), so it is
+  a displacement edge.
+- `LAYER_CONFLICT` is a block code in the derivation record and the npe
+  walk.
+- A gated declared default carries `resolution` with level
+  `standing_default` and the posture that enabled it.
+- A result that treated a family as complete under the source-completeness
+  posture records `closure_basis` (below). `resolution` may be only
+  `{closure_basis}`, or carry it beside a layered resolution.
+
+### Tier guard
+
+Package validation (`validation/passes_layered.py`) refuses a standing
+default on:
+
+- a numeric fact;
+- `tax.us.2025.filing-status`;
+- any fact keyed on a child or relative roster entity (dependents,
+  per-child eligibility, tie-breakers);
+- an identity attribute (age, blindness, SSN validity);
+- any elective fact (`nature: elective`).
+
+Under `all` and `same`, a child that would be assumed is refused if
+answering it answers one of those facts, including through a helper that
+republishes the fact. Source completeness never closes the four roster
+families. Tier 3 questions get no layered default. The rationale report
+also gives no default to marital-status facts (`eic.married-taxpayer`,
+`eic.not-married`, `eic.separated-spouse`, `hoh.tests-met`,
+`qss.tests-met`, `mfs-lived-apart-all-year`); validation does not refuse
+those, and content must not default them.
+
+A posture's value schema must be the closed object shape above and nothing
+else. Only titles, descriptions and `uniqueItems` on `overrides` may be
+added.
+
+### Source completeness under posture
+
+Source completeness lives in closure admission
+(`packages/derivation/source_authority.py` `posture_closure_admissions`).
+It covers 44 document families: the 48 mapped families minus the four
+rosters. While the posture is on for a family and no explicit closure
+answer is current on any mapping covering it, the family is admitted as
+closed. Members do not matter: `require_closed` and `count` ask a
+non-empty family the same question `collect` asks an empty one. An
+explicit answer keeps its own semantics, grouped mappings included, and is
+never a conflict. `refused_families` still drops a family after admission.
+
+The admission's `closure_finding_id` is the posture finding, so
+`runner_parts/pins.py` pins it. The admission also records the horizon it
+saw, or none if the family has no horizon, and the result's `resolution`
+records that `closure_basis` `{family, family_version, horizon_id?,
+closure_fact_type, closure_horizon_key?}`. Only an empty family's result
+counts as assumed evidence for layered rules. A non-empty result rests on
+recorded documents.
+
+### Rule `basis`
+
+A rule may still declare `basis` in four groups — `said`, `derived`,
+`assumed`, `left_with_person` — that the page shows beside the pins. A
+rule that can publish `plain-case-supported` must have non-empty `assumed`
+and `left_with_person` (`package_validation._basis_issues`). Wave 2B-3
+retires `basis` on the pilot topics once the assumption tree carries the
+same meaning; until then both may appear.
+
+Elective facts (`nature: "elective"`) are never chosen by computation.
+
+### Supersession preview
+
+When a new answer would contradict an explicit answer already on record at
+another level of the same layered node, recording asks for confirmation
+first. `packages/derivation/supersession.py`
+`preview_supersession(record, adopted, submission)` takes the current
+act-log acts (`record`, not a projected `FindingState`), the adopted
+package (`AdoptedPackage`: package, resolved members and schemas) and the
+acts a recorder staged but has not committed (`submission`). It runs the
+ordinary forward runner on the record and on the record with the
+submission appended. These are hypothetical runs, never published. A
+contradiction that reaches a layered rule through helper symbols is found
+exactly as the run would find it.
+
+The preview selects each `LAYER_CONFLICT` in the later run that is new or
+changed against the earlier run and whose `resolution` traces, through
+pins, to a proposed answer. A conflict that already stood before, and does
+not involve the submission, is left alone. After selecting findings to
+supersede, the preview re-runs with those retractions applied until no new
+conflict appears: an inner conflict can hide the one above it.
+
+The preview follows the opposite side of each selected conflict through
+pins down to asserted findings (origin `assertion`), deduplicated:
+
+- A child contradicting a shortcut supersedes the shortcut.
+- A shortcut contradicting children supersedes only the deciding children.
+- A proposed answer contradicting a proof supersedes the asserted answers
+  the proof was derived from.
+- When the opposite side reaches no single retractable answer, the preview
+  marks the conflict `not_retractable` and names the evidence: a statement
+  amount, a roster member, an aggregate of several members, a derived
+  finding with no asserted input, a submission that contradicts itself
+  (`submitted_answer`), or a finding the kernel would refuse to retract
+  (`retraction_refused`). The guard then refuses the submission with that
+  evidence named. It never guesses which member to remove.
+
+The result is plain JSON, `supersession-preview.v1`, with the workspace
+revision, the proposed answers, each finding to be superseded (id, fact
+type, subject keys, value, the layered rule involved, and the adopted
+`input-question` sentence, or null when none asks the fact), and any
+`not_retractable` conflicts. The preview is a response, never held in the
+workspace, and computes no tax value of its own. A standing default is
+never in a preview. Postures are never superseded this way.
+
+`packages/tax/answer_supersession.py` wraps recorders. A submission with a
+non-empty preview is refused with `SupersessionRequired` carrying the
+preview, unless the caller confirms with `revision=` equal to the
+preview's revision and `supersede=` equal to exactly the preview's finding
+ids. On confirmation, the recorder stages the submission, then one
+retraction (`act-finding-retracted.v1`) per superseded finding that
+belongs to a different fact, and commits answers and retractions together
+in one `ActLog.append_batch`. A superseded finding of the same fact is
+displaced by the new answer as an ordinary correction. Topic recorders
+that write a layered node's facts go through this guard; the generic
+`record_answers_durably` covers plain input-question answers.
 
 ## Source families and statements
 
@@ -112,6 +365,8 @@ and no form identifiers; applicability and bridges are rules.
   is missing (completeness may check presence or value); required and complete
   → `published`, pinned to every subtotal and row it consumed. A tie-out
   mismatch fails only that attachment.
+- **Layered rules** wait until every producer in the transitive cone of
+  their symbol children has settled, then resolve as above.
 
 Every rule ends the run with one disposition: `published`, `inapplicable`
 (false guard, or an unselected conflict loser), or `blocked`. A dependency gap
@@ -143,9 +398,12 @@ as Stage 6 reworks the engine.
   that no rule can do something the evaluator and both runners do not know
   about. Several ops (`bound_sources`, `link_coverage`, `require_paired`)
   exist for one or two rules and are candidates for consolidation in Stage 6.
-- **Block rather than default.** A blocked line costs the person a question;
-  a silent default costs them an unseen wrong number. Stage 2B revisits the
-  balance by making common conditions visible standing assumptions rather
-  than questions.
+- **Block rather than default, unless the default is visible.** A blocked
+  line costs the person a question; a silent default costs them an unseen
+  wrong number. Standing defaults apply only while a posture is on, pin that
+  posture, and appear in `resolution` and `assumptionTree`.
+- **Preview by re-running.** The supersession preview uses the same runner
+  the live path uses, so it cannot drift from what a confirmed save would
+  compute.
 - **Open question:** what several statuses for one borrowing do to student-loan
   interest (archived ADR 0076 Part 3) is undecided.

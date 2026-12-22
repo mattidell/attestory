@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. Stage 2B is in progress: Wave 2B-1 is complete (#439, #440, #441, #442, #443, #444). Waves 2B-2 to 2B-4 remain. Stage 3 follows 2B.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. Stage 2B is in progress: Wave 2B-1 is complete (#439, #440, #441, #442, #443, #444). Wave 2B-2 is complete (#446, #447, #448, #449, #450, #451). Waves 2B-3 and 2B-4 remain. Stage 3 follows 2B.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -162,7 +162,7 @@ flowchart TD
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
 | **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI at 5,534 worker-s (−61%), with a 15.4 min median wait on 2 standard runners against the 10-min target, then moved back to 4 runners for the shorter wait (owner decision, 2026-12-20); a measured lesson for each technique (`docs/specs/performance.md`) |
-| **2B** | `[ ]` In progress (Wave 2B-1 complete: #439 2B-1a, #440 2B-1b, #441 2B-1d, #442 2B-1c, #443 2B-1e, #444 2B-1f) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 27 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
+| **2B** | `[ ]` In progress (Wave 2B-1 complete: #439 2B-1a, #440 2B-1b, #441 2B-1d, #442 2B-1c, #443 2B-1e, #444 2B-1f; Wave 2B-2 complete: #446 2B-2a, #447 2B-2b, #448 2B-2c, #449 2B-2d, #450 2B-2e, #451 2B-2f) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 27 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
@@ -312,8 +312,8 @@ flowchart TD
    - `LAYER_CONFLICT` is a new block code in the derivation record and the npe walk.
    - `presentation-model.v1` gains `assumptionTree`.
    - The 20 existing `optional_default` bindings keep their `declared_default` origin and gain the posture pin (decision 9).
-8. **Source completeness lives in closure admission, for empty families only.** A non-empty family never reads closure, so the posture matters only when a family has no members. It covers 44 document families: the 48 mapped families minus the 4 rosters. The eligible families are the source-completeness scope enum, and `source-closure-mapping.v1` does not change.
-   - **When it admits.** While the posture is on for a family and no explicit closure answer is current on any mapping covering it, an empty family is admitted as closed. An explicit answer keeps today's semantics, grouped mappings included, and is never a conflict. `refused_families` still drops a family after admission.
+8. **Source completeness lives in closure admission.** The original text said the posture matters only for empty families, because a non-empty family never reads closure. That holds for `collect`, but `require_closed` and `count` ask a non-empty family the same question, so 2B-2c admits any covered family the posture is on for, members or not (Wave 2B-2 outcome). It covers 44 document families: the 48 mapped families minus the 4 rosters. The eligible families are the source-completeness scope enum, and `source-closure-mapping.v1` does not change.
+   - **When it admits.** While the posture is on for a family and no explicit closure answer is current on any mapping covering it, the family is admitted as closed. An explicit answer keeps today's semantics, grouped mappings included, and is never a conflict. `refused_families` still drops a family after admission. Only an empty family's result counts as assumed evidence for layered rules.
    - **What the admission records.** `closure_finding_id` is the posture finding, so `runner_parts/pins.py` pins it. The admission also records the horizon it saw, or none if the family has no horizon, and the subtotal's `resolution` records that closure basis `{family, horizon_id}`.
    - **Displacement.** Adding a member displaces no pinned finding. So 2B-2c adds one root to `compute_derivation_currency`, derived from the record: a derived finding whose recorded closure basis is the posture is displaced when either of two things holds. (i) The basis names a horizon that is no longer the family's current one, or names none when the family now has one. (ii) An explicit closure answer covering the family is now current on any mapping, grouped mappings included, even on the same horizon. This is a root, not a new edge kind, so invariant 3's two edges stay.
    - **Stop.** If the current horizon cannot be read from the act log without new kernel state, the builder stops and asks.
@@ -326,7 +326,7 @@ flowchart TD
      - `f1099k.box4-federal-withholding` = 0: a blank Form 1099-K box 4 means no withholding;
      - `f1098.box9-number-of-properties` = 1: a blank Form 1098 box 9 means one property.
 
-     Validation exempts exactly these three fact types, by id, from decision 6's refusal of numeric standing defaults. That refusal still applies to layered rules and to any new declared default.
+     Validation exempts exactly these three fact types, by id, from decision 6's refusal of numeric standing defaults. 2B-2f found that seven further Form 1099-K bindings (`agreed-item-price`, `buyer-paid-shipping`, `platform-fees`, `purchase-cost`, `refund-amount`, `sales-tax-collected-by-platform`, `seller-paid-shipping`) admit numbers via `oneOf(number, "cannot-tell" | "not-asked")` while defaulting to the non-numeric `"not-asked"` sentinel. Those seven ids are exempted by exact id only when the default is `"not-asked"`, and only from the numeric check; every other tier-guard check still runs. That refusal still applies to layered rules and to any new declared default.
    - **The posture facts themselves** stay ungated: they bind `posture-off`, with no `posture_scope`.
 10. **Test layers** (`docs/workflow.md`, "Test layers").
     - Resolution and posture case grids run at the rule slice on both runners (`tests/helpers/rule_slice.py`).
@@ -565,6 +565,26 @@ This wave is serial because each PR builds on the contracts and records of the o
 - **Out of scope:** code; the invariants and glossary (2B-4Z).
 - **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
 - **Done:** a 2B-3 builder can implement a pilot from the specs alone.
+
+**Wave 2B-2 outcome (2026-12-21).** The six serial PRs merged: 2B-2a #446, 2B-2b #447, 2B-2c #448, 2B-2d #449, 2B-2e #450, 2B-2f #451. The ledger is `docs/archive/stage-2b/wave-2b-2.md`. Core v1 still has no layered tax rule; Wave 2B-3 is the first pilot. The living specs now describe the primitive, the projector, postures, closure under posture, and the supersession preview. Full local suite at 2B-2f: 6,022 passed, 28 skipped, 9,142 subtests passed in 433.30s. CI after 2B-2f is [main run 50941487708](https://github.com/mattidell/attestory/actions/runs/50941487708) at `d11ea1321`: 6,050 tests, 6,622 worker-s, 1,718 s summed shard session, 6,342 s user CPU; shard jobs 8.6, 6.4, 9.7 and 6.9 min (shards 0–3) on the 2B-1 weights. Weights re-imported from this run are in `tools/ci-node-durations.json` (matched 6050 / missing 0 / stale 0).
+
+Where the plan was wrong:
+- Decision 8 said source completeness matters only for empty families. `require_closed` and `count` ask a non-empty family the same question, so 2B-2c admits any covered family the posture is on for. Only an empty family's result counts as assumed evidence for layered rules.
+- Decision 9 named three numeric declared defaults. Seven Form 1099-K bindings also admit numbers via `oneOf` while defaulting to `"not-asked"`; 2B-2f exempts those exact ids from the numeric check only.
+
+**Provisional decisions rolled from Wave 2B-2** (for post-2B owner review):
+- **2B-2a.** The tier guard follows helpers that republish a guarded fact. `all` needs one qualifying and one failing node value; `any_proves` needs one qualifying value. A numeric symbol child cannot be assumed under `all`. `requires` cannot name what the layered block reads. A posture's value schema is decision 4's shape and nothing else. An assumption-tree node names either its `rule` or its `defaultParameter`. A preview's `question` is always present, and null when no adopted question asks the fact. The guard covers decision 6's list only; marital-status facts stay undefaulted by the 2B-4 lanes, not by validation.
+- **2B-2b.** The posture bundle is a core entrypoint. The recorder accepts the whole setting and adopts the vocabulary on first use. A helper that depends on a standing assumption cannot contradict an explicit answer. Entity-specific answers stay separate from ordinary collection inputs; disagreeing or unjoinable rows block rather than authorize a default. Multi-producer symbols keep the mutually-exclusive-guard contract. The page got minimal fallback text for `LAYER_CONFLICT`.
+- **2B-2c.** The posture closes non-empty families too. Only an empty family's result counts as assumed evidence for layered rules. `resolution` may be only `{closure_basis}`. The view shows assumed closures on published lines.
+- **2B-2d.** Synthesized `member-validation` findings with `closure_basis` are not standalone tree nodes. Childless and `any_proves` standing defaults record the node itself under `assumed`. Line 2b overage keeps `blocked` and attaches the field's `guard_inapplicable.explain`. Assumed closures render both on published lines and in the tree.
+- **2B-2e.** The preview re-runs with retractions applied until no new conflict appears. Two evidence kinds: `submitted_answer` and `retraction_refused`. An opposite side that rests on any amount or family member is not retractable as a whole. A nested layered result is followed only through what decided it. A per-subject row's subject counts as an answer only when nothing else under that row decides. The Form 1098 batch recorder takes an optional `supersede` step; other topic recorders wait for 2B-3 and 2B-4. The page does not yet render `conflict.supersedes`.
+- **2B-2f.** The seven Form 1099-K `"not-asked"` defaults are exempted by exact id, alongside the three grandfathered numeric defaults, while every other tier-guard check still runs. Ungated `optional_default` remains admissible for the two posture facts and for synthetic slices that exercise `optional_default` without postures.
+
+**Open items carried from Wave 2B-2.**
+- From 2B-2c: a non-empty family's exact sums or "all" proofs still count as explicit evidence against a shortcut. No current rule does this. 2B-3 should settle it before a layered rule reads such a helper.
+- From 2B-2e: the page does not render `conflict.supersedes`.
+- From 2B-1, still open: dead old-core paths in `tools/recorded_replay.py`; the broken `track0()` loader; five dormant generators; historical sale-page pins.
+- Glossary and invariants still describe standing assumptions as planned (2B-4Z).
 
 #### Wave 2B-3 — Student loan and mortgage pilot
 
