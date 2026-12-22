@@ -37,6 +37,7 @@
                 "scope": {
                   "enum": [
                     "additional-deductions",
+                    "capital-gains",
                     "child-and-earned-income-credits",
                     "direct-ftc",
                     "f1098-statement",

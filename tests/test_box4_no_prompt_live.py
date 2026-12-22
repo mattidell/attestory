@@ -148,7 +148,8 @@ def test_box4_no_needs_no_amount(case: str, tmp_path: Path) -> None:
         if case == "no-return-unanswered":
             # Line 25b reads the derived presence; that rule names the answer.
             row = rows[P + "rule.f1099b.no-sale-box4-effective-presence"]
-            assert (row["disposition"], row["code"], row["missing"]) == ("blocked", "DEPENDENCY_ABSENT", [PRESENT])
+            assert (row["disposition"], row["code"], row["missing"]) == (
+                "blocked", "DEPENDENCY_ABSENT", [PRESENT, P + "f1099b.no-sale-box4-positive-recorded"])
         for section in (line25b, line25d):
             assert section["resolved"]["disposition"] == "blocked"
             assert _sentences(section) == [wanted]

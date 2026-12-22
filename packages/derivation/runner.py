@@ -84,6 +84,8 @@ from packages.derivation.runner_parts.selection import (
 )
 from packages.derivation.runner_parts.scheduling import _requires, awaits_conditional_member, is_eligible
 from packages.derivation.runner_parts.pins import (
+    effective_default,
+    ordinary_defaults_posture_pin,
     dependency_pins_for_access,
     ledger_pins_for,
     pins_for,
@@ -362,12 +364,13 @@ class _Run:
                             param_version=param_version,
                             param_val=param_val,
                             posture_scope=posture_scope,
+                            when_recorded=binding.get("when_recorded"),
                         )
                         if finding is not None:
                             self.schemas.validate_declared(finding)
                             act = {"run_id": self.ctx.run_id, "finding": finding}
                             self.publications.append(Publication(act=act, finding=finding))
-                            self.symbols[symbol] = param_val
+                            self.symbols[symbol] = effective_default(param_val, finding)
                             self.symbol_pin[symbol] = (finding["id"], "v1", "input", "declared_default")
 
         self._admit_closures(ctx)
@@ -474,6 +477,7 @@ class _Run:
             symbol_result_fact_types=self.symbol_result_fact_types,
             record_later_any_refs=True,
             paired_sources=self.paired_sources(),
+            paired_default=self.paired_default,
             declared_input_types=self.declared_input_types,
             categorical_domain_versions=self.categorical_domain_versions,
         )
@@ -493,6 +497,17 @@ class _Run:
     def paired_sources(self) -> dict[str, tuple[PairedSourceRow, ...]]:
         """Current rows by fact-type id, keys only, for ``require_paired``."""
         return {name: tuple(rows) for name, rows in self._paired_source_rows.items()}
+
+    def paired_default(self, fact_type: str) -> bool:
+        """Whether a posture-gated declared default answers ``fact_type`` right now."""
+        return any(
+            binding.get("mode") == "optional_default" and binding.get("posture_scope")
+            and "when_recorded" not in binding
+            and binding["fact_type"]["id"] == fact_type
+            and ordinary_defaults_posture_pin(self, binding["posture_scope"]) is not None
+            for bindings in self.input_bindings_by_symbol.values()
+            for binding in bindings
+        )
 
     def _record_paired_source(self, fact: SourceFact) -> None:
         self._paired_source_rows.setdefault(fact.name, []).append(

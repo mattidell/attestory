@@ -255,7 +255,7 @@ class PositiveInstances(TrackOneRegistry):
 
 
 class CompletenessDeclarations(TrackOneRegistry):
-    def test_seven_declarations_have_yes_no_domain_no_default_free_supersession(self) -> None:
+    def test_seven_declarations_have_yes_no_domain_posture_gated_default_free_supersession(self) -> None:
         bundle = load(TAX_CONTENT_DIR / "schedule-d-boundary.bundle.json")
         by_id = {ft["id"]: ft for ft in bundle["fact_types"]}
         self.assertEqual(set(by_id), set(BOUNDARY_DECLARATION_IDS))
@@ -263,7 +263,9 @@ class CompletenessDeclarations(TrackOneRegistry):
             with self.subTest(fact_id=fact_id):
                 ft = by_id[fact_id]
                 self.assertEqual(ft["value_schema"], {"enum": ["yes", "no"]})
-                self.assertNotIn("optional_default", ft)
+                # Gated by the capital-gains posture on its binding (Stage 2B).
+                self.assertIn("optional_default", ft) if not fact_id.endswith(
+                    ("no-short-term-transactions", "no-current-capital-losses")) else self.assertNotIn("optional_default", ft)
                 self.assertEqual(ft["supersession"], {"policy": "free"})
                 self.assertEqual(ft["identity_keys"], [
                     {"name": "tax-year", "kind": "literal", "values": ["2025"]}

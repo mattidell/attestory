@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Mapping
+from typing import Callable, Any, Mapping
 
 from packages.derivation.authorization import AuthorizationResolution
 
@@ -257,6 +257,8 @@ class Environment:
     # the slot was not installed and the operation fail-closes. An installed
     # map with no entry for a name means zero rows of that name.
     paired_sources: Mapping[str, tuple[PairedSourceRow, ...]] | None = None
+    # Asked only for rows ``require_paired`` finds missing: does a declared default answer them.
+    paired_default: Callable[[str], bool] | None = None
     # A collector can reason about valid answers before the symbol is bound.
     declared_input_types: Mapping[str, tuple[str, str]] = field(default_factory=dict)
     # Precomputed ``fact_type_id -> versions`` index over ``categorical_domains``.

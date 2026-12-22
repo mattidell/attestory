@@ -41,6 +41,7 @@ P = "tax.us.2025."
 PRESENT = P + "f1099b.no-sale-box4-present"
 AMOUNT = P + "f1099b.no-sale-box4-withholding"
 PROOF = P + "f1099b.no-sale-box4-positive-total"
+RECORDED = "tax.us.2025.f1099b.no-sale-box4-positive-recorded"
 EFFECTIVE = P + "f1099b.no-sale-box4-effective-presence"
 LINE = P + "payments.line25b"
 STATEMENT = P + "f1099b.statement-box4-withholding"
@@ -128,7 +129,7 @@ def _run_line(
         findings = {
             str(pub.finding["symbol"]): pub.finding
             for pub in (outcome.publications or ())
-            if pub.finding.get("symbol") in {PROOF, EFFECTIVE, LINE}
+            if pub.finding.get("symbol") in {PROOF, RECORDED, EFFECTIVE, LINE}
         }
     resolved, = (section["resolved"] for section in model["sections"] if section["id"] == "line-25b")
     return dict(resolved), findings
@@ -182,7 +183,9 @@ def test_residual_box4_amount_only_inference_precedence_and_correction() -> None
     assert found[PROOF]["value"] == "1"
     assert _input_pins(found[PROOF]) == [(amount_id, "v1")]
     assert found[EFFECTIVE]["value"] == "yes"
-    assert _input_pins(found[EFFECTIVE]) == [(str(found[PROOF]["id"]), str(found[PROOF]["version"]))]
+    recorded = found[RECORDED]
+    assert _input_pins(found[EFFECTIVE]) == [(str(recorded["id"]), str(recorded["version"]))]
+    assert _input_pins(recorded) == [(str(found[PROOF]["id"]), str(found[PROOF]["version"]))]
     assert _input_pins(
         found[LINE],
         {str(found[EFFECTIVE]["id"]), str(found[PROOF]["id"]), amount_id},
@@ -196,22 +199,17 @@ def test_residual_box4_amount_only_inference_precedence_and_correction() -> None
     assert found[PROOF]["value"] == "0"
     assert EFFECTIVE not in found and LINE not in found
 
-    # Explicit "no" with a positive amount: explicit answer wins and line 25b
-    # pins only effective presence (not the amount or proof).
+    # Explicit "no" with a positive amount contradicts the amount: a layer
+    # conflict (Stage 2B decision 5), so neither line 25b nor presence publishes.
     no_id = "demo.capture.explicit-no.presence"
     no_amount_id = "demo.capture.explicit-no.amount"
     explicit_no = _drop(base_return(), {PRESENT, AMOUNT})
     _assert(explicit_no, no_id, PRESENT, (), "no")
     _assert(explicit_no, no_amount_id, AMOUNT, (), 125.0)
     line, found = _run_line("explicit-no-with-amount", explicit_no, ())
-    assert (line["disposition"], line["value"]) == ("computed_zero", 0)
+    assert line["disposition"] == "blocked"
     assert _input_pins(found[PROOF]) == [(no_amount_id, "v1")]
-    assert found[EFFECTIVE]["value"] == "no"
-    assert _input_pins(found[EFFECTIVE]) == [(no_id, "v1")]
-    assert _input_pins(
-        found[LINE],
-        {str(found[EFFECTIVE]["id"]), str(found[PROOF]["id"]), no_id, no_amount_id},
-    ) == [(str(found[EFFECTIVE]["id"]), str(found[EFFECTIVE]["version"]))]
+    assert EFFECTIVE not in found and LINE not in found
 
     # Correction to zero: superseding the positive amount stops the proof and
     # returns to asking.
@@ -261,9 +259,9 @@ def test_residual_box4_retraction_displaces_derived_findings_within_one_history(
         prior = {
             str(pub.finding["symbol"]): str(pub.finding["id"])
             for pub in publications
-            if pub.finding.get("symbol") in {PROOF, EFFECTIVE, LINE}
+            if pub.finding.get("symbol") in {PROOF, RECORDED, EFFECTIVE, LINE}
         }
-        assert set(prior) == {PROOF, EFFECTIVE, LINE}
+        assert set(prior) == {PROOF, RECORDED, EFFECTIVE, LINE}
         for pub in publications:
             _history_act(history, "derived-publication", pub.act, "pub")
         _, before_currency = workspace_currency(tuple(history), schemas.registry)
@@ -277,7 +275,7 @@ def test_residual_box4_retraction_displaces_derived_findings_within_one_history(
         rerun_found = {
             str(pub.finding["symbol"]): pub.finding
             for pub in (rerun.publications or ())
-            if pub.finding.get("symbol") in {PROOF, EFFECTIVE, LINE}
+            if pub.finding.get("symbol") in {PROOF, RECORDED, EFFECTIVE, LINE}
         }
         assert EFFECTIVE not in rerun_found and LINE not in rerun_found
         assert rerun_found[PROOF]["value"] == "0"

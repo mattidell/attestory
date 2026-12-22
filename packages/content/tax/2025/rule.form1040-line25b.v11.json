@@ -112,212 +112,226 @@
     "tax_year": 2025
   },
   "value": {
-    "else": {
-      "mode": {
-        "name": "rounding.convention",
-        "op": "ref"
-      },
-      "op": "round",
-      "value": {
-        "args": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.f1099k.b4-withholding-subtotal"
-          },
-          {
-            "name": "tax.us.2025.interest.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.dividends.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.ira.box4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.unemployment.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.ssa1099.b6-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.f1099b.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "else": 0,
-            "op": "choose",
-            "then": {
-              "name": "tax.us.2025.f1099b.no-sale-box4-withholding",
-              "op": "ref"
-            },
-            "when": {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence",
-                "op": "ref"
-              },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1099b.no-sale-box4-present",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "yes"
-              }
-            }
-          }
-        ],
-        "op": "add"
-      }
-    },
     "op": "choose",
+    "when": {
+      "op": "conditional_dependency_set",
+      "condition": true,
+      "members": [
+        {
+          "op": "ref",
+          "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence"
+        }
+      ]
+    },
     "then": {
-      "mode": {
-        "name": "rounding.convention",
-        "op": "ref"
-      },
-      "op": "round",
-      "value": {
-        "args": [
-          {
-            "op": "ref",
-            "name": "tax.us.2025.f1099k.b4-withholding-subtotal"
-          },
-          {
-            "name": "tax.us.2025.interest.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.dividends.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.ira.box4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.unemployment.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.ssa1099.b6-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "name": "tax.us.2025.f1099b.b4-withholding-subtotal",
-            "op": "ref"
-          },
-          {
-            "else": 0,
-            "op": "choose",
-            "then": {
-              "name": "tax.us.2025.f1099b.no-sale-box4-withholding",
+      "else": {
+        "mode": {
+          "name": "rounding.convention",
+          "op": "ref"
+        },
+        "op": "round",
+        "value": {
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099k.b4-withholding-subtotal"
+            },
+            {
+              "name": "tax.us.2025.interest.b4-withholding-subtotal",
               "op": "ref"
             },
-            "when": {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence",
+            {
+              "name": "tax.us.2025.dividends.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.ira.box4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.unemployment.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.ssa1099.b6-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.f1099b.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "else": 0,
+              "op": "choose",
+              "then": {
+                "name": "tax.us.2025.f1099b.no-sale-box4-withholding",
                 "op": "ref"
               },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1099b.no-sale-box4-present",
-                  "version": "v1"
+              "when": {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence",
+                  "op": "ref"
                 },
-                "op": "category_literal",
-                "value": "yes"
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.f1099b.no-sale-box4-present",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "yes"
+                }
               }
             }
+          ],
+          "op": "add"
+        }
+      },
+      "op": "choose",
+      "then": {
+        "mode": {
+          "name": "rounding.convention",
+          "op": "ref"
+        },
+        "op": "round",
+        "value": {
+          "args": [
+            {
+              "op": "ref",
+              "name": "tax.us.2025.f1099k.b4-withholding-subtotal"
+            },
+            {
+              "name": "tax.us.2025.interest.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.dividends.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.ira.box4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.unemployment.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.ssa1099.b6-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "name": "tax.us.2025.f1099b.b4-withholding-subtotal",
+              "op": "ref"
+            },
+            {
+              "else": 0,
+              "op": "choose",
+              "then": {
+                "name": "tax.us.2025.f1099b.no-sale-box4-withholding",
+                "op": "ref"
+              },
+              "when": {
+                "cmp": "eq",
+                "left": {
+                  "name": "tax.us.2025.f1099b.no-sale-box4-effective-presence",
+                  "op": "ref"
+                },
+                "op": "categorical_compare",
+                "right": {
+                  "fact_type": {
+                    "id": "tax.us.2025.f1099b.no-sale-box4-present",
+                    "version": "v1"
+                  },
+                  "op": "category_literal",
+                  "value": "yes"
+                }
+              }
+            }
+          ],
+          "op": "add"
+        }
+      },
+      "when": {
+        "args": [
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.covered-st-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.covered-lt-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.covered-w-st-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.covered-w-lt-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.noncovered-st-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.noncovered-lt-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.code-b-st-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
+          },
+          {
+            "cmp": "gt",
+            "left": {
+              "name": "tax.us.2025.f1099b.code-b-lt-count",
+              "op": "ref"
+            },
+            "op": "compare",
+            "right": 0
           }
         ],
-        "op": "add"
+        "op": "any"
       }
     },
-    "when": {
-      "args": [
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.covered-st-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.covered-lt-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.covered-w-st-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.covered-w-lt-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.noncovered-st-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.noncovered-lt-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.code-b-st-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        },
-        {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.f1099b.code-b-lt-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        }
-      ],
-      "op": "any"
-    }
+    "else": 0
   },
   "version": "v11",
   "when": {

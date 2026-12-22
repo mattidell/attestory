@@ -114,9 +114,17 @@ ordinary-defaults resolves on for that scope. The published finding keeps
 `standing_default`. Turning the scope off publishes nothing, so consumers
 block `DEPENDENCY_ABSENT`.
 
-The twenty core bindings are gated this way: sixteen Form 1099-K
-(`f1099k-statement`), three Form 1098 (`f1098-statement`) and
-`deductions.itemized` (`itemized-deductions`). Validation
+A posture-gated binding may also carry `when_recorded`
+`{fact_types?, answers?, parameter?}`. While a current finding of one of those
+fact types, or one of those answers, is in the run, the default takes the other parameter's value and pins those
+findings; with no parameter it publishes nothing. It changes only the default:
+an answer the person gave is read as usual. `require_paired` treats a row that
+a posture-gated default answers as present.
+
+The core bindings gated this way are sixteen Form 1099-K
+(`f1099k-statement`), three Form 1098 (`f1098-statement`),
+`deductions.itemized` (`itemized-deductions`) and sixteen capital gains
+questions (`capital-gains`). Validation
 (`validation/passes_bindings.py`) requires `posture_scope` only on
 `optional_default`, and only for a scope of the ordinary-defaults posture.
 It applies the tier guard to the bound fact, with two exact-id exemptions
