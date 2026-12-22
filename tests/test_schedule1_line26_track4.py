@@ -38,7 +38,6 @@ LINE21 = "tax.us.2025.schedule1.line21-sli-deduction"
 LINE1_SUBTOTAL = "tax.us.2025.sli-worksheet.line1-total-interest-paid-subtotal"
 
 EFFECTIVE_RULE_FILES = (
-    "rule.schedule1-adjustments-scope.no-line15-deductible-se-effective.v1.json",
     "rule.sli-scope.no-form-2555-effective.v1.json",
     "rule.sli-scope.no-form-4563-effective.v1.json",
     "rule.sli-scope.no-puerto-rico-or-samoa-income-effective.v1.json",
@@ -65,7 +64,7 @@ SCHED1_ABSENCE_TOKENS = [
     "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
 ]
 SCHED1_ABSENCES = [
-    f"tax.us.2025.schedule1-adjustments-scope.no-line{tok}" for tok in SCHED1_ABSENCE_TOKENS
+    f"tax.us.2025.schedule1-adjustments-scope.no-line{tok}-effective" for tok in SCHED1_ABSENCE_TOKENS
 ]
 LEGAL_ZERO = [
     "tax.us.2025.sli-scope.not-claimed-as-dependent",
@@ -95,16 +94,16 @@ F1099K_SUBTOTAL = "tax.us.2025.f1099k.box1a-subtotal"
 SCH1_TOP_ENTRY = "tax.us.2025.schedule1.top-entry"
 
 SCOPE_IDS = [
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
-    "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+    "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
     "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
-    "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
-    "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-    "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
+    "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
+    "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+    "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
 ]
 
 # -- Line 26 / attachment citizens on core v1 -----------------------------
@@ -300,13 +299,21 @@ class Fixture(unittest.TestCase):
         ]
 
     def input_bindings(self) -> list[dict[str, Any]]:
-        return [
+        bindings = [
             {
                 "symbol": "filing_status",
                 "fact_type": {"id": "tax.us.2025.filing-status", "version": "v1"},
                 "mode": "required",
             }
         ]
+        for symbol in (*SCHED1_ABSENCES, *SCOPE_IDS):
+            if symbol.endswith("-effective"):
+                bindings.append({
+                    "symbol": symbol,
+                    "fact_type": {"id": symbol[: -len("-effective")], "version": "v1"},
+                    "mode": "required",
+                })
+        return bindings
 
     def sli_box1_source(self, amount: str, *, index: int = 0) -> SourceFact:
         keys = (("lender", f"demo.sch1.lender.{index}"), ("statement", f"demo.sch1.stmt.{index}"), ("tax-year", "2025"))
@@ -448,7 +455,7 @@ class Line26CompositionCases(Fixture):
     def test_line26_inapplicable_when_a_schedule1_absence_is_no(self) -> None:
         # Unsupported-adjustment guard: a "no" on any of the twelve Part II
         # absences makes line 26 guard_inapplicable, never silently publishing 0.
-        answers = {"tax.us.2025.schedule1-adjustments-scope.no-line13-hsa": "no"}
+        answers = {"tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective": "no"}
         ctx = self._context(
             sources=[],
             inputs=self.base_inputs(total_income="50000") + _yes_inputs(SCHED1_ABSENCES, answers=answers),

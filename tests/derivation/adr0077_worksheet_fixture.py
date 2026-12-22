@@ -336,6 +336,11 @@ def package_for(citizens: list[tuple[dict[str, Any], str]], *,
         ],
         "input_bindings": [
             {"symbol": "filing_status", "fact_type": {"id": FILING_STATUS, "version": "v1"}, "mode": "required"},
+            *(
+                {"symbol": fact + "-effective", "fact_type": {"id": fact, "version": "v1"}, "mode": "required"}
+                for fact in SCOPE_FACTS
+                if fact.startswith("tax.us.2025.schedule1-adjustments-scope.")
+            ),
         ] if any(citizen["id"] == FILING_STATUS for citizen, _role in citizens) else [],
         "entrypoints": [
             {"id": citizen["id"], "version": citizen["version"]}
@@ -523,7 +528,11 @@ def return_inputs(total_income: str = "50000", filing_status: str = "single") ->
         row("demo.finding.rounding", ROUNDING, (), "half_up"),
     ]
     rows.extend(
-        row(f"demo.finding.scope.{fact.rsplit('.', 1)[-1]}", fact, year, "yes")
+        row(
+            f"demo.finding.scope.{fact.rsplit('.', 1)[-1]}",
+            fact + "-effective" if fact.startswith("tax.us.2025.schedule1-adjustments-scope.") else fact,
+            year, "yes",
+        )
         for fact in SCOPE_FACTS
     )
     return rows

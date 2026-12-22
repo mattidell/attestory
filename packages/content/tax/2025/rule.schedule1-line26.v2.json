@@ -2,18 +2,18 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
-      "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
-      "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
-      "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
+      "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
       "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-      "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
-      "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
-      "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
-      "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
-      "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
-      "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
-      "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
+      "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
+      "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
       "tax.us.2025.schedule1.line21-sli-deduction"
     ]
   },
@@ -31,25 +31,25 @@
   "notes": "Schedule 1 line 26 for the bounded 2025 class: \"Add lines 11 through 23 and 25\" (f1040s1.pdf p.2). Track 0 T0-6 settlement (docs/phases/engine-breadth/milestones/f1098e-student-loan-interest-agi.md) found line 26 completeness needs no new statement about lines 22, 24a-24y, or the write-in: line 22 is a structural zero (reserved, no entry box on the printed form -- i1040gi.pdf p.99), contributing nothing and needing no fact; the twelve existing Schedule-1-native absence facts (schedule1-adjustments-scope.no-line{11,12,13,14,15,16,17,18,19,20,23,25}, the 25 absence already subsuming the 24a-24z detail) already prove lines 11-20/23/25 are each an honest zero when 'yes'; and line 21 (this milestone's own present, computed value) is read by ref from tax.us.2025.schedule1.line21-sli-deduction, published by the sibling rule.sli-worksheet.json -- this rule never re-collects the Form 1098-E family itself, mirroring the rule.schedule1-line7.json / rule.schedule1-line10.json cascade shape (a bare ref to the one nonzero contributor once every other contributor is proven zero by its own gate). The twelve absence facts are gated unconditionally via requires + an all-conjunction when clause exactly like rule.schedule1-line10.json's own eleven-conjunct Part I gate, never conditional_dependency_set: unlike the SLI worksheet's own eligibility gathering (optional at the return level via require_closed on Form 1098-E), Schedule 1 Part II completeness is not optional -- a 'no' on any of the twelve absences means this return has an adjustment this milestone cannot compute, so line 26 must not silently publish (guard_inapplicable), the same posture rule.schedule1-line10.json already takes for its own Part I absences. If tax.us.2025.schedule1.line21-sli-deduction itself blocks (SLI_MFS_INELIGIBLE, SLI_UNIVERSAL_COMPONENT_VIOLATION, or SLI_SCHEDULE1_PART_II_OUT_OF_SCOPE), the bare ref in this rule's value expression raises DEPENDENCY_ABSENT on that symbol the moment it is evaluated (the symbol never becomes current) -- line 26 blocks rather than silently substituting zero, with no special-casing needed. v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (schedule1-adjustments-scope.no-line15-deductible-se-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
   "pins": [
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -61,43 +61,43 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
+      "id": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -111,18 +111,18 @@
   ],
   "publishes": "tax.us.2025.schedule1.line26-total-adjustments",
   "requires": [
-    "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
-    "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
-    "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
-    "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
+    "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
     "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
-    "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
-    "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
-    "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
-    "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
-    "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
-    "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
-    "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
+    "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
+    "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
     "tax.us.2025.schedule1.line21-sli-deduction"
   ],
   "role": "computation",
@@ -142,7 +142,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -158,7 +158,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -174,7 +174,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -190,7 +190,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -222,7 +222,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -238,7 +238,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -254,7 +254,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -270,7 +270,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -286,7 +286,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -302,7 +302,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -318,7 +318,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
+          "name": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
           "op": "ref"
         },
         "op": "categorical_compare",

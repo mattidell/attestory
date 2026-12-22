@@ -108,7 +108,18 @@ _SCOPE_PIN: dict[str, str] = {
     "no-form-2555": "tax.us.2025.ss-benefits-scope.no-form-2555-effective",
     "no-form-4563": "tax.us.2025.ss-benefits-scope.no-form-4563-effective",
     "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein-effective",
+    "no-sch1-line11-educator": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
+    "no-sch1-line12-business-expenses": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
+    "no-sch1-line13-hsa": "tax.us.2025.schedule1-adjustments-scope.no-line13-hsa-effective",
+    "no-sch1-line14-moving": "tax.us.2025.schedule1-adjustments-scope.no-line14-moving-effective",
     "no-sch1-line15-deductible-se": "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+    "no-sch1-line16-se-retirement": "tax.us.2025.schedule1-adjustments-scope.no-line16-se-retirement-effective",
+    "no-sch1-line17-se-health": "tax.us.2025.schedule1-adjustments-scope.no-line17-se-health-effective",
+    "no-sch1-line18-penalty": "tax.us.2025.schedule1-adjustments-scope.no-line18-penalty-effective",
+    "no-sch1-line19-alimony-paid": "tax.us.2025.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
+    "no-sch1-line20-ira-deduction": "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+    "no-sch1-line23-archer-msa": "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
+    "no-sch1-line25-other-adjustments": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
 }
 
 
@@ -544,7 +555,10 @@ def _load_fixture_adoption() -> dict[str, object]:
     }
 
 
-def _run(acts: list[dict[str, object]], run_id: str = "demo.ssa.run") -> tuple[dict[str, Any], dict[str, Any]]:
+def _run(
+    acts: list[dict[str, object]], run_id: str = "demo.ssa.run", *,
+    withhold: tuple[str, ...] = (),
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run ``acts`` on the current core.
 
     Acts recorded for a removed core are upgraded and completed first
@@ -553,7 +567,7 @@ def _run(acts: list[dict[str, object]], run_id: str = "demo.ssa.run") -> tuple[d
     """
     from tests.helpers.current_core_upgrade import finish
 
-    finished = cast(list[dict[str, object]], finish(acts, note=run_id, actor=USER))
+    finished = cast(list[dict[str, object]], finish(acts, note=run_id, actor=USER, withhold=withhold))
     surface = _surface()
     with TemporaryDirectory() as tmp:
         result = live_coordinate_run(
@@ -1918,15 +1932,22 @@ class TestSsaVerificationRepair(unittest.TestCase):
             self.assertIn(_scope_answer(token), worksheet, token)
         for token in tokens:
             with self.subTest(token=token):
+                scope = {token: "no"}
+                if token == "no-schedule1-line24z-writein":
+                    scope["no-sch1-line25-other-adjustments"] = "no"
                 acts = _renumber(
                     _ssa_acts(
                         benefits=[(12000.0, 0.0, 12000.0)],
                         ira_amounts=[],
                         wages=40000,
-                        scope={token: "no"},
+                        scope=scope,
                     )
                 )
-                _, model = _run(acts, run_id=f"demo.ssa.guard.{batch}.{token}")
+                withhold = (
+                    ("tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",)
+                    if token == "no-sch1-line15-deductible-se" else ()
+                )
+                _, model = _run(acts, run_id=f"demo.ssa.guard.{batch}.{token}", withhold=withhold)
                 self.assertEqual(
                     _disposition(model, "line-6b"),
                     "guard_inapplicable",

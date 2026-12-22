@@ -37,6 +37,7 @@ from tests.test_ssa1099_benefits_line6_track2 import (
     SCOPE_KEY,
     SCOPE_TOKENS,
     _renumber,
+    _scope_pin,
     _ssa_acts,
 )
 from tools.generate_ssa_no_activity_content import _bytes, _citizen_checksum
@@ -443,7 +444,7 @@ class TestObligation5CompleteMissingList(unittest.TestCase):
         self.assertEqual(
             sorted(rows[0]["missing"]),
             sorted(
-                _scope_fact_type(t) + ("-effective" if t in ("no-form-2555", "no-form-4563") else "")
+                _scope_pin(t)
                 for t in self.ABSENT
             ),
         )

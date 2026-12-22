@@ -9513,12 +9513,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line25-other-adjustments-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -10711,9 +10705,129 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line11-educator-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line12-business-expenses-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line13-hsa-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line14-moving-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line16-se-retirement-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line17-se-health-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line18-penalty-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line23-archer-msa-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line3-business-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line5-rental-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line6-farm-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-unemployment-repayment-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "4184aaae3b7abb557b3763991d5b30a07441fee47735c0b701088d303ce0635e",
+  "package_checksum": "6df4d71bcab464cd75e80066e6ad4b89628088eadcf00e03b2d9652f6af3f6b7",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
