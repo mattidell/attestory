@@ -56,9 +56,8 @@ class SavedPresentationWitness(unittest.TestCase):
                 before_text = before.presentation_path.read_text("utf-8")
                 before_model = json.loads(before_text)
                 before_row = track2._row(cast(Outcome, _ModelShim(before_model)), ws, "cedar")
-                self.assertEqual(before_row["account"]["said"]["history"], [])
-                before_enroll = repair._by_fact_type(repair._said(before_row, "current"), repair.ENROLL)
-                self.assertEqual(before_enroll["response"], "yes")
+                before_enroll = repair._by_fact_type(before_row, repair.ENROLL)
+                self.assertEqual([item["response"] for item in before_enroll], ["yes"])
 
                 track1._correct_enrollment(ws)
                 acts_after = tuple(ws.acts())
@@ -75,9 +74,8 @@ class SavedPresentationWitness(unittest.TestCase):
                 self.assertEqual(reloaded_text, before_text)
                 reloaded_model = json.loads(reloaded_text)
                 reloaded_row = track2._row(cast(Outcome, _ModelShim(reloaded_model)), ws, "cedar")
-                self.assertEqual(reloaded_row["account"]["said"]["history"], [])
-                reloaded_enroll = repair._by_fact_type(repair._said(reloaded_row, "current"), repair.ENROLL)
-                self.assertEqual(reloaded_enroll["response"], "yes")
+                reloaded_enroll = repair._by_fact_type(reloaded_row, repair.ENROLL)
+                self.assertEqual([item["response"] for item in reloaded_enroll], ["yes"])
         finally:
             shutil.rmtree(work, ignore_errors=True)
 

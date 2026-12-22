@@ -1518,24 +1518,5 @@
     "missing": []
   },
   "notes": "Per Form 1098-E, one class from the form's current answers. The class is not taken from statement-line21-standing. none is the only favorable value: an older yes with no loan-link facts, one clean inclusion beside an older yes, an older yes that covers a withdrawal, a denial, or missing detail, and a newer form whose own standing is none. An older no publishes older-no and assumes no cause. A form with neither an older answer nor a loan link needs a resolved qualification. Only the worksheet can credit qualification-only, separately from the legacy account. A contradiction, an unresolved answer, a replay marker, a financing denial, a mix of unresolved and lacks, or a contrary answer on an open or withdrawn inclusion is named and is not favorable. The last branch is unclassified-not-supported, never none.",
-  "wording": "This statement is missing an answer or a loan link. Nothing is assumed.",
-  "basis": {
-    "said": [
-      "The person answered yes: this form's box 1 has no non-qualified loan component."
-    ],
-    "derived": [
-      "The combined class is none. It is read from the current answers, not from statement-line21-standing."
-    ],
-    "assumed": [
-      "The older yes stands in for the loan-link matters this form leaves open, withdrew, or denied, or for the older method when no loan link is current.",
-      "The older yes does not stand in for a contradiction or for an unresolved answer."
-    ],
-    "left_with_person": [
-      "The institution is an eligible educational institution.",
-      "The enrollment meets that institution's half-time standard.",
-      "The program leads to a recognized educational credential.",
-      "The cost of attendance is the figure that institution determines.",
-      "Which borrowing is in this form's box 1, when no current loan link names one."
-    ]
-  }
+  "wording": "This statement is missing an answer or a loan link. Nothing is assumed."
 }

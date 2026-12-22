@@ -28,7 +28,10 @@ def _workspace(**kwargs: Any) -> t5.Return:
     kwargs.setdefault("neighbors", False)
     return t5.Return(**kwargs)
 
-SUPPORT_RULE_ID = "tax.us.2025.rule.sli-statement-loan-support"
+ANSWER_TYPES = {
+    "tax.us.2025.sli.loan-paid-only-school-costs",
+    "tax.us.2025.sli.enrolled-at-least-half-time",
+}
 
 
 def _rows_by_lender(outcome: t5.Outcome) -> dict[str, dict[str, Any]]:
@@ -49,15 +52,12 @@ def _finding_fact_ids(ws: t5.Return) -> dict[str, str]:
 
 def _assert_answers_belong_to(test: unittest.TestCase, ws: t5.Return, row: dict[str, Any],
                               statement: str, borrowing: str) -> None:
-    """Every answer on the row names the row's own loan, and its inclusion names the row's statement."""
+    """Every answer on the row names the row's own loan."""
     fact_ids = _finding_fact_ids(ws)
     own_borrowing = f"borrowing={ws.borrowing[borrowing]}"
-    own_statement = f"statement={dict(ws.statement_keys[statement])['statement']}"
-    for answer in row["basis"]["answers"]:
-        fact_id = fact_ids[answer["findingId"]]
-        test.assertIn(own_borrowing, fact_id)
-        if answer["factType"] == "tax.us.2025.sli.statement-inclusion-relationship":
-            test.assertIn(own_statement, fact_id)
+    test.assertEqual(row["statementKeys"]["statement"], dict(ws.statement_keys[statement])["statement"])
+    for answer in row["answers"]:
+        test.assertIn(own_borrowing, fact_ids[answer["findingId"]])
 
 
 def _assert_reasons_belong_to(test: unittest.TestCase, ws: t5.Return, outcome: t5.Outcome,
@@ -72,7 +72,7 @@ def _assert_reasons_belong_to(test: unittest.TestCase, ws: t5.Return, outcome: t
 
 
 class C1PlainSupported(unittest.TestCase):
-    def test_one_statement_shows_amount_basis_and_working(self) -> None:
+    def test_one_statement_shows_amount_route_and_working(self) -> None:
         ws = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws.raw:
             ws.plain()
@@ -87,24 +87,13 @@ class C1PlainSupported(unittest.TestCase):
             self.assertEqual(row["loans"], ["Autumn study loan"])
             self.assertEqual(row["amount"], 3000)
             self.assertEqual(row["status"], {"kind": "no-reason"})
-            self.assertEqual(row["support"], "plain-case-supported")
-            self.assertEqual(row["standing"], "none")
-
-            basis = row["basis"]
-            self.assertEqual(basis["ruleId"], SUPPORT_RULE_ID)
-            self.assertEqual(len(basis["assumed"]), 5)
-            self.assertEqual(len(basis["leftWithPerson"]), 4)
-            answers = basis["answers"]
-            self.assertEqual(len(answers), 4)
-            self.assertEqual({a["factType"] for a in answers}, {
-                "tax.us.2025.sli.financing-relationship",
-                "tax.us.2025.sli.statement-inclusion-relationship",
-                "tax.us.2025.sli.loan-paid-only-school-costs",
-                "tax.us.2025.sli.enrolled-at-least-half-time",
-            })
-            for answer in answers:
+            self.assertEqual(row["qualifiedBy"], "loan-record")
+            self.assertEqual(len(row["takenAsGiven"]), 1)
+            self.assertEqual(len(row["leftWithPerson"]), 5)
+            self.assertEqual({a["factType"] for a in row["answers"]}, ANSWER_TYPES)
+            for answer in row["answers"]:
                 self.assertTrue(answer["proposition"])
-                self.assertTrue(answer["response"])
+                self.assertEqual(answer["response"], "yes")
 
             working = block["working"]
             self.assertEqual(working["lineOneSubtotal"], 3000)
@@ -121,7 +110,7 @@ class C1PlainSupported(unittest.TestCase):
 
 
 class C10OldPathOnly(unittest.TestCase):
-    def test_old_only_workspace_has_no_basis_but_shows_working(self) -> None:
+    def test_old_only_workspace_counts_on_the_older_answer_and_shows_working(self) -> None:
         ws = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws.raw:
             ws.old_answers("cedar")
@@ -129,11 +118,9 @@ class C10OldPathOnly(unittest.TestCase):
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"], {"kind": "no-reason"})
             self.assertEqual(row["amount"], 3000)
-            self.assertEqual(row["support"], "not-supported")
-            # On core v1 (combined standing), an old-only workspace carries an older-method
-            # account and combined-standing basis (not a plain-case loan-support basis).
-            self.assertEqual(row["account"]["used"]["kind"], "older-method")
-            self.assertEqual(row["basis"]["ruleId"], "tax.us.2025.rule.sli-statement-combined-standing")
+            self.assertEqual(row["qualifiedBy"], "older-answer")
+            self.assertEqual(row["answers"], [])
+            self.assertNotIn("takenAsGiven", row)
             self.assertEqual(outcome.model["line21Explanation"]["working"]["value"], 2500)
 
 
@@ -157,39 +144,39 @@ class MissingQuestionWording(unittest.TestCase):
             outcome = _run(ws, "demo.run.track2.missing-wording")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
-            cedar_missing = next(a for a in cedar["basis"]["answers"]
+            cedar_missing = next(a for a in cedar["answers"]
                                  if a["factType"] == "tax.us.2025.sli.loan-paid-only-school-costs")
             self.assertEqual(cedar_missing["response"], "yes")
-            self.assertTrue(cedar_missing["findingId"])
-            self.assertNotIn("proposition", cedar_missing)
-            self.assertTrue(all(a.get("proposition") for a in birch["basis"]["answers"]))
+            self.assertEqual(cedar_missing["proposition"], "The borrowing paid only for school costs.")
+            self.assertTrue(all(a["proposition"] for a in birch["answers"]))
             self.assertEqual(cedar["amount"], 1500)
             self.assertEqual(birch["amount"], 800)
             working = outcome.model["line21Explanation"]["working"]
             self.assertEqual((working["lineOneSubtotal"], working["value"]), (2300, 2300))
 
-    def test_validator_allows_absent_but_rejects_invalid_present_proposition(self) -> None:
+    def test_validator_rejects_an_empty_proposition_and_a_route_on_a_named_row(self) -> None:
+        row: dict[str, Any] = {
+            "statementKeys": {"lender": "demo.lender", "statement": "demo.statement", "taxYear": "2025"},
+            "statementLabel": {"lender": "Demo Lender"}, "loans": [], "status": {"kind": "no-reason"},
+            "answers": [{"findingId": "demo.finding", "factType": "demo.fact-type", "response": "yes",
+                         "proposition": "Asked text", "loan": "Demo loan", "inclusion": "included"}],
+        }
         block: dict[str, Any] = {
             "schema": "line21-explanation.v1", "runId": "demo.run.validator",
-            "workspaceRevision": 1, "rows": [{
-                "statementLabel": {"lender": "Demo Lender"}, "loans": [],
-                "status": {"kind": "no-reason"}, "basis": {
-                    "ruleId": "demo.rule", "ruleVersion": "v1", "assumed": [],
-                    "leftWithPerson": [], "answers": [{"findingId": "demo.finding",
-                        "factType": "demo.fact-type", "response": "yes", "proposition": "Asked text"}],
-                },
-            }],
+            "workspaceRevision": 1, "rows": [row],
         }
-        answer = block["rows"][0]["basis"]["answers"][0]
-        del answer["proposition"]
         _validate_line21_explanation(block)
-        answer["proposition"] = ""
+        row["answers"][0]["proposition"] = ""
+        with self.assertRaises(PresentationModelError):
+            _validate_line21_explanation(block)
+        row["answers"][0]["proposition"] = "Asked text"
+        row.update(status={"kind": "named-by-reason", "reasonIndices": [0]}, qualifiedBy="older-answer")
         with self.assertRaises(PresentationModelError):
             _validate_line21_explanation(block)
 
 
 class R1RetainedAnswerMissing(unittest.TestCase):
-    def test_supported_but_blocked_shows_no_basis(self) -> None:
+    def test_supported_but_blocked_shows_no_route(self) -> None:
         ws = _workspace()
         with ws.raw:
             ws.link("financing", "autumn", "autumn")
@@ -200,9 +187,8 @@ class R1RetainedAnswerMissing(unittest.TestCase):
             outcome = _run(ws, "demo.run.t1a.r1")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             [row] = outcome.model["line21Explanation"]["rows"]
-            self.assertEqual(row["support"], "plain-case-supported")
             self.assertEqual(row["status"]["kind"], "named-by-reason")
-            self.assertNotIn("basis", row)
+            self.assertNotIn("qualifiedBy", row)
             self.assertNotIn("working", outcome.model["line21Explanation"])
 
 
@@ -220,10 +206,10 @@ class C8RemovedStatementBesideSupported(unittest.TestCase):
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
             self.assertEqual(cedar["status"]["kind"], "named-by-reason")
             self.assertNotIn("amount", cedar)
-            self.assertNotIn("basis", cedar)
+            self.assertNotIn("qualifiedBy", cedar)
             self.assertEqual(birch["status"], {"kind": "no-reason"})
             self.assertEqual(birch["amount"], 800)
-            self.assertIn("basis", birch)
+            self.assertEqual(birch["qualifiedBy"], "loan-record")
 
 
 @pytest.mark.live  # rule-slice case: 1.7 s per call on CI runners; runs in verify
@@ -240,8 +226,8 @@ class C3TwoSupportedStatements(unittest.TestCase):
             self.assertEqual(birch["amount"], 800)
             self.assertEqual(cedar["amount"] + birch["amount"],
                               outcome.model["line21Explanation"]["working"]["lineOneSubtotal"])
-            cedar_findings = {a["findingId"] for a in cedar["basis"]["answers"]}
-            birch_findings = {a["findingId"] for a in birch["basis"]["answers"]}
+            cedar_findings = {a["findingId"] for a in cedar["answers"]}
+            birch_findings = {a["findingId"] for a in birch["answers"]}
             self.assertEqual(cedar_findings & birch_findings, set())
             _assert_answers_belong_to(self, ws, cedar, "cedar", "autumn")
             _assert_answers_belong_to(self, ws, birch, "birch", "spring")
@@ -266,8 +252,8 @@ class M1TwoStatementsOneLoan(unittest.TestCase):
             self.assertEqual(birch["status"]["kind"], "named-by-reason")
             self.assertEqual(cedar["loans"], ["Autumn study loan"])
             self.assertEqual(birch["loans"], ["Autumn study loan"])
-            self.assertNotIn("basis", cedar)
-            self.assertNotIn("basis", birch)
+            self.assertNotIn("qualifiedBy", cedar)
+            self.assertNotIn("qualifiedBy", birch)
 
 
 class C4C5EnrollmentMissingOrNo(unittest.TestCase):
@@ -281,7 +267,7 @@ class C4C5EnrollmentMissingOrNo(unittest.TestCase):
             outcome = _run(ws, "demo.run.t1a.c4")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"]["kind"], "named-by-reason")
-            self.assertNotIn("basis", row)
+            self.assertNotIn("qualifiedBy", row)
             self.assertNotIn("working", outcome.model["line21Explanation"])
 
     def test_explicit_no_enrollment_is_named_by_reason(self) -> None:
@@ -295,7 +281,7 @@ class C4C5EnrollmentMissingOrNo(unittest.TestCase):
             outcome = _run(ws, "demo.run.t1a.c5")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"]["kind"], "named-by-reason")
-            self.assertNotIn("basis", row)
+            self.assertNotIn("qualifiedBy", row)
             self.assertNotIn("working", outcome.model["line21Explanation"])
 
 
@@ -309,7 +295,7 @@ class C6InclusionCorrectedToNo(unittest.TestCase):
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"]["kind"], "named-by-reason")
             self.assertEqual(row["loans"], [])
-            self.assertNotIn("basis", row)
+            self.assertNotIn("qualifiedBy", row)
 
 
 class R2BothPathsPresent(unittest.TestCase):
@@ -323,9 +309,8 @@ class R2BothPathsPresent(unittest.TestCase):
             outcome = _run(ws, "demo.run.t1a.r2")
             self.assertEqual(outcome.line21["disposition"], "blocked")
             [row] = outcome.model["line21Explanation"]["rows"]
-            self.assertEqual(row["support"], "plain-case-supported")
             self.assertEqual(row["status"]["kind"], "named-by-reason")
-            self.assertNotIn("basis", row)
+            self.assertNotIn("qualifiedBy", row)
 
 
 @pytest.mark.live  # rule-slice case: 1.7 s per call on CI runners; runs in verify
@@ -344,12 +329,10 @@ class R3TwoStatementsBothPathsPresent(unittest.TestCase):
             self.assertEqual(outcome.line21["disposition"], "blocked")
             rows = _rows_by_lender(outcome)
             cedar, birch = rows["Cedar Servicing"], rows["Birch Servicing"]
-            self.assertEqual(cedar["support"], "plain-case-supported")
-            self.assertEqual(birch["support"], "plain-case-supported")
             self.assertEqual(cedar["status"]["kind"], "named-by-reason")
             self.assertEqual(birch["status"]["kind"], "named-by-reason")
-            self.assertNotIn("basis", cedar)
-            self.assertNotIn("basis", birch)
+            self.assertNotIn("qualifiedBy", cedar)
+            self.assertNotIn("qualifiedBy", birch)
             # Each row names its own reason; neither borrows the other's.
             reasons = outcome.line21["reasons"]
             self.assertEqual(len(reasons), 2)
@@ -418,7 +401,7 @@ class R4IdenticalLabelsStayDistinct(unittest.TestCase):
             self.assertEqual(set(by_loan), {("Autumn study loan",), ("Spring study loan",)})
             for row in rows:
                 self.assertEqual(row["status"]["kind"], "named-by-reason")
-                self.assertNotIn("basis", row)
+                self.assertNotIn("qualifiedBy", row)
 
             reasons = outcome.line21["reasons"]
             self.assertEqual(len(reasons), 2)
@@ -445,9 +428,9 @@ class C9ReplayMarkerBesideSupported(unittest.TestCase):
             # Never the stale 1500; the current, rewritten amount the line 1
             # subtotal actually pins (review 0c F8).
             self.assertEqual(cedar["amount"], 1800)
-            self.assertNotIn("basis", cedar)
+            self.assertNotIn("qualifiedBy", cedar)
             self.assertEqual(birch["status"], {"kind": "no-reason"})
-            self.assertIn("basis", birch)
+            self.assertEqual(birch["qualifiedBy"], "loan-record")
 
 
 class Z1ClaimedAsDependent(unittest.TestCase):
@@ -472,7 +455,7 @@ class Z1ClaimedAsDependent(unittest.TestCase):
             self.assertEqual(outcome.line21["disposition"], "computed_zero")
             [row] = outcome.model["line21Explanation"]["rows"]
             self.assertEqual(row["status"], {"kind": "no-reason"})
-            self.assertIn("basis", row)
+            self.assertEqual(row["qualifiedBy"], "loan-record")
             working = outcome.model["line21Explanation"]["working"]
             self.assertEqual(working["lineOneSubtotal"], 3000)
             self.assertEqual(working["value"], 0)
@@ -559,7 +542,7 @@ class GoldensUnchanged(unittest.TestCase):
             self.assertEqual(bf_outcome.line21["disposition"], "published_value")
             self.assertEqual(bf_outcome.value(), 2500)
             self.assertEqual(bf_v1["line21Explanation"]["working"]["value"], 2500)
-            self.assertEqual(bf_v1["line21Explanation"]["rows"][0]["account"]["used"]["kind"], "older-method")
+            self.assertEqual(bf_v1["line21Explanation"]["rows"][0]["qualifiedBy"], "older-answer")
 
         ws_uv = _workspace(wages=50000, amounts={"cedar": 1000.0})
         with ws_uv.raw:
@@ -571,7 +554,7 @@ class GoldensUnchanged(unittest.TestCase):
             self.assertEqual(uv_outcome.line21["disposition"], "blocked")
             [uv_row] = uv_v1["line21Explanation"]["rows"]
             self.assertEqual(uv_row["status"]["kind"], "named-by-reason")
-            self.assertEqual(uv_row["account"]["used"]["kind"], "nothing")
+            self.assertNotIn("qualifiedBy", uv_row)
             self.assertNotIn("working", uv_v1["line21Explanation"])
 
 

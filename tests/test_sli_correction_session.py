@@ -78,17 +78,15 @@ class CorrectionSessionWitness(unittest.TestCase):
                 self.assertIsNone(result["line21_value"])
                 self.assertEqual(result["line21_disposition"], "blocked")
                 cedar_row = row_for(result["line21_rows"], "Cedar Servicing")
-                self.assertEqual(cedar_row["standing"], "loan-cost-no")
-                self.assertEqual(cedar_row["support"], "not-supported")
+                self.assertNotIn("qualifiedBy", cedar_row)
                 self.assertEqual(cedar_row["status"]["kind"], "named-by-reason")
                 [sentence] = cedar_row["reasonSentences"]
                 self.assertIn("did not pay only for school costs", sentence)
-                [now] = [item for item in cedar_row["account"]["said"]["current"]
+                [now] = [item for item in cedar_row["answers"]
                          if item["factType"] == LOAN_COST_FACT_TYPE]
                 self.assertEqual((now["findingId"], now["response"]), (successor, "no"))
                 birch_row = row_for(result["line21_rows"], "Birch Servicing")
-                self.assertEqual(birch_row["standing"], "none")
-                self.assertEqual(birch_row["support"], "plain-case-supported")
+                self.assertEqual(birch_row["qualifiedBy"], "loan-record")
                 self.assertNotIn("reasonSentences", birch_row)
 
                 recovered = api(root, "outcome", {"token": token})

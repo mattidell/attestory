@@ -1,15 +1,10 @@
-"""Track 2 repair: denial attribution scoped to its borrowing (defect 1),
-and a corrected borrowing answer's history (defect 2), on core v1.
-
-Each case is read from the worksheet slice, mirroring
-``tests/test_sli_track2_explanation.py``. D1 and H1 fail on the pre-repair
-explanation, which applied denial wording form-wide and collected history only
-from borrowings in the slice being collected; that was shown separately and
-is not re-run here. The saved-bytes witness lives beside this grid.
+"""Which borrowing answers each row carries after a denial or a correction,
+on core v1. Each case is read from the worksheet slice.
 """
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -17,231 +12,125 @@ import pytest
 import tests.test_sli_track1_combined_standing as track1
 import tests.test_sli_track2_explanation as track2
 import tests.test_sli_track5_worksheet_integration as track5
-from tests.helpers.sli_worksheet import Outcome
+from packages.derivation.presentation.topics.student_loans.explanation import _sli_loan_names
 
-DENIED = track2.DENIED
-DENIAL = track2.DENIAL
 ENROLL = "tax.us.2025.sli.enrolled-at-least-half-time"
 LOAN = "tax.us.2025.sli.loan-paid-only-school-costs"
-FINANCING = "tax.us.2025.sli.financing-relationship"
 
 
-def _kind(row: dict[str, Any]) -> str:
-    return str(row["account"]["used"]["kind"])
+def _by_fact_type(row: dict[str, Any], fact_type: str) -> list[dict[str, Any]]:
+    return [item for item in row["answers"] if item["factType"] == fact_type]
 
 
-def _recorded(row: dict[str, Any]) -> list[dict[str, str]]:
-    return list(row["account"]["recordedNotUsed"])
+class DeniedBorrowingAnswers(unittest.TestCase):
+    def test_d1_denied_borrowing_answers_stay_correctable(self) -> None:
+        """Cedar has an affirmed borrowing missing its enrollment answer and a denied one."""
+        ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
+        with ws.raw:
+            ws.old_answers("cedar")
+            track1._link_complete(ws, "autumn", "autumn", "cedar", enroll=None)
+            track1._link_complete(ws, "spring", "spring", "cedar")
+            ws.outcome("statement-inclusion", "spring", "cedar", "no")
+            track1._birch_old(ws)
+            loans = {ws.current_finding(LOAN, (("borrowing", ws.borrowing[name]),)) for name in ("autumn", "spring")}
+            track1.adopt_v42(ws)
+            outcome = track2._run(ws, "D1")
+            cedar, birch = track2._row(outcome, ws, "cedar"), track2._row(outcome, ws, "birch")
 
-
-def _said(row: dict[str, Any], slot: str) -> list[dict[str, Any]]:
-    return list(row["account"]["said"][slot])
-
-
-def _by_fact_type(items: list[dict[str, Any]], fact_type: str) -> dict[str, Any]:
-    matches = [item for item in items if item["factType"] == fact_type]
-    if len(matches) != 1:
-        raise AssertionError(f"expected exactly one {fact_type}, found {len(matches)}")
-    return matches[0]
-
-
-# ---------------------------------------------------------------------------
-# Defect 1: Cedar has an affirmed-but-incomplete borrowing (Autumn, missing
-# its enrollment answer) and a separately denied borrowing (Spring).
-# ---------------------------------------------------------------------------
-
-
-def _d1_populate(ws: track5.Return) -> None:
-    ws.old_answers("cedar")
-    track1._link_complete(ws, "autumn", "autumn", "cedar", enroll=None)
-    track1._link_complete(ws, "spring", "spring", "cedar")
-    ws.outcome("statement-inclusion", "spring", "cedar", "no")
-    track1._birch_old(ws)
-
-
-def _d1b_populate(ws: track5.Return) -> None:
-    """D1 with no Spring borrowing at all -- the control."""
-    ws.old_answers("cedar")
-    track1._link_complete(ws, "autumn", "autumn", "cedar", enroll=None)
-    track1._birch_old(ws)
-
-
-def _run_case(
-    name: str, populate: Any, *, capture: Any = None,
-) -> tuple[Outcome, dict[str, dict[str, Any]], Any]:
-    """Run one case. ``capture(ws)`` runs while the act log is still open, so a
-    caller can resolve finding ids before ``ws.raw`` is torn down."""
-    ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
-    with ws.raw:
-        populate(ws)
-        captured = capture(ws) if capture is not None else None
-        track1.adopt_v42(ws)
-        outcome = track2._run(ws, name)
-        rows = {statement: track2._row(outcome, ws, statement) for statement in track1.STANDARD}
-        return outcome, rows, captured
-
-
-def _d1_capture(ws: track5.Return) -> dict[str, str]:
-    return {
-        "spring_denial_id": ws.current_finding(
-            "tax.us.2025.sli.statement-inclusion-denied",
-            ws.statement_keys["cedar"] + (("borrowing", ws.borrowing["spring"]),),
-        ),
-        "autumn_loan_id": ws.current_finding(LOAN, (("borrowing", ws.borrowing["autumn"]),)),
-        "autumn_financing_id": ws.current_finding(
-            FINANCING, (("borrowing", ws.borrowing["autumn"]),) + track5.Return.SCHOOL_KEYS["autumn"],
-        ),
-    }
-
-
-class Defect1DenialAttribution(unittest.TestCase):
-    @pytest.mark.live  # slice case: 1.9 s per call on a CI verify shard, up to 3x that in quick; runs in verify
-    def test_d1_denial_wording_is_scoped_to_spring(self) -> None:
-        outcome, rows, ids = _run_case("D1", _d1_populate, capture=_d1_capture)
         self.assertEqual(outcome.line21["value"], 2500)
-        self.assertFalse(outcome.line21.get("reasons"))
-        cedar, birch = rows["cedar"], rows["birch"]
-        self.assertEqual(_kind(cedar), "older-yes-cover")
+        self.assertEqual(cedar["qualifiedBy"], "older-answer")
+        self.assertEqual({item["findingId"] for item in _by_fact_type(cedar, LOAN)}, loans)
+        self.assertEqual(len(_by_fact_type(cedar, ENROLL)), 1)
+        # The person can tell the denied loan's answers from the statement's own.
+        self.assertEqual({(item["loan"], item["inclusion"]) for item in cedar["answers"]},
+                         {("Autumn study loan", "included"), ("Spring study loan", "denied")})
+        self.assertEqual(birch["answers"], [])
 
-        spring_denial_id = ids["spring_denial_id"]
-        autumn_loan_id = ids["autumn_loan_id"]
-        autumn_financing_id = ids["autumn_financing_id"]
 
-        current = _said(cedar, "current")
-        current_by_id = {item["findingId"]: item for item in current}
-        denial_item = _by_fact_type(current, DENIED)
-        self.assertEqual(denial_item["findingId"], spring_denial_id)
-        self.assertEqual(denial_item["proposition"], DENIAL)
+class LoanNames(unittest.TestCase):
+    def test_an_unresolved_inclusion_is_not_called_denied(self) -> None:
+        ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
+        with ws.raw:
+            ws.old_answers("cedar")
+            track1._link_complete(ws, "autumn", "autumn", "cedar")
+            ws.outcome("statement-inclusion", "autumn", "cedar", "cannot-tell")
+            track1._birch_old(ws)
+            track1.adopt_v42(ws)
+            cedar = track2._row(track2._run(ws, "unresolved-link"), ws, "cedar")
+        self.assertEqual({item["inclusion"] for item in cedar["answers"]}, {"unresolved"})
+        self.assertEqual(cedar["loans"], [])
 
-        # Two borrowings both carry a loan-cost/financing answer; Autumn's
-        # own findings (by identity, not by label) are the ones in current.
-        self.assertIn(autumn_loan_id, current_by_id)
-        self.assertEqual(current_by_id[autumn_loan_id]["factType"], LOAN)
-        self.assertIn(autumn_financing_id, current_by_id)
-        self.assertEqual(current_by_id[autumn_financing_id]["factType"], FINANCING)
+    def test_two_loans_with_one_label_are_named_apart(self) -> None:
+        """Unit: the ordinary review refuses to link two loans it cannot tell apart."""
+        def entity(label: str) -> Any:
+            return SimpleNamespace(entity={"label": label})
 
-        # The cover names Autumn's missing enrollment answer, not the denial.
-        self.assertEqual(
-            cedar["basis"]["standsInFor"],
-            ["The older yes stands in for the missing enrollment answer."],
+        state: Any = SimpleNamespace(
+            fact_state=SimpleNamespace(entities={
+                "demo.twin-a": entity("Twin loan"), "demo.twin-b": entity("Twin loan"),
+                "demo.school-a": entity("Autumn school"), "demo.other": entity("Other loan"),
+            }),
+            findings={"demo.financing": {"fact_id": "demo.fact"}},
         )
+        facts = {"demo.fact": SimpleNamespace(
+            fact_type_id="tax.us.2025.sli.financing-relationship",
+            keys=(("borrowing", "demo.twin-a"), ("period", "demo.school-a")),
+        )}
+        borrowings = ["demo.other", "demo.twin-a", "demo.twin-b"]
 
-        # Any "denied" wording in recordedNotUsed is on Spring's own entries only.
-        recorded = _recorded(cedar)
-        for item in recorded:
-            self.assertIn("on a borrowing this form denied", item["text"])
-        self.assertTrue(recorded)
-        self.assertNotIn(autumn_loan_id, {item["findingId"] for item in recorded})
-        self.assertNotIn(autumn_financing_id, {item["findingId"] for item in recorded})
+        def names(current: frozenset[str]) -> dict[str, str]:
+            return _sli_loan_names(borrowings, state=state, wide_map=facts, current=current)
 
-        self.assertEqual(_kind(birch), "older-method")
-        track2._quote(
-            "D1",
-            "D1 published 2500; cedar's denial wording stays on spring, autumn's missing "
-            "enrollment is the cover; birch older-method",
-        )
-
-    @pytest.mark.live  # rule-slice case: 1.7 s per call on CI runners; runs in verify
-    def test_d1b_control_without_spring_matches_autumns_explanation(self) -> None:
-        _outcome_d1, rows_d1, _ids_d1 = _run_case("D1", _d1_populate, capture=_d1_capture)
-        outcome_b, rows_b, _ids_b = _run_case("D1b", _d1b_populate)
-        self.assertEqual(outcome_b.line21["value"], 2500)
-        cedar_d1, cedar_d1b = rows_d1["cedar"], rows_b["cedar"]
-        self.assertEqual(cedar_d1["basis"]["standsInFor"], cedar_d1b["basis"]["standsInFor"])
-        self.assertEqual(cedar_d1b["basis"]["standsInFor"], ["The older yes stands in for the missing enrollment answer."])
-        self.assertEqual(_recorded(cedar_d1b), [])
-        track2._quote("D1b", "D1b (no spring) published 2500; cedar's cover names the missing enrollment answer, same as D1; recorded none")
-
-
-# ---------------------------------------------------------------------------
-# Defect 2: a corrected borrowing answer must stay visible in history even
-# though its statement's inclusion is unchanged and stays current.
-# ---------------------------------------------------------------------------
+        self.assertEqual(names(frozenset({"demo.financing"})), {
+            "demo.other": "Other loan", "demo.twin-a": "Twin loan (financed Autumn school)",
+            "demo.twin-b": "Twin loan",
+        })
+        self.assertEqual(names(frozenset()), {
+            "demo.other": "Other loan", "demo.twin-a": "Twin loan (1)", "demo.twin-b": "Twin loan (2)",
+        })
+        # A loan already carrying a numbered name keeps it to itself.
+        state.fact_state.entities["demo.other"] = entity("Twin loan (1)")
+        self.assertEqual(len(set(names(frozenset()).values())), 3)
 
 
 def _h1_populate(ws: track5.Return) -> None:
     track1._k1(ws)
 
 
-class Defect2CorrectedAnswerHistory(unittest.TestCase):
+class CorrectedAnswer(unittest.TestCase):
     @pytest.mark.live  # slice case: 1.5 s per call on a CI verify shard, up to 3x that in quick; runs in verify
-    def test_h1_corrected_enrollment_enters_history(self) -> None:
+    def test_h1_row_carries_the_corrected_enrollment(self) -> None:
         ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
         with ws.raw:
             _h1_populate(ws)
             track1.adopt_v42(ws)
-            original_yes_id = ws.current_finding(ENROLL, (("borrowing", ws.borrowing["autumn"]),))
             track1._correct_enrollment(ws)
-            corrected_no_id = ws.current_finding(ENROLL, (("borrowing", ws.borrowing["autumn"]),))
-            self.assertNotEqual(original_yes_id, corrected_no_id)
+            corrected = ws.current_finding(ENROLL, (("borrowing", ws.borrowing["autumn"]),))
             outcome = track2._run(ws, "H1")
             cedar = track2._row(outcome, ws, "cedar")
 
         self.assertEqual(outcome.line21["disposition"], "blocked")
-        self.assertEqual(cedar["account"]["used"]["combined"], "contradicts-enrollment-no")
-        self.assertEqual(_kind(cedar), "nothing")
-
-        current = _said(cedar, "current")
-        history = _said(cedar, "history")
-        current_ids = {item["findingId"] for item in current}
-        history_ids = {item["findingId"] for item in history}
-
-        self.assertIn(corrected_no_id, current_ids)
-        self.assertNotIn(corrected_no_id, history_ids)
-        self.assertIn(original_yes_id, history_ids)
-        self.assertNotIn(original_yes_id, current_ids)
-
-        history_enroll = _by_fact_type(history, ENROLL)
-        self.assertEqual(history_enroll["response"], "yes")
-        self.assertEqual(history_enroll["findingId"], original_yes_id)
-        current_enroll = _by_fact_type(current, ENROLL)
-        self.assertEqual(current_enroll["response"], "no")
-        self.assertEqual(current_enroll["findingId"], corrected_no_id)
-
-        # History holds no finding from an unrelated borrowing: only the
-        # displaced enrollment answer was ever superseded here, so it is the
-        # only history entry (loan-cost and financing stayed current and
-        # unchanged, and there is no other borrowing on this form).
-        self.assertEqual([item["findingId"] for item in history], [original_yes_id])
-        track2._quote(
-            "H1",
-            "H1 blocked, contradicts-enrollment-no; cedar's displaced yes is history, the "
-            "correction's no is current",
-        )
+        self.assertNotIn("qualifiedBy", cedar)
+        [enroll] = _by_fact_type(cedar, ENROLL)
+        self.assertEqual((enroll["findingId"], enroll["response"]), (corrected, "no"))
 
     @pytest.mark.live  # rule-slice case: 2.0 s per call on CI runners; runs in verify
-    def test_h2_unrelated_statements_borrowing_stays_out_of_cedars_account(self) -> None:
-        def populate(ws: track5.Return) -> None:
+    def test_h2_unrelated_statements_borrowing_stays_off_cedar(self) -> None:
+        ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
+        with ws.raw:
             ws.old_answers("cedar")
             track1._link_complete(ws, "autumn", "autumn", "cedar")
             track1._link_complete(ws, "spring", "spring", "birch")
             ws.common_answers("birch")
-
-        ws = track5.Return(wages=50000, amounts=track1.STANDARD, neighbors=False)
-        with ws.raw:
-            populate(ws)
             track1.adopt_v42(ws)
-            spring_enroll_id = ws.current_finding(ENROLL, (("borrowing", ws.borrowing["spring"]),))
+            spring = ws.current_finding(ENROLL, (("borrowing", ws.borrowing["spring"]),))
             track1._correct_enrollment(ws)
             outcome = track2._run(ws, "H2")
-            cedar = track2._row(outcome, ws, "cedar")
-            birch = track2._row(outcome, ws, "birch")
+            cedar, birch = track2._row(outcome, ws, "cedar"), track2._row(outcome, ws, "birch")
 
         self.assertEqual(outcome.line21["disposition"], "blocked")
-        self.assertEqual(cedar["account"]["used"]["combined"], "contradicts-enrollment-no")
-
-        cedar_current_ids = {item["findingId"] for item in _said(cedar, "current")}
-        cedar_history_ids = {item["findingId"] for item in _said(cedar, "history")}
-        self.assertNotIn(spring_enroll_id, cedar_current_ids)
-        self.assertNotIn(spring_enroll_id, cedar_history_ids)
-
-        birch_current = _by_fact_type(_said(birch, "current"), ENROLL)
-        self.assertEqual(birch_current["findingId"], spring_enroll_id)
-        self.assertEqual(birch_current["response"], "yes")
-        track2._quote(
-            "H2",
-            "H2 blocked on cedar's contradiction; birch keeps its own spring account, unaffected",
-        )
+        self.assertNotIn(spring, {item["findingId"] for item in cedar["answers"]})
+        self.assertEqual([item["findingId"] for item in _by_fact_type(birch, ENROLL)], [spring])
 
 
 if __name__ == "__main__":

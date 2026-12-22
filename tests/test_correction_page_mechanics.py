@@ -19,8 +19,8 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Lock
-from typing import Any, Mapping
+from threading import Event, Lock
+from typing import Any, Mapping, Sequence
 
 from packages.derivation.correction_session import (
     CorrectionSessionError,
@@ -61,7 +61,9 @@ class ScriptedSession:
     """
 
     def __init__(self, *, confirm_outcome: str = "saved-and-calculated", opened: bool = False,
-                 calculations: tuple[bool, ...] = ()) -> None:
+                 calculations: tuple[bool, ...] = (), hold_confirm: bool = False) -> None:
+        self.hold_confirm = hold_confirm
+        self.second_review = Event()
         self.confirm_outcome = confirm_outcome
         self.opened = opened
         self.calculations = list(calculations)
@@ -94,9 +96,12 @@ class ScriptedSession:
         with self._lock:
             self.calls.append(("choose", finding_id))
             if finding_id != "demo-answer-one":
+                self.second_review.set()
                 return {"status": "indistinguishable", "reason": "Demo refusal."}
             token = f"demo-token-{len(self._issued) + 1}"
             self._issued.add(token)
+            if len(self._issued) > 1:
+                self.second_review.set()
             return {"status": "current", "token": token, "confirmation": {
                 "status": "current", "borrowing_label": "Demo item one", "recognition_clues": ["demo clue"],
                 "question": "Demo question?", "current_answer": "yes", "displayed_answer": None,
@@ -112,9 +117,20 @@ class ScriptedSession:
             result.update({"line21_rows": [], "line21_value": None, "line21_disposition": None})
         return result
 
-    def confirm(self, token: str, response: str) -> dict[str, Any]:
+    def confirm(
+        self, token: str, response: str, *,
+        revision: int | None = None, supersede: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        if self.hold_confirm and not self.second_review.wait(timeout=60):
+            raise AssertionError("no second review was opened")
         with self._lock:
             self.calls.append(("confirm", token, response))
+            if self.confirm_outcome == "confirm-supersession" and token in self._issued:
+                if supersede is None:
+                    return {"outcome": "confirm-supersession", "revision": 1, "supersede": ["demo-earlier"],
+                            "earlier_answers": [{"question": "Demo question?", "answer": "yes", "about": "Demo"}]}
+                self.calls.append(("supersede", *supersede))
+                return self._result("saved-and-calculated")
             if token in self._outcomes:
                 return {**self._outcomes[token], "already_used": True}
             if token not in self._issued:
@@ -231,6 +247,31 @@ class CorrectionPageMechanics(unittest.TestCase):
         self.assertEqual(session.count("confirm"), 1)
         self.assertEqual([call[1] for call in session.calls if call[0] == "outcome"],
                          ["demo-token-1", "demo-token-1", "demo-foreign-token"])
+
+    def test_an_earlier_answer_is_replaced_only_by_a_second_click(self) -> None:
+        session = ScriptedSession(confirm_outcome="confirm-supersession")
+        observed = drive(self._serve(session), "supersede")
+        self.assertEqual(observed, {
+            "complete": True,
+            "lockedInFlight": True,
+            "askedWithoutOutcome": True,
+            "unlockedToAnswer": True,
+        })
+        self.assertEqual(session.count("confirm"), 2)
+        self.assertIn(("supersede", "demo-earlier"), session.calls)
+
+    def test_a_late_reply_leaves_the_review_now_open(self) -> None:
+        session = ScriptedSession(hold_confirm=True)
+        observed = drive(self._serve(session), "stale")
+        self.assertEqual(observed, {
+            "complete": True, "reviewStillOpen": True, "noOutcome": True, "reviewUsable": True,
+        })
+        self.assertEqual(session.count("confirm"), 1)
+
+    def test_a_refused_choice_during_a_confirm_strands_nothing(self) -> None:
+        session = ScriptedSession(hold_confirm=True)
+        observed = drive(self._serve(session), "refused-in-flight")
+        self.assertEqual(observed, {"complete": True, "noStrandedConfirmation": True})
 
     def test_calculate_again_starts_one_request(self) -> None:
         session = ScriptedSession(confirm_outcome="saved-not-calculated")

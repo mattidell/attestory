@@ -101,7 +101,6 @@
   .line21-group li { overflow-wrap:anywhere; margin:.2rem 0; }
   .line21-citations .citation-detail dd { margin-left:0; overflow-wrap:anywhere; }
   .line21-citations .citation-detail dl { grid-template-columns:1fr; }
-  .line21-account-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:.55rem; }
   .line21-missing-wording { font-style:italic; }
   .line21-run { margin:.75rem 0 .2rem; overflow-wrap:anywhere; }
   .mortgage-explanation { margin:0 0 1.5rem; border:1px solid var(--border); border-radius:8px; padding:1rem 1.25rem; }
@@ -113,7 +112,7 @@
   .mortgage-basis-groups h4 { margin:.1rem 0 .35rem; }
   .mortgage-basis-groups ul { margin:.2rem 0; padding-left:1.2rem; }
   @media (max-width: 600px) {
-    .line21-groups, .line21-account-groups, .mortgage-basis-groups { grid-template-columns:1fr; }
+    .line21-groups, .mortgage-basis-groups { grid-template-columns:1fr; }
     .line21-group { padding:.45rem; }
   }
 
@@ -301,39 +300,20 @@ function renderFieldCitation(siteId, field) {
   return renderCitation(siteId, citation.id, citation.version, fallback);
 }
 
-const LINE21_USED_KINDS = Object.freeze(["plain-case", "older-yes-cover", "older-method", "nothing"]);
-const LINE21_SUPPORT_RULE = "tax.us.2025.rule.sli-statement-loan-support";
-const LINE21_COMBINED_RULE = "tax.us.2025.rule.sli-statement-combined-standing";
-const LINE21_OLDER_VALUES = Object.freeze(["yes", "no", "absent", "unreadable"]);
-const LINE21_OLDER_SOURCE = "tax.us.2025.f1098e.no-non-qualified-loan-component";
-const LINE21_SUPPORT_BOX = "Box 1 holds no loan the person did not record";
-const LINE21_NOT_USED = "Recorded, not used.";
-const LINE21_DENIAL = "tax.us.2025.sli.statement-inclusion-denied";
-const LINE21_DENIAL_PROPOSITION = "This form does not include that borrowing.";
-const LINE21_WITNESS = Object.freeze([
-  "tax.us.2025.f1098e.box1-student-loan-interest",
-  "tax.us.2025.f1098e.box2-checked-authority",
-]);
-const LINE21_USED_SENTENCE = Object.freeze({
-  "plain-case": "The calculation used the newer detail on this form.",
-  "older-yes-cover": "The calculation used the older yes to cover a matter the detail left open, withdrew, or denied.",
-  "older-method": "The calculation used the older method alone.",
-  "nothing": "The calculation used nothing for this form. The reason is named above.",
+const LINE21_QUALIFIED_SENTENCE = Object.freeze({
+  "loan-qualification": "This statement counts because its loan qualifies. The assumptions below show what was answered and what was taken as given.",
+  "loan-record": "This statement counts from the loan links and answers on record.",
+  "older-answer": "This statement counts from your answer that box 1 has no non-qualified loan component.",
+  "statement-answers": "This statement counts from your answers about this statement.",
 });
-const LINE21_PLAIN_RESPONSE = Object.freeze({
-  "yes": "yes",
-  "no": "no",
-  "cannot-tell": "cannot tell",
-  "sli.financing.affirmed": "affirmed",
-  "sli.financing.denied": "denied",
-  "sli.financing.withdrawn": "withdrawn",
-  "sli.financing.unresolved": "unresolved",
-  "sli.statement-inclusion.affirmed": "affirmed",
-  "sli.statement-inclusion.denied": "denied",
-  "sli.statement-inclusion.withdrawn": "withdrawn",
-  "sli.statement-inclusion.unresolved": "unresolved",
-  "sli.statement-inclusion.scope-unresolved": "unresolved about which loan",
+const LINE21_INCLUSION_SENTENCE = Object.freeze({
+  "included": "",
+  "denied": "This statement does not include this loan. ",
+  "withdrawn": "The inclusion of this loan on this statement was withdrawn. ",
+  "unresolved": "You could not tell whether this statement includes this loan. ",
+  "not-current": "This loan is no longer linked to this statement. ",
 });
+const LINE21_PLAIN_RESPONSE = Object.freeze({"yes": "yes", "no": "no", "cannot-tell": "cannot tell"});
 
 function line21Fail() {
   throw new SectionError("malformed-line21-explanation");
@@ -349,71 +329,12 @@ function line21PlainResponse(value) {
   return plain;
 }
 
-function validateLine21Account(row) {
-  if (row.account === undefined && row.statementKeys === undefined) return;
-  const keys = row.statementKeys;
-  if (!keys || !line21NonEmpty(keys.lender) || !line21NonEmpty(keys.statement) || !line21NonEmpty(keys.taxYear)) line21Fail();
-  const account = row.account;
-  if (!account) line21Fail();
-  const said = account.said;
-  const used = account.used;
-  const recorded = account.recordedNotUsed;
-  if (!said || !used || !Array.isArray(recorded)) line21Fail();
-  const older = said.olderAnswer;
-  if (!older || !LINE21_OLDER_VALUES.includes(older.value) || !line21NonEmpty(older.findingId) ||
-      !["current", "history", "absent"].includes(older.currency)) line21Fail();
-  if (older.currency === "absent") {
-    if (older.sourceFindingId !== undefined || older.sourceFactType !== undefined) line21Fail();
-  } else if (!line21NonEmpty(older.sourceFindingId) || older.sourceFactType !== LINE21_OLDER_SOURCE ||
-             older.sourceFindingId === older.findingId) {
-    line21Fail();
-  }
-  for (const listName of ["current", "history"]) {
-    const items = said[listName];
-    if (!Array.isArray(items)) line21Fail();
-    for (const item of items) {
-      if (!item || !line21NonEmpty(item.findingId) || !line21NonEmpty(item.factType) || !line21NonEmpty(item.response)) line21Fail();
-      if (LINE21_WITNESS.includes(item.factType)) line21Fail();
-      if (item.proposition !== undefined && !line21NonEmpty(item.proposition)) line21Fail();
-      if (item.factType === LINE21_DENIAL && item.proposition !== LINE21_DENIAL_PROPOSITION) line21Fail();
-      line21PlainResponse(item.response);
-    }
-  }
-  if (!LINE21_USED_KINDS.includes(used.kind) || !line21NonEmpty(used.combined) || !line21NonEmpty(used.combinedFindingId)) line21Fail();
-  for (const item of recorded) {
-    if (!item || !line21NonEmpty(item.findingId) || typeof item.text !== "string" ||
-        !item.text.startsWith(LINE21_NOT_USED) || item.text.includes("replaced") || item.text.includes("tax.us.")) {
-      line21Fail();
-    }
-  }
-  const basis = row.basis;
-  if (used.kind === "nothing") {
-    if (basis !== undefined) line21Fail();
-    if (row.support === "plain-case-supported" && recorded.length === 0) line21Fail();
-  } else if (used.kind === "plain-case") {
-    if (!basis || basis.ruleId !== LINE21_SUPPORT_RULE || basis.standsInFor !== undefined) line21Fail();
-  } else if (!basis || basis.ruleId !== LINE21_COMBINED_RULE || !Array.isArray(basis.standsInFor) ||
-             !basis.standsInFor.length || !basis.standsInFor.every(line21NonEmpty)) {
-    line21Fail();
-  } else if (used.kind === "older-method") {
-    if (basis.standsInFor.some((sentence) => sentence.includes("stands in for")) ||
-        !basis.standsInFor.some((sentence) => sentence.includes("is the method"))) line21Fail();
-  } else if (!basis.standsInFor.every((sentence) => sentence.includes("stands in for"))) {
-    line21Fail();
-  }
-  if (basis && Array.isArray(basis.assumed) && used.kind !== "plain-case" &&
-      basis.assumed.some((sentence) => typeof sentence === "string" && sentence.includes(LINE21_SUPPORT_BOX))) {
-    line21Fail();
-  }
-  if (older.value === "yes" && (used.kind === "plain-case" || used.kind === "nothing") &&
-      !recorded.some((item) => item.findingId === older.findingId)) {
-    line21Fail();
-  }
+function line21AnswerText(item) {
+  return LINE21_INCLUSION_SENTENCE[item.inclusion] + item.loan + ": " + item.proposition + " Recorded answer: " + line21PlainResponse(item.response) + ".";
 }
 
-function line21AnswerText(item) {
-  const proposition = item.proposition ? item.proposition + " " : "";
-  return proposition + "Recorded answer: " + line21PlainResponse(item.response) + ".";
+function line21Sentences(value) {
+  return Array.isArray(value) && value.length > 0 && value.every(line21NonEmpty);
 }
 
 const LINE21_PARAMETER_LABELS = Object.freeze({
@@ -421,64 +342,6 @@ const LINE21_PARAMETER_LABELS = Object.freeze({
   "tax.us.2025.parameter.sli-magi-threshold": "Income phaseout start",
   "tax.us.2025.parameter.sli-magi-phase-range": "Income phaseout range",
 });
-
-function renderLine21Account(row) {
-  const account = row.account;
-  const said = account.said;
-  const older = said.olderAnswer;
-  const saidItems = [];
-  if (older.currency === "absent") {
-    saidItems.push(el("li", null, ["Earlier answer about this form's box 1: none recorded."]));
-  } else {
-    const currencyText = older.currency === "current" ? "current" : "earlier record, no longer current";
-    saidItems.push(el("li", null, [
-      "Earlier answer about this form's box 1: " + older.value + " (" + currencyText + ").",
-    ]));
-  }
-  for (const item of said.current) saidItems.push(el("li", null, ["Current. " + line21AnswerText(item)]));
-  for (const item of said.history) saidItems.push(el("li", null, ["History, not current. " + line21AnswerText(item)]));
-  const usedItems = [el("li", null, [LINE21_USED_SENTENCE[account.used.kind]])];
-  if (row.basis && Array.isArray(row.basis.standsInFor)) {
-    for (const sentence of row.basis.standsInFor) usedItems.push(el("li", null, [sentence]));
-  }
-  const assumedItems = [];
-  if (account.used.kind === "nothing") {
-    assumedItems.push(el("li", null, ["Nothing favorable is assumed. The reason is named above."]));
-  } else if (row.basis) {
-    const seen = new Set();
-    for (const sentence of row.basis.assumed) {
-      if (!seen.has(sentence)) {
-        seen.add(sentence);
-        assumedItems.push(el("li", null, [sentence]));
-      }
-    }
-    for (const sentence of row.basis.standsInFor || []) {
-      if (!seen.has(sentence)) {
-        seen.add(sentence);
-        assumedItems.push(el("li", null, [sentence]));
-      }
-    }
-    for (const sentence of row.basis.leftWithPerson) assumedItems.push(el("li", null, ["Left with you: " + sentence]));
-  }
-  const recordedItems = account.recordedNotUsed.length
-    ? account.recordedNotUsed.map((item) => el("li", null, [item.text]))
-    : [el("li", null, ["None."])];
-  const groups = el("div", { class: "line21-account-groups" }, [
-    line21Group("What the person said", saidItems),
-    line21Group("What the calculation used", usedItems),
-    line21Group("What it assumed", assumedItems),
-    line21Group("Recorded, not used", recordedItems),
-  ]);
-  const tech = el("details", { class: "technical-details" }, [
-    el("summary", null, ["Technical details"]),
-    el("p", null, ["Combined class: " + account.used.combined + "."]),
-  ]);
-  return el("details", { class: "line21-account", open: "" }, [
-    el("summary", null, ["What this form accounts for"]),
-    groups,
-    tech,
-  ]);
-}
 
 function validateLine21Explanation(block) {
   if (!block || block.schema !== "line21-explanation.v1" || typeof block.runId !== "string" ||
@@ -496,17 +359,20 @@ function validateLine21Explanation(block) {
     }
     if (row.status.kind === "named-by-reason" && (!Array.isArray(row.status.reasonIndices) || !row.status.reasonIndices.length ||
         !row.status.reasonIndices.every(Number.isInteger))) throw new SectionError("malformed-line21-explanation");
-    if (row.basis !== undefined) {
-      const basis = row.basis;
-      if (!basis || typeof basis.ruleId !== "string" || !Array.isArray(basis.answers) ||
-          !Array.isArray(basis.assumed) || !Array.isArray(basis.leftWithPerson)) throw new SectionError("malformed-line21-explanation");
-      for (const answer of basis.answers) {
-        if (!answer || typeof answer.findingId !== "string" || typeof answer.factType !== "string" ||
-            typeof answer.response !== "string" || (answer.proposition !== undefined &&
-            (typeof answer.proposition !== "string" || !answer.proposition))) throw new SectionError("malformed-line21-explanation");
-      }
+    const keys = row.statementKeys;
+    if (!keys || !line21NonEmpty(keys.lender) || !line21NonEmpty(keys.statement) || !line21NonEmpty(keys.taxYear)) line21Fail();
+    if (!Array.isArray(row.answers)) line21Fail();
+    for (const answer of row.answers) {
+      if (!answer || !line21NonEmpty(answer.findingId) || !line21NonEmpty(answer.factType) ||
+          !line21NonEmpty(answer.proposition) || !line21NonEmpty(answer.loan) ||
+          typeof LINE21_INCLUSION_SENTENCE[answer.inclusion] !== "string") line21Fail();
+      line21PlainResponse(answer.response);
     }
-    validateLine21Account(row);
+    if (row.qualifiedBy !== undefined && !LINE21_QUALIFIED_SENTENCE[row.qualifiedBy]) line21Fail();
+    if (row.qualifiedBy !== undefined && row.status.kind !== "no-reason") line21Fail();
+    if (row.qualifiedBy === "loan-record"
+        ? !line21Sentences(row.takenAsGiven) || !line21Sentences(row.leftWithPerson)
+        : row.takenAsGiven !== undefined || row.leftWithPerson !== undefined) line21Fail();
   }
   if (block.working !== undefined && (!block.working || typeof block.working.lineOneSubtotal !== "number" ||
       typeof block.working.value !== "number" || !Array.isArray(block.working.parameters))) {
@@ -526,10 +392,7 @@ function renderLine21Explanation(container, section, block) {
     card.appendChild(el("p", null, [el("strong", null, [label || "Statement"])]));
     for (const loan of row.loans) card.appendChild(el("p", null, ["loan: " + loan]));
     if (row.amount !== undefined) {
-      const amountText = row.account
-        ? "Form 1098-E box 1: " + String(row.amount)
-        : String(row.amount) + " reported";
-      card.appendChild(el("p", null, [amountText]));
+      card.appendChild(el("p", null, ["Form 1098-E box 1: " + String(row.amount)]));
     }
     if (row.status.kind === "named-by-reason") {
       for (const index of row.status.reasonIndices) {
@@ -538,21 +401,22 @@ function renderLine21Explanation(container, section, block) {
         card.appendChild(el("p", null, [el("a", { href: "#line21-reason-" + index }, ["See the reason above"])]));
       }
     }
-    if (row.account) card.appendChild(renderLine21Account(row));
-    else if (row.basis) {
-      const detail = el("details", { class: "line21-detail" }, [el("summary", null, ["What this statement's loan link rests on"])]);
-      const groups = el("div", { class: "line21-groups" }, []);
-      const answers = row.basis.answers.map((answer) => {
-        const text = answer.proposition
-          ? answer.proposition + " Recorded answer: " + answer.response + "."
-          : "Recorded answer: " + answer.response + ". Question wording was not saved with this answer.";
-        return el("li", null, [text]);
-      });
-      groups.appendChild(line21Group("What you told us", answers));
-      groups.appendChild(line21Group("What the application took as given", row.basis.assumed.map((text) => el("li", null, [text]))));
-      groups.appendChild(line21Group("Conditions left with you", row.basis.leftWithPerson.map((text) => el("li", null, [text]))));
-      detail.appendChild(groups);
-      card.appendChild(detail);
+    if (row.qualifiedBy !== undefined) {
+      card.appendChild(el("p", { "data-line21-qualified-by": row.qualifiedBy }, [LINE21_QUALIFIED_SENTENCE[row.qualifiedBy]]));
+    }
+    const groups = [];
+    if (row.answers.length) {
+      groups.push(line21Group("What you recorded about the loan", row.answers.map((item) => el("li", null, [line21AnswerText(item)]))));
+    }
+    if (row.qualifiedBy === "loan-record") {
+      groups.push(line21Group("What the application took as given", row.takenAsGiven.map((text) => el("li", null, [text]))));
+      groups.push(line21Group("Conditions left with you", row.leftWithPerson.map((text) => el("li", null, [text]))));
+    }
+    if (groups.length) {
+      card.appendChild(el("details", { class: "line21-detail" }, [
+        el("summary", null, ["What this statement rests on"]),
+        el("div", { class: "line21-groups" }, groups),
+      ]));
     }
     rows.appendChild(card);
   }
@@ -2140,7 +2004,8 @@ function renderAssumptionTree(container, tree) {
       ? "conflict"
       : node.level
         ? node.level.replace(/_/g, " ")
-        : node.status;
+        // An unanswered node need not hold its line back: another route can count it.
+        : node.code === "DEPENDENCY_ABSENT" ? "not answered" : node.status;
     const valueSuffix = node.status === "published" && node.value !== undefined && node.value !== null && node.value !== ""
       ? ": " + String(node.value)
       : "";

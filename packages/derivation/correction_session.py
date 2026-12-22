@@ -40,15 +40,23 @@ from urllib.parse import urlsplit
 from packages.derivation.live import LiveCoordinatorOutcome, live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability, bootstrap_workspace
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.production_resolver import PublicationSurface, Refusal, resolve_adopted_surface
+from packages.derivation.production_resolver import (
+    PublicationSurface,
+    Refusal,
+    resolve_adopted_surface,
+    resolve_production_package,
+)
+from packages.derivation.presentation.shared import _recorded_entity_label, _statement_label
 from packages.derivation.records import RecordStream, RecordStreamCorruption
 from packages.derivation.response_seam import ResponseAlteration, send_altered
+from packages.derivation.supersession import AdoptedPackage
 from packages.derivation.surface_resolver import ResolvedSurface, resolve_surface_artifact
 from packages.kernel.act_log import ActLog
 from packages.kernel.canonical import canonical_json
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import project
+from packages.tax.answer_supersession import SupersessionRequired, SupersessionStep, supersession_step
 from packages.tax.loader import install_domain_scoped_supersession
 from packages.tax.sli_relationship_recording import (
     BORROWING_QUESTIONS,
@@ -285,15 +293,7 @@ def _scan_displayed_answers(
         if not isinstance(row, dict):
             continue
         label = row.get("statementLabel")
-        account = row.get("account") or {}
-        basis = row.get("basis") or {}
-        candidates: list[Any] = []
-        said = account.get("said") if isinstance(account, dict) else None
-        if isinstance(said, dict):
-            candidates.extend(said.get("current", []) or [])
-        if isinstance(basis, dict):
-            candidates.extend(basis.get("answers", []) or [])
-        for item in candidates:
+        for item in row.get("answers", []) or []:
             finding_id = item.get("findingId") if isinstance(item, dict) else None
             if not isinstance(finding_id, str):
                 continue
@@ -324,7 +324,7 @@ def enumerate_choices(
     saved presentation shows that still names an editable target --
     ``current`` or ``superseded`` -- deduplicated by the *displayed* id.
 
-    Reads every ``account.said.current`` and ``basis.answers`` item in the
+    Reads every ``answers`` item in the
     saved presentation's line 21 rows and resolves each through the same
     classification the resolver above uses (plan, Track 0 step 1).
     ``no-target`` and ``not-a-target`` answers never become a choice. The
@@ -400,21 +400,9 @@ def _attribute_borrowing_labels(
         if not isinstance(row, Mapping):
             continue
         new_row = dict(row)
-        account = row.get("account")
-        if isinstance(account, Mapping):
-            said = account.get("said")
-            if isinstance(said, Mapping):
-                new_said = dict(said)
-                for slot in ("current", "history"):
-                    items = said.get(slot)
-                    if isinstance(items, list):
-                        new_said[slot] = [_annotate(item) for item in items]
-                new_row["account"] = {**account, "said": new_said}
-        basis = row.get("basis")
-        if isinstance(basis, Mapping):
-            answers = basis.get("answers")
-            if isinstance(answers, list):
-                new_row["basis"] = {**basis, "answers": [_annotate(item) for item in answers]}
+        answers = row.get("answers")
+        if isinstance(answers, list):
+            new_row["answers"] = [_annotate(item) for item in answers]
         annotated.append(new_row)
     return annotated
 
@@ -496,6 +484,8 @@ _REFUSAL_SHOWN_CHANGED = (
 _REFUSAL_NOT_CURRENT = (
     "This is no longer the current answer to correct. Nothing was saved.")
 _REFUSAL_OTHER = "This correction was not accepted. Nothing was saved."
+_REFUSAL_EARLIER_EVIDENCE = (
+    "This answer contradicts other records that cannot be replaced from here. Nothing was saved.")
 # Recovery is by token (recovery repair). These sentences are the whole
 # report: no exception text, no token, no finding id.
 _NO_CONFIRMATION = "no confirmation was received"
@@ -503,6 +493,35 @@ _UNKNOWN_OUTCOME = "The outcome cannot be determined in this session."
 _RETRY_NOT_CURRENT = (
     "This correction is no longer the current answer. Nothing was recalculated."
 )
+
+
+class _SupersessionUnavailable(Exception):
+    """The guard could not run. Raised before the commit."""
+
+
+def _answer_subject(subject_keys: Sequence[Mapping[str, str]], state: Any) -> str | None:
+    """The statement or borrowing an earlier answer is about, by its label."""
+    keys = {row["name"]: row["value"] for row in subject_keys}
+    if "statement" in keys:
+        label = _statement_label(keys, state)
+        return " / ".join(label[name] for name in ("statement", "lender") if name in label) or None
+    if "borrowing" in keys:
+        return _recorded_entity_label(keys["borrowing"], state)
+    return None
+
+
+def _supersession_request(preview: Mapping[str, Any], state: Any) -> dict[str, Any]:
+    """What the person confirms: each earlier answer, its question and subject."""
+    return {
+        "outcome": "confirm-supersession",
+        "revision": preview["workspace_revision"],
+        "supersede": [row["finding_id"] for row in preview["supersede"]],
+        "earlier_answers": [
+            {"question": row["question"], "answer": str(row["value"]),
+             "about": _answer_subject(row["subject_keys"], state)}
+            for row in preview["supersede"]
+        ],
+    }
 
 
 def _classify_refusal(exc: RelationshipRecordingRefused) -> str:
@@ -1167,9 +1186,18 @@ class CorrectionRuntime:
             self._tokens.pop(token, None)
             return {"outcome": "cancelled"}
 
-    def confirm(self, token: str, response: str) -> dict[str, Any]:
+    def confirm(
+        self, token: str, response: str, *,
+        revision: int | None = None, supersede: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
         """Confirm the held review, save through the reviewed recorder call,
         then recalculate. Reports exactly one of three outcomes.
+
+        When the answer contradicts an earlier one, nothing is saved: the
+        response is ``confirm-supersession``, naming the earlier answers, and
+        the token stays held. A second confirm carrying that response's
+        ``revision`` and ``supersede`` saves the answer and retracts them
+        together.
 
         A token is consumed at save (plan, Track 1 repair, defect 3): a
         second confirm on a token that already finished never attempts a
@@ -1193,22 +1221,40 @@ class CorrectionRuntime:
             prepared = self._tokens.get(token) if isinstance(token, str) else None
             if prepared is None:
                 raise CorrectionSessionError("correction-unknown-token")
-            self._tokens.pop(token, None)
+            submission_id = f"demo.correction.submission.{token_urlsafe(16)}"
+            at = _now()
+            step = self._supersession_step(
+                submission_id=submission_id, at=at, revision=revision, supersede=supersede)
             try:
                 corrected = correct_borrowing_answer_review(
                     self._log, self.registry, prepared["review"], finding_id=prepared["finding_id"],
                     borrowing_ref=prepared["borrowing_ref"], question=prepared["question"],
-                    response=response, actor=self._scope_user, at=_now(),
-                    submission_id=f"demo.correction.submission.{token_urlsafe(16)}",
-                    evidence_id=f"demo.evidence.correction.{token_urlsafe(16)}")
+                    response=response, actor=self._scope_user, at=at,
+                    submission_id=submission_id,
+                    evidence_id=f"demo.evidence.correction.{token_urlsafe(16)}", supersede=step)
+            except SupersessionRequired as exc:
+                if not exc.preview["not_retractable"]:
+                    return _supersession_request(
+                        exc.preview, project(self._log.read().acts, self.registry))
+                self._tokens.pop(token, None)
+                outcome = {"outcome": "not-saved", "reason": _REFUSAL_EARLIER_EVIDENCE}
+                self._completed[token] = outcome
+                return outcome
+            except _SupersessionUnavailable:
+                self._tokens.pop(token, None)
+                outcome = {"outcome": "not-saved", "reason": _REFUSAL_OTHER}
+                self._completed[token] = outcome
+                return outcome
             except RelationshipRecordingRefused as exc:
                 # A redacted refusal (plan, Track 1 corrections, correction
                 # 1): the reported reason is one of the declared sentences
                 # above, never the runtime's own exception text. Recorded
                 # against this token so a lost response can be recovered.
+                self._tokens.pop(token, None)
                 outcome = {"outcome": "not-saved", "reason": _classify_refusal(exc)}
                 self._completed[token] = outcome
                 return outcome
+            self._tokens.pop(token, None)
             # The save is durable past this point: every failure below
             # reports saved-not-calculated, never not-saved, and the
             # recorded outcome is remembered against this token.
@@ -1283,6 +1329,38 @@ class CorrectionRuntime:
             self._repo_root, acts, revision, run_scope=self._run_scope,
             scope_user=self._scope_user, schemas=self._schemas)
         return None if isinstance(resolved, Refusal) else resolved
+
+    def _supersession_step(
+        self, *, submission_id: str, at: str, revision: int | None, supersede: Sequence[str] | None,
+    ) -> SupersessionStep:
+        """The guard the recorder runs before its commit, over the adopted package.
+
+        A workspace with no adopted package has no rule to contradict. Any
+        other failure comes before the commit, so nothing was saved.
+        """
+        def step(record: Sequence[dict[str, Any]], staged: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+            try:
+                surface = self._surface_override or adopted_core_surface(
+                    self._repo_root, record, len(record), run_scope=self._run_scope,
+                    scope_user=self._scope_user, schemas=self._schemas)
+                graph = surface if isinstance(surface, Refusal) else resolve_production_package(
+                    record, run_scope=self._run_scope, scope_user=self._scope_user,
+                    workspace_revision=len(record), surface=surface, schemas=self._schemas)
+                if isinstance(graph, Refusal):
+                    if graph.reason == "ADOPTION_NONE_CURRENT":
+                        return []
+                    raise _SupersessionUnavailable
+                guard = supersession_step(
+                    AdoptedPackage(graph.package, graph.resolved_members, self._schemas),
+                    submission_id=submission_id, actor=self._scope_user, at=at,
+                    revision=revision, supersede=supersede)
+                return guard(record, staged)
+            except SupersessionRequired:
+                raise
+            except Exception as exc:
+                raise _SupersessionUnavailable from exc
+
+        return step
 
     def calculate(self) -> dict[str, Any]:
         """Calculate the log this process just read. Appends no act.
@@ -1516,7 +1594,10 @@ class CorrectionRuntimeLike(Protocol):
 
     def choose(self, finding_id: str) -> dict[str, Any]: ...
 
-    def confirm(self, token: str, response: str) -> dict[str, Any]: ...
+    def confirm(
+        self, token: str, response: str, *,
+        revision: int | None = None, supersede: Sequence[str] | None = None,
+    ) -> dict[str, Any]: ...
 
     def cancel(self, token: str) -> dict[str, Any]: ...
 
@@ -1692,10 +1773,18 @@ class _CorrectionRequestHandler(BaseHTTPRequestHandler):
             elif compare_digest(relative, "api/confirm"):
                 token = body.get("token")
                 response = body.get("response")
-                if (set(body) != {"token", "response"} or not isinstance(token, str)
-                        or not token or not isinstance(response, str)):
+                if (set(body) not in ({"token", "response"}, {"token", "response", "revision", "supersede"})
+                        or not isinstance(token, str) or not token or not isinstance(response, str)):
                     raise CorrectionSessionError("correction-request-invalid")
-                result = self.server.runtime.confirm(token, response)
+                if "supersede" not in body:
+                    result = self.server.runtime.confirm(token, response)
+                else:
+                    revision, supersede = body["revision"], body["supersede"]
+                    if (type(revision) is not int or not isinstance(supersede, list)
+                            or not all(isinstance(item, str) and item for item in supersede)):
+                        raise CorrectionSessionError("correction-request-invalid")
+                    result = self.server.runtime.confirm(
+                        token, response, revision=revision, supersede=supersede)
             elif compare_digest(relative, "api/cancel"):
                 token = body.get("token")
                 if set(body) != {"token"} or not isinstance(token, str) or not token:

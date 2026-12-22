@@ -2,14 +2,14 @@
   "build_command": "true",
   "entries": [
     {
-      "bytes": 35789,
+      "bytes": 35170,
       "path": "index.html",
-      "sha256": "0718e3a1ab437ea286c2ed9300f71a67650129a1f57c25b3e6bb4fb739efb480"
+      "sha256": "d301b74e2875664fbd5c4c29ed01155d350f7a1ea0bbc479a4fdc08ac02ed3b8"
     }
   ],
   "entrypoint_html": "index.html",
   "id": "demo.surface.sli-correction",
-  "package_checksum": "08e7fe5ec08d11127b19fa3049c8191076b52cbf595e2372cea1efbc32982e8e",
+  "package_checksum": "555333e9ace7d20a603d95db2dc083eb122cae726a1b7ff240f32622e48f7886",
   "schema": "surface-artifact.v1",
   "version": "v1"
 }
