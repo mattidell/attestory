@@ -706,6 +706,27 @@
               "items": {
                 "$ref": "#/$defs/assumptionItem"
               }
+            },
+            "supersedes": {
+              "description": "The answers a confirmation would supersede, by which side the person keeps. A side is absent when the other side rests on evidence that is not a retractable answer.",
+              "type": "object",
+              "properties": {
+                "keepingShortcut": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/assumptionItem"
+                  }
+                },
+                "keepingChildren": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/assumptionItem"
+                  }
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false

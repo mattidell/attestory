@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from typing import AbstractSet, Any, Sequence
+from typing import TYPE_CHECKING, AbstractSet, Any, Sequence
 
 from packages.kernel.act_log import ActLog, ActLogError, LogContents
 from packages.kernel.contribution import apply_contribution_batch
@@ -17,6 +17,9 @@ from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import apply_act, project
 from packages.tax._projection import advance_projection, project_or_reuse
 from packages.tax.loader import load_f1098_circumstances_bundle
+
+if TYPE_CHECKING:
+    from packages.tax.answer_supersession import SupersessionStep
 
 
 BUNDLE_ID = "tax.us.2025.f1098-successor.vocabulary"
@@ -187,6 +190,7 @@ def record_f1098_statement_answers_durably(
     log: ActLog, registry: Any, *, statement_keys: dict[str, str], answers: dict[str, str],
     submission_id: str, evidence_ids: dict[str, str], actor: str, at: str,
     expected_revision: int, bundle_version: str | None = None,
+    supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     """Admit one initial nine-answer account (and optional relevant timing pair) atomically."""
     _require_provenance(submission_id, actor, at)
@@ -214,6 +218,8 @@ def record_f1098_statement_answers_durably(
                       base_state=state)
         state = current
         ids.append(finding_id)
+    if supersede is not None:
+        staged.extend(supersede(before.acts, staged[len(before.acts):]))
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
                    finding_ids=ids, expected_revision=expected_revision, before_state=before_state)
 
