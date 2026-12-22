@@ -99,10 +99,12 @@ def record_answers_durably(
             if bundle is None:
                 raise ValueError(f"the adopted package declares no fact type {answer.fact_type!r}")
             stage("bundle-adoption", f"{submission_id}.bundle.{index}", {"bundle": bundle})
+        declaration = state.fact_state.fact_types[answer.fact_type]
         stage("assertion", f"{submission_id}.answer.{index}", {"finding": {
             "schema": "finding.v1", "id": f"{submission_id}.finding.{index}",
             "fact_id": fact_id_for(answer.fact_type, tuple(sorted(answer.keys.items()))),
-            "value": answer.value, "basis": "attested", "evidence_ids": [],
+            "value": answer.value, "basis": "elective" if declaration.nature == "elective" else "attested",
+            "evidence_ids": [],
         }})
     step = supersession_step(
         adopted, submission_id=submission_id, actor=actor, at=at, revision=revision, supersede=supersede,
