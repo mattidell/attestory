@@ -266,7 +266,7 @@ def test_line2a_proved_by_box8_above_zero_is_not_asked() -> None:
     for case, amount in (("l2a-125-silent", "125"), ("l2a-two-silent", "40")):
         new = run(case)
         assert "2a" not in new["blocked"] and new["values"][LINE_2A] == amount
-        assert new["values"]["line2a-scope.f1099int-tax-exempt-effective"] == "no"
+        assert new["values"]["line2a-scope.no-f1099int-tax-exempt-resolved"] == "no"
     agreed = run("l2a-125-agreed")
     assert agreed["values"][LINE_2A] == run("l2a-125-silent")["values"][LINE_2A] == "125"
 
@@ -347,7 +347,7 @@ def test_provenance_of_each_effective_answer() -> None:
     base = run("base")["findings"]
     acts = _complete(CASES["base"]())
     for symbol, fact in (("ctc.other-dependent-effective", OD),
-                         ("line2a-scope.f1099int-tax-exempt-effective", INT),
+                         ("line2a-scope.no-f1099int-tax-exempt-resolved", INT),
                          ("f1098-scope.mortgage-statement-effective", SCOPE)):
         expected = _recorded_ids(acts, fact)
         assert len(expected) == 1
@@ -359,7 +359,9 @@ def test_provenance_of_each_effective_answer() -> None:
     expected = _recorded_ids(_complete(CASES["l2a-two-silent"]()), P + "f1099int.box8-tax-exempt-interest")
     assert len(expected) == 2
     assert expected <= _pins(box8, "input")
-    assert _pins(proved["line2a-scope.f1099int-tax-exempt-effective"], "input") == {box8["id"]}
+    proof = proved["line2a-scope.f1099int-box8-proof"]
+    assert _pins(proof, "input") == {box8["id"]}
+    assert _pins(proved["line2a-scope.no-f1099int-tax-exempt-resolved"], "input") == {proof["id"]}
 
     marked = run("ctc-child-silent")["findings"]
     assert _pins(marked["ctc.other-dependent-effective"], "input") == {
@@ -452,7 +454,7 @@ def test_affirmative_mark_with_open_roster_asks_only_completeness(roster: str) -
 def test_rows_on_the_answered_path_are_published() -> None:
     rows = run("base")["rows"]
     for rule in ("form1040-line2a", "form1040-line12e", "ctc-sch8812-line-6", "odc-dependent-present",
-                 "line2a-scope.f1099int-tax-exempt-effective", "ctc.other-dependent-effective",
+                 "line2a-scope.no-f1099int-tax-exempt-resolved", "ctc.other-dependent-effective",
                  "f1098-scope.mortgage-statement-effective", "f1099int.b8-recorded-amount",
                  "odc.other-dependent-marked-rows"):
         assert rows[rule][0] == "published", rule

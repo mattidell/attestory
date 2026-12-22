@@ -36,13 +36,17 @@
               "properties": {
                 "scope": {
                   "enum": [
+                    "additional-deductions",
                     "child-and-earned-income-credits",
                     "direct-ftc",
                     "f1098-statement",
                     "f1099k-statement",
+                    "gambling-winnings",
                     "itemized-deductions",
                     "mortgage-interest",
-                    "student-loan-interest"
+                    "return-level-lines",
+                    "student-loan-interest",
+                    "tax-exempt-interest"
                   ]
                 },
                 "value": {

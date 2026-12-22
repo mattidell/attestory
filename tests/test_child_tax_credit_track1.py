@@ -461,7 +461,7 @@ class ReturnCases(unittest.TestCase):
         _, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={L2931: None}), "l2931-missing")
         row = blocked_by(blocked, "tax.us.2025.rule.form1040-lines28-31")
         row = _expect(row)
-        self.assertIn(L2931, row["missing"])
+        self.assertIn(L2931 + "-resolved", row["missing"])
 
     def test_joint_return_spouse_answer_required_with_a_child(self) -> None:
         # A current "yes" to a related spouse SSN question settles the answer,

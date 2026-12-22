@@ -48,7 +48,7 @@
           "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
           "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
-          "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+          "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
           "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
           "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
           "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes"
@@ -103,7 +103,7 @@
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+            "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -236,7 +236,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+                "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -372,7 +372,7 @@
         "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
         "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
-        "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+        "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
         "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
         "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
         "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes"
@@ -427,7 +427,7 @@
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+          "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
@@ -560,7 +560,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+              "name": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
               "op": "ref"
             },
             "op": "categorical_compare",

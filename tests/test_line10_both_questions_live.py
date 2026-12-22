@@ -193,7 +193,7 @@ def test_empty_start_names_both_closures_in_declaration_order() -> None:
         P + "schedule1-part1-scope.no-sch1-line4-other-gains",
         P + "schedule1-part1-scope.no-sch1-line5-rental",
         P + "schedule1-part1-scope.no-sch1-line6-farm",
-        P + "w2g-scope.no-sch1-other-income-except-w2g",
+        P + "w2g-scope.no-sch1-other-income-except-w2g-resolved",
         P + "schedule1-part1-scope.no-unemployment-repayment",
         P + "schedule1-part1-scope.no-f1099g-box2-state-refund",
         P + "schedule1-part1-scope.no-f1099g-other-payment-classes",

@@ -1,0 +1,68 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.f1099int.b8-recorded-amount"
+    ]
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.line2a-scope.f1099int-box8-proof",
+  "pins": [
+    {
+      "id": "tax.us.2025.f1099int.b8-recorded-amount",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.line2a-scope.f1099int-box8-proof",
+  "requires": [
+    "tax.us.2025.f1099int.b8-recorded-amount"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "op": "compare",
+    "cmp": "gt",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.f1099int.b8-recorded-amount"
+    },
+    "right": 0
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "gt",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1099int.b8-recorded-amount"
+      },
+      "right": 0
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+        "version": "v1"
+      },
+      "value": "no"
+    },
+    "else": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.line2a-scope.no-f1099int-tax-exempt",
+        "version": "v1"
+      },
+      "value": "yes"
+    }
+  },
+  "notes": "Publishes 'no tax-exempt interest' as false only when recorded Form 1099-INT box 8 interest is above zero, and nothing otherwise, so it never proves an absence. The 'yes' branch is unreachable behind the guard; it declares the node's domain for the layered reader."
+}

@@ -293,7 +293,7 @@ class BottomLine(unittest.TestCase):
             acts2 = _finish_v52(acts, f"missing {fact}", withhold=(fact,))
             pubs, blocked = _run_v52(acts2, f"demo.t2.missing.{token}")
             missing = _missing_names(blocked, token)
-            self.assertIn(fact, missing, f"{fact} not named for {token}")
+            self.assertIn(fact if fact == EST else fact + "-resolved", missing, f"{fact} not named for {token}")
 
     def test_senior_and_dependent_cases_reach_bottom_line(self) -> None:
         senior = _income_acts(wages=60000)

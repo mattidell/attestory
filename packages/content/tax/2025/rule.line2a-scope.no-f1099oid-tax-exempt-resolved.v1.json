@@ -1,0 +1,46 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.line2a-scope.no-f1099oid-tax-exempt-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt-resolved",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.line2a-scope.no-f1099oid-tax-exempt",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You received no tax-exempt interest or original issue discount on a Form 1099-OID."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "tax-exempt-interest",
+      "value": "yes"
+    }
+  }
+}

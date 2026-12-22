@@ -9465,12 +9465,6 @@
       "version": "v2"
     },
     {
-      "id": "tax.us.2025.rule.line2a-scope.f1099int-tax-exempt-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.ctc.other-dependent-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -10627,9 +10621,99 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.f1099int-box8-proof",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-amt-form-6251-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-child-income-election-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-credit-using-tax-exempt-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-deduction-using-tax-exempt-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-f1099int-tax-exempt-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-f1099oid-tax-exempt-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-premium-adjustment-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line2a-scope.no-unreported-tax-exempt-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.line38-scope.no-estimated-tax-penalty-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.lines29-31-scope.no-other-refundable-credits-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.qbi.no-qbi-deduction-declared-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1a.no-parts-ii-iv-deductions-declared-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.w2g-scope.no-sch1-other-income-except-w2g-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "20d37ba9a4cce92cee19c393090d689c9daf505e8c284c168487d3b694a47e35",
+  "package_checksum": "4184aaae3b7abb557b3763991d5b30a07441fee47735c0b701088d303ce0635e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
