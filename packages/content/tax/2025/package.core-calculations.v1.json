@@ -574,26 +574,6 @@
       "version": "v12"
     },
     {
-      "id": "tax.us.2025.rule.sli-answer-status-no-employer-educational-assistance-interest",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-non-qualified-loan-component",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-qtp-earnings-used",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-qualified-employer-plan-interest",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-related-person-interest",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.sli-applicability-marker-refusal",
       "version": "v1"
     },
@@ -2619,6 +2599,38 @@
     },
     {
       "id": "tax.us.2025.workspace-posture.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.sli-loan-qualifies",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-inclusion-enrollment-answer",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-inclusion-loan-cost-answer",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-loan-qualifies",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-enrollment-answer",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-loan-cost-answer",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-qualification",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-worksheet-standing",
       "version": "v1"
     }
   ],
@@ -6005,36 +6017,6 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v12"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-employer-educational-assistance-interest",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-non-qualified-loan-component",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-qtp-earnings-used",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-qualified-employer-plan-interest",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-answer-status-no-related-person-interest",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
     },
     {
       "id": "tax.us.2025.rule.sli-applicability-marker-refusal",
@@ -10463,9 +10445,57 @@
       "role": "parameter",
       "schema": "parameter-declaration.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.sli-loan-qualifies",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-inclusion-enrollment-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-enrollment-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-inclusion-loan-cost-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-loan-cost-answer",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-loan-qualifies",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-statement-qualification",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-worksheet-standing",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "f42c34b340b664cb0086bfa9b6fc161b87d45b0f57f8c11fbd03197b192633f2",
+  "package_checksum": "0ca88c3b53c052d38289dc0fb55de5ac315a6d189825056964e9d6420ac17385",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

@@ -45,12 +45,7 @@ EFFECTIVE_RULE_FILES = (
     "rule.sli-scope.not-claimed-as-dependent-effective.v1.json",
 )
 
-ANSWER_STATUS_RULE_FILES = (
-    "rule.sli-answer-status-no-related-person-interest.json",
-    "rule.sli-answer-status-no-qualified-employer-plan-interest.json",
-    "rule.sli-answer-status-no-employer-educational-assistance-interest.json",
-    "rule.sli-answer-status-no-qtp-earnings-used.json",
-)
+QUALIFICATION_RULE_FILES = ("rule.sli-statement-qualification.json",)
 
 UNIVERSAL_FILER = [
     "tax.us.2025.sli-scope.no-form-2555",
@@ -63,7 +58,7 @@ UNIVERSAL_STATEMENT = [
     "tax.us.2025.f1098e.no-employer-educational-assistance-interest",
     "tax.us.2025.f1098e.no-qtp-earnings-used",
 ]
-COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
+COMBINED_STANDING = "tax.us.2025.sli.worksheet-standing"
 SCHED1_ABSENCE_TOKENS = [
     "11-educator", "12-business-expenses", "13-hsa", "14-moving",
     "15-deductible-se", "16-se-retirement", "17-se-health", "18-penalty",
@@ -228,7 +223,7 @@ def _sli_statement_witnesses(
     index: int = 0,
     overrides: dict[str, str] | None = None,
 ) -> list[SourceFact]:
-    """Per-statement Form 1098-E answers joined by rule.sli-answer-status-*."""
+    """Per-statement Form 1098-E answers joined by the statement qualification rule."""
     answers = overrides or {}
     keys = (("lender", f"demo.sch1.lender.{index}"), ("statement", f"demo.sch1.stmt.{index}"), ("tax-year", "2025"))
     key = f"lender=demo.sch1.lender.{index},statement=demo.sch1.stmt.{index},tax-year=2025"
@@ -253,7 +248,7 @@ class Fixture(unittest.TestCase):
     line26_rule: dict[str, Any]
     attachment_rule: dict[str, Any]
     effective_rules: list[dict[str, Any]]
-    answer_status_rules: list[dict[str, Any]]
+    qualification_rules: list[dict[str, Any]]
     combined_standing_rule: dict[str, Any]
     f1098e_fact_types: list[Any]
     parameters: dict[str, Any]
@@ -270,9 +265,10 @@ class Fixture(unittest.TestCase):
         cls.line26_rule = load_content(LINE26_RULE_FILE)
         cls.attachment_rule = load_content(ATTACHMENT_V6_FILE)
         cls.effective_rules = [load_content(name) for name in EFFECTIVE_RULE_FILES]
-        cls.answer_status_rules = [load_content(name) for name in ANSWER_STATUS_RULE_FILES]
+        cls.qualification_rules = [load_content(name) for name in QUALIFICATION_RULE_FILES]
         cls.combined_standing_rule = _combined_standing_fixture_rule("none")
-        cls.f1098e_fact_types = list(load_content("f1098e.bundle.json")["fact_types"])
+        cls.f1098e_fact_types = [fact for bundle in ("f1098e", "sli-worksheet-inputs", "sli-scope")
+                                  for fact in load_content(f"{bundle}.bundle.json")["fact_types"]]
         for rule in (
             cls.sli_rule,
             cls.sli_subtotal_rule,
@@ -280,7 +276,7 @@ class Fixture(unittest.TestCase):
             cls.line26_rule,
             cls.attachment_rule,
             *cls.effective_rules,
-            *cls.answer_status_rules,
+            *cls.qualification_rules,
             cls.combined_standing_rule,
         ):
             cls.schemas.validate_declared(rule)
@@ -357,7 +353,7 @@ class Line26CompositionCases(Fixture):
                 self.sli_subtotal_rule,
                 self.line26_rule,
                 *self.effective_rules,
-                *self.answer_status_rules,
+                *self.qualification_rules,
                 self.combined_standing_rule,
             ],
             parameters=self.parameters,
@@ -503,7 +499,7 @@ class AttachmentTriggerCases(Fixture):
                 self.ug_subtotal_rule,
                 self.attachment_rule,
                 *self.effective_rules,
-                *self.answer_status_rules,
+                *self.qualification_rules,
                 self.combined_standing_rule,
             ],
             parameters=self.parameters,

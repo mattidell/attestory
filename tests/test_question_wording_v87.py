@@ -207,6 +207,8 @@ def test_sli_dependent_question_display_conditions_on_core_v1(
         acts = _set_fact(acts, SLI_DEPENDENT_FACT, "yes", "explicit-yes")
         withhold = (STD_DEPENDENT_FACT,)
     elif case == "explicit-claimed":
+        # A "no" on the standard deduction question would prove the opposite.
+        acts = _set_fact(acts, STD_DEPENDENT_FACT, "yes", "can-be-claimed")
         acts = _set_fact(acts, SLI_DEPENDENT_FACT, "no", "explicit-no")
 
     model = _run_sli(acts, case, tmp_path, withhold=withhold)

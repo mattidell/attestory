@@ -1,0 +1,103 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.sli-statement-enrollment-answer",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098e.box1-student-loan-interest",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.sli.statement-inclusion-count"
+  ],
+  "pins": [],
+  "when": {
+    "op": "compare",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.sli.statement-inclusion-count"
+    },
+    "cmp": "gt",
+    "right": 0
+  },
+  "publishes": "tax.us.2025.sli.statement-enrollment-answer",
+  "blocked": {
+    "code": "DEPENDENCY_INVALID",
+    "missing": []
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.sli.statement-inclusion-count"
+      },
+      "cmp": "eq",
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "collect_categorical_all_equal",
+        "name": "tax.us.2025.sli.inclusion-enrollment-answer",
+        "value": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.inclusion-enrollment-answer",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      "then": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.sli.statement-enrollment-answer",
+          "version": "v1"
+        },
+        "value": "yes"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.sli.inclusion-enrollment-answer",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.sli.inclusion-enrollment-answer",
+              "version": "v1"
+            },
+            "value": "no"
+          }
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-enrollment-answer",
+            "version": "v1"
+          },
+          "value": "no"
+        },
+        "else": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-enrollment-answer",
+            "version": "v1"
+          },
+          "value": "cannot-tell"
+        }
+      }
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID"
+    }
+  }
+}

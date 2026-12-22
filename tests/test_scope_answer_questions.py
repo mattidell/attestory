@@ -355,7 +355,7 @@ ABSENCE_WORDS = ("no ", "not ", "none", "absent", "without", "neither")
 
 
 def _literals(package: dict[str, Any], corpus: dict[tuple[str, str], dict[str, Any]], fact: str) -> set[str]:
-    """Every literal a reading rule compares the fact with (``eq``/``ne``), over the package's rule members."""
+    """Comparison literals and qualifying shortcut values on the package’s rule members."""
     found: set[str] = set()
 
     def walk(node: Any) -> None:
@@ -374,6 +374,9 @@ def _literals(package: dict[str, Any], corpus: dict[tuple[str, str], dict[str, A
         body = corpus[(pin["id"], pin["version"])]
         if str(body.get("schema", "")).startswith("rule-artifact."):
             walk(body)
+            shortcut = body.get("layered", {}).get("node", {})
+            if shortcut.get("fact_type", {}).get("id") == P + fact:
+                found.update(shortcut["qualifies"])
     return found
 
 

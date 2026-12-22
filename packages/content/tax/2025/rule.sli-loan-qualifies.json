@@ -1,0 +1,147 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.sli-loan-qualifies",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098e.box1-student-loan-interest",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.sli.loan-qualifies-effective",
+  "blocked": {
+    "code": "DEPENDENCY_INVALID",
+    "missing": []
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.sli.loan-qualifies",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "The interest on this statement qualifies. The expenses fall in a reasonable period before or after the loan. The school costs stand in for qualified higher education expenses, and no reduction is applied for scholarships or other tax-free assistance. The schooling was for the taxpayer, a spouse, or a dependent when the loan was incurred. The named borrowing is indebtedness the taxpayer incurred. Box 1 holds no loan the person did not record, so the whole box 1 is this loan's interest."
+    },
+    "combine": "all",
+    "children": [
+      {
+        "fact_type": {
+          "id": "tax.us.2025.f1098e.no-related-person-interest",
+          "version": "v1"
+        },
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "None of the interest was paid on a loan from a relative or other related person."
+      },
+      {
+        "fact_type": {
+          "id": "tax.us.2025.f1098e.no-qualified-employer-plan-interest",
+          "version": "v1"
+        },
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "None of the interest was paid on a loan from a qualified employer plan."
+      },
+      {
+        "fact_type": {
+          "id": "tax.us.2025.f1098e.no-non-qualified-loan-component",
+          "version": "v1"
+        },
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "Box 1 includes only qualified student loan interest."
+      },
+      {
+        "fact_type": {
+          "id": "tax.us.2025.f1098e.no-employer-educational-assistance-interest",
+          "version": "v1"
+        },
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "No employer educational assistance paid this interest."
+      },
+      {
+        "fact_type": {
+          "id": "tax.us.2025.f1098e.no-qtp-earnings-used",
+          "version": "v1"
+        },
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "No tax-free earnings from a qualified tuition program paid this interest."
+      },
+      {
+        "symbol": "tax.us.2025.sli.statement-enrollment-answer",
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "The enrollment answer is yes for the named borrowing, for the schooling it paid for."
+      },
+      {
+        "symbol": "tax.us.2025.sli.statement-loan-cost-answer",
+        "qualifies": [
+          "yes"
+        ],
+        "fails": [
+          "no"
+        ],
+        "description": "The loan-cost answer is yes for the named borrowing."
+      }
+    ],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "student-loan-interest",
+      "value": "yes"
+    },
+    "left_with_person": [
+      "The institution is an eligible educational institution.",
+      "The enrollment meets that institution's half-time standard.",
+      "The program leads to a recognized educational credential.",
+      "The cost of attendance is the figure that institution determines.",
+      "Which borrowing is in this form's box 1, when no current loan link names one."
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.form1040.sli-worksheet",
+      "version": "v1"
+    }
+  ]
+}

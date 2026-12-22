@@ -1,7 +1,7 @@
 """Track 11: execute admitted declaration variants over Track 10 sources.
 
 Each rewritten declaration is admitted again and read on the reader slice.
-The consumer-first case, where the forward and reference runners disagree,
+The consumer-first case now waits for the optional producer and
 is compared with the coordinator in
 ``tests/test_sli_track11_declaration_witness.py``.
 """
@@ -145,15 +145,10 @@ class Track11CollectionDeclarations(unittest.TestCase):
                 and pin["id"] in expected_finance
             }
             self.assertEqual(produced_subjects, expected_finance)
-            missing_refs = {missing for row in blocked for missing in row.get("missing", [])}
-            if label == "track11-consumer-first":
-                self.assertTrue(blocked)
-                self.assertEqual(missing_refs, {FINANCE_RESULT})
-                self.assertNotEqual(forward, reference)
-            else:
-                self.assertFalse(blocked)
-                self.assertEqual(forward, reference)
-                self._assert_complete_subject_pins(saved, consumer_outputs, finance_outputs)
+            # Even without requires, the optional collection waits for its producer.
+            self.assertFalse(blocked)
+            self.assertEqual(forward, reference)
+            self._assert_complete_subject_pins(saved, consumer_outputs, finance_outputs)
             observed.append((label, expected_finance, produced_subjects,
                              {row["id"] for row in consumer_outputs}))
 

@@ -11,15 +11,15 @@ from packages.derivation.runner import RunResult
 from packages.kernel.facts import fact_id_for
 from tests import core_v1
 from tests.helpers.rule_slice import Corpus, RuleSlice, SliceRun, SliceSpec, prepare_slice, run_slice, subject_publications
-from tests.helpers.sli_recording import ANSWER_TAILS, Return
+from tests.helpers.sli_recording import Return
 from tests.helpers.view_model import build_view_model
 
 LINE21 = "tax.us.2025.schedule1.line21-sli-deduction"
 WORKSHEET = "tax.us.2025.rule.sli-worksheet"
 STANDING = "tax.us.2025.sli.statement-line21-standing"
 STANDING_RULE = "tax.us.2025.rule.sli-statement-line21-standing"
-STATUS = {tail: f"tax.us.2025.sli.answer-status.{tail}" for tail in ANSWER_TAILS}
-STATUS_RULE = {tail: f"tax.us.2025.rule.sli-answer-status-{tail}" for tail in ANSWER_TAILS}
+QUALIFICATION = "tax.us.2025.sli.statement-qualification"
+QUALIFICATION_RULE = "tax.us.2025.rule.sli-statement-qualification"
 WORKSHEET_FILE = "rule.sli-worksheet.json"
 COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
 COMBINED_STANDING_FILE = "rule.sli-statement-combined-standing.json"

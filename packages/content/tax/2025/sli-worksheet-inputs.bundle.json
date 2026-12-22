@@ -2,233 +2,8 @@
   "schema": "bundle.v1",
   "id": "tax.us.2025.sli-worksheet-inputs",
   "version": "v1",
-  "label": "Derived per-statement inputs of the 2025 Student Loan Interest Deduction Worksheet: the five yes/no answer statuses and the support-chain standing, with line 21's sentence for each reason",
+  "label": "Student loan interest qualification and worksheet standing for each Form 1098-E",
   "fact_types": [
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.sli.answer-status.no-related-person-interest",
-      "version": "v1",
-      "title": "Derived, per Form 1098-E statement: the statement's current answer to tax.us.2025.f1098e.no-related-person-interest, read by the worksheet with per-statement coverage. Published only when the statement carries that answer; a statement without one has no status, never a no. The no value's description is the sentence Schedule 1 line 21 shows for that statement",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "lender",
-          "kind": "entity",
-          "entity_kind": "tax.us.student-loan-lender"
-        },
-        {
-          "name": "statement",
-          "kind": "entity",
-          "entity_kind": "tax.us.1098e-statement"
-        },
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "type": "string",
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "oneOf": [
-          {
-            "const": "yes"
-          },
-          {
-            "const": "no",
-            "description": "You answered that some of this interest is on a loan from a relative or other related person. The deduction is not worked out here when that is so. If that answer is wrong, change it."
-          }
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      }
-    },
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.sli.answer-status.no-qualified-employer-plan-interest",
-      "version": "v1",
-      "title": "Derived, per Form 1098-E statement: the statement's current answer to tax.us.2025.f1098e.no-qualified-employer-plan-interest, read by the worksheet with per-statement coverage. Published only when the statement carries that answer; a statement without one has no status, never a no. The no value's description is the sentence Schedule 1 line 21 shows for that statement",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "lender",
-          "kind": "entity",
-          "entity_kind": "tax.us.student-loan-lender"
-        },
-        {
-          "name": "statement",
-          "kind": "entity",
-          "entity_kind": "tax.us.1098e-statement"
-        },
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "type": "string",
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "oneOf": [
-          {
-            "const": "yes"
-          },
-          {
-            "const": "no",
-            "description": "You answered that some of this interest is on a loan from a qualified employer plan. The deduction is not worked out here when that is so. If that answer is wrong, change it."
-          }
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      }
-    },
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.sli.answer-status.no-non-qualified-loan-component",
-      "version": "v1",
-      "title": "Derived, per Form 1098-E statement: the statement's current answer to tax.us.2025.f1098e.no-non-qualified-loan-component, read by the worksheet with per-statement coverage. Published only when the statement carries that answer; a statement without one has no status, never a no. The no value's description is the sentence Schedule 1 line 21 shows for that statement",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "lender",
-          "kind": "entity",
-          "entity_kind": "tax.us.student-loan-lender"
-        },
-        {
-          "name": "statement",
-          "kind": "entity",
-          "entity_kind": "tax.us.1098e-statement"
-        },
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "type": "string",
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "oneOf": [
-          {
-            "const": "yes"
-          },
-          {
-            "const": "no",
-            "description": "You answered that some of this interest comes from a loan that is not a qualified student loan. The deduction is not worked out here when that is so. If that answer is wrong, change it."
-          }
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      }
-    },
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.sli.answer-status.no-employer-educational-assistance-interest",
-      "version": "v1",
-      "title": "Derived, per Form 1098-E statement: the statement's current answer to tax.us.2025.f1098e.no-employer-educational-assistance-interest, read by the worksheet with per-statement coverage. Published only when the statement carries that answer; a statement without one has no status, never a no. The no value's description is the sentence Schedule 1 line 21 shows for that statement",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "lender",
-          "kind": "entity",
-          "entity_kind": "tax.us.student-loan-lender"
-        },
-        {
-          "name": "statement",
-          "kind": "entity",
-          "entity_kind": "tax.us.1098e-statement"
-        },
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "type": "string",
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "oneOf": [
-          {
-            "const": "yes"
-          },
-          {
-            "const": "no",
-            "description": "You answered that an employer paid some of this interest under an educational assistance program. The deduction is not worked out here when that is so. If that answer is wrong, change it."
-          }
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      }
-    },
-    {
-      "schema": "fact-type.v1",
-      "id": "tax.us.2025.sli.answer-status.no-qtp-earnings-used",
-      "version": "v1",
-      "title": "Derived, per Form 1098-E statement: the statement's current answer to tax.us.2025.f1098e.no-qtp-earnings-used, read by the worksheet with per-statement coverage. Published only when the statement carries that answer; a statement without one has no status, never a no. The no value's description is the sentence Schedule 1 line 21 shows for that statement",
-      "nature": "determinable",
-      "identity_keys": [
-        {
-          "name": "lender",
-          "kind": "entity",
-          "entity_kind": "tax.us.student-loan-lender"
-        },
-        {
-          "name": "statement",
-          "kind": "entity",
-          "entity_kind": "tax.us.1098e-statement"
-        },
-        {
-          "name": "tax-year",
-          "kind": "literal",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "value_schema": {
-        "type": "string",
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "oneOf": [
-          {
-            "const": "yes"
-          },
-          {
-            "const": "no",
-            "description": "You answered that earnings from a qualified tuition program (a 529 plan) paid some of this interest. The deduction is not worked out here when that is so. If that answer is wrong, change it."
-          }
-        ]
-      },
-      "supersession": {
-        "policy": "free"
-      }
-    },
     {
       "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.statement-line21-standing",
@@ -348,6 +123,281 @@
             "const": "old-and-new-sli-inputs-both-present",
             "description": "This return records the older answer about a non-qualified loan component together with links between statements and loans, and this statement has one of them. The two cannot be used together, even when they agree. Remove that older answer or remove the loan links; keep the other four yes/no answers."
           }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.loan-qualifies",
+      "version": "v1",
+      "title": "All interest on this Form 1098-E is on qualified student loans",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.loan-qualifies-effective",
+      "version": "v1",
+      "title": "Qualification of the loans reported on this Form 1098-E",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.statement-qualification",
+      "version": "v1",
+      "title": "Does the statement pass the worksheet\u2019s remaining qualification checks?",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ],
+        "oneOf": [
+          {
+            "const": "yes"
+          },
+          {
+            "const": "no",
+            "description": "An answer rules out the deduction. Check whether the loan came from a related person or an employer plan, or whether employer assistance or tax-free tuition plan earnings paid the interest."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.inclusion-enrollment-answer",
+      "version": "v1",
+      "title": "Current enrollment answer for the included borrowing",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        },
+        {
+          "name": "borrowing",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-borrowing-reference"
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no",
+          "cannot-tell"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.statement-enrollment-answer",
+      "version": "v1",
+      "title": "Current enrollment answer for the borrowing on this statement",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no",
+          "cannot-tell"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.inclusion-loan-cost-answer",
+      "version": "v1",
+      "title": "Current loan-cost answer for the included borrowing",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        },
+        {
+          "name": "borrowing",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-borrowing-reference"
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no",
+          "cannot-tell"
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.sli.statement-loan-cost-answer",
+      "version": "v1",
+      "title": "Current loan-cost answer for the borrowing on this statement",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "lender",
+          "kind": "entity",
+          "entity_kind": "tax.us.student-loan-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098e-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no",
+          "cannot-tell"
         ]
       },
       "supersession": {

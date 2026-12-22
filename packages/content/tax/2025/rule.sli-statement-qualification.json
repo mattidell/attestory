@@ -1,0 +1,185 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.sli-statement-qualification",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098e.box1-student-loan-interest",
+    "version": "v1"
+  },
+  "requires": [],
+  "pins": [],
+  "when": true,
+  "publishes": "tax.us.2025.sli.statement-qualification",
+  "blocked": {
+    "code": "DEPENDENCY_INVALID",
+    "missing": []
+  },
+  "joined": {
+    "id": "tax.us.2025.sli.loan-qualifies-effective",
+    "version": "v1"
+  },
+  "direction": "joined_contains_subject",
+  "notes": "Use the resolved answer whenever available. A conflicting shortcut cannot fall through. With defaults off, older records supply the four common answers here and the fifth answer or loan chain through combined standing. A rejection already named by combined standing needs no additional exclusion here. The worksheet requires both checks.",
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "left": {
+        "op": "link_count",
+        "links": "tax.us.2025.sli.loan-qualifies-effective"
+      },
+      "cmp": "eq",
+      "right": 1
+    },
+    "then": {
+      "op": "choose",
+      "when": {
+        "op": "collect_categorical_all_equal",
+        "name": "tax.us.2025.sli.loan-qualifies-effective",
+        "value": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.loan-qualifies-effective",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      "then": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.sli.statement-qualification",
+          "version": "v1"
+        },
+        "value": "yes"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "collect_categorical_all_equal",
+          "name": "tax.us.2025.sli.statement-combined-standing",
+          "value": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.sli.statement-combined-standing",
+              "version": "v1"
+            },
+            "value": "none"
+          }
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-qualification",
+            "version": "v1"
+          },
+          "value": "no"
+        },
+        "else": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-qualification",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      }
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "compare",
+        "left": {
+          "op": "shared_key_count",
+          "fact_type": "tax.us.2025.sli.loan-qualifies",
+          "key": "statement"
+        },
+        "cmp": "gt",
+        "right": 0
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_INVALID"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "all",
+          "args": [
+            {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.f1098e.no-related-person-interest",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.f1098e.no-related-person-interest",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.f1098e.no-qualified-employer-plan-interest",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.f1098e.no-qualified-employer-plan-interest",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.f1098e.no-employer-educational-assistance-interest",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.f1098e.no-employer-educational-assistance-interest",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.f1098e.no-qtp-earnings-used",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.f1098e.no-qtp-earnings-used",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            }
+          ]
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-qualification",
+            "version": "v1"
+          },
+          "value": "yes"
+        },
+        "else": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-qualification",
+            "version": "v1"
+          },
+          "value": "no"
+        }
+      }
+    }
+  },
+  "wording": "Check the loan and interest answers for this statement. Some answers are missing or disagree."
+}
