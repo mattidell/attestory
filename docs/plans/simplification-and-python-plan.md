@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. Stage 2B is in progress: Wave 2B-1 is complete (#439, #440, #441, #442, #443, #444). Wave 2B-2 is complete (#446, #447, #448, #449, #450, #451). Waves 2B-3 and 2B-4 remain. Stage 3 follows 2B.
+**Status:** Owner-approved direction; Stages 1, 2A, 4, 5, 6 and 7 done. Stage 2B is in progress: Wave 2B-1 is complete (#439, #440, #441, #442, #443, #444). Wave 2B-2 is complete (#446, #447, #448, #449, #450, #451). Wave 2B-3 is complete (#453, #454, #455, #456). Wave 2B-4 remains. Stage 3 follows 2B.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -162,7 +162,7 @@ flowchart TD
 | **5** | `[x]` Done | Replace `mock.patch` on hot internals with explicit seams | 2–4 days | Less brittle tests; removes #1 blocker to `mypyc` |
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
 | **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI at 5,534 worker-s (−61%), with a 15.4 min median wait on 2 standard runners against the 10-min target, then moved back to 4 runners for the shorter wait (owner decision, 2026-12-20); a measured lesson for each technique (`docs/specs/performance.md`) |
-| **2B** | `[ ]` In progress (Wave 2B-1 complete: #439 2B-1a, #440 2B-1b, #441 2B-1d, #442 2B-1c, #443 2B-1e, #444 2B-1f; Wave 2B-2 complete: #446 2B-2a, #447 2B-2b, #448 2B-2c, #449 2B-2d, #450 2B-2e, #451 2B-2f) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 27 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
+| **2B** | `[ ]` In progress (Wave 2B-1 complete: #439 2B-1a, #440 2B-1b, #441 2B-1d, #442 2B-1c, #443 2B-1e, #444 2B-1f; Wave 2B-2 complete: #446 2B-2a, #447 2B-2b, #448 2B-2c, #449 2B-2d, #450 2B-2e, #451 2B-2f; Wave 2B-3 complete: #453 2B-3a, #454 2B-3c, #455 2B-3b, #456 2B-3d) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 27 PRs | Replaces forced interrogation with inspectable, overridable pinned assumptions on the fast, typed codebase |
 | **3** | `[ ]` Deferred (post-2B) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
@@ -662,6 +662,37 @@ Content PRs (3a, 3c) keep every rule's `basis` and every presentation reader wor
 - **Out of scope:** code.
 - **Verify:** `git diff --check`; envelope scan; `pytest tests/test_ci_gate.py`.
 - **Done:** every 2B-3 PR is recorded, and the weights match the first `main` run after 3d.
+
+**Wave 2B-3 outcome (2026-12-21).** The four PRs merged: 2B-3a #453, 2B-3c #454, 2B-3b #455, 2B-3d #456. The ledgers are `docs/archive/stage-2b/3a-sli.md`, `3b-sli.md`, `3c-mortgage.md`, `3d-mortgage.md` and `wave-2b-3.md`. Student loan interest and mortgage now resolve on layered rules, and both topics explain themselves from the assumption tree. Full local suite at 2B-3d: 6,079 passed, 28 skipped. CI after 2B-3d is [main run 50990097137](https://github.com/mattidell/attestory/actions/runs/50990097137) at `9487111ed`: 6,107 tests, 5,366 worker-s, 1,408 s summed shard session, 5,174 s user CPU; shard jobs 6.6, 5.7, 6.0 and 8.2 min (shards 0–3) on the 2B-2 weights. Weights re-imported from this run are in `tools/ci-node-durations.json` (matched 6107 / missing 0 / stale 0).
+
+The walk, by topic:
+
+| State | Student loan interest | Mortgage |
+| --- | --- | --- |
+| Defaults on, the line computed and the assumptions visible | `tests/test_sli_layered_view_model.py::Walk::test_defaults_on_computes_the_line_and_shows_what_was_assumed` | `tests/test_mortgage_layered_view_model.py::Walk::test_defaults_on_computes_the_line_and_shows_what_was_assumed` |
+| One child overridden | `tests/test_sli_layered_view_model.py::Walk::test_one_child_answered_no_fails_the_node_and_keeps_the_others_assumed` | `tests/test_mortgage_layered_view_model.py::Walk::test_one_statement_answered_no_overrides_only_that_default` |
+| A child unresolved | `tests/test_sli_layered_view_model.py::Walk::test_an_unresolved_child_is_named_and_counts_nothing` | `tests/test_mortgage_layered_view_model.py::Walk::test_an_uncertain_answer_is_shown_as_said_and_withholds_the_line` |
+| The shortcut answered | `tests/test_sli_layered_view_model.py::Walk::test_the_shortcut_answer_is_shown_as_said` | `tests/test_mortgage_layered_view_model.py::Walk::test_the_borrowing_answer_is_shown_as_said` |
+| An answer against the shortcut, saved only after confirmation | `tests/test_sli_layered_view_model.py::ConfirmInTheCorrectionSession::test_an_answer_against_the_shortcut_is_saved_only_after_confirmation` | `tests/test_mortgage_layered_live.py::test_mortgage_recorders_confirm_supersession_and_keep_run_conflict_free` |
+| The shortcut against a child already on record, shown as a conflict | `tests/test_sli_layered_view_model.py::Walk::test_a_shortcut_against_a_recorded_child_shows_both_sides` | `tests/test_mortgage_layered_view_model.py::Walk::test_a_borrowing_answer_against_a_statement_answer_shows_both_sides` |
+
+Where the plan was wrong:
+- 2B-3c said the ten local and shared count helpers stay where they are the child's source. Layered `combine: same` reads the shared and local fact types directly, so those ten helpers retired.
+- 2B-3d asked the mortgage walk to include an unresolved child. Mortgage lists `cannot-tell` with the `fails` values, so that answer is shown as said and withholds line 8a.
+
+**Provisional decisions rolled from Wave 2B-3** (for post-2B owner review):
+- **2B-3a.** One inclusion-level categorical result per borrowing question before checking statement coverage. Both complete legacy paths stay with defaults off; the worksheet's remaining exclusions and standing stay separate from the older explanation account. Keyed producers settle before optional categorical collections are read. Durable saves and their review entry points use the existing supersession callback. The four proof-backed scope questions have no standing default. A shortcut settles an unresolved enrollment or cost child; it cannot supply a missing financing relationship or cure a disputed link. Each legacy worksheet path keeps its block code; a standing refusal uses `DEPENDENCY_INVALID`; a remaining exclusion on an otherwise supported statement uses `SLI_UNIVERSAL_COMPONENT_VIOLATION`. The review API accepts the preview step. A missing qualification has one prompt per statement; the tree carries the individual children.
+- **2B-3c.** With `mortgage-interest` on, an unanswered mortgage is taken as: you owe it, no one else does, it is the original loan, and no credit certificate was received. With that posture on and a closed, empty Form 1098 family, "no Form 1098 was received" is taken as given. "I can't tell" stays a published answer to the five questions, so it conflicts with a definite answer at the other level. An open family is reported as `SOURCE_SET_UNCLOSED`, not as an invalid child. The save guard also covers the Form 1098 review entry points.
+- **2B-3b.** The row no longer shows "older yes stands in for" sentences, "recorded, not used" lines or answer history. A statement counted through its loan record states what the qualification node's declaration takes as given. A `DEPENDENCY_ABSENT` tree node reads "not answered" on the page. The guard is skipped only when the workspace has no adopted package. Loans on one statement that share a name are told apart by what they financed, else by number. The correction page locks its controls, Cancel included, while a confirmation is in flight.
+- **2B-3d.** The line 8a limits live in the `qualified` reason description, and for a linked borrowing also in `left_with_person` on the proceeds-use node. A denied, unresolved or withdrawn link no longer calls out a disagreement between the statement answer and the borrowing answer. "Used / not used in line 8a" is dropped for effective answers. Earlier mortgage block versions are no longer read. Answer labels on the single-statement account come from the workspace's recorded fact types. Assumption-tree subjects still show recorded identifiers, not names. The harness copy of the page has no assumption tree, so it no longer shows mortgage conflicts.
+
+**Open items carried from Wave 2B-3.**
+- Assumption-tree subjects show recorded identifiers, not names; the statement cards carry the names.
+- The page does not render `conflict.supersedes`.
+- The dead `F1098_SCOPE_CONTRADICTION` branch on line 12e is left to 2B-4g.
+- From 2B-2c: Wave 2B-3 did not settle whether a non-empty family's exact sums or "all" proofs count as explicit evidence against a shortcut. No 2B-3 layered rule reads such a helper. The mortgage scope helper `statement-recorded` counts recorded Form 1098 statements; a non-empty count is recorded-document evidence and conflicts with an explicit "no statement". Exact sums and "all" proofs stay open for 2B-4, especially 2B-4e.
+- From 2B-1, still open: dead old-core paths in `tools/recorded_replay.py`; the broken `track0()` loader; five dormant generators; historical sale-page pins.
+- Glossary and invariants still describe standing assumptions as planned (2B-4Z).
 
 #### Wave 2B-4 — Whole-return rollout and docs
 
