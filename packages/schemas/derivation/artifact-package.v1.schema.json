@@ -591,6 +591,74 @@
           "symbol": {
             "minLength": 1,
             "type": "string"
+          },
+          "when_recorded": {
+            "type": "object",
+            "description": "While a finding of one of these fact types, or one of these answers, is current, the default takes the other parameter's value, or none when no parameter is named.",
+            "properties": {
+              "fact_types": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "parameter": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "^v[0-9]+$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "answers": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_type": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "fact_type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "fact_types"
+                ]
+              },
+              {
+                "required": [
+                  "answers"
+                ]
+              }
+            ]
           }
         },
         "required": [

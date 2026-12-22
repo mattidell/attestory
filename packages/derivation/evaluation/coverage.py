@@ -225,7 +225,7 @@ def _require_paired(expr: RequirePairedExpr, env: Environment, access: AccessLog
         access.require_paired_findings.update(coverage.bad)
         raise EvalBlocked(BLOCK_INVALID, sorted(set(coverage.bad)))
     access.require_paired_findings.update(coverage.examined)
-    if coverage.uncovered:
+    if coverage.uncovered and not (env.paired_default is not None and env.paired_default(withholding)):
         raise EvalBlocked(BLOCK_ABSENT, [withholding])
     return True
 

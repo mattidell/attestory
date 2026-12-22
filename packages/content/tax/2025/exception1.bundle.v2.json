@@ -27,6 +27,12 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
       }
     },
     {
@@ -52,6 +58,12 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
       }
     },
     {
@@ -77,6 +89,12 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
       }
     },
     {
@@ -102,6 +120,12 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
       }
     },
     {

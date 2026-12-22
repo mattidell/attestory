@@ -110,6 +110,16 @@ def check_input_bindings(ctx: ValidationContext) -> None:
                             package_id, "", "BINDING_STANDING_DEFAULT_REFUSED",
                             f"optional_default binding {binding['symbol']!r} cannot gate {refusal} ({ft_pin['id']})",
                         ))
+        if (recorded := binding.get("when_recorded")) is not None:
+            if "posture_scope" not in binding:
+                issues.append(MemberIssue(package_id, "", "BINDING_WHEN_RECORDED_INVALID",
+                                          f"binding {binding['symbol']!r} declares when_recorded without posture_scope"))
+            if other := recorded.get("parameter"):
+                allowed = fact_types_by_key.get(ft_key, {}).get("value_schema", {}).get("enum", [])
+                value = parameter_values.get(_corpus_key(other["id"], other["version"]))
+                if _corpus_key(other["id"], other["version"]) not in parameter_keys or value not in allowed:
+                    issues.append(MemberIssue(package_id, "", "BINDING_WHEN_RECORDED_INVALID",
+                                              f"binding {binding['symbol']!r} other default is not an admitted value"))
         if binding["mode"] == "optional_default":
             # Track 5c Round 2 (Defect 4): resolve the exact pinned
             # (id, version), the same key `ft_key` above already computed --

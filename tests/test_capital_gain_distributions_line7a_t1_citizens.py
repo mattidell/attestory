@@ -174,14 +174,15 @@ class PositiveInstances(TrackOneRegistry):
 
 
 class ExceptionOneComponents(TrackOneRegistry):
-    def test_four_components_have_yes_no_domain_no_default_free_supersession(self) -> None:
+    def test_four_components_have_yes_no_domain_posture_gated_default_free_supersession(self) -> None:
         bundle = load_citizen("exception1.bundle.json")
         by_id = {ft["id"]: ft for ft in bundle["fact_types"]}
         for fact_id in COMPONENT_IDS:
             with self.subTest(fact_id=fact_id):
                 ft = by_id[fact_id]
                 self.assertEqual(ft["value_schema"], {"enum": ["yes", "no"]})
-                self.assertNotIn("optional_default", ft)
+                # Gated by the capital-gains posture on its binding (Stage 2B).
+                self.assertIn("optional_default", ft)
                 self.assertEqual(ft["supersession"], {"policy": "free"})
                 self.assertEqual(ft["identity_keys"], [
                     {"name": "tax-year", "kind": "literal", "values": ["2025"]}

@@ -208,7 +208,7 @@ def _optional_default(
     param_val = None if param is None else param.get("values")
     if param_val is None:
         return None
-    from packages.derivation.runner_parts.pins import build_declared_default_finding
+    from packages.derivation.runner_parts.pins import build_declared_default_finding, effective_default
 
     raw_scope = binding.get("posture_scope")
     posture_scope = raw_scope if isinstance(raw_scope, str) else None
@@ -220,10 +220,11 @@ def _optional_default(
         param_version=param_version,
         param_val=param_val,
         posture_scope=posture_scope,
+        when_recorded=binding.get("when_recorded"),
     )
     if finding is None:
         return None
-    return param_val, (finding["id"], "v1", "input", "declared_default"), finding
+    return effective_default(param_val, finding), (finding["id"], "v1", "input", "declared_default"), finding
 
 
 def _declared_link_operator_names(
@@ -912,6 +913,7 @@ def evaluate_subject_scoped_rule(
                 },
             },
             paired_sources=run.paired_sources(),
+            paired_default=run.paired_default,
             categorical_domain_versions=run.categorical_domain_versions,
         )
         access = AccessLog()

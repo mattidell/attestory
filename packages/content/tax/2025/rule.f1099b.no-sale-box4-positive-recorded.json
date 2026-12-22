@@ -1,0 +1,40 @@
+{
+  "schema": "rule-artifact.v1",
+  "version": "v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "pins": [],
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.f1099b.no-sale-box4-positive-recorded",
+  "publishes": "tax.us.2025.f1099b.no-sale-box4-positive-recorded",
+  "requires": [
+    "tax.us.2025.f1099b.no-sale-box4-positive-total"
+  ],
+  "when": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.f1099b.no-sale-box4-positive-total"
+    },
+    "right": 1
+  },
+  "value": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.f1099b.no-sale-box4-positive-total"
+    },
+    "right": 1
+  },
+  "notes": "Publishes true when a positive box 4 amount is recorded for statements with no closed sale."
+}

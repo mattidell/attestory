@@ -2927,6 +2927,312 @@
       "mode": "optional_default",
       "posture_scope": "f1099k-statement",
       "symbol": "tax.us.2025.f1099k.shipping-arrangement"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.exception1.no-qof-deferral",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.exception1.no-qof-deferral"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.exception1.no-boxes-2b-2c-2d",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.exception1.no-boxes-2b-2c-2d"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.no-other-schedule-d-sources"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.no-lines-18-19-sources"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.no-1099da-or-qof"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+      "when_recorded": {
+        "fact_types": [
+          "tax.us.2025.f1099b.noncovered-lt-txn",
+          "tax.us.2025.f1099b.noncovered-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099b.code-b-sold.source-closure",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.f1099b.code-b-sold.source-closure",
+      "when_recorded": {
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f8949.no1099b-sold.source-closure",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.f8949.no1099b-sold.source-closure",
+      "when_recorded": {
+        "fact_types": [
+          "tax.us.2025.f8949.no1099b-lt-txn",
+          "tax.us.2025.f8949.no1099b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-yes",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099b.statement-box7-loss-not-allowed",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.f1099b.statement-box7-loss-not-allowed"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.exception1.only-box2a-capital-gains",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.exception1.only-box2a-capital-gains",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+            "value": "no"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn",
+          "tax.us.2025.f1099b.covered-lt-txn",
+          "tax.us.2025.f1099b.covered-st-txn",
+          "tax.us.2025.f1099b.covered-w-lt-txn",
+          "tax.us.2025.f1099b.covered-w-st-txn",
+          "tax.us.2025.f1099b.noncovered-lt-txn",
+          "tax.us.2025.f1099b.noncovered-st-txn",
+          "tax.us.2025.f8949.no1099b-lt-txn",
+          "tax.us.2025.f8949.no1099b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.exception1.no-capital-losses",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.exception1.no-capital-losses",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
+            "value": "no"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.prior-return.schedule-d.line-15",
+          "tax.us.2025.prior-return.schedule-d.line-16",
+          "tax.us.2025.prior-return.schedule-d.line-21",
+          "tax.us.2025.prior-return.schedule-d.line-7"
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
+            "value": "yes"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn",
+          "tax.us.2025.f1099b.covered-w-lt-txn",
+          "tax.us.2025.f1099b.covered-w-st-txn",
+          "tax.us.2025.f1099b.noncovered-lt-txn",
+          "tax.us.2025.f1099b.noncovered-st-txn",
+          "tax.us.2025.f8949.no1099b-lt-txn",
+          "tax.us.2025.f8949.no1099b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.no-inbound-capital-loss-carryovers",
+      "when_recorded": {
+        "fact_types": [
+          "tax.us.2025.prior-return.schedule-d.line-15",
+          "tax.us.2025.prior-return.schedule-d.line-16",
+          "tax.us.2025.prior-return.schedule-d.line-21",
+          "tax.us.2025.prior-return.schedule-d.line-7"
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.no-other-form8949-adjustments",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.f1099b.noncovered-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
+            "value": "yes"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn",
+          "tax.us.2025.f1099b.noncovered-lt-txn",
+          "tax.us.2025.f1099b.noncovered-st-txn",
+          "tax.us.2025.f8949.no1099b-lt-txn",
+          "tax.us.2025.f8949.no1099b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.form8949-in-class",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
+            "value": "yes"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
+      }
     }
   ],
   "members": [
@@ -10825,9 +11131,27 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.capital-gains-default-yes",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.capital-gains-default-no",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1099b.no-sale-box4-positive-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "6df4d71bcab464cd75e80066e6ad4b89628088eadcf00e03b2d9652f6af3f6b7",
+  "package_checksum": "c4bdf8416dd650a6a993b4436158b8fc1541170ec913cb1ebf6e87d845d48d0e",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
