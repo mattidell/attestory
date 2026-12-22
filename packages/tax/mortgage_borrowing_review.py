@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import copy
-from typing import Any, Mapping
+from typing import TYPE_CHECKING, Any, Mapping
 
 from packages.kernel.act_log import ActLog
 from packages.kernel.currency import compute_currency
@@ -17,6 +17,9 @@ from packages.tax.mortgage_borrowing_recording import (
     correct_mortgage_borrowing_claim_durably, record_mortgage_borrowing_claim_durably,
     withdraw_mortgage_borrowing_claim_durably,
 )
+
+if TYPE_CHECKING:
+    from packages.tax.answer_supersession import SupersessionStep
 
 
 class MortgageBorrowingReviewRefused(ValueError):
@@ -251,6 +254,7 @@ def record_mortgage_borrowing_review_answer(
     log: ActLog, registry: Any, review: Mapping[str, Any], *, claim: str, borrowing_ref: str,
     value: str | float | int, submission_id: str, evidence_id: str, actor: str, at: str,
     statement_keys: dict[str, str] | None = None, peer_statement_keys: dict[str, str] | None = None,
+    supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     current, contents, state = _revalidate(log, registry, review, borrowing_ref)
     if claim in {"report-inclusion", "payment-comparison"} and not any(
@@ -275,7 +279,8 @@ def record_mortgage_borrowing_review_answer(
                 log, registry, claim=claim, borrowing_ref=borrowing_ref, value=value,
                 submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
                 statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
-                comparison_support=comparison_support, expected_revision=current["revision"])
+                comparison_support=comparison_support, expected_revision=current["revision"],
+                supersede=supersede)
     except MortgageBorrowingRecordingRefused as exc:
         raise MortgageBorrowingReviewRefused(str(exc)) from exc
 
@@ -285,6 +290,7 @@ def correct_mortgage_borrowing_review_answer(
     finding_id: str, value: str | float | int, submission_id: str, evidence_id: str,
     actor: str, at: str, statement_keys: dict[str, str] | None = None,
     peer_statement_keys: dict[str, str] | None = None,
+    supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     current, contents, state = _revalidate(log, registry, review, borrowing_ref)
     matches = [row for row in current["claims"] if row["claim"] == claim and row["findingId"] == finding_id]
@@ -307,7 +313,8 @@ def correct_mortgage_borrowing_review_answer(
                 log, registry, finding_id=finding_id, claim=claim, borrowing_ref=borrowing_ref,
                 value=value, submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
                 statement_keys=statement_keys, peer_statement_keys=peer_statement_keys,
-                comparison_support=comparison_support, expected_revision=current["revision"])
+                comparison_support=comparison_support, expected_revision=current["revision"],
+                supersede=supersede)
     except MortgageBorrowingRecordingRefused as exc:
         raise MortgageBorrowingReviewRefused(str(exc)) from exc
 

@@ -241,11 +241,13 @@ def test_an_open_form_1098_family_blocks_without_the_question() -> None:
 
 
 def test_a_contradicting_form_1098_answer_blocks_line_12e_on_the_contradiction() -> None:
-    # The filer's current answer wins over the record (the effective answer reads
-    # nothing else), so line 12e sees "no statement" beside a recorded statement.
+    # Under layered rules, an explicit "no statement" shortcut beside a recorded
+    # Form 1098 statement blocks LAYER_CONFLICT on mortgage-statement-effective.
     contradicted = go("m1-contradict")
+    scope_row, = _rows(contradicted, "f1098-scope.mortgage-statement-effective")
+    assert (scope_row["disposition"], scope_row.get("code")) == ("blocked", "LAYER_CONFLICT")
     row, = _rows(contradicted, "form1040-line12e")
-    assert (row["disposition"], row.get("code")) == ("blocked", "F1098_SCOPE_CONTRADICTION")
+    assert (row["disposition"], row.get("code")) == ("blocked", "DEPENDENCY_ABSENT")
     assert _dec(contradicted, LINE12E) is None
     assert _dec(contradicted, LINE8A) == Decimal("40000")
 

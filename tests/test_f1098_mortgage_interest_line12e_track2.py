@@ -577,16 +577,20 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         report, model = _run(acts, "demo.f1098.t2.scope-contradiction")
 
         rows = _by_artifact(report)
+        scope_row = rows[MORTGAGE_STATEMENT_RULE]
+        self.assertEqual(scope_row["disposition"], "blocked")
+        self.assertEqual(scope_row["code"], "LAYER_CONFLICT")
         line12e_row = rows["tax.us.2025.rule.form1040-line12e"]
         self.assertEqual(line12e_row["disposition"], "blocked")
-        self.assertEqual(line12e_row["code"], "F1098_SCOPE_CONTRADICTION")
+        self.assertEqual(line12e_row["code"], "DEPENDENCY_ABSENT")
+        self.assertIn(MORTGAGE_STATEMENT_EFFECTIVE, line12e_row["missing"])
 
         self.assertEqual(_disposition(model, "line-12e"), "blocked")
         self.assertNotEqual(_published_numeric(model, "line-12e"), 500000.0)
 
         # The independently-derived Schedule A figure is unaffected - it
         # still derives $40,000 and Schedule A is still marked required;
-        # the contradiction is caught at line-12e, not by silencing line8a.
+        # the contradiction is caught at mortgage-statement-effective, not by silencing line8a.
         line8a_row = rows[LINE8A_RULE]
         self.assertEqual(line8a_row["disposition"], "published")
 

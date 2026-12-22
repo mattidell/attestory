@@ -1,0 +1,40 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.f1098-scope.statement-recorded",
+  "notes": "Publishes true when the closed Form 1098 family contains at least one box 1 mortgage-interest statement; inapplicable when empty.",
+  "pins": [],
+  "publishes": "tax.us.2025.f1098-scope.statement-recorded",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "cmp": "gt",
+    "left": {
+      "name": "tax.us.2025.f1098.box1-mortgage-interest",
+      "op": "count",
+      "source_set": "tax.us.2025.f1098"
+    },
+    "op": "compare",
+    "right": 0
+  },
+  "version": "v1",
+  "when": {
+    "cmp": "gt",
+    "left": {
+      "name": "tax.us.2025.f1098.box1-mortgage-interest",
+      "op": "count",
+      "source_set": "tax.us.2025.f1098"
+    },
+    "op": "compare",
+    "right": 0
+  }
+}

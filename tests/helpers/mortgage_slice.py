@@ -37,6 +37,8 @@ _EXPLICIT_IDS = frozenset({
     "tax.us.2025.f1098.mortgage-interest-limit",
     "tax.us.2025.form1040.line-12e",
     "tax.us.2025.citation.form1040.line-12e",
+    "tax.us.2025.workspace-posture.vocabulary",
+    "tax.us.2025.parameter.posture-off",
 })
 
 _CACHE: dict[str, RuleSlice] = {}

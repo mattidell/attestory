@@ -930,26 +930,6 @@
       "version": "v6"
     },
     {
-      "id": "tax.us.2025.rule.f1098-local-mortgage-credit-certificate-received-count",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-no-one-else-owes-it-count",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-owes-the-loan-count",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-this-is-the-original-loan-count",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-what-the-money-paid-for-count",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.f1098-residence-interest-reason",
       "version": "v6"
     },
@@ -963,26 +943,6 @@
     },
     {
       "id": "tax.us.2025.rule.mortgage-payment-comparison-support-count",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-mortgage-credit-certificate-received-count",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-no-one-else-owes-it-count",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-owes-the-loan-count",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-this-is-the-original-loan-count",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-what-the-money-paid-for-count",
       "version": "v2"
     },
     {
@@ -5005,36 +4965,6 @@
       "version": "v6"
     },
     {
-      "id": "tax.us.2025.rule.f1098-local-mortgage-credit-certificate-received-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-no-one-else-owes-it-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-owes-the-loan-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-this-is-the-original-loan-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.f1098-local-what-the-money-paid-for-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.f1098-report-local-bridge.box2-outstanding-principal",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -5636,36 +5566,6 @@
     },
     {
       "id": "tax.us.2025.rule.mortgage-payment-comparison-support-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-mortgage-credit-certificate-received-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-no-one-else-owes-it-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-owes-the-loan-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-this-is-the-original-loan-count",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.mortgage-shared-what-the-money-paid-for-count",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v2"
@@ -10493,9 +10393,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-scope.statement-recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "0ca88c3b53c052d38289dc0fb55de5ac315a6d189825056964e9d6420ac17385",
+  "package_checksum": "ad09548190334aa77c7aacab63f6d640dc0861c8d4d0bf705f95569af61f509f",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

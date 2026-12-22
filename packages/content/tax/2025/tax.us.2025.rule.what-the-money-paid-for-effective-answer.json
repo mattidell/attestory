@@ -1,22 +1,52 @@
 {
   "blocked": {
-    "code": "DEPENDENCY_INVALID",
+    "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "direction": "joined_contains_subject",
   "id": "tax.us.2025.rule.what-the-money-paid-for-effective-answer",
-  "joined": {
-    "id": "tax.us.2025.f1098.borrowing-inclusion",
-    "version": "v1"
+  "layered": {
+    "children": [
+      {
+        "description": "Statement-level answer about what the borrowed money paid for.",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.what-the-money-paid-for",
+          "version": "v2"
+        },
+        "fails": [
+          "unrelated-personal-expense",
+          "other",
+          "cannot-tell"
+        ],
+        "qualifies": [
+          "bought-the-home"
+        ]
+      }
+    ],
+    "combine": "same",
+    "left_with_person": [
+      "State what the loan proceeds were used for (buying, building, or substantially improving the home versus personal or other uses; Pub. 936)."
+    ],
+    "node": {
+      "description": "What the borrowed money for this mortgage paid for.",
+      "fact_type": {
+        "id": "tax.us.2025.mortgage.shared-proceeds-use",
+        "version": "v1"
+      },
+      "fails": [
+        "unrelated-personal-expense",
+        "other",
+        "cannot-tell"
+      ],
+      "qualifies": [
+        "bought-the-home"
+      ]
+    }
   },
-  "notes": "Effective what-the-money-paid-for value is selected only on the exact affirmed report link; local/shared disagreement blocks.",
+  "notes": "Effective what-the-money-paid-for value for one affirmed report link: shared borrowing answer (shortcut) or statement-local answer (child); no standing default because proceeds use is a classification; local/shared disagreement blocks LAYER_CONFLICT.",
   "pins": [],
   "publishes": "tax.us.2025.f1098.effective-proceeds-use",
-  "requires": [
-    "tax.us.2025.f1098.local-what-the-money-paid-for-count",
-    "tax.us.2025.mortgage.shared-what-the-money-paid-for-count"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -27,382 +57,6 @@
   "subject": {
     "id": "tax.us.2025.f1098.borrowing-inclusion",
     "version": "v1"
-  },
-  "value": {
-    "else": {
-      "else": {
-        "code": "DEPENDENCY_ABSENT",
-        "op": "block"
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "else": {
-            "else": {
-              "else": {
-                "code": "DEPENDENCY_ABSENT",
-                "op": "block"
-              },
-              "op": "choose",
-              "then": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.effective-proceeds-use",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              },
-              "when": {
-                "name": "tax.us.2025.mortgage.shared-proceeds-use",
-                "op": "collect_categorical_all_equal",
-                "value": {
-                  "fact_type": {
-                    "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "cannot-tell"
-                }
-              }
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-proceeds-use",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "other"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-proceeds-use",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "other"
-              }
-            }
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-proceeds-use",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "unrelated-personal-expense"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-proceeds-use",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "unrelated-personal-expense"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-proceeds-use",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "bought-the-home"
-        },
-        "when": {
-          "name": "tax.us.2025.mortgage.shared-proceeds-use",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.mortgage.shared-proceeds-use",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "bought-the-home"
-          }
-        }
-      },
-      "when": {
-        "cmp": "gt",
-        "left": {
-          "name": "tax.us.2025.mortgage.shared-what-the-money-paid-for-count",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": 0
-      }
-    },
-    "op": "choose",
-    "then": {
-      "else": {
-        "else": {
-          "else": {
-            "else": {
-              "code": "DEPENDENCY_INVALID",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "else": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.effective-proceeds-use",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              },
-              "op": "choose",
-              "then": {
-                "else": {
-                  "code": "DEPENDENCY_INVALID",
-                  "op": "block"
-                },
-                "op": "choose",
-                "then": {
-                  "fact_type": {
-                    "id": "tax.us.2025.f1098.effective-proceeds-use",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "cannot-tell"
-                },
-                "when": {
-                  "name": "tax.us.2025.mortgage.shared-proceeds-use",
-                  "op": "collect_categorical_all_equal",
-                  "value": {
-                    "fact_type": {
-                      "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                      "version": "v1"
-                    },
-                    "op": "category_literal",
-                    "value": "cannot-tell"
-                  }
-                }
-              },
-              "when": {
-                "cmp": "gt",
-                "left": {
-                  "name": "tax.us.2025.mortgage.shared-what-the-money-paid-for-count",
-                  "op": "ref"
-                },
-                "op": "compare",
-                "right": 0
-              }
-            },
-            "when": {
-              "name": "tax.us.2025.f1098.what-the-money-paid-for",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.what-the-money-paid-for",
-                  "version": "v2"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              }
-            }
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-proceeds-use",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "other"
-            },
-            "op": "choose",
-            "then": {
-              "else": {
-                "code": "DEPENDENCY_INVALID",
-                "op": "block"
-              },
-              "op": "choose",
-              "then": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.effective-proceeds-use",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "other"
-              },
-              "when": {
-                "name": "tax.us.2025.mortgage.shared-proceeds-use",
-                "op": "collect_categorical_all_equal",
-                "value": {
-                  "fact_type": {
-                    "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "other"
-                }
-              }
-            },
-            "when": {
-              "cmp": "gt",
-              "left": {
-                "name": "tax.us.2025.mortgage.shared-what-the-money-paid-for-count",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            }
-          },
-          "when": {
-            "name": "tax.us.2025.f1098.what-the-money-paid-for",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.what-the-money-paid-for",
-                "version": "v2"
-              },
-              "op": "category_literal",
-              "value": "other"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-proceeds-use",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "unrelated-personal-expense"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "code": "DEPENDENCY_INVALID",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-proceeds-use",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "unrelated-personal-expense"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-proceeds-use",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "unrelated-personal-expense"
-              }
-            }
-          },
-          "when": {
-            "cmp": "gt",
-            "left": {
-              "name": "tax.us.2025.mortgage.shared-what-the-money-paid-for-count",
-              "op": "ref"
-            },
-            "op": "compare",
-            "right": 0
-          }
-        },
-        "when": {
-          "name": "tax.us.2025.f1098.what-the-money-paid-for",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.what-the-money-paid-for",
-              "version": "v2"
-            },
-            "op": "category_literal",
-            "value": "unrelated-personal-expense"
-          }
-        }
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-proceeds-use",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "bought-the-home"
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-proceeds-use",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "bought-the-home"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-proceeds-use",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "bought-the-home"
-            }
-          }
-        },
-        "when": {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.mortgage.shared-what-the-money-paid-for-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        }
-      },
-      "when": {
-        "name": "tax.us.2025.f1098.what-the-money-paid-for",
-        "op": "collect_categorical_all_equal",
-        "value": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.what-the-money-paid-for",
-            "version": "v2"
-          },
-          "op": "category_literal",
-          "value": "bought-the-home"
-        }
-      }
-    },
-    "when": {
-      "cmp": "gt",
-      "left": {
-        "name": "tax.us.2025.f1098.local-what-the-money-paid-for-count",
-        "op": "ref"
-      },
-      "op": "compare",
-      "right": 0
-    }
   },
   "version": "v1",
   "when": true

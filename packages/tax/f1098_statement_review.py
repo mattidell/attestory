@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any, Mapping
+from typing import TYPE_CHECKING, Any, Mapping
 from pathlib import Path
 
 from packages.derivation.records import RecordStream
@@ -23,6 +23,9 @@ from packages.tax.f1098_statement_recording import (
 )
 from packages.tax.mortgage_borrowing_recording import _INCLUSION
 from packages.tax.loader import TAX_CONTENT_DIR, load_f1098_circumstances_bundle
+
+if TYPE_CHECKING:
+    from packages.tax.answer_supersession import SupersessionStep
 
 
 class F1098ReviewRefused(ValueError):
@@ -221,7 +224,8 @@ def _revalidate(log: ActLog, registry: Any, review: Mapping[str, Any]) -> tuple[
 def save_f1098_statement_review(log: ActLog, registry: Any, review: Mapping[str, Any], *,
                                 answers: dict[str, str], submission_id: str,
                                 evidence_ids: dict[str, str], actor: str, at: str,
-                                bundle_version: str | None = None) -> dict[str, Any]:
+                                bundle_version: str | None = None,
+                                supersede: SupersessionStep | None = None) -> dict[str, Any]:
     current, contents, state = _revalidate(log, registry, review)
     selected_version = str(current["bundleVersion"])
     if bundle_version not in (None, selected_version):
@@ -235,7 +239,7 @@ def save_f1098_statement_review(log: ActLog, registry: Any, review: Mapping[str,
             return record_f1098_statement_answers_durably(
                 log, registry, statement_keys=current["statement"]["keys"], answers=answers,
                 submission_id=submission_id, evidence_ids=evidence_ids, actor=actor, at=at,
-                expected_revision=current["revision"], bundle_version=selected_version,
+                expected_revision=current["revision"], bundle_version=selected_version, supersede=supersede,
             )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
@@ -243,7 +247,8 @@ def save_f1098_statement_review(log: ActLog, registry: Any, review: Mapping[str,
 
 def correct_f1098_statement_review_answer(log: ActLog, registry: Any, review: Mapping[str, Any], *,
                                           question: str, answer: str, submission_id: str,
-                                          evidence_id: str, actor: str, at: str) -> dict[str, Any]:
+                                          evidence_id: str, actor: str, at: str,
+                                          supersede: SupersessionStep | None = None) -> dict[str, Any]:
     current, contents, state = _revalidate(log, registry, review)
     target = current["questions"].get(question)
     if not isinstance(target, dict) or target.get("state") != "answered":
@@ -255,7 +260,7 @@ def correct_f1098_statement_review_answer(log: ActLog, registry: Any, review: Ma
             return correct_f1098_statement_answer_durably(
                 log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
                 predecessor_finding_id=target["finding_id"], submission_id=submission_id, evidence_id=evidence_id,
-                actor=actor, at=at, expected_revision=current["revision"],
+                actor=actor, at=at, expected_revision=current["revision"], supersede=supersede,
             )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc
@@ -284,7 +289,8 @@ def answer_f1098_statement_review_timing(log: ActLog, registry: Any, review: Map
 
 def answer_f1098_statement_review_question(log: ActLog, registry: Any, review: Mapping[str, Any], *,
                                            question: str, answer: str, submission_id: str,
-                                           evidence_id: str, actor: str, at: str) -> dict[str, Any]:
+                                           evidence_id: str, actor: str, at: str,
+                                           supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Add one answer to an absent ordinary question or a timing answer after withdrawal."""
     current, contents, state = _revalidate(log, registry, review)
     target = current["questions"].get(question)
@@ -300,6 +306,7 @@ def answer_f1098_statement_review_question(log: ActLog, registry: Any, review: M
                 log, registry, statement_keys=current["statement"]["keys"], question=question, answer=answer,
                 submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
                 expected_revision=current["revision"], bundle_version=str(current["bundleVersion"]),
+                supersede=supersede,
             )
     except F1098RecordingRefused as exc:
         raise F1098ReviewRefused(str(exc)) from exc

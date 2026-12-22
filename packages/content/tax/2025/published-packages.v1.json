@@ -2996,7 +2996,7 @@
       "version": "v1"
     },
     {
-      "checksum": "322d8304d6cedd235c380e2176fc2b79987a137a15b2759afb66922da5ed01d3",
+      "checksum": "fba575793e3a6b7b87fb459c2f2de3d4461e010f8f94bd12db36b8ca0dc87d51",
       "id": "tax.us.2025.mortgage-borrowing-calculation",
       "version": "v1"
     },
@@ -3916,31 +3916,6 @@
       "version": "v6"
     },
     {
-      "checksum": "89147c116ce7525d1eae75fd680d6e45bcfb0c323a1765443611780453feea9e",
-      "id": "tax.us.2025.rule.f1098-local-mortgage-credit-certificate-received-count",
-      "version": "v1"
-    },
-    {
-      "checksum": "5fea87eec7ce88d271f211aeff6c41d7e11e049106f45923c2069be92c8172cf",
-      "id": "tax.us.2025.rule.f1098-local-no-one-else-owes-it-count",
-      "version": "v1"
-    },
-    {
-      "checksum": "94fd609902ee501687410527ca7cfc934e38cf332f15db7c2cd19ba5a9cadb36",
-      "id": "tax.us.2025.rule.f1098-local-owes-the-loan-count",
-      "version": "v1"
-    },
-    {
-      "checksum": "6912c2c2b96404902c60fe1f9c386a17863aa24e7670534c29b6ea65302b8cf6",
-      "id": "tax.us.2025.rule.f1098-local-this-is-the-original-loan-count",
-      "version": "v1"
-    },
-    {
-      "checksum": "eb120744ed0806132e5eee27bf06425ccadb0a240efdff75010a4466245bac92",
-      "id": "tax.us.2025.rule.f1098-local-what-the-money-paid-for-count",
-      "version": "v1"
-    },
-    {
       "checksum": "a7e69872250fb835b4bdecc8bde06f0772f7b427f16cf9b4ddbd39de5de720d9",
       "id": "tax.us.2025.rule.f1098-report-local-bridge.box2-outstanding-principal",
       "version": "v1"
@@ -3991,8 +3966,13 @@
       "version": "v2"
     },
     {
-      "checksum": "d24eea18d045bdc8515ca6306f523891399b8baec874191bc6e1f3c6c68c7fa1",
+      "checksum": "74f4dc3ebb9cefc00353c6736474b1b069da8945eb7bd5bcbc7738f4d65ff4fa",
       "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "b2e93d46e0dfdb2a27f76b06ec3e3b713119a8867a97c89b312523eae1762718",
+      "id": "tax.us.2025.rule.f1098-scope.statement-recorded",
       "version": "v1"
     },
     {
@@ -5081,7 +5061,7 @@
       "version": "v3"
     },
     {
-      "checksum": "f0b1fb5e5f9cff706bfbe6a86fba3ce5912a9dd6afbde75e65a8b56879ab2cf4",
+      "checksum": "070c16be63e1413b0652ed8de8b5132c5c89547eab7f991710604e062d53ebe0",
       "id": "tax.us.2025.rule.mortgage-credit-certificate-received-effective-answer",
       "version": "v1"
     },
@@ -5096,32 +5076,7 @@
       "version": "v2"
     },
     {
-      "checksum": "9888bdb3417dec6b28b3a0aa440ce935e1b3c553270c94b634caf90003da9091",
-      "id": "tax.us.2025.rule.mortgage-shared-mortgage-credit-certificate-received-count",
-      "version": "v2"
-    },
-    {
-      "checksum": "a78397d06fcf2d262d161d7b60905335249dc0ece68d730f76360f5495601fc9",
-      "id": "tax.us.2025.rule.mortgage-shared-no-one-else-owes-it-count",
-      "version": "v2"
-    },
-    {
-      "checksum": "b9311fc3d76b9dcddc6db594cd8995e1feed3141d069c122740e98d4e992e46e",
-      "id": "tax.us.2025.rule.mortgage-shared-owes-the-loan-count",
-      "version": "v2"
-    },
-    {
-      "checksum": "e55ab17f41c12859886edbec0948f99d1653dd95a0a23ab24daf3322ea0164a1",
-      "id": "tax.us.2025.rule.mortgage-shared-this-is-the-original-loan-count",
-      "version": "v2"
-    },
-    {
-      "checksum": "819c6a5b37950a7bbd028ae47cdd8dcee5ed9b90b95f69dd2b4a32d0d8d12cb1",
-      "id": "tax.us.2025.rule.mortgage-shared-what-the-money-paid-for-count",
-      "version": "v2"
-    },
-    {
-      "checksum": "bc6ca0f2fdab4e4c6096bb1fc0ed261ca2f9fdc8450a6ae18dac89402d6b20f7",
+      "checksum": "194248c87427dc7f2036163033a3a448d8d06cf3ca1c07ac7eeecfe9743349d8",
       "id": "tax.us.2025.rule.no-one-else-owes-it-effective-answer",
       "version": "v1"
     },
@@ -5231,7 +5186,7 @@
       "version": "v1"
     },
     {
-      "checksum": "9369911d08b8b6d1a132bb3f245361b117cf84fc34a97da12118841dbb647e5f",
+      "checksum": "38547cdb18457f844b43aa6e0936fbff93ac1c224b73c8022d6f9f506d899606",
       "id": "tax.us.2025.rule.owes-the-loan-effective-answer",
       "version": "v1"
     },
@@ -5916,7 +5871,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4f853dbe98bdf142b4b6d38c81fe9843086ee9d83099dc52cc3cfa983fffef65",
+      "checksum": "9b7d99419c1068638b3f94ece94cf1da298743a3bd9064ef1f222b0260b06a0d",
       "id": "tax.us.2025.rule.this-is-the-original-loan-effective-answer",
       "version": "v1"
     },
@@ -5946,7 +5901,7 @@
       "version": "v1"
     },
     {
-      "checksum": "cba9a5c20ffde4a98f977b108ca5d4494879dc3666bdd809d1ed3afc906d877e",
+      "checksum": "ab64810d0ab70641cdc9fea21e41d89e1ea99547047e72ad3015962590dd4262",
       "id": "tax.us.2025.rule.what-the-money-paid-for-effective-answer",
       "version": "v1"
     },
@@ -6273,7 +6228,7 @@
   ],
   "packages": [
     {
-      "checksum": "0ca88c3b53c052d38289dc0fb55de5ac315a6d189825056964e9d6420ac17385",
+      "checksum": "ad09548190334aa77c7aacab63f6d640dc0861c8d4d0bf705f95569af61f509f",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }
