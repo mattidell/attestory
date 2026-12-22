@@ -10,3 +10,5 @@ Wave 2B-2 (the primitive and the projector) merged to `main` on 2026-12-21. This
 | #449 | 2B-2d | `34b52d5` | Antigravity Gemini Neon | Claude Sonnet | One generic assumption projector; line 2b overage explanation carry-through; page rendering of `assumptionTree`. |
 | #450 | 2B-2e | `7b54e4e` | Claude Sonnet | Antigravity | Supersession preview by re-running the forward runner, and the confirmation guard. Topic recorders other than Form 1098 wait for later waves. |
 | #451 | 2B-2f | `d11ea13` | Antigravity Gemini Neon | Claude Sonnet | The 20 declared defaults gated by ordinary-defaults. Seven Form 1099-K `"not-asked"` defaults exempted by exact id from the numeric check only. Full local suite: 6,022 passed, 28 skipped. |
+
+Shard weights come from the first `main` `verify` after #451: run `50941487708`, attempt 1, head `d11ea1321`. Matched 6050 / missing 0 / stale 0.
