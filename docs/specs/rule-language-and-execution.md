@@ -268,9 +268,9 @@ recorded documents.
 A rule may still declare `basis` in four groups — `said`, `derived`,
 `assumed`, `left_with_person` — that the page shows beside the pins. A
 rule that can publish `plain-case-supported` must have non-empty `assumed`
-and `left_with_person` (`package_validation._basis_issues`). Wave 2B-3
-retires `basis` on the pilot topics once the assumption tree carries the
-same meaning; until then both may appear.
+and `left_with_person` (`package_validation._basis_issues`), or share its
+subject with a layered rule that states both on its node. The student loan
+rules declare no `basis`; the qualification node's declaration covers them.
 
 Elective facts (`nature: "elective"`) are never chosen by computation.
 

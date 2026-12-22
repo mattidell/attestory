@@ -1,35 +1,219 @@
-"""Schedule 1 line 21 (student loan interest) explanation data."""
+"""Schedule 1 line 21 (student loan interest) explanation data.
+
+The assumption tree carries what was answered, assumed and left open on each
+qualification node. This block carries only what the tree lacks: statement and
+loan names, box 1 amounts, which route counted a statement, the borrowing
+answers a correction can change, and the line's worked figures.
+"""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, Sequence
 
-from packages.derivation.presentation.shared import PresentationModelError, _sli_statement_identity, _statement_label
-from packages.derivation.presentation.topics.student_loans.basis import (
-    _sli_filing_status_value,
-    _sli_line1_amount_for,
-    _sli_statement_loans,
-    _sli_support_basis,
+from packages.derivation.presentation.shared import (
+    PresentationModelError,
+    _recorded_entity_label,
+    _sli_statement_identity,
+    _statement_label,
 )
 from packages.derivation.presentation.topics.student_loans.constants import (
     LINE21_EXPLANATION_VERSION,
     _SLI_BOX1_FACT_TYPE,
-    _SLI_COMBINED_SYMBOL,
-    _SLI_CONCLUSION_SYMBOL,
+    _SLI_DECLARED_PROPOSITION,
+    _SLI_FILING_STATUS_FACT_TYPE,
+    _SLI_FINANCING_FACT_TYPE,
+    _SLI_INCLUSION_FACT_TYPE,
     _SLI_LINE1_SUBTOTAL_SYMBOL,
     _SLI_LINE21_SYMBOL,
     _SLI_OLDER_SYMBOL,
-    _SLI_STANDING_SYMBOL,
-    _SLI_SUPPORTED_VALUE,
+    _SLI_QUALIFICATION_RULE_ID,
+    _SLI_QUALIFICATION_SYMBOL,
+    _SLI_CONCLUSION_SYMBOL,
+    _SLI_STATEMENT_LINK_TYPES,
+    _SLI_BORROWING_ANSWER_TYPES,
     _SLI_SUPPORT_RULE_ID,
     _SLI_TOTAL_INCOME_SYMBOL,
+    _SLI_WORKSHEET_STANDING_SYMBOL,
 )
-from packages.derivation.presentation.topics.student_loans.policy import _sli_policy_account
-from packages.derivation.presentation.topics.student_loans.said import _sli_combined_adopted
 from packages.derivation.presentation.walk import _numeric_value
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import FindingState
+
+
+def _sli_filing_status_value(state: FindingState) -> str:
+    from packages.kernel.currency import compute_currency
+    from packages.kernel.facts import facts_of
+
+    fact_map = facts_of(state.fact_state)
+    current = compute_currency(state).current_finding_ids
+    candidates = []
+    for finding_id in current:
+        finding = state.findings.get(finding_id)
+        if finding is None:
+            continue
+        fact = fact_map.get(str(finding.get("fact_id")))
+        if fact is not None and fact.fact_type_id == _SLI_FILING_STATUS_FACT_TYPE:
+            candidates.append(finding["value"])
+    if len(candidates) != 1:
+        raise PresentationModelError("line 21 explanation requires exactly one current filing status finding")
+    return str(candidates[0])
+
+
+def _sli_statement_links(
+    identity: tuple[str, str, str], *, state: FindingState, wide_map: Mapping[str, Any],
+    current: frozenset[str], displaced: set[str],
+) -> dict[str, str]:
+    """Each borrowing this form ever named, with what its link says now."""
+    links: dict[str, str] = {}
+    for finding_id in current | displaced:
+        finding = state.findings.get(finding_id)
+        fact = wide_map.get(str(finding.get("fact_id"))) if finding is not None else None
+        if fact is None or fact.fact_type_id not in _SLI_STATEMENT_LINK_TYPES:
+            continue
+        keys = dict(fact.keys)
+        if (keys.get("lender"), keys.get("statement"), keys.get("tax-year")) != identity:
+            continue
+        borrowing = keys.get("borrowing")
+        if not isinstance(borrowing, str) or not borrowing:
+            continue
+        if finding_id in current:
+            links[borrowing] = _SLI_STATEMENT_LINK_TYPES[fact.fact_type_id]
+        else:
+            links.setdefault(borrowing, "not-current")
+    return links
+
+
+def _sli_financed(
+    borrowing: str, *, state: FindingState, wide_map: Mapping[str, Any], current: frozenset[str],
+) -> str:
+    """What the current financing links say this borrowing paid for."""
+    schooling: set[str] = set()
+    for finding_id in current:
+        finding = state.findings.get(finding_id)
+        fact = wide_map.get(str(finding.get("fact_id"))) if finding is not None else None
+        if fact is None or fact.fact_type_id != _SLI_FINANCING_FACT_TYPE:
+            continue
+        keys = dict(fact.keys)
+        if keys.pop("borrowing", None) != borrowing:
+            continue
+        schooling.add(", ".join(_recorded_entity_label(str(keys[name]), state) for name in sorted(keys)))
+    return "; ".join(sorted(schooling))
+
+
+def _sli_loan_names(
+    borrowings: Sequence[str], *, state: FindingState, wide_map: Mapping[str, Any], current: frozenset[str],
+) -> dict[str, str]:
+    """A name per borrowing on one form. Loans that share a label stay apart."""
+    names = {borrowing: _recorded_entity_label(borrowing, state) for borrowing in borrowings}
+    shared = {name for name in names.values() if list(names.values()).count(name) > 1}
+    for borrowing, name in names.items():
+        financed = _sli_financed(borrowing, state=state, wide_map=wide_map, current=current)
+        if name in shared and financed:
+            names[borrowing] = f"{name} (financed {financed})"
+    for name in sorted({name for name in names.values() if list(names.values()).count(name) > 1}):
+        number = 0
+        for borrowing in sorted(b for b, found in names.items() if found == name):
+            number += 1
+            while f"{name} ({number})" in names.values():
+                number += 1
+            names[borrowing] = f"{name} ({number})"
+    return names
+
+
+def _sli_line1_amount_for(
+    identity: tuple[str, str, str], *, line1_publication: Mapping[str, Any] | None,
+    state: FindingState, fact_map: Mapping[str, Any],
+) -> Any:
+    if line1_publication is None:
+        return None
+    lender, statement, tax_year = identity
+    for pin in line1_publication.get("pins", []) or []:
+        if not isinstance(pin, Mapping) or pin.get("role") != "input":
+            continue
+        finding = state.findings.get(str(pin.get("id")))
+        if finding is None:
+            continue
+        fact = fact_map.get(str(finding.get("fact_id")))
+        if fact is None or fact.fact_type_id != _SLI_BOX1_FACT_TYPE:
+            continue
+        keys = dict(fact.keys)
+        if (keys.get("lender"), keys.get("statement"), keys.get("tax-year")) == (lender, statement, tax_year):
+            return finding.get("value")
+    return None
+
+
+def _sli_answer_proposition(finding: Mapping[str, Any], fact_type_id: str, state: FindingState) -> str:
+    """The sentence the person was shown, or the declared one when none was saved."""
+    for evidence_id in finding.get("evidence_ids") or ():
+        lifecycle = state.evidence.get(evidence_id)
+        body = lifecycle.evidence if lifecycle is not None else None
+        content = body.get("content") if isinstance(body, Mapping) else None
+        context = content.get("recognition_context") if isinstance(content, Mapping) else None
+        value = context.get("proposition") if isinstance(context, Mapping) else None
+        if isinstance(value, str) and value:
+            return value
+    return _SLI_DECLARED_PROPOSITION[fact_type_id]
+
+
+def _sli_borrowing_answers(
+    links: Mapping[str, str], names: Mapping[str, str], *, state: FindingState,
+    wide_map: Mapping[str, Any], current: frozenset[str],
+) -> list[dict[str, str]]:
+    """Current loan-cost and enrollment answers on borrowings this form ever named.
+
+    A denied or unresolved link still lists its loan's answers, so they stay
+    correctable; ``inclusion`` tells them apart from the statement's own loans.
+    """
+    answers: list[dict[str, str]] = []
+    for finding_id in sorted(current):
+        finding = state.findings.get(finding_id)
+        fact = wide_map.get(str(finding.get("fact_id"))) if finding is not None else None
+        if finding is None or fact is None or fact.fact_type_id not in _SLI_BORROWING_ANSWER_TYPES:
+            continue
+        borrowing = str(dict(fact.keys).get("borrowing"))
+        if borrowing not in links:
+            continue
+        answers.append({
+            "findingId": finding_id,
+            "factType": fact.fact_type_id,
+            "response": str(finding.get("value")),
+            "proposition": _sli_answer_proposition(finding, fact.fact_type_id, state),
+            "loan": names[borrowing],
+            "inclusion": links[borrowing],
+        })
+    return answers
+
+
+def _sli_qualified_by(
+    box1_fact_id: str, publications_by_symbol: Mapping[str, Mapping[str, Any]],
+) -> str | None:
+    """Which route counted this statement, read from what the run published.
+
+    The combined standing can still name a missing loan-cost answer on a
+    statement that qualified, so it is not read here.
+    """
+    def value(symbol: str) -> Any:
+        finding = publications_by_symbol.get(f"{symbol}|{box1_fact_id}")
+        return finding.get("value") if finding is not None else None
+
+    if value(_SLI_QUALIFICATION_SYMBOL) != "yes" or value(_SLI_WORKSHEET_STANDING_SYMBOL) != "none":
+        return None
+    support = value(_SLI_CONCLUSION_SYMBOL)
+    if support == "qualified-by-answer":
+        return "loan-qualification"
+    if support == "plain-case-supported":
+        return "loan-record"
+    return "older-answer" if value(_SLI_OLDER_SYMBOL) == "yes" else "statement-answers"
+
+
+def _sli_declared_assumptions(resolved_members: Sequence[Mapping[str, Any]]) -> tuple[list[str], list[str]]:
+    """What the qualification node's declaration takes as given and leaves to the person."""
+    for member in resolved_members:
+        if member.get("id") == _SLI_QUALIFICATION_RULE_ID:
+            layered = member["layered"]
+            return [layered["node"]["description"]], list(layered["left_with_person"])
+    raise PresentationModelError(f"{_SLI_QUALIFICATION_RULE_ID} is not in the adopted package")
 
 
 def _sli_line21_explanation(
@@ -63,7 +247,6 @@ def _sli_line21_explanation(
     currency = compute_currency(state)
     current = currency.current_finding_ids
     displaced = set(currency.displaced_finding_ids) - set(current)
-    combined_adopted = _sli_combined_adopted(resolved_members)
 
     publications_by_symbol: dict[str, Mapping[str, Any]] = {}
     for publication in publications:
@@ -111,61 +294,28 @@ def _sli_line21_explanation(
         box1_fact_id = fact_id_for(_SLI_BOX1_FACT_TYPE, (
             ("lender", identity[0]), ("statement", identity[1]), ("tax-year", identity[2]),
         ))
-        support_finding = publications_by_symbol.get(f"{_SLI_CONCLUSION_SYMBOL}|{box1_fact_id}")
-        standing_finding = publications_by_symbol.get(f"{_SLI_STANDING_SYMBOL}|{box1_fact_id}")
-        support_value = support_finding.get("value") if support_finding is not None else None
-        standing_value = standing_finding.get("value") if standing_finding is not None else None
         line1_publication = publications_by_symbol.get(_SLI_LINE1_SUBTOTAL_SYMBOL)
         amount = _sli_line1_amount_for(
             identity, line1_publication=line1_publication, state=state, fact_map=fact_map,
         )
+        links = _sli_statement_links(
+            identity, state=state, wide_map=wide_map, current=current, displaced=displaced)
+        names = _sli_loan_names(sorted(links), state=state, wide_map=wide_map, current=current)
         row: dict[str, Any] = {
+            "statementKeys": {"lender": identity[0], "statement": identity[1], "taxYear": identity[2]},
             "statementLabel": _statement_label(keys, state),
-            "loans": _sli_statement_loans(identity, state=state, fact_map=fact_map, current=current),
+            "loans": sorted(names[borrowing] for borrowing, found in links.items() if found == "included"),
             "status": status,
+            "answers": _sli_borrowing_answers(
+                links, names, state=state, wide_map=wide_map, current=current),
         }
         if amount is not None:
             row["amount"] = _numeric_value(amount, symbol=f"{_SLI_BOX1_FACT_TYPE}|{box1_fact_id}")
-        if support_value is not None:
-            row["support"] = str(support_value)
-        if standing_value is not None:
-            row["standing"] = str(standing_value)
-        older_finding = publications_by_symbol.get(f"{_SLI_OLDER_SYMBOL}|{box1_fact_id}")
-        combined_finding = publications_by_symbol.get(f"{_SLI_COMBINED_SYMBOL}|{box1_fact_id}")
-        # A form the combined rule did not publish keeps today's basis. Refusing
-        # the presentation there would change a line 21 result that is already settled.
-        if combined_adopted and older_finding is not None and combined_finding is not None:
-            row["statementKeys"] = {
-                "lender": identity[0],
-                "statement": identity[1],
-                "taxYear": identity[2],
-            }
-            account, basis = _sli_policy_account(
-                identity=identity,
-                support_value=support_value,
-                standing_value=standing_value,
-                support_finding=support_finding,
-                status=status,
-                state=state,
-                current=current,
-                displaced=displaced,
-                publications_by_id=publications_by_id,
-                resolved_members=resolved_members,
-                fact_map=fact_map,
-                wide_map=wide_map,
-                older_finding=older_finding,
-                combined_finding=combined_finding,
-            )
-            row["account"] = account
-            if basis is not None:
-                row["basis"] = basis
-        elif support_value == _SLI_SUPPORTED_VALUE and status["kind"] == "no-reason":
-            if support_finding is None:
-                raise PresentationModelError("plain-case-supported row has no support publication to walk")
-            row["basis"] = _sli_support_basis(
-                support_finding, resolved_members=resolved_members,
-                publications_by_id=publications_by_id, state=state, fact_map=fact_map,
-            )
+        qualified_by = _sli_qualified_by(box1_fact_id, publications_by_symbol)
+        if qualified_by is not None and status["kind"] == "no-reason":
+            row["qualifiedBy"] = qualified_by
+            if qualified_by == "loan-record":
+                row["takenAsGiven"], row["leftWithPerson"] = _sli_declared_assumptions(resolved_members)
         rows.append(row)
 
     block: dict[str, Any] = {

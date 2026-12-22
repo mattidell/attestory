@@ -2,8 +2,8 @@
 
 Each case opens a committed seed, calculates it on the validated worksheet
 slice through the runtime's ``coordinate_run`` seam, and reads the rows,
-choices and confirmation the runtime builds from that model: standing,
-support, the reason a row is named by, what was said now and before, and
+choices and confirmation the runtime builds from that model: the route that
+counted a row, the reason a row is named by, the borrowing answers on it, and
 which borrowing each answer belongs to. The checks are by identity (finding
 ids, statement and borrowing labels from the seed), not page text.
 
@@ -57,8 +57,8 @@ LINE21_SECTION = "line-sch1-21"
 SEEDED = pytest.mark.live
 
 
-def said(row: Mapping[str, Any], fact_type: str, part: str = "current") -> Mapping[str, Any]:
-    [item] = [entry for entry in row["account"]["said"][part] if entry["factType"] == fact_type]
+def said(row: Mapping[str, Any], fact_type: str) -> Mapping[str, Any]:
+    [item] = [entry for entry in row["answers"] if entry["factType"] == fact_type]
     found: Mapping[str, Any] = item
     return found
 
@@ -113,8 +113,7 @@ class BaseCorrection(_State):
         self.assertEqual(result["line21_disposition"], "blocked")
 
         cedar_row = row_for(result["line21_rows"], "Cedar Servicing")
-        self.assertEqual(cedar_row["standing"], "loan-cost-no")
-        self.assertEqual(cedar_row["support"], "not-supported")
+        self.assertNotIn("qualifiedBy", cedar_row)
         self.assertEqual(cedar_row["status"]["kind"], "named-by-reason")
         # The row carries the sentence of the line 21 reason that names
         # Cedar's statement, resolved through the row's own reason index.
@@ -126,14 +125,12 @@ class BaseCorrection(_State):
         self.assertIn("did not pay only for school costs", cedar_reason["sentence"])
         now = said(cedar_row, LOAN_COST_FACT_TYPE)
         self.assertEqual((now["findingId"], now["response"]), (successor, "no"))
-        self.assertIn(predecessor, {item["findingId"] for item in cedar_row["account"]["said"]["history"]})
+        self.assertNotIn(predecessor, {item["findingId"] for item in cedar_row["answers"]})
 
         birch_row = row_for(result["line21_rows"], "Birch Servicing")
-        self.assertEqual(birch_row["standing"], "none")
-        self.assertEqual(birch_row["support"], "plain-case-supported")
+        self.assertEqual(birch_row["qualifiedBy"], "loan-record")
         self.assertNotIn("reasonSentences", birch_row)
-        [birch_answer] = [item for item in birch_row["basis"]["answers"]
-                          if item["factType"] == LOAN_COST_FACT_TYPE]
+        birch_answer = said(birch_row, LOAN_COST_FACT_TYPE)
         self.assertEqual(birch_answer["findingId"], birch["finding_id"])
 
         self.assertEqual(opening.read_bytes(), opening_bytes)
@@ -161,8 +158,8 @@ class SharedBorrowing(_State):
         self.assertEqual(result["outcome"], "saved-and-calculated")
         cedar_row = row_for(result["line21_rows"], "Cedar Servicing")
         birch_row = row_for(result["line21_rows"], "Birch Servicing")
-        self.assertEqual(cedar_row["standing"], "loan-cost-no")
-        self.assertEqual(birch_row["standing"], "loan-cost-no")
+        self.assertNotIn("qualifiedBy", cedar_row)
+        self.assertNotIn("qualifiedBy", birch_row)
         cedar_item, birch_item = said(cedar_row, LOAN_COST_FACT_TYPE), said(birch_row, LOAN_COST_FACT_TYPE)
         self.assertEqual(cedar_item["findingId"], result["successor_finding_id"])
         self.assertEqual(birch_item["findingId"], result["successor_finding_id"])
@@ -182,12 +179,11 @@ class SharedBorrowing(_State):
                 T4.INCL, ws.statement_keys["birch"] + (("borrowing", ws.borrowing["autumn"]),))
             registry = ws.registry
         rows = [
-            {"account": {"said": {"current": [
-                {"findingId": finding_id, "factType": T4.INCL, "response": "yes"}], "history": []}}}
+            {"answers": [{"findingId": finding_id, "factType": T4.INCL, "response": "yes"}]}
             for finding_id in (cedar_inclusion_id, birch_inclusion_id)
         ]
         for row in _attribute_borrowing_labels(rows, acts, registry):
-            [item] = row["account"]["said"]["current"]
+            [item] = row["answers"]
             self.assertEqual(item["borrowingLabel"], "Autumn study loan")
 
 
@@ -237,38 +233,30 @@ class BlockedNoToYes(_State):
         self.assertEqual(result["line21_disposition"], "published_value")
         self.assertIsNotNone(result["line21_value"])
         cedar_row = row_for(result["line21_rows"], "Cedar Servicing")
-        self.assertEqual(cedar_row["standing"], "none")
-        self.assertEqual(row_for(result["line21_rows"], "Birch Servicing")["standing"], "none")
+        self.assertEqual(cedar_row["qualifiedBy"], "loan-record")
+        self.assertEqual(row_for(result["line21_rows"], "Birch Servicing")["qualifiedBy"], "loan-record")
         now = said(cedar_row, LOAN_COST_FACT_TYPE)
         self.assertEqual(now["response"], "yes")
         self.assertEqual(now["borrowingLabel"], "Autumn study loan")
-        self.assertIn(cedar["finding_id"], {item["findingId"] for item in cedar_row["account"]["said"]["history"]})
+        self.assertNotIn(cedar["finding_id"], {item["findingId"] for item in cedar_row["answers"]})
 
 
 def _d1_identities(runtime: CorrectionRuntime) -> dict[str, str]:
-    """The D1 seed's answer and relationship ids (``seed_acts_d1`` in
+    """The D1 seed's answer ids (``seed_acts_d1`` in
     ``tools/generate_sli_correction_t1_fixtures.py``)."""
     from tools.generate_sli_correction_t1_fixtures import Return as SeedReturn
 
     acts = runtime._log.read().acts
     borrowing = SeedReturn.BORROWING
-    cedar = SeedReturn.STATEMENT_KEYS["cedar"]
 
     def current(fact_type: str, keys: tuple[tuple[str, str], ...]) -> str:
         return str(T4._current_source_finding(tuple(acts), runtime.registry, fact_id_for(fact_type, keys))["id"])
 
     return {
-        "spring_denial": current(
-            "tax.us.2025.sli.statement-inclusion-denied", cedar + (("borrowing", borrowing["spring"]),)),
         "autumn_loan": current(T4.LOAN, (("borrowing", borrowing["autumn"]),)),
-        "autumn_financing": current(
-            T4.FIN, (("borrowing", borrowing["autumn"]),) + SeedReturn.SCHOOL_KEYS["autumn"]),
         "autumn_ref": borrowing["autumn"],
         "spring_loan": current(T4.LOAN, (("borrowing", borrowing["spring"]),)),
         "spring_enroll": current(T4.ENROLL, (("borrowing", borrowing["spring"]),)),
-        "spring_financing": current(
-            T4.FIN, (("borrowing", borrowing["spring"]),) + SeedReturn.SCHOOL_KEYS["spring"]),
-        "autumn_inclusion": current(T4.INCL, cedar + (("borrowing", borrowing["autumn"]),)),
     }
 
 
@@ -283,23 +271,15 @@ class D1Attribution(_State):
     row shows answers from two borrowings. Each answer carries its own
     borrowing, found by identity, never by position or count."""
 
-    def test_each_answer_and_relationship_carries_its_own_borrowing(self) -> None:
+    def test_each_answer_carries_its_own_borrowing(self) -> None:
         runtime, _calculation = self.open(STATE_D1)
         ids = _d1_identities(runtime)
         state = runtime.state()
         cedar_row = row_for(state["line21_rows"], "Cedar Servicing")
-        current = cedar_row["account"]["said"]["current"]
-        labels = {item["findingId"]: item.get("borrowingLabel") for item in current}
+        labels = _answer_labels(cedar_row["answers"])
         self.assertEqual(labels[ids["autumn_loan"]], "Autumn study loan")
         self.assertEqual(labels[ids["spring_loan"]], "Spring study loan")
-        self.assertEqual(labels[ids["autumn_financing"]], "Autumn study loan")
-        self.assertEqual(labels[ids["spring_financing"]], "Spring study loan")
-        self.assertEqual(labels[ids["autumn_inclusion"]], "Autumn study loan")
-        # Spring's denied inclusion is a current answer on Cedar's row, and
-        # Spring's own answers are recorded there but not used.
-        self.assertEqual(labels[ids["spring_denial"]], "Spring study loan")
-        self.assertEqual({item["findingId"] for item in cedar_row["account"]["recordedNotUsed"]},
-                         {ids["spring_loan"], ids["spring_enroll"]})
+        self.assertEqual(labels[ids["spring_enroll"]], "Spring study loan")
         [autumn] = [c for c in state["choices"].values() if c["borrowing_ref"] == ids["autumn_ref"]]
         self.assertEqual(autumn["finding_id"], ids["autumn_loan"])
 
@@ -314,18 +294,13 @@ class D1Attribution(_State):
         self.assertEqual(result["predecessor_finding_id"], ids["autumn_loan"])
 
         cedar_row = row_for(result["line21_rows"], "Cedar Servicing")
-        now = _answer_labels(cedar_row["account"]["said"]["current"])
-        before = _answer_labels(cedar_row["account"]["said"]["history"])
+        now = _answer_labels(cedar_row["answers"])
         self.assertEqual(now[result["successor_finding_id"]], "Autumn study loan")
-        self.assertEqual(before[ids["autumn_loan"]], "Autumn study loan")
+        self.assertNotIn(ids["autumn_loan"], now)
         self.assertEqual(now[ids["spring_loan"]], "Spring study loan")
-        # The newer no now contradicts the older yes on this form, so the
-        # row is named by a reason, and the one answer recorded but not used
-        # is the older yes, not Spring's.
+        # The newer no contradicts the older yes on this form.
         self.assertEqual(cedar_row["status"]["kind"], "named-by-reason")
         self.assertEqual(len(cedar_row["reasonSentences"]), 1)
-        [unused] = cedar_row["account"]["recordedNotUsed"]
-        self.assertEqual(unused["findingId"], cedar_row["account"]["said"]["olderAnswer"]["findingId"])
 
 
 if __name__ == "__main__":

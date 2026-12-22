@@ -358,16 +358,26 @@ def _basis_issues(
 
     The four-group shape is the schema's. Sentences are not judged. A rule
     whose expressions can publish ``plain-case-supported`` must declare
-    ``basis`` with non-empty ``assumed`` and ``left_with_person``.
+    ``basis`` with non-empty ``assumed`` and ``left_with_person``, or share
+    its subject with a layered rule whose node description and
+    ``left_with_person`` state the same two things.
     """
     from packages.derivation.package_validation import MemberIssue
 
+    declared_subjects = {
+        citizen["subject"]["id"]
+        for _, citizen in resolved
+        if is_rule(citizen) and "subject" in citizen and "layered" in citizen
+        and citizen["layered"]["node"].get("description") and citizen["layered"].get("left_with_person")
+    }
     issues: list[MemberIssue] = []
     for pin, citizen in resolved:
         if not is_rule(citizen):
             continue
         parsed = _parsed_rule(pin, citizen, parsed_rules)
         if _PLAIN_CASE_SUPPORTED not in parsed.string_literals:
+            continue
+        if citizen.get("subject", {}).get("id") in declared_subjects:
             continue
         basis = citizen.get("basis")
         if (
@@ -378,6 +388,6 @@ def _basis_issues(
             issues.append(MemberIssue(
                 pin["id"], pin["version"], "RULE_BASIS_REQUIRED",
                 "a rule that can publish plain-case-supported must declare basis "
-                "with non-empty assumed and left_with_person",
+                "with non-empty assumed and left_with_person, or a layered declaration for its subject",
             ))
     return issues

@@ -70,6 +70,14 @@ STATEMENT_RULE_FILES = (
     "rule.sli-statement-loan-support.json",
     "rule.sli-statement-support-reason.json",
 )
+# The qualification node declares what the support rule's plain case takes as given.
+QUALIFICATION_RULE_FILES = (
+    "rule.sli-inclusion-enrollment-answer.json",
+    "rule.sli-inclusion-loan-cost-answer.json",
+    "rule.sli-statement-enrollment-answer.json",
+    "rule.sli-statement-loan-cost-answer.json",
+    "rule.sli-loan-qualifies.json",
+)
 _load = core_v1.load_content
 
 
@@ -92,7 +100,10 @@ def _support_slice(*, statements: bool = False) -> RuleSlice:
     citizens = _slice_citizens()
     if statements:
         citizens.append((_load("sli-worksheet-inputs.bundle.json"), "fact-type-bundle"))
-        citizens.extend((_load(name), "computation") for name in STATEMENT_RULE_FILES)
+        citizens.extend((_load(name), "computation")
+                        for name in STATEMENT_RULE_FILES + QUALIFICATION_RULE_FILES)
+        citizens.append((_load("workspace-posture.bundle.json"), "fact-type-bundle"))
+        citizens.append((_load("parameter.posture-off.json"), "parameter"))
         citizens.append((_load("citation.form1040.sli-worksheet.json"), "citation"))
     pins = tuple((citizen["id"], citizen["version"], role) for citizen, role in citizens)
     spec = SliceSpec(
@@ -290,7 +301,7 @@ class StatementSupport(unittest.TestCase):
         ws.adopt_current()
         return ws
 
-    def test_plain_case_is_supported_with_its_basis_and_pins(self) -> None:
+    def test_plain_case_is_supported_with_its_pins(self) -> None:
         ws = self._workspace()
         with ws.raw:
             ws.plain()
@@ -303,10 +314,9 @@ class StatementSupport(unittest.TestCase):
             self.assertIn(ws.claims[("statement-inclusion", "autumn", "cedar")], pins)
             self.assertIn(published(result, SUPPORT)[incl]["id"], pins)
             self.assertIn(CONCLUSION_RULE, pins)
-            # The rule the pin names declares the four basis groups.
-            rule = _load("rule.sli-statement-loan-support.json")
-            self.assertEqual(set(rule["basis"]), {"said", "derived", "assumed", "left_with_person"})
-            self.assertTrue(rule["basis"]["assumed"] and rule["basis"]["left_with_person"])
+            # What the plain case takes as given is declared on the qualification node.
+            layered = _load("rule.sli-loan-qualifies.json")["layered"]
+            self.assertTrue(layered["node"]["description"] and layered["left_with_person"])
             # A statement with no relationship claims is outside the case.
             self.assertEqual(self._statement(ws, result, "birch"), ("not-supported", "no-loan-link"))
 

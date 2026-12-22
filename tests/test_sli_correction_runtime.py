@@ -81,7 +81,7 @@ class _Opened(unittest.TestCase):
 
 
 class ChoicesEnumeration(unittest.TestCase):
-    """Dedup by finding id, across both saved row shapes."""
+    """Dedup by finding id across rows."""
 
     def test_shared_borrowing_two_forms_is_one_choice(self) -> None:
         ws = T4.Workspace()
@@ -95,10 +95,9 @@ class ChoicesEnumeration(unittest.TestCase):
             finding_id = ws.current_finding(T4.LOAN, (("borrowing", ws.borrowing["autumn"]),))
             presentation = {"line21Explanation": {"rows": [
                 {"statementLabel": {"lender": "Cedar Servicing", "statement": "2025 Form 1098-E from Cedar"},
-                 "basis": {"answers": [{"findingId": finding_id, "factType": T4.LOAN, "response": "yes"}]}},
+                 "answers": [{"findingId": finding_id, "factType": T4.LOAN, "response": "yes"}]},
                 {"statementLabel": {"lender": "Birch Servicing", "statement": "2025 Form 1098-E from Birch"},
-                 "account": {"said": {"current": [
-                     {"findingId": finding_id, "factType": T4.LOAN, "response": "yes"}]}}},
+                 "answers": [{"findingId": finding_id, "factType": T4.LOAN, "response": "yes"}]},
             ]}}
             choices = enumerate_choices(presentation, acts, ws.registry)
             self.assertEqual(len(choices), 1)
@@ -120,9 +119,9 @@ class ChoicesEnumeration(unittest.TestCase):
             spring_id = ws.current_finding(T4.LOAN, (("borrowing", ws.borrowing["spring"]),))
             presentation = {"line21Explanation": {"rows": [
                 {"statementLabel": {"lender": "Cedar Servicing"},
-                 "basis": {"answers": [{"findingId": autumn_id, "factType": T4.LOAN, "response": "yes"}]}},
+                 "answers": [{"findingId": autumn_id, "factType": T4.LOAN, "response": "yes"}]},
                 {"statementLabel": {"lender": "Birch Servicing"},
-                 "basis": {"answers": [{"findingId": spring_id, "factType": T4.LOAN, "response": "yes"}]}},
+                 "answers": [{"findingId": spring_id, "factType": T4.LOAN, "response": "yes"}]},
             ]}}
             choices = enumerate_choices(presentation, acts, ws.registry)
             self.assertEqual(set(choices), {autumn_id, spring_id})
@@ -479,12 +478,12 @@ class Retry(_Opened):
         self.assertEqual(retried["successor_finding_id"], first["successor_finding_id"])
         # The recalculated result is the one saved correction.
         cedar_row = row_for(retried["line21_rows"], "Cedar Servicing")
-        [current] = [item for item in cedar_row["account"]["said"]["current"]
+        [current] = [item for item in cedar_row["answers"]
                      if item["factType"] == correction_session_mod.LOAN_COST_FACT_TYPE]
         self.assertEqual(current["findingId"], first["successor_finding_id"])
         self.assertEqual(current["response"], "no")
-        self.assertIn(first["predecessor_finding_id"],
-                      {item["findingId"] for item in cedar_row["account"]["said"]["history"]})
+        self.assertNotIn(first["predecessor_finding_id"],
+                         {item["findingId"] for item in cedar_row["answers"]})
         # The calculation saw the log as it was right after the save.
         self.assertEqual(calculation.calls[-1]["workspace_revision"], after_save.revision)
         self.assertEqual(runtime._log.read().acts, after_save.acts)

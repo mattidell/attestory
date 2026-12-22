@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, Sequence
 
 
 import pytest
@@ -67,7 +67,10 @@ class _StubRuntime:
     def choose(self, finding_id: str) -> dict[str, Any]:
         return {"status": "not-a-target", "reason": "stub"}
 
-    def confirm(self, token: str, response: str) -> dict[str, Any]:
+    def confirm(
+        self, token: str, response: str, *,
+        revision: int | None = None, supersede: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
         raise CorrectionSessionError("correction-unknown-token")
 
     def cancel(self, token: str) -> dict[str, Any]:

@@ -157,7 +157,8 @@ def _review_model() -> tuple[dict[str, Any], dict[str, Any]]:
         }
     model["line21Explanation"] = {
         "schema": "line21-explanation.v1", "runId": model["runId"], "workspaceRevision": 1,
-        "rows": [{"statementLabel": {"statement": "Demo item"}, "loans": ["Demo"],
+        "rows": [{"statementKeys": {"lender": "demo.lender", "statement": "demo.statement", "taxYear": "2025"},
+                  "statementLabel": {"statement": "Demo item"}, "loans": ["Demo"], "answers": [],
                   "status": {"kind": "named-by-reason", "reasonIndices": [0]}}],
     }
     return model, reviews

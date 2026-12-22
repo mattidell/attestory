@@ -75,6 +75,11 @@ one. Reviewing an answer below may show that it has since changed.</p>
       </select>
     </label>
   </div>
+  <div id="conf-earlier" hidden>
+    <p><strong>This answer replaces an earlier answer.</strong> Nothing is saved yet.</p>
+    <ul id="conf-earlier-list"></ul>
+    <button id="replace-btn" type="button">Replace the earlier answer and save</button>
+  </div>
   <button id="confirm-btn" type="button">Confirm correction</button>
   <button id="cancel-btn" type="button">Cancel</button>
 </section>
@@ -93,33 +98,24 @@ one. Reviewing an answer below may show that it has since changed.</p>
 (function () {
   "use strict";
 
-  // Plain-word sentences for the account's "used" kind, and the response
-  // vocabularies the saved model carries. Declared, renderer-owned text
-  // (never a new tax interpretation) -- copied from the read-only
-  // citation-walk page's own ``LINE21_USED_SENTENCE`` / ``LINE21_PLAIN_RESPONSE``
-  // constants (``citation-walk.v1.html``) for this identical row shape.
-  // This page is its own artifact and never imports across surfaces (plan,
-  // "account-review-correction", Track 1 explanation parity).
-  var USED_SENTENCE = {
-    "plain-case": "The calculation used the newer detail on this form.",
-    "older-yes-cover": "The calculation used the older yes to cover a matter the detail left open, withdrew, or denied.",
-    "older-method": "The calculation used the older method alone.",
-    "nothing": "The calculation used nothing for this form. The reason is named above.",
+  // Declared, renderer-owned sentences and response words for the line 21
+  // rows, copied from the read-only citation-walk page's own constants
+  // (``citation-walk.v1.html``) for this identical row shape. This page is
+  // its own artifact and never imports across surfaces.
+  var QUALIFIED_SENTENCE = {
+    "loan-qualification": "This statement counts because its loan qualifies.",
+    "loan-record": "This statement counts from the loan links and answers on record.",
+    "older-answer": "This statement counts from your answer that box 1 has no non-qualified loan component.",
+    "statement-answers": "This statement counts from your answers about this statement.",
   };
-  var PLAIN_RESPONSE = {
-    "yes": "yes",
-    "no": "no",
-    "cannot-tell": "cannot tell",
-    "sli.financing.affirmed": "affirmed",
-    "sli.financing.denied": "denied",
-    "sli.financing.withdrawn": "withdrawn",
-    "sli.financing.unresolved": "unresolved",
-    "sli.statement-inclusion.affirmed": "affirmed",
-    "sli.statement-inclusion.denied": "denied",
-    "sli.statement-inclusion.withdrawn": "withdrawn",
-    "sli.statement-inclusion.unresolved": "unresolved",
-    "sli.statement-inclusion.scope-unresolved": "unresolved about which loan",
+  var INCLUSION_SENTENCE = {
+    "included": "",
+    "denied": "This statement does not include this loan. ",
+    "withdrawn": "The inclusion of this loan on this statement was withdrawn. ",
+    "unresolved": "You could not tell whether this statement includes this loan. ",
+    "not-current": "This loan is no longer linked to this statement. ",
   };
+  var PLAIN_RESPONSE = {"yes": "yes", "no": "no", "cannot-tell": "cannot tell"};
 
   function apiUrl(name) {
     return new URL("./api/" + name, window.location.href).toString();
@@ -205,100 +201,26 @@ one. Reviewing an answer below may show that it has since changed.</p>
     return group("Why this form is blocked", sentences);
   }
 
-  // The account branch: mirrors the citation walk's ``renderLine21Account``
-  // exactly, including the older-answer line, the stands-in-for sentences
-  // appearing in both "what the calculation used" and (deduplicated)
-  // "what it assumed", "left with you" lines folded into that same group,
-  // and "recorded, not used" -- but never the "Combined class:" code line
-  // (plan, Track 1 explanation parity).
-  function accountGroups(row, context) {
-    var said = row.account.said;
-    var older = said.olderAnswer;
-    var saidItems = [];
-    if (older.currency === "absent") {
-      saidItems.push("Older answer about this form's box 1: absent. No older answer was recorded.");
-    } else {
-      saidItems.push("Older answer about this form's box 1: " + older.value + ". Currency: " + older.currency + ".");
-    }
-    // R3 finding 3: inside an earlier result, ``said.current`` is what
-    // that old calculation used -- not a claim about the account's
-    // current answer now. The account section above (``renderOpened``'s
-    // own answers, from the current log) is the only place that says what
-    // the current answer is.
-    var currentLabel = context === "earlier" ? "Used by this calculation. " : "Current. ";
-    (said.current || []).forEach(function (item) {
-      saidItems.push(currentLabel + itemLabelPrefix(item) + answerText(item));
-    });
-    (said.history || []).forEach(function (item) {
-      saidItems.push("History, not current. " + itemLabelPrefix(item) + answerText(item));
-    });
-
-    var kind = row.account.used && row.account.used.kind;
-    if (!kind || !USED_SENTENCE[kind]) { throw new Error("correction-page-unknown-used-kind: " + String(kind)); }
-    var usedItems = [USED_SENTENCE[kind]];
-    if (row.basis && Array.isArray(row.basis.standsInFor)) {
-      row.basis.standsInFor.forEach(function (sentence) { usedItems.push(sentence); });
-    }
-
-    var assumedItems = [];
-    if (kind === "nothing") {
-      assumedItems.push("Nothing favorable is assumed. The reason is named above.");
-    } else if (row.basis) {
-      var seen = {};
-      (row.basis.assumed || []).forEach(function (sentence) {
-        if (!seen[sentence]) { seen[sentence] = true; assumedItems.push(sentence); }
-      });
-      (row.basis.standsInFor || []).forEach(function (sentence) {
-        if (!seen[sentence]) { seen[sentence] = true; assumedItems.push(sentence); }
-      });
-      (row.basis.leftWithPerson || []).forEach(function (sentence) {
-        assumedItems.push("Left with you: " + sentence);
-      });
-    }
-
-    var recorded = row.account.recordedNotUsed || [];
-    var recordedItems = recorded.length ? recorded.map(function (item) { return item.text; }) : ["None."];
-
-    return [
-      group("What the person said", saidItems),
-      group("What the calculation used", usedItems),
-      group("What it assumed", assumedItems),
-      group("Recorded, not used", recordedItems),
-    ];
-  }
-
-  // The basis-only branch (a supported row with no ``account``): mirrors
-  // the citation walk's own ``else if (row.basis)`` branch exactly.
-  function basisOnlyGroups(row) {
-    var answers = (row.basis.answers || []).map(function (answer) {
-      var text = answer.proposition
-        ? answer.proposition + " Recorded answer: " + answer.response + "."
-        : "Recorded answer: " + answer.response + ". Question wording was not saved with this answer.";
-      return itemLabelPrefix(answer) + text;
-    });
-    return [
-      group("What you told us", answers),
-      group("What the application took as given", row.basis.assumed || []),
-      group("Conditions left with you", row.basis.leftWithPerson || []),
-    ];
-  }
-
-  // Render one form's explanation the way the citation walk renders the
-  // same row, from fields already in the saved model (``account``,
-  // ``basis``) -- never an internal code or finding id, and never a new
-  // tax interpretation (plan, Track 1 explanation parity; defect 4). One
-  // line per loan and the reported box 1 amount mirror the citation walk's
-  // own ``renderLine21Explanation`` exactly (plan, Track 1 corrections,
-  // correction 3; R4 findings 5 and 6).
+  // Render one form's explanation from fields already in the saved model --
+  // never an internal code or finding id, and never a new tax
+  // interpretation. ``context`` is "earlier" for a result calculated before
+  // this session: its answers are what that calculation used, not a claim
+  // about the current ones.
   function renderExplanationRow(row, context) {
     var groups = [];
     var reasonGroup = blockReasonGroup(row);
     if (reasonGroup) { groups.push(reasonGroup); }
 
-    if (row.account) {
-      groups = groups.concat(accountGroups(row, context));
-    } else if (row.basis && Array.isArray(row.basis.answers)) {
-      groups = groups.concat(basisOnlyGroups(row));
+    var currentLabel = context === "earlier" ? "Used by this calculation. " : "";
+    if ((row.answers || []).length) {
+      groups.push(group("What you recorded about the loan", row.answers.map(function (item) {
+        return (INCLUSION_SENTENCE[item.inclusion] || "") + currentLabel +
+          (item.loan ? item.loan + ": " : itemLabelPrefix(item)) + answerText(item);
+      })));
+    }
+    if (row.qualifiedBy === "loan-record") {
+      groups.push(group("What the application took as given", row.takenAsGiven || []));
+      groups.push(group("Conditions left with you", row.leftWithPerson || []));
     }
 
     var top = [el("h3", { textContent: explanationHeading(row) })];
@@ -306,10 +228,12 @@ one. Reviewing an answer below may show that it has since changed.</p>
       top.push(el("div", { className: "row", textContent: "loan: " + loan }));
     });
     if (row.amount !== undefined) {
-      var amountText = row.account
-        ? "Form 1098-E box 1: " + String(row.amount)
-        : String(row.amount) + " reported";
-      top.push(el("div", { className: "row", textContent: amountText }));
+      top.push(el("div", { className: "row", textContent: "Form 1098-E box 1: " + String(row.amount) }));
+    }
+    if (row.qualifiedBy !== undefined) {
+      var sentence = QUALIFIED_SENTENCE[row.qualifiedBy];
+      if (!sentence) { throw new Error("correction-page-unknown-route: " + String(row.qualifiedBy)); }
+      top.push(el("div", { className: "row", textContent: sentence }));
     }
 
     return el("div", { className: "explanation-row" }, top.concat(groups));
@@ -499,7 +423,39 @@ one. Reviewing an answer below may show that it has since changed.</p>
     return currentToken;
   }
 
+  // The earlier answers a confirm would retract, held until the person agrees.
+  var pendingSupersession = null;
+
+  function hideEarlierAnswers() {
+    pendingSupersession = null;
+    document.getElementById("conf-earlier").hidden = true;
+    document.getElementById("confirm-btn").hidden = false;
+  }
+
+  function showEarlierAnswers(body, response) {
+    pendingSupersession = { response: response, revision: body.revision, supersede: body.supersede };
+    document.getElementById("conf-earlier-list").replaceChildren.apply(
+      document.getElementById("conf-earlier-list"),
+      body.earlier_answers.map(function (item) {
+        return el("li", { textContent:
+          (item.about ? item.about + ": " : "") + (item.question || "An earlier answer") + " Your earlier answer: " +
+          (PLAIN_RESPONSE[item.answer] || item.answer) + "." });
+      }));
+    document.getElementById("conf-earlier").hidden = false;
+    document.getElementById("confirm-btn").hidden = true;
+  }
+
+  // The review's controls are locked while its confirmation is in flight, so
+  // a reply cannot belong to an answer other than the one shown.
+  function lockConfirmation(locked) {
+    ["conf-response", "confirm-btn", "replace-btn", "cancel-btn"].forEach(function (id) {
+      document.getElementById(id).disabled = locked;
+    });
+  }
+
   function showConfirmation(confirmation) {
+    lockConfirmation(false);
+    hideEarlierAnswers();
     // Plan, Track 2 item 3 (historical result): when the displayed answer
     // has since changed, say so plainly, name both answers, and make clear
     // the review below is of the current one -- the save below always
@@ -542,6 +498,8 @@ one. Reviewing an answer below may show that it has since changed.</p>
     // A new review starts. The previous token no longer names this review.
     currentToken = null;
     writeStoredToken(null);
+    document.getElementById("confirmation").hidden = true;
+    lockConfirmation(false);
     fetch(apiUrl("choose"), {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -560,24 +518,41 @@ one. Reviewing an answer below may show that it has since changed.</p>
   }
 
   function confirmCorrection() {
+    sendConfirmation({ response: document.getElementById("conf-response").value });
+  }
+
+  function replaceEarlierAnswer() {
+    if (pendingSupersession) { sendConfirmation(pendingSupersession); }
+  }
+
+  function sendConfirmation(choice) {
     if (!currentToken) { return; }
     clearError();
-    var response = document.getElementById("conf-response").value;
     var token = currentToken;
+    lockConfirmation(true);
     fetch(apiUrl("confirm"), {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ token: token, response: response }),
+      body: JSON.stringify(Object.assign({ token: token }, choice)),
     }).then(function (res) {
       if (!res.ok) { throw new Error("http-" + res.status); }
       return res.json();
     }).then(function (body) {
+      // A reply for a review the person has since left changes only the
+      // account shown, never the review now open.
+      if (token !== currentToken) { loadState(true); return; }
+      if (body.outcome === "confirm-supersession") {
+        lockConfirmation(false);
+        showEarlierAnswers(body, choice.response);
+        return;
+      }
       // Keep the token. A refresh in this tab shows this outcome again.
       showOutcome(body);
       loadState();
     }).catch(function () {
       // The response was lost or unreadable. Ask for this token's outcome.
       // Never resubmit the confirmation.
+      if (token !== currentToken) { loadState(true); return; }
       showChecking();
       fetchOutcome(token);
     });
@@ -674,9 +649,11 @@ one. Reviewing an answer below may show that it has since changed.</p>
       if (!res.ok) { throw new Error("http-" + res.status); }
       return res.json();
     }).then(function (body) {
+      if (token !== currentToken) { loadState(true); return; }
       renderRecovered(body);
       loadState();
     }).catch(function () {
+      if (token !== currentToken) { return; }
       // The outcome call itself failed. Say so, and offer another look.
       // This never calls confirm.
       showUndetermined(true);
@@ -695,6 +672,7 @@ one. Reviewing an answer below may show that it has since changed.</p>
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ token: token }),
     }).then(function (res) {
+      if (token !== activeToken()) { throw new Error("stale"); }
       if (!res.ok) {
         // R3 finding 5: the server read this request and refused the
         // token outright -- it does not name this session. Drop it now;
@@ -705,6 +683,7 @@ one. Reviewing an answer below may show that it has since changed.</p>
       }
       return res.json();
     }).then(function (body) {
+      if (token !== activeToken()) { return; }
       if (!body || body.outcome === "unknown") {
         showUndetermined(false);
         dropStoredToken();
@@ -715,6 +694,7 @@ one. Reviewing an answer below may show that it has since changed.</p>
       // Either the server refused above (token already dropped), or the
       // response never arrived at all. A lost-in-transit response keeps
       // the token, so the person can retry or recover.
+      if (token !== activeToken() && activeToken()) { return; }
       showError("Calculating again did not complete.");
     });
   }
@@ -819,8 +799,10 @@ one. Reviewing an answer below may show that it has since changed.</p>
     fetchOutcome(token);
   }
 
-  function loadState() {
-    clearError();
+  // A late reply refreshes the account without clearing the message that
+  // belongs to the review now open.
+  function loadState(keepError) {
+    if (!keepError) { clearError(); }
     fetch(apiUrl("state"), { headers: { "Accept": "application/json" } })
       .then(function (response) { return response.json(); })
       .then(function (body) {
@@ -842,6 +824,8 @@ one. Reviewing an answer below may show that it has since changed.</p>
   }
 
   document.getElementById("confirm-btn").addEventListener("click", confirmCorrection);
+  document.getElementById("replace-btn").addEventListener("click", replaceEarlierAnswer);
+  document.getElementById("conf-response").addEventListener("change", hideEarlierAnswers);
   document.getElementById("cancel-btn").addEventListener("click", cancelCorrection);
   document.getElementById("retry-btn").addEventListener("click", retryCalculation);
   document.getElementById("check-again-btn").addEventListener("click", checkAgain);

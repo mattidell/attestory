@@ -194,6 +194,52 @@ async function runRetry(sessionId) {
   };
 }
 
+const REVIEW_CONTROLS_LOCKED = `["conf-response", "confirm-btn", "replace-btn"]
+  .every((id) => document.getElementById(id).disabled)`;
+
+async function runSupersede(sessionId) {
+  // A confirm that would replace an earlier answer locks the review's
+  // controls while in flight, then offers the replacement. Only that second
+  // click shows an outcome.
+  await clickNamedChoice("Demo item one", sessionId);
+  await waitUntil(`document.getElementById("confirmation").hidden === false`, sessionId);
+  const lockedInFlight = await evaluate(
+    `(() => { document.getElementById("confirm-btn").click(); return ${REVIEW_CONTROLS_LOCKED}; })()`,
+    sessionId,
+  );
+  await waitUntil(`document.getElementById("conf-earlier").hidden === false`, sessionId);
+  const asked = await evaluate(outcomeState(), sessionId);
+  const unlocked = await evaluate(`!(${REVIEW_CONTROLS_LOCKED})`, sessionId);
+  await evaluate(`document.getElementById("replace-btn").click()`, sessionId);
+  await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
+  return { complete: true, lockedInFlight, askedWithoutOutcome: !asked.outcomeShown, unlockedToAnswer: unlocked };
+}
+
+async function runStale(sessionId) {
+  // The first confirm is answered only after the person opens a second
+  // review. Its reply leaves that review open, with no outcome.
+  await confirmNamedChoice("Demo item one", "no", sessionId);
+  await clickNamedChoice("Demo item one", sessionId);
+  await waitUntil(
+    `performance.getEntriesByType("resource").some((e) => e.name.endsWith("/api/confirm") && e.responseEnd > 0)`,
+    sessionId,
+  );
+  const after = await evaluate(outcomeState(), sessionId);
+  const locked = await evaluate(`document.getElementById("confirm-btn").disabled`, sessionId);
+  return { complete: true, reviewStillOpen: !after.confirmationHidden, noOutcome: !after.outcomeShown,
+    reviewUsable: !locked };
+}
+
+async function runRefusedWhileInFlight(sessionId) {
+  // Choosing another answer that is refused, while a confirm is in flight,
+  // leaves no locked confirmation behind.
+  await confirmNamedChoice("Demo item one", "no", sessionId);
+  await clickNamedChoice("Demo item two", sessionId);
+  await waitUntil(`document.getElementById("error").hidden === false`, sessionId);
+  const after = await evaluate(outcomeState(), sessionId);
+  return { complete: true, noStrandedConfirmation: after.confirmationHidden };
+}
+
 const CALCULATE_VIEW = `(() => {
   const note = document.getElementById("calculate-note");
   return {
@@ -234,6 +280,9 @@ const SCENARIOS = {
   confirmed: runConfirmed,
   "lost-confirm": runLostConfirm,
   retry: runRetry,
+  supersede: runSupersede,
+  stale: runStale,
+  "refused-in-flight": runRefusedWhileInFlight,
   calculate: runCalculate,
 };
 

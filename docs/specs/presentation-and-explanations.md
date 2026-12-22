@@ -82,8 +82,15 @@ carry no authority of their own.
 - **Basis.** Where a rule declares `basis`, the explanation shows what the
   person said, what was derived, what was assumed, and what is left with the
   person. The assumption tree also renders those groups, so one projector
-  covers both `basis` and layered results. Wave 2B-3 retires topic `basis`
-  readers on the pilot once the tree is the explanation.
+  covers both `basis` and layered results. The student loan topic reads no
+  `basis`: the tree is the explanation.
+- **Line 21 block.** `line21Explanation` carries only what the tree lacks:
+  statement and loan names, box 1 amounts, the route that counted each
+  statement (`qualifiedBy`), the borrowing answers a correction can change,
+  and the line's worked figures. A statement counted through its loan record
+  also states what the qualification node's declaration takes as given. The
+  tree's qualification node can be unanswered on a line that computed, so the
+  page labels a `DEPENDENCY_ABSENT` node "not answered", not "blocked".
 
 ## The assumption tree
 

@@ -123,11 +123,12 @@ def assert_deducts(case: unittest.TestCase, ws: Person, outcome: Any, amount: in
     for what, finding_id in said.items():
         case.assertIn(finding_id, inputs, f"line 21 does not trace to: {what}")
     case.assertTrue({WORKSHEET_RULE, t5.STANDING_RULE, SUPPORT_RULE} <= rules, rules)
-    # The rule that concludes `plain-case-supported` declares what that
-    # conclusion rests on beyond what was said: no finding carries it.
-    basis = t5._load("rule.sli-statement-loan-support.json")["basis"]
-    case.assertEqual(set(basis), {"said", "derived", "assumed", "left_with_person"})
-    case.assertTrue(basis["assumed"] and basis["left_with_person"])
+    # What a `plain-case-supported` conclusion rests on beyond what was said
+    # is declared on the qualification node: no finding carries it, so the
+    # line 21 row states it.
+    [row] = outcome.model["line21Explanation"]["rows"]
+    case.assertEqual(row["qualifiedBy"], "loan-record")
+    case.assertTrue(row["takenAsGiven"] and row["leftWithPerson"])
 
 
 def assert_blocks(case: unittest.TestCase, ws: Person, outcome: Any, reason: str, sentence: str,
