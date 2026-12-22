@@ -10,7 +10,7 @@ import copy
 import hashlib
 import re
 from collections.abc import Set as AbstractSet
-from typing import Any, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 from packages.kernel.act_log import ActLog, LogContents
 from packages.kernel.contribution import apply_contribution_batch
@@ -45,6 +45,10 @@ from packages.tax.sli_relationship_recording import (
     withdraw_borrowing_answer_durably,
     withdraw_relationship_claim_durably,
 )
+
+if TYPE_CHECKING:
+    from packages.tax.answer_supersession import SupersessionStep
+
 
 # Recognition-clue outcome labels for the borrowing-answer review only (plan,
 # Track 0 step 3). Never used by ``_borrowing_cards``, which stays shared with
@@ -325,7 +329,8 @@ def save_review(log: ActLog, registry: Any, review: dict[str, Any], *,
                 inclusion_response: str, actor: str, at: str,
                 submission_id: str, evidence_id: str,
                 interest_portion_response: str = "unanswered",
-                statement_correction: dict[str, Any] | None = None) -> dict[str, Any]:
+                statement_correction: dict[str, Any] | None = None,
+                supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Save one person's review through the Track 14 durable contribution path."""
     reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     submission = _submission(
@@ -338,7 +343,7 @@ def save_review(log: ActLog, registry: Any, review: dict[str, Any], *,
     )
     with projection_scope(reviewed_contents.acts, reviewed_state, registry):
         result = record_submission_durably(
-            log, submission, registry, expected_revision=reviewed_contents.revision,
+            log, submission, registry, supersede=supersede, expected_revision=reviewed_contents.revision,
         )
     result["review"] = copy.deepcopy(submission["recognition_context"])
     return result
@@ -349,7 +354,8 @@ def correct_review_claim(log: ActLog, registry: Any, *, finding_id: str,
                          schooling_fact_id: str | None, statement_fact_id: str | None,
                          financing_response: str, inclusion_response: str,
                          actor: str, at: str, submission_id: str,
-                         evidence_id: str) -> dict[str, Any]:
+                         evidence_id: str,
+                         supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Correct exactly one predecessor using a newly reviewed explicit choice."""
     reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     successor = _submission(
@@ -361,7 +367,7 @@ def correct_review_claim(log: ActLog, registry: Any, *, finding_id: str,
     with projection_scope(reviewed_contents.acts, reviewed_state, registry):
         return correct_relationship_claim_durably(
             log, registry, finding_id=finding_id, successor=successor, actor=actor, at=at,
-            expected_revision=reviewed_contents.revision,
+            supersede=supersede, expected_revision=reviewed_contents.revision,
         )
 
 
@@ -371,7 +377,8 @@ def answer_review_claim(log: ActLog, registry: Any, *, finding_id: str,
                         financing_response: str, inclusion_response: str,
                         actor: str, at: str, submission_id: str,
                         evidence_id: str,
-                        statement_correction: dict[str, Any] | None = None) -> dict[str, Any]:
+                        statement_correction: dict[str, Any] | None = None,
+                        supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Save a reviewed no/cannot-tell answer and end that pair's support."""
     reviewed_contents, reviewed_state = _revalidate_review(log, registry, review)
     submission = _submission(
@@ -384,7 +391,7 @@ def answer_review_claim(log: ActLog, registry: Any, *, finding_id: str,
     with projection_scope(reviewed_contents.acts, reviewed_state, registry):
         result = answer_relationship_claim_durably(
             log, registry, finding_id=finding_id, submission=submission,
-            actor=actor, at=at, expected_revision=reviewed_contents.revision,
+            actor=actor, at=at, supersede=supersede, expected_revision=reviewed_contents.revision,
         )
     result["review"] = copy.deepcopy(submission["recognition_context"])
     return result
@@ -892,7 +899,8 @@ def _borrowing_answer_context(review: dict[str, Any], *, borrowing_ref: str, que
 def save_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, Any], *,
                                  borrowing_ref: str, question: str, response: str,
                                  actor: str, at: str, submission_id: str,
-                                 evidence_id: str) -> dict[str, Any]:
+                                 evidence_id: str,
+                                 supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Save one person's answer to one of the two ordinary questions for one loan."""
     reviewed_contents, reviewed_state = _revalidate_borrowing_answer_review(log, registry, review)
     context = _borrowing_answer_context(review, borrowing_ref=borrowing_ref, question=question,
@@ -901,7 +909,7 @@ def save_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, A
         result = record_borrowing_answer_durably(
             log, registry, question=question, borrowing_ref=borrowing_ref, response=response,
             submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
-            recognition_context=context, expected_revision=reviewed_contents.revision)
+            recognition_context=context, supersede=supersede, expected_revision=reviewed_contents.revision)
     result["review"] = copy.deepcopy(context)
     return result
 
@@ -909,7 +917,8 @@ def save_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, A
 def correct_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str, Any], *,
                                     finding_id: str, borrowing_ref: str, question: str,
                                     response: str, actor: str, at: str, submission_id: str,
-                                    evidence_id: str) -> dict[str, Any]:
+                                    evidence_id: str,
+                                    supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Replace one loan's current answer to one question with a newly reviewed answer."""
     reviewed_contents, reviewed_state = _revalidate_borrowing_answer_review(log, registry, review)
     context = _borrowing_answer_context(review, borrowing_ref=borrowing_ref, question=question,
@@ -918,7 +927,7 @@ def correct_borrowing_answer_review(log: ActLog, registry: Any, review: dict[str
         result = correct_borrowing_answer_durably(
             log, registry, finding_id=finding_id, question=question, borrowing_ref=borrowing_ref,
             response=response, submission_id=submission_id, evidence_id=evidence_id, actor=actor,
-            at=at, recognition_context=context, expected_revision=reviewed_contents.revision)
+            at=at, recognition_context=context, supersede=supersede, expected_revision=reviewed_contents.revision)
     result["review"] = copy.deepcopy(context)
     return result
 

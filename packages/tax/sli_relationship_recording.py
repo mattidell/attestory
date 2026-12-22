@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from typing import Any, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 from packages.kernel.contribution import apply_contribution_batch
 from packages.kernel.currency import compute_currency
@@ -16,6 +16,9 @@ from packages.kernel.finding_enforcers import companion_registry_in_force
 from packages.kernel.findings import EvidenceRecord, FindingRecord, apply_act, project
 from packages.kernel.act_log import ActLog, ActLogError, LogContents
 from packages.tax._projection import advance_projection, project_or_reuse
+
+if TYPE_CHECKING:
+    from packages.tax.answer_supersession import SupersessionStep
 
 
 FINANCING = "tax.us.2025.sli.financing-relationship"
@@ -78,7 +81,8 @@ def _before_projection(before: LogContents, registry: Any) -> Any:
 
 
 def _commit_save(log: ActLog, before: LogContents, staged: list[dict[str, Any]], registry: Any, *,
-                 reviewed: bool = False, before_state: Any = None) -> int:
+                 reviewed: bool = False, before_state: Any = None,
+                 supersede: SupersessionStep | None = None) -> int:
     """Write one save's staged acts with one ``append_batch``: all, or none.
 
     Track 7: a save that writes several records leaves either the state
@@ -94,6 +98,8 @@ def _commit_save(log: ActLog, before: LogContents, staged: list[dict[str, Any]],
         return before.revision
     _stage_enrollment_follows_schooling(before.acts, staged, registry, before_state=before_state)
     additions = list(staged[len(before.acts):])
+    if supersede is not None:
+        additions.extend(supersede(before.acts, additions))
     try:
         return log.append_batch(additions, expected_revision=before.revision)
     except ActLogError as exc:
@@ -771,7 +777,8 @@ def introduce_borrowing_reference_durably(log: ActLog, registry: Any, *, referen
 
 
 def record_submission_durably(log: ActLog, submission: dict[str, Any], registry: Any, *,
-                             expected_revision: int | None = None) -> dict[str, Any]:
+                             expected_revision: int | None = None,
+                             supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Admit one submission, append its acts, and return a fresh projection.
 
     All semantic validation and contribution admission finish before anything
@@ -782,7 +789,7 @@ def record_submission_durably(log: ActLog, submission: dict[str, Any], registry:
     before_state = _before_projection(before, registry)
     staged = [copy.deepcopy(row) for row in before.acts]
     result = record_submission(staged, submission, registry, _base_state=before_state)
-    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+    revision = _commit_save(log, before, staged, registry, supersede=supersede, reviewed=expected_revision is not None,
                             before_state=before_state)
     recovered = log.read()
     state = advance_projection(before.acts, before_state, recovered.acts, registry)
@@ -883,7 +890,8 @@ def _withdraw_with_outcome_durably(log: ActLog, registry: Any, *, before: Any, s
 
 def answer_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id: str,
                                       submission: dict[str, Any], actor: str, at: str,
-                                      expected_revision: int | None = None) -> dict[str, Any]:
+                                      expected_revision: int | None = None,
+                                      supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Apply an identified no/cannot-tell answer to an affirmative claim.
 
     Without relationship bundle v2, the affirmation ends and the answer
@@ -897,7 +905,7 @@ def answer_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id:
     before_state = _before_projection(before, registry)
     result, staged = _stage_answer(before, registry, finding_id=finding_id, submission=submission,
                                    actor=actor, at=at, before_state=before_state)
-    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+    revision = _commit_save(log, before, staged, registry, supersede=supersede, reviewed=expected_revision is not None,
                             before_state=before_state)
     recovered = log.read()
     result.update({"revision": revision, "state": advance_projection(before.acts, before_state, recovered.acts, registry)})
@@ -1092,7 +1100,8 @@ def _stage_unresolved_inclusion(staged: list[dict[str, Any]], registry: Any, *, 
 
 def correct_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id: str,
                                         successor: dict[str, Any], actor: str, at: str,
-                                        expected_revision: int | None = None) -> dict[str, Any]:
+                                        expected_revision: int | None = None,
+                                        supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Retire one predecessor and admit its explicitly affirmed successor, in one save.
 
     The successor is a complete ordinary submission. Other clause findings
@@ -1120,7 +1129,7 @@ def correct_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id
         staged = [copy.deepcopy(row) for row in before.acts]
         result = _record_submission(staged, successor, registry, correction_of_finding_id=finding_id,
                                     base_state=state)
-        revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+        revision = _commit_save(log, before, staged, registry, supersede=supersede, reviewed=expected_revision is not None,
                                 before_state=state)
         recovered = log.read()
         result.update({"predecessor_finding_id": finding_id, "retraction_act": None,
@@ -1157,7 +1166,7 @@ def correct_relationship_claim_durably(log: ActLog, registry: Any, *, finding_id
     result = _record_submission(staged, successor, registry, correction_of_finding_id=finding_id,
                                 base_state=after_retraction)
     # The predecessor ends and its successor is admitted in one save.
-    revision = _commit_save(log, before, staged, registry, reviewed=expected_revision is not None,
+    revision = _commit_save(log, before, staged, registry, supersede=supersede, reviewed=expected_revision is not None,
                             before_state=state)
     recovered = log.read()
     result["predecessor_finding_id"] = finding_id
@@ -1188,7 +1197,8 @@ def _record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: st
                                      response: str, submission_id: str, evidence_id: str,
                                      actor: str, at: str, recognition_context: dict[str, Any] | None,
                                      expected_revision: int | None,
-                                     correction_of_finding_id: str | None) -> dict[str, Any]:
+                                     correction_of_finding_id: str | None,
+                                     supersede: SupersessionStep | None = None) -> dict[str, Any]:
     if not all(isinstance(value, str) and value for value in (submission_id, evidence_id, actor, at)):
         raise RelationshipRecordingRefused("submission identity and caller provenance are required")
     before = _read_for_save(log, expected_revision)
@@ -1246,7 +1256,7 @@ def _record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: st
             f"ordinary contribution admission refused in phase {admission.terminal_record['phase']}")
     staged.extend((evidence_act, contribution, assertion))
     # One save: the bundle adoption (if any), the evidence and the answer.
-    committed = _commit_save(log, before, staged, registry, reviewed=True, before_state=before_state)
+    committed = _commit_save(log, before, staged, registry, supersede=supersede, reviewed=True, before_state=before_state)
     recovered = log.read()
     final_state = advance_projection(before.acts, before_state, recovered.acts, registry)
     return {"submission_id": submission_id, "question": question, "fact_type": fact_type,
@@ -1339,7 +1349,8 @@ def record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: str
                                     response: str, submission_id: str, evidence_id: str,
                                     actor: str, at: str,
                                     recognition_context: dict[str, Any] | None = None,
-                                    expected_revision: int | None = None) -> dict[str, Any]:
+                                    expected_revision: int | None = None,
+                                    supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Record one ordinary answer about one identified borrowing.
 
     ``question`` is ``loan-paid-only-school-costs`` or
@@ -1353,14 +1364,15 @@ def record_borrowing_answer_durably(log: ActLog, registry: Any, *, question: str
         log, registry, question=question, borrowing_ref=borrowing_ref, response=response,
         submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
         recognition_context=recognition_context, expected_revision=expected_revision,
-        correction_of_finding_id=None)
+        correction_of_finding_id=None, supersede=supersede)
 
 
 def correct_borrowing_answer_durably(log: ActLog, registry: Any, *, finding_id: str, question: str,
                                      borrowing_ref: str, response: str, submission_id: str,
                                      evidence_id: str, actor: str, at: str,
                                      recognition_context: dict[str, Any] | None = None,
-                                     expected_revision: int | None = None) -> dict[str, Any]:
+                                     expected_revision: int | None = None,
+                                     supersede: SupersessionStep | None = None) -> dict[str, Any]:
     """Replace one borrowing's current answer; the earlier answer stays in history.
 
     The successor is a new finding of the same fact, so the kernel's ordinary
@@ -1371,7 +1383,7 @@ def correct_borrowing_answer_durably(log: ActLog, registry: Any, *, finding_id: 
         log, registry, question=question, borrowing_ref=borrowing_ref, response=response,
         submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
         recognition_context=recognition_context, expected_revision=expected_revision,
-        correction_of_finding_id=finding_id)
+        correction_of_finding_id=finding_id, supersede=supersede)
 
 
 def withdraw_borrowing_answer_durably(log: ActLog, registry: Any, *, finding_id: str,
