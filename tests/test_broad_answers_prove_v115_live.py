@@ -7,9 +7,8 @@ finished onto core v1 by ``_finish``, then run through ``live_coordinate_run``.
   settles the student loan interest Form 2555 question while keeping the two
   unsettled members (Form 4563 and Puerto Rico or American Samoa income)
   together; with neither proving source, all three stay asked.
-- Direct v1 provenance and lifecycle checks verify explicit-answer precedence
-  (agree and disagree), exact proof pins (including multi-source short-circuit
-  order and a ``no``-proving source), correction away from and to the proving
+- Direct v1 provenance and lifecycle checks verify shortcut agreement and
+  conflict, exact proof pins (including both sources and a ``no``-proving source), correction away from and to the proving
   value, and retraction leaving nothing pinned.
 - On a Schedule 8812 Part II-B return, a Schedule 2 Part II "no other taxes"
   answer settles line 15, so lines 28 and 37 publish and nothing is asked.
@@ -281,17 +280,18 @@ def test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source() -> None
     ss_key = ss_proof.removeprefix(P)
     question = _question(SLI_2555)
 
-    # Explicit answer wins (agree or disagree) and pins only the explicit narrow answer.
+    # The shortcut pins both proofs. A disagreement blocks the effective answer.
     agree = _run("sli2555.explicit-agree", base, {SLI_2555: "yes", EIC_UNSUPPORTED: "yes", SS_2555: "yes"})
     assert _provenance(agree, effective, proofs)[eff_key] == {
-        "value": "yes", "inputs": [_answer_id("sli2555.explicit-agree", SLI_2555)],
+        "value": "yes", "inputs": sorted([_answer_id("sli2555.explicit-agree", SLI_2555), eic_key, ss_key]),
     }
     assert not _asking(agree, SLI_2555)
 
     disagree = _run("sli2555.explicit-disagree", base, {SLI_2555: "no", EIC_UNSUPPORTED: "yes", SS_2555: "yes"})
-    assert _provenance(disagree, effective, proofs)[eff_key] == {
-        "value": "no", "inputs": [_answer_id("sli2555.explicit-disagree", SLI_2555)],
-    }
+    assert effective not in disagree["findings"]
+    conflict = _disposition(disagree, eff_rule)
+    assert conflict["code"] == "LAYER_CONFLICT"
+    assert set(conflict["missing"]) == {SLI_2555, eic_proof, ss_proof}
     assert not _asking(disagree, SLI_2555)
 
     # Neither narrow nor any source: proofs publish 0 with no pins, effective absent, narrow asked.
@@ -302,14 +302,14 @@ def test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source() -> None
     assert prov_neither[ss_key] == {"value": "0", "inputs": []}
     assert _asking(neither, SLI_2555, question)
 
-    # First source proves: short-circuits any(...) and pins only the first proof.
+    # The first source proves. Both proofs are still read.
     eic_proved = _run("sli2555.eic.proved", base, {SLI_2555: None, EIC_UNSUPPORTED: "yes", SS_2555: None})
     prov_eic = _provenance(eic_proved, effective, proofs)
     assert prov_eic[eic_key] == {"value": "1", "inputs": [_answer_id("sli2555.eic.proved", EIC_UNSUPPORTED)]}
-    assert prov_eic[eff_key] == {"value": "yes", "inputs": [eic_key]}
+    assert prov_eic[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key])}
     assert not _asking(eic_proved, SLI_2555)
 
-    # Second source proves: pins both proofs read up to and including it.
+    # The same pins are present when only the second source proves.
     ss_proved = _run("sli2555.ss.proved", base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "yes"})
     prov_ss = _provenance(ss_proved, effective, proofs)
     assert prov_ss[ss_key] == {"value": "1", "inputs": [_answer_id("sli2555.ss.proved", SS_2555)]}
@@ -367,9 +367,10 @@ def test_broad_answer_no_proving_value_provenance_and_lifecycle() -> None:
     question = _question(SLI_CLAIMED)
 
     disagree = _run("sli-claimed.explicit-disagree", base, {SLI_CLAIMED: "no", LINE12A: "no"})
-    assert _provenance(disagree, effective, (proof,))[eff_key] == {
-        "value": "no", "inputs": [_answer_id("sli-claimed.explicit-disagree", SLI_CLAIMED)],
-    }
+    assert effective not in disagree["findings"]
+    conflict = _disposition(disagree, P + "rule." + eff_key)
+    assert conflict["code"] == "LAYER_CONFLICT"
+    assert set(conflict["missing"]) == {SLI_CLAIMED, proof}
 
     proved = _run("sli-claimed.proved", base, {SLI_CLAIMED: None, LINE12A: "no"})
     prov_proved = _provenance(proved, effective, (proof,))

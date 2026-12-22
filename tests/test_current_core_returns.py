@@ -110,7 +110,8 @@ class Line2a(unittest.TestCase):
 class StudentLoanInterest(unittest.TestCase):
     def test_two_statements_publish_schedule_1_line_21(self) -> None:
         run = _run(c.add_student_loan_interest_1098e(c.base_return(), [100.40, 100.40]), "sli")
-        _assert_complete(self, run)
+        # The legacy path computes without the two new borrowing answers.
+        self.assertEqual(run.blocked_names(), {("rule.sli-loan-qualifies", "DEPENDENCY_ABSENT")})
         self.assertEqual(run.value(P + "sli-worksheet.line1-total-interest-paid-subtotal"), Decimal("200.8"))
         self.assertEqual(run.value(c.SCH1_LINE21), Decimal("201"))
         self.assertEqual(run.value(SCH1_LINE26), Decimal("201"))

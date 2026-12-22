@@ -5,7 +5,6 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.sli-scope.no-puerto-rico-or-samoa-income-effective",
-  "notes": "The current explicit answer wins and no other answer is read. Otherwise a current proving answer (ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes, ctc.no-puerto-rico-or-4563-exclusion-current-yes) settles it as 'yes'; otherwise the existing question is asked.",
   "pins": [],
   "publishes": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
   "requires": [],
@@ -16,143 +15,42 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "selection": {
-    "conflict": "refuse",
-    "default": {
-      "id": "neither",
-      "pins": [
-        {
-          "id": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        },
-        {
-          "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        }
-      ],
-      "reads_subject_results": [],
-      "requires": [
-        "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
-        "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes"
-      ],
-      "value": {
-        "else": {
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income"
-          ],
-          "op": "block"
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "when": {
-          "args": [
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 1
-            },
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 1
-            }
-          ],
-          "op": "any"
-        }
+  "version": "v1",
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
+        "version": "v1"
       },
-      "when": true
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You did not exclude income from Puerto Rico or American Samoa."
     },
-    "mode": "exclusive_presence",
-    "paths": [
+    "combine": "any_proves",
+    "children": [
       {
-        "activity": {
-          "kind": "source_nonempty",
-          "member_fact_types": [
-            {
-              "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-              "version": "v1"
-            }
-          ]
-        },
-        "id": "answered",
-        "pins": [
-          {
-            "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          }
+        "symbol": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
+        "qualifies": [
+          1
         ],
-        "reads_subject_results": [],
-        "requires": [
-          "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income"
+        "fails": [],
+        "description": "Your Social Security benefits answer establishes this."
+      },
+      {
+        "symbol": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+        "qualifies": [
+          1
         ],
-        "value": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          },
-          "when": {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        },
-        "when": true
+        "fails": [],
+        "description": "Your child tax credit answer establishes this."
       }
     ],
-    "refusal": {
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.rule.sli-scope.no-puerto-rico-or-samoa-income-effective.conflict"
-      ],
-      "pins": []
-    }
+    "left_with_person": []
   },
-  "version": "v1",
-  "when": true
+  "notes": "Without a direct answer or a positive proof, ask. A zero proof can mean either silence or contrary evidence, so this scope question has no standing default."
 }

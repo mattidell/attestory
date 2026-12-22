@@ -1,0 +1,10 @@
+{
+  "schema": "input-question.v1",
+  "id": "tax.us.2025.input-question.sli-loan-qualifies",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.sli.loan-qualifies",
+    "version": "v1"
+  },
+  "question": "Does all the interest in box 1 of this Form 1098-E qualify for the student loan interest deduction, before the income and filing limits?"
+}

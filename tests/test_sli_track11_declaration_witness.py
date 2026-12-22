@@ -1,15 +1,8 @@
-"""Live witness: a Track 11 declaration where the two runners disagree.
+"""Live witness for optional financing rows in a consumer-first package.
 
-Input path: the Track 10 claims recorded through contribution admission,
-the membership declaration rewritten to drop its finance requirement and put
-the consumer first, the package resealed on disk, the act log saved and
-reopened, and ``live_coordinate_run`` on that sealed package.
-
-The coordinator has to match the full-package forward runner, which blocks
-the membership consumer on the financing observation it has not produced
-yet, while the reference runner does not. The reader slice in
-``tests/test_sli_track11_collection_declarations.py`` asserts the same block;
-this witness also checks the readers' rows equal the slice's.
+After dropping the finance requirement, reseal the package and reopen the
+saved claims. Both runners and the coordinator must still agree on the
+membership results, including the reader slice.
 """
 
 from __future__ import annotations
@@ -22,7 +15,6 @@ from packages.derivation.loader import DerivationSchemas
 from tests.helpers.sli_experimental_live import execute_track11_live
 from tests.helpers.sli_reader_surface import ROOT, snapshot
 from tests.helpers.sli_relationship_chain import (
-    FINANCE_RESULT,
     FINANCE_RULE,
     MEMBERSHIP_RULE,
     append_contributed_claim,
@@ -54,13 +46,14 @@ class ConsumerFirstWitness(unittest.TestCase):
         record, forward, reference = execute_track11_live("track11-consumer-first", acts, chain.case.surface, order)
         self.assertTrue(record["live_matches_forward"])
         self.assertTrue(record["live_dispositions_match_forward"])
-        self.assertNotEqual(forward, reference)
+        self.assertEqual(forward, reference)
         self.assertEqual(set(record["source_finance_ids"]), expected_finance)
         saved = record["saved"]
         blocked = [row for row in saved["recorded_blocked_dependencies"]
                    if row.get("artifact_id") == MEMBERSHIP_RULE]
-        self.assertTrue(blocked)
-        self.assertEqual({missing for row in blocked for missing in row.get("missing", [])}, {FINANCE_RESULT})
+        self.assertFalse(blocked)
+        self.assertTrue(any({"role": "computation", "id": MEMBERSHIP_RULE, "version": "v1"}
+                            in row["finding"]["pins"] for row in saved["publications"]))
 
         declaration = surface_declaration(chain.case.surface)
         _saved, outcome = capture_run(

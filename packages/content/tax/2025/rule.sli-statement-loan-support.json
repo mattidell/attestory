@@ -147,12 +147,56 @@
         "value": "plain-case-supported"
       },
       "else": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.sli.statement-loan-support",
-          "version": "v1"
+        "op": "choose",
+        "when": {
+          "op": "compare",
+          "left": {
+            "op": "shared_key_count",
+            "fact_type": "tax.us.2025.sli.loan-qualifies-effective",
+            "key": "statement"
+          },
+          "cmp": "gt",
+          "right": 0
         },
-        "value": "not-supported"
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.sli.loan-qualifies-effective",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.sli.loan-qualifies-effective",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.sli.statement-loan-support",
+              "version": "v1"
+            },
+            "value": "qualified-by-answer"
+          },
+          "else": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.sli.statement-loan-support",
+              "version": "v1"
+            },
+            "value": "not-supported"
+          }
+        },
+        "else": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli.statement-loan-support",
+            "version": "v1"
+          },
+          "value": "not-supported"
+        }
       }
     }
   },

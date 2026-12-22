@@ -442,6 +442,11 @@ class TestPathGLegalZero(unittest.TestCase):
         acts = _f1098e_acts(
             statements=statements, close=True, wages=50000,
             sli_scope_overrides={"not-claimed-as-dependent": "no"},
+            # Keep the return builder from supplying a contradictory proof.
+            extra=[_act(0, "assertion", {"finding": _attested(
+                "demo.sli.can-be-claimed",
+                "tax.us.2025.standard-deduction.can-be-claimed-as-dependent|tax-year=2025", "yes",
+            )})],
         )
         report, model = execute(acts, "t6.g.legal-zero")
         _assert_valid_model_and_cardinality(model)

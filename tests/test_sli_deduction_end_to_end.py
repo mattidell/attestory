@@ -157,7 +157,7 @@ class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
     def test_the_story(self) -> None:
         # They enter Cedar's Form 1098-E. Nothing yet says which loan it covers
         # (and the four statement-level answers are not answered yet). On core v1
-        # combined standing reports the missing answer/link plus those four questions.
+        # combined standing reports the missing answer/link and one qualification question.
         ws = self.person
         ws.enter_statement(3000.0)
         entered = self.run_return()
@@ -166,7 +166,7 @@ class TheDeductionFollowsWhatThePersonSays(unittest.TestCase):
         self.assertEqual(standing_of(ws, entered)["value"], "no-loan-link")
         entered_text = t5.line21_text(entered)
         self.assertEqual(entered_text[0], MISSING_ANSWER_OR_LINK)
-        self.assertEqual(len(entered_text), 5)
+        self.assertEqual(len(entered_text), 2)
         self.assertEqual(entered.line21["reasons"][0]["factId"], ws.statement["cedar"])
         # A blocked section has no finding act. The findings this run did publish
         # still pin the adopted release.

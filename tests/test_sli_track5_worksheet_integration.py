@@ -16,7 +16,7 @@ from tests.helpers.sli_live import run_live
 from tests.helpers.sli_recording import ANSWER_TAILS, BOX1, BOX2, COMMON, REPLACED, SCOPE, USER, Return
 from tests.helpers.sli_worksheet import (
     COMBINED_STANDING, COMBINED_STANDING_FILE, LINE21, MARKER_REFUSAL,
-    STANDING, STANDING_RULE, STATUS, STATUS_RULE, WORKSHEET, WORKSHEET_FILE,
+    STANDING, STANDING_RULE, QUALIFICATION, QUALIFICATION_RULE, WORKSHEET, WORKSHEET_FILE,
     Outcome, current_corpus, line21_text, marker_fact_id, published, run_worksheet, statement_reason, value_description,
 )
 
@@ -57,7 +57,7 @@ class WorksheetSelection(unittest.TestCase):
         combined = next(path for path in worksheet["selection"]["paths"] if path["id"] == "combined")
         reads = {read["symbol"] for read in combined["reads_subject_results"]}
         self.assertEqual(reads, {
-            COMBINED_STANDING, *(STATUS[tail] for tail in COMMON), _load(MARKER_REFUSAL)["publishes"],
+            "tax.us.2025.sli.worksheet-standing", QUALIFICATION, _load(MARKER_REFUSAL)["publishes"],
         })
 
     def test_complete_older_answers_publish_and_pin_statement_results(self) -> None:
@@ -75,7 +75,7 @@ class WorksheetSelection(unittest.TestCase):
                     self.assertIn(income["id"], pin_ids(finding))
                     self.assertEqual(outcome.model["line21Explanation"]["working"]["totalIncome"], wages)
                     derived = {pin["id"] for pin in finding["pins"] if pin.get("origin") == "derived"}
-                    symbols = (COMBINED_STANDING, *(STATUS[tail] for tail in COMMON))
+                    symbols = ("tax.us.2025.sli.worksheet-standing", QUALIFICATION)
                     self.assertEqual(derived, {
                         subject_publications(outcome.forward, symbol)[ws.statement["cedar"]]["id"]
                         for symbol in symbols
@@ -90,7 +90,7 @@ class WorksheetSelection(unittest.TestCase):
             self.assertEqual(outcome.line21["disposition"], "blocked")
             row = outcome.worksheet_row()
             self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [ws.statement["birch"]]))
-            self.assertEqual(blocks(outcome.forward, STATUS_RULE["no-qtp-earnings-used"]),
+            self.assertEqual(blocks(outcome.forward, QUALIFICATION_RULE),
                              {ws.statement["birch"]: ("DEPENDENCY_ABSENT", ["tax.us.2025.f1098e.no-qtp-earnings-used"])})
             # A missing answer is never read as no.
             self.assertNotEqual(row["code"], "SLI_UNIVERSAL_COMPONENT_VIOLATION")
@@ -127,7 +127,7 @@ class WorksheetSelection(unittest.TestCase):
                     self.assertEqual(published(outcome.forward, STANDING), {ws.statement["cedar"]: "none"})
                     row = outcome.worksheet_row()
                     self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [ws.statement["cedar"]]))
-                    self.assertEqual(blocks(outcome.forward, STATUS_RULE[tail]),
+                    self.assertEqual(blocks(outcome.forward, QUALIFICATION_RULE),
                                      {ws.statement["cedar"]: ("DEPENDENCY_ABSENT", [f"tax.us.2025.f1098e.{tail}"])})
 
     @pytest.mark.live  # rule-slice case: 2.8 s per call on CI runners; runs in verify
@@ -281,8 +281,8 @@ CEDAR = "2025 Form 1098-E from Cedar / Cedar Servicing"
 BIRCH = "2025 Form 1098-E from Birch / Birch Servicing"
 
 
-def _status_question(tail: str) -> str:
-    return str(_load(f"rule.sli-answer-status-{tail}.json")["wording"])
+def _qualification_question() -> str:
+    return str(_load("rule.sli-statement-qualification.json")["wording"])
 
 
 def _standing_reason(standing: str) -> str:
@@ -307,9 +307,8 @@ class LineReasons(unittest.TestCase):
         described = {entry["const"] for entry in standing["oneOf"] if "description" in entry}
         self.assertEqual(described, set(standing["enum"]) - {"none"})
         bundle = {ft["id"]: ft for ft in _load("sli-worksheet-inputs.bundle.json")["fact_types"]}
-        for tail in COMMON:
-            [entry] = [e for e in bundle[STATUS[tail]]["value_schema"]["oneOf"] if "description" in e]
-            self.assertEqual(entry["const"], "no")
+        [entry] = [e for e in bundle[QUALIFICATION]["value_schema"]["oneOf"] if "description" in e]
+        self.assertEqual(entry["const"], "no")
 
     def test_missing_common_answers_name_the_statement_and_never_read_as_no(self) -> None:
         with (ws := Return(neighbors=False, amounts={"cedar": 1500.0, "birch": 800.0})).raw:
@@ -318,7 +317,7 @@ class LineReasons(unittest.TestCase):
             ws.old_answers("birch", skip=tails)
             outcome = self._run(ws, "old-missing")
             self.assertEqual(outcome.line21["activeCodes"], ["DEPENDENCY_INVALID"])
-            self._reasons(outcome, *(statement_reason(ws, "birch", _status_question(tail)) for tail in tails))
+            self._reasons(outcome, statement_reason(ws, "birch", _qualification_question()))
 
     def test_older_no_names_the_statement_even_with_a_supported_link(self) -> None:
         with (ws := Return(neighbors=False)).raw:
@@ -373,9 +372,9 @@ class LineReasons(unittest.TestCase):
             ws.answer("loan", "spring", "yes")
             ws.answer("enroll", "spring", "yes")
             ws.common_answers("birch", skip=(tail,))
-            self._reasons(self._run(ws, "common-missing"), statement_reason(ws, "birch", _status_question(tail)))
+            self._reasons(self._run(ws, "common-missing"), statement_reason(ws, "birch", _qualification_question()))
             ws.old_answers("birch", skip=(REPLACED, *(t for t in COMMON if t != tail)), values={tail: "no"})
-            reason = value_description("sli-worksheet-inputs.bundle.json", STATUS[tail], "no")
+            reason = value_description("sli-worksheet-inputs.bundle.json", QUALIFICATION, "no")
             self._reasons(self._run(ws, "common-no"), statement_reason(ws, "birch", reason))
 
     def test_an_unrelated_supported_statement_is_not_named(self) -> None:

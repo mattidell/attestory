@@ -11,7 +11,7 @@ from packages.tax.sli_relationship_review import save_review
 from tests.helpers.rule_slice import pin_ids, subject_publications
 from tests.helpers.sli_live import run_live
 from tests.helpers.sli_recording import BOX1, COMMON, USER, Return
-from tests.helpers.sli_worksheet import COMBINED_STANDING, STANDING, STATUS, Outcome, published
+from tests.helpers.sli_worksheet import COMBINED_STANDING, STANDING, QUALIFICATION, Outcome, published
 
 pytestmark = pytest.mark.live
 
@@ -51,8 +51,14 @@ class WorksheetInputWitnesses(unittest.TestCase):
             self.assertEqual(combined["value"], "none")
             finding = outcome.line21["act"]["finding"]
             derived = {pin["id"] for pin in finding["pins"] if pin.get("origin") == "derived"}
-            commons = {subject_publications(outcome.forward, STATUS[tail])[ws.statement["cedar"]]["id"] for tail in COMMON}
-            self.assertEqual(derived, {combined["id"], *commons})
+            self.assertEqual(derived, {
+                subject_publications(outcome.forward, symbol)[ws.statement["cedar"]]["id"]
+                for symbol in (QUALIFICATION, "tax.us.2025.sli.worksheet-standing")
+            })
+            self.assertIn(combined["id"], _lineage(outcome, finding))
+            for tail in COMMON:
+                answer = ws.current_finding(f"tax.us.2025.f1098e.{tail}", ws.statement_keys["cedar"])
+                self.assertIn(answer, _lineage(outcome, finding))
             standing = subject_publications(outcome.forward, STANDING)[ws.statement["cedar"]]
             self.assertIn(standing["id"], pin_ids(combined))
             conclusion = subject_publications(outcome.forward, "tax.us.2025.sli.statement-loan-support")[ws.statement["cedar"]]

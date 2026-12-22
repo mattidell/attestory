@@ -317,7 +317,7 @@ class OneReviewInput(unittest.TestCase):
             recorder = getattr(review_module, "record_submission_durably")
 
             def interleaved_recorder(target: ActLog, submission: dict[str, Any], registry: Any,
-                                     *, expected_revision: int | None = None) -> dict[str, Any]:
+                                     **kwargs: Any) -> dict[str, Any]:
                 nonlocal injected
                 if not injected:
                     injected = True
@@ -326,8 +326,7 @@ class OneReviewInput(unittest.TestCase):
                               ("institution", "demo.track16.institution.river"),
                               ("programme", "demo.track16.programme.bsc")),
                              "Corrected after display", "handoff-school-correction")
-                return cast(dict[str, Any], recorder(target, submission, registry,
-                                                     expected_revision=expected_revision))
+                return cast(dict[str, Any], recorder(target, submission, registry, **kwargs))
 
             setattr(review_module, "record_submission_durably", interleaved_recorder)
             try:

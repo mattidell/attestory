@@ -96,7 +96,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.sli.statement-loan-support",
       "version": "v1",
-      "title": "Derived, per Form 1098-E statement: plain-case-supported when one recorded loan, one schooling and both ordinary answers yes support this statement on its stated basis; otherwise not-supported. Not a qualified-education-loan determination and not a non-qualified finding",
+      "title": "A complete loan and schooling chain supports the ordinary case. Otherwise a resolved qualification can supply the answer, subject to the statement\u2019s separate relationship checks.",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -121,7 +121,8 @@
         "type": "string",
         "enum": [
           "plain-case-supported",
-          "not-supported"
+          "not-supported",
+          "qualified-by-answer"
         ]
       },
       "supersession": {

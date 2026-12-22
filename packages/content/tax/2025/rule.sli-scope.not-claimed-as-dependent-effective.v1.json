@@ -5,7 +5,6 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective",
-  "notes": "The current explicit answer wins and no other answer is read. Otherwise a current proving answer (standard-deduction.can-be-claimed-as-dependent-current-no) settles it as 'yes'; otherwise the existing question is asked.",
   "pins": [],
   "publishes": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
   "requires": [],
@@ -16,122 +15,34 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "selection": {
-    "conflict": "refuse",
-    "default": {
-      "id": "neither",
-      "pins": [
-        {
-          "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-no",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        }
-      ],
-      "reads_subject_results": [],
-      "requires": [
-        "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-no"
-      ],
-      "value": {
-        "else": {
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.sli-scope.not-claimed-as-dependent"
-          ],
-          "op": "block"
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "when": {
-          "cmp": "eq",
-          "left": {
-            "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-no",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 1
-        }
+  "version": "v1",
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+        "version": "v1"
       },
-      "when": true
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "Nobody claimed you or, on a joint return, your spouse as a dependent."
     },
-    "mode": "exclusive_presence",
-    "paths": [
+    "combine": "any_proves",
+    "children": [
       {
-        "activity": {
-          "kind": "source_nonempty",
-          "member_fact_types": [
-            {
-              "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-              "version": "v1"
-            }
-          ]
-        },
-        "id": "answered",
-        "pins": [
-          {
-            "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          }
+        "symbol": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-no",
+        "qualifies": [
+          1
         ],
-        "reads_subject_results": [],
-        "requires": [
-          "tax.us.2025.sli-scope.not-claimed-as-dependent"
-        ],
-        "value": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          },
-          "when": {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        },
-        "when": true
+        "fails": [],
+        "description": "Your standard deduction answer establishes this."
       }
     ],
-    "refusal": {
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective.conflict"
-      ],
-      "pins": []
-    }
+    "left_with_person": []
   },
-  "version": "v1",
-  "when": true
+  "notes": "Without a direct answer or a positive proof, ask. A zero proof can mean either silence or contrary evidence, so this scope question has no standing default."
 }

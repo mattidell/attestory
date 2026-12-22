@@ -408,7 +408,7 @@ class Track4LinesDrivenLive(unittest.TestCase):
 
     def test_schedule_1_line_21_rounds_the_two_form_1098_e_amounts_once(self) -> None:
         run = ccr.run_current_core(ccr.add_student_loan_interest_1098e(ccr.base_return(), [100.40, 100.40]), "demo.ic.live.sli")
-        self.assertEqual(run.blocked_names(), set())
+        self.assertEqual(run.blocked_names(), {("rule.sli-loan-qualifies", "DEPENDENCY_ABSENT")})
         self.assertEqual(run.value(SLI_SUBTOTAL), Decimal("200.8"))
         self.assertEqual(run.value(LINE21), Decimal("201"))
         # Hand: AGI 50,000 - 201 = 49,799; taxable 49,799 - 15,750 = 34,049; Tax Table row 34,000-34,050

@@ -64,7 +64,9 @@ def test_unanswered_family_publishes_no_partial_amount_on_any_line(entry: str) -
     build, family, target, expected, rule = ENTRIES[entry]
     answered, unanswered = _pair(build(), family, entry)
     # Answered: a complete return, the target line publishes the hand value.
-    assert answered.blocked_names() == set()
+    # Legacy statement answers support the worksheet without the new shortcut.
+    expected_blocks = {("rule.sli-loan-qualifies", "DEPENDENCY_ABSENT")} if entry == "f1098e.1" else set()
+    assert answered.blocked_names() == expected_blocks
     assert answered.value(target) == Decimal(expected)
     # Unanswered: the target is held, and the rule that reads the subtotal says why.
     assert target not in unanswered.pubs

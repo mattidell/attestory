@@ -158,6 +158,12 @@ def _subject_scheduling_predecessor_names(state: _Run, rule: dict[str, Any]) -> 
     for node in state.parsed.link_coverage_nodes(rule.get("value")):
         if node.reductions and node.reductions not in names:
             names.append(node.reductions)
+    # A collection of same-run rows can be empty. Wait for the producer
+    # before deciding absence, without requiring a row for every subject.
+    for key in ("when", "value"):
+        for name in state.parsed.categorical_reads(rule.get(key)):
+            if name in state.producers_by_symbol and name not in names:
+                names.append(name)
     return names
 
 
@@ -184,7 +190,8 @@ def _subject_scheduling_eligible(state: _Run, rule: dict[str, Any]) -> bool:
 def demand_names(state: _Run, rule: dict[str, Any]) -> list[str]:
     """Names a demand-driven scheduler resolves before trying ``rule``."""
     if not is_v13_selection_rule(rule) or _selection_contract_failure(rule) is not None:
-        names = _requires(state, rule)
+        names = (_subject_scheduling_predecessor_names(state, rule)
+                 if isinstance(rule.get("subject"), dict) else _requires(state, rule))
         if layer := state.layers.get(rule["id"]):
             names.extend(layered_symbols(layer))
         if not is_attachment(rule):

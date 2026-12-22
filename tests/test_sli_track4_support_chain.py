@@ -91,6 +91,7 @@ def _slice_citizens() -> list[tuple[dict[str, Any], str]]:
 def _support_slice(*, statements: bool = False) -> RuleSlice:
     citizens = _slice_citizens()
     if statements:
+        citizens.append((_load("sli-worksheet-inputs.bundle.json"), "fact-type-bundle"))
         citizens.extend((_load(name), "computation") for name in STATEMENT_RULE_FILES)
         citizens.append((_load("citation.form1040.sli-worksheet.json"), "citation"))
     pins = tuple((citizen["id"], citizen["version"], role) for citizen, role in citizens)

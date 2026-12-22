@@ -28,15 +28,10 @@ FAMILY = "tax.us.2025.f1098e.1"
 BOX1 = "tax.us.2025.f1098e.box1-student-loan-interest"
 CLOSURE_TYPE = "tax.us.2025.f1098e.1.source-closure"
 LINE21 = "tax.us.2025.schedule1.line21-sli-deduction"
-COMBINED_STANDING = "tax.us.2025.sli.statement-combined-standing"
+COMBINED_STANDING = "tax.us.2025.sli.worksheet-standing"
 NON_QUALIFIED = "tax.us.2025.f1098e.no-non-qualified-loan-component"
 
-ANSWER_STATUS_RULES = (
-    "rule.sli-answer-status-no-related-person-interest.json",
-    "rule.sli-answer-status-no-qualified-employer-plan-interest.json",
-    "rule.sli-answer-status-no-employer-educational-assistance-interest.json",
-    "rule.sli-answer-status-no-qtp-earnings-used.json",
-)
+QUALIFICATION_RULES = ("rule.sli-statement-qualification.json",)
 APPLICABILITY_REFUSAL_RULE = "rule.sli-applicability-marker-refusal.json"
 
 EFFECTIVE_SYMBOLS: dict[str, str] = {
@@ -162,7 +157,7 @@ def _split_witness_inputs(inputs: list[InputFinding]) -> tuple[list[InputFinding
     """Route per-statement witnesses to ``sources`` and effective scope symbols.
 
     The current v1 ``rule.sli-worksheet`` reads per-statement universal answers
-    through subject-scoped answer-status rules over ``sources`` (keyed on the
+    through subject-scoped qualification rules over ``sources`` (keyed on the
     statement's identity keys), and reads five broad-answer-covered scope facts
     through their ``-effective`` symbols.
     """
@@ -216,7 +211,7 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
         cls.schemas.validate_declared(cls.rule)
         cls.schemas.validate_declared(cls.subtotal_rule)
         cls.helper_rules = [
-            *(_load(name) for name in ANSWER_STATUS_RULES),
+            *(_load(name) for name in QUALIFICATION_RULES),
             _load(APPLICABILITY_REFUSAL_RULE),
             _combined_standing_rule(cls.rule["scope"]),
         ]
@@ -247,6 +242,7 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
         for bundle_name in (
             "core_calculations.bundle.json",
             "f1098e.bundle.json",
+            "sli-worksheet-inputs.bundle.json",
             "sli-scope.bundle.json",
             "schedule1-adjustments-scope.bundle.json",
         ):

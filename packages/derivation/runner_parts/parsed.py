@@ -33,6 +33,7 @@ from packages.derivation.rule_ast import (
 from packages.derivation.rule_ast.nodes import (
     AnyExpr,
     ConditionalDependencySetExpr,
+    CollectCategoricalAllEqualExpr,
     LinkCountExpr,
     LinkCoverageExpr,
     SharedKeyCountExpr,
@@ -48,6 +49,7 @@ class ParsedExprs:
         "_link_coverage",
         "_link_operators",
         "_shared_key_counts",
+        "_categorical_reads",
         "_cds_members",
         "_row_sources",
     )
@@ -58,6 +60,7 @@ class ParsedExprs:
         self._exprs: dict[int, tuple[object, Expr]] = {}
         self._link_coverage: dict[int, tuple[object, tuple[LinkCoverageExpr, ...]]] = {}
         self._link_operators: dict[int, tuple[object, tuple[LinkCoverageExpr | LinkCountExpr, ...]]] = {}
+        self._categorical_reads: dict[int, tuple[object, tuple[str, ...]]] = {}
         self._shared_key_counts: dict[int, tuple[object, tuple[str, ...]]] = {}
         self._cds_members: dict[int, tuple[object, tuple[str, ...]]] = {}
         self._row_sources: dict[int, tuple[object, RowSource]] = {}
@@ -125,6 +128,18 @@ class ParsedExprs:
         )
         self._link_operators[id(raw)] = (raw, nodes)
         return nodes
+
+    def categorical_reads(self, raw: object) -> tuple[str, ...]:
+        """Collections can read optional, same-run subject results."""
+        if not isinstance(raw, dict):
+            return ()
+        hit = self._categorical_reads.get(id(raw))
+        if hit is not None and hit[0] is raw:
+            return hit[1]
+        names = tuple(node.name for node in walk(self.expr(raw))
+                      if isinstance(node, CollectCategoricalAllEqualExpr))
+        self._categorical_reads[id(raw)] = (raw, names)
+        return names
 
     def shared_key_count_fact_types(self, raw: object) -> tuple[str, ...]:
         """Counted fact-type ids in ``shared_key_count`` nodes of ``raw``, in order."""

@@ -2841,6 +2841,11 @@
       "version": "v1"
     },
     {
+      "checksum": "909d8ea04e299f5e92040cbe02c632ff6646a707bb246fa6051bd5b76c5d8e04",
+      "id": "tax.us.2025.input-question.sli-loan-qualifies",
+      "version": "v1"
+    },
+    {
       "checksum": "9642dfcbd67a87294c8aca730078b1b14bf9fbdc4b671a5f92f002b9c2e5e7cc",
       "id": "tax.us.2025.input-question.sli-scope-legally-obligated-for-interest",
       "version": "v1"
@@ -5596,31 +5601,6 @@
       "version": "v1"
     },
     {
-      "checksum": "0bc2061a2136b65a62746ac401f8b6b7ae3a97d8ea1f041001bb7d835d19fb83",
-      "id": "tax.us.2025.rule.sli-answer-status-no-employer-educational-assistance-interest",
-      "version": "v1"
-    },
-    {
-      "checksum": "77d846a6dfbec2aeec34ce3ff8a3a3edf1cb05e11b3f7f2b1d2383335b1baf46",
-      "id": "tax.us.2025.rule.sli-answer-status-no-non-qualified-loan-component",
-      "version": "v1"
-    },
-    {
-      "checksum": "94aa2a41917ace6fec708eab3008be1e5e38260afcd8baf100bd1776a5b0dcdc",
-      "id": "tax.us.2025.rule.sli-answer-status-no-qtp-earnings-used",
-      "version": "v1"
-    },
-    {
-      "checksum": "978f30543fd9f823a45e5bb06ddc5986360e953b000efdcc00f040b701c0ccca",
-      "id": "tax.us.2025.rule.sli-answer-status-no-qualified-employer-plan-interest",
-      "version": "v1"
-    },
-    {
-      "checksum": "bdb598b42494263db8f9b03bcfa5c445141604ae43ac24dc8a98d61612469a70",
-      "id": "tax.us.2025.rule.sli-answer-status-no-related-person-interest",
-      "version": "v1"
-    },
-    {
       "checksum": "755f9d6763f42768eb0eb0bf2efffa76582d6b7af999b72dca5c4b6f08f57b57",
       "id": "tax.us.2025.rule.sli-applicability-marker-refusal",
       "version": "v1"
@@ -5681,6 +5661,11 @@
       "version": "v1"
     },
     {
+      "checksum": "0af3192825a0fae0b4f2b2e95a63ee4aa7260278409b7a2d8d759fe3512b7fa6",
+      "id": "tax.us.2025.rule.sli-inclusion-enrollment-answer",
+      "version": "v1"
+    },
+    {
       "checksum": "e440f09da8ff84a8e44374c89815ddfe0b1d317b10c0c202e65d8f348d29d5cd",
       "id": "tax.us.2025.rule.sli-inclusion-enrollment-answer-count",
       "version": "v1"
@@ -5701,6 +5686,11 @@
       "version": "v1"
     },
     {
+      "checksum": "5e5c4fea0c9c74a16cc6eb969e49ba02d902f02d08f9a77cdd32e272e4e83395",
+      "id": "tax.us.2025.rule.sli-inclusion-loan-cost-answer",
+      "version": "v1"
+    },
+    {
       "checksum": "0567cf9e8a251efe26f843f9eefcaaa72e3ce9081d2a4985d4a1a61dcadfc7aa",
       "id": "tax.us.2025.rule.sli-inclusion-loan-cost-answer-count",
       "version": "v1"
@@ -5716,12 +5706,17 @@
       "version": "v1"
     },
     {
+      "checksum": "11d6e6db806326ef13fb65615009bae866439a1d2d0320c4e285946b9fc38af5",
+      "id": "tax.us.2025.rule.sli-loan-qualifies",
+      "version": "v1"
+    },
+    {
       "checksum": "29ec60854a468aa0166a536897aab3425ffc0a4b0292f8bb3233f9ef4d807b93",
       "id": "tax.us.2025.rule.sli-older-answer",
       "version": "v1"
     },
     {
-      "checksum": "66302cfd9050043dae74981c4d9d980adcbeca760c1633450e934ded82f60dd2",
+      "checksum": "3f5628abb8cdc363040262377d1757a309ceeacf9eb1c8a7aa404a657a16e6b0",
       "id": "tax.us.2025.rule.sli-scope.no-form-2555-effective",
       "version": "v1"
     },
@@ -5731,17 +5726,17 @@
       "version": "v1"
     },
     {
-      "checksum": "e2f212e374eab06e07623716100c8a90531c589d45ada46811f17310e289e4b3",
+      "checksum": "ee7096b3f0e47c005a19d573af89fe4402a18611576e0d4a9fa5a0d864fff38b",
       "id": "tax.us.2025.rule.sli-scope.no-form-4563-effective",
       "version": "v1"
     },
     {
-      "checksum": "5c546d18f5ab08d936352ec27fa9d6a5aa3bb6f7d9e4c26ad8a221ab651e051c",
+      "checksum": "6cd95bc827212e05e84678127e866d61754a6a793abd025e52b20477c1af5a70",
       "id": "tax.us.2025.rule.sli-scope.no-puerto-rico-or-samoa-income-effective",
       "version": "v1"
     },
     {
-      "checksum": "badeee34cc4480c5fc8e737d07c30671f05ae5dd280658ab4b38f16c639e42f7",
+      "checksum": "668b1383dbe4d90fba5b3b4a5038bdfb87a2427dcff18b5e8693ffc7f59286b5",
       "id": "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective",
       "version": "v1"
     },
@@ -5751,8 +5746,13 @@
       "version": "v1"
     },
     {
-      "checksum": "e27a8b5ed970f659a032071c49b0b0a05c640de95e5dd5e1bfaa83ccf20f81b6",
+      "checksum": "cf64ceb85383f33e013bb2dfca083c21f4d8d4bd39d6b127dec587c4014afa74",
       "id": "tax.us.2025.rule.sli-statement-combined-standing",
+      "version": "v1"
+    },
+    {
+      "checksum": "3a25ec90a90d0320d370b204a43fb255f098b72e66bcc0f9c193998538127a8d",
+      "id": "tax.us.2025.rule.sli-statement-enrollment-answer",
       "version": "v1"
     },
     {
@@ -5776,8 +5776,18 @@
       "version": "v1"
     },
     {
-      "checksum": "f2054210a2eea6afe41a6ec0eaa80fa7c3612cca6bbadb1808a4c3bc24dabbe9",
+      "checksum": "fd14bf94c43d913f5fea76ccff6e58662cda891eb9f794458a688593b632cadf",
+      "id": "tax.us.2025.rule.sli-statement-loan-cost-answer",
+      "version": "v1"
+    },
+    {
+      "checksum": "3c10214a2540d35960655df26a6fa3c9964109730e18a61e9dbdec6324fd81f3",
       "id": "tax.us.2025.rule.sli-statement-loan-support",
+      "version": "v1"
+    },
+    {
+      "checksum": "842f11824b4440e15f0b293fc0ce4885f36d709d8149e2dd92fb2ac02b4ec608",
+      "id": "tax.us.2025.rule.sli-statement-qualification",
       "version": "v1"
     },
     {
@@ -5836,7 +5846,7 @@
       "version": "v1"
     },
     {
-      "checksum": "43dfe6ea3748a0a47c0ca6be54d2fbea8aac1d292b43d8a9e24daa81b94c7d43",
+      "checksum": "bdd549d6b40843090f929b2f0509bc6d57048951547591e84789b24bfaf60a94",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },
@@ -5844,6 +5854,11 @@
       "checksum": "8e717e766600841ddb9e3d1f1a64946dfafe30c1b6aa0339046d89253cf08d1e",
       "id": "tax.us.2025.rule.sli-worksheet-line1-subtotal",
       "version": "v2"
+    },
+    {
+      "checksum": "29d1b8e9e2fc2c3a8b0ff73651cea4fcc97dc9543aa3e52ad749722f886d82bd",
+      "id": "tax.us.2025.rule.sli-worksheet-standing",
+      "version": "v1"
     },
     {
       "checksum": "b4701860a687b2bb03090842f8d640669aad06626c5ca94cfd92171c6a4e2bbd",
@@ -6136,7 +6151,7 @@
       "version": "v1"
     },
     {
-      "checksum": "76759640663b38fc4679eb7126c059aa0d3b476afbb7968c7dec7df318d66587",
+      "checksum": "3078cf6f147974402b0c7dda99c4f8a955f435b3206d01108a9f7122ed42c5bb",
       "id": "tax.us.2025.sli-combined-standing",
       "version": "v1"
     },
@@ -6151,12 +6166,12 @@
       "version": "v2"
     },
     {
-      "checksum": "338f47e2ea897e9311ea153bd4cca0c9d431107850aad90cd807adfeed5f2baa",
+      "checksum": "4d44050250c81276fba51d5019d17f87e43d7ca146f3fec3fa6609ec45e226d4",
       "id": "tax.us.2025.sli-support-chain",
       "version": "v1"
     },
     {
-      "checksum": "65b267afe993abad9a4d98e95b8c7814b4343763ad499211e94653a159341a26",
+      "checksum": "a14e64910c7aa95f0e68eb4497b7191cc717dcfc4b8b402680998614bb74ca70",
       "id": "tax.us.2025.sli-worksheet-inputs",
       "version": "v1"
     },
@@ -6258,7 +6273,7 @@
   ],
   "packages": [
     {
-      "checksum": "f42c34b340b664cb0086bfa9b6fc161b87d45b0f57f8c11fbd03197b192633f2",
+      "checksum": "0ca88c3b53c052d38289dc0fb55de5ac315a6d189825056964e9d6420ac17385",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

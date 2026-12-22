@@ -458,6 +458,8 @@ class Z1ClaimedAsDependent(unittest.TestCase):
         ws = _workspace(wages=50000, amounts={"cedar": 3000.0})
         with ws.raw:
             ws.plain()
+            # The standard deduction answer would otherwise prove the opposite.
+            ws.retract_source("tax.us.2025.standard-deduction.can-be-claimed-as-dependent|tax-year=2025")
             revision = ws.log.read().revision
             ws.log.append(
                 act(revision, "assertion", {"finding": _attested(

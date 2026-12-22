@@ -710,12 +710,13 @@ def test_roster_entity_kinds_are_the_four_roster_families() -> None:
     assert set().union(*rosters.values()) == passes_layered.ROSTER_ENTITY_KINDS
 
 
-def test_no_core_rule_is_layered_yet() -> None:
-    layered = [
-        path.name for path in sorted(CONTENT.glob("*.json"))
-        if '"layered"' in path.read_text(encoding="utf-8")
-    ]
-    assert layered == []
+def test_student_loan_pilot_uses_the_declared_combiners() -> None:
+    statement = json.loads((CONTENT / "rule.sli-loan-qualifies.json").read_text(encoding="utf-8"))
+    assert statement["layered"]["combine"] == "all"
+    scopes = list(CONTENT.glob("rule.sli-scope.*-effective.v1.json"))
+    assert len(scopes) == 4
+    for path in scopes:
+        assert json.loads(path.read_text(encoding="utf-8"))["layered"]["combine"] == "any_proves"
 
 
 # -- schema instances --------------------------------------------------------------
