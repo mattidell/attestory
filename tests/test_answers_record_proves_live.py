@@ -302,7 +302,8 @@ def test_other_dependent_unproved_still_asks_and_contradiction_blocks() -> None:
         assert _asks(run(case), "8812-6", Q_OD), case
     result = run("ctc-child-contradict")
     assert len(result["blocked"]) == 13
-    assert result["rows"]["odc-child-marked-conflict"] == ("blocked", "DEPENDENCY_INVALID")
+    assert result["rows"]["ctc.other-dependent-effective"] == ("blocked", "LAYER_CONFLICT")
+    assert result["rows"]["odc-child-marked-conflict"] == ("blocked", "DEPENDENCY_ABSENT")
 
 
 def test_other_dependent_marked_row_with_roster_open_asks_completeness_only() -> None:
@@ -350,7 +351,8 @@ def test_provenance_of_each_effective_answer() -> None:
                          ("f1098-scope.mortgage-statement-effective", SCOPE)):
         expected = _recorded_ids(acts, fact)
         assert len(expected) == 1
-        assert _pins(base[symbol], "input") == expected
+        read = {base["odc.other-dependent-marked-rows"]["id"]} if fact == OD else set()
+        assert _pins(base[symbol], "input") == expected | read
 
     proved = run("l2a-two-silent")["findings"]
     box8 = proved["f1099int.b8-recorded-amount"]

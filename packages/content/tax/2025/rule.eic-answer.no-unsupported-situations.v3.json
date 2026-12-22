@@ -10,7 +10,7 @@
       "tax.us.2025.eic.status-class",
       "tax.us.2025.eic.column-count",
       "tax.us.2025.eic.answer.not-married",
-      "tax.us.2025.eic.no-unsupported-situations"
+      "tax.us.2025.eic.no-unsupported-situations-effective"
     ]
   },
   "citations": [
@@ -20,7 +20,7 @@
     }
   ],
   "id": "tax.us.2025.rule.eic-answer.no-unsupported-situations",
-  "notes": "Unsupported situations answer check. v3: also 1 (not required) when tax.us.2025.eic.answer.not-married is 0: Step 4 question 1 stops a married taxpayer filing as head of household before this question.",
+  "notes": "Unsupported situations answer check. v3: also 1 (not required) when tax.us.2025.eic.answer.not-married is 0: Step 4 question 1 stops a married taxpayer filing as head of household before this question. It reads the effective answer: the recorded one, or the ordinary default.",
   "pins": [
     {
       "id": "tax.us.2025.eic.questions-required",
@@ -119,7 +119,7 @@
             "condition": true,
             "members": [
               {
-                "name": "tax.us.2025.eic.no-unsupported-situations",
+                "name": "tax.us.2025.eic.no-unsupported-situations-effective",
                 "op": "ref"
               }
             ],
@@ -128,7 +128,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.eic.no-unsupported-situations",
+              "name": "tax.us.2025.eic.no-unsupported-situations-effective",
               "op": "ref"
             },
             "op": "categorical_compare",

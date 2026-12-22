@@ -1,0 +1,75 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.ctc.sch8812.no-form-2555-amounts-effective",
+  "layered": {
+    "children": [
+      {
+        "description": "Your earned income credit answer says Form 2555 is not filed.",
+        "fails": [],
+        "qualifies": [
+          1
+        ],
+        "symbol": "tax.us.2025.eic.no-unsupported-situations-current-yes"
+      }
+    ],
+    "combine": "any_proves",
+    "left_with_person": [
+      "Tell us if you or your spouse on a joint return has an amount on Form 2555 line 45 or line 50."
+    ],
+    "node": {
+      "description": "Form 2555 lines 45 and 50 have no amount for you or, on a joint return, your spouse.",
+      "fact_type": {
+        "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+        "version": "v1"
+      },
+      "fails": [
+        "no"
+      ],
+      "qualifies": [
+        "yes"
+      ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "child-and-earned-income-credits",
+      "value": "yes"
+    }
+  },
+  "notes": "The recorded answer, a proof from another topic, or the ordinary default that there is no amount. Inapplicable when another recorded answer points the other way; the Schedule 8812 line then reads only the recorded answer.",
+  "pins": [
+    {
+      "id": "tax.us.2025.ctc.sch8812.form-2555-indicated",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective",
+  "requires": [
+    "tax.us.2025.ctc.sch8812.form-2555-indicated"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": {
+    "cmp": "eq",
+    "left": {
+      "name": "tax.us.2025.ctc.sch8812.form-2555-indicated",
+      "op": "ref"
+    },
+    "op": "compare",
+    "right": 0
+  }
+}

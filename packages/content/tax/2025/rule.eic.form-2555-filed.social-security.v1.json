@@ -1,0 +1,47 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.eic.form-2555-filed.social-security",
+  "notes": "Publishes true when the Social Security benefits answer says Form 2555 is filed; inapplicable otherwise. Form 2555 is one of the situations the earned income credit answer rules out, so a recorded filing decides that answer. One rule per topic keeps an answer that agrees out of a conflict.",
+  "pins": [
+    {
+      "id": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.eic.form-2555-filed.social-security",
+  "requires": [
+    "tax.us.2025.ss-benefits-scope.no-form-2555-current-no"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "cmp": "eq",
+    "left": {
+      "name": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
+      "op": "ref"
+    },
+    "op": "compare",
+    "right": 1
+  },
+  "version": "v1",
+  "when": {
+    "cmp": "eq",
+    "left": {
+      "name": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
+      "op": "ref"
+    },
+    "op": "compare",
+    "right": 1
+  }
+}

@@ -14,6 +14,7 @@ so the no-child zero cases here are married filing separately.
 
 from __future__ import annotations
 
+import copy
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -65,6 +66,7 @@ HOME = "tax.us.2025.eic.main-home-in-us"
 NOT_QC = "tax.us.2025.eic.not-qualifying-child-of-another"
 NOT_DEP = "tax.us.2025.eic.not-claimable-as-dependent"
 UNSUP = "tax.us.2025.eic.no-unsupported-situations"
+UNSUP_EFFECTIVE = UNSUP + "-effective"
 L2831_FACT = "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
 LINE12A_FACT = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
 
@@ -74,6 +76,7 @@ EIC_ANSWERS = tuple(
 )
 PASSING = {fact: "yes" for fact in (*EIC_FACTS, L2831_FACT)}
 SINGLE_ASKED = (UNSUP, TP_SSN, NRA, AGE, HOME, NOT_QC)
+UNSUP_RULE = "tax.us.2025.rule.eic.no-unsupported-situations-effective"
 EIC_RULE_PREFIXES = ("tax.us.2025.rule.eic", "tax.us.2025.rule.form1040-line27a")
 
 
@@ -177,6 +180,17 @@ def _acts(
     return acts
 
 
+def _with_line12a(raw: list[dict[str, object]], value: str) -> list[dict[str, object]]:
+    """The same acts with the line 12a answer changed to ``value``."""
+    changed = copy.deepcopy(raw)
+    (finding,) = [
+        payload["finding"] for payload in (cast(dict[str, Any], act["payload"]) for act in changed)
+        if str(payload.get("finding", {}).get("fact_id", "")).startswith(LINE12A_FACT + "|")
+    ]
+    finding["value"] = value
+    return changed
+
+
 def _credit(
     label: str,
     *,
@@ -238,12 +252,16 @@ def _assert_zero_names(test: unittest.TestCase, pubs: dict[str, dict[str, Any]],
 def _eic_missing(blocked: list[dict[str, Any]]) -> list[str]:
     """The earned income credit facts the credit's own rules wait on.
 
+    The rule that resolves the unsupported-situations answer blocks on every
+    return without one. It is left out: what matters is whether a rule reads it.
+
     Schedule 8812 line 18a also reads the unsupported-situations answer, on
     every return; that is the child tax credit's question, not this credit's.
     """
     names: list[str] = []
     for row in blocked:
-        if not str(row.get("artifact_id", "")).startswith(EIC_RULE_PREFIXES):
+        artifact = str(row.get("artifact_id", ""))
+        if not artifact.startswith(EIC_RULE_PREFIXES) or artifact == UNSUP_RULE:
             continue
         for name in row.get("missing", []):
             if str(name).startswith("tax.us.2025.eic."):
@@ -391,7 +409,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs)
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [UNSUP])
+        self.assertEqual(row["missing"], [UNSUP_EFFECTIVE])
 
         pubs, blocked, raw = _credit(
             "box1-70000-loss-no",
@@ -403,7 +421,8 @@ class Credit(unittest.TestCase):
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
         self.assertEqual(row["missing"], [])
-        self.assertIn(_finding_id(raw, UNSUP), {pin["id"] for pin in row["pins"]})
+        self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
+        self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
 
         pubs, blocked, _raw = _credit(
             "box1-70000-loss-yes",
@@ -430,7 +449,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs)
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [UNSUP])
+        self.assertEqual(row["missing"], [UNSUP_EFFECTIVE])
 
         pubs, blocked, _raw = _credit(
             "box1-20000-loss-yes",
@@ -495,7 +514,8 @@ class Credit(unittest.TestCase):
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
         self.assertEqual(row["missing"], [])
-        self.assertIn(_finding_id(raw, UNSUP), {pin["id"] for pin in row["pins"]})
+        self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
+        self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
 
         pubs, blocked, _raw = _credit(
             "interest-11951-missing",
@@ -506,7 +526,7 @@ class Credit(unittest.TestCase):
         self.assertNotIn(LINE27A, pubs)
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [UNSUP])
+        self.assertEqual(row["missing"], [UNSUP_EFFECTIVE])
 
     def test_agi_at_the_completed_amount_names_line_3(self) -> None:
         pubs, blocked, _raw = _credit(
@@ -540,6 +560,9 @@ class Credit(unittest.TestCase):
                 answers = dict(PASSING)
                 answers[fact_id] = "no"
                 raw = _acts(wages=wages, filing_status=status, answers=answers)
+                if fact_id == NOT_DEP:
+                    # A line 12a "no" would contradict this answer.
+                    raw = _with_line12a(raw, "yes")
                 pubs, _blocked = _run(_finish_eic(raw, label), f"demo.eic.t1.fail.{label}")
                 gate = "tax.us.2025.eic.answer." + fact_id.rsplit(".", 1)[-1]
                 self.assertEqual(_value(pubs, gate), Decimal("0"))
@@ -556,7 +579,8 @@ class Credit(unittest.TestCase):
         row = _row(blocked, "tax.us.2025.rule.eic-answer.no-unsupported-situations")
         self.assertEqual(row["code"], "DEPENDENCY_INVALID")
         self.assertEqual(row["missing"], [])
-        self.assertIn(_finding_id(raw, UNSUP), {pin["id"] for pin in row["pins"]})
+        self.assertIn(pubs[UNSUP_EFFECTIVE]["id"], {pin["id"] for pin in row["pins"]})
+        self.assertIn(_finding_id(raw, UNSUP), _closure(pubs, UNSUP_EFFECTIVE))
 
     def test_each_required_single_answer_missing_names_that_fact(self) -> None:
         answers = {SP_SSN: "yes", L2831_FACT: "yes"}
@@ -571,7 +595,7 @@ class Credit(unittest.TestCase):
             rule = "tax.us.2025.rule.eic-answer." + fact_id.rsplit(".", 1)[-1]
             row = _row(blocked, rule)
             self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-            self.assertEqual(row["missing"], [fact_id])
+            self.assertEqual(row["missing"], [UNSUP_EFFECTIVE if fact_id == UNSUP else fact_id])
         self.assertEqual(_value(pubs, "tax.us.2025.eic.answer.spouse-valid-ssn"), Decimal("1"))
 
     def test_joint_requires_the_spouse_ssn_and_not_the_nonjoint_facts(self) -> None:

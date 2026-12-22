@@ -41,6 +41,7 @@ CTC_SPOUSE_EFF = P + "rule.ctc.spouse-ssn-or-itin-effective"
 ODC_SPOUSE_EFF = P + "rule.odc.spouse-tin-effective"
 CTC_SPOUSE_GATE = P + "rule.ctc-spouse-gate"
 ODC_SPOUSE_GATE = P + "rule.odc-spouse-gate"
+EIC_UNSUP_EFF = P + "rule.eic.no-unsupported-situations-effective"
 LINE_16A_RULE = P + "rule.ctc-sch8812-line-16a"
 LINE_18A_RULE = P + "rule.ctc-sch8812-line-18a"
 LINE_18A_ZERO_RULE = P + "rule.ctc-sch8812-line-18a-zero-16b"
@@ -50,6 +51,7 @@ LINE_20_RULE = P + "rule.ctc-sch8812-line-20"
 CTC_SPOUSE_FACT = P + "ctc.spouse-ssn-or-itin"
 ODC_SPOUSE_FACT = P + "odc.spouse-tin"
 UNSUP_FACT = P + "eic.no-unsupported-situations"
+UNSUP_EFF = P + "eic.no-unsupported-situations-effective"
 TP_SSN_FACT = P + "eic.taxpayer-valid-ssn"
 W2_BOX1 = P + "w2.box1-wages"
 W2_FAMILY = P + "w2"
@@ -220,6 +222,14 @@ def _disp(result: Any, rule_id: str) -> dict[str, Any]:
     return next(row for row in result.forward.dispositions if row.get("artifact_id") == rule_id)
 
 
+def _waiting_on_eic_answer(result: Any) -> list[str]:
+    """Every blocked rule that reads the EIC answer, apart from the rule that resolves it."""
+    return [
+        row["artifact_id"] for row in result.forward.blocked
+        if row["artifact_id"] != EIC_UNSUP_EFF and {UNSUP_FACT, UNSUP_EFF} & set(row.get("missing") or [])
+    ]
+
+
 def _pubs(result: Any) -> dict[str, str]:
     return {str(pub.finding["symbol"]): str(pub.finding["value"]) for pub in result.forward.publications}
 
@@ -254,7 +264,7 @@ def test_non_joint_childless_short_circuits_without_line_16a_or_spouse_tin(
         missing = row.get("missing") or []
         assert CTC_SPOUSE_FACT not in missing
         assert ODC_SPOUSE_FACT not in missing
-        assert UNSUP_FACT not in missing
+    assert _waiting_on_eic_answer(res) == []
 
 
 def test_single_with_child_credit_absorbed_line_16a_zero_skips_eic_unsupported() -> None:
@@ -286,6 +296,8 @@ def test_single_with_child_credit_absorbed_line_16a_zero_skips_eic_unsupported()
         if pub.finding["symbol"] == P + "ctc.sch8812.line-18a"
     )
     pin_ids = {pin["id"] for pin in finding_18a["pins"]}
+    effective = next(pub.finding for pub in res.forward.publications if pub.finding["symbol"] == UNSUP_EFF)
+    assert effective["id"] not in pin_ids
     assert "demo.no-unsupported-situations" not in pin_ids
     assert res.forward.blocked == []
 
@@ -329,8 +341,11 @@ def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -
         pub.finding for pub in res_answered.forward.publications
         if pub.finding["symbol"] == P + "ctc.sch8812.line-18a"
     )
-    pin_ids = {pin["id"] for pin in finding_18a["pins"]}
-    assert "demo.no-unsupported-situations" in pin_ids
+    effective = next(
+        pub.finding for pub in res_answered.forward.publications if pub.finding["symbol"] == UNSUP_EFF
+    )
+    assert effective["id"] in {pin["id"] for pin in finding_18a["pins"]}
+    assert "demo.no-unsupported-situations" in {pin["id"] for pin in effective["pins"]}
     assert res_answered.forward.blocked == []
 
 
@@ -513,8 +528,7 @@ def test_recorded_nonqualifying_child_line_16b_zero_short_circuits_without_line_
     assert pubs[P + "ctc.sch8812.line-18a"] == "0"
     assert pubs[P + "ctc.sch8812.line-19"] == "0"
     assert pubs[P + "ctc.sch8812.line-20"] == "0"
-    for row in res.forward.blocked:
-        assert UNSUP_FACT not in (row.get("missing") or [])
+    assert _waiting_on_eic_answer(res) == []
 
 
 def test_closed_roster_all_children_unclaimed_16a_and_16b_zero_skips_eic_unsupported() -> None:
@@ -540,4 +554,4 @@ def test_closed_roster_all_children_unclaimed_16a_and_16b_zero_skips_eic_unsuppo
     assert pubs[P + "ctc.sch8812.line-18a"] == "0"
     assert pubs[P + "ctc.sch8812.line-19"] == "0"
     assert pubs[P + "ctc.sch8812.line-20"] == "0"
-    assert res.forward.blocked == []
+    assert [row["artifact_id"] for row in res.forward.blocked] == [EIC_UNSUP_EFF]

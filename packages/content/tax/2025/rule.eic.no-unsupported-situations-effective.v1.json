@@ -1,0 +1,90 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.eic.no-unsupported-situations-effective",
+  "layered": {
+    "children": [
+      {
+        "description": "Whether your Social Security benefits answer says Form 2555 is filed.",
+        "fails": [
+          true
+        ],
+        "qualifies": [
+          false
+        ],
+        "symbol": "tax.us.2025.eic.form-2555-filed.social-security"
+      },
+      {
+        "description": "Whether your credit for other dependents answer says Form 2555 is filed.",
+        "fails": [
+          true
+        ],
+        "qualifies": [
+          false
+        ],
+        "symbol": "tax.us.2025.eic.form-2555-filed.other-dependent"
+      },
+      {
+        "description": "Whether your student loan interest answer says Form 2555 is filed.",
+        "fails": [
+          true
+        ],
+        "qualifies": [
+          false
+        ],
+        "symbol": "tax.us.2025.eic.form-2555-filed.student-loan"
+      },
+      {
+        "description": "Whether your Schedule 8812 line 2b answer says Form 2555 is filed.",
+        "fails": [
+          true
+        ],
+        "qualifies": [
+          false
+        ],
+        "symbol": "tax.us.2025.eic.form-2555-filed.line2b-amount"
+      }
+    ],
+    "combine": "all",
+    "left_with_person": [
+      "Tell us if the IRS reduced or denied your earned income credit for an earlier year, or if any other listed situation applies."
+    ],
+    "node": {
+      "description": "None of these apply to you for 2025: you file Form 2555; you must file Form 8862 or are barred from the earned income credit for a prior year; you are self-employed with Schedule SE or Schedule C as a statutory employee, or you are a member of the clergy or had church employee income of $108.28 or more; you elect to include nontaxable combat pay; you excluded a Medicaid waiver payment on Schedule 1 line 8s; or you have Schedule E, Form 4797, Form 8814, personal property rental, or passive activity income or loss.",
+      "fact_type": {
+        "id": "tax.us.2025.eic.no-unsupported-situations",
+        "version": "v1"
+      },
+      "fails": [
+        "no"
+      ],
+      "qualifies": [
+        "yes"
+      ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "child-and-earned-income-credits",
+      "value": "yes"
+    }
+  },
+  "notes": "The recorded answer, a recorded Form 2555 filing that contradicts it, or the ordinary default that none of these uncommon situations apply. The Schedule 8812 filer test and line 18a read the same result.",
+  "pins": [],
+  "publishes": "tax.us.2025.eic.no-unsupported-situations-effective",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": true
+}
