@@ -36,6 +36,7 @@
               "properties": {
                 "scope": {
                   "enum": [
+                    "direct-ftc",
                     "f1098-statement",
                     "f1099k-statement",
                     "itemized-deductions",

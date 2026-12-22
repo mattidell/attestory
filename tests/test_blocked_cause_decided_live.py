@@ -164,14 +164,14 @@ def _ftc_causes() -> list[str]:
         if node["op"] == "conditional_dependency_set"
     )
     causes = [member["name"] for member in scope["members"]]
-    assert len(causes) == 23 and causes[0] == P + "direct-ftc.election"
+    assert len(causes) == 23 and causes[0] == P + "direct-ftc.election-resolved"
     assert all(name.startswith(P + "direct-ftc-scope.") for name in causes[1:])
     return causes
 
 
 def _ftc_questions() -> set[str]:
-    # The effective scope symbol routes back to the underlying answer.
-    return {name.removesuffix("-effective") for name in _ftc_causes()}
+    # Each layered symbol routes back to the underlying answer.
+    return {name.removesuffix("-resolved") for name in _ftc_causes()}
 
 
 def test_dependents_row_and_line_12e_ask_both_taxpayer_questions() -> None:

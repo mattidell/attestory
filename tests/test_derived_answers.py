@@ -209,7 +209,7 @@ def test_line_12e_and_the_direct_credit_read_the_derived_answers() -> None:
     def walk(node: Any) -> None:
         if isinstance(node, dict):
             if node.get("op") == "conditional_dependency_set":
-                sets.append(F1116 in [item.get("name") for item in node.get("members", [])])
+                sets.append(F1116 + "-resolved" in [item.get("name") for item in node.get("members", [])])
             for value in node.values():
                 walk(value)
         elif isinstance(node, list):
@@ -218,7 +218,7 @@ def test_line_12e_and_the_direct_credit_read_the_derived_answers() -> None:
 
     walk(ftc["when"])
     assert sets == [False]
-    assert F1116 in json.dumps(ftc["when"])
+    assert F1116 + "-resolved" in json.dumps(ftc["when"])
 
 
 def test_a_recorded_form_1098_publishes_without_the_question_at_the_agreed_amounts() -> None:
@@ -266,7 +266,7 @@ def test_the_base_return_publishes_the_standard_deduction() -> None:
 def test_box_7_of_30_still_asks_and_the_answered_return_takes_the_credit() -> None:
     unanswered = go("ftc-30")
     assert _asks(unanswered, FTC)
-    assert any(F1116 in row.get("missing", []) for row in _rows(unanswered, "schedule3-line1-direct-ftc"))
+    assert any(F1116 + "-resolved" in row.get("missing", []) for row in _rows(unanswered, "schedule3-line1-direct-ftc"))
     assert _dec(go("ftc-30-yes"), CREDIT) == Decimal("30")
 
 
@@ -275,7 +275,7 @@ def test_box_7_of_400_is_not_asked_and_matches_the_answered_return() -> None:
     assert _asks(proved, FTC) == []
     assert any(row.get("disposition") == "inapplicable" for row in _rows(proved, "schedule3-line1-direct-ftc"))
     assert _dec(proved, CREDIT) is None
-    assert _money(proved) == _money(answered)
+    assert _money(answered) == {**_money(proved), F1116 + "-resolved": "yes"}
 
 
 def test_the_joint_caps_are_500_and_700() -> None:
@@ -287,7 +287,7 @@ def test_the_joint_caps_are_500_and_700() -> None:
     assert any(row.get("disposition") == "inapplicable" for row in _rows(over, "schedule3-line1-direct-ftc"))
     assert _dec(over, CREDIT) is None
     assert _dec(over, LINE12E) == Decimal("31500")
-    assert _money(over) == _money(go("ftc-joint-700-yes"))
+    assert _money(go("ftc-joint-700-yes")) == {**_money(over), F1116 + "-resolved": "yes"}
 
 
 def test_a_contradicting_other_dependent_answer_blocks_the_child_conflict() -> None:

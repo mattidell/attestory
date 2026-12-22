@@ -3,11 +3,11 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule3.line1-direct-ftc",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line2",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line3",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line4",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line5",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line6"
+      "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
     ]
   },
   "citations": [
@@ -17,7 +17,7 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule3-line8",
-  "notes": "Schedule 3 line 8 for the bounded class equals line 1 only when every other Schedule 3 Part I credit (lines 2\u20136) is explicitly absent. No unsupported credit is silently defaulted to zero.",
+  "notes": "Schedule 3 line 8 for the bounded class equals line 1 only when every other Schedule 3 Part I credit (lines 2–6) is explicitly absent. No unsupported credit is silently defaulted to zero.",
   "pins": [
     {
       "id": "tax.us.2025.schedule3.line1-direct-ftc",
@@ -26,31 +26,31 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -59,11 +59,11 @@
   "publishes": "tax.us.2025.schedule3.line8-total",
   "requires": [
     "tax.us.2025.schedule3.line1-direct-ftc",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line2",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line3",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line4",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line5",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line6"
+    "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -82,7 +82,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
+          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -98,7 +98,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
+          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -114,7 +114,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
+          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -130,7 +130,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
+          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -146,7 +146,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
+          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
           "op": "ref"
         },
         "op": "categorical_compare",
