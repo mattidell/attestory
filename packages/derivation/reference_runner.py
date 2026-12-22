@@ -23,7 +23,7 @@ from typing import Any, Callable
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.runner import RunContext, RunResult, _Run
 from packages.derivation.runner_parts.finalize import settle_layered_predecessor
-from packages.derivation.runner_parts.scheduling import demand_names, is_eligible
+from packages.derivation.runner_parts.scheduling import awaits_conditional_member, demand_names, is_eligible
 from packages.derivation.shapes import is_attachment
 
 _NO_CUT = 1 << 30
@@ -82,7 +82,7 @@ def run_reference(
                 resolve(req)
             if ineligible_at.get(rule["id"]) == attempts:
                 continue
-            if is_eligible(state, rule):
+            if is_eligible(state, rule) and not awaits_conditional_member(state, rule):
                 if on_attempt is not None:
                     on_attempt(rule["id"])
                 if is_attachment(rule):

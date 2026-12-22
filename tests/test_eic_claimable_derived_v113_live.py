@@ -31,6 +31,7 @@ EIC = P + "eic.not-claimable-as-dependent"
 LINE12A = P + "standard-deduction.can-be-claimed-as-dependent"
 PROOF = P + "eic.line12a-proves-not-claimable"
 EFFECTIVE = P + "eic.not-claimable-as-dependent-effective"
+RULE = P + "rule.eic.not-claimable-as-dependent-effective"
 CONSUMER = P + "eic.answer.not-claimable-as-dependent"
 QUESTION = json.loads(
     (rr.CONTENT / "input-question.eic-not-claimable-as-dependent.v1.json").read_text(encoding="utf-8")
@@ -51,6 +52,8 @@ CASES: dict[str, tuple[str, str | None, str | None]] = {
 }
 PROVED = {"single-line12-no", "line12a-corrected"}
 JOINT = {"joint-combined-yes", "joint-neither"}
+# The credit answer says "can be claimed" and line 12a proves the opposite.
+CONFLICT = "single-disagree"
 Saved = dict[str, Any]
 
 
@@ -144,6 +147,11 @@ def test_saved_return_uses_line_12a_only_as_a_one_way_proof(name: str) -> None:
     if proved or explicit == "yes":
         assert _line(saved, "line-27a") == ("published_value", 537)
         assert not _asks(saved)
+    elif name == CONFLICT:
+        assert _line(saved, "line-27a") == ("blocked", None)
+        assert not _asks(saved)
+        (row,) = [r for r in saved["report"]["dispositions"] if r["artifact_id"] == RULE]
+        assert row["code"] == "LAYER_CONFLICT"
     elif explicit == "no":
         assert _line(saved, "line-27a") == ("computed_zero", 0)
         assert not _asks(saved)
@@ -161,11 +169,13 @@ def test_saved_return_uses_line_12a_only_as_a_one_way_proof(name: str) -> None:
     # A recorded Yes, including the value a correction replaces, proves nothing.
     assert helper["value"] == ("1" if favorable or proved else "0")
 
-    if explicit is not None:
+    if name == CONFLICT:
+        assert EFFECTIVE not in findings
+    elif explicit is not None:
         effective = findings[EFFECTIVE]
         assert effective["value"] == explicit
-        assert _input_ids(effective) == [_credit_pin(name)]
-        assert helper["id"] not in _input_ids(effective)
+        assert effective["resolution"]["level"] == "shortcut"
+        assert set(_input_ids(effective)) == {_credit_pin(name), helper["id"]}
     elif proved:
         effective = findings[EFFECTIVE]
         assert effective["value"] == "yes"
@@ -178,7 +188,7 @@ def test_saved_return_uses_line_12a_only_as_a_one_way_proof(name: str) -> None:
         assert consumer is not None and consumer["value"] == "1"
         assert EFFECTIVE not in _input_ids(consumer)
         assert findings[EFFECTIVE]["id"] not in _input_ids(consumer) if EFFECTIVE in findings else True
-    elif explicit is not None or proved:
+    elif name != CONFLICT and (explicit is not None or proved):
         assert consumer is not None
         assert findings[EFFECTIVE]["id"] in _input_ids(consumer)
         assert consumer["value"] == ("1" if (explicit or "yes") == "yes" else "0")

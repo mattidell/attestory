@@ -28,6 +28,7 @@ pytestmark = pytest.mark.live
 REPO = Path(__file__).resolve().parents[1]
 EVIDENCE = REPO / "docs/phases/engine-breadth/milestones/eic-answer-questions-evidence"
 CONTENT = REPO / "packages/content/tax/2025"
+LINE12A = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
 EIC = "form1040.line-27a"
 REFUND = "form1040.line-34"
 # The lines the probe reads from the saved page; line 32 is covered by the "no blocked page line without a sentence" check.
@@ -158,17 +159,19 @@ def _run_recording_dependent(value: str) -> dict[str, Any]:
     """A single filer with every answer given, the dependent fact recorded as ``value`` (what the filer's answer records)."""
     probe = _probe()
     original = probe.build
-    fact = probe.FACTS["notdep"] + "|"
+    # Line 12a asks nearly the same thing, so it gets the answer that agrees.
+    recorded = {probe.FACTS["notdep"]: value, LINE12A: "yes" if value == "no" else "no"}
 
     def build(key: str, removed: str, content: Any = probe.h.CONTENT) -> Any:
         acts = original(key, removed, content)
         hit = 0
         for act in acts:
             finding = (act.get("payload") or {}).get("finding") or {}
-            if str(finding.get("fact_id", "")).startswith(fact):
-                finding["value"] = value
+            fact = str(finding.get("fact_id", "")).split("|", 1)[0]
+            if fact in recorded:
+                finding["value"] = recorded[fact]
                 hit += 1
-        assert hit == 1
+        assert hit == 2
         return acts
 
     probe.build = build

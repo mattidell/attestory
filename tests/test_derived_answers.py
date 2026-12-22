@@ -290,9 +290,10 @@ def test_the_joint_caps_are_500_and_700() -> None:
     assert _money(go("ftc-joint-700-yes")) == {**_money(over), F1116 + "-resolved": "yes"}
 
 
-def test_a_contradicting_other_dependent_answer_blocks_the_child_conflict() -> None:
+def test_a_contradicting_other_dependent_answer_is_a_layer_conflict() -> None:
     same = go("ctc-contradict")
-    assert any(row.get("code") == "DEPENDENCY_INVALID" for row in _rows(same, "odc-child-marked-conflict"))
+    assert any(row.get("code") == "LAYER_CONFLICT" for row in _rows(same, "ctc.other-dependent-effective"))
+    assert any(row.get("code") == "DEPENDENCY_ABSENT" for row in _rows(same, "odc-child-marked-conflict"))
 
 
 def test_oid_and_exception_1_still_ask() -> None:

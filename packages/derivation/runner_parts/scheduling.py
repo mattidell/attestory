@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from packages.derivation.evaluator import AccessLog, EvalBlocked, evaluate
 from packages.derivation.rule_ast import layered_symbols
 from packages.derivation.shapes import (
     eager_adjustment_requires,
@@ -143,6 +144,34 @@ def is_eligible(state: _Run, rule: dict[str, Any]) -> bool:
     if isinstance(rule.get("subject"), dict):
         return _subject_scheduling_eligible(state, rule)
     return all(req in state.symbols for req in _requires(state, rule))
+
+
+def awaits_conditional_member(state: _Run, rule: dict[str, Any]) -> bool:
+    """Whether trying ``rule`` now would block on a result that may still come.
+
+    Conditional members are not in ``requires``, so eligibility does not wait
+    for them, and a recorded block is final. Demanding a member first is not
+    enough either: a layered one may settle only at saturation. Both
+    traversals wait, so they agree in any member order. A member that never
+    settles leaves the rule to ``finalize_unreached``.
+    """
+    if rule["id"] in state.layers or is_attachment(rule) or is_v13_selection_rule(rule):
+        return False
+    if isinstance(rule.get("subject"), dict):
+        return False
+    unsettled = {
+        name for key in ("when", "value") for name in state.parsed.cds_member_names(rule.get(key))
+        if name not in state.symbols
+        and any(pid not in state.resolved for pid in state.producers_by_symbol.get(name, ()))
+    }
+    if not unsettled:
+        return False
+    try:
+        if evaluate(state.parsed.expr(rule["when"]), state.env(), AccessLog()):
+            evaluate(state.parsed.expr(rule["value"]), state.env(), AccessLog())
+    except EvalBlocked as exc:
+        return exc.category == "DEPENDENCY_ABSENT" and not unsettled.isdisjoint(exc.missing)
+    return False
 
 
 def _subject_scheduling_predecessor_names(state: _Run, rule: dict[str, Any]) -> list[str]:

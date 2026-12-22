@@ -70,7 +70,7 @@
               },
               {
                 "op": "ref",
-                "name": "tax.us.2025.eic.no-unsupported-situations"
+                "name": "tax.us.2025.eic.no-unsupported-situations-effective"
               }
             ]
           },
@@ -111,7 +111,7 @@
             "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.eic.no-unsupported-situations"
+              "name": "tax.us.2025.eic.no-unsupported-situations-effective"
             },
             "right": {
               "op": "category_literal",
@@ -154,5 +154,5 @@
       "version": "v1"
     }
   ],
-  "notes": "With a counted child: not a nonresident alien; not claimable as a dependent (standard-deduction answer, read on every return); no unsupported situation (Form 2555, Schedule 8812 line 2b, combat pay, Medicaid waiver, Schedule SE); and the SSN test (ctc-filer-ssn-gate). Answers are required only on this path."
+  "notes": "With a counted child: not a nonresident alien; not claimable as a dependent (standard-deduction answer, read on every return); no unsupported situation (Form 2555, Schedule 8812 line 2b, combat pay, Medicaid waiver, Schedule SE); and the SSN test (ctc-filer-ssn-gate). Answers are required only on this path. It reads the effective answer: the recorded one, or the ordinary default."
 }

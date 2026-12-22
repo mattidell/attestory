@@ -373,6 +373,8 @@ def _literals(package: dict[str, Any], corpus: dict[tuple[str, str], dict[str, A
     for pin in package["members"]:
         body = corpus[(pin["id"], pin["version"])]
         if str(body.get("schema", "")).startswith("rule-artifact."):
+            if str(pin["id"]).endswith("-current-no"):
+                continue  # An indicator that a contrary answer is on record. It supports no value.
             walk(body)
             shortcut = body.get("layered", {}).get("node", {})
             if shortcut.get("fact_type", {}).get("id") == P + fact:

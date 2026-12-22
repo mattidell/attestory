@@ -493,11 +493,15 @@ class ChildAndRelativeCases(unittest.TestCase):
         acts = build(wages=30000.0, children=ONE_ODC, return_answers={OD: "yes"})
         _, blocked = run_v56(acts, "conflict-child")
         _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child-marked-conflict"))
+        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
+        self.assertEqual(row["code"], "LAYER_CONFLICT")
 
     def test_relative_marked_while_no_other_dependent_is_yes_blocks(self) -> None:
         acts = build(wages=30000.0, relatives={"demo-dependent-1": relative()}, return_answers={OD: "yes"})
         _, blocked = run_v56(acts, "conflict-rel")
         _expect(blocked_by(blocked, "tax.us.2025.rule.odc-relative-marked-conflict"))
+        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
+        self.assertEqual(row["code"], "LAYER_CONFLICT")
 
     def test_child_roster_closure_omitted_blocks_the_line_6_path(self) -> None:
         pubs, blocked = run_v56(build(wages=30000.0, children=ONE_ODC, child_closed=False), "no-child-closure")

@@ -5,10 +5,61 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.odc.spouse-tin-effective",
-  "notes": "On a joint return, the current explicit answer wins and no other answer is read. Otherwise a current proving answer (eic.spouse-valid-ssn-current-yes, senior-deduction.spouse-valid-ssn-current-yes, ctc.spouse-ssn-or-itin-current-yes) settles it as 'yes'; otherwise the existing question is asked. Non-joint returns are inapplicable.",
-  "pins": [],
+  "layered": {
+    "children": [
+      {
+        "description": "Your earned income credit answer says your spouse has a valid Social Security number.",
+        "fails": [],
+        "qualifies": [
+          1
+        ],
+        "symbol": "tax.us.2025.eic.spouse-valid-ssn-current-yes"
+      },
+      {
+        "description": "Your senior deduction answer says your spouse has a valid Social Security number.",
+        "fails": [],
+        "qualifies": [
+          1
+        ],
+        "symbol": "tax.us.2025.senior-deduction.spouse-valid-ssn-current-yes"
+      },
+      {
+        "description": "Your child tax credit answer establishes this.",
+        "fails": [],
+        "qualifies": [
+          1
+        ],
+        "symbol": "tax.us.2025.ctc.spouse-ssn-or-itin-current-yes"
+      }
+    ],
+    "combine": "any_proves",
+    "left_with_person": [],
+    "node": {
+      "description": "Your spouse has a Social Security number or ITIN issued by the due date of the return.",
+      "fact_type": {
+        "id": "tax.us.2025.odc.spouse-tin",
+        "version": "v1"
+      },
+      "fails": [
+        "no"
+      ],
+      "qualifies": [
+        "yes"
+      ]
+    }
+  },
+  "notes": "Joint returns only. Without a direct answer or a positive proof, ask. This is an identity attribute, so it has no standing default.",
+  "pins": [
+    {
+      "id": "filing_status",
+      "role": "choice",
+      "version": "v1"
+    }
+  ],
   "publishes": "tax.us.2025.odc.spouse-tin-effective",
-  "requires": [],
+  "requires": [
+    "filing_status"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -16,201 +67,21 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "selection": {
-    "conflict": "refuse",
-    "default": {
-      "id": "neither",
-      "pins": [
-        {
-          "id": "filing_status",
-          "role": "choice",
-          "version": "v1"
-        },
-        {
-          "id": "tax.us.2025.eic.spouse-valid-ssn-current-yes",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        },
-        {
-          "id": "tax.us.2025.senior-deduction.spouse-valid-ssn-current-yes",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        },
-        {
-          "id": "tax.us.2025.ctc.spouse-ssn-or-itin-current-yes",
-          "origin": "assertion",
-          "role": "input",
-          "version": "v1"
-        }
-      ],
-      "reads_subject_results": [],
-      "requires": [
-        "filing_status",
-        "tax.us.2025.eic.spouse-valid-ssn-current-yes",
-        "tax.us.2025.senior-deduction.spouse-valid-ssn-current-yes",
-        "tax.us.2025.ctc.spouse-ssn-or-itin-current-yes"
-      ],
-      "value": {
-        "else": {
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.odc.spouse-tin"
-          ],
-          "op": "block"
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.odc.spouse-tin",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "when": {
-          "args": [
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.eic.spouse-valid-ssn-current-yes",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 1
-            },
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.senior-deduction.spouse-valid-ssn-current-yes",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 1
-            },
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.ctc.spouse-ssn-or-itin-current-yes",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 1
-            }
-          ],
-          "op": "any"
-        }
-      },
-      "when": {
-        "cmp": "eq",
-        "left": {
-          "name": "filing_status",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.filing-status",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "married_filing_jointly"
-        }
-      }
-    },
-    "mode": "exclusive_presence",
-    "paths": [
-      {
-        "activity": {
-          "kind": "source_nonempty",
-          "member_fact_types": [
-            {
-              "id": "tax.us.2025.odc.spouse-tin",
-              "version": "v1"
-            }
-          ]
-        },
-        "id": "answered",
-        "pins": [
-          {
-            "id": "filing_status",
-            "role": "choice",
-            "version": "v1"
-          },
-          {
-            "id": "tax.us.2025.odc.spouse-tin",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          }
-        ],
-        "reads_subject_results": [],
-        "requires": [
-          "filing_status",
-          "tax.us.2025.odc.spouse-tin"
-        ],
-        "value": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.odc.spouse-tin",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.odc.spouse-tin",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          },
-          "when": {
-            "cmp": "eq",
-            "left": {
-              "name": "tax.us.2025.odc.spouse-tin",
-              "op": "ref"
-            },
-            "op": "categorical_compare",
-            "right": {
-              "fact_type": {
-                "id": "tax.us.2025.odc.spouse-tin",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        },
-        "when": {
-          "cmp": "eq",
-          "left": {
-            "name": "filing_status",
-            "op": "ref"
-          },
-          "op": "categorical_compare",
-          "right": {
-            "fact_type": {
-              "id": "tax.us.2025.filing-status",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "married_filing_jointly"
-          }
-        }
-      }
-    ],
-    "refusal": {
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.rule.odc.spouse-tin-effective.conflict"
-      ],
-      "pins": []
-    }
-  },
   "version": "v1",
-  "when": true
+  "when": {
+    "cmp": "eq",
+    "left": {
+      "name": "filing_status",
+      "op": "ref"
+    },
+    "op": "categorical_compare",
+    "right": {
+      "fact_type": {
+        "id": "tax.us.2025.filing-status",
+        "version": "v1"
+      },
+      "op": "category_literal",
+      "value": "married_filing_jointly"
+    }
+  }
 }

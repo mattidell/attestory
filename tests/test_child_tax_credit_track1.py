@@ -441,7 +441,9 @@ class ReturnCases(unittest.TestCase):
         pubs, blocked = run_current(acts, "pr-missing", also_withhold=(SS_PR_PROOF,))
         for line in ("2a", "2c"):
             row = _expect(blocked_by(blocked, f"tax.us.2025.rule.ctc-sch8812-line-{line}"))
-            self.assertIn(PR, row["missing"])
+            self.assertEqual(row["missing"], [PR + "-effective"])
+        asked = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-effective"))
+        self.assertIn(PR, asked["missing"])
         self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-2d"))
         self.assertNotIn(LINE19, pubs)
 
