@@ -215,6 +215,10 @@ def test_line10_only_names_causes_reached_in_every_absence_completion(family_clo
         arm["left"]["name"]: arm["right"]["fact_type"]["version"]
         for arm in guard["args"] if arm.get("op") == "categorical_compare"
     }
+    fact_types = {
+        arm["left"]["name"]: arm["right"]["fact_type"]["id"]
+        for arm in guard["args"] if arm.get("op") == "categorical_compare"
+    }
     # Close every require_closed set except the Form 1099-K family, which
     # this case leaves open on purpose. The current guard names that family
     # and the unemployment family's closure, not a single unemployment set.
@@ -226,10 +230,13 @@ def test_line10_only_names_causes_reached_in_every_absence_completion(family_clo
         _EMPTY,
         closed_sets=frozenset(closed),
         sources={reason: ["not-supported"]},
-        symbol_fact_types={name: name for name in enums},
+        symbol_fact_types=fact_types,
         symbol_fact_versions=enums,
-        categorical_domains={ev.categorical_domain_key(name, version): ["yes", "no"] for name, version in enums.items()},
-        fact_type_versions={name: frozenset({version}) for name, version in enums.items()},
+        categorical_domains={
+            ev.categorical_domain_key(fact_types[name], version): ["yes", "no"]
+            for name, version in enums.items()
+        },
+        fact_type_versions={fact_types[name]: frozenset({version}) for name, version in enums.items()},
     )
     reached = [
         _completion_reads(statements["value"], replace(env, symbols=dict(zip(enums, values))), when=guard)

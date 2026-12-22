@@ -679,12 +679,12 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         line13a_row = rows["tax.us.2025.rule.form1040-line13a"]
         self.assertEqual(line13a_row["disposition"], "blocked")
         self.assertEqual(line13a_row["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(QBI_NO_DEDUCTION_DECLARED, line13a_row["missing"])
+        self.assertIn(QBI_NO_DEDUCTION_DECLARED + "-resolved", line13a_row["missing"])
 
         line13b_row = rows["tax.us.2025.rule.form1040-line13b"]
         self.assertEqual(line13b_row["disposition"], "blocked")
         self.assertEqual(line13b_row["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED, line13b_row["missing"])
+        self.assertIn(SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED + "-resolved", line13b_row["missing"])
 
         self.assertEqual(_disposition(model, "line-13a"), "blocked")
         self.assertEqual(_disposition(model, "line-13b"), "blocked")

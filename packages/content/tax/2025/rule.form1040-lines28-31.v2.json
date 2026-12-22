@@ -10,7 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ctc.form1040-line28",
-    "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+    "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
   ],
   "pins": [
     {
@@ -20,7 +20,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.lines29-31-scope.no-other-refundable-credits",
+      "id": "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -34,7 +34,7 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+        "name": "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
       },
       "right": {
         "op": "category_literal",
@@ -59,7 +59,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.ctc.form1040-line28",
-      "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+      "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
     ]
   },
   "citations": [

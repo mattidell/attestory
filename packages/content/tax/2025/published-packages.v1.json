@@ -3291,7 +3291,7 @@
       "version": "v8"
     },
     {
-      "checksum": "ae9128fc3f2109cada8769df24d3cc8609c945993122f68639281a9a25919780",
+      "checksum": "9da94430388fda9764f2884a3c8efccf918d761014ed3ff24fdfe8fef24e8971",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -3501,7 +3501,7 @@
       "version": "v2"
     },
     {
-      "checksum": "9fd0d8e65cb5b60f331e7f22b59bf61b1590d96681f455783b1960a748bee949",
+      "checksum": "70f07e909ec0a42b914f105c6e411eb6b03fc51df90f48c2e2a34d9272083f07",
       "id": "tax.us.2025.rule.ctc-sch8812-line-22",
       "version": "v2"
     },
@@ -3511,7 +3511,7 @@
       "version": "v1"
     },
     {
-      "checksum": "dc6b59cbaa93eda10297e38f360690ed7589cb3ca8f98fe8fe4dd668a7915fa4",
+      "checksum": "7c4a2559369c33788de8feb954de7a1393f524e7b26ee539423d8ac56e9cb345",
       "id": "tax.us.2025.rule.ctc-sch8812-line-24",
       "version": "v1"
     },
@@ -4951,12 +4951,12 @@
       "version": "v5"
     },
     {
-      "checksum": "62c31ddf6d86578207c664304584c21011b49580d305fdabc6139adb5d1fc62b",
+      "checksum": "017d6e7e68b5e0ded82f41c86ac40a79219fedbb6055f0a2175501002ec32918",
       "id": "tax.us.2025.rule.form1040-line13a",
       "version": "v1"
     },
     {
-      "checksum": "3b608c08c93523ca018a514d3336045bf2f5c96d9a5ea118d31e9af8cc2bae52",
+      "checksum": "a2a2d8cfba9e754e139ff833b8e3553d1dc4b2c7a61daf251a2f7a05bd085fd1",
       "id": "tax.us.2025.rule.form1040-line13b",
       "version": "v2"
     },
@@ -4981,7 +4981,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2392153ee6f114206e190dd85d46213fbac7b8098948424c4c37713539bcfa08",
+      "checksum": "ccec01de6ddc499e1a8cb9f7e615a229dc8f441e37173c98f283247d027f67d3",
       "id": "tax.us.2025.rule.form1040-line23",
       "version": "v1"
     },
@@ -5021,7 +5021,7 @@
       "version": "v1"
     },
     {
-      "checksum": "0f0045634bdf70813201c06e19ef7b66372cf73e31b0657d8ab7a17526a45b8d",
+      "checksum": "0122eb82a90b629ff34268d6d16a0594720ac93065331fa77df040a926b89dab",
       "id": "tax.us.2025.rule.form1040-line2a",
       "version": "v5"
     },
@@ -5066,7 +5066,7 @@
       "version": "v1"
     },
     {
-      "checksum": "5bd7090ade8ad944330690b59c03064ed0e8fe7849799ffc975fb4cb5157f018",
+      "checksum": "59431cc620363138773833be3d959e8226d5ce2f675a627ca648c956ab50e09a",
       "id": "tax.us.2025.rule.form1040-line38",
       "version": "v1"
     },
@@ -5131,7 +5131,7 @@
       "version": "v2"
     },
     {
-      "checksum": "18845338309cf0c704ed7033d33417bab91266c637ef2d1a09adb04693a80b97",
+      "checksum": "af99a057537c1d0c53deaba4bf92e9be75bfbcba3e23fb94fbc68f68f9239945",
       "id": "tax.us.2025.rule.form1040-lines28-31",
       "version": "v2"
     },
@@ -5186,8 +5186,58 @@
       "version": "v1"
     },
     {
-      "checksum": "cddd803dced3b19ba88d4184730252e8c4b2ca04bd299078d08149a5a925fb20",
-      "id": "tax.us.2025.rule.line2a-scope.f1099int-tax-exempt-effective",
+      "checksum": "37e63c966bfca7712030ebedabdcac31a11a9ac47f7b60771a23c7ede948090a",
+      "id": "tax.us.2025.rule.line2a-scope.f1099int-box8-proof",
+      "version": "v1"
+    },
+    {
+      "checksum": "4e078a65769420e18c96bbbd294ccf09a194e95fdc5fbfc4fb6faf3bfcddb7b7",
+      "id": "tax.us.2025.rule.line2a-scope.no-amt-form-6251-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "a6ecea87501637f25b38043b28702c6100a731f235473e6bb195110e13133dfe",
+      "id": "tax.us.2025.rule.line2a-scope.no-child-income-election-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "7619a5252368ff9441d43ca0cabaec9b7b571711c569c9f8dfd05c3a1a874607",
+      "id": "tax.us.2025.rule.line2a-scope.no-credit-using-tax-exempt-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "945de280e621bf39f0fcb28d33b1ea9de43723995ed200df29e8b7141fef462f",
+      "id": "tax.us.2025.rule.line2a-scope.no-deduction-using-tax-exempt-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "d6f6e968e6a558838f0f37c55cffb1783d838857a828b9ec98e84feb80f8ec57",
+      "id": "tax.us.2025.rule.line2a-scope.no-f1099int-tax-exempt-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "7d91bd68d7e26ae6ac714cdd75f03a778a3cfa544e4673258cf71ae3e871944e",
+      "id": "tax.us.2025.rule.line2a-scope.no-f1099oid-tax-exempt-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "4291fdb0c1b123c58d1cd58fb037167bfe737e4e21070ac485510e171d111f06",
+      "id": "tax.us.2025.rule.line2a-scope.no-premium-adjustment-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "3c5ccfa759821846993c6cf0db7137ecc01c725025684c77170de778f0d8d942",
+      "id": "tax.us.2025.rule.line2a-scope.no-unreported-tax-exempt-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "3e42e48cc725f9f41f77609e46d8e0de1c74eebfa9a45bf87786de146ca4e258",
+      "id": "tax.us.2025.rule.line38-scope.no-estimated-tax-penalty-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "82a5a1764879de33c92f05679bc83906d927ecc6fc4b310b67b7a779bc4f6d56",
+      "id": "tax.us.2025.rule.lines29-31-scope.no-other-refundable-credits-resolved",
       "version": "v1"
     },
     {
@@ -5353,6 +5403,11 @@
     {
       "checksum": "38547cdb18457f844b43aa6e0936fbff93ac1c224b73c8022d6f9f506d899606",
       "id": "tax.us.2025.rule.owes-the-loan-effective-answer",
+      "version": "v1"
+    },
+    {
+      "checksum": "2d42220406a828dcf525b51c8c4aba6af083aa8ec33d9276351b8b4d1283c2e8",
+      "id": "tax.us.2025.rule.qbi.no-qbi-deduction-declared-resolved",
       "version": "v1"
     },
     {
@@ -5626,7 +5681,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d7688febded87c6c6081bb17b9abf626ee703a7f3d0fa2b44cc03f049d279c0c",
+      "checksum": "132b67d4b9e417f61f2cab8b402c17086f1eaf56b324f6c5cdc1e7f32b8eb8ae",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
@@ -5681,8 +5736,18 @@
       "version": "v1"
     },
     {
+      "checksum": "2e46c83ddfabb54eb3380c877014e42909170ef3e63a4f64eab0c3fd43568ef6",
+      "id": "tax.us.2025.rule.schedule1a.no-parts-ii-iv-deductions-declared-resolved",
+      "version": "v1"
+    },
+    {
       "checksum": "ce12bb3bbdfce3a9179801a98b66efb90a9d091fd943d8bbf02d36aee7f4a018",
       "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-current-yes",
+      "version": "v1"
+    },
+    {
+      "checksum": "007d27f8cbe0c3ccd4b2ab9c4bc3bace1b592165490a2ac00dc8b0c269d5f864",
+      "id": "tax.us.2025.rule.schedule2-partii-scope.no-line21-additional-taxes-resolved",
       "version": "v1"
     },
     {
@@ -6091,6 +6156,11 @@
       "version": "v1"
     },
     {
+      "checksum": "5d542e1aca492a6587db7e1e184d95e6bfd22b6a0a91bf3f346ed104b01703d9",
+      "id": "tax.us.2025.rule.w2g-scope.no-sch1-other-income-except-w2g-resolved",
+      "version": "v1"
+    },
+    {
       "checksum": "1b54e45ec893f5709c6e285980ff0e005a627fd5a2c5b91e4df446341b20295d",
       "id": "tax.us.2025.rule.what-the-money-paid-for-effective-answer",
       "version": "v1"
@@ -6401,7 +6471,7 @@
       "version": "v1"
     },
     {
-      "checksum": "6e860170fb57eb40b0b7786c80fb5a017f3f607c75bc61e08c2dc69664a7481e",
+      "checksum": "b6a83acec3898107b9313bd4b3c3ee6fe861e87c7286e8725f8c010b9c7defac",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -6418,7 +6488,7 @@
   ],
   "packages": [
     {
-      "checksum": "20d37ba9a4cce92cee19c393090d689c9daf505e8c284c168487d3b694a47e35",
+      "checksum": "4184aaae3b7abb557b3763991d5b30a07441fee47735c0b701088d303ce0635e",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

@@ -45,7 +45,7 @@
             "cmp": "eq",
             "left": {
               "op": "ref",
-              "name": "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
+              "name": "tax.us.2025.lines29-31-scope.no-other-refundable-credits-resolved"
             },
             "right": {
               "op": "category_literal",

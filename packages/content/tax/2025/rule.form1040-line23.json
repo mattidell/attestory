@@ -9,12 +9,12 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes"
+    "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved"
   ],
   "pins": [
     {
       "role": "input",
-      "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+      "id": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved",
       "version": "v1",
       "origin": "assertion"
     }
@@ -24,7 +24,7 @@
     "cmp": "eq",
     "left": {
       "op": "ref",
-      "name": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes"
+      "name": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved"
     },
     "right": {
       "op": "category_literal",
@@ -46,8 +46,8 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes"
+      "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved"
     ]
   },
-  "notes": "Form 1040 line 23: 'Other taxes, including self-employment tax, from Schedule 2, line 21' (f1040-2025 l.112). Schedule 2 Part II (self-employment tax, additional Medicare tax, net investment income tax, and the other items feeding line 21) is a non-goal of this milestone, declared absent, never assumed zero. Published zero only when the taxpayer asserts no such tax; its absence blocks DEPENDENCY_ABSENT naming the fact, same shape as rule.form1040-line13b."
+  "notes": "Form 1040 line 23: 'Other taxes, including self-employment tax, from Schedule 2, line 21' (f1040-2025 l.112). Schedule 2 Part II (self-employment tax, additional Medicare tax, net investment income tax, and the other items feeding line 21) is a non-goal of this milestone, declared absent. Published zero only when the resolved answer says there is no such tax: the person's own answer, or the recorded standing default for return-level-lines. With neither it blocks DEPENDENCY_ABSENT, same shape as rule.form1040-line13b."
 }

@@ -101,7 +101,7 @@ SCOPE_IDS = [
     "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
     "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
     "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
-    "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+    "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
     "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
     "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
     "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",

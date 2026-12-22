@@ -9,17 +9,17 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared",
+    "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared-resolved",
     "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
   ],
   "pins": [
-    { "role": "input", "id": "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared", "version": "v1", "origin": "assertion" },
+    { "role": "input", "id": "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared-resolved", "version": "v1", "origin": "assertion" },
     { "role": "input", "id": "tax.us.2025.schedule1a.line37-enhanced-deduction-total", "version": "v1", "origin": "assertion" }
   ],
   "when": {
     "op": "categorical_compare",
     "cmp": "eq",
-    "left": { "op": "ref", "name": "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared" },
+    "left": { "op": "ref", "name": "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared-resolved" },
     "right": {
       "op": "category_literal",
       "fact_type": { "id": "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared", "version": "v1" },
@@ -34,7 +34,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared",
+      "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared-resolved",
       "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
     ]
   },

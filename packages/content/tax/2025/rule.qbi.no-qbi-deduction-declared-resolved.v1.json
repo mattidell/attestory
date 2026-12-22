@@ -1,0 +1,48 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.qbi.no-qbi-deduction-declared-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.qbi.no-qbi-deduction-declared-resolved",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.qbi.no-qbi-deduction-declared",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You have no qualified business income, qualified REIT dividends or publicly traded partnership income."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [
+      "Check Form 1099-DIV box 5 and any Schedule K-1."
+    ],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "additional-deductions",
+      "value": "yes"
+    }
+  }
+}

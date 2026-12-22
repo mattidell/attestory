@@ -63,7 +63,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes",
+              "name": "tax.us.2025.schedule2-partii-scope.no-line21-additional-taxes-resolved",
               "op": "ref"
             },
             "op": "categorical_compare",

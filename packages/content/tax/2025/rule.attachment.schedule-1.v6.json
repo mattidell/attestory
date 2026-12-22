@@ -68,7 +68,7 @@
           "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g"
+        "symbol": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved"
       },
       {
         "check": "value",

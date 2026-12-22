@@ -1,0 +1,48 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.w2g-scope.no-sch1-other-income-except-w2g-resolved",
+  "pins": [],
+  "publishes": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": true,
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "You have no other income for Schedule 1, lines 8a through 8z, besides recorded Form W-2G winnings."
+    },
+    "combine": "all",
+    "children": [],
+    "left_with_person": [
+      "Prizes, jury duty pay, canceled debt and winnings not on a Form W-2G are not in the record."
+    ],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "gambling-winnings",
+      "value": "yes"
+    }
+  }
+}

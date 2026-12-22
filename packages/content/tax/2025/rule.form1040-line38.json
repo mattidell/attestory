@@ -9,12 +9,12 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.line38-scope.no-estimated-tax-penalty"
+    "tax.us.2025.line38-scope.no-estimated-tax-penalty-resolved"
   ],
   "pins": [
     {
       "role": "input",
-      "id": "tax.us.2025.line38-scope.no-estimated-tax-penalty",
+      "id": "tax.us.2025.line38-scope.no-estimated-tax-penalty-resolved",
       "version": "v1",
       "origin": "assertion"
     }
@@ -24,7 +24,7 @@
     "cmp": "eq",
     "left": {
       "op": "ref",
-      "name": "tax.us.2025.line38-scope.no-estimated-tax-penalty"
+      "name": "tax.us.2025.line38-scope.no-estimated-tax-penalty-resolved"
     },
     "right": {
       "op": "category_literal",
@@ -46,8 +46,8 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.line38-scope.no-estimated-tax-penalty"
+      "tax.us.2025.line38-scope.no-estimated-tax-penalty-resolved"
     ]
   },
-  "notes": "Form 1040 line 38: 'Estimated tax penalty' (f1040-2025 l.141; i1040gi-2025 l.4510 ff., Form 2210). A non-goal of this milestone, declared absent, never assumed zero; published zero only when the taxpayer asserts no estimated tax penalty applies. Its absence blocks DEPENDENCY_ABSENT naming the fact."
+  "notes": "Form 1040 line 38: 'Estimated tax penalty' (f1040-2025 l.141; i1040gi-2025 l.4510 ff., Form 2210). A non-goal of this milestone, declared absent; published zero only when the resolved answer says no estimated tax penalty applies: the person's own answer, or the recorded standing default for return-level-lines. With neither it blocks DEPENDENCY_ABSENT."
 }

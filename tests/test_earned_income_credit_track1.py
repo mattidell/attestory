@@ -630,4 +630,4 @@ class Credit(unittest.TestCase):
         self.assertEqual(_value(pubs, LINE27A), Decimal("384"))
         row = _row(blocked, "tax.us.2025.rule.form1040-lines28-31")
         self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(row["missing"], [L2831_FACT])
+        self.assertEqual(row["missing"], [L2831_FACT + "-resolved"])
