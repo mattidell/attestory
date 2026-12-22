@@ -59,7 +59,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
     },
     "mutation_drop_every_seventh": {
         "ok": False,
-        "issue_count": 516,
+        "issue_count": 543,
         "codes": {
             "ANSWER_EXPLANATION_QUESTION_ABSENT": 2,
             "ATTACHMENT_ANSWER_FACT_TYPE_ABSENT": 6,
@@ -69,6 +69,8 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "BINDING_DEFAULT_ABSENT": 15,
             "BINDING_DEFAULT_MISSING": 2,
             "BINDING_FACT_TYPE_NOT_ADMITTED": 2,
+            "BINDING_POSTURE_ABSENT": 20,
+            "BINDING_STANDING_DEFAULT_REFUSED": 7,
             "BOUND_SOURCE_TARGET_UNDECLARED": 1,
             "CATEGORY_LITERAL_PIN_STALE": 39,
             "CITATION_ABSENT": 97,
@@ -96,7 +98,7 @@ EXPECTED_SNAPSHOTS: dict[str, dict[str, Any]] = {
             "RULE_SUBJECT_UNRESOLVED": 23,
             "SHARED_KEY_COUNT_INVALID": 1,
         },
-        "issues_sha": "5973abc038c478a35bf63ffc8652dc9affa75ff9c2855237cc16d9878e1aafc2",
+        "issues_sha": "91e257e927d2313794e1c94515b3a177123124f4c3ef997b636cd22128146907",
         "members_sha": "14fb805a71d7fa786556d27ebdee37249ce25858671a090829b9526f86ff48cd",
         "owners_sha": "4f7bfa0b2c22e981329bde9ef37e5adb1fad769268d7bfb637c8079ca57fc577",
     },

@@ -34,6 +34,7 @@ from packages.derivation.validation.walkers import (
     _citation_name_fact_members,
     _exact_pin_key,
 )
+from packages.derivation.validation.passes_bindings import ORDINARY_DEFAULTS_POSTURE
 from packages.derivation.validation.selection import (
     selection_activity_fact_pins,
     subject_result_read_symbols,
@@ -107,6 +108,19 @@ def build_pinned_dependency_edges(
     ids = pins_by_id.keys()
     edges: dict[MemberPin, set[MemberPin]] = {}
     binding_fact_types = _binding_fact_types(package)
+    gated_symbols = {
+        b["symbol"]
+        for b in (package.get("input_bindings", []) if isinstance(package, Mapping) else ())
+        if isinstance(b, Mapping) and "posture_scope" in b and isinstance(b.get("symbol"), str)
+    }
+    gated_fact_types = {
+        b["fact_type"]["id"]
+        for b in (package.get("input_bindings", []) if isinstance(package, Mapping) else ())
+        if isinstance(b, Mapping)
+        and "posture_scope" in b
+        and isinstance(b.get("fact_type"), Mapping)
+        and isinstance(b["fact_type"].get("id"), str)
+    }
     citation_fact_members = (
         _citation_name_fact_members(corpus.items())
         if any(citizen.get("schema") in CITATION_NAME_SCHEMAS or "layered" in citizen for citizen in corpus.values())
@@ -160,6 +174,8 @@ def build_pinned_dependency_edges(
                 pinned_dependencies.update(
                     bundles_for_fact.get(binding_fact_types.get(req, ""), set())
                 )
+                if req in gated_symbols:
+                    pinned_dependencies.update(bundles_for_fact.get(ORDINARY_DEFAULTS_POSTURE, set()))
             if parsed is not None:
                 for source_set in parsed.facts.collect_source_sets:
                     pinned_dependencies.update(families_by_id.get(source_set, ()))
@@ -434,6 +450,8 @@ def build_pinned_dependency_edges(
                     parameter = optional_default.get("parameter")
                     if isinstance(parameter, dict) and parameter.get("id") in ids:
                         dependencies.add(parameter["id"])
+                if fact.get("id") in gated_fact_types:
+                    pinned_dependencies.update(bundles_for_fact.get(ORDINARY_DEFAULTS_POSTURE, set()))
 
         for dependency in dependencies:
             pinned_dependencies.update(pins_by_id[dependency])
