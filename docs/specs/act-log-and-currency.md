@@ -55,11 +55,50 @@ calculation-authorization kinds (`workspace-authorization.md`).
   never silently discards a live nonzero claim: a predecessor whose current or
   last value is nonzero blocks it until resolved by an explicit act.
 
+## Postures are ordinary facts
+
+A workspace posture is an ordinary year-keyed fact
+(`tax.us.2025.posture.ordinary-defaults` or
+`tax.us.2025.posture.source-completeness`). Recording it is an `assertion`
+of that fact, through `packages/tax/posture_recording.py` `set_posture`.
+The first use also adopts `workspace-posture.bundle.json` in the same
+`append_batch`. The value is the whole setting: `default` plus the sorted
+`overrides`. Changing the workspace switch or one override is a correction
+of that one fact: a later finding for the same fact displaces the earlier
+one, and every derived result that pinned the earlier finding is displaced
+with it. There is no special invalidation path.
+
+An absent posture is not a silent off. Both postures bind `optional_default`
+to `posture-off`, so a run that finds no assertion publishes a declared
+default whose value is off. That publication is a derived finding, not an
+assertion.
+
 ## Supersession policy
 
 Each fact type declares `supersession.policy`: `free` (correct any time),
 `locked`, or `closed-on-attestation` (closed once a named gate fact is
 attested). The policy is state-gated only; there is no actor or role concept.
+
+## Confirmed supersession of a layered answer
+
+When a new answer contradicts an explicit answer at another level of the
+same layered node, `packages/tax/answer_supersession.py` refuses the write
+with `SupersessionRequired` until the caller confirms the preview
+(`rule-language-and-execution.md`). Confirmation requires `revision=` equal
+to the preview's workspace revision and `supersede=` equal to exactly the
+preview's finding ids. A stale, partial or other-revision confirmation is
+refused the same way correction authority refuses a superseded finding id.
+
+On confirmation the recorder stages the new answers as ordinary assertions.
+A superseded finding of the **same** fact is displaced by that assertion as
+an ordinary correction; no retraction is written for it. A superseded
+finding of a **different** fact is ended by one `finding-retracted` act.
+Answers and retractions commit together in one `append_batch`. An
+interruption before the rename leaves the prior revision intact. An
+interruption after it leaves the whole supersession committed. If the
+person declines, nothing is written. A standing default is never
+superseded this way: a new explicit answer simply overrides it. Postures
+are never superseded this way.
 
 ## Currency
 
@@ -78,6 +117,26 @@ and the tax readers. It never trusts a stored flag.
    Parameter, operation-semantics, adoption, and governance pins are
    provenance, never edges.
 3. Each displaced id carries its reasons (kind and the act that caused it).
+
+A posture pin on a derived result is an ordinary `input` pin, so correcting
+the posture displaces every result that used the old setting: a standing
+default, a gated declared default, and a posture-closed family.
+
+One further root is derived from the record, not a third edge. A result
+that treated a family as complete under the source-completeness posture
+cannot pin a member or a closure answer that did not yet exist, so
+`compute_derivation_currency` compares its recorded
+`resolution.closure_basis` with the current horizon and current answers.
+The result is displaced when either of these holds:
+
+- the basis names a horizon that is no longer the family's current one, or
+  names none when the family now has one (adding a member moves the
+  horizon);
+- an explicit closure answer covering the family is now current on any
+  mapping, grouped mappings included, even on the same horizon.
+
+Correcting the posture itself displaces the result through the posture pin,
+as above. Invariant 3's two edges stay.
 
 Displacement is immediate in the projection; recomputation is lazy. A
 displaced derived value with no replacement is a valid incomplete state until
@@ -111,7 +170,8 @@ the next run.
   (plan §3) addressed by incremental lattices, not by storing currency.
 - **Two edges only.** Every extra displacement edge is a way for state to
   change that no one can see in the record. Contribution provenance, governance
-  pins, and authorization are deliberately not edges.
+  pins, and authorization are deliberately not edges. A posture-closed result
+  whose horizon later moves is a derived root, not a new edge kind.
 - **One currency path.** Before retraction landed, two readers computed
   standing differently and a retracted answer could still drive a filing-status
   computation (archived ADR 0073). One function for every reader is the fix.
@@ -120,3 +180,6 @@ the next run.
 - **Governance pins.** Runs still pin a `governance` role taken from run
   input. The documents those pins named are archived; whether to keep the
   role is an open question for Stage 2A.
+- **One fact per posture.** Displacement spreads only along pins, and a
+  result cannot pin the absence of an override. If an override were a
+  separate fact, adding one would leave earlier defaulted results current.
