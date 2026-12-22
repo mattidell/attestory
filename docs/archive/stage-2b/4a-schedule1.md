@@ -46,6 +46,23 @@ asked.
 These answers have no topic recorder. The live witness saves one through
 `record_answers_durably`, which already goes through `answer_supersession.py`.
 
+## Corpus
+
+`compare --summary` over 936 lists, with the new effective rules and symbols
+declared added, the line 25 `current-yes` proof declared retired, and the
+raw and effective names declared pinned:
+
+- added: 20 rules, 74880 paths
+- retired: 1 rule, 3744 paths
+- dependency change: 7 rules, 3760 paths
+- value change: 23 paths on `rule.attachment.schedule-1`
+
+The 23 value changes are the Schedule 1 attachment completeness answers
+renaming from the raw scope facts to the matching `-effective` symbols.
+Every answer value stays the same, and no page line changed. That rename is
+the reader retarget, not a tax-value change. `refresh` rewrote
+`tests/fixtures/reference_outputs/records.json.xz`.
+
 ## Left for later lanes
 
 `schedule1-part1-scope.no-sch1-other-income` stays in the vocabulary and is
