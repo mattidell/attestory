@@ -10,11 +10,11 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule3.line1-direct-ftc",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line2",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line3",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line4",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line5",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line6"
+    "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
+    "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
   ],
   "pins": [
     {
@@ -24,31 +24,31 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
+      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -65,7 +65,7 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2"
+            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved"
           },
           "right": {
             "op": "category_literal",
@@ -81,7 +81,7 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3"
+            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved"
           },
           "right": {
             "op": "category_literal",
@@ -97,7 +97,7 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4"
+            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved"
           },
           "right": {
             "op": "category_literal",
@@ -113,7 +113,7 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5"
+            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved"
           },
           "right": {
             "op": "category_literal",
@@ -129,7 +129,7 @@
           "cmp": "eq",
           "left": {
             "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6"
+            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
           },
           "right": {
             "op": "category_literal",
@@ -156,11 +156,11 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule3.line1-direct-ftc",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line2",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line3",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line4",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line5",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line6"
+      "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
+      "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
     ]
   },
   "citations": [

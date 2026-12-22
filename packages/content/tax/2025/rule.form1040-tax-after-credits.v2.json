@@ -4,7 +4,7 @@
     "missing": [
       "tax.us.2025.tax.total-tax",
       "tax.us.2025.credits.form1040-line20",
-      "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+      "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
       "tax.us.2025.ctc.form1040-line19",
       "rounding.convention"
     ]
@@ -31,7 +31,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -53,7 +53,7 @@
   "requires": [
     "tax.us.2025.tax.total-tax",
     "tax.us.2025.credits.form1040-line20",
-    "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+    "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
     "tax.us.2025.ctc.form1040-line19",
     "rounding.convention"
   ],
@@ -102,7 +102,7 @@
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+          "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
         },
         "op": "categorical_compare",
         "right": {

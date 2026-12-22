@@ -10,7 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.tax.total-tax",
-    "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+    "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
   ],
   "pins": [
     {
@@ -20,7 +20,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional",
+      "id": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -34,7 +34,7 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+        "name": "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
       },
       "right": {
         "op": "category_literal",
@@ -59,7 +59,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.tax.total-tax",
-      "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+      "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional-resolved"
     ]
   },
   "citations": [

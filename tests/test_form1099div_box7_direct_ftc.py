@@ -907,9 +907,13 @@ class LiveEvidenceCases(unittest.TestCase):
         # election/eligibility, Schedule 3, and Form 1040 consumer chaining.
         sch3_1_pin_ids = {p["id"] for p in sch3_1_after["pins"]}
         self.assertIn("tax.us.2025.package.core-calculations", sch3_1_pin_ids)
-        self.assertIn("demo.b7.election", sch3_1_pin_ids)  # election/eligibility
+        answer = _disposition(out_after, ELECTION + "-resolved")
+        self.assertIn(answer["finding_id"], sch3_1_pin_ids)
+        self.assertIn("demo.b7.election", {pin["id"] for pin in answer["pins"]})
         self.assertIn("demo.b7.closure.box7", sch3_1_pin_ids)  # associated income
-        self.assertIn("demo.b7.scope.tax-type-creditable", sch3_1_pin_ids)  # creditability
+        answer = _disposition(out_after, _scope_id("tax-type-creditable") + "-resolved")
+        self.assertIn(answer["finding_id"], sch3_1_pin_ids)
+        self.assertIn("demo.b7.scope.tax-type-creditable", {pin["id"] for pin in answer["pins"]})
         self.assertIn("tax.us.2025.citation.schedule3.line1", sch3_1_pin_ids)
         subtotal_after = _disposition(out_after, BOX7_SUBTOTAL)
         self.assertIn(subtotal_after["finding_id"], sch3_1_pin_ids)  # source tax

@@ -307,7 +307,7 @@ class LineTwentyWithoutForeignTax(unittest.TestCase):
         acts = _finish_v52(acts, "foreign tax present, election unanswered", withhold=(ELECTION,))
         _, blocked = _run_v52(acts, "demo.roaot1.case2")
         missing = _missing_names(blocked, "schedule3-line1-direct-ftc")
-        self.assertIn(ELECTION, missing)
+        self.assertIn(ELECTION + "-resolved", missing)
 
     def test_foreign_tax_present_with_election_matches_v1_shape(self) -> None:
         acts = _income_acts(wages=50000.0)
