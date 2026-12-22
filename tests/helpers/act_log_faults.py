@@ -34,6 +34,9 @@ class _Passing(SaveObserver):
     def before_commit(self) -> None:
         self.inner.before_commit()
 
+    def after_commit(self) -> None:
+        self.inner.after_commit()
+
 
 @contextmanager
 def interrupt_at(
@@ -83,6 +86,18 @@ def interrupt_before_commit(error: BaseException | None = None) -> Iterator[None
 
     class _Stopping(_Passing):
         def before_commit(self) -> None:
+            raise error if error is not None else Interrupted()
+
+    with observing_saves(_Stopping()):
+        yield
+
+
+@contextmanager
+def interrupt_after_commit(error: BaseException | None = None) -> Iterator[None]:
+    """Stop a batch after it has replaced the log, before its caller hears back."""
+
+    class _Stopping(_Passing):
+        def after_commit(self) -> None:
             raise error if error is not None else Interrupted()
 
     with observing_saves(_Stopping()):

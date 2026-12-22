@@ -70,6 +70,9 @@ class SaveObserver:
     def before_commit(self) -> None:
         """Called just before a batch's fsynced pending file is renamed over the log."""
 
+    def after_commit(self) -> None:
+        """Called just after that rename, before the caller learns the save succeeded."""
+
 
 _observer = SaveObserver()
 
@@ -382,6 +385,7 @@ class ActLog:
             raise ActLogError("stale revision: the act log changed during the save; nothing was written")
         _observer.before_commit()
         os.replace(pending, self._path)
+        _observer.after_commit()
         _fsync_directory(self._path.parent)
         return current + len(acts)
 

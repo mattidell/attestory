@@ -30,6 +30,7 @@ from packages.kernel.findings import FindingState
 from tests.derivation import test_layered_contracts as demo
 from tests.derivation import test_layered_resolution as layered_slice
 from tests.derivation import test_posture_closure as closure_slice
+from tests.derivation import test_supersession_preview as supersession_slice
 from tests.helpers.rule_slice import RuleSlice, SliceRun, SliceSpec, prepare_slice, run_slice
 from tests.helpers.view_model import build_view_model
 
@@ -169,7 +170,7 @@ def test_blocked_conflict_unresolved_and_missing_nodes(layers: RuleSlice) -> Non
     assert "level" not in all_node
     assert "findingId" not in all_node
     assert "value" not in all_node
-    assert all_node["conflict"] == {
+    assert {side: all_node["conflict"][side] for side in ("shortcut", "children")} == {
         "shortcut": {
             "source": demo.NODE,
             "description": f"Demo node {demo.NODE}.",
@@ -545,3 +546,34 @@ def test_blocked_helper_walk_does_not_cross_link_unrelated_subjects() -> None:
         },
     )
     assert found == set()
+
+
+def test_a_conflict_names_the_answers_each_choice_would_supersede(layers: RuleSlice) -> None:
+    model = build_view_model(_run_layered(layers, {demo.NODE: "yes", demo.LOCAL: "no", demo.CHILD_A: "yes"}))
+    validate_presentation_model(model)
+    conflict = _node_by_symbol(model["assumptionTree"], layered_slice.ALL)["conflict"]
+    # Keeping the shortcut supersedes the answer behind the deciding helper, not the helper.
+    assert {
+        choice: [(row["source"], row["findingId"], row["value"]) for row in rows]
+        for choice, rows in conflict["supersedes"].items()
+    } == {
+        "keepingShortcut": [(demo.LOCAL, f"demo.answer.{demo.LOCAL}", "no")],
+        "keepingChildren": [(demo.NODE, f"demo.answer.{demo.NODE}", "yes")],
+    }
+
+
+def test_a_side_resting_on_amounts_is_not_offered_for_superseding() -> None:
+    model = build_view_model(_run_layered(supersession_slice._custom(), {
+        demo.AMOUNT: 1, supersession_slice.AMOUNT_B: 1, supersession_slice.SUM_NODE: "no",
+    }))
+    validate_presentation_model(model)
+    conflict = _node_by_symbol(model["assumptionTree"], f"{supersession_slice.SUM_NODE}-effective")["conflict"]
+    assert set(conflict["supersedes"]) == {"keepingChildren"}
+
+
+def test_a_locked_answer_is_not_offered_for_superseding() -> None:
+    model = build_view_model(_run_layered(supersession_slice._custom(), {
+        supersession_slice.LOCKED: "yes", supersession_slice.LOCKED_NODE: "no",
+    }))
+    conflict = _node_by_symbol(model["assumptionTree"], f"{supersession_slice.LOCKED_NODE}-effective")["conflict"]
+    assert set(conflict["supersedes"]) == {"keepingChildren"}

@@ -11,24 +11,14 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from packages.derivation.answer_trace import member_fact_types
+from packages.derivation.presentation.conflicts import build_conflict, resolution_item
 from packages.derivation.presentation.shared import PresentationModelError
 from packages.derivation.source_authority import SOURCE_COMPLETENESS_POSTURE
 from packages.kernel.facts import Fact, facts_of
 from packages.kernel.findings import FindingState
 
 _PRODUCER_ROLES = frozenset({"computation", "applicability", "field-mapping", "cross-form-bridge"})
-
-
-def _recorded_value(
-    finding_id: str, publications_by_id: Mapping[str, Mapping[str, Any]], state: FindingState,
-) -> tuple[bool, Any]:
-    pub = publications_by_id.get(finding_id)
-    if pub is not None and "value" in pub:
-        return True, pub["value"]
-    finding = state.findings.get(finding_id)
-    if finding is not None and "value" in finding:
-        return True, finding["value"]
-    return False, None
 
 
 def _subject_keys(symbol: str, fact_map: Mapping[str, Fact]) -> list[dict[str, str]]:
@@ -135,25 +125,6 @@ def _posture_closed_families(
     return rows
 
 
-def _resolution_item_dict(
-    source: str,
-    *,
-    descriptions: Mapping[str, str],
-    finding_id: str | None = None,
-    publications_by_id: Mapping[str, Mapping[str, Any]],
-    state: FindingState,
-) -> dict[str, Any]:
-    out: dict[str, Any] = {"source": source}
-    if source in descriptions:
-        out["description"] = descriptions[source]
-    if finding_id is not None:
-        out["findingId"] = finding_id
-        has_val, val = _recorded_value(finding_id, publications_by_id, state)
-        if has_val:
-            out["value"] = val
-    return out
-
-
 def _partition_resolution_items(
     resolution: Mapping[str, Any],
     *,
@@ -187,11 +158,11 @@ def _partition_resolution_items(
                 entry["value"] = published_node_value[1]
             assumed.append(entry)
         elif provenance == "missing":
-            missing.append(_resolution_item_dict(
+            missing.append(resolution_item(
                 source, descriptions=descriptions, publications_by_id=publications_by_id, state=state,
             ))
         elif provenance in ("said", "derived", "unresolved"):
-            built = _resolution_item_dict(
+            built = resolution_item(
                 source, descriptions=descriptions, finding_id=str(item["finding_id"]),
                 publications_by_id=publications_by_id, state=state,
             )
@@ -211,29 +182,6 @@ def _partition_resolution_items(
         assumed.append(entry)
 
     return said, derived, assumed, unresolved, missing
-
-
-def _build_conflict(
-    conflict: Mapping[str, Any],
-    *,
-    descriptions: Mapping[str, str],
-    publications_by_id: Mapping[str, Mapping[str, Any]],
-    state: FindingState,
-) -> dict[str, Any]:
-    shortcut = conflict["shortcut"]
-    return {
-        "shortcut": _resolution_item_dict(
-            str(shortcut["source"]), descriptions=descriptions, finding_id=str(shortcut["finding_id"]),
-            publications_by_id=publications_by_id, state=state,
-        ),
-        "children": [
-            _resolution_item_dict(
-                str(child["source"]), descriptions=descriptions, finding_id=str(child["finding_id"]),
-                publications_by_id=publications_by_id, state=state,
-            )
-            for child in conflict["children"]
-        ],
-    }
 
 
 def _pin_with_roles(finding: Mapping[str, Any], roles: frozenset[str]) -> Mapping[str, Any] | None:
@@ -379,6 +327,7 @@ def build_assumption_tree(
                 rules_by_exact[(member["id"], member["version"])] = member
 
     fact_map = facts_of(state.fact_state)
+    member_types = member_fact_types(resolved_members)
     nodes: dict[str, dict[str, Any]] = {}
     published_node_ids: list[str] = []
     blocked_node_rows: dict[str, Mapping[str, Any]] = {}
@@ -502,8 +451,9 @@ def build_assumption_tree(
         if subject_keys:
             entry["subjectKeys"] = subject_keys
         if "conflict" in resolution:
-            entry["conflict"] = _build_conflict(
-                resolution["conflict"], descriptions=descriptions, publications_by_id=publications_by_id, state=state,
+            entry["conflict"] = build_conflict(
+                resolution["conflict"], descriptions=descriptions, publications_by_id=publications_by_id,
+                state=state, member_types=member_types, rules=rules_by_id,
             )
         if basis_block is not None:
             entry["basis"] = basis_block

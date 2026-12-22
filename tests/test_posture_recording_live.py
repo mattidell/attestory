@@ -55,7 +55,9 @@ def test_posture_is_one_sorted_validated_fact(tmp_path: Path) -> None:
     assert log.read().revision == 3
 
 
-def _publish(root: Path, log: ActLog) -> PublicationSurface:
+def _publish(
+    root: Path, log: ActLog, bound: tuple[str, ...] = (demo.NODE, demo.CHILD_A, ORDINARY_DEFAULTS),
+) -> PublicationSurface:
     """Publish synthetic rules beside the real posture citizens, outside core."""
     bundle = {"schema": "bundle.v1", "id": "demo.layered.bundle", "version": "v1",
               "label": "Demo answers", "fact_types": [
@@ -81,7 +83,7 @@ def _publish(root: Path, log: ActLog) -> PublicationSurface:
         input_bindings=tuple({
             "symbol": "demo.alias." + name, "fact_type": demo._pin(name),
             "mode": "optional_default" if name == ORDINARY_DEFAULTS else "required",
-        } for name in (demo.NODE, demo.CHILD_A, ORDINARY_DEFAULTS)),
+        } for name in bound),
     )
     package = prepare_slice(spec, {(m["id"], "v1"): m for m, _ in members}).package
     surface = PublicationSurface(root / "releases", root / "registry.json", root / "members")
