@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import permutations
 from types import SimpleNamespace
 from typing import Any
 
@@ -1197,3 +1198,43 @@ def test_open_families_are_named_only_when_nothing_else_blocks_the_children() ->
     assert _unclosed_families(run, ["demo.open", "demo.open"]) == ["demo.family"]
     for children in (["demo.open", "demo.bad"], ["demo.open", "demo.unset"], ["demo.bad"], []):
         assert _unclosed_families(run, children) == []
+
+
+@pytest.mark.parametrize("order", list(permutations(range(3))))
+def test_a_conditional_member_still_to_come_does_not_strand_its_reader(order: tuple[int, ...]) -> None:
+    """The reader becomes eligible with the gate, before the member's producer has run."""
+    ready = {"op": "compare", "cmp": "eq", "left": {"op": "ref", "name": "demo.gate"}, "right": 1}
+    member = {"op": "ref", "name": "demo.member"}
+    rules = [
+        demo._rule("demo.rule.reader", "demo.reader", requires=["demo.gate"], value={
+            "op": "choose",
+            "when": {"op": "all", "args": [
+                {"op": "conditional_dependency_set", "condition": ready, "members": [member]},
+                {"op": "compare", "cmp": "eq", "left": member, "right": 1},
+            ]},
+            "then": 1, "else": 0,
+        }),
+        demo._rule("demo.rule.member", "demo.member", requires=["demo.gate"], value=1),
+        demo._rule("demo.rule.gate", "demo.gate", value=1),
+    ]
+    result = execute(_prepare([*(rules[i] for i in order), *demo._rules().values()], demo._fact_types()), {})
+    assert {"demo.gate", "demo.member", "demo.reader"} <= {p.finding["symbol"] for p in result.publications}
+
+
+@pytest.mark.parametrize("reader_first", [True, False])
+def test_a_layered_conditional_member_that_settles_late_reaches_its_reader(reader_first: bool) -> None:
+    """The proof's input is absent, so the layered member settles only at saturation."""
+    member = {"op": "ref", "name": ANY}
+    reader = demo._rule("demo.rule.reader", "demo.reader", value={
+        "op": "choose",
+        "when": {"op": "all", "args": [
+            {"op": "conditional_dependency_set", "condition": True, "members": [member]},
+            {"op": "categorical_compare", "cmp": "eq", "left": member, "right": {
+                "op": "category_literal", "fact_type": demo._pin(demo.ANY_NODE), "value": "yes"}},
+        ]},
+        "then": 1, "else": 0,
+    })
+    rules = list(demo._rules().values())
+    layers = _prepare([reader, *rules] if reader_first else [*rules, reader], demo._fact_types())
+    result = execute(layers, {demo.ANY_NODE: "yes"})
+    assert {p.finding["symbol"] for p in result.publications} >= {ANY, "demo.reader"}

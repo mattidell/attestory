@@ -82,7 +82,7 @@ from packages.derivation.runner_parts.selection import (
     _selection_env,
     _selection_closure_causes,
 )
-from packages.derivation.runner_parts.scheduling import _requires, is_eligible
+from packages.derivation.runner_parts.scheduling import _requires, awaits_conditional_member, is_eligible
 from packages.derivation.runner_parts.pins import (
     dependency_pins_for_access,
     ledger_pins_for,
@@ -542,6 +542,8 @@ def _execute(ctx: RunContext, schemas: DerivationSchemas) -> RunResult:
         progress = False
         for rule in ctx.rules:
             if rule["id"] in state.resolved or not is_eligible(state, rule):
+                continue
+            if awaits_conditional_member(state, rule):
                 continue
             if is_attachment(rule):
                 state.attempt_attachment(rule)

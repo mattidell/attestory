@@ -67,6 +67,11 @@ def _is_eligible(state: _FakeRun, rule: Rule) -> bool:
         and not any(b in state.symbols for b in rule["unless"])
 
 
+def _never_waits(state: _FakeRun, rule: Rule) -> bool:
+    """The made-up rules have no conditional members."""
+    return False
+
+
 def _random_graph(seed: int) -> list[Rule]:
     rng = random.Random(seed)
     symbols = [f"s{i}" for i in range(rng.randint(3, 14))]
@@ -108,6 +113,7 @@ def _run_both(rules: list[Rule]) -> tuple[tuple[list[str], list[str]], tuple[lis
     with mock.patch.object(reference_runner, "_Run", _FakeRun), \
             mock.patch.object(reference_runner, "demand_names", _demand_names), \
             mock.patch.object(reference_runner, "is_eligible", _is_eligible), \
+            mock.patch.object(reference_runner, "awaits_conditional_member", _never_waits), \
             mock.patch.object(frozen_reference_runner, "_Run", _FakeRun), \
             mock.patch.object(frozen_reference_runner, "demand_names", _demand_names), \
             mock.patch.object(frozen_reference_runner, "is_eligible", _is_eligible):

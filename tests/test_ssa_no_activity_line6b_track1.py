@@ -791,20 +791,15 @@ class TestObligation10Mutations(unittest.TestCase):
             row = worksheet_rows(report)[0]
             self.assertNotEqual(row["disposition"], "published")
 
-    def test_conditionalizing_the_numeric_inputs_breaks_the_nonempty_route(self) -> None:
-        """The seven derived numeric inputs must stay in the *unconditional*
-        `requires`, and this is the kill test that holds them there on the real
-        published citizen.
+    def test_conditionalizing_the_numeric_inputs_keeps_the_nonempty_route(self) -> None:
+        """The worksheet publishes even if its seven derived numeric inputs are
+        only members of its ``conditional_dependency_set``.
 
-        `_Run.is_eligible` consults `rule["requires"]` alone; membership in a
-        `conditional_dependency_set` is invisible to eligibility sequencing.
-        So moving the seven into the conditional set leaves nothing to order
-        the worksheet behind the rules that publish them: it becomes eligible
-        on the first pass, `_record_blocked` resolves it permanently, and the
-        nonempty route can never publish.
-
-        This test measures the mutation against the shipped artifact directly,
-        not against a synthetic surface.
+        Eligibility reads ``requires`` alone, so the mutated worksheet is
+        eligible on the first pass, before the rules that publish those inputs
+        have run. It used to block there for good, naming whichever inputs
+        were still missing. Both runners now wait for a member that may still
+        arrive.
         """
         numeric = WORKSHEET_DEPENDENCY_SYMBOLS[:7]
 
@@ -815,28 +810,18 @@ class TestObligation10Mutations(unittest.TestCase):
                     arg["members"].extend({"op": "ref", "name": n} for n in numeric)
 
         subject = self._mutated(apply)
-        report, _model, refusal = execute(
+        report, model, refusal = execute(
             build_mutant_acts(subject, **CLOSED_NONEMPTY),
             "mutant.conditional-numerics",
             surface=subject.surface,
         )
-        # Unmutated, this state publishes 10200.  Asserted positively rather
-        # than as `if refusal is None`, so the test cannot pass vacuously.
         self.assertIsNone(refusal)
+        self.assertEqual(worksheet_rows(report)[0]["disposition"], "published")
+        assert model is not None
         _unmutated, unmutated_model, _ = run_case("closed-nonempty", **CLOSED_NONEMPTY)
         assert unmutated_model is not None
+        self.assertEqual(_published_numeric(model, "line-6b"), 10200)
         self.assertEqual(_published_numeric(unmutated_model, "line-6b"), 10200)
-
-        row = worksheet_rows(report)[0]
-        self.assertEqual(row["disposition"], "blocked")
-        self.assertEqual(row["code"], "DEPENDENCY_ABSENT")
-        # Measured: only the inputs still unpublished on the pass the worksheet
-        # first became eligible are named — the mistake surfaces as a *race*,
-        # not as all seven going missing at once.  That is precisely why it
-        # needs a kill test: a partial missing list is easy to misread as an
-        # unrelated fixture gap.
-        self.assertTrue(set(row["missing"]).issubset(set(numeric)))
-        self.assertTrue(set(row["missing"]))
 
     def test_changing_the_zero_branch_changes_the_published_zero(self) -> None:
         def apply(rule: dict[str, Any]) -> None:
