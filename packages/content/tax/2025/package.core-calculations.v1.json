@@ -2658,14 +2658,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.deductions.itemized",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.deductions.itemized"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.dtb.child.another-could-claim",
         "version": "v1"
       },
@@ -2746,158 +2738,6 @@
     },
     {
       "fact_type": {
-        "id": "tax.us.2025.f1098.box9-number-of-properties",
-        "version": "v2"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1098.box9-number-of-properties"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
-        "version": "v2"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
-        "version": "v2"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1098.loan-timing-relative-to-purchase"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.acquired-by-purchase",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.acquired-by-purchase"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.agreed-item-price",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.agreed-item-price"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.box4-federal-withholding",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.box4-federal-withholding"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.buyer-paid-shipping",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.buyer-paid-shipping"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.cost-basis-known",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.cost-basis-known"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.covers-only-single-item",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.covers-only-single-item"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.digital-asset-involvement",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.digital-asset-involvement"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.exclusive-personal-use",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.exclusive-personal-use"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.lasting-improvements-or-adjustments",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.lasting-improvements-or-adjustments"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.platform-fees",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.platform-fees"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.primary-purpose-at-acquisition",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.primary-purpose-at-acquisition"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.purchase-cost",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.purchase-cost"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.refund-amount",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.refund-amount"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.sales-tax-collected-by-platform",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.sales-tax-collected-by-platform"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.seller-paid-shipping",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.seller-paid-shipping"
-    },
-    {
-      "fact_type": {
-        "id": "tax.us.2025.f1099k.shipping-arrangement",
-        "version": "v1"
-      },
-      "mode": "optional_default",
-      "symbol": "tax.us.2025.f1099k.shipping-arrangement"
-    },
-    {
-      "fact_type": {
         "id": "tax.us.2025.taxpayer-blind",
         "version": "v1"
       },
@@ -2935,6 +2775,186 @@
       },
       "mode": "optional_default",
       "symbol": "tax.us.2025.posture.source-completeness"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.deductions.itemized",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "itemized-deductions",
+      "symbol": "tax.us.2025.deductions.itemized"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1098.box9-number-of-properties",
+        "version": "v2"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1098-statement",
+      "symbol": "tax.us.2025.f1098.box9-number-of-properties"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
+        "version": "v2"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1098-statement",
+      "symbol": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
+        "version": "v2"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1098-statement",
+      "symbol": "tax.us.2025.f1098.loan-timing-relative-to-purchase"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.acquired-by-purchase",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.acquired-by-purchase"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.agreed-item-price",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.agreed-item-price"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.box4-federal-withholding",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.box4-federal-withholding"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.buyer-paid-shipping",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.buyer-paid-shipping"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.cost-basis-known",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.cost-basis-known"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.covers-only-single-item",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.covers-only-single-item"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.digital-asset-involvement",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.digital-asset-involvement"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.exclusive-personal-use",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.exclusive-personal-use"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.lasting-improvements-or-adjustments",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.lasting-improvements-or-adjustments"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.platform-fees",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.platform-fees"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.primary-purpose-at-acquisition",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.primary-purpose-at-acquisition"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.purchase-cost",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.purchase-cost"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.refund-amount",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.refund-amount"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.sales-tax-collected-by-platform",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.sales-tax-collected-by-platform"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.seller-paid-shipping",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.seller-paid-shipping"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.f1099k.shipping-arrangement",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "f1099k-statement",
+      "symbol": "tax.us.2025.f1099k.shipping-arrangement"
     }
   ],
   "members": [
@@ -10445,7 +10465,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "c7324e342f79d1455cc20a05dd62231d3e874f9be4d8bb72b37242c38cd441a1",
+  "package_checksum": "f42c34b340b664cb0086bfa9b6fc161b87d45b0f57f8c11fbd03197b192633f2",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

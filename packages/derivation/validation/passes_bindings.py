@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from packages.derivation.shapes import is_rule
 from packages.derivation.validation.context import ValidationContext
+from packages.derivation.validation.passes_layered import posture_scopes, standing_default_refusal
 from packages.derivation.validation.selection import _reader_role_issues, _v13_selection_issues
 from packages.derivation.validation.walkers import (
     _basis_issues,
@@ -13,6 +14,26 @@ from packages.derivation.validation.walkers import (
     _shared_key_count_issues,
     _subject_relationship_issues,
 )
+
+ORDINARY_DEFAULTS_POSTURE = "tax.us.2025.posture.ordinary-defaults"
+# Stage 2B decision 9: the three grandfathered numeric declared defaults
+# exempted by id from decision 6's refusal of numeric standing defaults, plus
+# the seven existing Form 1099-K oneOf(number, "cannot-tell"|"not-asked")
+# bindings whose default is the non-numeric "not-asked" sentinel.
+EXEMPT_NUMERIC_DECLARED_DEFAULTS = frozenset({
+    "tax.us.2025.deductions.itemized",
+    "tax.us.2025.f1099k.box4-federal-withholding",
+    "tax.us.2025.f1098.box9-number-of-properties",
+})
+EXEMPT_NOT_ASKED_NUMERIC_DECLARED_DEFAULTS = frozenset({
+    "tax.us.2025.f1099k.agreed-item-price",
+    "tax.us.2025.f1099k.buyer-paid-shipping",
+    "tax.us.2025.f1099k.platform-fees",
+    "tax.us.2025.f1099k.purchase-cost",
+    "tax.us.2025.f1099k.refund-amount",
+    "tax.us.2025.f1099k.sales-tax-collected-by-platform",
+    "tax.us.2025.f1099k.seller-paid-shipping",
+})
 
 
 def check_input_bindings(ctx: ValidationContext) -> None:
@@ -29,6 +50,23 @@ def check_input_bindings(ctx: ValidationContext) -> None:
     parameter_keys = ctx.parameter_keys
 
     # 3. Input bindings validation
+    # Resolve the ordinary-defaults posture fact type (if admitted) once for
+    # validating ``posture_scope`` on optional_default bindings.
+    posture_ft_keys = [
+        (b["fact_type"]["id"], b["fact_type"]["version"])
+        for b in package.get("input_bindings", [])
+        if b["fact_type"]["id"] == ORDINARY_DEFAULTS_POSTURE
+    ]
+    if not posture_ft_keys:
+        posture_ft_keys = [k for k in sorted(fact_types_by_key) if k[0] == ORDINARY_DEFAULTS_POSTURE]
+    posture_ft = fact_types_by_key.get(posture_ft_keys[0]) if posture_ft_keys else None
+    ordinary_scopes = posture_scopes(posture_ft) if posture_ft is not None else None
+
+    parameter_values = {
+        _corpus_key(pin["id"], pin["version"]): citizen.get("values")
+        for pin, citizen in resolved
+        if citizen.get("schema") == "parameter-declaration.v1"
+    }
     input_symbols = set()
     for binding in package.get("input_bindings", []):
         input_symbols.add(binding["symbol"])
@@ -37,6 +75,41 @@ def check_input_bindings(ctx: ValidationContext) -> None:
         if ft_key not in fact_surface and ft_pin["id"] != "rounding.convention":
             issues.append(MemberIssue(package_id, "", "BINDING_FACT_TYPE_NOT_ADMITTED",
                                       f"bound fact type {ft_key} not in package fact surface"))
+        if "posture_scope" in binding:
+            if binding["mode"] != "optional_default":
+                issues.append(MemberIssue(
+                    package_id, "", "BINDING_POSTURE_SCOPE_INVALID_MODE",
+                    f"binding {binding['symbol']!r} declares posture_scope with mode {binding['mode']!r}; only optional_default may carry posture_scope",
+                ))
+            else:
+                scope = binding["posture_scope"]
+                if ordinary_scopes is None:
+                    issues.append(MemberIssue(
+                        package_id, "", "BINDING_POSTURE_ABSENT",
+                        f"optional_default binding {binding['symbol']!r} declares posture_scope {scope!r} without a valid {ORDINARY_DEFAULTS_POSTURE} posture fact type in the package",
+                    ))
+                elif scope not in ordinary_scopes:
+                    issues.append(MemberIssue(
+                        package_id, "", "BINDING_POSTURE_SCOPE_UNKNOWN",
+                        f"optional_default binding {binding['symbol']!r} posture_scope {scope!r} is not in {ORDINARY_DEFAULTS_POSTURE} scopes {list(ordinary_scopes)}",
+                    ))
+                ft_def = fact_types_by_key.get(ft_key)
+                if ft_def is not None:
+                    default_param_pin = fact_defaults.get(ft_key)
+                    default_val = (
+                        parameter_values.get(_corpus_key(default_param_pin["id"], default_param_pin.get("version", "")))
+                        if default_param_pin is not None else None
+                    )
+                    allow_numeric = ft_pin["id"] in EXEMPT_NUMERIC_DECLARED_DEFAULTS or (
+                        ft_pin["id"] in EXEMPT_NOT_ASKED_NUMERIC_DECLARED_DEFAULTS
+                        and default_val == "not-asked"
+                    )
+                    refusal = standing_default_refusal(ft_def, allow_numeric=allow_numeric)
+                    if refusal is not None:
+                        issues.append(MemberIssue(
+                            package_id, "", "BINDING_STANDING_DEFAULT_REFUSED",
+                            f"optional_default binding {binding['symbol']!r} cannot gate {refusal} ({ft_pin['id']})",
+                        ))
         if binding["mode"] == "optional_default":
             # Track 5c Round 2 (Defect 4): resolve the exact pinned
             # (id, version), the same key `ft_key` above already computed --

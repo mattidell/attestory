@@ -134,3 +134,58 @@ def test_add_stages_both_outputs_before_replacement(
         ro.add({"demo/c": []})
     assert (inputs.read_bytes(), records.read_bytes()) == original
     assert set(inputs.parent.iterdir()) == {inputs, records}
+
+
+def test_materialize_appends_ordinary_defaults_posture_only_when_absent() -> None:
+    without_posture = ro.materialize({"bundles": [], "acts": []})
+    posture_acts = [
+        act for act in without_posture
+        if act["kind"] == "assertion"
+        and str(act["payload"].get("finding", {}).get("fact_id", "")).startswith(
+            "tax.us.2025.posture.ordinary-defaults|"
+        )
+    ]
+    assert len(posture_acts) == 1
+    assert posture_acts[0]["payload"]["finding"]["value"] == {
+        "default": "off",
+        "overrides": [
+            {"scope": "f1098-statement", "value": "on"},
+            {"scope": "f1099k-statement", "value": "on"},
+            {"scope": "itemized-deductions", "value": "on"},
+        ],
+    }
+    bundle_ids = [
+        act["payload"]["bundle"]["id"]
+        for act in without_posture
+        if act["kind"] == "bundle-adoption"
+    ]
+    assert "tax.us.2025.workspace-posture.vocabulary" in bundle_ids
+
+    own_posture = {
+        "act_id": "demo.own.posture",
+        "kind": "assertion",
+        "payload": {
+            "finding": {
+                "schema": "finding.v1",
+                "id": "demo.own.posture.finding",
+                "fact_id": "tax.us.2025.posture.ordinary-defaults|tax-year=2025",
+                "value": {"default": "on", "overrides": []},
+                "basis": "attested",
+                "evidence_ids": [],
+            }
+        },
+    }
+    with_posture = ro.materialize({
+        "bundles": ["tax.us.2025.workspace-posture.vocabulary"],
+        "acts": [own_posture],
+    })
+    posture_acts_2 = [
+        act for act in with_posture
+        if act["kind"] == "assertion"
+        and str(act["payload"].get("finding", {}).get("fact_id", "")).startswith(
+            "tax.us.2025.posture.ordinary-defaults|"
+        )
+    ]
+    assert len(posture_acts_2) == 1
+    assert posture_acts_2[0]["payload"]["finding"]["id"] == "demo.own.posture.finding"
+    assert posture_acts_2[0]["payload"]["finding"]["value"] == {"default": "on", "overrides": []}

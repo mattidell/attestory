@@ -123,13 +123,26 @@ def newest_finding_schema() -> str:
     return _newest(KERNEL_SCHEMAS.glob("finding.v*.schema.json")).name.removesuffix(".schema.json")
 
 
+_ORDINARY_DEFAULTS_FACT_TYPE = "tax.us.2025.posture.ordinary-defaults"
+_POSTURE_BUNDLE_ID = "tax.us.2025.workspace-posture.vocabulary"
+_CORPUS_ORDINARY_DEFAULTS = {
+    "default": "off",
+    "overrides": [
+        {"scope": "f1098-statement", "value": "on"},
+        {"scope": "f1099k-statement", "value": "on"},
+        {"scope": "itemized-deductions", "value": "on"},
+    ],
+}
+
+
 def materialize(person: Mapping[str, Any]) -> Acts:
     """A runnable act list from version-free person acts and the current tree.
 
     Adds one bundle adoption per named bundle (the current package's version
     and body), fills every family pin with the current package's family
-    version, numbers the envelopes, and appends the adoption of the current
-    package and release.
+    version, numbers the envelopes, appends the Stage 2B decision 1
+    ordinary-defaults posture act to any list that records no ordinary-defaults
+    act of its own, and appends the adoption of the current package and release.
     """
     families = _member_versions("source-family")
     finding_schema = newest_finding_schema()
@@ -144,6 +157,7 @@ def materialize(person: Mapping[str, Any]) -> Acts:
 
     for index, bundle_id in enumerate(person["bundles"]):
         append(f"demo.reference.bundle.{index:03d}", "bundle-adoption", {"bundle": bundle_body(bundle_id)})
+    has_ordinary_defaults = False
     for act in person["acts"]:
         payload = json.loads(json.dumps(act["payload"]))
         if "family" in payload:
@@ -154,7 +168,31 @@ def materialize(person: Mapping[str, Any]) -> Acts:
         finding = payload.get("finding") or (payload.get("member") or {}).get("finding")
         if isinstance(finding, dict):
             finding["schema"] = finding_schema
+            fact_id = str(finding.get("fact_id") or "")
+            if fact_id == _ORDINARY_DEFAULTS_FACT_TYPE or fact_id.startswith(_ORDINARY_DEFAULTS_FACT_TYPE + "|"):
+                has_ordinary_defaults = True
         append(act["act_id"], act["kind"], payload)
+    if not has_ordinary_defaults:
+        if _POSTURE_BUNDLE_ID not in person["bundles"]:
+            append(
+                "demo.reference.posture.bundle",
+                "bundle-adoption",
+                {"bundle": bundle_body(_POSTURE_BUNDLE_ID)},
+            )
+        append(
+            "demo.reference.posture.ordinary-defaults",
+            "assertion",
+            {
+                "finding": {
+                    "schema": finding_schema,
+                    "id": "demo.reference.posture.ordinary-defaults.finding",
+                    "fact_id": f"{_ORDINARY_DEFAULTS_FACT_TYPE}|tax-year=2025",
+                    "value": _CORPUS_ORDINARY_DEFAULTS,
+                    "basis": "attested",
+                    "evidence_ids": [],
+                }
+            },
+        )
     package = current_package()
     release = current_release()
     append("demo.reference.adopt", "package-adoption", {

@@ -584,6 +584,10 @@
               "optional_default"
             ]
           },
+          "posture_scope": {
+            "minLength": 1,
+            "type": "string"
+          },
           "symbol": {
             "minLength": 1,
             "type": "string"

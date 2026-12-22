@@ -208,28 +208,22 @@ def _optional_default(
     param_val = None if param is None else param.get("values")
     if param_val is None:
         return None
-    pins = _sorted_pins([
-        run.ctx.adoption_pin,
-        *run.ctx.governance_pins,
-        {"role": "parameter", "id": param_id, "version": param_version},
-    ])
-    body = {
-        "symbol": symbol,
-        "value": _value_str(param_val),
-        "pins": pins,
-        "resolved_input": {"fact_id": fact_type_id, "origin": "declared_default"},
-    }
-    finding_id = _content_id("finding:derived:", body)
-    finding = {
-        "schema": "derived-finding.v1",
-        "id": finding_id,
-        "symbol": symbol,
-        "value": body["value"],
-        "version": "v1",
-        "pins": pins,
-        "resolved_input": body["resolved_input"],
-    }
-    return param_val, (finding_id, "v1", "input", "declared_default"), finding
+    from packages.derivation.runner_parts.pins import build_declared_default_finding
+
+    raw_scope = binding.get("posture_scope")
+    posture_scope = raw_scope if isinstance(raw_scope, str) else None
+    finding = build_declared_default_finding(
+        run,
+        symbol=symbol,
+        fact_type_id=fact_type_id,
+        param_id=param_id,
+        param_version=param_version,
+        param_val=param_val,
+        posture_scope=posture_scope,
+    )
+    if finding is None:
+        return None
+    return param_val, (finding["id"], "v1", "input", "declared_default"), finding
 
 
 def _declared_link_operator_names(

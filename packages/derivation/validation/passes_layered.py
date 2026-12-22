@@ -184,11 +184,11 @@ def _is_roster_fact(fact_type: FactType) -> bool:
     )
 
 
-def standing_default_refusal(fact_type: FactType) -> str | None:
+def standing_default_refusal(fact_type: FactType, *, allow_numeric: bool = False) -> str | None:
     """Why decision 6 refuses a standing default on ``fact_type``, or ``None``."""
     if _schema_fault(fact_type) is not None:
         return "a fact whose value_schema is not valid"
-    if is_numeric_fact(fact_type):
+    if not allow_numeric and is_numeric_fact(fact_type):
         return "a numeric fact"
     if fact_type.get("id") == FILING_STATUS_FACT_TYPE:
         return "filing status"

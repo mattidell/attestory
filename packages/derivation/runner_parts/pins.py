@@ -12,7 +12,9 @@ from packages.derivation.source_authority import (
 )
 from packages.derivation.runner_parts.helpers import (
     _LEDGER_EXCLUDED_PIN_ROLES,
+    _content_id,
     _sorted_pins,
+    _value_str,
 )
 
 if TYPE_CHECKING:
@@ -181,6 +183,96 @@ def posture_pins(state: _Run, family_id: str) -> list[dict[str, Any]]:
         {"role": "package", "id": admission.declaration_id, "version": admission.declaration_version},
         {"role": "input", "id": admission.closure_finding_id, "version": "v1", "origin": "assertion"},
     ]
+
+
+def ordinary_defaults_posture_pin(
+    state: _Run, scope: str,
+) -> tuple[str, str, str] | None:
+    """Return ``(posture_id, finding_id, version)`` when ordinary-defaults is on for ``scope``."""
+    from packages.derivation.runner_parts.layered import posture_on
+    from packages.derivation.validation.passes_bindings import ORDINARY_DEFAULTS_POSTURE
+
+    for binding in state.ctx.input_bindings:
+        if binding["fact_type"]["id"] == ORDINARY_DEFAULTS_POSTURE:
+            symbol = binding["symbol"]
+            pin = state.symbol_pin.get(symbol)
+            if pin is not None and pin[3] == "assertion" and posture_on(state.symbols.get(symbol), scope):
+                return ORDINARY_DEFAULTS_POSTURE, pin[0], pin[1]
+            return None
+    pin = state.symbol_pin.get(ORDINARY_DEFAULTS_POSTURE)
+    if (
+        pin is not None
+        and pin[3] == "assertion"
+        and state.symbol_fact_types.get(ORDINARY_DEFAULTS_POSTURE) == ORDINARY_DEFAULTS_POSTURE
+        and posture_on(state.symbols.get(ORDINARY_DEFAULTS_POSTURE), scope)
+    ):
+        return ORDINARY_DEFAULTS_POSTURE, pin[0], pin[1]
+    return None
+
+
+def build_declared_default_finding(
+    state: _Run,
+    *,
+    symbol: str,
+    fact_type_id: str,
+    param_id: str,
+    param_version: str,
+    param_val: Any,
+    posture_scope: str | None = None,
+) -> dict[str, Any] | None:
+    """Build a declared-default finding, gating on ordinary-defaults when ``posture_scope`` is set."""
+    pins: list[dict[str, Any]] = [
+        state.ctx.adoption_pin,
+        *state.ctx.governance_pins,
+        {"role": "parameter", "id": param_id, "version": param_version},
+    ]
+    resolution: dict[str, Any] | None = None
+    if posture_scope is not None:
+        posture_hit = ordinary_defaults_posture_pin(state, posture_scope)
+        if posture_hit is None:
+            return None
+        posture_ft_id, posture_fid, posture_ver = posture_hit
+        pins.append({
+            "role": "input",
+            "id": posture_fid,
+            "version": posture_ver,
+            "origin": "assertion",
+        })
+        resolution = {
+            "node": fact_type_id,
+            "level": "standing_default",
+            "items": [{"source": fact_type_id, "provenance": "assumed"}],
+            "posture": {
+                "posture": posture_ft_id,
+                "scope": posture_scope,
+                "finding_id": posture_fid,
+            },
+        }
+    pins = _sorted_pins(pins)
+    body: dict[str, Any] = {
+        "symbol": symbol,
+        "value": _value_str(param_val),
+        "pins": pins,
+        "resolved_input": {
+            "fact_id": fact_type_id,
+            "origin": "declared_default",
+        },
+    }
+    if resolution is not None:
+        body["resolution"] = resolution
+    finding_id = _content_id("finding:derived:", body)
+    finding: dict[str, Any] = {
+        "schema": "derived-finding.v1",
+        "id": finding_id,
+        "symbol": symbol,
+        "value": body["value"],
+        "version": "v1",
+        "pins": pins,
+        "resolved_input": body["resolved_input"],
+    }
+    if resolution is not None:
+        finding["resolution"] = resolution
+    return finding
 
 
 def pins_for(state: _Run, rule: dict[str, Any], access: AccessLog) -> list[dict[str, Any]]:

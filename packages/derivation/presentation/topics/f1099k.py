@@ -78,10 +78,27 @@ def _f1099k_statement_assumptions(
             default_val = _numeric_value(val, symbol=str(pub.get("symbol", "")))
         except (PresentationModelError, InvalidOperation, ValueError, TypeError):
             default_val = val
-        assumptions.append({
+        item: dict[str, Any] = {
             "factId": fact_id,
             "declaredDefault": default_val,
-        })
+        }
+        resolution = pub.get("resolution")
+        if isinstance(resolution, Mapping) and isinstance(resolution.get("posture"), Mapping):
+            raw_posture = resolution["posture"]
+            posture_id = raw_posture.get("posture")
+            scope = raw_posture.get("scope")
+            finding_id = raw_posture.get("finding_id")
+            if (
+                isinstance(posture_id, str) and posture_id
+                and isinstance(scope, str) and scope
+                and isinstance(finding_id, str) and finding_id
+            ):
+                item["posture"] = {
+                    "posture": posture_id,
+                    "scope": scope,
+                    "findingId": finding_id,
+                }
+        assumptions.append(item)
     return assumptions if assumptions else "none"
 
 
@@ -359,11 +376,24 @@ def _validate_f1099k_statement_explanation(value: Any) -> None:
                 _require_keys(
                     item,
                     frozenset({"factId", "declaredDefault"}),
-                    frozenset(),
+                    frozenset({"posture"}),
                     ipath,
                 )
                 if not isinstance(item["factId"], str) or not item["factId"]:
                     raise PresentationModelError(f"{ipath}.factId: expected non-empty string")
+                if "posture" in item:
+                    posture = item["posture"]
+                    if not isinstance(posture, Mapping):
+                        raise PresentationModelError(f"{ipath}.posture: expected an object")
+                    _require_keys(
+                        posture,
+                        frozenset({"posture", "scope", "findingId"}),
+                        frozenset(),
+                        f"{ipath}.posture",
+                    )
+                    for pk in ("posture", "scope", "findingId"):
+                        if not isinstance(posture[pk], str) or not posture[pk]:
+                            raise PresentationModelError(f"{ipath}.posture.{pk}: expected non-empty string")
         comp = stmt_data["computation"]
         if comp is not None:
             if not isinstance(comp, Mapping):

@@ -6258,7 +6258,7 @@
   ],
   "packages": [
     {
-      "checksum": "c7324e342f79d1455cc20a05dd62231d3e874f9be4d8bb72b37242c38cd441a1",
+      "checksum": "f42c34b340b664cb0086bfa9b6fc161b87d45b0f57f8c11fbd03197b192633f2",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

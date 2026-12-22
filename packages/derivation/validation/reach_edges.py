@@ -17,6 +17,7 @@ from packages.derivation.validation.closure import (
     FAMILY_BLOCK_EXPLANATION_SCHEMAS,
     INPUT_QUESTION_SCHEMAS,
 )
+from packages.derivation.validation.passes_bindings import ORDINARY_DEFAULTS_POSTURE
 from packages.derivation.validation.reach_index import ReachIndex
 from packages.derivation.validation.selection import (
     selection_activity_fact_pins,
@@ -83,11 +84,17 @@ def _rule_expression_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[st
     binding_fact_types = ix.binding_fact_types
 
     parsed = ix.parsed_rules[_corpus_key(pin["id"], pin["version"])]
+    gated_symbols = {
+        b["symbol"] for b in ix.package.get("input_bindings", [])
+        if "posture_scope" in b
+    }
     declared_refs = set(parsed.requires) | parsed.referenced_symbols
     for req in declared_refs:
         for p_id in produced.get(req, []):
             member_edges.add(p_id)
         member_edges.update(bundles_for_fact.get(binding_fact_types.get(req, ""), set()))
+        if req in gated_symbols:
+            member_edges.update(bundles_for_fact.get(ORDINARY_DEFAULTS_POSTURE, set()))
     for bound_name in parsed.facts.bound_source_names:
         declaring = bundles_for_fact.get(bound_name)
         if not declaring:
