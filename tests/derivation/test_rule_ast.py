@@ -343,6 +343,16 @@ def test_layered_integer_values_accept_an_integral_float() -> None:
     assert value == 1 and type(value) is int
 
 
+def test_layered_boolean_values_are_preserved_distinct_from_ints() -> None:
+    node = {**_layered_rule()["layered"]["node"], "qualifies": [True], "fails": [False]}
+    child = {"symbol": "demo.proof", "qualifies": [True], "fails": [False], "description": "Demo proof."}
+    parsed = parse_rule(_layered_rule(node=node, children=[child]))
+    assert parsed.layered is not None
+    assert parsed.layered.qualifies == (True,) and type(parsed.layered.qualifies[0]) is bool
+    assert parsed.layered.fails == (False,) and type(parsed.layered.fails[0]) is bool
+    assert parsed.layered.children[0].qualifies == (True,) and type(parsed.layered.children[0].qualifies[0]) is bool
+
+
 def test_malformed_layered_blocks_raise() -> None:
     child = {"symbol": "demo.proof", "qualifies": [1], "fails": [0], "description": "Demo proof."}
     pin = {"id": "demo.child", "version": "v1"}
@@ -351,7 +361,7 @@ def test_malformed_layered_blocks_raise() -> None:
         {"node": None}, {"node": {**node, "fact_type": "demo.node"}}, {"node": {**node, "qualifies": [1]}},
         {"children": None}, {"children": [3]}, {"children": [{**child, "fact_type": pin}]},
         {"children": [{key: value for key, value in child.items() if key != "symbol"}]},
-        {"children": [{**child, "qualifies": [True]}]}, {"children": [{**child, "qualifies": [0.5]}]},
+        {"children": [{**child, "qualifies": [None]}]}, {"children": [{**child, "qualifies": [0.5]}]},
         {"children": [{**child, "description": None}]}, {"combine": None}, {"left_with_person": None},
         {"standing_default": "yes"}, {"standing_default": {"posture": pin, "value": "yes"}},
     ]

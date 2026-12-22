@@ -49,21 +49,30 @@ def _bound_name(run: _Run, fact: ExactPin) -> str | None:
     return None
 
 
+def _eq_value(left: Any, right: Any) -> bool:
+    """Equality that keeps true and false apart from 1 and 0."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    return bool(left == right)
+
+
 def _category(child: LayeredChild, value: Any) -> str:
     # Numeric helpers in the keyed source transport have rendered decimals.
-    if isinstance(value, str) and any(isinstance(v, int) for v in (*child.qualifies, *child.fails)):
+    if isinstance(value, str) and any(
+        isinstance(v, int) and not isinstance(v, bool) for v in (*child.qualifies, *child.fails)
+    ):
         try:
             value = Decimal(value)
         except InvalidOperation:
             pass
-    if value in child.qualifies:
+    if any(_eq_value(value, v) for v in child.qualifies):
         return "qualifies"
-    if value in child.fails:
+    if any(_eq_value(value, v) for v in child.fails):
         return "fails"
     return "unresolved"
 
 
-def _combine(layer: Layered, values: dict[str, Any], groups: dict[str, list[str]]) -> tuple[str | None, list[str]]:
+def _combine(layer: Layered, values: dict[str, Any], groups: dict[str, list[str]]) -> tuple[str | bool | None, list[str]]:
     """Return the granular answer and exactly the children that prove it."""
     qualifies, fails = groups["qualifies"], groups["fails"]
     if layer.combine == "any_proves":
@@ -301,6 +310,22 @@ def _invalid_helpers(run: _Run, source: str) -> set[str | None]:
     }
 
 
+def _unclosed_families(run: _Run, sources: list[str]) -> list[str]:
+    """The families to close, when open families are all that block these helpers.
+
+    An open family is a question to answer, not an invalid child, so the
+    layered rule reports it as the helper did. Empty if anything else blocks.
+    """
+    families: list[str] = []
+    for source in sources:
+        producers = run.producers_by_symbol.get(source, ())
+        rows = [d for d in run.dispositions if d["artifact_id"] in producers and d.get("disposition") == "blocked"]
+        if not rows or any(d.get("code") != "SOURCE_SET_UNCLOSED" for d in rows):
+            return []
+        families.extend(str(name) for d in rows for name in d.get("missing", ()))
+    return list(dict.fromkeys(families))
+
+
 def _keyed_input(
     run: _Run, source: str, fact: ExactPin | None, subject: SourceFact | None,
 ) -> tuple[Any, Pin] | None:
@@ -367,7 +392,7 @@ def _keyed_input(
 def resolve(
     run: _Run, layer: Layered, access: AccessLog, *,
     subject: SourceFact | None = None, local_pins: dict[str, Pin] | None = None,
-) -> str:
+) -> str | bool:
     """Read keyed rows only in their subject, and all other inputs return-wide."""
     from packages.derivation.subject_dispatch import distinguishing_identity_keys
 
@@ -444,7 +469,7 @@ def resolve(
         raise EvalBlocked("DEPENDENCY_INVALID", list(dict.fromkeys(invalid_node)))
     granular, deciding = _combine(layer, values, groups)
     if node in values:
-        if granular is not None and granular != values[node]:
+        if granular is not None and not _eq_value(granular, values[node]):
             def side(name: str) -> dict[str, str]:
                 return {"source": name, "finding_id": items[name]["finding_id"]}
 
@@ -453,12 +478,14 @@ def resolve(
             }
             raise EvalBlocked("LAYER_CONFLICT", [node, *sorted(deciding)])
         resolution["level"] = "shortcut"
-        return str(values[node])
+        return values[node] if isinstance(values[node], bool) else str(values[node])
     if granular is not None:
         resolution["level"] = "granular"
         return granular
     unresolved = [*(groups["unresolved"] if layer.combine != "any_proves" else ()), *invalid_children]
     if unresolved:
+        if not groups["unresolved"] and (families := _unclosed_families(run, invalid_children)):
+            raise EvalBlocked("SOURCE_SET_UNCLOSED", families)
         raise EvalBlocked("DEPENDENCY_INVALID", list(dict.fromkeys(unresolved)))
 
     default = layer.standing_default

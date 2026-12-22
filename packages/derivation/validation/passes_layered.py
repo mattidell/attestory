@@ -108,6 +108,12 @@ def _categories(fact_type: FactType) -> set[str]:
     return {value for value in _named_categories(schema) if validator.is_valid(value)}
 
 
+def _is_boolean_fact(fact_type: FactType) -> bool:
+    """Whether a fact type with a valid schema is a plain boolean."""
+    schema = fact_type.get("value_schema")
+    return isinstance(schema, Mapping) and schema.get("type") == "boolean" and set(schema) - _ANNOTATIONS == {"type"}
+
+
 def _value_test(fact_type: FactType) -> ValueTest:
     """Whether a value is in the fact type's domain: a string must be a named
     category, and every value must satisfy the whole schema."""
@@ -241,7 +247,7 @@ def _key(pin: ExactPin) -> FactKey:
 
 
 def _equals(literal: object) -> ValueTest:
-    return lambda value: value == literal and not isinstance(value, bool)
+    return lambda value: type(value) is type(literal) and value == literal
 
 
 def _value_roots(parsed: ParsedRuleArtifact) -> list[Expr] | None:
@@ -301,7 +307,7 @@ def _output_tests(surface: _Surface, symbol: str, seen: frozenset[str] = frozens
                 if read is None or not (surface.facts_named(root.name) or root.name in surface.producers):
                     return None
                 tests += read
-            elif isinstance(root, str) or _is_number(root):
+            elif isinstance(root, str | bool) or _is_number(root):
                 tests.append(_equals(root))
             else:
                 return None
@@ -340,7 +346,10 @@ def _answered_facts(surface: _Surface, child: LayeredChild) -> Iterator[FactType
 
 def _side_issues(label: str, qualifies: tuple[object, ...], fails: tuple[object, ...],
                  tests: list[ValueTest] | None) -> Iterator[tuple[str, str]]:
-    both = sorted(str(value) for value in set(qualifies) & set(fails))
+    both = sorted(
+        str(value)
+        for _, value in {(type(v), v) for v in qualifies} & {(type(v), v) for v in fails}
+    )
     if both:
         yield "LAYERED_VALUE_BOTH_SIDES", f"{label} lists {both} as both qualifying and failing"
     if tests is not None:
@@ -359,7 +368,7 @@ def _layered_issues(
         yield "LAYERED_FACT_TYPE_NOT_ADMITTED", f"node {node.id!r} {node.version!r} is not in the package fact surface"
     elif (fault := _schema_fault(node_type)) is not None:
         yield "LAYERED_VALUE_SCHEMA_INVALID", f"node {node.id!r} value_schema is not valid JSON Schema: {fault}"
-    elif not _categories(node_type) or is_numeric_fact(node_type):
+    elif (not _categories(node_type) and not _is_boolean_fact(node_type)) or is_numeric_fact(node_type):
         yield "LAYERED_NODE_NOT_CATEGORICAL", f"node {node.id!r} must be a categorical fact type"
     else:
         yield from _side_issues(f"node {node.id!r}", layered.qualifies, layered.fails, [_value_test(node_type)])
@@ -395,7 +404,10 @@ def _layered_issues(
             yield "LAYERED_SAME_ARITY", f"combine 'same' has {len(layered.children)} children, not exactly one"
         else:
             child = layered.children[0]
-            if not set(child.qualifies) <= set(layered.qualifies) or not set(child.fails) <= set(layered.fails):
+            if (
+                not {(type(v), v) for v in child.qualifies} <= {(type(v), v) for v in layered.qualifies}
+                or not {(type(v), v) for v in child.fails} <= {(type(v), v) for v in layered.fails}
+            ):
                 yield ("LAYERED_SAME_VALUE_SIDE",
                        f"child {child.source!r} values must qualify and fail as the node's do")
     elif len(layered.qualifies) != 1 or (layered.combine == "all" and len(layered.fails) != 1):
@@ -425,10 +437,10 @@ def _layered_issues(
         allowed: tuple[object, ...] = (
             (*layered.children[0].qualifies, *layered.children[0].fails) if len(layered.children) == 1 else ()
         )
-        if standing.value not in allowed:
+        if (type(standing.value), standing.value) not in {(type(v), v) for v in allowed}:
             yield ("LAYERED_STANDING_DEFAULT_VALUE",
                    f"standing default {standing.value!r} is not a resolved value of the child")
-    elif standing.value not in layered.qualifies[:1]:
+    elif (type(standing.value), standing.value) not in {(type(v), v) for v in layered.qualifies[:1]}:
         yield ("LAYERED_STANDING_DEFAULT_VALUE",
                f"standing default {standing.value!r} is not the node's qualifying value")
 
@@ -448,7 +460,7 @@ def _layered_issues(
         if refusals:
             yield ("LAYERED_STANDING_DEFAULT_REFUSED",
                    f"child {child.source!r} would be assumed and answers {'; '.join(refusals)}")
-        elif layered.combine == "all" and not isinstance(child.qualifies[0], str):
+        elif layered.combine == "all" and not isinstance(child.qualifies[0], str | bool):
             yield ("LAYERED_STANDING_DEFAULT_REFUSED",
                    f"child {child.source!r} would be assumed at the number {child.qualifies[0]!r}")
 

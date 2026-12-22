@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -10,6 +11,7 @@ from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import package_instance_checksum, validate_package
 from packages.derivation.records import closing_record
 from packages.derivation.runner import RunResult, derived_finding_id
+from packages.derivation.runner_parts.layered import _unclosed_families
 from packages.kernel.facts import fact_id_for
 from tests.derivation import test_layered_contracts as demo
 from tests.helpers.rule_slice import RuleSlice, SliceSpec, prepare_slice, run_slice, slice_from_validation
@@ -1179,3 +1181,19 @@ def test_transitive_unsettled_siblings_settle_before_parent_in_any_order(
     assert row["code"] == "DEPENDENCY_INVALID"
     assert row["missing"] == ["demo.mid"]
     assert "posture" not in row["resolution"]
+
+
+def test_open_families_are_named_only_when_nothing_else_blocks_the_children() -> None:
+    def blocked(rule: str, code: str, missing: str) -> dict[str, Any]:
+        return {"artifact_id": rule, "disposition": "blocked", "code": code, "missing": [missing]}
+
+    run: Any = SimpleNamespace(
+        producers_by_symbol={"demo.open": ("demo.r1",), "demo.bad": ("demo.r2",), "demo.unset": ("demo.r3",)},
+        dispositions=[
+            blocked("demo.r1", "SOURCE_SET_UNCLOSED", "demo.family"),
+            blocked("demo.r2", "DEPENDENCY_INVALID", "demo.answer"),
+        ],
+    )
+    assert _unclosed_families(run, ["demo.open", "demo.open"]) == ["demo.family"]
+    for children in (["demo.open", "demo.bad"], ["demo.open", "demo.unset"], ["demo.bad"], []):
+        assert _unclosed_families(run, children) == []

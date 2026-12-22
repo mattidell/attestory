@@ -140,7 +140,7 @@ A `layered` block (`rule-artifact.v1` `$defs/layered`) is the one primitive
 for a shortcut, its children, and an optional standing default. It excludes
 `value`, `selection` and `aggregation`. Its fields:
 
-- `node`: the categorical fact type whose explicit answer is the shortcut,
+- `node`: the categorical or boolean fact type whose explicit answer is the shortcut,
   with the node's `qualifies` and `fails` values, and a plain-language
   `description`.
 - `children`: possibly empty. Each child is either a `fact_type` (an
@@ -175,7 +175,7 @@ Resolution is the same on both runners, in the shared per-rule step. S is the ex
 | answered | undetermined, unresolved, or equal to S | any | S, level `shortcut`; explicit children recorded as `said` |
 | answered | qualifies or fails, and not S | any | blocked `LAYER_CONFLICT`, naming S's finding and the deciding children |
 | absent | qualifies or fails | any | G, level `granular`; the children it read are `said` |
-| absent | unresolved | any | blocked `DEPENDENCY_INVALID`, naming the unresolved child; an explicit answer is never replaced by a default |
+| absent | unresolved | any | blocked `DEPENDENCY_INVALID`, naming the unresolved child; an explicit answer is never replaced by a default. When open families are all that block the children, blocked `SOURCE_SET_UNCLOSED`, naming those families |
 | absent | undetermined | on, and `standing_default` declared | `all`: absent children take their first `qualifies` value (`assumed`) and the node qualifies. `same`: the child is assumed at `standing_default.value`. `any_proves` or no children: `standing_default.value`, with no child assumed. Level `granular` if any child is explicit, otherwise `standing_default`. Pins the posture finding |
 | absent | undetermined | off, or no `standing_default` | blocked `DEPENDENCY_ABSENT`, naming the node and the absent children |
 
@@ -187,6 +187,11 @@ An input path that follows the supersession preview never writes the conflict ro
 `any_proves` needs one qualifying value. `same` needs exactly one child,
 whose qualifying and failing values sit on the same sides as the node's.
 One layered producer may publish a given node.
+
+A boolean value matches only a boolean: `true` is never the integer 1. A
+helper that can prove only one side of a node, such as "a statement is
+recorded", is inapplicable when it proves nothing, so the child is absent
+and a default may supply it. The page then asks the node's question alone.
 
 A helper that depended on a standing assumption, even through intervening
 input pins, is not explicit evidence. A helper that only tests a guarded

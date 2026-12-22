@@ -320,7 +320,8 @@ RowSource: TypeAlias = CollectMembersExpr | EnumeratePublishedExpr | CollectSubj
 # A rule's ``layered`` block is a declaration, like ``selection``: it has no
 # ``op`` and is not in the closed expression union.
 
-LayeredValue: TypeAlias = str | int
+LayeredNodeValue: TypeAlias = str | bool
+LayeredValue: TypeAlias = str | int | bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -340,7 +341,7 @@ class LayeredChild:
 class StandingDefault:
     posture: ExactPin
     scope: str
-    value: str
+    value: LayeredNodeValue
 
 
 @dataclass(frozen=True, slots=True)
@@ -348,8 +349,8 @@ class Layered:
     """A rule's ``layered`` block: the node, its children and how they combine."""
 
     node: ExactPin
-    qualifies: tuple[str, ...]
-    fails: tuple[str, ...]
+    qualifies: tuple[LayeredNodeValue, ...]
+    fails: tuple[LayeredNodeValue, ...]
     description: str
     children: tuple[LayeredChild, ...]
     combine: str
