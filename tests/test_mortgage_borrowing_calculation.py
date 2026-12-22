@@ -1279,6 +1279,16 @@ def _run_empty_f1098_family(*, omit_closure: bool = False,
         return _load(outcome.output_path), _load(outcome.presentation_path)
 
 
+def _effective_nodes(model: Mapping[str, Any], effective_type: str, **keys: str) -> list[dict[str, Any]]:
+    """Assumption-tree nodes for one effective answer, filtered by subject keys."""
+    found = []
+    for node in model["assumptionTree"]["nodes"].values():
+        subject = {row["name"]: row["value"] for row in node.get("subjectKeys", [])}
+        if node["symbol"].startswith(f"{effective_type}|") and all(subject.get(k) == v for k, v in keys.items()):
+            found.append(node)
+    return found
+
+
 def _project_borrowing_explanation_both_orders(**case: Any) -> list[tuple[Any, Any]]:
     """Project the borrowing block twice, reversing the current-finding walk."""
 
@@ -1411,25 +1421,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                 "tax.us.2025.f1098.box3-origination-date",
             })
             self.assertTrue(report_row["statementLabel"].get("statement"))
-        legacy = copy.deepcopy(explanation)
-        legacy["schema"] = "mortgage-borrowing-explanation.v1"
-        legacy.pop("calculationChain")
-        for row in legacy["reports"]:
-            row.pop("answerConflicts")
-            row.pop("paymentComparisons")
-            row.pop("statementLabel")
-            row.pop("boxObservations")
-            for answer in [*row["localAnswers"], *row["effectiveAnswers"]]:
-                answer.pop("title", None)
-                answer.pop("valueLabel", None)
-                answer.pop("consumption", None)
-        for group_row in legacy["groups"]:
-            group_row.pop("borrowingLabel")
-            for claim in group_row["recordedApplicableClaims"].values():
-                claim.pop("title", None)
-                claim.pop("valueLabel", None)
-                claim.pop("statementLabel", None)
-        _validate_mortgage_borrowing_explanation(legacy)
         self.assertEqual(len(explanation["line8aDispositions"]), 1)
         self.assertEqual(explanation["line8aDispositions"][0]["artifact_id"], "tax.us.2025.rule.f1098-line8a")
         self.assertEqual(explanation["line8aFindings"], [])
@@ -1470,13 +1461,12 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                 self.assertEqual(rows[symbol]["disposition"], "published")
                 pins = {pin.get("id") for pin in rows[symbol].get("pins", []) if isinstance(pin, dict)}
                 self.assertIn(shared_ids[question], pins)
-                answer = next(item for item in report_rows[report_index]["effectiveAnswers"]
-                              if item["factType"] == effective_type)
-                self.assertEqual(answer["value"], shared_values[question])
-                self.assertIn(shared_ids[question], {pin.get("id") for pin in answer["pins"]})
+                [node] = _effective_nodes(model, effective_type, statement=statement)
+                self.assertEqual(node["value"], shared_values[question])
+                self.assertIn(shared_ids[question], {item["findingId"] for item in node["said"]})
                 if report_index == 1:
                     self.assertIn(local_ids[f"1:{question}"], pins)
-                    self.assertIn(local_ids[f"1:{question}"], {pin.get("id") for pin in answer["pins"]})
+                    self.assertIn(local_ids[f"1:{question}"], {item["findingId"] for item in node["said"]})
                 else:
                     self.assertNotIn(local_ids.get(f"0:{question}"), pins)
 
@@ -1501,8 +1491,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertTrue(any("1987-10-13" in str(member.get("value"))
                             for member in chain["resolvedContent"]))
         self.assertEqual(limit_parameter["values"]["single"], "750000")
-        self.assertTrue(all(answer["consumption"] in {"consumed", "available-not-consumed"}
-                            for row in explanation["reports"] for answer in row["effectiveAnswers"]))
         line12e = next(row for row in model["sections"] if row["id"] == "line-12e")
         self.assertEqual(line12e["resolved"]["disposition"], "published_value")
         self.assertEqual(line12e["resolved"]["value"], 25500.0)
@@ -1587,7 +1575,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         local = next(answer for answer in explanation["reports"][0]["localAnswers"]
                      if answer["factType"] == LOCAL_FACTS["no-one-else-owes-it"])
         self.assertEqual(local["value"], "yes")
-        self.assertFalse(any(answer["factType"] == target_type for answer in explanation["reports"][0]["effectiveAnswers"]))
+        self.assertTrue(all(node["status"] == "blocked" for node in _effective_nodes(model, target_type)))
         self.assertTrue(local_ids["0:no-one-else-owes-it"])
         self.assertTrue(shared_ids["no-one-else-owes-it"])
 
@@ -1674,13 +1662,13 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                 {local_ids[f"{index}:{question}"] for question in
                  ("filing-unit-owns-home", "shared-main-home", "home-is-collateral", "paid-the-interest")},
             )
-            effective = [answer for answer in report_row["effectiveAnswers"]
-                         if answer["factType"] in expected_effective_types]
-            self.assertEqual({answer["factType"] for answer in effective}, expected_effective_types)
+            effective = [node for effective_type in expected_effective_types
+                         for node in _effective_nodes(model, effective_type, statement=report_row["statement"])]
+            self.assertEqual(len(effective), len(expected_effective_types))
             reason_pin_ids = {pin.get("id") for pin in report_row["reasonChain"]["pins"]
                               if isinstance(pin, dict)}
             self.assertIn(report_row["reportedInterest"]["findingId"], reason_pin_ids)
-            self.assertTrue({answer["findingId"] for answer in effective} <= reason_pin_ids)
+            self.assertTrue({node["findingId"] for node in effective} <= reason_pin_ids)
 
     def test_connected_line12e_uses_schedule_a_and_saves_both_report_rows(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
@@ -1747,7 +1735,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         reloaded_model = json.loads(json.dumps(model))
         validate_presentation_model(reloaded_model)
         self.assertEqual(reloaded_model["mortgageBorrowingExplanation"]["schema"],
-                         "mortgage-borrowing-explanation.v4")
+                         "mortgage-borrowing-explanation.v5")
         comparison_support_ids: set[str] = set()
         for row in reloaded_model["mortgageBorrowingExplanation"]["reports"]:
             self.assertEqual(
@@ -1760,15 +1748,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
             self.assertEqual(comparisons[0]["applicability"], "current")
             self.assertEqual(len(comparisons[0]["supportFindingIds"]), 5)
             comparison_support_ids.update(comparisons[0]["supportFindingIds"])
-        prior_v3 = json.loads(json.dumps(reloaded_model))
-        prior_v3["mortgageBorrowingExplanation"]["schema"] = "mortgage-borrowing-explanation.v3"
-        for row in prior_v3["mortgageBorrowingExplanation"]["reports"]:
-            for comparison in row["paymentComparisons"]:
-                comparison.pop("peerIdentityStatus")
-        for group in prior_v3["mortgageBorrowingExplanation"]["groups"]:
-            for claim in group["recordedApplicableClaims"].values():
-                claim.pop("statementLabel", None)
-        validate_presentation_model(prior_v3)
         self.assertEqual(explanation["line8aFindings"][0]["value"], 44000.0)
         line12e = next(row for row in model["sections"] if row["id"] == "line-12e")
         self.assertEqual(line12e["resolved"]["disposition"], "published_value")
@@ -1800,7 +1779,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertIsNotNone(ascending)
         self.assertEqual(ascending, descending)
 
-    def test_one_report_two_borrowings_keeps_the_named_conflict_in_both_walks(self) -> None:
+    def test_one_report_two_borrowings_projects_the_same_block_in_both_walks(self) -> None:
         comparisons = _project_borrowing_explanation_both_orders(
             fully_supported_local=True, single_current_report=True,
             link_one_report_to_two_borrowings=True, payment_comparison=None,
@@ -1811,26 +1790,7 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         for explanation in (ascending, descending):
             self.assertIsNotNone(explanation)
             assert explanation is not None
-            reports = explanation["reports"]
-            self.assertEqual(len(reports), 1)
-            conflicts = reports[0]["answerConflicts"]
-            original_loan = [
-                conflict for conflict in conflicts
-                if conflict["question"] == "Is this the original loan?"
-            ]
-            self.assertEqual(len(original_loan), 1, conflicts)
-            conflict = original_loan[0]
-            self.assertEqual(conflict["borrowing"], BORROWING_REF)
-            self.assertEqual(conflict["local"]["value"], "no")
-            self.assertEqual(conflict["shared"]["value"], "yes")
-            self.assertIn(conflict["borrowingLabel"], conflict["shared"]["scope"])
-            self.assertFalse(any(
-                row["borrowing"] == "demo.mortgage.borrowing.other" for row in original_loan
-            ))
-        self.assertEqual(
-            ascending["reports"][0]["answerConflicts"],
-            descending["reports"][0]["answerConflicts"],
-        )
+            self.assertEqual(len(explanation["reports"]), 1)
 
     def test_two_report_payment_comparisons_keep_both_slots_in_both_walks(self) -> None:
         comparisons = _project_borrowing_explanation_both_orders(fully_supported_local=True)
@@ -2093,9 +2053,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
                           if str(row.get("symbol", "")).startswith(f"{effective_type}|")]
         self.assertEqual(len(effective_rows), 2)
         self.assertTrue(all(row["disposition"] == "blocked" for row in effective_rows))
-        self.assertTrue(all(not any(answer["factType"] == effective_type
-                                    for answer in report_row["effectiveAnswers"])
-                            for report_row in explanation["reports"]))
+        nodes = _effective_nodes(model, effective_type)
+        self.assertEqual([node["status"] for node in nodes], ["blocked", "blocked"])
         applicable = explanation["groups"][0]["recordedApplicableClaims"]
         self.assertTrue(any(claim["findingId"] == shared_ids[question] and claim["value"] == "cannot-tell"
                             for claim in applicable.values()))
@@ -2135,9 +2094,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(row["disposition"] == "published" for row in rows))
         for report_row in explanation["reports"]:
-            effective = next(answer for answer in report_row["effectiveAnswers"]
-                             if answer["factType"] == effective_type)
-            self.assertEqual(effective["value"], value)
+            [node] = _effective_nodes(model, effective_type, statement=report_row["statement"])
+            self.assertEqual(node["value"], value)
             self.assertEqual(report_row["reasonChain"]["value"], reason_value)
 
     def test_shared_no_other_obligor_answer_is_not_favorable(self) -> None:
@@ -2174,24 +2132,18 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         )
         explanation = model["mortgageBorrowingExplanation"]
         self.assertEqual(explanation["line8aFindings"], [])
-        conflicts = [conflict for report in explanation["reports"]
-                     for conflict in report["answerConflicts"]
-                     if conflict["question"] == "Is this the original loan?"]
-        self.assertEqual(len(conflicts), 2)
-        for conflict in conflicts:
-            self.assertEqual(conflict["local"]["scope"], "this exact Form 1098")
-            self.assertEqual(conflict["local"]["value"], "no")
-            self.assertIn(conflict["local"]["findingId"], local_ids.values())
-            self.assertEqual(
-                conflict["shared"]["scope"],
-                "this named borrowing (Synthetic mortgage borrowing) for 2025",
-            )
-            self.assertEqual(conflict["borrowing"], BORROWING_REF)
-            self.assertEqual(conflict["borrowingLabel"], "Synthetic mortgage borrowing")
-            self.assertEqual(conflict["shared"]["value"], "yes")
-            self.assertEqual(conflict["shared"]["findingId"], shared_ids["this-is-the-original-loan"])
-            self.assertIn("Correct the answer at the scope where it is wrong", conflict["correctionGuidance"])
-            self.assertIn("does not choose", conflict["correctionGuidance"])
+        nodes = _effective_nodes(model, "tax.us.2025.f1098.effective-original-loan")
+        self.assertEqual(len(nodes), 2)
+        for node in nodes:
+            self.assertEqual((node["status"], node["code"]), ("blocked", "LAYER_CONFLICT"))
+            shortcut = node["conflict"]["shortcut"]
+            [child] = node["conflict"]["children"]
+            self.assertEqual(shortcut["source"], "tax.us.2025.mortgage.shared-original-loan")
+            self.assertEqual((shortcut["value"], shortcut["findingId"]),
+                             ("yes", shared_ids["this-is-the-original-loan"]))
+            self.assertEqual(child["source"], LOCAL_FACTS["this-is-the-original-loan"])
+            self.assertEqual(child["value"], "no")
+            self.assertIn(child["findingId"], local_ids.values())
 
     def test_report_b_local_answer_cannot_fill_missing_a(self) -> None:
         report, model, _local_ids, _shared_ids = _run_connected_case(
@@ -2214,9 +2166,8 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         saved_a, saved_b = explanation["reports"]
         self.assertFalse(any(answer["factType"] == LOCAL_FACTS["owes-the-loan"]
                              for answer in saved_a["localAnswers"]))
-        saved_b_effective = next(answer for answer in saved_b["effectiveAnswers"]
-                                 if answer["factType"] == effective_type)
-        self.assertEqual(saved_b_effective["value"], "yes")
+        [node_b] = _effective_nodes(model, effective_type, statement="demo.f1098.stmt.b")
+        self.assertEqual(node_b["value"], "yes")
         self.assertIsNone(saved_a["reasonChain"])
         self.assertEqual(saved_b["reasonChain"]["value"], "qualified")
 
@@ -2256,12 +2207,9 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         self.assertEqual(explanation["line8aFindings"][0]["value"], 25500.0)
         for report_index, row in enumerate(explanation["reports"]):
             self.assertEqual(row["reasonChain"]["value"], "qualified")
-            local_fallback = next(
-                answer for answer in row["effectiveAnswers"]
-                if answer["factType"] == "tax.us.2025.f1098.effective-proceeds-use"
-            )
+            [node] = _effective_nodes(model, "tax.us.2025.f1098.effective-proceeds-use", statement=row["statement"])
             self.assertIn(local_ids[f"{report_index}:what-the-money-paid-for"],
-                          {pin.get("id") for pin in local_fallback["pins"]})
+                          {item["findingId"] for item in node["said"]})
             self.assertTrue(_has_transitive_pin(
                 report, local_ids[f"{report_index}:what-the-money-paid-for"],
                 {pin.get("id") for pin in row["reasonChain"]["pins"]},
@@ -2692,7 +2640,6 @@ class MortgageBorrowingPackageTests(unittest.TestCase):
         legacy = model["mortgageInterestExplanation"]["accounts"][0]
         self.assertEqual(legacy["deductibleAmount"], 22000.0)
         self.assertEqual(legacy["reason"], "qualified")
-        self.assertTrue(legacy["basis"]["derived"])
         self.assertTrue(legacy["personAnswers"])
         row = next(item for item in report["dispositions"] if item.get("artifact_id") == "tax.us.2025.rule.f1098-residence-interest-reason")
         self.assertEqual(row["disposition"], "published")

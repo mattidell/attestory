@@ -697,7 +697,7 @@
         "oneOf": [
           {
             "const": "qualified",
-            "description": "The recorded answers support treating this statement's interest as qualified residence interest for this bounded case."
+            "description": "The recorded answers support treating this statement's interest as qualified residence interest for this bounded case. The calculation applies a $750,000 limit ($375,000 married filing separately) and does not model a higher limit for older debt. It treats box 1 as the interest paid, with no allocation across statements. For a single statement not connected to a borrowing, box 2 stands for the acquisition debt for the whole year. For a connected borrowing, each statement's box 2 is tested against the recorded borrowing-year ceiling, and that ceiling against the limit; the ceiling does not replace box 2, and box 2 is not treated as an annual average. It does not compute points, mortgage insurance premiums, refunds of earlier years' interest, refinancing, mixed use, above-limit allocation, or interest outside the reporting period."
           },
           {
             "const": "use-unrelated-personal-expense",

@@ -25,7 +25,8 @@
     ],
     "combine": "same",
     "left_with_person": [
-      "State what the loan proceeds were used for (buying, building, or substantially improving the home versus personal or other uses; Pub. 936)."
+      "State what the loan proceeds were used for (buying, building, or substantially improving the home versus personal or other uses; Pub. 936).",
+      "Line 8a applies a $750,000 limit ($375,000 married filing separately), not a higher limit for older debt, and does not compute points, mortgage insurance premiums, mixed use or above-limit allocation."
     ],
     "node": {
       "description": "What the borrowed money for this mortgage paid for.",

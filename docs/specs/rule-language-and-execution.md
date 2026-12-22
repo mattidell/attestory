@@ -275,7 +275,8 @@ A rule may still declare `basis` in four groups — `said`, `derived`,
 rule that can publish `plain-case-supported` must have non-empty `assumed`
 and `left_with_person` (`package_validation._basis_issues`), or share its
 subject with a layered rule that states both on its node. The student loan
-rules declare no `basis`; the qualification node's declaration covers them.
+and mortgage rules declare no `basis`; their layered declarations and content
+wording cover them.
 
 Elective facts (`nature: "elective"`) are never chosen by computation.
 

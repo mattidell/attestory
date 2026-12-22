@@ -82,8 +82,8 @@ carry no authority of their own.
 - **Basis.** Where a rule declares `basis`, the explanation shows what the
   person said, what was derived, what was assumed, and what is left with the
   person. The assumption tree also renders those groups, so one projector
-  covers both `basis` and layered results. The student loan topic reads no
-  `basis`: the tree is the explanation.
+  covers both `basis` and layered results. The student loan and mortgage
+  topics read no `basis`: the tree is the explanation.
 - **Line 21 block.** `line21Explanation` carries only what the tree lacks:
   statement and loan names, box 1 amounts, the route that counted each
   statement (`qualifiedBy`), the borrowing answers a correction can change,
@@ -91,6 +91,16 @@ carry no authority of their own.
   also states what the qualification node's declaration takes as given. The
   tree's qualification node can be unanswered on a line that computed, so the
   page labels a `DEPENDENCY_ABSENT` node "not answered", not "blocked".
+
+- **Mortgage blocks.** `mortgageBorrowingExplanation` and
+  `mortgageInterestExplanation` carry only what the tree lacks: statement and
+  borrowing names, box observations, the reason result, the recorded answers
+  and claims, payment comparisons and the line 8a record. Effective answers,
+  their conflicts and assumed defaults are on the tree. The limits of the
+  line 8a calculation are part of the content text for the qualified
+  conclusion, which both mortgage cards show, and of a tree node's
+  `leftWithPerson` for a linked borrowing. A conflict is shown only for a
+  statement affirmed as part of the borrowing.
 
 ## The assumption tree
 
@@ -173,8 +183,8 @@ with the posture that supplied it, never as something the person said.
   the calculation view, `questions/`, `topics/`, attachments, the model and
   its validation), and `presentation_projection.py` is now a facade of about
   50 lines.
-- **One projector for assumptions.** Topic `basis.py` modules shrink as each
-  topic moves onto `assumptionTree`. The projector reads recorded
+- **One projector for assumptions.** Topic modules shrink as each topic moves
+  onto `assumptionTree`. The projector reads recorded
   `resolution` and never re-evaluates a rule.
 - **Fail-loud over best-effort.** A section that cannot be shown safely is
   replaced by a visible reason, because a partially correct section the person
