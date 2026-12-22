@@ -42,16 +42,16 @@
         "requires": [
           "tax.us.2025.schedule1.line7-unemployment",
           "tax.us.2025.schedule1.line8b-gambling",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
-          "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+          "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+          "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
+          "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+          "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+          "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+          "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
           "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
-          "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
-          "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-          "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes"
+          "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
+          "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+          "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
         ],
         "pins": [
           {
@@ -67,37 +67,37 @@
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+            "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -109,19 +109,19 @@
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
+            "id": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
+            "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
+            "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -140,7 +140,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -156,7 +156,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
+                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -172,7 +172,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
+                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -188,7 +188,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
+                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -204,7 +204,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
+                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -220,7 +220,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+                "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -252,7 +252,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
+                "name": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -268,7 +268,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
+                "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -284,7 +284,7 @@
             {
               "cmp": "eq",
               "left": {
-                "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
+                "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
                 "op": "ref"
               },
               "op": "categorical_compare",
@@ -366,16 +366,16 @@
       "requires": [
         "tax.us.2025.schedule1.line7-unemployment",
         "tax.us.2025.schedule1.line8b-gambling",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
-        "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+        "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+        "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
+        "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
+        "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+        "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
+        "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
         "tax.us.2025.w2g-scope.no-sch1-other-income-except-w2g-resolved",
-        "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
-        "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
-        "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes"
+        "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
+        "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+        "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
       ],
       "pins": [
         {
@@ -391,37 +391,37 @@
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
+          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
+          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
+          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
+          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+          "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
@@ -433,19 +433,19 @@
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
+          "id": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
+          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
         },
         {
-          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
+          "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
           "origin": "assertion",
           "role": "input",
           "version": "v1"
@@ -464,7 +464,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
+              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -480,7 +480,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
+              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -496,7 +496,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
+              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -512,7 +512,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
+              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -528,7 +528,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
+              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -544,7 +544,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
+              "name": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -576,7 +576,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
+              "name": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -592,7 +592,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
+              "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
               "op": "ref"
             },
             "op": "categorical_compare",
@@ -608,7 +608,7 @@
           {
             "cmp": "eq",
             "left": {
-              "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
+              "name": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
               "op": "ref"
             },
             "op": "categorical_compare",

@@ -20,7 +20,8 @@ P0 = (
 P = "tax.us.2025."
 LINE10 = P + "rule.schedule1-line10"
 SECTION = "line-sch1-10"
-ABSENCE = P + "schedule1-part1-scope.no-sch1-line3-business"
+ABSENCE = P + "schedule1-part1-scope.no-sch1-line3-business-effective"
+ABSENCE_QUESTION = P + "schedule1-part1-scope.no-sch1-line3-business"
 FAMILY = P + "f1099k"
 UNEMPLOYMENT = P + "f1099g.1"
 UNRESOLVED = FAMILY + ".unresolved"
@@ -178,7 +179,7 @@ def test_line10_asks_both_questions_with_open_1099k_family(state: str) -> None:
     case = f"targeted/{state}/one-withheld"
     saved = _saved(CORE, case)
     assert _missing(saved) == [ABSENCE, FAMILY]
-    assert _questions(saved) == {ABSENCE, K_QUESTION}
+    assert _questions(saved) == {ABSENCE_QUESTION, K_QUESTION}
     assert (UNRESOLVED_REASON in _sentences(saved)) == (state == "unresolved-open")
 
 
@@ -187,20 +188,20 @@ def test_empty_start_names_both_closures_in_declaration_order() -> None:
     assert _missing(saved) == [
         P + "schedule1.line7-unemployment",
         P + "schedule1.line8b-gambling",
-        P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds",
-        P + "schedule1-part1-scope.no-sch1-line2a-alimony",
+        P + "schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+        P + "schedule1-part1-scope.no-sch1-line2a-alimony-effective",
         ABSENCE,
-        P + "schedule1-part1-scope.no-sch1-line4-other-gains",
-        P + "schedule1-part1-scope.no-sch1-line5-rental",
-        P + "schedule1-part1-scope.no-sch1-line6-farm",
+        P + "schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+        P + "schedule1-part1-scope.no-sch1-line5-rental-effective",
+        P + "schedule1-part1-scope.no-sch1-line6-farm-effective",
         P + "w2g-scope.no-sch1-other-income-except-w2g-resolved",
-        P + "schedule1-part1-scope.no-unemployment-repayment",
-        P + "schedule1-part1-scope.no-f1099g-box2-state-refund",
-        P + "schedule1-part1-scope.no-f1099g-other-payment-classes",
+        P + "schedule1-part1-scope.no-unemployment-repayment-effective",
+        P + "schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+        P + "schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
         UNEMPLOYMENT,
         FAMILY,
     ]
-    assert {ABSENCE, UNEMPLOYMENT + ".source-closure", K_QUESTION} <= _questions(saved)
+    assert {ABSENCE_QUESTION, UNEMPLOYMENT + ".source-closure", K_QUESTION} <= _questions(saved)
     assert sum(group["answerTarget"]["factTypeId"] == K_QUESTION
                for group in saved["model"]["questionGroups"]) == 1
 
@@ -209,7 +210,7 @@ def test_empty_start_names_both_closures_in_declaration_order() -> None:
 def test_confirmed_family_leaves_only_the_absence_input_on_the_row(state: str) -> None:
     saved = _saved(CORE, f"targeted/{state}/one-withheld")
     assert _missing(saved) == [ABSENCE]
-    assert _questions(saved) == {ABSENCE}
+    assert _questions(saved) == {ABSENCE_QUESTION}
     assert (UNRESOLVED_REASON in _sentences(saved)) == (state == "unresolved")
 
 
@@ -285,18 +286,18 @@ def test_student_loan_closure_is_a_new_page_question_with_one_card() -> None:
     assert _missing(saved, rule) == [
         "filing_status",
         P + "income.total-income",
-        P + "schedule1-adjustments-scope.no-line11-educator",
-        P + "schedule1-adjustments-scope.no-line12-business-expenses",
-        P + "schedule1-adjustments-scope.no-line13-hsa",
-        P + "schedule1-adjustments-scope.no-line14-moving",
+        P + "schedule1-adjustments-scope.no-line11-educator-effective",
+        P + "schedule1-adjustments-scope.no-line12-business-expenses-effective",
+        P + "schedule1-adjustments-scope.no-line13-hsa-effective",
+        P + "schedule1-adjustments-scope.no-line14-moving-effective",
         P + "schedule1-adjustments-scope.no-line15-deductible-se-effective",
-        P + "schedule1-adjustments-scope.no-line16-se-retirement",
-        P + "schedule1-adjustments-scope.no-line17-se-health",
-        P + "schedule1-adjustments-scope.no-line18-penalty",
-        P + "schedule1-adjustments-scope.no-line19-alimony-paid",
-        P + "schedule1-adjustments-scope.no-line20-ira-deduction",
-        P + "schedule1-adjustments-scope.no-line23-archer-msa",
-        P + "schedule1-adjustments-scope.no-line25-other-adjustments",
+        P + "schedule1-adjustments-scope.no-line16-se-retirement-effective",
+        P + "schedule1-adjustments-scope.no-line17-se-health-effective",
+        P + "schedule1-adjustments-scope.no-line18-penalty-effective",
+        P + "schedule1-adjustments-scope.no-line19-alimony-paid-effective",
+        P + "schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+        P + "schedule1-adjustments-scope.no-line23-archer-msa-effective",
+        P + "schedule1-adjustments-scope.no-line25-other-adjustments-effective",
         P + "sli-scope.legally-obligated-for-interest",
         P + "sli-scope.no-form-2555-effective",
         P + "sli-scope.no-form-4563-effective",

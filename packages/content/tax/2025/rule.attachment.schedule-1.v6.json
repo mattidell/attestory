@@ -14,7 +14,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective"
       },
       {
         "check": "value",
@@ -23,7 +23,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line2a-alimony-effective"
       },
       {
         "check": "value",
@@ -32,7 +32,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line3-business-effective"
       },
       {
         "check": "value",
@@ -41,7 +41,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line4-other-gains-effective"
       },
       {
         "check": "value",
@@ -50,7 +50,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line5-rental-effective"
       },
       {
         "check": "value",
@@ -59,7 +59,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-sch1-line6-farm-effective"
       },
       {
         "check": "value",
@@ -77,7 +77,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-unemployment-repayment-effective"
       },
       {
         "check": "value",
@@ -86,7 +86,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-f1099g-box2-state-refund-effective"
       },
       {
         "check": "value",
@@ -95,7 +95,7 @@
           "id": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes",
           "version": "v1"
         },
-        "symbol": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes"
+        "symbol": "tax.us.2025.schedule1-part1-scope.no-f1099g-other-payment-classes-effective"
       }
     ]
   },

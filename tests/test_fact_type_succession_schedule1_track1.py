@@ -47,10 +47,7 @@ from tests.test_ssa_no_activity_line6b_track1 import (
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = TAX_CONTENT_DIR
 WORKSHEET = "rule.ss-benefits-worksheet.json"
-EFFECTIVE_SUCCESSORS = {
-    symbol + "-effective" if symbol.endswith(("no-line15-deductible-se", "no-line24z-writein")) else symbol
-    for symbol in SUCCESSOR_IDS
-}
+EFFECTIVE_SUCCESSORS = {symbol + "-effective" for symbol in SUCCESSOR_IDS}
 
 
 def _load(name: str) -> dict[str, Any]:

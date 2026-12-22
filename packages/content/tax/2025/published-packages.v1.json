@@ -3291,7 +3291,7 @@
       "version": "v8"
     },
     {
-      "checksum": "9da94430388fda9764f2884a3c8efccf918d761014ed3ff24fdfe8fef24e8971",
+      "checksum": "4ce8c9d165ed1fcb9f3ecc1058ddbf479fcfad5211cff7bac7b50899c9cd34ac",
       "id": "tax.us.2025.rule.attachment.schedule-1",
       "version": "v6"
     },
@@ -5661,8 +5661,48 @@
       "version": "v1"
     },
     {
-      "checksum": "5339ab6274c96294ad4406e4e7b36229f8b83ced3d7d37cbd4032ca8006a14a3",
+      "checksum": "addfd5453f01080859eb1e64baf5976129eef969d392ef8bc9b7c3b57b0cc203",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line11-educator-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "01fc7ff8c32ef35cda33ab94d17e5897cf1d0530f3a5c7df046e0f1f9118c1d0",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line12-business-expenses-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "f59248eb0ec8f797541b0bf2c5aa5ba305c7a170977ccbd7f16213d1609cbd0d",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line13-hsa-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "516d04fcd75da43834f307a442e52a902036493fcf8979cceb11687c29c0fd24",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line14-moving-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "28e50cf507b4d8c434d27cea31fd1e176ed5bf5928704f504b8fe517cecaf557",
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "34ca6eb80695e44b10c3f73e998cd0bb6cfd6aed119edfc1948d7826358cac85",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line16-se-retirement-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "2431c538b106bff604ed01f4389893c1d4ae089281203a3f22deadd1098f0a50",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line17-se-health-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "436781b295737613179956d23217626b987f477937d2b49087476d7a8db39937",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line18-penalty-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "6a1e4a701af69bb7eba9d490d4900b14f04a56e241e4df7d89d80c78afa4612d",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line19-alimony-paid-effective",
       "version": "v1"
     },
     {
@@ -5671,22 +5711,32 @@
       "version": "v1"
     },
     {
-      "checksum": "cfdaf29dea04a02d73bf0854487c26004f58f10b0a89be490fc8587f1cd8e487",
+      "checksum": "c816217c7cc3bda60b719e16afbe15c47326dfe04093b44e09b20d896c17fac0",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "0516370fb175cbc3953300716005af2ed160bf59298fd1ceb8a136128c9f8cd8",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line23-archer-msa-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "d426259d4d40ae97df0c06e9ccaa4e575de75c6aa00d5ef4599aa285d58361a8",
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line24z-writein-effective",
       "version": "v1"
     },
     {
-      "checksum": "0225b92829cfb0c3d9cb0725f8adf4d07cf8bbcbfac836d9bd418a232b05f8ff",
-      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line25-other-adjustments-current-yes",
+      "checksum": "4a9028657029a392397a87313ff01082f877b94ea1ce8480e17c91f439ba8e52",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
       "version": "v1"
     },
     {
-      "checksum": "132b67d4b9e417f61f2cab8b402c17086f1eaf56b324f6c5cdc1e7f32b8eb8ae",
+      "checksum": "05124da762e57dfd288b81c214d6e06a848a8d87ba834963f8d3c0064d1dbcff",
       "id": "tax.us.2025.rule.schedule1-line10",
       "version": "v3"
     },
     {
-      "checksum": "e89d5c60b9d0abc1b2bdc6a0bfd59468b980ae0d8222fe4b50d7524489b46a86",
+      "checksum": "1644a6dabcec7de0515a2653d0558fb174c780a99ff51a4697b38198ac775423",
       "id": "tax.us.2025.rule.schedule1-line26",
       "version": "v2"
     },
@@ -5699,6 +5749,51 @@
       "checksum": "023d6bf87881b1d7981ced7118d387e906acb368fbd3f40e622e8e83fef3d356",
       "id": "tax.us.2025.rule.schedule1-line8b",
       "version": "v2"
+    },
+    {
+      "checksum": "697d0bdd40252633623c7fc2ddea96e5f767f553bb71df3658d3f772cb556b42",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-box2-state-refund-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "ef7a13af77f534b9cac3f6d04062e2e50fd972957020b5f366a9e13cbf1c684b",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-f1099g-other-payment-classes-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "cb8b1441afb3eb37c615c8d766c201835493fe5983c8d6b65346031a5e97d29a",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line1-taxable-refunds-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "6b98184f23a5b9fd6c33b345a3d16b8fa2e7a84062703c0179a13dae5e2d095f",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line2a-alimony-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "5473df3ee1d163b30dab9314d5a5b1667426945606f2e4aaaf6af0f891619646",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line3-business-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "17dfd8c3bed2e23e11bcbbd954ce13332ae65d54dc17875dc2680268bd15665f",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line4-other-gains-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "3d4d96915aa0a3f19c16169a749fe5c99e9b728040cdf14a4e001a88e48aae03",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line5-rental-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "e4acb6ac0363c4635c7fd88ffbfb64701afcb45642ee9cb9f125f8e2ee80aa69",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-sch1-line6-farm-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "9454bbeae8ff355b9c2993171fc3af674959a2edebeebdf074e5264bf9e5a4ae",
+      "id": "tax.us.2025.rule.schedule1-part1-scope.no-unemployment-repayment-effective",
+      "version": "v1"
     },
     {
       "checksum": "26b17eabcaddd6568669ce821c70f9b19ad649c44ec82b26ba13c3d9767a2821",
@@ -6046,7 +6141,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bdd549d6b40843090f929b2f0509bc6d57048951547591e84789b24bfaf60a94",
+      "checksum": "68f4efbbce702067b9a875c1b5d252b7252de1629b914bb156d1cc13c6f4bf19",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },
@@ -6106,7 +6201,7 @@
       "version": "v1"
     },
     {
-      "checksum": "3e4501e4dd405134a73cd41758826185bb17e3c6750ec3bb70f105798be73561",
+      "checksum": "a956f7225259a41d096ef2c3600cbc83a80ef103d03470253dffba7dec38d739",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -6471,7 +6566,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b6a83acec3898107b9313bd4b3c3ee6fe861e87c7286e8725f8c010b9c7defac",
+      "checksum": "2a602fa0b3d8f29e527f960c6fa32f781a8b5117a08100e4537fef3866976a82",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -6488,7 +6583,7 @@
   ],
   "packages": [
     {
-      "checksum": "4184aaae3b7abb557b3763991d5b30a07441fee47735c0b701088d303ce0635e",
+      "checksum": "6df4d71bcab464cd75e80066e6ad4b89628088eadcf00e03b2d9652f6af3f6b7",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

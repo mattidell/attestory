@@ -35,8 +35,15 @@ QUALIFICATION_RULES = ("rule.sli-statement-qualification.json",)
 APPLICABILITY_REFUSAL_RULE = "rule.sli-applicability-marker-refusal.json"
 
 EFFECTIVE_SYMBOLS: dict[str, str] = {
-    "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se":
-        "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+    **{
+        f"tax.us.2025.schedule1-adjustments-scope.no-line{n}":
+            f"tax.us.2025.schedule1-adjustments-scope.no-line{n}-effective"
+        for n in [
+            "11-educator", "12-business-expenses", "13-hsa", "14-moving",
+            "15-deductible-se", "16-se-retirement", "17-se-health", "18-penalty",
+            "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
+        ]
+    },
     "tax.us.2025.sli-scope.no-form-2555":
         "tax.us.2025.sli-scope.no-form-2555-effective",
     "tax.us.2025.sli-scope.no-form-4563":
