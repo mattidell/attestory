@@ -192,9 +192,10 @@ temporarily added and removed, but old derived results do not revive: current
 closure and rerun are required.
 
 The saved `mortgageBorrowingExplanation` keeps the actual calculation chain,
-pins and separately scoped answers. The citation-walk page renders that saved
-model without recalculating tax and distinguishes available from consumed
-support. Ordinary withdrawal is not clear, and earlier saved files stay
+the statement's own answers and the borrowing-wide claims. The assumption tree
+shows each statement's effective answers, what was assumed, and any conflict
+between a statement answer and a borrowing answer. The citation-walk page
+renders that saved model without recalculating tax. Ordinary withdrawal is not clear, and earlier saved files stay
 unchanged.
 
 This is not a general multiple-loan, refinancing, second-home or allocation

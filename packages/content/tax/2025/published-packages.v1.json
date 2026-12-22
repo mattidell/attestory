@@ -1316,7 +1316,7 @@
       "version": "v1"
     },
     {
-      "checksum": "232ad076cfb271b05b407fb0cfae43a4e2c16f9aa241f6428a0299f0f64e2353",
+      "checksum": "98c57d96ca7b17b189ca77a5adfa8bb0d6bd5fbd8a3ad5c209d72a83b307e1ef",
       "id": "tax.us.2025.f1098-successor.vocabulary",
       "version": "v2"
     },
@@ -3911,7 +3911,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b5060f4d0ac7876609064a36dd4c3db77089c9e6333a299cdde8c985ac8bcf89",
+      "checksum": "594b1ce555d5a8949ad7317493006e2ab3e895b5f0bf4e0d1207bd34cd3100da",
       "id": "tax.us.2025.rule.f1098-line8a",
       "version": "v6"
     },
@@ -5901,7 +5901,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ab64810d0ab70641cdc9fea21e41d89e1ea99547047e72ad3015962590dd4262",
+      "checksum": "1b54e45ec893f5709c6e285980ff0e005a627fd5a2c5b91e4df446341b20295d",
       "id": "tax.us.2025.rule.what-the-money-paid-for-effective-answer",
       "version": "v1"
     },

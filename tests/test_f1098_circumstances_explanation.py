@@ -78,7 +78,7 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
         validate_presentation_model(reloaded)
         return reloaded
 
-    def test_qualified_and_qualified_zero_show_exact_basis_and_payer(self) -> None:
+    def test_qualified_and_qualified_zero_show_payer_and_recorded_answers(self) -> None:
         for name, amount in (("explain-qualified", 20000.0), ("explain-qualified-zero", 0.0)):
             with self.subTest(name=name):
                 model = self._saved_model(name, amount)
@@ -89,15 +89,11 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
                 self.assertEqual(account["reportedInterest"]["value"], amount)
                 self.assertEqual(account["statementKeys"]["payer"], "demo.f1098.lender.a")
                 self.assertEqual(account["statementLabel"]["lender"], "Synthetic lender")
-                self.assertEqual(set(account["basis"]), {"said", "derived", "assumed", "left_with_person"})
                 self.assertTrue(account["sourceDocuments"])
                 self.assertTrue(account["personAnswers"])
-                # Runtime publishes unused timing defaults, but the selected
-                # purchase branch does not pin them; they are not account support.
-                self.assertEqual(account["declaredDefaults"], [])
-                self.assertTrue(all(row["title"] and row["origin"]["kind"] == "recorded" for row in account["personAnswers"]))
+                self.assertTrue(all(row["title"] for row in account["personAnswers"]))
 
-    def test_justified_zeros_use_their_own_content_not_qualified_basis(self) -> None:
+    def test_justified_zeros_use_their_own_content(self) -> None:
         cases = (
             ("explain-zero-collateral", {"home-is-collateral": "no", "what-the-money-paid-for": "unrelated-personal-expense"}, "not-collateral"),
             ("explain-zero-payment", {"paid-the-interest": "no", "what-the-money-paid-for": "unrelated-personal-expense"}, "not-paid"),
@@ -110,20 +106,19 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
                 self.assertEqual(account["reason"], expected)
                 self.assertEqual(account["deductibleAmount"], 0)
                 self.assertEqual(account["reportedInterest"]["value"], 20000)
-                self.assertNotIn("basis", account)
                 self.assertTrue(account["description"])
                 self.assertTrue(account["personAnswers"])
 
     def test_consumed_box9_default_keeps_exact_parameter_pin(self) -> None:
         model = self._saved_model("explain-box9-default", 20000.0, omit_box9=True)
         account = model["mortgageInterestExplanation"]["accounts"][0]
-        defaults = [item for item in account["declaredDefaults"] if item["factType"].endswith("box9-number-of-properties")]
-        self.assertEqual(len(defaults), 1)
-        self.assertEqual(defaults[0]["response"], "1")
-        self.assertEqual(defaults[0]["origin"]["parameter"], {
+        self.assertFalse(any(item["factType"].endswith("box9-number-of-properties") for item in account["personAnswers"]))
+        [node] = [row for row in model["assumptionTree"]["nodes"].values()
+                  if row["symbol"] == "tax.us.2025.f1098.box9-number-of-properties"]
+        self.assertEqual((node["level"], str(node["value"])), ("standing_default", "1"))
+        self.assertEqual(node["defaultParameter"], {
             "id": "tax.us.2025.parameter.f1098-box9-default-single-property", "version": "v1",
         })
-        self.assertFalse(any(item["factType"].endswith("loan-timing-relative-to-purchase") for item in account["declaredDefaults"]))
 
     def _amount_publication(self, name: str, **kwargs: Any) -> tuple[SliceRun, dict[str, Any]]:
         with _current_core():
@@ -208,7 +203,6 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
         timing = [item for item in account["personAnswers"] if item["factType"].endswith("loan-timing-relative-to-purchase")]
         self.assertEqual(len(timing), 1)
         self.assertEqual(timing[0]["response"], "no")
-        self.assertFalse(any(item["factType"].endswith("loan-timing-relative-to-purchase") for item in account["declaredDefaults"]))
 
     def test_strict_saved_model_rejects_ambiguous_or_malformed_accounts(self) -> None:
         import copy
@@ -229,14 +223,11 @@ class TestF1098CircumstancesExplanation(unittest.TestCase):
                 with self.assertRaises(PresentationModelError):
                     validate_presentation_model(malformed)
         malformed = copy.deepcopy(model)
-        malformed["mortgageInterestExplanation"]["accounts"][0]["declaredDefaults"].append({
-            "findingId": "demo.default", "factType": "tax.us.2025.f1098.box9-number-of-properties",
-            "title": "box 9", "response": "1", "origin": {"kind": "declared-default", "parameter": {"id": "demo.parameter"}},
-        })
+        malformed["mortgageInterestExplanation"]["accounts"][0]["declaredDefaults"] = []
         with self.assertRaises(PresentationModelError):
             validate_presentation_model(malformed)
         malformed = copy.deepcopy(model)
-        malformed["mortgageInterestExplanation"]["accounts"][0]["sourceDocuments"][0]["origin"]["findingId"] = "stale"
+        malformed["mortgageInterestExplanation"]["accounts"][0]["sourceDocuments"][0]["factType"] = "demo.answer"
         with self.assertRaises(PresentationModelError):
             validate_presentation_model(malformed)
 
@@ -264,9 +255,9 @@ _LIVE_CALL_SECONDS = {
     "test_incidental_parameter_pin_does_not_change_recorded_reason": 0.7,
     "test_consumed_box9_default_keeps_exact_parameter_pin": 0.8,
     "test_cannot_tell_is_person_answer_and_default_is_not_promoted": 1.4,
-    "test_qualified_and_qualified_zero_show_exact_basis_and_payer": 1.4,
+    "test_qualified_and_qualified_zero_show_payer_and_recorded_answers": 1.4,
     "test_unresolved_and_multiple_statements_have_no_completed_account": 2.0,
-    "test_justified_zeros_use_their_own_content_not_qualified_basis": 2.1,
+    "test_justified_zeros_use_their_own_content": 2.1,
     "test_strict_saved_model_rejects_ambiguous_or_malformed_accounts": 3.1,
 }
 for _name, _seconds in _LIVE_CALL_SECONDS.items():

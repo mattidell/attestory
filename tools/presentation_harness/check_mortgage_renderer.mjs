@@ -19,7 +19,7 @@ const context = { SectionError, el, Set, Number, String, Object, Array };
 vm.runInNewContext(code, context);
 const render = context.renderMortgageBorrowingExplanation;
 const base = {
-  schema: "mortgage-borrowing-explanation.v2", reports: [], groups: [], orphanRelationships: [],
+  schema: "mortgage-borrowing-explanation.v5", reports: [], groups: [], orphanRelationships: [],
   line8aDispositions: [{ artifact_id: "tax.us.2025.rule.f1098-line8a", disposition: "blocked" }],
   line8aFindings: [],
   calculationChain: { publications: [], dispositions: [], resolvedContent: [] },
@@ -38,32 +38,13 @@ const published = el("root", null, []);
 render(published, actualZero);
 assert.match(JSON.stringify(published), /group amount: 0/);
 
-const conflict = structuredClone(base);
-conflict.reports = [{
-  payer: "demo.lender", statement: "demo.statement", taxYear: "2025",
-  statementLabel: { lender: "Demo lender", statement: "Demo statement", taxYear: "2025" },
-  reportedInterest: { findingId: "demo.box1", value: 22000 }, boxObservations: [],
-  reasonChain: null, localAnswers: [], relationships: [], effectiveAnswers: [],
-  answerConflicts: [{
-    question: "Is this the original loan?",
-    local: { scope: "this exact Form 1098", findingId: "demo.local.original", factType: "demo.local", value: "no" },
-    shared: { scope: "this named borrowing for 2025", findingId: "demo.shared.original", factType: "demo.shared", value: "yes" },
-    correctionGuidance: "Review both answers. Correct the answer at the scope where it is wrong; the application does not choose which account is accurate.",
-  }],
-}];
-const conflictRoot = el("root", null, []);
-render(conflictRoot, conflict);
-assert.match(JSON.stringify(conflictRoot), /demo\.local\.original/);
-assert.match(JSON.stringify(conflictRoot), /demo\.shared\.original/);
-assert.match(JSON.stringify(conflictRoot), /Correct the answer at the scope where it is wrong/);
-
 const missingPeer = structuredClone(base);
-missingPeer.schema = "mortgage-borrowing-explanation.v4";
+missingPeer.schema = "mortgage-borrowing-explanation.v5";
 missingPeer.reports = [{
   payer: "demo.lender", statement: "demo.statement", taxYear: "2025",
   statementLabel: { lender: "Demo lender", statement: "Demo statement", taxYear: "2025" },
   reportedInterest: { findingId: "demo.box1", value: 22000 }, boxObservations: [],
-  reasonChain: null, localAnswers: [], relationships: [], effectiveAnswers: [],
+  reasonChain: null, localAnswers: [], relationships: [],
   paymentComparisons: [{
     findingId: "demo.comparison", value: "different-payments", title: "All payments are separate",
     peer: null, peerIdentityStatus: "unavailable", applicability: "unresolved-applicability",
@@ -76,16 +57,11 @@ render(missingPeerRoot, missingPeer);
 assert.match(JSON.stringify(missingPeerRoot), /peer report identity unavailable/);
 assert.doesNotMatch(JSON.stringify(missingPeerRoot), /undefined/);
 
-const legacy = structuredClone(base);
-legacy.schema = "mortgage-borrowing-explanation.v1";
-legacy.reports = [{ payer: "demo.payer", statement: "demo.statement", taxYear: "2025",
-  reportedInterest: { findingId: "demo.box1", value: 100 }, reasonChain: null,
-  localAnswers: [], relationships: [], effectiveAnswers: [] }];
-const legacyRoot = el("root", null, []);
-render(legacyRoot, legacy);
-assert.match(JSON.stringify(legacyRoot), /demo.statement/);
+const earlier = structuredClone(base);
+earlier.schema = "mortgage-borrowing-explanation.v4";
+assert.throws(() => render(el("root", null, []), earlier), SectionError);
 
 const malformed = structuredClone(base);
 malformed.line8aDispositions = [{ artifact_id: "tax.us.2025.rule.f1098-line8a", disposition: "published" }];
 assert.throws(() => render(el("root", null, []), malformed), SectionError);
-console.log("mortgage renderer runtime checks passed: blocked, actual zero, v1 legacy, saved conflict, missing peer, malformed correspondence");
+console.log("mortgage renderer runtime checks passed: blocked, actual zero, missing peer, earlier version, malformed correspondence");

@@ -7,6 +7,7 @@ from typing import Any, Sequence, cast
 
 from packages.derivation.presentation.shared import (
     PresentationModelError,
+    _exact_producing_rule,
     _mortgage_answer_description,
     _recorded_entity_label,
     _statement_label,
@@ -18,8 +19,8 @@ from packages.derivation.presentation.topics.mortgage.constants import (
     _MORTGAGE_BOX_NUMBERS,
     _MORTGAGE_LOCAL_FACT_TYPES,
     _MORTGAGE_REPORT_LINK_TYPES,
-    _MORTGAGE_SHARED_CONFLICTS,
 )
+from packages.derivation.presentation.topics.mortgage.interest import _reason_description
 from packages.derivation.presentation.walk import _numeric_value
 from packages.kernel.currency import CurrencyView
 from packages.kernel.findings import FindingState
@@ -93,7 +94,7 @@ def _collect_report_rows(
             "statementLabel": entity_label,
             "reportedInterest": {"findingId": source_id, "value": source.get("value")},
             "boxObservations": [],
-            "reasonChain": None, "localAnswers": [], "relationships": [], "effectiveAnswers": [],
+            "reasonChain": None, "localAnswers": [], "relationships": [],
             "paymentComparisons": [],
         }
     reports: dict[tuple[str, str, str, str], dict[str, Any]] = {}
@@ -124,7 +125,7 @@ def _collect_report_rows(
         row = reports.setdefault(relationship_ident, {"borrowing": relationship_ident[0], "report": {
             "payer": relationship_ident[1], "statement": relationship_ident[2], "taxYear": relationship_ident[3],
             "relationship": relationship,
-            "reportedInterest": None, "reasonChain": None, "localAnswers": [], "effectiveAnswers": [],
+            "reportedInterest": None, "localAnswers": [],
             "paymentComparisons": [],
         }})
         existing = row["report"]["relationship"]
@@ -172,106 +173,33 @@ def _collect_report_rows(
     return source_reports, reports, orphan_relationships
 
 
-def _attach_derived_answers(
-    source_reports: dict[tuple[str, str, str], dict[str, Any]],
-    reports: dict[tuple[str, str, str, str], dict[str, Any]],
-    *, publications: Sequence[Any], resolved_members: Sequence[Mapping[str, Any]],
-    fact_map: Mapping[str, Any], state: FindingState,
+def _attach_reason_chains(
+    source_reports: dict[tuple[str, str, str], dict[str, Any]], publications: Sequence[Any],
+    resolved_members: Sequence[Mapping[str, Any]],
 ) -> None:
-    """Attach each report's reason chain and the effective answers it supports."""
-    derived: list[Mapping[str, Any]] = []
-    reason_findings: list[Mapping[str, Any]] = []
-    for publication in publications:
-        finding = publication.finding
-        if not isinstance(finding, Mapping) or not isinstance(finding.get("symbol"), str):
-            continue
-        symbol = finding["symbol"]
-        if symbol.startswith("tax.us.2025.f1098.effective-"):
-            derived.append(finding)
-        elif symbol.startswith("tax.us.2025.f1098.residence-interest-reason|"):
-            reason_findings.append(finding)
-    for report_ident, report in source_reports.items():
-        report_source_id = report["reportedInterest"]["findingId"]
-        matching_reasons = [
-            finding for finding in reason_findings
-            if any(isinstance(pin, Mapping) and pin.get("role") == "input" and pin.get("id") == report_source_id
+    """Attach the reason result that pins each report's box 1 finding."""
+    reasons = [
+        publication.finding for publication in publications
+        if isinstance(publication.finding, Mapping)
+        and str(publication.finding.get("symbol", "")).startswith("tax.us.2025.f1098.residence-interest-reason|")
+    ]
+    for report in source_reports.values():
+        source_id = report["reportedInterest"]["findingId"]
+        matching = [
+            finding for finding in reasons
+            if any(isinstance(pin, Mapping) and pin.get("role") == "input" and pin.get("id") == source_id
                    for pin in cast(Sequence[Any], finding.get("pins", []) or []))
         ]
-        if len(matching_reasons) > 1:
+        if len(matching) > 1:
             raise PresentationModelError("multiple current mortgage reason results pin one exact report source")
-        if matching_reasons:
-            reason = matching_reasons[0]
-            report["reasonChain"] = {"findingId": reason.get("id"), "value": reason.get("value"),
-                                      "pins": list(reason.get("pins", []))}
-    effective_outputs = {
-        str(member.get("publishes")): member
-        for member in resolved_members
-        if isinstance(member.get("publishes"), str)
-        and member["publishes"].startswith("tax.us.2025.f1098.effective-")
-    }
-    for relationship_ident, row in reports.items():
-        report_ident = (relationship_ident[1], relationship_ident[2], relationship_ident[3])
-        report_keys = {"payer": relationship_ident[1], "statement": relationship_ident[2], "tax-year": relationship_ident[3], "borrowing": relationship_ident[0]}
-        for derived_finding in derived:
-            output = str(derived_finding["symbol"]).partition("|")[0]
-            declaration = effective_outputs.get(output)
-            subject = declaration.get("subject") if isinstance(declaration, Mapping) else None
-            subject_type = subject.get("id") if isinstance(subject, Mapping) else None
-            subject_keys = report_keys if subject_type == "tax.us.2025.f1098.borrowing-inclusion" else {
-                key: value for key, value in report_keys.items() if key != "borrowing"
+        if matching:
+            rule, _ = _exact_producing_rule(matching[0], resolved_members=resolved_members)
+            value = str(matching[0].get("value"))
+            report["reasonChain"] = {
+                "findingId": matching[0].get("id"), "value": value,
+                "description": _reason_description(rule, value, resolved_members=resolved_members),
+                "pins": list(matching[0].get("pins", [])),
             }
-            subject_facts = [fact for fact in fact_map.values()
-                             if subject_type is not None and fact.fact_type_id == subject_type
-                             and dict(fact.keys) == subject_keys]
-            if (len(subject_facts) == 1
-                    and derived_finding.get("symbol") == f"{output}|{subject_facts[0].fact_id}"):
-                # The complete expected symbol comes from the declaration's
-                # output and its exact existing subject fact identity. The
-                # selected local branch need not have read/pinned that subject.
-                finding_id = cast(str, derived_finding.get("id"))
-                row["report"]["effectiveAnswers"].append({
-                    "findingId": finding_id, "factType": output,
-                    "value": derived_finding.get("value"), "pins": list(derived_finding.get("pins", [])),
-                    "title": _mortgage_answer_description(output, derived_finding.get("value"), state)[0],
-                    "valueLabel": _mortgage_answer_description(output, derived_finding.get("value"), state)[1],
-                })
-                if report_ident in source_reports:
-                    source_reports[report_ident]["effectiveAnswers"].append({
-                        "borrowing": relationship_ident[0], "findingId": finding_id,
-                        "factType": output, "value": derived_finding.get("value"),
-                        "pins": list(derived_finding.get("pins", [])),
-                        "title": _mortgage_answer_description(output, derived_finding.get("value"), state)[0],
-                        "valueLabel": _mortgage_answer_description(output, derived_finding.get("value"), state)[1],
-                    })
-                continue
-            # For non-subject-scoped outputs, an actual exact inclusion pin is
-            # still required to establish the report/borrowing relationship.
-            matching_link = False
-            for pin in cast(Sequence[Any], derived_finding.get("pins", []) or []):
-                pin_source_id = pin.get("id") if isinstance(pin, Mapping) else None
-                pin_source = state.findings.get(pin_source_id) if isinstance(pin_source_id, str) else None
-                source_fact = fact_map.get(str(pin_source["fact_id"])) if isinstance(pin_source, Mapping) else None
-                if source_fact is not None and source_fact.fact_type_id == "tax.us.2025.f1098.borrowing-inclusion" and dict(source_fact.keys) == report_keys:
-                    matching_link = True
-                    break
-            if not matching_link:
-                continue
-            finding_id = cast(str, derived_finding.get("id"))
-            row["report"]["effectiveAnswers"].append({
-                "findingId": finding_id, "factType": str(derived_finding["symbol"]).partition("|")[0],
-                "value": derived_finding.get("value"), "pins": list(derived_finding.get("pins", [])),
-                "title": _mortgage_answer_description(str(derived_finding["symbol"]).partition("|")[0], derived_finding.get("value"), state)[0],
-                "valueLabel": _mortgage_answer_description(str(derived_finding["symbol"]).partition("|")[0], derived_finding.get("value"), state)[1],
-            })
-            if report_ident in source_reports:
-                source_reports[report_ident]["effectiveAnswers"].append({
-                    "borrowing": relationship_ident[0], "findingId": finding_id,
-                    "factType": str(derived_finding["symbol"]).partition("|")[0],
-                    "value": derived_finding.get("value"), "pins": list(derived_finding.get("pins", [])),
-                    "title": _mortgage_answer_description(str(derived_finding["symbol"]).partition("|")[0], derived_finding.get("value"), state)[0],
-                    "valueLabel": _mortgage_answer_description(str(derived_finding["symbol"]).partition("|")[0], derived_finding.get("value"), state)[1],
-                })
-        row["report"]["effectiveAnswers"].sort(key=lambda item: item["factType"])
 
 
 def _attach_payment_comparisons(
@@ -390,65 +318,13 @@ def _current_support(
     return support
 
 
-def _attach_answer_conflicts(
-    source_reports: dict[tuple[str, str, str], dict[str, Any]],
-    reports: dict[tuple[str, str, str, str], dict[str, Any]],
-    support: Mapping[str, Mapping[str, Any]], state: FindingState,
-) -> None:
-    """Name each place a report's local answer disagrees with the shared answer."""
-    conflicts_by_report: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
-    for relationship_ident, row in reports.items():
-        borrowing = relationship_ident[0]
-        borrowing_label = _recorded_entity_label(borrowing, state)
-        borrowing_answers = support.get(borrowing, {})
-        conflicts = []
-        # Keep conflicts in the same question order as the local answers.
-        for local in row["report"]["localAnswers"]:
-            shared_type, question, normalization = _MORTGAGE_SHARED_CONFLICTS.get(
-                str(local["factType"]), ("", "", None))
-            shared = borrowing_answers.get(shared_type)
-            if not shared_type or shared is None:
-                continue
-            local_value = normalization.get(local["value"], local["value"]) if normalization else local["value"]
-            if local_value == shared["value"]:
-                continue
-            conflicts.append({
-                "question": question,
-                "borrowing": borrowing,
-                "borrowingLabel": borrowing_label,
-                "local": {"scope": "this exact Form 1098", "findingId": local["findingId"],
-                          "factType": local["factType"], "value": local["value"],
-                          "valueLabel": local.get("valueLabel")},
-                "shared": {
-                    "scope": f"this named borrowing ({borrowing_label}) for 2025",
-                    "findingId": shared["findingId"],
-                    "factType": shared_type, "value": shared["value"],
-                    "valueLabel": shared.get("valueLabel"),
-                },
-                "correctionGuidance": (
-                    "Review both answers. Correct the answer at the scope where it is wrong; "
-                    "the application does not choose which account is accurate."
-                ),
-            })
-        row["report"]["answerConflicts"] = conflicts
-        report_ident = (relationship_ident[1], relationship_ident[2], relationship_ident[3])
-        if report_ident in source_reports:
-            conflicts_by_report.setdefault(report_ident, []).extend(conflicts)
-    for report_ident, merged in conflicts_by_report.items():
-        merged.sort(key=lambda item: (
-            str(item["local"]["factType"]), item["borrowing"],
-            str(item["local"]["findingId"]), str(item["shared"]["findingId"]),
-        ))
-        source_reports[report_ident]["answerConflicts"] = merged
-
-
 def _line8a_consumption(
     source_reports: dict[tuple[str, str, str], dict[str, Any]],
     reports: dict[tuple[str, str, str, str], dict[str, Any]],
     orphan_relationships: Sequence[Mapping[str, Any]],
     *, publications: Sequence[Any], dispositions: Sequence[Mapping[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], set[str]]:
-    """Mark answers the published line 8a consumed; return its rows and consumed ids."""
+    """Order each report's rows; return line 8a's rows and the ids it consumed."""
     # Keep saved pins, findings, dispositions and content in their source
     # sequence (the producing finding, run ledger or resolved package).
     amounts = [dict(row) for row in dispositions if row.get("artifact_id") == "tax.us.2025.rule.f1098-line8a"]
@@ -485,9 +361,6 @@ def _line8a_consumption(
         if isinstance(upstream, Mapping):
             pending.extend(str(pin["id"]) for pin in upstream.get("pins", [])
                            if isinstance(pin, Mapping) and isinstance(pin.get("id"), str))
-    for row in reports.values():
-        for answer in row["report"]["effectiveAnswers"]:
-            answer["consumption"] = "consumed" if answer["findingId"] in consumed_ids else "available-not-consumed"
     for report in source_reports.values():
         # Order the assembled rows here. The current-finding walk also
         # selects rows, so reordering that walk could change membership.
@@ -497,11 +370,6 @@ def _line8a_consumption(
         report["relationships"].sort(
             key=lambda item: (item["borrowing"], item["factType"], item["findingId"]),
         )
-        report["effectiveAnswers"].sort(
-            key=lambda item: (item["borrowing"], item["factType"], item["findingId"]),
-        )
-        for answer in report["effectiveAnswers"]:
-            answer["consumption"] = "consumed" if answer["findingId"] in consumed_ids else "available-not-consumed"
     return amounts, line8a_findings, consumed_ids
 
 
@@ -565,13 +433,9 @@ def _mortgage_borrowing_explanation(
     source_reports, reports, orphan_relationships = _collect_report_rows(current_findings, state)
     if not reports and not source_reports and not orphan_relationships:
         return None
-    _attach_derived_answers(
-        source_reports, reports, publications=publications, resolved_members=resolved_members,
-        fact_map=fact_map, state=state,
-    )
+    _attach_reason_chains(source_reports, publications, resolved_members)
     _attach_payment_comparisons(source_reports, reports, state=state, currency=currency, fact_map=fact_map)
     support = _current_support(current_findings, state)
-    _attach_answer_conflicts(source_reports, reports, support, state)
     amounts, line8a_findings, consumed_ids = _line8a_consumption(
         source_reports, reports, orphan_relationships, publications=publications, dispositions=dispositions,
     )

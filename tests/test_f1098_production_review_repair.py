@@ -19,7 +19,6 @@ import pytest
 from packages.derivation.loader import DerivationSchemas
 from packages.derivation.package_validation import citizen_checksum, package_instance_checksum
 from packages.derivation.presentation_projection import PresentationModelError
-from packages.derivation.presentation.topics.mortgage.basis import _mortgage_basis_answers
 from packages.derivation.records import RecordStream
 from packages.kernel.act_log import ActLog
 from packages.kernel.facts import facts_of
@@ -362,7 +361,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
                 self.assertEqual(float(_publication_value(outcome, AMOUNT_SYMBOL)), 0.0)
                 self.assertEqual(account["deductibleAmount"], 0)
                 self.assertEqual(account["reason"], reason)
-                self.assertNotIn("basis", account)
                 if name == "personal-expense-zero":
                     self.assertIn("original loan", account["description"].lower())
                     self.assertIn("one property", account["description"].lower())
@@ -431,16 +429,13 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
             sole_obligor_label = by_fact[FACT_PREFIX + "no-one-else-owes-it"]["responseLabel"].lower()
             self.assertIn("joint-filing spouse", sole_obligor_label)
             self.assertIn("owes this loan", sole_obligor_label)
-            self.assertTrue(any(row["factType"] == FACT_PREFIX + "box9-number-of-properties"
-                                for row in account["declaredDefaults"]))
+            self.assertTrue(any(node["symbol"] == FACT_PREFIX + "box9-number-of-properties"
+                                and node["level"] == "standing_default"
+                                for node in presentation["assumptionTree"]["nodes"].values()))
             self.assertFalse(any(row["factType"] == FACT_PREFIX + "box9-number-of-properties"
                                  for row in account["personAnswers"]))
-            self.assertTrue(all(row["origin"]["kind"] == "recorded" for row in account["personAnswers"]))
             self.assertEqual(saved["savedCalculationState"], "current-explanation")
             self.assertEqual(_dispositions(report)[AMOUNT_RULE]["disposition"], "published")
-            basis_said = json.dumps(account.get("basis", {}).get("said", []), sort_keys=True).lower()
-            self.assertIn("report-local answers", basis_said)
-            self.assertNotIn("you own and live", basis_said)
             status_finding = next(row["payload"]["finding"] for row in log.read().acts
                                   if row.get("kind") == "assertion" and isinstance(row.get("payload"), dict)
                                   and isinstance(row["payload"].get("finding"), dict)
@@ -503,40 +498,6 @@ class F1098ProductionReviewRepairTests(unittest.TestCase):
                 self.assertEqual(state[question]["state"], "absent")
                 self.assertIsNone(state[question]["answer"])
             self.assertEqual(state["paid-the-interest"]["answer"], "yes")
-
-    def test_v2_answer_metadata_refuses_a_bundle_missing_a_selected_answer_type(self) -> None:
-        """Answer labels come only from the selected v2 type; a missing one refuses, never falls back."""
-        with TemporaryDirectory(prefix="f1098-repair-versioned-labels-") as directory:
-            root = Path(directory)
-            registry, log, _ = _new_account(root)
-            _, _, _, outcome = _run_and_reload(root, registry, log, "metadata-version-order")
-            publications = outcome.publications or ()
-            reason_finding = next(pub.finding for pub in publications
-                                  if str(pub.finding.get("symbol", "")).startswith(REASON_SYMBOL + "|"))
-            publications_by_id = {pub.finding["id"]: pub.finding for pub in publications
-                                  if isinstance(pub.finding.get("id"), str)}
-            state = project(log.read().acts, registry)
-            fact_map = facts_of(state.fact_state)
-        v2 = _read(CONTENT / "f1098-circumstances.bundle.v2.json")
-        rule = _read(core_v1.content_path("tax.us.2025.rule.f1098-residence-interest-reason.json"))
-        without_paid_v2 = copy.deepcopy(v2)
-        without_paid_v2["fact_types"] = [item for item in v2["fact_types"]
-                                         if item["id"] != FACT_PREFIX + "paid-the-interest"]
-        # The current package's members resolve the support chain; only the
-        # selected v2 bundle loses its paid-the-interest type.
-        corpus, _ = load_corpus(CONTENT)
-        members = [corpus[member["id"], member["version"]] for member in reference_outputs.current_package()["members"]]
-        swapped = [without_paid_v2 if (member.get("id"), member.get("version")) == (v2["id"], v2["version"]) else member
-                   for member in members]
-        self.assertIn(without_paid_v2, swapped)
-        args: dict[str, Any] = {
-            "publications_by_id": publications_by_id, "state": state, "fact_map": fact_map, "reason_rule": rule,
-        }
-        answers = _mortgage_basis_answers(reason_finding, resolved_members=members, **args)
-        paid = next(item for item in answers["personAnswers"] if item["factType"] == FACT_PREFIX + "paid-the-interest")
-        self.assertEqual(paid["response"], "yes")
-        with self.assertRaisesRegex(PresentationModelError, r"paid-the-interest@v2 is not uniquely resolved"):
-            _mortgage_basis_answers(reason_finding, resolved_members=swapped, **args)
 
     @pytest.mark.live(reason="review and repair coordinator, about 2.1s")
     def test_v2_single_answer_adopts_selected_questions_and_conflicting_save_is_atomic(self) -> None:
