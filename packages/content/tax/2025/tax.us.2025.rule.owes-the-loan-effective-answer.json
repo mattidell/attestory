@@ -1,22 +1,58 @@
 {
   "blocked": {
-    "code": "DEPENDENCY_INVALID",
+    "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "direction": "joined_contains_subject",
   "id": "tax.us.2025.rule.owes-the-loan-effective-answer",
-  "joined": {
-    "id": "tax.us.2025.f1098.borrowing-inclusion",
-    "version": "v1"
+  "layered": {
+    "children": [
+      {
+        "description": "Statement-level answer that you or your joint-filing spouse owe this loan.",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.owes-the-loan",
+          "version": "v2"
+        },
+        "fails": [
+          "no",
+          "cannot-tell"
+        ],
+        "qualifies": [
+          "yes"
+        ]
+      }
+    ],
+    "combine": "same",
+    "left_with_person": [
+      "Confirm that you or your joint-filing spouse are legally obligated on the mortgage note (Pub. 936, Home Mortgage Interest Deduction)."
+    ],
+    "node": {
+      "description": "You or your joint-filing spouse are legally liable for this mortgage borrowing.",
+      "fact_type": {
+        "id": "tax.us.2025.mortgage.shared-owes-the-loan",
+        "version": "v1"
+      },
+      "fails": [
+        "no",
+        "cannot-tell"
+      ],
+      "qualifies": [
+        "yes"
+      ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "mortgage-interest",
+      "value": "yes"
+    }
   },
-  "notes": "Effective owes-the-loan value is selected only on the exact affirmed report link; local/shared disagreement blocks.",
+  "notes": "Effective owes-the-loan value for one affirmed report link: shared borrowing answer (shortcut), statement-local answer (child), or standing default under mortgage-interest; local/shared disagreement blocks LAYER_CONFLICT.",
   "pins": [],
   "publishes": "tax.us.2025.f1098.effective-owes-the-loan",
-  "requires": [
-    "tax.us.2025.f1098.local-owes-the-loan-count",
-    "tax.us.2025.mortgage.shared-owes-the-loan-count"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -27,297 +63,6 @@
   "subject": {
     "id": "tax.us.2025.f1098.borrowing-inclusion",
     "version": "v1"
-  },
-  "value": {
-    "else": {
-      "else": {
-        "code": "DEPENDENCY_ABSENT",
-        "op": "block"
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "else": {
-            "else": {
-              "code": "DEPENDENCY_ABSENT",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-owes-the-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              }
-            }
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-owes-the-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "no"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-owes-the-loan",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "when": {
-          "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
-        }
-      },
-      "when": {
-        "cmp": "gt",
-        "left": {
-          "name": "tax.us.2025.mortgage.shared-owes-the-loan-count",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": 0
-      }
-    },
-    "op": "choose",
-    "then": {
-      "else": {
-        "else": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-owes-the-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            },
-            "op": "choose",
-            "then": {
-              "else": {
-                "code": "DEPENDENCY_INVALID",
-                "op": "block"
-              },
-              "op": "choose",
-              "then": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.effective-owes-the-loan",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              },
-              "when": {
-                "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-                "op": "collect_categorical_all_equal",
-                "value": {
-                  "fact_type": {
-                    "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "cannot-tell"
-                }
-              }
-            },
-            "when": {
-              "cmp": "gt",
-              "left": {
-                "name": "tax.us.2025.mortgage.shared-owes-the-loan-count",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            }
-          },
-          "when": {
-            "name": "tax.us.2025.f1098.owes-the-loan",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.owes-the-loan",
-                "version": "v2"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-owes-the-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "code": "DEPENDENCY_INVALID",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-owes-the-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "no"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "no"
-              }
-            }
-          },
-          "when": {
-            "cmp": "gt",
-            "left": {
-              "name": "tax.us.2025.mortgage.shared-owes-the-loan-count",
-              "op": "ref"
-            },
-            "op": "compare",
-            "right": 0
-          }
-        },
-        "when": {
-          "name": "tax.us.2025.f1098.owes-the-loan",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.owes-the-loan",
-              "version": "v2"
-            },
-            "op": "category_literal",
-            "value": "no"
-          }
-        }
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-owes-the-loan",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-owes-the-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        },
-        "when": {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.mortgage.shared-owes-the-loan-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        }
-      },
-      "when": {
-        "name": "tax.us.2025.f1098.owes-the-loan",
-        "op": "collect_categorical_all_equal",
-        "value": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.owes-the-loan",
-            "version": "v2"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      }
-    },
-    "when": {
-      "cmp": "gt",
-      "left": {
-        "name": "tax.us.2025.f1098.local-owes-the-loan-count",
-        "op": "ref"
-      },
-      "op": "compare",
-      "right": 0
-    }
   },
   "version": "v1",
   "when": true

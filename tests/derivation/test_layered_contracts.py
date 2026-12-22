@@ -119,7 +119,7 @@ def _default(value: str = "yes", scope: str = "demo-topic") -> dict[str, Any]:
     return {"posture": _pin(POSTURE), "scope": scope, "value": value}
 
 
-def _node(fact_id: str, qualifies: list[str], fails: list[str]) -> dict[str, Any]:
+def _node(fact_id: str, qualifies: list[Any], fails: list[Any]) -> dict[str, Any]:
     return {"fact_type": _pin(fact_id), "qualifies": qualifies, "fails": fails, "description": f"Demo node {fact_id}."}
 
 
@@ -245,6 +245,32 @@ def test_no_standing_default_admits_tier_one_nodes() -> None:
             rule["layered"]["node"] = _node(node, ["yes"], ["no"])
 
         assert _mutated(RULE_CHILDLESS, change) == [], node
+
+
+def _boolean_scope(qualifies: Any = True, child: Any = False, default: Any = True) -> list[tuple[str, str, str]]:
+    """A boolean node whose one child fails it when true, and is assumed false."""
+    fact = _fact_type(CHILDLESS, {"type": "boolean"})
+    local = _fact_type(SOURCE, {"type": "boolean"})
+    rules = _rules()
+    rules[RULE_CHILDLESS]["layered"].update(
+        node=_node(CHILDLESS, [qualifies], [False]),
+        children=[_child(SOURCE, [child], [True])],
+        standing_default={**_default(), "value": default},
+    )
+    rules = {RULE_CHILDLESS: rules[RULE_CHILDLESS]}
+    return _validate(rules, [fact if row["id"] == CHILDLESS else local if row["id"] == SOURCE else row
+                             for row in _fact_types()])
+
+
+def test_a_boolean_node_and_child_validate() -> None:
+    assert _boolean_scope() == []
+
+
+def test_a_boolean_is_not_the_integer_it_equals() -> None:
+    assert _codes(_boolean_scope(child=0)) == [
+        (RULE_CHILDLESS, "LAYERED_STANDING_DEFAULT_REFUSED"), (RULE_CHILDLESS, "LAYERED_VALUE_OUTSIDE_DOMAIN"),
+    ]
+    assert _codes(_boolean_scope(default=False)) == [(RULE_CHILDLESS, "LAYERED_STANDING_DEFAULT_VALUE")]
 
 
 # -- package validation: negatives, one code each --------------------------------

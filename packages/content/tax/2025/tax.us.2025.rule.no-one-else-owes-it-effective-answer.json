@@ -1,22 +1,58 @@
 {
   "blocked": {
-    "code": "DEPENDENCY_INVALID",
+    "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "direction": "joined_contains_subject",
   "id": "tax.us.2025.rule.no-one-else-owes-it-effective-answer",
-  "joined": {
-    "id": "tax.us.2025.f1098.borrowing-inclusion",
-    "version": "v1"
+  "layered": {
+    "children": [
+      {
+        "description": "Statement-level answer that no one outside your filing unit owes this loan.",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.no-one-else-owes-it",
+          "version": "v2"
+        },
+        "fails": [
+          "no",
+          "cannot-tell"
+        ],
+        "qualifies": [
+          "yes"
+        ]
+      }
+    ],
+    "combine": "same",
+    "left_with_person": [
+      "Confirm whether any person outside your filing unit co-signed or shares legal liability on the mortgage (Pub. 936)."
+    ],
+    "node": {
+      "description": "No one outside your filing unit is a co-obligor on this mortgage borrowing.",
+      "fact_type": {
+        "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
+        "version": "v1"
+      },
+      "fails": [
+        "no",
+        "cannot-tell"
+      ],
+      "qualifies": [
+        "yes"
+      ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "mortgage-interest",
+      "value": "yes"
+    }
   },
-  "notes": "Effective no-one-else-owes-it value is selected only on the exact affirmed report link; local/shared disagreement blocks.",
+  "notes": "Effective no-one-else-owes-it value for one affirmed report link: shared borrowing answer (shortcut), statement-local answer (child), or standing default under mortgage-interest; local/shared disagreement blocks LAYER_CONFLICT.",
   "pins": [],
   "publishes": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-  "requires": [
-    "tax.us.2025.f1098.local-no-one-else-owes-it-count",
-    "tax.us.2025.mortgage.shared-no-one-else-owes-it-count"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -27,297 +63,6 @@
   "subject": {
     "id": "tax.us.2025.f1098.borrowing-inclusion",
     "version": "v1"
-  },
-  "value": {
-    "else": {
-      "else": {
-        "code": "DEPENDENCY_ABSENT",
-        "op": "block"
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "else": {
-            "else": {
-              "code": "DEPENDENCY_ABSENT",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              }
-            }
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "no"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "when": {
-          "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
-        }
-      },
-      "when": {
-        "cmp": "gt",
-        "left": {
-          "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it-count",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": 0
-      }
-    },
-    "op": "choose",
-    "then": {
-      "else": {
-        "else": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            },
-            "op": "choose",
-            "then": {
-              "else": {
-                "code": "DEPENDENCY_INVALID",
-                "op": "block"
-              },
-              "op": "choose",
-              "then": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              },
-              "when": {
-                "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                "op": "collect_categorical_all_equal",
-                "value": {
-                  "fact_type": {
-                    "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "cannot-tell"
-                }
-              }
-            },
-            "when": {
-              "cmp": "gt",
-              "left": {
-                "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it-count",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            }
-          },
-          "when": {
-            "name": "tax.us.2025.f1098.no-one-else-owes-it",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.no-one-else-owes-it",
-                "version": "v2"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "code": "DEPENDENCY_INVALID",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "no"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "no"
-              }
-            }
-          },
-          "when": {
-            "cmp": "gt",
-            "left": {
-              "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it-count",
-              "op": "ref"
-            },
-            "op": "compare",
-            "right": 0
-          }
-        },
-        "when": {
-          "name": "tax.us.2025.f1098.no-one-else-owes-it",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.no-one-else-owes-it",
-              "version": "v2"
-            },
-            "op": "category_literal",
-            "value": "no"
-          }
-        }
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-no-one-else-owes-it",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        },
-        "when": {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        }
-      },
-      "when": {
-        "name": "tax.us.2025.f1098.no-one-else-owes-it",
-        "op": "collect_categorical_all_equal",
-        "value": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.no-one-else-owes-it",
-            "version": "v2"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      }
-    },
-    "when": {
-      "cmp": "gt",
-      "left": {
-        "name": "tax.us.2025.f1098.local-no-one-else-owes-it-count",
-        "op": "ref"
-      },
-      "op": "compare",
-      "right": 0
-    }
   },
   "version": "v1",
   "when": true

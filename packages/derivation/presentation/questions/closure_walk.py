@@ -312,6 +312,19 @@ class _ClosureWalk:
             return True
         return False
 
+    def settled_by_node(self, current: Mapping[str, Any], key: str) -> bool:
+        """An absent layered child whose own rule did not apply asks nothing: the node's question settles it."""
+        resolution = current.get("resolution")
+        if current.get("code") != "DEPENDENCY_ABSENT" or not isinstance(resolution, Mapping):
+            return False
+        node = resolution.get("node")
+        rows = self.by_symbol.get(key, ())
+        return (
+            key != node and node in self.input_questions and node in (current.get("missing") or ())
+            and any(item.get("source") == key for item in resolution.get("items") or ())
+            and bool(rows) and all(row.get("disposition") == "inapplicable" for row in rows)
+        )
+
     def reach_mixed(self, current: Mapping[str, Any], seen: frozenset[str]) -> bool:
         missing = current.get("missing")
         if not isinstance(missing, list) or not missing:
@@ -350,6 +363,8 @@ class _ClosureWalk:
             if subject_blocks is None and self.record_input_fact(key, bound, current):
                 continue
             if current.get("code") != "SOURCE_SET_UNCLOSED" and self.follow_member(current, key, seen):
+                continue
+            if self.settled_by_node(current, key):
                 continue
             # The later arm of a blocked count is recorded on this same
             # SOURCE_SET_UNCLOSED row. When that ref is not itself a question,
@@ -392,6 +407,8 @@ class _ClosureWalk:
                         and self.record_input_fact(key, bound, current)):
                     continue
                 if current.get("code") != "SOURCE_SET_UNCLOSED" and self.follow_member(current, key, seen):
+                    continue
+                if self.settled_by_node(current, key):
                     continue
                 return False
             if not all(self.walk_plain(r, seen | {key}) for r in blocked):

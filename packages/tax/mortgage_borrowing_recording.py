@@ -8,7 +8,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import math
-from typing import Any, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 from packages.kernel.act_log import ActLog, LogContents
 from packages.kernel.contribution import apply_contribution_batch
@@ -17,6 +17,9 @@ from packages.kernel.facts import fact_id_for, facts_of
 from packages.kernel.findings import apply_act, project
 from packages.tax._projection import advance_projection, project_or_reuse, projection_scope
 from packages.tax.loader import load_mortgage_borrowing_bundle
+
+if TYPE_CHECKING:
+    from packages.tax.answer_supersession import SupersessionStep
 
 BUNDLE_ID = "tax.us.2025.mortgage-borrowing"
 BUNDLE_VERSION = "v1"
@@ -392,13 +395,14 @@ def record_mortgage_borrowing_claim_durably(
     submission_id: str, evidence_id: str, actor: str, at: str,
     statement_keys: dict[str, str] | None = None, peer_statement_keys: dict[str, str] | None = None,
     comparison_support: Mapping[str, Any] | None = None, expected_revision: int | None = None,
+    supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     """Record one explicit recognition, exact link, ceiling, other-debt, or shared answer."""
     return _save_claim(log, registry, claim=claim, borrowing_ref=borrowing_ref, value=value,
                        submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
                        statement_keys=statement_keys, expected_revision=expected_revision,
                        predecessor=None, peer_statement_keys=peer_statement_keys,
-                       comparison_support=comparison_support)
+                       comparison_support=comparison_support, supersede=supersede)
 
 
 def correct_mortgage_borrowing_claim_durably(
@@ -406,13 +410,14 @@ def correct_mortgage_borrowing_claim_durably(
     value: str | float | int, submission_id: str, evidence_id: str, actor: str, at: str,
     statement_keys: dict[str, str] | None = None, peer_statement_keys: dict[str, str] | None = None,
     comparison_support: Mapping[str, Any] | None = None, expected_revision: int | None = None,
+    supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     """Replace exactly one current claim of the named borrowing and scope."""
     return _save_claim(log, registry, claim=claim, borrowing_ref=borrowing_ref, value=value,
                        submission_id=submission_id, evidence_id=evidence_id, actor=actor, at=at,
                        statement_keys=statement_keys, expected_revision=expected_revision,
                        predecessor=finding_id, peer_statement_keys=peer_statement_keys,
-                       comparison_support=comparison_support)
+                       comparison_support=comparison_support, supersede=supersede)
 
 
 def withdraw_mortgage_borrowing_claim_durably(
@@ -474,6 +479,7 @@ def _save_claim(
     statement_keys: dict[str, str] | None, expected_revision: int | None,
     predecessor: str | None, peer_statement_keys: dict[str, str] | None = None,
     comparison_support: Mapping[str, Any] | None = None,
+    supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     if not all(isinstance(item, str) and item.strip() for item in (submission_id, evidence_id, actor, at)):
         raise MortgageBorrowingRecordingRefused("submission, evidence, actor, and time are required")
@@ -579,6 +585,8 @@ def _save_claim(
     if admission.terminal_record["phase"] != "completed":
         raise MortgageBorrowingRecordingRefused("mortgage claim contribution was not admitted")
     staged.extend((contribution_act, assertion_act))
+    if supersede is not None:
+        staged.extend(supersede(before.acts, staged[len(before.acts):]))
     revision = log.append_batch(staged[len(before.acts):], expected_revision=before.revision)
     recovered = log.read()
     return {"claim": claim, "fact_type": fact_type, "finding_id": finding_id, "evidence_id": evidence_id,

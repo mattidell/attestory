@@ -1482,7 +1482,7 @@
       "additionalProperties": false
     },
     "layered_node": {
-      "description": "The categorical fact type whose explicit answer is the shortcut, with the values that qualify and fail the node.",
+      "description": "The categorical or boolean fact type whose explicit answer is the shortcut, with the values that qualify and fail the node.",
       "type": "object",
       "properties": {
         "fact_type": {
@@ -1491,8 +1491,15 @@
         "qualifies": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           },
           "minItems": 1,
           "uniqueItems": true
@@ -1500,8 +1507,15 @@
         "fails": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           },
           "uniqueItems": true
         },
@@ -1533,7 +1547,8 @@
               "items": {
                 "type": [
                   "string",
-                  "integer"
+                  "integer",
+                  "boolean"
                 ]
               },
               "uniqueItems": true,
@@ -1544,7 +1559,8 @@
               "items": {
                 "type": [
                   "string",
-                  "integer"
+                  "integer",
+                  "boolean"
                 ]
               },
               "uniqueItems": true
@@ -1575,7 +1591,8 @@
               "items": {
                 "type": [
                   "string",
-                  "integer"
+                  "integer",
+                  "boolean"
                 ]
               },
               "uniqueItems": true,
@@ -1586,7 +1603,8 @@
               "items": {
                 "type": [
                   "string",
-                  "integer"
+                  "integer",
+                  "boolean"
                 ]
               },
               "uniqueItems": true
@@ -1619,8 +1637,15 @@
           "minLength": 1
         },
         "value": {
-          "type": "string",
-          "minLength": 1
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "boolean"
+            }
+          ]
         }
       },
       "required": [

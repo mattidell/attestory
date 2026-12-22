@@ -1,22 +1,58 @@
 {
   "blocked": {
-    "code": "DEPENDENCY_INVALID",
+    "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "direction": "joined_contains_subject",
   "id": "tax.us.2025.rule.this-is-the-original-loan-effective-answer",
-  "joined": {
-    "id": "tax.us.2025.f1098.borrowing-inclusion",
-    "version": "v1"
+  "layered": {
+    "children": [
+      {
+        "description": "Statement-level answer that this is the original loan rather than a refinance.",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.this-is-the-original-loan",
+          "version": "v2"
+        },
+        "fails": [
+          "no",
+          "cannot-tell"
+        ],
+        "qualifies": [
+          "yes"
+        ]
+      }
+    ],
+    "combine": "same",
+    "left_with_person": [
+      "Confirm whether this loan is a refinance; refinanced debt requires tracing the prior loan balance (Pub. 936)."
+    ],
+    "node": {
+      "description": "This borrowing is the original home loan rather than a refinance.",
+      "fact_type": {
+        "id": "tax.us.2025.mortgage.shared-original-loan",
+        "version": "v1"
+      },
+      "fails": [
+        "no",
+        "cannot-tell"
+      ],
+      "qualifies": [
+        "yes"
+      ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "mortgage-interest",
+      "value": "yes"
+    }
   },
-  "notes": "Effective this-is-the-original-loan value is selected only on the exact affirmed report link; local/shared disagreement blocks.",
+  "notes": "Effective this-is-the-original-loan value for one affirmed report link: shared borrowing answer (shortcut), statement-local answer (child), or standing default under mortgage-interest; local/shared disagreement blocks LAYER_CONFLICT.",
   "pins": [],
   "publishes": "tax.us.2025.f1098.effective-original-loan",
-  "requires": [
-    "tax.us.2025.f1098.local-this-is-the-original-loan-count",
-    "tax.us.2025.mortgage.shared-this-is-the-original-loan-count"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -27,297 +63,6 @@
   "subject": {
     "id": "tax.us.2025.f1098.borrowing-inclusion",
     "version": "v1"
-  },
-  "value": {
-    "else": {
-      "else": {
-        "code": "DEPENDENCY_ABSENT",
-        "op": "block"
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "else": {
-            "else": {
-              "code": "DEPENDENCY_ABSENT",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-original-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-original-loan",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-original-loan",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              }
-            }
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-original-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-original-loan",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-original-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "no"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-original-loan",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "when": {
-          "name": "tax.us.2025.mortgage.shared-original-loan",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.mortgage.shared-original-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          }
-        }
-      },
-      "when": {
-        "cmp": "gt",
-        "left": {
-          "name": "tax.us.2025.mortgage.shared-this-is-the-original-loan-count",
-          "op": "ref"
-        },
-        "op": "compare",
-        "right": 0
-      }
-    },
-    "op": "choose",
-    "then": {
-      "else": {
-        "else": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-original-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            },
-            "op": "choose",
-            "then": {
-              "else": {
-                "code": "DEPENDENCY_INVALID",
-                "op": "block"
-              },
-              "op": "choose",
-              "then": {
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.effective-original-loan",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "cannot-tell"
-              },
-              "when": {
-                "name": "tax.us.2025.mortgage.shared-original-loan",
-                "op": "collect_categorical_all_equal",
-                "value": {
-                  "fact_type": {
-                    "id": "tax.us.2025.mortgage.shared-original-loan",
-                    "version": "v1"
-                  },
-                  "op": "category_literal",
-                  "value": "cannot-tell"
-                }
-              }
-            },
-            "when": {
-              "cmp": "gt",
-              "left": {
-                "name": "tax.us.2025.mortgage.shared-this-is-the-original-loan-count",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            }
-          },
-          "when": {
-            "name": "tax.us.2025.f1098.this-is-the-original-loan",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.this-is-the-original-loan",
-                "version": "v2"
-              },
-              "op": "category_literal",
-              "value": "cannot-tell"
-            }
-          }
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-original-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "no"
-          },
-          "op": "choose",
-          "then": {
-            "else": {
-              "code": "DEPENDENCY_INVALID",
-              "op": "block"
-            },
-            "op": "choose",
-            "then": {
-              "fact_type": {
-                "id": "tax.us.2025.f1098.effective-original-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "no"
-            },
-            "when": {
-              "name": "tax.us.2025.mortgage.shared-original-loan",
-              "op": "collect_categorical_all_equal",
-              "value": {
-                "fact_type": {
-                  "id": "tax.us.2025.mortgage.shared-original-loan",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "no"
-              }
-            }
-          },
-          "when": {
-            "cmp": "gt",
-            "left": {
-              "name": "tax.us.2025.mortgage.shared-this-is-the-original-loan-count",
-              "op": "ref"
-            },
-            "op": "compare",
-            "right": 0
-          }
-        },
-        "when": {
-          "name": "tax.us.2025.f1098.this-is-the-original-loan",
-          "op": "collect_categorical_all_equal",
-          "value": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.this-is-the-original-loan",
-              "version": "v2"
-            },
-            "op": "category_literal",
-            "value": "no"
-          }
-        }
-      },
-      "op": "choose",
-      "then": {
-        "else": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.effective-original-loan",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        },
-        "op": "choose",
-        "then": {
-          "else": {
-            "code": "DEPENDENCY_INVALID",
-            "op": "block"
-          },
-          "op": "choose",
-          "then": {
-            "fact_type": {
-              "id": "tax.us.2025.f1098.effective-original-loan",
-              "version": "v1"
-            },
-            "op": "category_literal",
-            "value": "yes"
-          },
-          "when": {
-            "name": "tax.us.2025.mortgage.shared-original-loan",
-            "op": "collect_categorical_all_equal",
-            "value": {
-              "fact_type": {
-                "id": "tax.us.2025.mortgage.shared-original-loan",
-                "version": "v1"
-              },
-              "op": "category_literal",
-              "value": "yes"
-            }
-          }
-        },
-        "when": {
-          "cmp": "gt",
-          "left": {
-            "name": "tax.us.2025.mortgage.shared-this-is-the-original-loan-count",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 0
-        }
-      },
-      "when": {
-        "name": "tax.us.2025.f1098.this-is-the-original-loan",
-        "op": "collect_categorical_all_equal",
-        "value": {
-          "fact_type": {
-            "id": "tax.us.2025.f1098.this-is-the-original-loan",
-            "version": "v2"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      }
-    },
-    "when": {
-      "cmp": "gt",
-      "left": {
-        "name": "tax.us.2025.f1098.local-this-is-the-original-loan-count",
-        "op": "ref"
-      },
-      "op": "compare",
-      "right": 0
-    }
   },
   "version": "v1",
   "when": true

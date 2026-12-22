@@ -315,8 +315,9 @@ def test_other_dependent_marked_row_with_roster_open_asks_completeness_only() ->
 def test_form1098_contradiction_blocks_again() -> None:
     new = run("m1-stmt-contradict")
     assert len(new["blocked"]) == 19 and LINE_12E not in new["values"]
-    assert new["rows"]["form1040-line12e"] == ("blocked", "F1098_SCOPE_CONTRADICTION")
-    # Decision 10: the restored block shows the generic text, not a question.
+    assert new["rows"]["f1098-scope.mortgage-statement-effective"] == ("blocked", "LAYER_CONFLICT")
+    assert new["rows"]["form1040-line12e"] == ("blocked", "DEPENDENCY_ABSENT")
+    # Decision 10: the conflict block shows the generic text, not a question.
     assert not _asks(new, "12e", Q_1098) and not _asks(new, "12e", C_1098)
     # With the family open the closure is what is asked.
     assert _asks(run("m1-stmt-open-contradict"), "12e", C_1098)
@@ -362,13 +363,16 @@ def test_provenance_of_each_effective_answer() -> None:
     assert _pins(marked["ctc.other-dependent-effective"], "input") == {
         marked["odc.other-dependent-marked-rows"]["id"]
     }
-    statement = run("m1-stmt-silent")["findings"]["f1098-scope.mortgage-statement-effective"]
+    stmt_findings = run("m1-stmt-silent")["findings"]
+    statement = stmt_findings["f1098-scope.mortgage-statement-effective"]
+    recorded = stmt_findings["f1098-scope.statement-recorded"]
     acts = _complete(CASES["m1-stmt-silent"]())
     member_ids = _recorded_ids(acts, P + "f1098.box1-mortgage-interest")
     closure_ids = _recorded_ids(acts, CLOSURE["f1098"])
     assert len(member_ids) == len(closure_ids) == 1
-    assert _pins(statement, "input") == member_ids | closure_ids
-    assert P + "f1098" in _pins(statement, "package")
+    assert _pins(recorded, "input") == member_ids | closure_ids
+    assert _pins(statement, "input") == {recorded["id"]}
+    assert P + "f1098" in _pins(recorded, "package")
 
 
 BOX_TYPES = {

@@ -228,11 +228,11 @@ def layered_values(layered: Layered) -> frozenset[str]:
     """Every string a layered block can publish: the node's values, the
     default's and, for ``same``, the child's. The other combiners only test
     a child's values."""
-    found: set[str] = {*layered.qualifies, *layered.fails}
+    found: set[str] = {value for value in (*layered.qualifies, *layered.fails) if isinstance(value, str)}
     if layered.combine == "same":
         for child in layered.children:
             found.update(value for value in (*child.qualifies, *child.fails) if isinstance(value, str))
-    if layered.standing_default is not None:
+    if layered.standing_default is not None and isinstance(layered.standing_default.value, str):
         found.add(layered.standing_default.value)
     return frozenset(found)
 

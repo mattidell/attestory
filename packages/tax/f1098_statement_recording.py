@@ -290,7 +290,7 @@ def _commit(log: ActLog, registry: Any, before: LogContents, staged: list[dict[s
 def correct_f1098_statement_answer_durably(
     log: ActLog, registry: Any, *, statement_keys: dict[str, str], question: str, answer: str,
     predecessor_finding_id: str, submission_id: str, evidence_id: str, actor: str, at: str,
-    expected_revision: int,
+    expected_revision: int, supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     """Replace one exact current answer with new evidence on the same fact identity."""
     _require_provenance(submission_id, actor, at)
@@ -322,6 +322,8 @@ def correct_f1098_statement_answer_durably(
                   evidence_id=evidence_id, contribution_id=contribution_id, finding_id=finding_id,
                   target_finding_id=predecessor_finding_id, claim_id=submission_id, suffix=suffix,
                   base_state=state)
+    if supersede is not None:
+        staged.extend(supersede(before.acts, staged[len(before.acts):]))
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
                    finding_ids=[finding_id], expected_revision=expected_revision,
                    before_state=before_state)
@@ -330,7 +332,7 @@ def correct_f1098_statement_answer_durably(
 def answer_f1098_statement_answer_durably(
     log: ActLog, registry: Any, *, statement_keys: dict[str, str], question: str, answer: str,
     submission_id: str, evidence_id: str, actor: str, at: str, expected_revision: int,
-    bundle_version: str | None = None,
+    bundle_version: str | None = None, supersede: SupersessionStep | None = None,
 ) -> dict[str, Any]:
     """Record one absent ordinary or timing answer as a new finding."""
     _require_provenance(submission_id, actor, at)
@@ -359,6 +361,8 @@ def answer_f1098_statement_answer_durably(
     _, _ = _stage_answer(staged, registry, keys=statement_keys, question=question, answer=answer, actor=actor, at=at,
                          evidence_id=evidence_id, contribution_id=contribution_id, finding_id=finding_id,
                          target_finding_id=None, claim_id=submission_id, suffix=suffix, base_state=state)
+    if supersede is not None:
+        staged.extend(supersede(before.acts, staged[len(before.acts):]))
     return _commit(log, registry, before, staged, actor=actor, at=at, suffix=suffix,
                    finding_ids=[finding_id], expected_revision=expected_revision,
                    before_state=before_state)

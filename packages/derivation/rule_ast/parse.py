@@ -39,6 +39,7 @@ from packages.derivation.rule_ast.nodes import (
     Expr,
     Layered,
     LayeredChild,
+    LayeredNodeValue,
     LayeredValue,
     LinkCountExpr,
     LinkCoverageExpr,
@@ -469,10 +470,24 @@ def _layered_values(raw: Mapping[str, Any], key: str, label: str) -> tuple[Layer
     for value in values:
         if isinstance(value, float) and value.is_integer():
             value = int(value)  # the schema's "integer" admits 2.0
-        if isinstance(value, bool) or not isinstance(value, str | int):
-            raise RuleAstError(f"layered {label}: {key!r} must hold strings or integers")
+        if not isinstance(value, str | int | bool):
+            raise RuleAstError(f"layered {label}: {key!r} must hold strings, integers, or booleans")
         parsed.append(value)
     return tuple(parsed)
+
+
+def _layered_node_values(raw: Mapping[str, Any], key: str, label: str) -> tuple[LayeredNodeValue, ...]:
+    values = _layered_values(raw, key, label)
+    if not all(isinstance(item, str | bool) for item in values):
+        raise RuleAstError(f"layered {label}: {key!r} must be a list of strings or booleans")
+    return tuple(item for item in values if isinstance(item, str | bool))
+
+
+def _layered_node_value(raw: Mapping[str, Any], key: str, label: str) -> LayeredNodeValue:
+    value = raw.get(key)
+    if not isinstance(value, str | bool):
+        raise RuleAstError(f"layered {label}: {key!r} must be a string or boolean")
+    return value
 
 
 def _layered_strings(raw: Mapping[str, Any], key: str, label: str) -> tuple[str, ...]:
@@ -523,12 +538,12 @@ def _parse_layered(raw: object) -> Layered:
         standing_default = StandingDefault(
             posture=_pin_of(default_raw.get("posture"), "layered standing_default: 'posture'"),
             scope=_layered_text(default_raw, "scope", "standing_default"),
-            value=_layered_text(default_raw, "value", "standing_default"),
+            value=_layered_node_value(default_raw, "value", "standing_default"),
         )
     return Layered(
         node=_pin_of(node.get("fact_type"), "layered node: 'fact_type'"),
-        qualifies=_layered_strings(node, "qualifies", "node"),
-        fails=_layered_strings(node, "fails", "node"),
+        qualifies=_layered_node_values(node, "qualifies", "node"),
+        fails=_layered_node_values(node, "fails", "node"),
         description=_layered_text(node, "description", "node"),
         children=tuple(_parse_layered_child(child, index) for index, child in enumerate(children)),
         combine=_layered_text(raw, "combine", "block"),

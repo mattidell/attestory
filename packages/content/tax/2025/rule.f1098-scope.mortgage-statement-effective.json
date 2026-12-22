@@ -1,91 +1,60 @@
 {
-  "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
-  "version": "v1",
-  "scope": {
-    "tax_year": 2025,
-    "jurisdiction": "US-federal",
-    "family": "individual-income-tax"
-  },
-  "role": "computation",
-  "requires": [],
-  "pins": [],
-  "when": true,
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": []
   },
   "citations": [],
-  "publishes": "tax.us.2025.f1098-scope.mortgage-statement-effective",
-  "notes": "The Form 1098 answer as the consumers read it. When the filer's answer is current it is the answer and nothing of the record is read, so line 12e's contradiction check sees it. Otherwise a closed Form 1098 family with a box 1 member proves a statement was received (false); a closed empty family names the answer and the question is asked, and an open family asks only its completeness. Never derives an absence.",
-  "selection": {
-    "mode": "exclusive_presence",
-    "conflict": "refuse",
-    "paths": [
+  "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
+  "layered": {
+    "children": [
       {
-        "id": "answered",
-        "activity": {
-          "kind": "source_nonempty",
-          "member_fact_types": [
-            {
-              "id": "tax.us.2025.f1098-scope.no-mortgage-statement",
-              "version": "v1"
-            }
-          ]
-        },
-        "reads_subject_results": [],
-        "requires": [
-          "tax.us.2025.f1098-scope.no-mortgage-statement"
+        "description": "Whether a Form 1098 mortgage interest statement is recorded.",
+        "fails": [
+          true
         ],
-        "pins": [
-          {
-            "id": "tax.us.2025.f1098-scope.no-mortgage-statement",
-            "origin": "assertion",
-            "role": "input",
-            "version": "v1"
-          }
+        "qualifies": [
+          false
         ],
-        "when": true,
-        "value": {
-          "op": "ref",
-          "name": "tax.us.2025.f1098-scope.no-mortgage-statement"
-        }
+        "symbol": "tax.us.2025.f1098-scope.statement-recorded"
       }
     ],
-    "default": {
-      "id": "neither",
-      "reads_subject_results": [],
-      "requires": [],
-      "pins": [],
-      "when": true,
-      "value": {
-        "op": "choose",
-        "when": {
-          "op": "compare",
-          "cmp": "gt",
-          "left": {
-            "op": "count",
-            "name": "tax.us.2025.f1098.box1-mortgage-interest",
-            "source_set": "tax.us.2025.f1098"
-          },
-          "right": 0
-        },
-        "then": false,
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_ABSENT",
-          "missing": [
-            "tax.us.2025.f1098-scope.no-mortgage-statement"
-          ]
-        }
-      }
-    },
-    "refusal": {
-      "code": "DEPENDENCY_INVALID",
-      "missing": [
-        "tax.us.2025.rule.f1098-scope.mortgage-statement-effective.conflict"
+    "combine": "all",
+    "left_with_person": [
+      "Confirm whether you received any Form 1098 mortgage interest statement for 2025."
+    ],
+    "node": {
+      "description": "No Form 1098 mortgage interest statement was received for 2025.",
+      "fact_type": {
+        "id": "tax.us.2025.f1098-scope.no-mortgage-statement",
+        "version": "v1"
+      },
+      "fails": [
+        false
       ],
-      "pins": []
+      "qualifies": [
+        true
+      ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "mortgage-interest",
+      "value": true
     }
-  }
+  },
+  "notes": "Layered Form 1098 scope answer: explicit no-mortgage-statement answer (shortcut), recorded Form 1098 statement proof (child), or standing default true under mortgage-interest when the Form 1098 family is closed and empty; explicit true against a recorded statement blocks LAYER_CONFLICT.",
+  "pins": [],
+  "publishes": "tax.us.2025.f1098-scope.mortgage-statement-effective",
+  "requires": [],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "version": "v1",
+  "when": true
 }
