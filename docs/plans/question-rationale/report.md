@@ -72,3 +72,20 @@ Changes to the candidate list above:
 - Candidates 3 to 11 and 13 are unaffected; check each against the rule before rewording.
 
 Owner follow-up: the rule states intent; builders often found the form awkward and departed from it, so exceptions exist and may be justified. The 26 questions above are candidates to look at, each needing its own reason, not violations to fix.
+
+## Addendum 2026-12-23: disposition of the 26 (§5a item 7)
+
+Every one of the 26 keeps its wording. No question was reworded or dropped. "Default" below means the standing default an unanswered question takes while ordinary defaults are on for its topic.
+
+| Questions | n | Disposition |
+|---|---|---|
+| Exception 1: `only-box2a-capital-gains`, `no-capital-losses`, `no-qof-deferral`, `no-boxes-2b-2c-2d` | 4 | Absence sentence, absorbed by a default. Asked only with the default off, or when a recorded fact withholds it. A recorded sale changes the first to "no". |
+| Schedule D boundary: `no-form8949-sources`, `no-other-form8949-adjustments`, `form8949-in-class`, `form8949-code-b-in-class` | 4 | Same. A recorded sale of the kind the first three exclude changes them to "no". `form8949-code-b-in-class` covers every kind of sale the return records, so its default is always "yes". |
+| `sch8812-line2b-no-form-2555-amounts`, `ctc-no-puerto-rico-or-4563-exclusion` | 2 | Same. Another topic's answer that Form 2555 or Form 4563 is filed withholds the default, and the question is asked. |
+| Direct foreign tax credit: `tax-type-creditable`, `legal-liability-and-paid`, `country-recognized-non-terrorism`, `holding-period-16-day-met`, `all-foreign-income-passive` | 5 | IRS eligibility tests, wording kept: a shorter form would change which test is answered. They take a default and the assumption tree states each test. |
+| Child and dependent tests: `ctc-child-citizen-or-resident`, `eic-child-joint-return`, `eic-child-ssn`, `odc-child-tin`, `odc-dependent-citizen-or-resident`, `odc-dependent-tin` | 6 | IRS eligibility tests, wording kept. No default: they are facts about one person on a roster. |
+| `eic-main-home-in-us`, `eic-taxpayer-valid-ssn`, `eic-spouse-valid-ssn` | 3 | IRS eligibility tests, wording kept. No default: residence and identity are the person's to state. |
+| `dtb-child-other-will-claim` | 1 | Wording kept. No default: it is a tie-breaker, and the sentence already says what to answer when unsure. |
+| `sli-scope-legally-obligated-for-interest` | 1 | Wording kept. No default: the obligation is what makes the interest the filer's to deduct. |
+
+So 15 of the 26 are no longer asked on an ordinary return with defaults on, and 11 stay asked where their topic applies. The affirmative-material rule still holds for new questions. These are its recorded exceptions.
