@@ -82,7 +82,7 @@ Branch names, the commit lock and commit conventions are in `docs/workflow.md`.
 
 ## Schemas
 
-Through Stage 2B, edit pre-1.0 `v1` schemas in place without a `v2` file
+Until 1.0, edit pre-1.0 `v1` schemas in place without a `v2` file
 or version dispatch. Keep changes additive (optional properties, enum values
 or `$defs`) unless the PR explains why. Replace only the edited file's line
 in `published.json` with its new `shasum -a 256` digest. Never delete entries.
