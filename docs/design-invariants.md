@@ -71,7 +71,7 @@ Everything the workspace holds names its JSON Schema version and is validated
 strictly. There are no tolerant readers and no repairing parsers; malformed
 input is rejected, not fixed. A new kind of thing gets a schema before any
 instance exists. Published versions do not change in place.
-(Pre-1.0 exception. Through Stage 2B, edit pre-1.0 `v1` schemas in place
+(Pre-1.0 exception. Until 1.0, edit pre-1.0 `v1` schemas in place
 without a `v2` file or version dispatch. Keep changes additive (optional
 properties, enum values or `$defs`) unless the PR explains why. Replace
 only the edited file's line in `published.json` with its new
