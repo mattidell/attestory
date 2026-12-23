@@ -147,8 +147,21 @@ subtotal already lists the same family under `postureClosedFamilies`.
 `citation-walk.v1.html` renders the tree from constructed nodes inside
 `#assumption-tree-root`, with blast containment. Published lines also show
 `resolved.assumedClosures` as a compact disclosure. The page does not yet
-render `conflict.supersedes`; there is no page control for postures or
-confirmation in this engine stage.
+render `conflict.supersedes`, and it has no control for turning a posture on or
+off. Postures are set through the recorder.
+
+Four limits of the page today:
+
+- `subjectKeys` are recorded identifiers, not names. The statement cards carry
+  the names.
+- An explicit answer that replaces a declared default is not on the tree. It
+  appears only among the line's sources.
+- A line that waits on a `LAYER_CONFLICT` further up has no reason sentence of
+  its own. The tree shows both answers.
+- A blocked line shows its reason sentences only when the walk can explain
+  everything the line waits on. If one of those is a fact no question asks, or
+  a mortgage borrowing the product does not compute, the line shows no
+  sentences at all, not even the ones it could.
 
 On a line 2b overage, the rounded form line stays `blocked` and carries the
 field's declared `guard_inapplicable.explain` sentence, so the person sees
@@ -186,8 +199,9 @@ with the posture that supplied it, never as something the person said.
   the calculation view, `questions/`, `topics/`, attachments, the model and
   its validation), and `presentation_projection.py` is now a facade of about
   50 lines.
-- **One projector for assumptions.** Topic modules shrink as each topic moves
-  onto `assumptionTree`. The projector reads recorded
+- **One projector for assumptions.** The student loan and mortgage topics no
+  longer build their own account of what was assumed. The Form 1099-K statement
+  account still lists its defaulted boxes itself. The projector reads recorded
   `resolution` and never re-evaluates a rule.
 - **Fail-loud over best-effort.** A section that cannot be shown safely is
   replaced by a visible reason, because a partially correct section the person

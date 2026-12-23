@@ -123,8 +123,8 @@ a posture-gated default answers as present.
 
 The core bindings gated this way are sixteen Form 1099-K
 (`f1099k-statement`), three Form 1098 (`f1098-statement`),
-`deductions.itemized` (`itemized-deductions`) and sixteen capital gains
-questions (`capital-gains`). Validation
+`deductions.itemized` (`itemized-deductions`) and seventeen capital gains
+facts (`capital-gains`). Validation
 (`validation/passes_bindings.py`) requires `posture_scope` only on
 `optional_default`, and only for a scope of the ordinary-defaults posture.
 It applies the tier guard to the bound fact, with two exact-id exemptions
@@ -187,7 +187,7 @@ Resolution is the same on both runners, in the shared per-rule step. S is the ex
 | absent | undetermined | on, and `standing_default` declared | `all`: absent children take their first `qualifies` value (`assumed`) and the node qualifies. `same`: the child is assumed at `standing_default.value`. `any_proves` or no children: `standing_default.value`, with no child assumed. Level `granular` if any child is explicit, otherwise `standing_default`. Pins the posture finding |
 | absent | undetermined | off, or no `standing_default` | blocked `DEPENDENCY_ABSENT`, naming the node and the absent children |
 
-An input path that follows the supersession preview never writes the conflict row: it asks the person to confirm first. The row stays as the honest result for any record that holds both answers anyway, such as an earlier record, an import, or a path that skips the preview. The conflict row applies to every combiner, including `any_proves`. Today the proof-backed wrappers let an answered shortcut win and skip the proof (for example `rule.sli-scope.no-form-2555-effective.v1.json`). Under the layered rule, an explicit answer is never silently ignored, so a shortcut "no" against a proof from another context becomes `LAYER_CONFLICT`.
+An input path that follows the supersession preview never writes the conflict row: it asks the person to confirm first. The row stays as the honest result for any record that holds both answers anyway, such as an earlier record, an import, or a path that skips the preview. The conflict row applies to every combiner, including `any_proves`. An explicit answer is never silently ignored, so a shortcut "no" against a proof from another topic is `LAYER_CONFLICT`.
 
 "Posture for scope" follows the precedence above. For `all` and `any_proves`, validation requires `standing_default.value` to be the node's `qualifies` value.
 
@@ -195,6 +195,13 @@ An input path that follows the supersession preview never writes the conflict ro
 `any_proves` needs one qualifying value. `same` needs exactly one child,
 whose qualifying and failing values sit on the same sides as the node's.
 One layered producer may publish a given node.
+
+A child that is a proof, such as a `*-current-yes` rule, says nothing when the
+other topic's answer is "no", because its zero also means silence. Where that
+"no" makes the ordinary case doubtful, content adds a helper that reads it, and
+the default is withheld: the node blocks and its own question is asked. The
+Social Security and credit topics do this for Form 2555, Form 4563 and Puerto
+Rico or American Samoa income.
 
 A boolean value matches only a boolean: `true` is never the integer 1. A
 helper that can prove only one side of a node, such as "a statement is
@@ -381,6 +388,10 @@ and no form identifiers; applicability and bridges are rules.
   mismatch fails only that attachment.
 - **Layered rules** wait until every producer in the transitive cone of
   their symbol children has settled, then resolve as above.
+- A rule that reads another rule's result only through a
+  `conditional_dependency_set` does not list it in `requires`. Both runners
+  hold such a rule back while a member it would block on may still arrive, so
+  the outcome does not depend on the order of package members.
 
 Every rule ends the run with one disposition: `published`, `inapplicable`
 (false guard, or an unselected conflict loser), or `blocked`. A dependency gap
