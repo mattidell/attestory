@@ -113,6 +113,9 @@ declared rule `basis` groups. It imports nothing from `presentation/topics/`.
 root and child ids must exist, a node's key must equal its `nodeId`, the
 graph must be acyclic, and serialization strings must be safe.
 
+A derived node of `explanationGraph` also carries its finding's `resolution`
+when there is one, because the finding id commits to it.
+
 The tree is `{roots, nodes}`. Each node carries:
 
 - `nodeId`, `symbol`, `status` (`published` or `blocked`), and either `rule`

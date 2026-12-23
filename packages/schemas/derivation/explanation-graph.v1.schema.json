@@ -79,6 +79,10 @@
             ]
           },
           "value": {},
+          "resolution": {
+            "type": "object",
+            "description": "The resolution the derived finding recorded (derived-finding.v1). The finding id commits to it. Absent when the finding records none."
+          },
           "produced_by": {
             "anyOf": [
               {
