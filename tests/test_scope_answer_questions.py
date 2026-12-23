@@ -447,7 +447,6 @@ class Polarity(unittest.TestCase):
         self.assertEqual(pol, ["abs"])
         bodies = {m["id"]: self.corpus[(m["id"], m["version"])] for m in self.package["members"]}
         line12e = json.dumps(bodies[P + "rule.form1040-line12e"])
-        self.assertIn("F1098_SCOPE_CONTRADICTION", line12e)
         # Line 12e reads the fact through its effective answer, which reads the fact.
         self.assertIn(P + "f1098-scope.mortgage-statement-effective", line12e)
         effective = next(body for body in bodies.values()

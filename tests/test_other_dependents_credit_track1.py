@@ -77,8 +77,6 @@ R_SUP = "tax.us.2025.odc.dependent.over-half-support"
 R_TIN = "tax.us.2025.odc.dependent.tin"
 R_CIT = "tax.us.2025.odc.dependent.citizen-or-resident"
 R_NM = "tax.us.2025.odc.dependent.not-joint-return"
-C_CONFLICT = "tax.us.2025.odc.child-marked-conflict"
-R_CONFLICT = "tax.us.2025.odc.relative-marked-conflict"
 R_TESTS_A = (R_REL, R_NQC, R_GI, R_SUP)
 R_TESTS_B = (R_TIN, R_CIT, R_NM)
 R_CLOSE = "tax.us.2025.odc.relative-roster.source-closure"
@@ -492,14 +490,14 @@ class ChildAndRelativeCases(unittest.TestCase):
     def test_child_marked_while_no_other_dependent_is_yes_blocks(self) -> None:
         acts = build(wages=30000.0, children=ONE_ODC, return_answers={OD: "yes"})
         _, blocked = run_v56(acts, "conflict-child")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child-marked-conflict"))
+        _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6"))
         row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
         self.assertEqual(row["code"], "LAYER_CONFLICT")
 
     def test_relative_marked_while_no_other_dependent_is_yes_blocks(self) -> None:
         acts = build(wages=30000.0, relatives={"demo-dependent-1": relative()}, return_answers={OD: "yes"})
         _, blocked = run_v56(acts, "conflict-rel")
-        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-relative-marked-conflict"))
+        _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6"))
         row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
         self.assertEqual(row["code"], "LAYER_CONFLICT")
 

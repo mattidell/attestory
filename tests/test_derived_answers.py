@@ -293,7 +293,7 @@ def test_the_joint_caps_are_500_and_700() -> None:
 def test_a_contradicting_other_dependent_answer_is_a_layer_conflict() -> None:
     same = go("ctc-contradict")
     assert any(row.get("code") == "LAYER_CONFLICT" for row in _rows(same, "ctc.other-dependent-effective"))
-    assert any(row.get("code") == "DEPENDENCY_ABSENT" for row in _rows(same, "odc-child-marked-conflict"))
+    assert any(row.get("code") == "DEPENDENCY_ABSENT" for row in _rows(same, "ctc-sch8812-line-6"))
 
 
 def test_oid_and_exception_1_still_ask() -> None:

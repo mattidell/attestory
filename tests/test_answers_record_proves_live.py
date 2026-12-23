@@ -12,8 +12,8 @@ Synthetic ``demo.*`` returns only.
   the question; none still asks it; a marked row with the roster open asks
   only the roster's completeness; an answer contradicting a marked row still
   blocks.
-- Form 1098: an answer of "no statement" beside a recorded statement blocks
-  ``F1098_SCOPE_CONTRADICTION`` again (as v73); with the family open the return
+- Form 1098: an answer of "no statement" beside a recorded statement is a
+  ``LAYER_CONFLICT`` that line 12e waits on; with the family open the return
   asks only completeness.
 """
 from __future__ import annotations
@@ -303,7 +303,7 @@ def test_other_dependent_unproved_still_asks_and_contradiction_blocks() -> None:
     result = run("ctc-child-contradict")
     assert len(result["blocked"]) == 13
     assert result["rows"]["ctc.other-dependent-effective"] == ("blocked", "LAYER_CONFLICT")
-    assert result["rows"]["odc-child-marked-conflict"] == ("blocked", "DEPENDENCY_ABSENT")
+    assert result["rows"]["ctc-sch8812-line-6"] == ("blocked", "DEPENDENCY_ABSENT")
 
 
 def test_other_dependent_marked_row_with_roster_open_asks_completeness_only() -> None:
@@ -405,7 +405,6 @@ def test_unchecked_roster_box_neither_proves_nor_contradicts(roster: str, answer
         assert _asks(outcome, "8812-6", Q_OD)
         assert "ctc.other-dependent-effective" not in outcome["findings"]
     else:
-        assert outcome["rows"][f"odc-{roster}-marked-conflict"][0] == "published"
         assert outcome["values"][LINE_6] == "0"
 
 

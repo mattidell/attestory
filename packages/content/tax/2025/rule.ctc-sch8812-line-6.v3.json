@@ -10,8 +10,6 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ctc.other-dependent-effective",
-    "tax.us.2025.odc.child-marked-conflict",
-    "tax.us.2025.odc.relative-marked-conflict",
     "tax.us.2025.odc.return-gate",
     "tax.us.2025.odc.spouse-gate"
   ],
@@ -22,24 +20,6 @@
     "when": {
       "op": "all",
       "args": [
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.odc.child-marked-conflict"
-          },
-          "right": 0
-        },
-        {
-          "op": "compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.odc.relative-marked-conflict"
-          },
-          "right": 0
-        },
         {
           "op": "compare",
           "cmp": "eq",
@@ -150,5 +130,5 @@
       "version": "v1"
     }
   ],
-  "notes": "Line 6 (v2): the other dependents. Zero when the return answer says no other dependent. Otherwise the children marked and the relatives counted on their closed rosters. v3 (answers-record-proves): the predecessor's expression; it reads the other-dependent effective answer where it read the answer."
+  "notes": "Line 6 (v2): the other dependents. Zero when the return answer says no other dependent. Otherwise the children marked and the relatives counted on their closed rosters. v3 (answers-record-proves): the predecessor's expression; it reads the other-dependent effective answer where it read the answer. A mark on either roster against that answer is a LAYER_CONFLICT on the effective answer, so no separate conflict result is read."
 }

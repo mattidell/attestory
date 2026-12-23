@@ -898,14 +898,6 @@
       "version": "v2"
     },
     {
-      "id": "tax.us.2025.rule.odc-child-marked-conflict",
-      "version": "v3"
-    },
-    {
-      "id": "tax.us.2025.rule.odc-relative-marked-conflict",
-      "version": "v3"
-    },
-    {
       "id": "tax.us.2025.rule.ctc-sch8812-line-6",
       "version": "v3"
     },
@@ -7251,18 +7243,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.odc-child-marked-conflict",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v3"
-    },
-    {
-      "id": "tax.us.2025.rule.odc-relative-marked-conflict",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v3"
-    },
-    {
       "id": "tax.us.2025.rule.odc-dependent-present",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -11217,7 +11197,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "b34540ba972465bf0f21b5d9e4c65e1add930d1a6899c2268e1841744a5d532a",
+  "package_checksum": "76323bcd8b38f2ecf83fd845fe286718d90cadebebdfe8f89cd78bf2194dc039",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
