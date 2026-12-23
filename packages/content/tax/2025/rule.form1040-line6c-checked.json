@@ -2,7 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ss-benefits-scope.no-lump-sum-election"
+      "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved"
     ]
   },
   "citations": [
@@ -15,7 +15,7 @@
   "notes": "Line 6c checked disposition. When the lump-sum election is made, no-lump-sum-election is no and this rule publishes checked on its own symbol. The not-checked rule keeps line6c-indicator.",
   "pins": [
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+      "id": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -23,7 +23,7 @@
   ],
   "publishes": "tax.us.2025.social-security.line6c-checked",
   "requires": [
-    "tax.us.2025.ss-benefits-scope.no-lump-sum-election"
+    "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -37,7 +37,7 @@
   "when": {
     "cmp": "eq",
     "left": {
-      "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+      "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
       "op": "ref"
     },
     "op": "categorical_compare",

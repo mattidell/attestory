@@ -56,7 +56,7 @@ RELEASE_FILE = core_v1.RELEASE.name
 SUCCESSORS = dict(PAIRS)
 LINE6B = "tax.us.2025.social-security.line6b"
 NO_RRB_TOKEN = "no-rrb-or-foreign-social-benefit"
-NO_RRB = f"tax.us.2025.ss-benefits-scope.{NO_RRB_TOKEN}"
+NO_RRB = f"tax.us.2025.ss-benefits-scope.{NO_RRB_TOKEN}-resolved"
 WORKSHEET_ONLY_TOKENS = tuple(t for t in SCOPE_TOKENS if t != NO_RRB_TOKEN)
 CLOSURE_MAPPING = "tax.us.2025.closure-mapping.ssa1099-benefits"
 CLOSURE_FINDING = "demo.ssa.closure"
@@ -98,6 +98,16 @@ def _load(name: str) -> dict[str, Any]:
 def _scope_fact_type(token: str) -> str:
     name = f"tax.us.2025.ss-benefits-scope.{token}"
     return SUCCESSORS.get(name, name)
+
+
+def _conditional_names(node: dict[str, Any]) -> list[str]:
+    names: list[str] = []
+    for member in node.get("members", []):
+        if member.get("op") == "conditional_dependency_set":
+            names.extend(_conditional_names(member))
+        elif "name" in member:
+            names.append(member["name"])
+    return names
 
 
 def _load_current_adoption() -> dict[str, object]:
@@ -348,7 +358,9 @@ class TestObligation1And2ClosedEmptyZero(unittest.TestCase):
             "closed-empty-declarations-absent", drop_tokens=WORKSHEET_ONLY_TOKENS, **CLOSED_EMPTY
         )
         row = worksheet_rows(report)[0]
-        self.assertEqual(pin_ids(row, "input"), {CLOSURE_FINDING, RETAINED_FINDING})
+        retained = published_finding(report, NO_RRB)
+        self.assertIsNotNone(retained)
+        self.assertEqual(pin_ids(row, "input"), {CLOSURE_FINDING, retained})
         self.assertEqual(pin_ids(row, "package"), {CLOSURE_MAPPING, FAMILY})
         self.assertEqual(
             pin_ids(row, "citation"),
@@ -410,16 +422,11 @@ class TestObligation4NonemptyProvenance(unittest.TestCase):
             arg["members"] for arg in _load(WORKSHEET_FILE)["when"]["args"]
             if arg["op"] == "conditional_dependency_set"
         )
-        for member in members:
-            symbol = member["name"]
+        for symbol in _conditional_names({"members": members}):
+            self.assertTrue(symbol.endswith(("-effective", "-resolved")), symbol)
             finding_id = published_finding(report, symbol)
-            if symbol.endswith("-effective"):
-                self.assertIsNotNone(finding_id, symbol)
-                self.assertIn(cast(str, finding_id), pins, symbol)
-            else:
-                token = next(t for t in SCOPE_TOKENS if _scope_fact_type(t) == symbol)
-                finding = f"demo.ssa.scope.current.{token}" if symbol in SUCCESSORS.values() else f"demo.ssa.scope.{token}"
-                self.assertIn(finding, pins, symbol)
+            self.assertIsNotNone(finding_id, symbol)
+            self.assertIn(cast(str, finding_id), pins, symbol)
         self.assertLessEqual({CLOSURE_FINDING, FAMILY, CLOSURE_MAPPING}, pins)
 
 
@@ -612,11 +619,11 @@ class TestObligation8LateMemberAndReclosure(unittest.TestCase):
         self.assertEqual(
             sorted(rows3[0]["missing"]),
             sorted(
-                member["name"]
+                name
                 for arg in _load(WORKSHEET_FILE)["when"]["args"]
                 if arg["op"] == "conditional_dependency_set"
-                for member in arg["members"]
-                if member["name"] != "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective"
+                for name in _conditional_names(arg)
+                if name != "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective"
             ),
         )
 

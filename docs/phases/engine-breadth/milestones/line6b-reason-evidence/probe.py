@@ -47,9 +47,12 @@ def harness() -> Any:
 
 def scopes() -> list[str]:
     rule = json.loads(content_path("rule.ss-benefits-worksheet.json").read_text())
-    # The worksheet reads some scope answers through an "-effective" rule; the
-    # filer answers the question's own fact, so name that one.
-    return [m["name"].removesuffix("-effective") for m in rule["when"]["args"][1]["members"]] + [
+    # The worksheet reads some scope answers through an "-effective" or
+    # "-resolved" rule; the filer answers the question's own fact, so name that one.
+    return [
+        m["name"].removesuffix("-effective").removesuffix("-resolved")
+        for m in rule["when"]["args"][1]["members"]
+    ] + [
         P + "ss-benefits-scope.no-rrb-or-foreign-social-benefit"
     ]
 

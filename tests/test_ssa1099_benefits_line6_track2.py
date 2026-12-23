@@ -102,11 +102,19 @@ _SCOPE_ANSWER: dict[str, str] = {
     "no-sch1-line25-other-adjustments": "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments",
 }
 
-# What the current worksheet pins. A few answers are read through an effective fact.
+# What the current worksheet pins. Social Security answers are read through
+# resolved symbols; a few Schedule 1 answers still go through an effective fact.
 _SCOPE_PIN: dict[str, str] = {
-    "no-traditional-ira-deduction": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-effective",
-    "no-form-2555": "tax.us.2025.ss-benefits-scope.no-form-2555-effective",
-    "no-form-4563": "tax.us.2025.ss-benefits-scope.no-form-4563-effective",
+    "no-unsupported-line1-entries": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
+    "no-pension-annuity-line5b": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
+    "no-traditional-ira-deduction": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
+    "no-form-2555": "tax.us.2025.ss-benefits-scope.no-form-2555-resolved",
+    "no-form-4563": "tax.us.2025.ss-benefits-scope.no-form-4563-resolved",
+    "no-form-8815": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
+    "no-excluded-adoption-benefits": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
+    "no-puerto-rico-or-samoa-income": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
+    "no-lump-sum-election": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
+    "no-rrb-or-foreign-social-benefit": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
     "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein-effective",
     "no-sch1-line11-educator": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator-effective",
     "no-sch1-line12-business-expenses": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses-effective",
@@ -1948,11 +1956,16 @@ class TestSsaVerificationRepair(unittest.TestCase):
                     if token == "no-sch1-line15-deductible-se" else ()
                 )
                 _, model = _run(acts, run_id=f"demo.ssa.guard.{batch}.{token}", withhold=withhold)
-                self.assertEqual(
-                    _disposition(model, "line-6b"),
-                    "guard_inapplicable",
-                    token,
+                # A recorded "no" against a still-present proving "yes" is a
+                # layer conflict, so the line blocks rather than going unused.
+                expected = (
+                    "blocked"
+                    if token in {
+                        "no-traditional-ira-deduction", "no-form-2555", "no-form-4563",
+                    }
+                    else "guard_inapplicable"
                 )
+                self.assertEqual(_disposition(model, "line-6b"), expected, token)
                 self.assertEqual(_disposition(model, "line-6a"), "published_value")
 
     def test_live_scope_guards_eligibility_batch(self) -> None:

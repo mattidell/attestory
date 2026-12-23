@@ -9915,12 +9915,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line15-deductible-se-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -9951,12 +9945,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.sli-scope.no-form-2555-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -9964,12 +9952,6 @@
     },
     {
       "id": "tax.us.2025.rule.odc.no-form-2555-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-effective",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11149,9 +11131,93 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-8815-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-lump-sum-election-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-pension-annuity-line5b-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-unsupported-line1-entries-resolved",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.form-2555-indicated",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ss-benefits-scope.form-4563-indicated",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "c4bdf8416dd650a6a993b4436158b8fc1541170ec913cb1ebf6e87d845d48d0e",
+  "package_checksum": "b34540ba972465bf0f21b5d9e4c65e1add930d1a6899c2268e1841744a5d532a",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
