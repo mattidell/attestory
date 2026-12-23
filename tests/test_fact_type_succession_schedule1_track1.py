@@ -174,14 +174,15 @@ class TestPublishedCitizens(unittest.TestCase):
 
     def test_worksheet_uses_current_dependencies_only_on_the_nonempty_route(self) -> None:
         worksheet = _load(WORKSHEET)
-        self.assertIn(NO_RRB_ID, worksheet["requires"])
+        self.assertIn(NO_RRB_ID + "-resolved", worksheet["requires"])
         guard = next(arg for arg in worksheet["when"]["args"] if arg["op"] == "conditional_dependency_set")
         self.assertEqual(guard["condition"]["left"]["source_set"], "tax.us.2025.ssa1099.benefits")
         self.assertEqual((guard["condition"]["cmp"], guard["condition"]["right"]), ("gt", 0))
-        names = {member["name"] for member in guard["members"]}
+        names = {member["name"] for member in guard["members"] if "name" in member}
         self.assertTrue(EFFECTIVE_SUCCESSORS <= names)
         self.assertTrue(set(PREDECESSOR_IDS).isdisjoint(names))
         self.assertNotIn(NO_RRB_ID, names)
+        self.assertNotIn(NO_RRB_ID + "-resolved", names)
 
 
 class TestPackageAdmission(unittest.TestCase):

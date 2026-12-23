@@ -2,7 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ss-benefits-scope.no-lump-sum-election"
+      "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved"
     ]
   },
   "citations": [
@@ -15,7 +15,7 @@
   "notes": "Line 6c lump-sum election checkbox. When no-lump-sum-election is yes, the checkbox is not checked, so the rule publishes not_checked. The page already draws that word. An election made (the fact is no) stays outside this rule.",
   "pins": [
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+      "id": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -23,7 +23,7 @@
   ],
   "publishes": "tax.us.2025.social-security.line6c-indicator",
   "requires": [
-    "tax.us.2025.ss-benefits-scope.no-lump-sum-election"
+    "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -37,7 +37,7 @@
   "when": {
     "cmp": "eq",
     "left": {
-      "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+      "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
       "op": "ref"
     },
     "op": "categorical_compare",

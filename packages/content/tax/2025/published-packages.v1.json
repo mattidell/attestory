@@ -3631,6 +3631,11 @@
       "version": "v1"
     },
     {
+      "checksum": "7c1b3ad4cd87150160b9ddd64fb161fa0516ae6c356dcb9a3db4ab4ea66bcd77",
+      "id": "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
+      "version": "v1"
+    },
+    {
       "checksum": "28b2d6faa6ae137ab8dfad6748dc8ab9b0816407e5d7b861534a9a666a37193c",
       "id": "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
       "version": "v1"
@@ -5101,12 +5106,12 @@
       "version": "v2"
     },
     {
-      "checksum": "226dc8cf0f8e6390c6db5e442d144688725d2af63276fbdc192ff6f80935f50f",
+      "checksum": "6533dc71032f56b83d9977c62e5eed9fdcc2a8ffd15ffe1cfef615631476d895",
       "id": "tax.us.2025.rule.form1040-line6c",
       "version": "v2"
     },
     {
-      "checksum": "b9d6d325e88eea2540a465dc04887bf0fc736ff0f2f8d3a0d91fa9f6858a902d",
+      "checksum": "56dc6e0694ce12c8b539cada7a84ad20cd3aeb66fd2379519d64cbc9665232af",
       "id": "tax.us.2025.rule.form1040-line6c-checked",
       "version": "v1"
     },
@@ -5721,6 +5726,11 @@
       "version": "v1"
     },
     {
+      "checksum": "fd2bc0949c60947d2d5c4afc797ddb1d95d2fb2719173bc15946d9b5688d5886",
+      "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
+      "version": "v1"
+    },
+    {
       "checksum": "91b768723e4dd1a3bd92e2a0cb33366191d16106604d80df6005db9a1dcff6bd",
       "id": "tax.us.2025.rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
       "version": "v1"
@@ -6171,6 +6181,21 @@
       "version": "v1"
     },
     {
+      "checksum": "30dbd02ccf8c5b00804cc25aa75eea50fa783aa8bac77ed5eb7eb7a4263f0ca0",
+      "id": "tax.us.2025.rule.ss-benefits-scope.form-2555-indicated",
+      "version": "v1"
+    },
+    {
+      "checksum": "a29236d8db44aafb912e12c347935a61b59ca391aafcf643c0c970a5ed45deb7",
+      "id": "tax.us.2025.rule.ss-benefits-scope.form-4563-indicated",
+      "version": "v1"
+    },
+    {
+      "checksum": "72aeb4be181065880461c64656e1013c6551368520329501a30dfa6e2ff02b1f",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
+      "version": "v1"
+    },
+    {
       "checksum": "b4701860a687b2bb03090842f8d640669aad06626c5ca94cfd92171c6a4e2bbd",
       "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-current-no",
       "version": "v1"
@@ -6181,8 +6206,8 @@
       "version": "v1"
     },
     {
-      "checksum": "75610465f4d0f76ea33962ca48b3f91aa910e0c862a25d2ff64bf565174b3935",
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-effective",
+      "checksum": "d509b17d26e699cbc21418311aba26eafed9ed56bf089e04e9361e4c7c894646",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-resolved",
       "version": "v1"
     },
     {
@@ -6196,8 +6221,23 @@
       "version": "v1"
     },
     {
-      "checksum": "9b087c7b725e6dbb58fb44997338fe384107cd893ed671f26244cea3ce1279b4",
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-effective",
+      "checksum": "5d3f86df49fb82242f4cd36ac52992b665dd38804dc1682183a075c94378b3f9",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "3cd80386ac5cca40dfc40f00081012e3e18bf882dfc429911a26cb08bb3e1e13",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-8815-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "08195a6fb6780ad907871f476a4a9330e4f8215f2fb81f3c2edf6f6f413d5851",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-lump-sum-election-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "832ef7a9e27f2439bf553f5ec12348375c0b9596705a2ec57bf485b00c628747",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-pension-annuity-line5b-resolved",
       "version": "v1"
     },
     {
@@ -6211,12 +6251,27 @@
       "version": "v1"
     },
     {
-      "checksum": "02b99286af34c7de292bc4359633b8396eeb6e85f5c34d0a693fc4f8de294e44",
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-effective",
+      "checksum": "c8b1e0d8a51a60cf3af54d925cddef89e3d16ccdcd5fc7b6ad01772b00260f19",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
       "version": "v1"
     },
     {
-      "checksum": "a956f7225259a41d096ef2c3600cbc83a80ef103d03470253dffba7dec38d739",
+      "checksum": "a6904fdc17cfe5bf04b007faa9462a0c340787226d2deb1a94642625e42936ed",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "cb3601287ada4879db57159b1ac638efae707364666221c26c0a92b286b0e830",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-traditional-ira-deduction-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "a2c17a4c0c0f571e069c22ec13d71755de208a7a4b6f6bd91e1a8ae03578a236",
+      "id": "tax.us.2025.rule.ss-benefits-scope.no-unsupported-line1-entries-resolved",
+      "version": "v1"
+    },
+    {
+      "checksum": "f7c7960c9ba6ed92ebed3e3def853d95bbd2117071a4f020cf5bdc7b25445848",
       "id": "tax.us.2025.rule.ss-benefits-worksheet",
       "version": "v5"
     },
@@ -6581,7 +6636,7 @@
       "version": "v1"
     },
     {
-      "checksum": "2e4555b521c116e5ece0e2c9954f40183e6d05c90cf17d454050a431f14c5475",
+      "checksum": "31657896c7b06ca76141ec3e87c00fcd71df777536e9f7fa54c8003a725e102d",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -6598,7 +6653,7 @@
   ],
   "packages": [
     {
-      "checksum": "c4bdf8416dd650a6a993b4436158b8fc1541170ec913cb1ebf6e87d845d48d0e",
+      "checksum": "b34540ba972465bf0f21b5d9e4c65e1add930d1a6899c2268e1841744a5d532a",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

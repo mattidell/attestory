@@ -2,7 +2,7 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
+      "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
       "tax.us.2025.wages.total-w2-box1",
       "tax.us.2025.interest.line-2b",
       "tax.us.2025.dividends.ordinary-total",
@@ -26,52 +26,52 @@
     }
   ],
   "id": "tax.us.2025.rule.ss-benefits-worksheet",
-  "notes": "2025 Form 1040 Social Security Benefits Worksheet (keep for your records), lines W1–W18. Component-level pins for lines 1z (bounded wages), 2b, 3b, 4b, 5b (absent), 7a, 8, 2a, and named Schedule 1 adjustments (all absent). Never reads line 9, AGI, taxable income, or a result containing line 6b. MFS living arrangement is required only for married filing separately and is never inferred from filing status. Half and 85% rates use bracket_fold over rate parameters; min uses choose. Rounding uses the project convention. One rule, one producer, two declared routes. Form 1040 line 6b must not publish until the current SSA-1099 source family has been confirmed complete: the worksheet computes the taxable portion of the benefits actually recorded, so a return whose benefit set is not yet closed has no line 6b answer to give, empty or otherwise. That is why require_closed is unconditional here. Once the family is closed the two routes are decided by count over the family's own member fact type. On the count == 0 route the authority for the published zero is the closure attestation taken together with zero current members - never mere emptiness - plus no-rrb-or-foreign-social-benefit, the return's only committed statement that Form 1040 line 6's universe and this narrow statement family coincide; without it a zero here would substitute a narrow family's closure for a broader line's authority. The zero-member component has no finding of its own and is carried by the absence of any member pin together with the pinned version of this rule, whose value branch demands count == 0. The other 22 scope declarations are worksheet-internal: at line 6a = 0 the worksheet's own value reduces to zero for every filing status and every income vector, so they cannot change the answer and must not gate it. Those 22 symbols, and only those 22, are therefore an ADR-0037 conditional dependency set conditioned on count > 0, which both activates them and reports all of them at once when the nonempty route is short of several. The seven numeric worksheet inputs are NOT in that set and stay unconditional, which is a sequencing requirement rather than a claim that the empty route reads them: on the count == 0 route choose never evaluates the worksheet expression, so wages, taxable interest, ordinary dividends, IRA distributions, capital gains, additional income and tax-exempt interest are indeed neither read nor pinned. But requires is the engine's only sequencing gate - eligibility consults it alone, conditional-set membership is invisible to it, and a blocked rule resolves permanently - so moving them behind the condition would make this rule eligible before the rules publishing those symbols have run, permanently blocking the nonempty route on DEPENDENCY_ABSENT. Requiring them unconditionally costs a wageless return almost nothing: each of the seven is itself an unconditional total rule that publishes zero over an empty closed family, and six of the seven are already required unconditionally by rule.form1040-line9 to reach total income. The seventh, tax-exempt-interest.line2a-total, is not: line 2a is informational, not part of total income, and line9 does not require it. Requiring it here does pull in rule.form1040-line2a's eight line2a-scope.* declarations for a return that would otherwise skip them - measured: dropping those eight facts from a closed-empty run blocks this rule on DEPENDENCY_ABSENT naming tax-exempt-interest.line2a-total. That cost is pre-existing, not introduced by this rule: v1 of this worksheet already required tax-exempt-interest.line2a-total among its 33 requires, so no return that could previously reach a published line 6b answer is newly burdened here. filing_status stays unconditional: ADR-0038 production condition 1 forbids a conditional member whose fact type this same rule names in a category_literal unless that fact type declares the {yes, no} domain, and tax.us.2025.filing-status declares the five filing statuses. On the count > 0 route the value expression, the pin table, the citations and the 22 conjuncts plus the MFS living-arrangement set are exactly v1's, so the published worksheet value is unchanged; its provenance additionally pins the closure mapping, the family declaration and the current closure finding. This is a decision about what this worksheet means, scoped to this route; it is not a change to collect semantics and not a statement that any other nonempty family requires closure. The schema moves rule-artifact.v3 -> v4 because count is not in the v3 grammar; v4 is v3's grammar plus count/block and retains conditional_dependency_set. Nonempty-route Schedule 1 Part II absences retargeted onto the schedule1-adjustments-scope successors. Empty-route contract is the Milestone 1 contract: eleven requires including no-rrb-or-foreign-social-benefit, require_closed, count, the no-rrb conjunct, and choose(count==0 → 0). Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical. v5 (broad-answers-prove): the predecessor's expression; it reads the effective answers (schedule1-adjustments-scope.no-line24z-writein-effective, ss-benefits-scope.no-traditional-ira-deduction-effective, schedule1-adjustments-scope.no-line15-deductible-se-effective, ss-benefits-scope.no-form-2555-effective, ss-benefits-scope.no-form-4563-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "notes": "2025 Form 1040 Social Security Benefits Worksheet (keep for your records), lines W1–W18. Component-level pins for lines 1z (bounded wages), 2b, 3b, 4b, 5b (absent), 7a, 8, 2a, and named Schedule 1 adjustments (all absent). Never reads line 9, AGI, taxable income, or a result containing line 6b. MFS living arrangement is required only for married filing separately and is never inferred from filing status. Half and 85% rates use bracket_fold over rate parameters; min uses choose. Rounding uses the project convention. One rule, one producer, two declared routes. Form 1040 line 6b must not publish until the current SSA-1099 source family has been confirmed complete: the worksheet computes the taxable portion of the benefits actually recorded, so a return whose benefit set is not yet closed has no line 6b answer to give, empty or otherwise. That is why require_closed is unconditional here. Once the family is closed the two routes are decided by count over the family's own member fact type. On the count == 0 route the authority for the published zero is the closure attestation taken together with zero current members - never mere emptiness - plus no-rrb-or-foreign-social-benefit-resolved, the return's only committed statement that Form 1040 line 6's universe and this narrow statement family coincide; without it a zero here would substitute a narrow family's closure for a broader line's authority. The zero-member component has no finding of its own and is carried by the absence of any member pin together with the pinned version of this rule, whose value branch demands count == 0. The other 22 scope declarations are worksheet-internal: at line 6a = 0 the worksheet's own value reduces to zero for every filing status and every income vector, so they cannot change the answer and must not gate it. Those 22 symbols, and only those 22, are therefore an ADR-0037 conditional dependency set conditioned on count > 0, which both activates them and reports all of them at once when the nonempty route is short of several. The seven numeric worksheet inputs are NOT in that set and stay unconditional, which is a sequencing requirement rather than a claim that the empty route reads them: on the count == 0 route choose never evaluates the worksheet expression, so wages, taxable interest, ordinary dividends, IRA distributions, capital gains, additional income and tax-exempt interest are indeed neither read nor pinned. But requires is the engine's only sequencing gate - eligibility consults it alone, conditional-set membership is invisible to it, and a blocked rule resolves permanently - so moving them behind the condition would make this rule eligible before the rules publishing those symbols have run, permanently blocking the nonempty route on DEPENDENCY_ABSENT. Requiring them unconditionally costs a wageless return almost nothing: each of the seven is itself an unconditional total rule that publishes zero over an empty closed family, and six of the seven are already required unconditionally by rule.form1040-line9 to reach total income. The seventh, tax-exempt-interest.line2a-total, is not: line 2a is informational, not part of total income, and line9 does not require it. Requiring it here does pull in rule.form1040-line2a's eight line2a-scope.* declarations for a return that would otherwise skip them - measured: dropping those eight facts from a closed-empty run blocks this rule on DEPENDENCY_ABSENT naming tax-exempt-interest.line2a-total. That cost is pre-existing, not introduced by this rule: v1 of this worksheet already required tax-exempt-interest.line2a-total among its 33 requires, so no return that could previously reach a published line 6b answer is newly burdened here. filing_status stays unconditional: ADR-0038 production condition 1 forbids a conditional member whose fact type this same rule names in a category_literal unless that fact type declares the {yes, no} domain, and tax.us.2025.filing-status declares the five filing statuses. On the count > 0 route the value expression, the pin table, the citations and the 22 conjuncts plus the MFS living-arrangement set are exactly v1's, so the published worksheet value is unchanged; its provenance additionally pins the closure mapping, the family declaration and the current closure finding. This is a decision about what this worksheet means, scoped to this route; it is not a change to collect semantics and not a statement that any other nonempty family requires closure. The schema moves rule-artifact.v3 -> v4 because count is not in the v3 grammar; v4 is v3's grammar plus count/block and retains conditional_dependency_set. Nonempty-route Schedule 1 Part II absences retargeted onto the schedule1-adjustments-scope successors. Empty-route contract is the Milestone 1 contract: eleven requires including no-rrb-or-foreign-social-benefit-resolved, require_closed, count, the no-rrb conjunct, and choose(count==0 → 0). Core v68 reads the rounded line 2b (tax.us.2025.interest.line-2b), not the Schedule B Part I total, so a total that carries cents is rounded once before this rule adds it; the arithmetic is otherwise unchanged and a whole-dollar value is identical. v5 (broad-answers-prove): the predecessor's expression; it reads the effective answers (schedule1-adjustments-scope.no-line24z-writein-effective, schedule1-adjustments-scope.no-line15-deductible-se-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked. 2B-4d: the ten Social Security scope answers are read through -resolved symbols. A recorded answer in another topic that points the other way withholds the matching Social Security default, including a Schedule 8812 Form 2555 amount and a child-tax-credit Puerto Rico or Form 4563 exclusion. The resolved rule then blocks and names the Social Security question. A recorded no against a still-present proving yes is a LAYER_CONFLICT.",
   "pins": [
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
+      "id": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
+      "id": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-effective",
+      "id": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-form-2555-effective",
+      "id": "tax.us.2025.ss-benefits-scope.no-form-2555-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-form-4563-effective",
+      "id": "tax.us.2025.ss-benefits-scope.no-form-4563-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-form-8815",
+      "id": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits",
+      "id": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+      "id": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -155,13 +155,13 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+      "id": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
+      "id": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -249,7 +249,7 @@
   ],
   "publishes": "tax.us.2025.social-security.line6b",
   "requires": [
-    "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
+    "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
     "tax.us.2025.wages.total-w2-box1",
     "tax.us.2025.interest.line-2b",
     "tax.us.2025.dividends.ordinary-total",
@@ -2166,35 +2166,35 @@
         },
         "members": [
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
+            "name": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
+            "name": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-effective",
+            "name": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-form-2555-effective",
+            "name": "tax.us.2025.ss-benefits-scope.no-form-2555-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-form-4563-effective",
+            "name": "tax.us.2025.ss-benefits-scope.no-form-4563-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-form-8815",
+            "name": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits",
+            "name": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+            "name": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
             "op": "ref"
           },
           {
@@ -2250,7 +2250,7 @@
             "op": "ref"
           },
           {
-            "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+            "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
             "op": "ref"
           }
         ],
@@ -2259,7 +2259,7 @@
       {
         "cmp": "eq",
         "left": {
-          "name": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit",
+          "name": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
           "op": "ref"
         },
         "op": "categorical_compare",
@@ -2289,7 +2289,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
+                  "name": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2305,7 +2305,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
+                  "name": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2321,7 +2321,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-effective",
+                  "name": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2337,7 +2337,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-form-2555-effective",
+                  "name": "tax.us.2025.ss-benefits-scope.no-form-2555-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2353,7 +2353,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-form-4563-effective",
+                  "name": "tax.us.2025.ss-benefits-scope.no-form-4563-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2369,7 +2369,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-form-8815",
+                  "name": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2385,7 +2385,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits",
+                  "name": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2401,7 +2401,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+                  "name": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
@@ -2625,7 +2625,7 @@
               {
                 "cmp": "eq",
                 "left": {
-                  "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
+                  "name": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
                   "op": "ref"
                 },
                 "op": "categorical_compare",
