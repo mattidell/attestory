@@ -99,18 +99,32 @@ calculated it."
 
 ### 9. Standing assumptions are visible and pinned, never silent defaults
 
-Some answers have no sensible default and must be supplied before a line can
-compute (amounts, filing status, dependents); those block honestly. Some
-conditions ordinarily hold when a form is entered (a student loan was for an
-eligible student at an eligible school); a rule that proceeds on them should
-declare them — today in the rule's `basis` groups (`said`, `derived`,
-`assumed`, `left_with_person`) — so the page can show what was assumed and what
-is left with the person. Enforcement is partial until Stage 2B: package
-validation requires a declared `basis` only on rules that can publish
-`plain-case-supported`, and declared optional defaults are pinned with their
-origin. Genuinely discretionary or grey choices are never
-picked by computation: the system surfaces the factors and the stakes, and an
-act by the person closes the path. No default operates invisibly.
+Answers fall into three tiers.
+
+- **Required.** Some answers have no sensible default (amounts, filing status,
+  dependents, a person's identity). A line that needs one blocks honestly.
+- **Standing assumptions.** Some conditions ordinarily hold when a form is
+  entered (the interest was not paid to a relative; no rare adjustment
+  applies). The system may proceed on them, but only while the person's
+  *posture* allows it. There are two postures, *ordinary defaults* and *source
+  completeness*. Each is an ordinary recorded fact, off until the person turns
+  it on, for the whole return or for one topic or document family.
+- **Open judgment.** Elections and grey choices are never picked by
+  computation. The system surfaces the factors and the stakes, and an act by
+  the person closes the path.
+
+A result that used an assumption pins the posture that allowed it, records
+what was assumed, and shows it in the assumption tree. Turning the posture off
+displaces it. A declared default is held to the same rule. An explicit answer
+always beats an assumption. When a direct answer and a more detailed one
+contradict each other, the line shows a conflict and waits, and saving an
+answer that would cause one asks the person first.
+
+*Layered rules* declare which conditions may be assumed, in content. A *tier
+guard* in package validation refuses a standing default on an amount, filing
+status, a fact about one child or relative, an identity attribute, or an
+election. Its few exemptions are listed by exact id in
+`docs/specs/rule-language-and-execution.md`. No default operates invisibly.
 
 ### 10. Standing, reproducibility, and correctness are three different things
 

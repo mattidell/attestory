@@ -110,14 +110,56 @@ the answer stands: `documentary`, `attested`, or `elective`. On a *rule*,
 `basis` is four groups of plain sentences — `said` (what the person told us),
 `derived` (what was computed), `assumed` (what the rule takes as true without
 asking), `left_with_person` (what the person remains responsible for) — shown
-beside the pins. Package validation requires `assumed` and `left_with_person`
-on any rule that can publish `plain-case-supported`.
+beside the pins. It is optional prose about a rule. What a particular run
+assumed is recorded in the result's `resolution`, not here, and most topics now
+explain themselves from that. A rule that can publish `plain-case-supported`
+must state `assumed` and `left_with_person`, or share its subject with a
+layered rule that states both.
 
 **Standing assumption.** A condition that ordinarily holds when a form is
-entered and on which a rule proceeds without asking — declared, never silent.
-Today it is expressed as `basis.assumed` on the rule. Making it a first-class,
-hierarchical, overridable primitive is planned (simplification plan, Stage 2B);
-there is no `standing_assumption` field in code yet.
+entered and on which a result proceeds without asking — declared in content,
+allowed by a posture, recorded as `assumed`, and shown in the assumption tree.
+It comes from a *standing default*, or from a *posture* that treats a document
+family as complete.
+
+**Posture.** One of two workspace settings, each an ordinary year-keyed fact
+with a `default` and per-scope `overrides`. *Ordinary defaults* allows
+standing defaults, by topic. *Source completeness* treats a document family
+with no closure answer as complete, by family. An absent posture is off.
+Changing one is a correction of that fact, so every result that pinned it is
+displaced (`packages/tax/posture_recording.py`).
+
+**Layered rule.** A rule with a `layered` block in place of a `value`. It
+resolves one question (its *node*) from the person's direct answer, from more
+detailed *children*, or from a standing default, in a fixed order both runners
+share (`packages/derivation/runner_parts/layered.py`). Its `combine` says how
+the children decide: `all`, `any_proves` or `same`.
+
+**Shortcut.** A person's direct answer to a layered rule's node, given without
+answering its children.
+
+**Zoom-in.** Answering a node's children instead of the node, all of them or
+only some. The page calls nothing by this name; the recorded level is
+`granular`.
+
+**Standing default.** The value a layered rule's node, or a posture-gated input
+binding, takes when no explicit answer supplies it and its scope's posture is
+on. On a layered rule it is `standing_default: {posture, scope, value}`; on a
+binding it is `optional_default` with a `posture_scope`.
+
+**`LAYER_CONFLICT`.** The block code for a node whose shortcut and children
+contradict each other. The disposition names both sides, and nothing is
+published until one is withdrawn or corrected.
+
+**Assumption tree.** `assumptionTree` on the presentation model: what each
+layered result, declared default and assumed-complete family rested on, built
+only from what the run recorded.
+
+**Supersession preview.** What saving an answer would displace when it
+contradicts an explicit answer at another level: the earlier answers, their
+questions, and any evidence that cannot simply be withdrawn
+(`supersession-preview.v1`). The recorder saves only after the person confirms
+exactly that list.
 
 **Standing.** Whether the workspace treats a finding as current and why. Not
 the same as reproducibility (same inputs give same outputs) or correctness
