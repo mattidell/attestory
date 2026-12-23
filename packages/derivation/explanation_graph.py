@@ -74,6 +74,8 @@ class GraphBuilder:
             self.nodes[key] = {'id': identifier, 'version': actual_version, 'kind': kind,
                                'symbol': payload.get('symbol'), 'value': payload.get('value'),
                                'produced_by': produced_by, 'edges': edges}
+            if finding is not None and 'resolution' in finding:
+                self.nodes[key]['resolution'] = deepcopy(finding['resolution'])
         finally:
             self.active.remove(key)
         return key
@@ -114,8 +116,10 @@ def validate_graph(graph: Mapping[str, Any]) -> None:
         if not isinstance(nodes[root["target"]], dict) or nodes[root["target"]].get("kind") != "derived":
             raise ValueError("invalid explanation graph root finding")
     for key, node in nodes.items():
-        if not isinstance(key, str) or not isinstance(node, dict) or set(node) != {'id','version','kind','symbol','value','produced_by','edges'}:
+        if not isinstance(key, str) or not isinstance(node, dict) or set(node) - {'resolution'} != {'id','version','kind','symbol','value','produced_by','edges'}:
             raise ValueError('invalid explanation graph node')
+        if 'resolution' in node and node['kind'] != 'derived':
+            raise ValueError('resolution on an explanation node that is not derived')
         if node['kind'] not in ('derived','input','reference') or not isinstance(node['id'], str) or not isinstance(node['version'], str) or key != _key(node['kind'], node['id'], node['version']):
             raise ValueError('invalid explanation graph identity')
         if not isinstance(node['edges'], list) or (node['kind'] != 'derived' and node['edges']):

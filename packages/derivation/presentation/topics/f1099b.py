@@ -101,10 +101,12 @@ def _f8949_pinned_parts(
         key=lambda pin: (pin["role"], pin["id"], pin["version"]),
     )
     adoption, = (pin for pin in pins if pin["role"] == "adoption")
+    publication = {"symbol": attachment["symbol"], "value": attachment["value"], "pins": pins}
+    if "resolution" in attachment:
+        publication["resolution"] = attachment["resolution"]
     if (
         root.get("authorization") != model.get("authorization")
-        or derived_finding_id({"symbol": attachment["symbol"], "value": attachment["value"], "pins": pins})
-        != attachment["id"]
+        or derived_finding_id(publication) != attachment["id"]
     ):
         raise ValueError("invalid Form 8949 attachment publication")
 

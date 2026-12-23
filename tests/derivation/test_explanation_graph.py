@@ -33,6 +33,15 @@ def test_diamond_roles_duplicate_edges_and_roots() -> None:
     assert explain('demo.a', role='output', derived=derived).to_dict()['schema'] == 'explanation-graph.v1'
 
 
+def test_a_derived_node_keeps_the_resolution_its_id_commits_to() -> None:
+    resolution = {'closure_basis': [{'family': 'demo.family'}]}
+    derived = {'demo.a': {**finding('demo.a', [pin('demo.b')]), 'resolution': resolution}, 'demo.b': finding('demo.b', [])}
+    nodes = explain('demo.a', role='output', derived=derived).to_dict()['nodes']
+    by_id = {node['id']: node for node in nodes.values()}
+    assert by_id['demo.a']['resolution'] == resolution
+    assert 'resolution' not in by_id['demo.b']
+
+
 def test_layered_graph_is_linear_and_cycle_is_rejected() -> None:
     derived = {}
     for i in range(30):

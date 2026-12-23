@@ -898,14 +898,6 @@
       "version": "v2"
     },
     {
-      "id": "tax.us.2025.rule.odc-child-marked-conflict",
-      "version": "v3"
-    },
-    {
-      "id": "tax.us.2025.rule.odc-relative-marked-conflict",
-      "version": "v3"
-    },
-    {
       "id": "tax.us.2025.rule.ctc-sch8812-line-6",
       "version": "v3"
     },
@@ -3227,6 +3219,37 @@
         "fact_types": [
           "tax.us.2025.f1099b.code-b-lt-txn",
           "tax.us.2025.f1099b.code-b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
+            "value": "yes"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn",
+          "tax.us.2025.f8949.no1099b-lt-txn",
+          "tax.us.2025.f8949.no1099b-st-txn"
         ],
         "parameter": {
           "id": "tax.us.2025.parameter.capital-gains-default-no",
@@ -7251,18 +7274,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.odc-child-marked-conflict",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v3"
-    },
-    {
-      "id": "tax.us.2025.rule.odc-relative-marked-conflict",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v3"
-    },
-    {
       "id": "tax.us.2025.rule.odc-dependent-present",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -11217,7 +11228,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "b34540ba972465bf0f21b5d9e4c65e1add930d1a6899c2268e1841744a5d532a",
+  "package_checksum": "d491ed9f40ea20d4e3b8c1187c3495c26b0db985a297cd5878da35e9a5cc5edc",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
