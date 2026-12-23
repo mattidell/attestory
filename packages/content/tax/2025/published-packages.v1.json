@@ -6346,7 +6346,7 @@
       "version": "v1"
     },
     {
-      "checksum": "565689d1cd17ebd8073ccff15cb19f2800d7f4c8bbea5dc210adde19df101f0f",
+      "checksum": "8bfab4d0b5bae4634543acfa3ea7b0beb517286549a1d2529e3c61af96a98cd2",
       "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class.vocabulary",
       "version": "v1"
     },
@@ -6643,7 +6643,7 @@
   ],
   "packages": [
     {
-      "checksum": "76323bcd8b38f2ecf83fd845fe286718d90cadebebdfe8f89cd78bf2194dc039",
+      "checksum": "d491ed9f40ea20d4e3b8c1187c3495c26b0db985a297cd5878da35e9a5cc5edc",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

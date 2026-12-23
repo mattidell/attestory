@@ -3225,6 +3225,37 @@
           "version": "v1"
         }
       }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "posture_scope": "capital-gains",
+      "symbol": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.f1099b.code-b-sold.source-closure",
+            "value": "yes"
+          },
+          {
+            "fact_type": "tax.us.2025.f8949.no1099b-sold.source-closure",
+            "value": "yes"
+          }
+        ],
+        "fact_types": [
+          "tax.us.2025.f1099b.code-b-lt-txn",
+          "tax.us.2025.f1099b.code-b-st-txn",
+          "tax.us.2025.f8949.no1099b-lt-txn",
+          "tax.us.2025.f8949.no1099b-st-txn"
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.capital-gains-default-no",
+          "version": "v1"
+        }
+      }
     }
   ],
   "members": [
@@ -11197,7 +11228,7 @@
       "version": "v1"
     }
   ],
-  "package_checksum": "76323bcd8b38f2ecf83fd845fe286718d90cadebebdfe8f89cd78bf2194dc039",
+  "package_checksum": "d491ed9f40ea20d4e3b8c1187c3495c26b0db985a297cd5878da35e9a5cc5edc",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
