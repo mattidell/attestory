@@ -37,6 +37,9 @@ LOGS = [
     SAMPLES / "entry_loop_current/workspace/acts.jsonl",
     *(SAMPLES / "sli_correction_t1/workspace" / f"acts{suffix}.jsonl"
       for suffix in ("", ".blocked", ".d1", ".duplicate-labels", ".shared")),
+    *(SAMPLES / "stage3" / name / "workspace/acts.jsonl" for name in (
+        "wages-interest-student-loan", "sales-mortgage", "exception-itemized", "exception-cosigned-mortgage",
+    )),
 ]
 Json = dict[str, Any]
 

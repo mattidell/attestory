@@ -60,13 +60,14 @@ the same record as the full migrated history did.
 | `demo/coverage` | 39 | Complete returns per form family (wages at three levels, Form 1098 mortgage, Form 1098-E, Form W-2G, foreign tax, tax-exempt interest, one to three children, Form 1099-K box 4), with and without estimated payments, the 1099-K box 4 family closed by the product's own writers so the bottom line publishes. Seven more single and joint returns cover qualified dividends, age and blindness. |
 | `demo/eic` | 16 | The EIC census probe's head-of-household and single/joint returns. |
 | `demo/sch8812-line2b` | 25 | Schedule 8812 line 2b controls across its five templates. |
+| `demo/posture` | 7 | Returns with a workspace posture on: the four Stage 3 walkthrough workspaces (`packages/sample_data/stage3/`), one topic override, one `LAYER_CONFLICT`, and one family closed by source completeness alone. Built by `tools/generate_stage3_scenarios.py`. |
 | `demo/ctc`, `demo/dtb` | 4 | The child tax credit and dependent tie-breaker presentation returns. |
 
-Total 936 in the oracle, 12 excluded (`excluded.json`). Not included:
+Total 943 in the oracle, 12 excluded (`excluded.json`). Not included:
 block-code-kept, f1099k-box4-withholding and f8949-row-codes, whose census
 scripts build their cases inline.
 
-Nonzero published values reached (lists; counted on the report row's
+Nonzero published values reached, leaving out `demo/posture` (lists; counted on the report row's
 published value for the named symbol, or the page line's value):
 Schedule A line 8a from Form 1098 (`tax.us.2025.schedule-a.line8a`) 5;
 Form W-2G Schedule 1 line 8b 6 and line 25c 6; student loan Schedule 1 line
@@ -190,6 +191,9 @@ mkdir -p temp
 python3 -c 'import json; from tools.reference_outputs import coverage_demos; print(json.dumps(coverage_demos()))' > temp/demos.json
 python3 tools/reference_outputs.py add temp/demos.json
 ```
+
+The seven `demo/posture` lists come from
+`tools.generate_stage3_scenarios.posture_demos()` the same way.
 
 ## Running the check
 

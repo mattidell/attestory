@@ -31,7 +31,7 @@ SAMPLE_PREFIXES = (
     "recorded/v83/track0/", "recorded/v83/returns/", "recorded/v83/zero/", "recorded/v84/", "recorded/v85/",
     "recorded/v82/", "recorded/v81/", "demo/citation-labels-plain/", "demo/box7-loss-reason/",
     "demo/line10-both-questions/", "demo/blocked-cause-named/", "demo/coverage/", "demo/eic/",
-    "demo/sch8812-line2b/", "demo/ctc/", "demo/dtb/",
+    "demo/sch8812-line2b/", "demo/ctc/", "demo/dtb/", "demo/posture/",
 )
 
 
