@@ -14,7 +14,7 @@
     }
   ],
   "id": "tax.us.2025.rule.sli-worksheet",
-  "notes": "Successor to the v4 worksheet. One live path, combined, is active whenever any current Form 1098-E box 1 exists. It reads one combined-standing result per form, beside the resolved statement qualification. It does not choose between the older yes/no path and the loan-link path, and it does not refuse because both are present. The arithmetic — the cap, the phase-out, filing status, scope, and the applicability-marker count — is the v4 loan-link arithmetic, reading combined standing where that path read statement-line21-standing. The only favorable combined value is none. The second path, inert, names tax.us.2025.sli.inert-path-unwritten. Nothing writes that fact type. The path exists because this rule stays rule-artifact.v13, and that schema requires two paths; the owner kept the inert path rather than a one-path schema. The path never activates. If that fact type becomes current beside a box 1, both paths are active and the selection refuses. If it becomes current alone, the path blocks. The default publishes 0 only for a closed family with no box 1. Core v66 (itemization-cents, Track 1): the line 1 subtotal now carries cents, so every read of it here rounds it once with the rounding convention before the cap and phase-out run, as before. v7 (broad-answers-prove): the predecessor's expression; it reads the effective answers (schedule1-adjustments-scope.no-line15-deductible-se-effective, sli-scope.not-claimed-as-dependent-effective, sli-scope.no-form-2555-effective, sli-scope.no-form-4563-effective, sli-scope.no-puerto-rico-or-samoa-income-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "notes": "Successor to the v4 worksheet. One live path, combined, is active whenever any current Form 1098-E box 1 exists. It reads one combined-standing result per form, beside the resolved statement qualification. It does not choose between the older yes/no path and the loan-link path, and it does not refuse because both are present. The arithmetic — the cap, the phase-out, filing status, scope, and the applicability-marker count — is the v4 loan-link arithmetic, reading combined standing where that path read statement-line21-standing. The only favorable combined value is none. The second path, inert, names tax.us.2025.sli.inert-path-unwritten. Nothing writes that fact type. The path exists because this rule stays rule-artifact.v13, and that schema requires two paths; the owner kept the inert path rather than a one-path schema. The path never activates. If that fact type becomes current beside a box 1, both paths are active and the selection refuses. If it becomes current alone, the path blocks. The default publishes 0 only for a closed family with no box 1. Core v66 (itemization-cents, Track 1): the line 1 subtotal now carries cents, so every read of it here rounds it once with the rounding convention before the cap and phase-out run, as before. v7 (broad-answers-prove): the predecessor's expression; it reads the effective answers (schedule1-adjustments-scope.no-line15-deductible-se-effective, sli-scope.not-claimed-as-dependent-effective, sli-scope.no-form-2555-effective, sli-scope.no-form-4563-effective, sli-scope.no-puerto-rico-or-samoa-income-effective, and later sli-scope.legally-obligated-for-interest-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise, with ordinary defaults on for student loan interest, the foreign-income and legal-obligation questions take their default, unless a contrary answer in another topic withholds a foreign-income one; otherwise the same question is asked. The dependent question has no default.",
   "pins": [],
   "publishes": "tax.us.2025.schedule1.line21-sli-deduction",
   "requires": [],
@@ -186,7 +186,7 @@
             "version": "v1"
           },
           {
-            "id": "tax.us.2025.sli-scope.legally-obligated-for-interest",
+            "id": "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
             "origin": "assertion",
             "role": "input",
             "version": "v1"
@@ -261,7 +261,7 @@
           "tax.us.2025.schedule1-adjustments-scope.no-line20-ira-deduction-effective",
           "tax.us.2025.schedule1-adjustments-scope.no-line23-archer-msa-effective",
           "tax.us.2025.schedule1-adjustments-scope.no-line25-other-adjustments-effective",
-          "tax.us.2025.sli-scope.legally-obligated-for-interest",
+          "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
           "tax.us.2025.sli-scope.no-form-2555-effective",
           "tax.us.2025.sli-scope.no-form-4563-effective",
           "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
@@ -479,7 +479,7 @@
                           {
                             "cmp": "eq",
                             "left": {
-                              "name": "tax.us.2025.sli-scope.legally-obligated-for-interest",
+                              "name": "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
                               "op": "ref"
                             },
                             "op": "categorical_compare",

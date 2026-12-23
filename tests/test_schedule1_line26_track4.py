@@ -42,6 +42,7 @@ EFFECTIVE_RULE_FILES = (
     "rule.sli-scope.no-form-4563-effective.v1.json",
     "rule.sli-scope.no-puerto-rico-or-samoa-income-effective.v1.json",
     "rule.sli-scope.not-claimed-as-dependent-effective.v1.json",
+    "rule.sli-scope.legally-obligated-for-interest-effective.v1.json",
 )
 
 QUALIFICATION_RULE_FILES = ("rule.sli-statement-qualification.json",)
@@ -177,6 +178,7 @@ EFFECTIVE_EXPLICIT = frozenset({
     "tax.us.2025.sli-scope.no-form-4563",
     "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
     "tax.us.2025.sli-scope.not-claimed-as-dependent",
+    "tax.us.2025.sli-scope.legally-obligated-for-interest",
 })
 
 
@@ -296,6 +298,9 @@ class Fixture(unittest.TestCase):
             InputFinding("rounding.convention", "half_up", "f.sch1.rounding", "input"),
             InputFinding("filing_status", filing_status, "f.sch1.filing", "choice"),
             InputFinding("tax.us.2025.income.total-income", total_income, "f.sch1.income", "input"),
+            # No answer in another topic withholds a student loan default.
+            *(InputFinding(f"tax.us.2025.sli-scope.{name}-indicated", "0", f"f.sch1.{name}", "input")
+              for name in ("form-2555", "form-4563", "puerto-rico-or-samoa-income")),
         ]
 
     def input_bindings(self) -> list[dict[str, Any]]:

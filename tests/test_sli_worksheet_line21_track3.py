@@ -52,6 +52,8 @@ EFFECTIVE_SYMBOLS: dict[str, str] = {
         "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
     "tax.us.2025.sli-scope.not-claimed-as-dependent":
         "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
+    "tax.us.2025.sli-scope.legally-obligated-for-interest":
+        "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
 }
 
 UNIVERSAL_FILER = [
@@ -165,7 +167,7 @@ def _split_witness_inputs(inputs: list[InputFinding]) -> tuple[list[InputFinding
 
     The current v1 ``rule.sli-worksheet`` reads per-statement universal answers
     through subject-scoped qualification rules over ``sources`` (keyed on the
-    statement's identity keys), and reads five broad-answer-covered scope facts
+    statement's identity keys), and reads the return-level scope facts
     through their ``-effective`` symbols.
     """
     kept: list[InputFinding] = []

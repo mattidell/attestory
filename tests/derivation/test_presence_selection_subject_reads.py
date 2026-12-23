@@ -182,6 +182,7 @@ class TrackOneA4Cases(Agreeing):
             self.assertEqual(outcome["disposition"], "blocked")
             self.assertEqual(outcome["code"], "DEPENDENCY_ABSENT")
             self.assertEqual(outcome["missing"], [
+                "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
                 "tax.us.2025.sli-scope.no-form-2555-effective",
                 "tax.us.2025.sli-scope.no-form-4563-effective",
                 "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
@@ -199,6 +200,7 @@ class LazyRead(Agreeing):
         # are not, and the block still does not pin them.
         effective = (
             "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
+            "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
             "tax.us.2025.sli-scope.no-form-2555-effective",
             "tax.us.2025.sli-scope.no-form-4563-effective",
             "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",

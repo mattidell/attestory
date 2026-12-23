@@ -11226,9 +11226,33 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-scope.form-2555-indicated",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-scope.form-4563-indicated",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-scope.puerto-rico-or-samoa-income-indicated",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.sli-scope.legally-obligated-for-interest-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "d491ed9f40ea20d4e3b8c1187c3495c26b0db985a297cd5878da35e9a5cc5edc",
+  "package_checksum": "1bc52cdda66e356ca3f7e7998ef3195d01e0c601e013cda3effcfb8c359d9c56",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

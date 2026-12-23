@@ -823,7 +823,7 @@ How this was counted:
 
 **Open items after Stage 2B**, for the owner first:
 1. **A plain Form 1098 gets no mortgage defaults.** They resolve per link between a statement and its borrowing. With one unlinked statement, the most ordinary mortgage case, `f1098-residence-interest-reason` reads the statement's own answers and the person is asked all five questions. Ruled 2026-12-23; the design is not written (see below).
-2. Student loan interest still asks five return-level questions with defaults on: the four proof-backed scope questions, and whether the person was legally obligated for the interest. Ruled 2026-12-23; the change is not built (see below).
+2. Student loan interest still asks five return-level questions with defaults on: the four proof-backed scope questions, and whether the person was legally obligated for the interest. *(Settled 2026-12-23, ruling 4 below.)* Only the dependent question is still asked, unless the standard deduction answer settles it.
 3. `odc.no-form-2555` is asked on a return with no dependents, and the six Schedule A boundary questions on a return that takes the standard deduction. No form line waits on either.
 4. An explicit answer that replaces a declared default leaves the assumption tree. It shows only among the line's sources.
 5. A line blocked by a `LAYER_CONFLICT` further up has no reason sentence of its own, in any topic. The tree shows both answers.
@@ -846,6 +846,7 @@ How this was counted:
    - The three foreign-income questions (Form 2555, Form 4563, Puerto Rico or American Samoa) follow Social Security: look for a contrary answer first, then assume.
    - Whether someone claims the person as a dependent stays asked, unless the standard deduction answer settles it.
    - "Legally obligated to pay" is assumed and listed as something to check.
+   - *Built.* The `student-loan-interest` setting covers all four defaults. An answer in another topic that points the other way withholds the foreign-income default and the question is asked. The four Stage 3 returns no longer record these answers and reach the same results.
 5. **Editing in place** continues until 1.0. The owner will return to the rule later.
 
 **Design list**, before either is built:

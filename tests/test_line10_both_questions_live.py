@@ -298,7 +298,7 @@ def test_student_loan_closure_is_a_new_page_question_with_one_card() -> None:
         P + "schedule1-adjustments-scope.no-line20-ira-deduction-effective",
         P + "schedule1-adjustments-scope.no-line23-archer-msa-effective",
         P + "schedule1-adjustments-scope.no-line25-other-adjustments-effective",
-        P + "sli-scope.legally-obligated-for-interest",
+        P + "sli-scope.legally-obligated-for-interest-effective",
         P + "sli-scope.no-form-2555-effective",
         P + "sli-scope.no-form-4563-effective",
         P + "sli-scope.no-puerto-rico-or-samoa-income-effective",

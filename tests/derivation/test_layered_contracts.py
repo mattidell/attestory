@@ -739,10 +739,16 @@ def test_roster_entity_kinds_are_the_four_roster_families() -> None:
 def test_student_loan_pilot_uses_the_declared_combiners() -> None:
     statement = json.loads((CONTENT / "rule.sli-loan-qualifies.json").read_text(encoding="utf-8"))
     assert statement["layered"]["combine"] == "all"
-    scopes = list(CONTENT.glob("rule.sli-scope.*-effective.v1.json"))
-    assert len(scopes) == 4
-    for path in scopes:
-        assert json.loads(path.read_text(encoding="utf-8"))["layered"]["combine"] == "any_proves"
+    combiners = {
+        path.name.removeprefix("rule.sli-scope.").removesuffix("-effective.v1.json"):
+            json.loads(path.read_text(encoding="utf-8"))["layered"]["combine"]
+        for path in CONTENT.glob("rule.sli-scope.*-effective.v1.json")
+    }
+    assert combiners == {
+        "legally-obligated-for-interest": "all",
+        "no-form-2555": "any_proves", "no-form-4563": "any_proves",
+        "no-puerto-rico-or-samoa-income": "any_proves", "not-claimed-as-dependent": "any_proves",
+    }
 
 
 # -- schema instances --------------------------------------------------------------

@@ -5,9 +5,24 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.sli-scope.no-form-2555-effective",
-  "pins": [],
+  "pins": [
+    {
+      "id": "tax.us.2025.sli-scope.form-2555-indicated",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.sli-scope.no-form-2555",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
   "publishes": "tax.us.2025.sli-scope.no-form-2555-effective",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.sli-scope.form-2555-indicated"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -16,7 +31,52 @@
     "tax_year": 2025
   },
   "version": "v1",
-  "when": true,
+  "when": {
+    "args": [
+      {
+        "cmp": "eq",
+        "left": {
+          "name": "tax.us.2025.sli-scope.form-2555-indicated",
+          "op": "ref"
+        },
+        "op": "compare",
+        "right": 0
+      },
+      {
+        "cmp": "eq",
+        "left": {
+          "name": "tax.us.2025.sli-scope.no-form-2555",
+          "op": "ref"
+        },
+        "op": "categorical_compare",
+        "right": {
+          "fact_type": {
+            "id": "tax.us.2025.sli-scope.no-form-2555",
+            "version": "v1"
+          },
+          "op": "category_literal",
+          "value": "yes"
+        }
+      },
+      {
+        "cmp": "eq",
+        "left": {
+          "name": "tax.us.2025.sli-scope.no-form-2555",
+          "op": "ref"
+        },
+        "op": "categorical_compare",
+        "right": {
+          "fact_type": {
+            "id": "tax.us.2025.sli-scope.no-form-2555",
+            "version": "v1"
+          },
+          "op": "category_literal",
+          "value": "no"
+        }
+      }
+    ],
+    "op": "any"
+  },
   "layered": {
     "node": {
       "fact_type": {
@@ -50,7 +110,15 @@
         "description": "Your Social Security benefits answer establishes this."
       }
     ],
-    "left_with_person": []
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "student-loan-interest",
+      "value": "yes"
+    }
   },
-  "notes": "Without a direct answer or a positive proof, ask. A zero proof can mean either silence or contrary evidence, so this scope question has no standing default."
+  "notes": "A direct answer, a proof from another topic, or the ordinary default. When a recorded answer in another topic points the other way, the default is withheld and the question is asked."
 }
