@@ -11,6 +11,7 @@ from packages.derivation.presentation.shared import (
     _CLOSURE_FACT_MARKER,
     _DEPENDENCY_ROLES,
 )
+from packages.derivation.projection import POSTURES
 from packages.kernel.findings import FindingState
 
 
@@ -175,14 +176,35 @@ def _numeric_value(raw: Any, *, symbol: str) -> int | float:
     return as_int if Decimal(as_int) == decimal_value else float(decimal_value)
 
 
+def _rests_on_default_posture(
+    pins: Sequence[Mapping[str, Any]], publications_by_id: Mapping[str, Mapping[str, Any]],
+) -> bool:
+    """Whether a value used a posture the person has not set themselves."""
+    pending, seen = [*pins], set[str]()
+    while pending:
+        pin = pending.pop()
+        finding_id = str(pin["id"])
+        if pin["role"] not in _DEPENDENCY_ROLES or finding_id in seen:
+            continue
+        seen.add(finding_id)
+        if (derived := publications_by_id.get(finding_id)) is None:
+            continue
+        if derived.get("resolved_input", {}).get("fact_id") in POSTURES:
+            return True
+        pending.extend(derived["pins"])
+    return False
+
+
 def _classify_numeric(
-    value: int | float, leaves: set[tuple[str, str]], state: FindingState
+    value: int | float, leaves: set[tuple[str, str]], state: FindingState, *, assumed: bool = False,
 ) -> tuple[str, set[tuple[str, str]]]:
+    """How a number is shown, and what it cites. A zero that rests on an
+    assumption is computed, not confirmed by the person."""
     source_leaves = {leaf for leaf in leaves if not _is_closure_finding(leaf[0], state)}
     closure_leaves = leaves - source_leaves
     if value != 0:
         return "published_value", source_leaves
-    if source_leaves:
+    if source_leaves or assumed:
         return "computed_zero", source_leaves
     if closure_leaves:
         return "closure_backed_zero", set()

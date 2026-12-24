@@ -2,8 +2,8 @@
 
 Each scenario is a person's own record: the statements they received and the
 answers no standing default may supply (filing status, dependents, elections,
-amounts). Both workspace postures are on, so everything else is assumed and
-shows in the page's assumption tree. ``packages/sample_data/stage3/README.md``
+amounts). The person sets nothing about assumptions, so everything else is
+assumed by default and shows in the page's assumption tree. ``packages/sample_data/stage3/README.md``
 says what each one is for.
 
     python3 tools/generate_stage3_scenarios.py                 write the workspaces
@@ -243,9 +243,22 @@ SCENARIOS: dict[str, Callable[[], Return]] = {
 }
 
 
-def scenario_acts(name: str) -> list[Json]:
-    """The runnable log of one scenario on the checked-out core."""
-    return ro.materialize(SCENARIOS[name]().person())
+def _is_setting(act: Json) -> bool:
+    finding = act["payload"].get("finding") or {}
+    return str(finding.get("fact_id")).startswith(f"{P}posture.")
+
+
+def scenario_acts(name: str, *, record_settings: bool = False) -> list[Json]:
+    """The runnable log of one scenario on the checked-out core.
+
+    ``record_settings`` keeps the assumption settings the return builder records
+    explicitly; without them the package's own defaults decide.
+    """
+    person = SCENARIOS[name]().person()
+    if not record_settings:
+        person["acts"] = [act for act in person["acts"] if not _is_setting(act)]
+        person["bundles"].remove(f"{P}workspace-posture.vocabulary")
+    return ro.materialize(person, record_settings=record_settings)
 
 
 def _posture_closed_family() -> list[Json]:
@@ -266,7 +279,7 @@ def _posture_closed_family() -> list[Json]:
 
 def posture_demos() -> dict[str, list[Json]]:
     """Prepared lists for ``reference_outputs.add``: the corpus with a posture on."""
-    lists = {f"demo/posture/{name}": scenario_acts(name) for name in SCENARIOS}
+    lists = {f"demo/posture/{name}": scenario_acts(name, record_settings=True) for name in SCENARIOS}
     lists["demo/posture/topic-override"] = ro.materialize(
         _wages_interest_student_loan(ordinary={"student-loan-interest": "off"}).person())
     lists["demo/posture/layer-conflict"] = ro.materialize(_cosigned_mortgage(shared_answer="yes").person())

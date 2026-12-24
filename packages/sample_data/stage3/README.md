@@ -2,7 +2,8 @@
 
 Four synthetic returns for the owner's walkthrough (Stage 3 of
 `docs/plans/simplification-and-python-plan.md`). Each filer is single with no
-dependents. Both workspace postures are on. The log holds only the person's
+dependents. The person sets nothing about assumptions, so the package assumes
+what it can. The log holds only the person's
 statements and the answers no standing default may supply. Everything else is
 assumed and shows in the page's assumption tree.
 
@@ -22,6 +23,5 @@ python3 tools/generate_stage3_scenarios.py --pages temp/stage3
 ```
 
 `tools/republish_core.py` refreshes the bundles and adoption inside these logs
-when content changes. To see a workspace with a posture off, edit the
-scenario's `postures` call, or save one with
+when content changes. To see a workspace with a posture off, save one with
 `packages.tax.posture_recording.set_posture` on a copy.

@@ -140,7 +140,7 @@ def dependency_pins_for_access(state: _Run, access: AccessLog) -> list[dict[str,
                      "version": admission.declaration_version})
         pin = {"role": "input", "id": admission.closure_finding_id,
                "version": "v1"}
-        pin["origin"] = "assertion"
+        pin["origin"] = admission.closure_origin
         pins.append(pin)
     for op in access.operations:
         pins.append({"role": "operation-semantics", "id": op, "version": state.ctx.canon[op]["version"]})
@@ -184,32 +184,32 @@ def posture_pins(state: _Run, family_id: str) -> list[dict[str, Any]]:
     return [
         {"role": "package", "id": admission.mapping_id, "version": admission.mapping_version},
         {"role": "package", "id": admission.declaration_id, "version": admission.declaration_version},
-        {"role": "input", "id": admission.closure_finding_id, "version": "v1", "origin": "assertion"},
+        {"role": "input", "id": admission.closure_finding_id, "version": "v1", "origin": admission.closure_origin},
     ]
 
 
 def ordinary_defaults_posture_pin(
     state: _Run, scope: str,
-) -> tuple[str, str, str] | None:
-    """Return ``(posture_id, finding_id, version)`` when ordinary-defaults is on for ``scope``."""
-    from packages.derivation.runner_parts.layered import posture_on
+) -> tuple[str, str, str, str] | None:
+    """Return ``(posture_id, finding_id, version, origin)`` when ordinary-defaults is on for ``scope``."""
+    from packages.derivation.runner_parts.layered import POSTURE_ORIGINS, posture_on
     from packages.derivation.validation.passes_bindings import ORDINARY_DEFAULTS_POSTURE
 
     for binding in state.ctx.input_bindings:
         if binding["fact_type"]["id"] == ORDINARY_DEFAULTS_POSTURE:
             symbol = binding["symbol"]
             pin = state.symbol_pin.get(symbol)
-            if pin is not None and pin[3] == "assertion" and posture_on(state.symbols.get(symbol), scope):
-                return ORDINARY_DEFAULTS_POSTURE, pin[0], pin[1]
+            if pin is not None and pin[3] in POSTURE_ORIGINS and posture_on(state.symbols.get(symbol), scope):
+                return ORDINARY_DEFAULTS_POSTURE, pin[0], pin[1], str(pin[3])
             return None
     pin = state.symbol_pin.get(ORDINARY_DEFAULTS_POSTURE)
     if (
         pin is not None
-        and pin[3] == "assertion"
+        and pin[3] in POSTURE_ORIGINS
         and state.symbol_fact_types.get(ORDINARY_DEFAULTS_POSTURE) == ORDINARY_DEFAULTS_POSTURE
         and posture_on(state.symbols.get(ORDINARY_DEFAULTS_POSTURE), scope)
     ):
-        return ORDINARY_DEFAULTS_POSTURE, pin[0], pin[1]
+        return ORDINARY_DEFAULTS_POSTURE, pin[0], pin[1], str(pin[3])
     return None
 
 
@@ -269,12 +269,12 @@ def build_declared_default_finding(
         posture_hit = ordinary_defaults_posture_pin(state, posture_scope)
         if posture_hit is None:
             return None
-        posture_ft_id, posture_fid, posture_ver = posture_hit
+        posture_ft_id, posture_fid, posture_ver, posture_origin = posture_hit
         pins.append({
             "role": "input",
             "id": posture_fid,
             "version": posture_ver,
-            "origin": "assertion",
+            "origin": posture_origin,
         })
         resolution = {
             "node": fact_type_id,

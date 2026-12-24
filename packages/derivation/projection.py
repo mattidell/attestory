@@ -17,7 +17,8 @@ which is out of scope (decision 6).
 One root is derived from the record instead of an edge. A result that rests on
 the source-completeness posture cannot pin the member or closure answer that
 did not yet exist, so its recorded ``resolution.closure_basis`` is compared
-with the current horizon and current answers.
+with the current horizon and current answers. A result that rests on a posture's
+package default is displaced the same way once the person sets that posture.
 """
 
 from __future__ import annotations
@@ -34,6 +35,9 @@ from packages.kernel.currency import (
 from packages.kernel.findings import FindingState, project
 from packages.kernel.schema_registry import SchemaRegistry
 
+POSTURES = frozenset({
+    "tax.us.2025.posture.ordinary-defaults", "tax.us.2025.posture.source-completeness",
+})
 _DEPENDENCY_ROLES = frozenset({"input", "choice"})
 
 
@@ -115,6 +119,29 @@ def _outdated_closures(
     return outdated
 
 
+def _replaced_postures(
+    kernel_currency: CurrencyView,
+    derived: dict[str, dict[str, Any]],
+    state: FindingState | None,
+) -> dict[str, DisplacementReason]:
+    """Package defaults for a posture the person has since set."""
+    defaults = {
+        finding_id: finding["resolved_input"]["fact_id"]
+        for finding_id, finding in derived.items()
+        if finding.get("resolved_input", {}).get("fact_id") in POSTURES
+    }
+    if not defaults or state is None:
+        return {}
+    current = {
+        state.findings[finding_id]["fact_id"].partition("|")[0]: finding_id
+        for finding_id in sorted(kernel_currency.current_finding_ids) if finding_id in state.findings
+    }
+    return {
+        finding_id: DisplacementReason(kind="posture-answer", by=current[fact_type])
+        for finding_id, fact_type in defaults.items() if fact_type in current
+    }
+
+
 def compute_derivation_currency(
     kernel_currency: CurrencyView,
     derived: dict[str, dict[str, Any]],
@@ -122,7 +149,10 @@ def compute_derivation_currency(
 ) -> DerivationCurrencyView:
     """Propagate the kernel's displacement into derived findings."""
     edges = derivation_edges(derived)
-    outdated = _outdated_closures(kernel_currency, derived, state)
+    outdated = {
+        **_outdated_closures(kernel_currency, derived, state),
+        **_replaced_postures(kernel_currency, derived, state),
+    }
     roots = set(kernel_currency.displaced_finding_ids) | set(outdated)
     closure, reasons = displacement_closure(roots, {"derivation": edges})
     for finding_id, reason in outdated.items():

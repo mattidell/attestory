@@ -57,10 +57,11 @@ raises a typed block:
   layered node also uses this code when an explicit child is unresolved, or
   when keyed answers or helper rows cannot be joined.
 - `SOURCE_SET_UNCLOSED` — a source family has no closure. **Zero is never
-  assumed** from silence: an empty family counts as zero only when the person
-  has said the set is complete, through an adopted closure mapping keyed on
-  the current horizon, or when the source-completeness posture admits the
-  family (below). One closure answer may cover several listed families.
+  assumed without a record**: an empty family counts as zero when the
+  source-completeness posture admits it (below), which it does unless the person
+  turns that off, and the result records it. It also counts as zero when the
+  person has said the set is complete, through an adopted closure mapping keyed
+  on the current horizon. One closure answer may cover several listed families.
 - `LAYER_CONFLICT` — an explicit shortcut and explicit children of one
   layered node disagree. The block names the shortcut finding and the
   deciding children.
@@ -85,9 +86,12 @@ Two object-valued facts, one per return, live in
 Each value is `{"default": "on"|"off", "overrides": [{"scope": <id>,
 "value": "on"|"off"}]}`. `overrides` is sorted and unique by scope. `scope`
 is an enum on the fact type: topic ids for ordinary defaults, family ids for
-source completeness. Both bind `optional_default` to the `posture-off`
-parameter, with no `posture_scope`, so an absent posture publishes as a
-visible declared default whose value is off. An object-valued declared
+source completeness. Both bind `optional_default` to the `posture-on`
+parameter, with no `posture_scope`, so a posture the person never set
+publishes as a visible declared default whose value is on. Results that rest
+on it pin that finding with origin `declared_default`; a posture the person set
+is pinned with origin `assertion`. Postures are bound before every other
+default, because they decide whether the others apply. An object-valued declared
 default publishes canonical JSON (`packages/kernel/canonical.py`), never
 Python `str()`.
 
@@ -235,8 +239,9 @@ with `items` sorted by `source`.
 - A blocked one carries it on its disposition in `derivation-record.v1`, so
   `npe-walk.v1` and the projector read what the run recorded and
   re-evaluate nothing.
-- The posture pin is an ordinary `input` pin (origin `assertion`), so it is
-  a displacement edge.
+- The posture pin is an ordinary `input` pin, so it is a displacement edge. Its
+  origin is `assertion` for a posture the person set and `declared_default` for
+  one they never set.
 - `LAYER_CONFLICT` is a block code in the derivation record and the npe
   walk.
 - A gated declared default carries `resolution` with level

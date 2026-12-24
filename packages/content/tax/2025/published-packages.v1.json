@@ -3111,8 +3111,8 @@
       "version": "v1"
     },
     {
-      "checksum": "f5ef959a6ad49f40594436dab43d13bee2d7d6566c7b4c6de26f2e2d88bff66c",
-      "id": "tax.us.2025.parameter.posture-off",
+      "checksum": "e99af49a34e0e28321ef52e0c22d4ecba666554efe7a1f14d6181466bc23e601",
+      "id": "tax.us.2025.parameter.posture-on",
       "version": "v1"
     },
     {
@@ -6601,7 +6601,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c2e93b6cfa9f33d3b59f25b13e322fd89525ac50aab5c7f1804c1c333fb3a4c1",
+      "checksum": "8a7debce2764f2c76f380300c71d3711a28213b4e64a2f3996a1371ab2d46421",
       "id": "tax.us.2025.workspace-posture.vocabulary",
       "version": "v1"
     },
@@ -6618,7 +6618,7 @@
   ],
   "packages": [
     {
-      "checksum": "0b6e8f5f616f98b283ebe76095352d3a1b319533b29bcc0a924b1a35ee2a26b8",
+      "checksum": "00b74859e0a19e637cfe1fbfeb272cbcceb56afda7c35d2749d9bf0dccc31478",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

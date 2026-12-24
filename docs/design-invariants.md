@@ -103,11 +103,12 @@ calculated it."
 
 ### 9. Standing assumptions are visible and pinned, never silent defaults
 
-*Changing (owner, 2026-12-24).* The product may make any ordinary assumption
-that is on the record and can be found, reversed or clarified. Assumptions will
-work without being turned on, and will cover facts about people where there is
-an ordinary answer. See `docs/domain/logic-of-findings.md`. The text below
-describes the code until that is built (`docs/plans/logic-paper-test.md`).
+The product may make any ordinary assumption that is on the record and can be
+found, reversed or clarified (`docs/domain/logic-of-findings.md`).
+
+*Changing (owner, 2026-12-24).* Assumptions will also cover facts about people
+where there is an ordinary answer. The tier guard below still refuses them until
+that is built (`docs/plans/logic-paper-test.md`).
 
 Answers fall into three tiers.
 
@@ -117,8 +118,8 @@ Answers fall into three tiers.
   entered (the interest was not paid to a relative; no rare adjustment
   applies). The system may proceed on them, but only while the person's
   *posture* allows it. There are two postures, *ordinary defaults* and *source
-  completeness*. Each is an ordinary recorded fact, off until the person turns
-  it on, for the whole return or for one topic or document family.
+  completeness*. Each is on until the person turns it off, for the whole return
+  or for one topic or document family. A run records which setting it used.
 - **Open judgment.** Elections and grey choices are never picked by
   computation. The system surfaces the factors and the stakes, and an act by
   the person closes the path.

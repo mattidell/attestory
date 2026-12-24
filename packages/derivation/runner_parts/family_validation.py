@@ -200,7 +200,7 @@ def _evaluate_family_validation(state: _Run, rule: dict[str, Any], access: Acces
 
     cf_pin = {"role": "input", "id": admission.closure_finding_id, "version": "v1"}
     hz_pin: dict[str, Any] = {"role": "input", "id": admission.horizon_id, "version": "v1"}
-    cf_pin["origin"] = "assertion"
+    cf_pin["origin"] = admission.closure_origin
     hz_pin["origin"] = "assertion"
     pins.append(cf_pin)
     if admission.horizon_id is not None:

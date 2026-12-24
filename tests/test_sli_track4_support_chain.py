@@ -103,7 +103,7 @@ def _support_slice(*, statements: bool = False) -> RuleSlice:
         citizens.extend((_load(name), "computation")
                         for name in STATEMENT_RULE_FILES + QUALIFICATION_RULE_FILES)
         citizens.append((_load("workspace-posture.bundle.json"), "fact-type-bundle"))
-        citizens.append((_load("parameter.posture-off.json"), "parameter"))
+        citizens.append((_load("parameter.posture-on.json"), "parameter"))
         citizens.append((_load("citation.form1040.sli-worksheet.json"), "citation"))
     pins = tuple((citizen["id"], citizen["version"], role) for citizen, role in citizens)
     spec = SliceSpec(

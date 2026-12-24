@@ -19,6 +19,10 @@ if TYPE_CHECKING:
 Pin = tuple[str, str, str, str | None]
 
 
+# A posture the person set, or the package default while they have not.
+POSTURE_ORIGINS = ("assertion", "declared_default")
+
+
 def posture_on(value: Any, scope: str) -> bool:
     """Resolve one scope. Reject ambiguous or noncanonical imported overrides."""
     if not isinstance(value, dict) or value.get("default") not in ("on", "off"):
@@ -492,7 +496,7 @@ def resolve(
     if default is not None and (posture_name := _bound_name(run, default.posture)) is not None:
         name = posture_name
         posture_pin = run.symbol_pin.get(name)
-        if posture_pin and posture_pin[3] == "assertion" and posture_on(run.symbols[name], default.scope):
+        if posture_pin and posture_pin[3] in POSTURE_ORIGINS and posture_on(run.symbols[name], default.scope):
             access.refs.add(name)
             if local_pins is not None:
                 local_pins[name] = posture_pin

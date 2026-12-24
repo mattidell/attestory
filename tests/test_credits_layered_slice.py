@@ -162,8 +162,8 @@ def test_one_child_return_computes_its_credits_without_a_scope_answer(posture: d
         assert resolution["posture"]["scope"] == SCOPE
 
 
-@pytest.mark.parametrize("posture", [None, OFF, TOPIC_OFF], ids=["absent", "off", "topic-off"])
-def test_with_the_posture_off_each_scope_question_is_asked(posture: dict[str, Any] | None) -> None:
+@pytest.mark.parametrize("posture", [OFF, TOPIC_OFF], ids=["off", "topic-off"])
+def test_with_the_posture_off_each_scope_question_is_asked(posture: dict[str, Any]) -> None:
     result = _run(posture=posture)
     for fact, effective in DEFAULTED.items():
         row = _row(result, effective)
@@ -172,7 +172,7 @@ def test_with_the_posture_off_each_scope_question_is_asked(posture: dict[str, An
     assert _value(result, "ctc.sch8812.line-14") is None
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 @pytest.mark.parametrize("answer", ["yes", "no"])
 @pytest.mark.parametrize("fact", DEFAULTED)
 def test_a_recorded_answer_is_used_as_said(fact: str, answer: str, posture: dict[str, Any] | None) -> None:
@@ -188,7 +188,7 @@ def test_a_recorded_answer_is_used_as_said(fact: str, answer: str, posture: dict
         assert _value(result, "ctc.sch8812.line-14") is None
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 @pytest.mark.parametrize(("proofs", "fact"), [
     ((EIC,), AMOUNTS), ((FORM_2555,), AMOUNTS), ((PUERTO_RICO, FORM_4563), TERRITORY),
 ])
@@ -201,7 +201,7 @@ def test_another_answer_proves_a_schedule_8812_answer(
     assert resolution["level"] == "granular" and "posture" not in resolution
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 @pytest.mark.parametrize("filed", [FORM_2555, AMOUNTS])
 def test_a_recorded_form_2555_decides_the_earned_income_answer(filed: str, posture: dict[str, Any] | None) -> None:
     result = _run({filed: "no"}, posture)
@@ -223,7 +223,7 @@ def test_a_filed_form_2555_asks_about_its_amounts() -> None:
     assert _row(refused, "ctc-sch8812-line-2b")["code"] == "DEPENDENCY_INVALID"
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 @pytest.mark.parametrize("fact", [PUERTO_RICO, FORM_4563])
 def test_an_exclusion_settles_the_child_credit_answer(fact: str, posture: dict[str, Any] | None) -> None:
     """Each is one of that answer's two parts, so nothing is left to ask."""
@@ -246,7 +246,7 @@ WRAPPERS = [
 ]
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 @pytest.mark.parametrize(("fact", "proved", "contrary", "proof", "status"), WRAPPERS)
 def test_a_wrapper_is_said_or_proved_or_asked_and_never_assumed(
     fact: str, proved: str, contrary: str, proof: str, status: str, posture: dict[str, Any] | None,
