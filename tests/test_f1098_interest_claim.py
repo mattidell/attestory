@@ -211,8 +211,11 @@ def test_a_linked_loans_own_answer_contradicts_the_answer_for_the_statement() ->
 
 
 def test_several_unlinked_statements_wait_even_when_each_is_answered() -> None:
-    assert _line(_run(statements=("a", "b"))) is None
-    assert _line(_run(statements=("a", "b"), claim="all", second_claim="all")) is None
+    for claims in ({}, {"claim": "all", "second_claim": "all"}, {"claim": "all", "second_claim": "none"}):
+        run = _run(statements=("a", "b"), **claims)
+        assert _line(run) is None
+        assert _published(run, OPEN)[0]["value"] == "several-statements"
+    assert _line(_run(statements=("a", "b"), claim="none", second_claim="none")) == 0.0
 
 
 @pytest.mark.parametrize("answer", ["home-is-collateral", "paid-the-interest"])

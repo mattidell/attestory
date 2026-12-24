@@ -331,6 +331,7 @@
           "answered-some",
           "answered-not-sure",
           "link-conflict",
+          "several-statements",
           "conflict",
           "owner-not-on-note",
           "timing-exception-possible",
@@ -360,7 +361,7 @@
         "oneOf": [
           {
             "const": "settled",
-            "description": "Nothing holds it back."
+            "description": "Nothing about this statement holds it back. A recorded loan may still have checks of its own."
           },
           {
             "const": "answered-some",
@@ -373,6 +374,10 @@
           {
             "const": "link-conflict",
             "description": "The recorded links between this statement and its loan disagree. Correct them so that at most one loan is linked."
+          },
+          {
+            "const": "several-statements",
+            "description": "More than one statement has no recorded loan. The debt limit covers them together, so record the loans behind them."
           },
           {
             "const": "conflict",

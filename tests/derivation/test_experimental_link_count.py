@@ -230,6 +230,29 @@ class ExperimentalLinkCount(unittest.TestCase):
                 self.assertEqual(blocked[0]["missing"], ["demo.finding.link-s2"])
                 self.assertNotIn(symbol, _publications(result))
 
+    def test_an_unjoined_count_blocks_on_a_row_missing_part_of_its_identity(self) -> None:
+        rule = _rule()
+        for name in ("joined", "direction", "reader_role", "wording"):
+            rule.pop(name)
+        parts, findings, lattice = _fixture(rule=rule)
+        for citizen, _role in parts[1:]:
+            citizen["identity_keys"] = [
+                key if key["name"] == "tax-year"
+                else {"name": key["name"], "kind": "entity", "entity_kind": f"demo.{key['name']}"}
+                for key in citizen["identity_keys"]
+            ]
+        ctx = _live(parts, findings, lattice)
+        for result in _both_runners(ctx):
+            self.assertEqual({row["value"] for row in _publications(result).values()}, {"0", "1"})
+        ctx.sources[:] = [
+            replace(source, keys=tuple(key for key in source.keys or () if key[0] != "statement"))
+            if source.name == LINKS else source
+            for source in ctx.sources
+        ]
+        for result in _both_runners(ctx):
+            self.assertEqual(_publications(result), {})
+            self.assertEqual({tuple(row["missing"]) for row in result.dispositions}, {("demo.finding.link-s2",)})
+
     def test_v12_rejects_missing_relationship_and_malformed_count(self) -> None:
         parts, _findings, _lattice = _fixture()
         parts[0][0].pop("joined")

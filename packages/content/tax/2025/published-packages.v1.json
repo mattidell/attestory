@@ -1321,7 +1321,7 @@
       "version": "v2"
     },
     {
-      "checksum": "d1fc4d7d9a277958bf5cf6c764ceb61c57403454233793527ca2234c819287ca",
+      "checksum": "9a57f6a2a3faeb5174c65737bdd4a33c4c70a8fb5b60ba4478490650bdaa25a7",
       "id": "tax.us.2025.f1098.interest-claim.vocabulary",
       "version": "v1"
     },
@@ -4101,7 +4101,7 @@
       "version": "v1"
     },
     {
-      "checksum": "b5d768ead308a738f05b9ff53f4b04557c6e6a28969113f240fbe100ebb9b129",
+      "checksum": "842dacc4e2890df282c2c0fdac74769d7d393e56110e516e4214b7a0856433ee",
       "id": "tax.us.2025.rule.f1098-interest-open-condition",
       "version": "v1"
     },
