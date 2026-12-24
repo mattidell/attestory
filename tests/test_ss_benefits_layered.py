@@ -26,34 +26,32 @@ PLAIN = (
     "no-pension-annuity-line5b",
     "no-form-8815",
     "no-excluded-adoption-benefits",
-    "no-puerto-rico-or-samoa-income",
     "no-rrb-or-foreign-social-benefit",
 )
 ELECTION = "no-lump-sum-election"
-PROVED = (
-    "no-traditional-ira-deduction",
-    "no-form-2555",
-    "no-form-4563",
-)
+# Shared with the student loan interest worksheet, and assumed under a scope of their own.
+SHARED = ("no-form-2555", "no-form-4563", "no-excluded-puerto-rico-income")
+PROVED = ("no-traditional-ira-deduction", *SHARED)
 DEFAULTED = PLAIN + PROVED
 ALL = DEFAULTED + (ELECTION,)
 PROOFS = {
     "no-traditional-ira-deduction": ("schedule1-adjustments-scope.no-line20-ira-deduction",),
     "no-form-2555": ("eic.no-unsupported-situations",),
-    "no-form-4563": (
-        "ss-benefits-scope.no-puerto-rico-or-samoa-income",
-        "sli-scope.no-form-4563",
-        "ctc.no-puerto-rico-or-4563-exclusion",
-    ),
+    "no-form-4563": ("ctc.no-puerto-rico-or-4563-exclusion",),
+    "no-excluded-puerto-rico-income": ("ctc.no-puerto-rico-or-4563-exclusion",),
 }
 
 
 def _fact(token: str) -> str:
-    return P + "ss-benefits-scope." + token
+    return P + ("income-exclusions." if token in SHARED else "ss-benefits-scope.") + token
 
 
 def _resolved(token: str) -> str:
-    return _fact(token) + "-resolved"
+    return _fact(token) + ("-effective" if token in SHARED else "-resolved")
+
+
+def _overrides(value: str) -> list[dict[str, str]]:
+    return [{"scope": "income-exclusions", "value": value}, {"scope": SCOPE, "value": value}]
 
 
 def _acts(
@@ -80,7 +78,7 @@ def _acts(
             value = finding["value"]
             value["default"] = default
             if override:
-                value["overrides"] = [{"scope": SCOPE, "value": override}]
+                value["overrides"] = _overrides(override)
         kept.append(act)
     held = {
         cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("bundle", {})).get("id")
@@ -98,7 +96,7 @@ def _acts(
         kept.insert(-1, cast(dict[str, Any], _act(len(kept), "assertion", {"finding": _attested(
             "demo.ssa.posture.ordinary-defaults", f"{ORDINARY_DEFAULTS}|tax-year=2025",
             {"default": default, "overrides": (
-                [{"scope": SCOPE, "value": override}] if override else []
+                _overrides(override) if override else []
             )},
         )})))
     for token, value in answers.items():
@@ -107,8 +105,6 @@ def _acts(
     extra_bundles = []
     if any(slug.startswith("eic.") for slug in proofs):
         extra_bundles.append(("tax.us.2025.eic-questions.vocabulary", "eic-questions.bundle.json"))
-    if any(slug.startswith("sli-scope.") for slug in proofs):
-        extra_bundles.append(("tax.us.2025.sli-scope.vocabulary", "sli-scope.bundle.v2.json"))
     if any(slug.startswith("ctc.") and not slug.startswith("ctc.sch8812.") for slug in proofs):
         extra_bundles.append(("tax.us.2025.ctc-return-questions.vocabulary", "ctc-return-questions.bundle.json"))
     if any(slug.startswith("ctc.sch8812.") for slug in proofs):
@@ -116,8 +112,6 @@ def _acts(
             "tax.us.2025.sch8812-line2b-questions.vocabulary",
             "sch8812-line2b-questions.bundle.v1.json",
         ))
-    if any(slug.startswith("odc.") for slug in proofs):
-        extra_bundles.append(("tax.us.2025.odc-return-questions.vocabulary", "odc-return-questions.bundle.json"))
     if any(slug.startswith("schedule1-adjustments-scope.") for slug in proofs):
         extra_bundles.append((
             "tax.us.2025.schedule1-adjustments-scope.vocabulary",
@@ -138,24 +132,11 @@ def _slice() -> RuleSlice:
     package = core_v1.package()
     corpus, _ = load_corpus(core_v1.CONTENT)
     validation = validate_package(package, corpus, DerivationSchemas())
-    keep = {P + "rule.ss-benefits-scope." + token + "-resolved" for token in ALL} | {
-        P + "rule.ss-benefits-scope.form-2555-indicated",
-        P + "rule.ss-benefits-scope.form-4563-indicated",
-        P + "rule.ss-benefits-scope.no-form-2555-current-yes",
-        P + "rule.ss-benefits-scope.no-form-2555-current-no",
-        P + "rule.ss-benefits-scope.no-form-4563-current-yes",
-        P + "rule.ss-benefits-scope.no-form-4563-current-no",
-        P + "rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
-        P + "rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-no",
+    keep = {_resolved(token).replace(P, P + "rule.") for token in ALL} | {
         P + "rule.eic.no-unsupported-situations-current-yes",
-        P + "rule.sli-scope.no-form-4563-current-yes",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
         P + "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-yes",
         P + "rule.schedule1-adjustments-scope.no-line20-ira-deduction-current-no",
-        P + "rule.sli-scope.no-form-2555-current-no",
-        P + "rule.sli-scope.no-form-4563-current-no",
-        P + "rule.sli-scope.no-puerto-rico-or-samoa-income-current-no",
-        P + "rule.odc.no-form-2555-current-no",
         P + "rule.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
         P + "rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
     }
@@ -194,14 +175,12 @@ def _live_run(acts: list[dict[str, Any]], run_id: str, *, withhold_proofs: bool 
 def _resolve(acts: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
     result = run_slice(_slice(), tuple(acts), "demo.run.ss", subject_id=USER)
     published = {
-        p.finding["symbol"].removeprefix(P + "ss-benefits-scope.").removesuffix("-resolved"): p.finding
-        for p in result.forward.publications if str(p.finding["symbol"]).endswith("-resolved")
-        and str(p.finding["symbol"]).startswith(P + "ss-benefits-scope.")
+        token: p.finding for p in result.forward.publications for token in ALL
+        if p.finding["symbol"] == _resolved(token)
     }
     blocked = {
-        d["artifact_id"].removeprefix(P + "rule.ss-benefits-scope.").removesuffix("-resolved"): d
-        for d in result.forward.dispositions
-        if d["disposition"] == "blocked" and str(d["artifact_id"]).endswith("-resolved")
+        token: d for d in result.forward.dispositions for token in ALL
+        if d["disposition"] == "blocked" and d["artifact_id"] == _resolved(token).replace(P, P + "rule.")
     }
     return published, blocked
 
@@ -209,7 +188,6 @@ def _resolve(acts: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]
 PROOF_DROP = tuple(slug for slugs in PROOFS.values() for slug in slugs)
 ASSUMPTION_DROP = (
     "eic.no-unsupported-situations",
-    "sli-scope.no-form-4563",
     "ctc.no-puerto-rico-or-4563-exclusion",
 )
 
@@ -220,7 +198,7 @@ def test_posture_on_assumes_every_unanswered_condition() -> None:
     assert blocked[ELECTION]["code"] == "DEPENDENCY_ABSENT"
     for token in DEFAULTED:
         assert published[token]["value"] == "yes"
-        assert published[token]["resolution"]["posture"]["scope"] == SCOPE
+        assert published[token]["resolution"]["posture"]["scope"] == ("income-exclusions" if token in SHARED else SCOPE)
     published, blocked = _resolve(_acts(drop=PROOF_DROP, answers={ELECTION: "yes"}))
     assert not blocked
     assert published[ELECTION]["value"] == "yes"
@@ -294,7 +272,7 @@ def test_an_ssa1099_return_computes_line_6b_on_assumptions() -> None:
     assert line["disposition"] == "published_value"
     assert line["value"] == 10200
     nodes = {n["node"]: n for n in model["assumptionTree"]["nodes"].values() if "node" in n}
-    for token in PLAIN + ("no-form-2555", "no-form-4563"):
+    for token in PLAIN + SHARED:
         assert nodes[_fact(token)]["assumed"]
     assert not nodes[_fact(ELECTION)]["assumed"]
     ira = nodes[_fact("no-traditional-ira-deduction")]
@@ -374,16 +352,10 @@ def test_confirm_before_replacing_a_proving_answer(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("token", "slug", "value"),
     [
-        ("no-form-2555", "sli-scope.no-form-2555", "no"),
-        ("no-form-4563", "sli-scope.no-form-4563", "no"),
-        ("no-puerto-rico-or-samoa-income", "sli-scope.no-puerto-rico-or-samoa-income", "no"),
         ("no-traditional-ira-deduction", "schedule1-adjustments-scope.no-line20-ira-deduction", "no"),
-        ("no-form-2555", "odc.no-form-2555", "no"),
         ("no-form-2555", "ctc.sch8812.no-form-2555-line45-or-line50-amount", "no"),
         ("no-form-4563", "ctc.no-puerto-rico-or-4563-exclusion", "no"),
-        ("no-puerto-rico-or-samoa-income", "ctc.no-puerto-rico-or-4563-exclusion", "no"),
-        ("no-puerto-rico-or-samoa-income", "sli-scope.no-form-4563", "no"),
-        ("no-puerto-rico-or-samoa-income", "ss-benefits-scope.no-form-4563", "no"),
+        ("no-excluded-puerto-rico-income", "ctc.no-puerto-rico-or-4563-exclusion", "no"),
     ],
 )
 def test_a_contrary_answer_elsewhere_withholds_the_default(token: str, slug: str, value: str) -> None:
@@ -393,36 +365,18 @@ def test_a_contrary_answer_elsewhere_withholds_the_default(token: str, slug: str
     result = run_slice(_slice(), tuple(acts), "demo.run.ss.contrary", subject_id=USER)
     row = next(
         d for d in result.forward.dispositions
-        if d["artifact_id"] == P + "rule.ss-benefits-scope." + token + "-resolved"
+        if d["artifact_id"] == _resolved(token).replace(P, P + "rule.")
     )
     assert row["disposition"] == "blocked"
     assert row["code"] == "DEPENDENCY_ABSENT"
     assert _fact(token) in row["missing"]
 
 
-@pytest.mark.parametrize("default", ["off", "on"])
-@pytest.mark.parametrize(
-    ("token", "proof", "contrary"),
-    [
-        ("no-form-2555", "eic.no-unsupported-situations", "sli-scope.no-form-2555"),
-        ("no-form-4563", "sli-scope.no-form-4563", "ctc.no-puerto-rico-or-4563-exclusion"),
-    ],
-)
-def test_a_proof_still_settles_the_node_beside_a_contrary_answer(
-    token: str, proof: str, contrary: str, default: str,
-) -> None:
-    published, _ = _resolve(_acts(
-        default=default, drop=PROOF_DROP, proofs={proof: "yes", contrary: "no"},
-    ))
-    assert published[token]["value"] == "yes"
-    assert published[token]["resolution"]["level"] == "granular"
-
-
 @pytest.mark.live
-def test_a_contrary_student_loan_answer_asks_the_social_security_question() -> None:
+def test_a_line_2b_amount_asks_whether_form_2555_is_filed() -> None:
     model = _live_run(_acts(
         drop=PROOF_DROP, answers={ELECTION: "yes"},
-        proofs={"sli-scope.no-form-2555": "no"},
+        proofs={"ctc.sch8812.no-form-2555-line45-or-line50-amount": "no"},
     ), "demo.run.ss.contrary.2555", withhold_proofs=True)
     [line] = [s["resolved"] for s in model["sections"] if s["field"]["id"] == LINE_6B]
     assert line["disposition"] == "blocked"

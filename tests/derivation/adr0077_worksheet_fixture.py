@@ -69,9 +69,9 @@ STATUS = {answer: f"demo.tax.adr0077.status.{tail}" for answer, tail in zip(ANSW
 STATUS_RULE = {answer: f"demo.rule.adr0077.status.{tail}" for answer, tail in zip(ANSWERS, ANSWER_TAILS)}
 
 SCOPE_FACTS = (
-    "tax.us.2025.sli-scope.no-form-2555",
-    "tax.us.2025.sli-scope.no-form-4563",
-    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
+    "tax.us.2025.income-exclusions.no-form-2555",
+    "tax.us.2025.income-exclusions.no-form-4563",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
     *(
         f"tax.us.2025.schedule1-adjustments-scope.no-line{n}"
         for n in (

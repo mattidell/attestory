@@ -1278,18 +1278,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.sli-scope-no-form-2555",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.sli-scope-no-form-4563",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.sli-scope-no-puerto-rico-or-samoa-income",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.sli-scope-not-claimed-as-dependent",
       "version": "v2"
     },
@@ -1794,23 +1782,11 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-2555",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-4563",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-8815",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-excluded-adoption-benefits",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-puerto-rico-or-samoa-income",
       "version": "v1"
     },
     {
@@ -2158,10 +2134,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-current-no",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.ctc-sch8812-line-2a",
       "version": "v1"
     },
@@ -2470,31 +2442,11 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.sli-scope.no-form-2555",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.sli-scope.no-form-4563",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.sli-scope.no-puerto-rico-or-samoa-income",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.sli-scope.not-claimed-as-dependent",
       "version": "v1"
     },
     {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-excluded-adoption-benefits",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-form-2555",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-form-4563",
       "version": "v1"
     },
     {
@@ -2507,10 +2459,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-pension-annuity-line5b",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-puerto-rico-or-samoa-income",
       "version": "v1"
     },
     {
@@ -2587,6 +2535,34 @@
     },
     {
       "id": "tax.us.2025.rule.sli-worksheet-standing",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.income-exclusions.vocabulary",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-exclusions-no-form-2555",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.income-exclusions.no-form-2555",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-exclusions-no-form-4563",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.income-exclusions.no-form-4563",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-exclusions-no-excluded-puerto-rico-income",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.income-exclusions.no-excluded-puerto-rico-income",
       "version": "v1"
     }
   ],
@@ -7968,24 +7944,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.sli-scope-no-form-2555",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.sli-scope-no-form-4563",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.sli-scope-no-puerto-rico-or-samoa-income",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.sli-scope-not-claimed-as-dependent",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -8832,18 +8790,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-2555",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-4563",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-form-8815",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -8851,12 +8797,6 @@
     },
     {
       "id": "tax.us.2025.input-question.ss-benefits-scope-no-excluded-adoption-benefits",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ss-benefits-scope-no-puerto-rico-or-samoa-income",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -9864,30 +9804,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.no-form-4563-current-yes",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -9960,30 +9876,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.sli-scope.no-form-2555-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.odc.no-form-2555-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.no-form-4563-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.no-puerto-rico-or-samoa-income-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.input-question.sch8812-line2b-no-form-2555-amounts",
       "role": "input-question",
       "schema": "input-question.v1",
@@ -9993,12 +9885,6 @@
       "id": "tax.us.2025.sch8812-line2b-questions.vocabulary",
       "role": "fact-type-bundle",
       "schema": "bundle.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
       "version": "v1"
     },
     {
@@ -10482,24 +10368,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.sli-scope.no-form-2555",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.sli-scope.no-form-4563",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.sli-scope.no-puerto-rico-or-samoa-income",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.sli-scope.not-claimed-as-dependent",
       "role": "citation-name",
       "schema": "citation-name.v1",
@@ -10507,18 +10375,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-excluded-adoption-benefits",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-form-2555",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-form-4563",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -10537,12 +10393,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.ss-benefits-scope.no-pension-annuity-line5b",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ss-benefits-scope.no-puerto-rico-or-samoa-income",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -10830,12 +10680,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ctc.puerto-rico-or-4563-indicated",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.ctc.sch8812.form-2555-indicated",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -10860,61 +10704,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.eic.form-2555-filed.other-dependent",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.eic.form-2555-filed.social-security",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.eic.form-2555-filed.student-loan",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.eic.no-unsupported-situations-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.odc.no-form-2555-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.no-form-2555-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.no-form-4563-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.no-puerto-rico-or-samoa-income-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-no",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11154,18 +10944,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-2555-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-form-4563-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.ss-benefits-scope.no-form-8815-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
@@ -11179,12 +10957,6 @@
     },
     {
       "id": "tax.us.2025.rule.ss-benefits-scope.no-pension-annuity-line5b-resolved",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11215,36 +10987,6 @@
     },
     {
       "id": "tax.us.2025.rule.ctc.no-puerto-rico-or-4563-exclusion-current-no",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.form-2555-indicated",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.ss-benefits-scope.form-4563-indicated",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.form-2555-indicated",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.form-4563-indicated",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.sli-scope.puerto-rico-or-samoa-income-indicated",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -11314,9 +11056,123 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.income-exclusions.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-exclusions-no-form-2555",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.income-exclusions.no-form-2555",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-exclusions-no-form-4563",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.income-exclusions.no-form-4563",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.income-exclusions-no-excluded-puerto-rico-income",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.income-exclusions.no-excluded-puerto-rico-income",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-form-2555-current-yes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-form-2555-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-form-4563-current-yes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-form-4563-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-excluded-puerto-rico-income-current-yes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-excluded-puerto-rico-income-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-form-2555-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-form-4563-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.income-exclusions.no-excluded-puerto-rico-income-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.form-2555-filed.recorded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc.puerto-rico-income-excluded",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.ctc.form-4563-filed",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "65dac614b276713b9add67f0294d1c37c3b4037856c34cf6807ed56954f53d27",
+  "package_checksum": "eaa54adb85597df47e99a072a4afb8be76600968f3cc60aa720bc7f832337de3",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

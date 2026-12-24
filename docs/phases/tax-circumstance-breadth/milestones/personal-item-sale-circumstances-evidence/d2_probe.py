@@ -909,17 +909,18 @@ def _make_base_acts(wages: float = 90000.0, unemployment: float | None = None) -
     # Close student loan interest family closed-empty so Schedule 1 subtotal line21 evaluates to 0.00
     from tests.test_f1098e_student_loan_interest_agi_track6 import (
         _load as _load_sli,
-        SLI_SCOPE_UNIVERSAL_TOKENS,
+        INCOME_EXCLUSION_TOKENS, return_answer,
         SLI_SCOPE_LEGAL_ZERO_TOKENS,
         SCHED1_LINE_TOKENS,
     )
     add("bundle-adoption", {"bundle": _load_sli("f1098e.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("sli-scope.bundle.json")})
+    add("bundle-adoption", {"bundle": _load_sli("income-exclusions.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("schedule1-adjustments-scope.bundle.json")})
     add("horizon-genesis", {"family": {"id": "tax.us.2025.f1098e.1", "version": "v1"}, "scope": {"tax-year": "2025", "subject": "demo.primary"}, "horizon_id": "demo.f1098e.h0"})
     add("assertion", {"finding": _attested("demo.f1098e.closure", "tax.us.2025.f1098e.1.source-closure|family-horizon=demo.f1098e.h0,tax-year=2025", True)})
-    for token in SLI_SCOPE_UNIVERSAL_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
-        add("assertion", {"finding": _attested(f"demo.sli-scope.{token}", f"tax.us.2025.sli-scope.{token}|tax-year=2025", "yes")})
+    for token in INCOME_EXCLUSION_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
+        add("assertion", {"finding": _attested(f"demo.sli-scope.{token}", f"{return_answer(token)}|tax-year=2025", "yes")})
     for token in SCHED1_LINE_TOKENS:
         add("assertion", {"finding": _attested(f"demo.sched1-scope.{token}", f"tax.us.2025.schedule1-adjustments-scope.{token}|tax-year=2025", "yes")})
 
@@ -975,7 +976,7 @@ def measure_neighbor_baselines(surface: PublicationSurface, rel_sum: str, pkg_id
         _load as _load_sli,
         _f1098e_acts,
         Statement,
-        SLI_SCOPE_UNIVERSAL_TOKENS,
+        INCOME_EXCLUSION_TOKENS, return_answer,
         SLI_SCOPE_LEGAL_ZERO_TOKENS,
         SCHED1_LINE_TOKENS,
     )
@@ -1010,11 +1011,12 @@ def measure_neighbor_baselines(surface: PublicationSurface, rel_sum: str, pkg_id
     unemp_base_acts.pop()
     unemp_base_acts.append(_act(len(unemp_base_acts), "bundle-adoption", {"bundle": _load_sli("f1098e.bundle.json")}))
     unemp_base_acts.append(_act(len(unemp_base_acts), "bundle-adoption", {"bundle": _load_sli("sli-scope.bundle.json")}))
+    unemp_base_acts.append(_act(len(unemp_base_acts), "bundle-adoption", {"bundle": _load_sli("income-exclusions.bundle.json")}))
     unemp_base_acts.append(_act(len(unemp_base_acts), "bundle-adoption", {"bundle": _load_sli("schedule1-adjustments-scope.bundle.json")}))
     unemp_base_acts.append(_act(len(unemp_base_acts), "horizon-genesis", {"family": {"id": "tax.us.2025.f1098e.1", "version": "v1"}, "scope": {"tax-year": "2025", "subject": "demo.primary"}, "horizon_id": "demo.f1098e.h0"}))
     unemp_base_acts.append(_act(len(unemp_base_acts), "assertion", {"finding": _attested("demo.f1098e.closure", "tax.us.2025.f1098e.1.source-closure|family-horizon=demo.f1098e.h0,tax-year=2025", True)}))
-    for tok in SLI_SCOPE_UNIVERSAL_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
-        unemp_base_acts.append(_act(len(unemp_base_acts), "assertion", {"finding": _attested(f"demo.sli-scope.{tok}", f"tax.us.2025.sli-scope.{tok}|tax-year=2025", "yes")}))
+    for tok in INCOME_EXCLUSION_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
+        unemp_base_acts.append(_act(len(unemp_base_acts), "assertion", {"finding": _attested(f"demo.sli-scope.{tok}", f"{return_answer(tok)}|tax-year=2025", "yes")}))
     for tok in SCHED1_LINE_TOKENS:
         unemp_base_acts.append(_act(len(unemp_base_acts), "assertion", {"finding": _attested(f"demo.sched1-scope.{tok}", f"tax.us.2025.schedule1-adjustments-scope.{tok}|tax-year=2025", "yes")}))
     res_unemp_base = run_base(unemp_base_acts, "demo.unemp.baseline")

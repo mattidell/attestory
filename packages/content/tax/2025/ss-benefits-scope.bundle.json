@@ -79,58 +79,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ss-benefits-scope.no-form-2555",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Social Security Benefits Worksheet completeness component: No Form 2555 foreign earned income is present for the bounded standard Social Security Benefits Worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ss-benefits-scope.no-form-4563",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Social Security Benefits Worksheet completeness component: No Form 4563 exclusion of income for bona fide residents of American Samoa is present for the bounded standard Social Security Benefits Worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.ss-benefits-scope.no-form-8815",
       "identity_keys": [
         {
@@ -173,32 +121,6 @@
         "policy": "free"
       },
       "title": "Social Security Benefits Worksheet completeness component: No employer-provided adoption benefits excluded from income are present for the bounded standard Social Security Benefits Worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ],
-        "type": "string"
-      },
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Social Security Benefits Worksheet completeness component: No income of bona fide residents of Puerto Rico or American Samoa is present for the bounded standard Social Security Benefits Worksheet claim. Contributed categorical assertion, domain {yes, no}, no default. yes asserts the named excluded class is absent; no asserts it is present and blocks.",
       "value_schema": {
         "enum": [
           "yes",

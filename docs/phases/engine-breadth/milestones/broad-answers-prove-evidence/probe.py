@@ -90,14 +90,11 @@ SOURCES = {source.key: source for source in (
            "The spouse's SSN was issued on or before the due date, so the spouse has an SSN or ITIN by then."),
     Source("eic-unsupported", P + "eic.no-unsupported-situations", "yes",
            "The filer does not file Form 2555, among the situations the credit question lists."),
-    Source("ss-2555", P + "ss-benefits-scope.no-form-2555", "yes",
-           "The filer is not filing Form 2555, so no Form 2555 exclusion is claimed."),
-    Source("ss-4563", P + "ss-benefits-scope.no-form-4563", "yes",
-           "The filer is not filing Form 4563."),
-    Source("ss-puerto-rico", P + "ss-benefits-scope.no-puerto-rico-or-samoa-income", "yes",
-           "Neither the filer nor a joint spouse was a bona fide resident of Puerto Rico or American Samoa "
-           "with income, so no income is excluded as such a resident and no Form 4563 is filed."),
-    Source("sli-4563", P + "sli-scope.no-form-4563", "yes", "No Form 4563 is filed."),
+    Source("not-filing-2555", P + "income-exclusions.no-form-2555", "yes",
+           "No Form 2555 is filed."),
+    Source("puerto-rico-none", P + "income-exclusions.no-excluded-puerto-rico-income", "yes",
+           "No income from sources within Puerto Rico is excluded."),
+    Source("form-4563", P + "income-exclusions.no-form-4563", "yes", "No Form 4563 is filed."),
     Source("ctc-exclusion", P + "ctc.no-puerto-rico-or-4563-exclusion", "yes",
            "No Puerto Rico income is excluded and no Form 4563 exclusion is claimed."),
     Source("senior-taxpayer-ssn", P + "senior-deduction.taxpayer-valid-ssn", "yes",
@@ -131,13 +128,10 @@ NARROWS = {narrow.key: narrow for narrow in (
            ("eic-spouse-ssn", "senior-spouse-ssn", "ctc-spouse-tin"), "odc"),
     Narrow("ctc-spouse-tin", P + "ctc.spouse-ssn-or-itin", (P + "rule.ctc-spouse-gate",),
            ("eic-spouse-ssn", "senior-spouse-ssn", "odc-spouse-tin"), "ctc"),
-    Narrow("ss-2555", P + "ss-benefits-scope.no-form-2555", SS, ("eic-unsupported",), "all"),
-    Narrow("sli-2555", P + "sli-scope.no-form-2555", SLI, ("eic-unsupported", "ss-2555"), "all"),
-    Narrow("odc-2555", P + "odc.no-form-2555", ODC, ("eic-unsupported", "ss-2555"), "odc"),
-    Narrow("ss-4563", P + "ss-benefits-scope.no-form-4563", SS, ("ss-puerto-rico", "sli-4563", "ctc-exclusion"), "all"),
-    Narrow("sli-4563", P + "sli-scope.no-form-4563", SLI, ("ss-puerto-rico", "ss-4563", "ctc-exclusion"), "all"),
-    Narrow("sli-puerto-rico", P + "sli-scope.no-puerto-rico-or-samoa-income", SLI,
-           ("ss-puerto-rico", "ctc-exclusion"), "all"),
+    Narrow("form-2555", P + "income-exclusions.no-form-2555", (*SS, *SLI), ("eic-unsupported",), "all"),
+    Narrow("odc-2555", P + "ctc.sch8812.no-form-2555-line45-or-line50-amount", ODC, ("eic-unsupported", "not-filing-2555"), "odc"),
+    Narrow("form-4563", P + "income-exclusions.no-form-4563", (*SS, *SLI), ("ctc-exclusion",), "all"),
+    Narrow("puerto-rico", P + "income-exclusions.no-excluded-puerto-rico-income", (*SS, *SLI), ("ctc-exclusion",), "all"),
 )}
 CONSUMERS = tuple(dict.fromkeys(consumer for narrow in NARROWS.values() for consumer in narrow.consumers))
 
@@ -753,7 +747,7 @@ def provenance_list(key: str, acts: Any, cores: tuple[Any, Any]) -> dict[str, An
 
 
 # Use the CTC source to isolate the SLI territorial question on the page.
-PRESENCE_SOURCE = {"sli-puerto-rico": "ctc-exclusion"}
+PRESENCE_SOURCE = {"puerto-rico": "ctc-exclusion"}
 
 
 def presence_case(narrow: Narrow) -> tuple[str, list[dict[str, Any]], list[Any]]:

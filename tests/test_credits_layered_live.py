@@ -23,7 +23,7 @@ from packages.tax.answer_supersession import Answer, SupersessionRequired, recor
 from packages.tax.loader import tax_registry
 from packages.tax.posture_recording import ORDINARY_DEFAULTS, set_posture
 from tests import core_v1
-from tests.test_credits_layered_slice import DEFAULTED, EIC, NO_OTHER, ODC_2555, P, SCOPE, TP_SSN, complete_acts
+from tests.test_credits_layered_slice import DEFAULTED, EIC, FORM_2555, NO_OTHER, P, SCOPE, TP_SSN, complete_acts
 
 pytestmark = pytest.mark.live
 
@@ -83,12 +83,12 @@ def test_credit_defaults_recorder_and_confirmation(tmp_path: Path) -> None:
     # Filing Form 2555 contradicts it, so the save waits for the person.
     revision = log.read().revision
     with pytest.raises(SupersessionRequired) as refused:
-        record(ODC_2555, "no")
+        record(FORM_2555, "no")
     assert log.read().revision == revision
     preview = refused.value.preview
     (superseded,) = preview["supersede"]
     assert superseded["fact_type"]["id"] == P + EIC
-    record(ODC_2555, "no", revision=preview["workspace_revision"], supersede=[superseded["finding_id"]])
+    record(FORM_2555, "no", revision=preview["workspace_revision"], supersede=[superseded["finding_id"]])
     current, _ = workspace_currency(log.read().acts, tax_registry())
     assert superseded["finding_id"] not in current.current_finding_ids
     filed, report = _saved_run(log, tmp_path, "demo.credits.filed")

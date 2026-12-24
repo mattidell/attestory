@@ -1,116 +1,44 @@
 {
-  "blocked": {
-    "code": "DEPENDENCY_ABSENT",
-    "missing": []
-  },
-  "citations": [],
-  "id": "tax.us.2025.rule.ctc.sch8812.form-2555-indicated",
-  "notes": "1 when a recorded answer in another topic says Form 2555 is filed, so line 2b must be asked and not assumed: the form is filed, but the answer does not say whether line 45 or line 50 has an amount. The earned income credit answer that Form 2555 is not filed settles the line instead, except beside a Social Security benefits answer that it is.",
-  "pins": [
-    {
-      "id": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.odc.no-form-2555-current-no",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.sli-scope.no-form-2555-current-no",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.eic.no-unsupported-situations-current-yes",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
-  "publishes": "tax.us.2025.ctc.sch8812.form-2555-indicated",
-  "requires": [
-    "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
-    "tax.us.2025.odc.no-form-2555-current-no",
-    "tax.us.2025.sli-scope.no-form-2555-current-no",
-    "tax.us.2025.eic.no-unsupported-situations-current-yes"
-  ],
-  "role": "computation",
   "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ctc.sch8812.form-2555-indicated",
+  "version": "v1",
   "scope": {
     "family": "individual-income-tax",
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "value": {
-    "else": 0,
-    "op": "choose",
-    "then": 1,
-    "when": {
-      "args": [
-        {
-          "cmp": "eq",
-          "left": {
-            "name": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
-            "op": "ref"
-          },
-          "op": "compare",
-          "right": 1
-        },
-        {
-          "args": [
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.eic.no-unsupported-situations-current-yes",
-                "op": "ref"
-              },
-              "op": "compare",
-              "right": 0
-            },
-            {
-              "args": [
-                {
-                  "cmp": "eq",
-                  "left": {
-                    "name": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
-                    "op": "ref"
-                  },
-                  "op": "compare",
-                  "right": 1
-                },
-                {
-                  "cmp": "eq",
-                  "left": {
-                    "name": "tax.us.2025.odc.no-form-2555-current-no",
-                    "op": "ref"
-                  },
-                  "op": "compare",
-                  "right": 1
-                },
-                {
-                  "cmp": "eq",
-                  "left": {
-                    "name": "tax.us.2025.sli-scope.no-form-2555-current-no",
-                    "op": "ref"
-                  },
-                  "op": "compare",
-                  "right": 1
-                }
-              ],
-              "op": "any"
-            }
-          ],
-          "op": "all"
-        }
-      ],
-      "op": "any"
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.income-exclusions.no-form-2555-current-no"
+  ],
+  "pins": [
+    {
+      "role": "input",
+      "id": "tax.us.2025.income-exclusions.no-form-2555-current-no",
+      "version": "v1",
+      "origin": "assertion"
     }
+  ],
+  "when": true,
+  "publishes": "tax.us.2025.ctc.sch8812.form-2555-indicated",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
   },
-  "version": "v1",
-  "when": true
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.income-exclusions.no-form-2555-current-no"
+      },
+      "right": 1
+    },
+    "then": 1,
+    "else": 0
+  },
+  "citations": [],
+  "notes": "1 when Form 2555 is recorded as filed, so line 2b must be asked and not assumed: the form is filed, but that does not say whether line 45 or line 50 has an amount."
 }

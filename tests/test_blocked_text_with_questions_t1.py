@@ -134,11 +134,11 @@ def _probe_models() -> list[tuple[str, dict[str, Any]]]:
 
     helper = v93._evidence()
     specs = {
-        "ss-benefits-scope.no-form-2555": ("single", ["ss-benefits-scope.no-form-2555"]),
+        "income-exclusions.no-form-2555": ("single", ["income-exclusions.no-form-2555"]),
         "mfs-lived-apart-all-year": ("married_filing_separately", ["mfs-lived-apart-all-year"]),
         "scope-pair": (
             "single",
-            ["ss-benefits-scope.no-form-2555", "ss-benefits-scope.no-pension-annuity-line5b"],
+            ["income-exclusions.no-form-2555", "ss-benefits-scope.no-pension-annuity-line5b"],
         ),
     }
     for case, (status, missing_slugs) in specs.items():

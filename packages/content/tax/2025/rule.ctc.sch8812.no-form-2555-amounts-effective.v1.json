@@ -14,6 +14,14 @@
           1
         ],
         "symbol": "tax.us.2025.eic.no-unsupported-situations-current-yes"
+      },
+      {
+        "symbol": "tax.us.2025.income-exclusions.no-form-2555-current-yes",
+        "qualifies": [
+          1
+        ],
+        "fails": [],
+        "description": "Your answer that Form 2555 is not filed establishes this."
       }
     ],
     "combine": "any_proves",
@@ -42,13 +50,19 @@
       "value": "yes"
     }
   },
-  "notes": "The recorded answer, a proof from another topic, or the ordinary default that there is no amount. Inapplicable when another recorded answer points the other way; the Schedule 8812 line then reads only the recorded answer.",
+  "notes": "The recorded answer, a proof from another answer, or the ordinary default that there is no amount. When Form 2555 is recorded as filed, the default is withheld and the question is asked. The credit for other dependents reads the same result.",
   "pins": [
     {
-      "id": "tax.us.2025.ctc.sch8812.form-2555-indicated",
-      "origin": "assertion",
       "role": "input",
-      "version": "v1"
+      "id": "tax.us.2025.ctc.sch8812.form-2555-indicated",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+      "version": "v1",
+      "origin": "assertion"
     }
   ],
   "publishes": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective",
@@ -64,12 +78,49 @@
   },
   "version": "v1",
   "when": {
-    "cmp": "eq",
-    "left": {
-      "name": "tax.us.2025.ctc.sch8812.form-2555-indicated",
-      "op": "ref"
-    },
-    "op": "compare",
-    "right": 0
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.sch8812.form-2555-indicated"
+        },
+        "right": 0
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+            "version": "v1"
+          },
+          "value": "no"
+        }
+      }
+    ]
   }
 }

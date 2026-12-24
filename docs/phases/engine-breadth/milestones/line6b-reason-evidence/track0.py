@@ -20,8 +20,8 @@ from functools import lru_cache
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
-TERRITORIAL_FACT = "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income"
-TERRITORIAL_QUESTION = "For 2025, were you (or your spouse, if filing jointly) a bona fide resident of Puerto Rico or American Samoa who had any income?"
+TERRITORIAL_FACT = "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income"
+TERRITORIAL_QUESTION = "Did you, or your spouse if filing jointly, exclude any income from sources within Puerto Rico for 2025?"
 # Decision 13 names the sole difference from the historical P0 prototype.
 QUESTION_REPAIRS = {TERRITORIAL_FACT: TERRITORIAL_QUESTION}
 sys.path.insert(0, str(REPO))
@@ -487,7 +487,7 @@ def draw(core, rows, raw_results, questions, folder):
     selected = []
     # Required reproduced scope and separate-filing samples, then cover every
     # distinct field which gained a question anywhere in the complete grid.
-    for key in ("single-root/ss-benefits-scope.no-form-2555", "single-root/mfs-lived-apart-all-year"):
+    for key in ("single-root/income-exclusions.no-form-2555", "single-root/mfs-lived-apart-all-year"):
         selected.append(next(r for r in rows if r["id"] == key))
     covered = {g["field"] for r in selected for g in r.get("gains", [])}
     while gaining - covered:

@@ -77,8 +77,12 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('sli-scope.not-claimed-as-dependent', 'abs', 'f1098e')]),
     ('SLI1', 'Are you legally obligated to pay the interest on the student loan(s) you are claiming?',
      [('sli-scope.legally-obligated-for-interest', 'pos', 'f1098e')]),
-    ('EXC1', 'For 2025, did you claim the foreign earned income exclusion (Form 2555), or exclude income as a bona fide resident of Puerto Rico or American Samoa (Form 4563)?',
-     [('sli-scope.no-form-2555', 'abs', 'f1098e'), ('sli-scope.no-form-4563', 'abs', 'f1098e'), ('sli-scope.no-puerto-rico-or-samoa-income', 'abs', 'f1098e')]),
+    ('EXC1A', 'Are you, or your spouse if filing jointly, filing Form 2555 (foreign earned income) for 2025?',
+     [('income-exclusions.no-form-2555', 'abs', 'f1098e')]),
+    ('EXC1B', 'Are you, or your spouse if filing jointly, filing Form 4563 (exclusion of income for residents of American Samoa) for 2025?',
+     [('income-exclusions.no-form-4563', 'abs', 'f1098e')]),
+    ('EXC1C', 'Did you, or your spouse if filing jointly, exclude any income from sources within Puerto Rico for 2025?',
+     [('income-exclusions.no-excluded-puerto-rico-income', 'abs', 'f1098e')]),
     ('EXC2', 'Were excluded Puerto Rico income and amounts on Form 4563 line 15 both absent for you and, if filing jointly, your spouse in 2025?',
      [('ctc.no-puerto-rico-or-4563-exclusion', 'pos', 'base')]),
     ('EIC1', 'Does your Social Security number allow you to work in the United States? Answer yes if it was issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) and is not marked "Not Valid for Employment", or if it is marked "Valid for Work Only With DHS Authorization" and that authorization is still valid.',
@@ -147,8 +151,11 @@ def run_model(acts: list[dict[str, object]], name: str, core: str) -> dict[str, 
 PROOFS = {
     "sli-scope.not-claimed-as-dependent": ("standard-deduction.can-be-claimed-as-dependent",),
     "direct-ftc-scope.no-schedule2-regular-tax-add": ("direct-ftc-scope.no-line17-schedule2-additional",),
-    "sli-scope.no-form-2555": ("eic.no-unsupported-situations", "ss-benefits-scope.no-form-2555"),
-    "ctc.no-puerto-rico-or-4563-exclusion": ("ss-benefits-scope.no-puerto-rico-or-samoa-income",),
+    "income-exclusions.no-form-2555": ("eic.no-unsupported-situations",),
+    **dict.fromkeys(("income-exclusions.no-form-4563", "income-exclusions.no-excluded-puerto-rico-income"),
+                    ("ctc.no-puerto-rico-or-4563-exclusion",)),
+    "ctc.no-puerto-rico-or-4563-exclusion": (
+        "income-exclusions.no-form-4563", "income-exclusions.no-excluded-puerto-rico-income"),
 }
 
 
@@ -156,7 +163,7 @@ PROOFS = {
 SCH8812_FORM_2555 = P + "ctc.sch8812.no-form-2555-line45-or-line50-amount"
 ALSO_ASKED = {
     "eic.no-unsupported-situations": (SCH8812_FORM_2555,),
-    "sli-scope.no-form-2555": (SCH8812_FORM_2555,),
+    "income-exclusions.no-form-2555": (SCH8812_FORM_2555,),
 }
 
 
@@ -224,10 +231,6 @@ def _add_group_test(gid: str, fact: str, ret: str) -> None:
 
 for _gid, _text, _members in GROUPS:
     _add_group_test(_gid, _members[0][0], _members[0][2])
-# EXC1 spans returns: its student-loan members need a Form 1098-E
-for _fact in ("sli-scope.no-form-2555",):
-    _gid, _text, _pol, _ret = FACTS[_fact]
-    _add_group_test(_gid, _fact, _ret)
 
 
 class SeveralFactsOfOneGroup(unittest.TestCase):
@@ -295,7 +298,7 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 45)
+        self.assertEqual(len(GROUPS), 47)
         self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 80)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:

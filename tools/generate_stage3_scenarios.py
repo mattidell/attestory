@@ -194,7 +194,7 @@ def _about_the_person(r: Return) -> None:
     for roster in ("ctc.child", "eic.child", "odc.child", "odc.relative"):
         r.none(f"{roster}-roster")
     r.answer("ctc.no-other-dependent", "yes")
-    r.answers("odc.", "yes", "taxpayer-tin", "no-form-2555")
+    r.answer("odc.taxpayer-tin", "yes")
     r.answer("payments.estimated-and-prior-year-applied", 0)
     r.answer("payments.overpayment-applied-to-2026", 0)
     r.answer("direct-ftc.election", "no")

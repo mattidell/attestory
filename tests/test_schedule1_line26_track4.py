@@ -38,9 +38,9 @@ LINE21 = "tax.us.2025.schedule1.line21-sli-deduction"
 LINE1_SUBTOTAL = "tax.us.2025.sli-worksheet.line1-total-interest-paid-subtotal"
 
 EFFECTIVE_RULE_FILES = (
-    "rule.sli-scope.no-form-2555-effective.v1.json",
-    "rule.sli-scope.no-form-4563-effective.v1.json",
-    "rule.sli-scope.no-puerto-rico-or-samoa-income-effective.v1.json",
+    "rule.income-exclusions.no-form-2555-effective.v1.json",
+    "rule.income-exclusions.no-form-4563-effective.v1.json",
+    "rule.income-exclusions.no-excluded-puerto-rico-income-effective.v1.json",
     "rule.sli-scope.not-claimed-as-dependent-effective.v1.json",
     "rule.sli-scope.legally-obligated-for-interest-effective.v1.json",
 )
@@ -48,9 +48,9 @@ EFFECTIVE_RULE_FILES = (
 QUALIFICATION_RULE_FILES = ("rule.sli-statement-qualification.json",)
 
 UNIVERSAL_FILER = [
-    "tax.us.2025.sli-scope.no-form-2555",
-    "tax.us.2025.sli-scope.no-form-4563",
-    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
+    "tax.us.2025.income-exclusions.no-form-2555",
+    "tax.us.2025.income-exclusions.no-form-4563",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
 ]
 UNIVERSAL_STATEMENT = [
     "tax.us.2025.f1098e.no-related-person-interest",
@@ -174,9 +174,9 @@ def _yes_inputs(
 
 EFFECTIVE_EXPLICIT = frozenset({
     "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se",
-    "tax.us.2025.sli-scope.no-form-2555",
-    "tax.us.2025.sli-scope.no-form-4563",
-    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
+    "tax.us.2025.income-exclusions.no-form-2555",
+    "tax.us.2025.income-exclusions.no-form-4563",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
     "tax.us.2025.sli-scope.not-claimed-as-dependent",
     "tax.us.2025.sli-scope.legally-obligated-for-interest",
 })
@@ -268,7 +268,7 @@ class Fixture(unittest.TestCase):
         cls.effective_rules = [load_content(name) for name in EFFECTIVE_RULE_FILES]
         cls.qualification_rules = [load_content(name) for name in QUALIFICATION_RULE_FILES]
         cls.combined_standing_rule = _combined_standing_fixture_rule("none")
-        cls.f1098e_fact_types = [fact for bundle in ("f1098e", "sli-worksheet-inputs", "sli-scope")
+        cls.f1098e_fact_types = [fact for bundle in ("f1098e", "sli-worksheet-inputs", "sli-scope", "income-exclusions")
                                   for fact in load_content(f"{bundle}.bundle.json")["fact_types"]]
         for rule in (
             cls.sli_rule,
@@ -298,9 +298,9 @@ class Fixture(unittest.TestCase):
             InputFinding("rounding.convention", "half_up", "f.sch1.rounding", "input"),
             InputFinding("filing_status", filing_status, "f.sch1.filing", "choice"),
             InputFinding("tax.us.2025.income.total-income", total_income, "f.sch1.income", "input"),
-            # No answer in another topic withholds a student loan default.
-            *(InputFinding(f"tax.us.2025.sli-scope.{name}-indicated", "0", f"f.sch1.{name}", "input")
-              for name in ("form-2555", "form-4563", "puerto-rico-or-samoa-income")),
+            # No credit answer withholds the default of a shared excluded-income fact.
+            *(InputFinding(f"tax.us.2025.ctc.{name}-current-no", "0", f"f.sch1.{name}", "input")
+              for name in ("sch8812.no-form-2555-line45-or-line50-amount", "no-puerto-rico-or-4563-exclusion")),
         ]
 
     def input_bindings(self) -> list[dict[str, Any]]:

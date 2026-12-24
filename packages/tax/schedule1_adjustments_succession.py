@@ -71,18 +71,15 @@ SUCCESSOR_BUNDLE_VERSION = "v1"
 
 NO_RRB_ID = "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit"
 
-# The other nine ss-benefits-scope members that are not this migration's
+# The other ss-benefits-scope members that are not this migration's
 # predecessors (T0-1 / T0-2). Including any of them in a predecessor list
 # is rejected by package admission for this succession.
 NON_SCHEDULE1_SCOPE_IDS: tuple[str, ...] = (
     "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries",
     "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b",
     "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction",
-    "tax.us.2025.ss-benefits-scope.no-form-2555",
-    "tax.us.2025.ss-benefits-scope.no-form-4563",
     "tax.us.2025.ss-benefits-scope.no-form-8815",
     "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits",
-    "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
     "tax.us.2025.ss-benefits-scope.no-lump-sum-election",
     NO_RRB_ID,
 )

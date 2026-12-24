@@ -86,17 +86,19 @@ def _make_base_acts(
     # Close student loan interest family closed-empty so Schedule 1 subtotal line21 evaluates to 0.00
     from tests.test_f1098e_student_loan_interest_agi_track6 import (
         _load as _load_sli,
-        SLI_SCOPE_UNIVERSAL_TOKENS,
+        INCOME_EXCLUSION_TOKENS,
+        return_answer,
         SLI_SCOPE_LEGAL_ZERO_TOKENS,
         SCHED1_LINE_TOKENS,
     )
     add("bundle-adoption", {"bundle": _load_sli("f1098e.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("sli-scope.bundle.json")})
+    add("bundle-adoption", {"bundle": _load_sli("income-exclusions.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("schedule1-adjustments-scope.bundle.json")})
     add("horizon-genesis", {"family": {"id": "tax.us.2025.f1098e.1", "version": "v1"}, "scope": {"tax-year": "2025", "subject": "demo.primary"}, "horizon_id": "demo.f1098e.h0"})
     add("assertion", {"finding": _attested("demo.f1098e.closure", "tax.us.2025.f1098e.1.source-closure|family-horizon=demo.f1098e.h0,tax-year=2025", True)})
-    for token in SLI_SCOPE_UNIVERSAL_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
-        add("assertion", {"finding": _attested(f"demo.sli-scope.{token}", f"tax.us.2025.sli-scope.{token}|tax-year=2025", "yes")})
+    for token in INCOME_EXCLUSION_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
+        add("assertion", {"finding": _attested(f"demo.sli-scope.{token}", f"{return_answer(token)}|tax-year=2025", "yes")})
     for token in SCHED1_LINE_TOKENS:
         add("assertion", {"finding": _attested(f"demo.sched1-scope.{token}", f"tax.us.2025.schedule1-adjustments-scope.{token}|tax-year=2025", "yes")})
 

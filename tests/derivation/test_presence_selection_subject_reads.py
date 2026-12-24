@@ -183,9 +183,9 @@ class TrackOneA4Cases(Agreeing):
             self.assertEqual(outcome["code"], "DEPENDENCY_ABSENT")
             self.assertEqual(outcome["missing"], [
                 "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
-                "tax.us.2025.sli-scope.no-form-2555-effective",
-                "tax.us.2025.sli-scope.no-form-4563-effective",
-                "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
+                "tax.us.2025.income-exclusions.no-form-2555-effective",
+                "tax.us.2025.income-exclusions.no-form-4563-effective",
+                "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
                 "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
             ])
             self.assertEqual(derived_pins(outcome["pins"]), [])
@@ -201,9 +201,9 @@ class LazyRead(Agreeing):
         effective = (
             "tax.us.2025.schedule1-adjustments-scope.no-line15-deductible-se-effective",
             "tax.us.2025.sli-scope.legally-obligated-for-interest-effective",
-            "tax.us.2025.sli-scope.no-form-2555-effective",
-            "tax.us.2025.sli-scope.no-form-4563-effective",
-            "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
+            "tax.us.2025.income-exclusions.no-form-2555-effective",
+            "tax.us.2025.income-exclusions.no-form-4563-effective",
+            "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
             "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
         )
         rows = [

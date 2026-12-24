@@ -10,7 +10,7 @@
     }
   ],
   "id": "tax.us.2025.rule.odc-return-gate",
-  "notes": "Return level. With an other dependent present: taxpayer SSN or ITIN, Form 2555 (none), nonresident alien (no), could-be-claimed (no). v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (odc.taxpayer-tin-effective, odc.no-form-2555-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "notes": "Return level. With an other dependent present: taxpayer SSN or ITIN, Form 2555 line 45 and line 50 amounts (none, Schedule 8812 line 2b), nonresident alien (no), could-be-claimed (no). v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (odc.taxpayer-tin-effective, ctc.sch8812.no-form-2555-amounts-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
   "pins": [],
   "publishes": "tax.us.2025.odc.return-gate",
   "requires": [
@@ -35,7 +35,33 @@
           "op": "block"
         },
         "op": "choose",
-        "then": 1,
+        "then": {
+          "op": "choose",
+          "when": {
+            "cmp": "eq",
+            "left": {
+              "name": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective",
+              "op": "ref"
+            },
+            "op": "categorical_compare",
+            "right": {
+              "fact_type": {
+                "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount",
+                "version": "v1"
+              },
+              "op": "category_literal",
+              "value": "yes"
+            }
+          },
+          "then": 1,
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
+            ]
+          }
+        },
         "when": {
           "args": [
             {
@@ -48,22 +74,6 @@
               "right": {
                 "fact_type": {
                   "id": "tax.us.2025.odc.taxpayer-tin",
-                  "version": "v1"
-                },
-                "op": "category_literal",
-                "value": "yes"
-              }
-            },
-            {
-              "cmp": "eq",
-              "left": {
-                "name": "tax.us.2025.odc.no-form-2555-effective",
-                "op": "ref"
-              },
-              "op": "categorical_compare",
-              "right": {
-                "fact_type": {
-                  "id": "tax.us.2025.odc.no-form-2555",
                   "version": "v1"
                 },
                 "op": "category_literal",
@@ -124,7 +134,7 @@
                 "op": "ref"
               },
               {
-                "name": "tax.us.2025.odc.no-form-2555-effective",
+                "name": "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective",
                 "op": "ref"
               },
               {

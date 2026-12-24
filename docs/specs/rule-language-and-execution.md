@@ -200,8 +200,15 @@ A child that is a proof, such as a `*-current-yes` rule, says nothing when the
 other topic's answer is "no", because its zero also means silence. Where that
 "no" makes the ordinary case doubtful, content adds a helper that reads it, and
 the default is withheld: the node blocks and its own question is asked. The
-Social Security and credit topics do this for Form 2555, Form 4563 and Puerto
-Rico or American Samoa income.
+excluded-income facts and the credit topics do this for Form 2555, Form 4563
+and excluded Puerto Rico income.
+
+A fact that several topics need is recorded once, under an area of its own
+(`income-exclusions`), and every topic reads its one layered result. Because a
+node has one producer, it also has one standing default and one posture scope,
+so two topics cannot assume different things about it. Two questions share a
+fact only when one answer is always right for both. Otherwise they stay
+separate facts, linked by a proof or a contradiction.
 
 A boolean value matches only a boolean: `true` is never the integer 1. A
 helper that can prove only one side of a node, such as "a statement is

@@ -85,8 +85,11 @@ def _scope_id(token: str) -> str:
 
 
 # The fact a person answers now. Schedule 1 adjustment answers moved to their
-# own scope family; the token names above stay so importers keep working.
+# own scope family, and the excluded-income answers are shared with other topics; the token names above stay so importers keep working.
 _SCOPE_ANSWER: dict[str, str] = {
+    "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555",
+    "no-form-4563": "tax.us.2025.income-exclusions.no-form-4563",
+    "no-puerto-rico-or-samoa-income": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
     "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein",
     "no-sch1-line11-educator": "tax.us.2025.schedule1-adjustments-scope.no-line11-educator",
     "no-sch1-line12-business-expenses": "tax.us.2025.schedule1-adjustments-scope.no-line12-business-expenses",
@@ -108,11 +111,11 @@ _SCOPE_PIN: dict[str, str] = {
     "no-unsupported-line1-entries": "tax.us.2025.ss-benefits-scope.no-unsupported-line1-entries-resolved",
     "no-pension-annuity-line5b": "tax.us.2025.ss-benefits-scope.no-pension-annuity-line5b-resolved",
     "no-traditional-ira-deduction": "tax.us.2025.ss-benefits-scope.no-traditional-ira-deduction-resolved",
-    "no-form-2555": "tax.us.2025.ss-benefits-scope.no-form-2555-resolved",
-    "no-form-4563": "tax.us.2025.ss-benefits-scope.no-form-4563-resolved",
+    "no-form-2555": "tax.us.2025.income-exclusions.no-form-2555-effective",
+    "no-form-4563": "tax.us.2025.income-exclusions.no-form-4563-effective",
     "no-form-8815": "tax.us.2025.ss-benefits-scope.no-form-8815-resolved",
     "no-excluded-adoption-benefits": "tax.us.2025.ss-benefits-scope.no-excluded-adoption-benefits-resolved",
-    "no-puerto-rico-or-samoa-income": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-resolved",
+    "no-puerto-rico-or-samoa-income": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
     "no-lump-sum-election": "tax.us.2025.ss-benefits-scope.no-lump-sum-election-resolved",
     "no-rrb-or-foreign-social-benefit": "tax.us.2025.ss-benefits-scope.no-rrb-or-foreign-social-benefit-resolved",
     "no-schedule1-line24z-writein": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein-effective",
@@ -205,6 +208,7 @@ def _ssa_acts(
     # is already set by upstream helpers. Adopt SSA vocabulary + scope + successor packages.
     add("bundle-adoption", {"bundle": _load("ssa1099.bundle.v2.json")})
     add("bundle-adoption", {"bundle": _load("ss-benefits-scope.bundle.json")})
+    add("bundle-adoption", {"bundle": _load("income-exclusions.bundle.json")})
     # Line 2a residual scopes + closed-empty box-12 so tax-exempt line 2a
     # publishes zero for the worksheet W4 pin without Path B INT box-8.
     if not any(
@@ -1962,6 +1966,7 @@ class TestSsaVerificationRepair(unittest.TestCase):
                     "blocked"
                     if token in {
                         "no-traditional-ira-deduction", "no-form-2555", "no-form-4563",
+                        "no-puerto-rico-or-samoa-income",
                     }
                     else "guard_inapplicable"
                 )

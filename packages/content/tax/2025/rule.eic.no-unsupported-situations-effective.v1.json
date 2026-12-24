@@ -8,34 +8,14 @@
   "layered": {
     "children": [
       {
-        "description": "Whether your Social Security benefits answer says Form 2555 is filed.",
-        "fails": [
-          true
-        ],
+        "symbol": "tax.us.2025.eic.form-2555-filed.recorded",
         "qualifies": [
           false
         ],
-        "symbol": "tax.us.2025.eic.form-2555-filed.social-security"
-      },
-      {
-        "description": "Whether your credit for other dependents answer says Form 2555 is filed.",
         "fails": [
           true
         ],
-        "qualifies": [
-          false
-        ],
-        "symbol": "tax.us.2025.eic.form-2555-filed.other-dependent"
-      },
-      {
-        "description": "Whether your student loan interest answer says Form 2555 is filed.",
-        "fails": [
-          true
-        ],
-        "qualifies": [
-          false
-        ],
-        "symbol": "tax.us.2025.eic.form-2555-filed.student-loan"
+        "description": "Whether Form 2555 is filed."
       },
       {
         "description": "Whether your Schedule 8812 line 2b answer says Form 2555 is filed.",

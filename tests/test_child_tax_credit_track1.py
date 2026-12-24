@@ -250,7 +250,7 @@ def run_v55(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, dict[
 
 DTB_OTHER_CLAIMANT = "tax.us.2025.dtb.child.another-could-claim"
 # Other proof that settles the Puerto Rico answer for Schedule 8812 lines 2a and 2c.
-SS_PR_PROOF = "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income"
+SS_PR_PROOF = "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income"
 
 
 def _without_fact(acts: list[dict[str, object]], fact_type: str) -> list[dict[str, object]]:

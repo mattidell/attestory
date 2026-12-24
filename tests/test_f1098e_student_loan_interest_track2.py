@@ -44,9 +44,9 @@ PER_STATEMENT_COMPONENTS = (
 )
 
 FILER_LEVEL_UNIVERSAL_COMPONENTS = (
-    "tax.us.2025.sli-scope.no-form-2555",
-    "tax.us.2025.sli-scope.no-form-4563",
-    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
+    "tax.us.2025.income-exclusions.no-form-2555",
+    "tax.us.2025.income-exclusions.no-form-4563",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
 )
 
 LEGAL_ZERO_COMPONENTS = (
@@ -185,13 +185,13 @@ class ContractCases(unittest.TestCase):
         """Ten universal + two legal-zero; component 1 reused, component 8 embedded."""
         f1098e = {ft["id"] for ft in _load("f1098e.bundle.json")["fact_types"]}
         sli_scope = {ft["id"] for ft in _load("sli-scope.bundle.json")["fact_types"]}
+        exclusions = {ft["id"] for ft in _load("income-exclusions.bundle.json")["fact_types"]}
 
         # Component 1: filing status != MFS -- reused, never minted.
         self.assertIn(REUSED_FILING_STATUS, self._core_vocabulary_ids())
 
-        # Components 2-4: minted new, SLI-scoped (never reusing ss-benefits-scope).
-        for component in FILER_LEVEL_UNIVERSAL_COMPONENTS:
-            self.assertIn(component, sli_scope)
+        # Components 2-4: one recorded answer each, shared with the Social Security worksheet.
+        self.assertEqual(set(FILER_LEVEL_UNIVERSAL_COMPONENTS), exclusions)
 
         # Components 5-7, 9-10: per-statement universal witnesses.
         for component in PER_STATEMENT_COMPONENTS:
@@ -208,14 +208,10 @@ class ContractCases(unittest.TestCase):
         total_new = len(FILER_LEVEL_UNIVERSAL_COMPONENTS) + len(PER_STATEMENT_COMPONENTS) + len(LEGAL_ZERO_COMPONENTS) + 1  # +1 for box2
         self.assertEqual(total_new, 11)
 
-    def test_sli_scope_components_not_reused_from_ss_benefits_scope(self) -> None:
-        ss_benefits = {ft["id"] for ft in _load("ss-benefits-scope.bundle.json")["fact_types"]}
-        sli_scope = {ft["id"] for ft in _load("sli-scope.bundle.json")["fact_types"]}
-        for component in FILER_LEVEL_UNIVERSAL_COMPONENTS:
-            counterpart = component.replace("sli-scope", "ss-benefits-scope")
-            self.assertIn(counterpart, ss_benefits, "expected an ss-benefits-scope counterpart to exist")
-            self.assertNotIn(component, ss_benefits)
-            self.assertNotEqual(component, counterpart)
+    def test_excluded_income_is_recorded_in_one_place(self) -> None:
+        for name in ("sli-scope.bundle.json", "ss-benefits-scope.bundle.json", "odc-return-questions.bundle.json"):
+            for fact_type in _load(name)["fact_types"]:
+                self.assertNotRegex(fact_type["id"], "2555|4563|puerto-rico")
 
     def test_legal_zero_components_are_yes_no_domain_like_universal_ones(self) -> None:
         """Shape is identical to universal components; polarity/consumption differs at Track 3."""
@@ -226,8 +222,8 @@ class ContractCases(unittest.TestCase):
                 {"type": "string", "enum": ["yes", "no"]},
             )
             self.assertIn("legal zero", sli_scope[component]["title"].lower())
-        for component in FILER_LEVEL_UNIVERSAL_COMPONENTS:
-            self.assertNotIn("legal zero", sli_scope[component]["title"].lower())
+        for fact_type in _load("income-exclusions.bundle.json")["fact_types"]:
+            self.assertNotIn("legal zero", fact_type["title"].lower())
 
     def test_companion_presence_pair_registered(self) -> None:
         reg = tax_registry()

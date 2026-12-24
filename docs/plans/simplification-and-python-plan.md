@@ -846,7 +846,7 @@ How this was counted:
    - The three foreign-income questions (Form 2555, Form 4563, Puerto Rico or American Samoa) follow Social Security: look for a contrary answer first, then assume.
    - Whether someone claims the person as a dependent stays asked, unless the standard deduction answer settles it.
    - "Legally obligated to pay" is assumed and listed as something to check.
-   - *Built.* The `student-loan-interest` setting covers all four defaults. An answer in another topic that points the other way withholds the foreign-income default and the question is asked. The four Stage 3 returns no longer record these answers and reach the same results.
+   - *Built.* The `student-loan-interest` setting covers all four defaults (the three foreign-income ones later moved to `income-exclusions`, see "One fact, recorded once"). An answer in another topic that points the other way withholds the foreign-income default and the question is asked. The four Stage 3 returns no longer record these answers and reach the same results.
 5. **Editing in place** continues until 1.0. The owner will return to the rule later.
 6. **General and specific answers.** The record must stay logically consistent.
    - A specific answer that settles the matter differently replaces the general answer. The product knows when this can happen. It says so when it asks the specific question, and again before it saves.
@@ -867,7 +867,15 @@ How this was counted:
   - *Open.* The "only some" results are cautious in two places. The debt limit applies to the year's average balance (Publication 936), so a box 2 balance a little over the limit can still qualify in full. "Someone else paid some or all" of the interest also covers someone else paying all of it, which is none, not some. Both make the line wait and never add an amount. Ask for the average balance, and split that answer, when partial deductions are built.
   - *Later.* Two or more unlinked statements, and working out a partial deduction.
 - **Notice when a question is asked (ruling 6).** *Built.* The product tries each offered answer without saving it, and names the earlier answer each one would replace. It works for any question with listed answers, in every topic and in both directions. The student loan correction page shows it. That page is the only one today where a person answers a question, so a later question page needs only to show the same notice. An amount or a date is checked only when saved.
-- **One fact, recorded once.** "Did you file Form 2555?" is one fact about the person's year, but student loan interest, Social Security and the credits each keep their own version, and rules carry answers between them. Record such a fact once and let every topic read it.
+- **One fact, recorded once.** "Did you file Form 2555?" is one fact about the person's year, but student loan interest, Social Security and the credits each keep their own version, and rules carry answers between them. Record such a fact once and let every topic read it. *Built for the three excluded-income facts.*
+  - *Ruling.* Two questions are merged when they ask for the same fact, so one answer is always right for both. Questions that can have different answers stay separate and linked: "*can* someone claim you" and "*is* someone claiming you".
+  - *Form 2555, Form 4563, and excluded income from sources within Puerto Rico.* Student loan interest and Social Security read one recorded answer each. The 2025 instructions give both worksheets the same three conditions (pages 31 and 98).
+  - *(design)* The Social Security question used to ask whether a resident of Puerto Rico or American Samoa had any income. The instructions ask only about income that is *excluded*, so the shared question does too. A resident whose income is all taxed can now use the worksheet. American Samoa is covered by Form 4563.
+  - *(design)* The other-dependents credit checked Form 2555 for Schedule 8812 line 2b, which is about the amounts on the form. It now reads the line 2b answer that the child tax credit reads. With ordinary defaults on, it is therefore assumed with that line, where it used to be asked.
+  - *(design)* One fact has one assumption. The three facts have their own setting, `income-exclusions`, so one topic cannot assume what another asks.
+  - *(design)* The child tax credit question about Puerto Rico and Form 4563 stays, as a general answer over two of the facts. Either exclusion settles it. A filed Form 2555 is different: it does not say whether line 45 or 50 has an amount, so the line 2b question is asked.
+  - *Not carried over.* An existing workspace's answers to the replaced questions are not read by the new ones. They have to be answered again.
+  - *Next.* Social Security numbers valid for work, which the earned income credit and the senior deduction ask separately. The two questions differ on the due date and on the card legend, so the wording has to be settled first.
 
 #### Execution: rotation, effort and baton
 

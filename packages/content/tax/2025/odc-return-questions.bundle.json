@@ -49,31 +49,6 @@
         ]
       },
       "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.odc.no-form-2555",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Your 2025 return claims no income excluded on Form 2555 (Schedule 8812 line 2b, f1040s8.txt:13). Asked when any dependent counts. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
-      },
-      "version": "v1"
     }
   ],
   "id": "tax.us.2025.odc-return-questions.vocabulary",

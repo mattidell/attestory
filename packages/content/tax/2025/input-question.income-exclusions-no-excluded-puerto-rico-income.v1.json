@@ -1,0 +1,10 @@
+{
+  "schema": "input-question.v1",
+  "id": "tax.us.2025.input-question.income-exclusions-no-excluded-puerto-rico-income",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+    "version": "v1"
+  },
+  "question": "Did you, or your spouse if filing jointly, exclude any income from sources within Puerto Rico for 2025?"
+}

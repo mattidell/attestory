@@ -43,8 +43,7 @@ def _held(probe: Any) -> tuple[str, ...]:
         probe.SSA_TERRITORY,
         probe.EIC,
         probe.SSA,
-        probe.SLI,
-        probe.ODC,
+        probe.FORM_4563,
         probe.AMOUNTS,
         *probe.SCHEDULE1_EXCLUSION,
         *probe.SCHEDULE1_DEDUCTION,
@@ -80,13 +79,14 @@ def _input_pins(finding: dict[str, Any]) -> set[str]:
 
 
 def _assert_effective(findings: dict[str, Any], line: str) -> set[str]:
-    """A line reads exactly its effective answer and the contrary-answer check. Return what the answer reads."""
+    """A line reads its effective answer, and line 2b also the filing check. Return what the answer reads."""
     probe = _probe()
-    effective, check = (
-        ("ctc.sch8812.no-form-2555-amounts-effective", "ctc.sch8812.form-2555-indicated") if line == "2b" else
-        ("ctc.no-puerto-rico-or-4563-exclusion-effective", "ctc.puerto-rico-or-4563-indicated")
-    )
-    answer, contrary = findings[probe.P + effective], findings[probe.P + check]["id"]
+    if line != "2b":
+        answer = findings[probe.P + "ctc.no-puerto-rico-or-4563-exclusion-effective"]
+        assert _input_pins(findings[probe.LINES[line]]) == {answer["id"]}
+        return _input_pins(answer)
+    answer = findings[probe.P + "ctc.sch8812.no-form-2555-amounts-effective"]
+    contrary = findings[probe.P + "ctc.sch8812.form-2555-indicated"]["id"]
     assert _input_pins(findings[probe.LINES[line]]) == {answer["id"], contrary}
     return _input_pins(answer) - {contrary}
 
@@ -104,7 +104,7 @@ def _assert_subtotal_and_magi_pins(saved: dict[str, Any]) -> None:
 @pytest.mark.parametrize(
     "control",
     [
-        "odc/schedule1/housing-deduction-only/legacy",
+        "odc/schedule1/housing-deduction-only/unanswered",
         "odc/schedule1/housing-deduction-only/explicit",
         "ctc/schedule1/earned-income-exclusion-only/explicit",
         "ctc/schedule1/both-amounts/explicit",
@@ -113,13 +113,13 @@ def _assert_subtotal_and_magi_pins(saved: dict[str, Any]) -> None:
         "ctc/explicit-absent-wins",
         "ctc/ssa-files-eic-denies",
         "odc/eic-proves",
-        "ctc/ssa-legacy-ambiguous",
+        "ctc/not-filed-proves",
         "odc/a15-alone",
         "ctc/a15-and-eic",
         "odc/territory-explicit-wins",
         "ctc/eic.no-unsupported-situations/corrected-stops",
-        "odc/ss-benefits-scope.no-form-2555/retracted",
-        "odc/ss-benefits-scope.no-puerto-rico-or-samoa-income/corrected-proves",
+        "odc/income-exclusions.no-form-2555/retracted",
+        "odc/income-exclusions.no-excluded-puerto-rico-income/corrected-proves",
     ],
 )
 def test_saved_component_and_magi_findings(control: str) -> None:
@@ -191,11 +191,12 @@ def test_joint_answers_record_correct_and_retract_in_one_saved_history(tmp_path:
     answers: dict[str, str | None]
     if target == "amount":
         fact, question = probe.AMOUNTS, probe.QUESTION_2B
-        answers = {probe.TERRITORY: "yes", probe.SSA: "no", probe.EIC: "yes"}
+        answers = {probe.TERRITORY: "yes", probe.SSA: None, probe.EIC: None, probe.AMOUNTS: None}
         held = {"2a", "2c"}
     else:
         fact, question = probe.TERRITORY, probe.QUESTION_TERRITORY
-        answers = {probe.TERRITORY: None, probe.SSA_TERRITORY: None, probe.SSA: None, probe.EIC: "yes"}
+        answers = {probe.TERRITORY: None, probe.SSA_TERRITORY: None, probe.SSA: None, probe.EIC: "yes",
+                   probe.FORM_4563: None, probe.AMOUNTS: None}
         held = {"2b"}
 
     acts = pattern.answered(pattern.template("odc"), answers, target)
@@ -245,14 +246,10 @@ def test_joint_answers_record_correct_and_retract_in_one_saved_history(tmp_path:
             findings = _by_symbol(saved)
             lines = ("2b",) if target == "amount" else ("2a", "2c")
             for line in lines:
-                if target == "amount":
-                    # The Social Security answer says the form is filed, so the line reads only this answer.
-                    filing_check = findings[probe.P + "ctc.sch8812.form-2555-indicated"]
-                    assert _input_pins(findings[probe.LINES[line]]) == {filing_check["id"], current_answer_id}
-                else:
-                    assert _assert_effective(findings, line) == {
-                        current_answer_id, findings[probe.SSA_TERRITORY + "-current-yes"]["id"],
-                    }
+                proofs = (probe.EIC, probe.SSA) if target == "amount" else ()
+                assert _assert_effective(findings, line) == {
+                    current_answer_id, *(findings[proof + "-current-yes"]["id"] for proof in proofs),
+                }
             _assert_subtotal_and_magi_pins(saved)
         else:
             sentence = probe.AMOUNT_REVIEW_PROMPT if target == "amount" and status == "current" else question
@@ -289,14 +286,16 @@ def test_proof_pins_follow_current_a15_and_eic_assertions() -> None:
         components = ALL_COMPONENTS if eic_id else {"2a", "2c"}
         _assert_lines(saved, components, magi=eic_id is not None)
         findings = _by_symbol(saved)
-        territory_proof = findings[pattern.SOURCES["ss-puerto-rico"].proof]
-        assert _input_pins(territory_proof) == {territorial_id}
+        assert _input_pins(findings[probe.SSA_TERRITORY + "-current-yes"]) == {territorial_id}
+        settled = {findings[probe.P + "ctc." + name]["id"]
+                   for name in ("puerto-rico-income-excluded", "form-4563-filed")}
         for line in ("2a", "2c"):
-            assert _assert_effective(findings, line) == {territory_proof["id"]}
+            assert _assert_effective(findings, line) == settled
         eic_proof = findings[pattern.SOURCES["eic-unsupported"].proof]
         assert _input_pins(eic_proof) == ({eic_id} if eic_id else set())
         if eic_id:
             ssa_filing_check = findings[probe.SSA + "-current-no"]
-            assert _assert_effective(findings, "2b") == {eic_proof["id"]}
+            not_filed = findings[probe.SSA + "-current-yes"]["id"]
+            assert _assert_effective(findings, "2b") == {eic_proof["id"], not_filed}
             assert ssa_filing_check["id"] in _input_pins(findings[probe.P + "ctc.sch8812.form-2555-indicated"])
             _assert_subtotal_and_magi_pins(saved)

@@ -41,7 +41,7 @@ from packages.tax.loader import (  # noqa: E402
 from tests.test_f1098e_student_loan_interest_agi_track6 import (  # noqa: E402
     SCHED1_LINE_TOKENS,
     SLI_SCOPE_LEGAL_ZERO_TOKENS,
-    SLI_SCOPE_UNIVERSAL_TOKENS,
+    INCOME_EXCLUSION_TOKENS, return_answer,
     _load as _load_sli,
 )
 from tests import core_v1  # noqa: E402
@@ -108,6 +108,7 @@ def _base_acts(
 
     add("bundle-adoption", {"bundle": _load_sli("f1098e.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("sli-scope.bundle.json")})
+    add("bundle-adoption", {"bundle": _load_sli("income-exclusions.bundle.json")})
     add("bundle-adoption", {"bundle": _load_sli("schedule1-adjustments-scope.bundle.json")})
     add(
         "horizon-genesis",
@@ -127,10 +128,10 @@ def _base_acts(
             )
         },
     )
-    for token in SLI_SCOPE_UNIVERSAL_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
+    for token in INCOME_EXCLUSION_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS:
         add(
             "assertion",
-            {"finding": _attested(f"demo.probe.sli-scope.{token}", f"tax.us.2025.sli-scope.{token}|tax-year=2025", "yes")},
+            {"finding": _attested(f"demo.probe.sli-scope.{token}", f"{return_answer(token)}|tax-year=2025", "yes")},
         )
     for token in SCHED1_LINE_TOKENS:
         add(
