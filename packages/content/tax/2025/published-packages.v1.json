@@ -6011,12 +6011,27 @@
       "version": "v1"
     },
     {
+      "checksum": "b4e5f2fa3e1fee463fca55ce28b18ddd174d044a24fdcafd478ea0fa6bcfea51",
+      "id": "tax.us.2025.rule.sli-scope.form-2555-indicated",
+      "version": "v1"
+    },
+    {
+      "checksum": "a19138befe6d7d9f61d880da819b4184d70654e8d4876dfef9b7027bced60684",
+      "id": "tax.us.2025.rule.sli-scope.form-4563-indicated",
+      "version": "v1"
+    },
+    {
+      "checksum": "19787e63b6ba0b751415d09ce6fe19956856a5475830d3e8647fe22d98c209ca",
+      "id": "tax.us.2025.rule.sli-scope.legally-obligated-for-interest-effective",
+      "version": "v1"
+    },
+    {
       "checksum": "a2378ab0d6ce3e099e159cddf94ef7cbb468b8b884f7c4e0a7e5fb846158b4fa",
       "id": "tax.us.2025.rule.sli-scope.no-form-2555-current-no",
       "version": "v1"
     },
     {
-      "checksum": "3f5628abb8cdc363040262377d1757a309ceeacf9eb1c8a7aa404a657a16e6b0",
+      "checksum": "4a3a5486bc15fb110d051799ee5449e02832c192977f39e9829ef8b3cf675b9c",
       "id": "tax.us.2025.rule.sli-scope.no-form-2555-effective",
       "version": "v1"
     },
@@ -6031,7 +6046,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ee7096b3f0e47c005a19d573af89fe4402a18611576e0d4a9fa5a0d864fff38b",
+      "checksum": "6484d0f7afe47d456a4c0cff2cb7af7600d1dc4b96be584f01da5690b0fa995e",
       "id": "tax.us.2025.rule.sli-scope.no-form-4563-effective",
       "version": "v1"
     },
@@ -6041,13 +6056,18 @@
       "version": "v1"
     },
     {
-      "checksum": "6cd95bc827212e05e84678127e866d61754a6a793abd025e52b20477c1af5a70",
+      "checksum": "69728751eba736ea9cf99938f414318b71cb7151441d61aaf134e1d12c6bd073",
       "id": "tax.us.2025.rule.sli-scope.no-puerto-rico-or-samoa-income-effective",
       "version": "v1"
     },
     {
       "checksum": "668b1383dbe4d90fba5b3b4a5038bdfb87a2427dcff18b5e8693ffc7f59286b5",
       "id": "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "b68d60e824820685c60c3a6aeca670a27456895e9a5c9ef6c0afed18b10327e4",
+      "id": "tax.us.2025.rule.sli-scope.puerto-rico-or-samoa-income-indicated",
       "version": "v1"
     },
     {
@@ -6156,7 +6176,7 @@
       "version": "v1"
     },
     {
-      "checksum": "68f4efbbce702067b9a875c1b5d252b7252de1629b914bb156d1cc13c6f4bf19",
+      "checksum": "6f31e1c2d6da78fba40440beffbbb1623f531f99a6806877920b62e3c96b2dac",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },
@@ -6643,7 +6663,7 @@
   ],
   "packages": [
     {
-      "checksum": "d491ed9f40ea20d4e3b8c1187c3495c26b0db985a297cd5878da35e9a5cc5edc",
+      "checksum": "1bc52cdda66e356ca3f7e7998ef3195d01e0c601e013cda3effcfb8c359d9c56",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

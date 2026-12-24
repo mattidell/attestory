@@ -1,0 +1,118 @@
+{
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "citations": [],
+  "id": "tax.us.2025.rule.sli-scope.form-2555-indicated",
+  "notes": "1 when a recorded answer in another topic says Form 2555 is filed and no recorded answer proves that it is not, so the student loan interest question must be asked and not assumed. 0 means nothing recorded withholds the default; it is never an answer.",
+  "pins": [
+    {
+      "id": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.odc.no-form-2555-current-no",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.eic.no-unsupported-situations-current-yes",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.ss-benefits-scope.no-form-2555-current-yes",
+      "origin": "assertion",
+      "role": "input",
+      "version": "v1"
+    }
+  ],
+  "publishes": "tax.us.2025.sli-scope.form-2555-indicated",
+  "requires": [
+    "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
+    "tax.us.2025.odc.no-form-2555-current-no",
+    "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
+    "tax.us.2025.eic.no-unsupported-situations-current-yes",
+    "tax.us.2025.ss-benefits-scope.no-form-2555-current-yes"
+  ],
+  "role": "computation",
+  "schema": "rule-artifact.v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "value": {
+    "else": 0,
+    "op": "choose",
+    "then": 1,
+    "when": {
+      "args": [
+        {
+          "cmp": "eq",
+          "left": {
+            "name": "tax.us.2025.eic.no-unsupported-situations-current-yes",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": 0
+        },
+        {
+          "cmp": "eq",
+          "left": {
+            "name": "tax.us.2025.ss-benefits-scope.no-form-2555-current-yes",
+            "op": "ref"
+          },
+          "op": "compare",
+          "right": 0
+        },
+        {
+          "args": [
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.ss-benefits-scope.no-form-2555-current-no",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            },
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.odc.no-form-2555-current-no",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            },
+            {
+              "cmp": "eq",
+              "left": {
+                "name": "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount-current-no",
+                "op": "ref"
+              },
+              "op": "compare",
+              "right": 1
+            }
+          ],
+          "op": "any"
+        }
+      ],
+      "op": "all"
+    }
+  },
+  "version": "v1",
+  "when": true
+}

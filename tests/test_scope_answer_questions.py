@@ -358,24 +358,28 @@ def _literals(package: dict[str, Any], corpus: dict[tuple[str, str], dict[str, A
     """Comparison literals and qualifying shortcut values on the package’s rule members."""
     found: set[str] = set()
 
-    def walk(node: Any) -> None:
+    def walk(node: Any, found: set[str] = found) -> None:
         if isinstance(node, dict):
             if node.get("op") == "categorical_compare":
                 left, right = node.get("left", {}), node.get("right", {})
                 if left.get("name") == P + fact and right.get("op") == "category_literal":
                     found.add(str(right["value"]))
             for value in node.values():
-                walk(value)
+                walk(value, found)
         elif isinstance(node, list):
             for value in node:
-                walk(value)
+                walk(value, found)
 
     for pin in package["members"]:
         body = corpus[(pin["id"], pin["version"])]
         if str(body.get("schema", "")).startswith("rule-artifact."):
             if str(pin["id"]).endswith("-current-no"):
                 continue  # An indicator that a contrary answer is on record. It supports no value.
-            walk(body)
+            guard: set[str] = set()
+            if "layered" in body:
+                walk(body.get("when"), guard)
+            # A layered guard that accepts either answer only asks whether one is on record. It supports no value.
+            walk({k: v for k, v in body.items() if not (k == "when" and guard == {"yes", "no"})})
             shortcut = body.get("layered", {}).get("node", {})
             if shortcut.get("fact_type", {}).get("id") == P + fact:
                 found.update(shortcut["qualifies"])

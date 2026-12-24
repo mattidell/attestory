@@ -9,6 +9,7 @@ from packages.derivation.supersession import AdoptedPackage
 from packages.tax.answer_supersession import Answer, SupersessionRequired, record_answers_durably, supersession_step
 from packages.tax.posture_recording import ORDINARY_DEFAULTS, set_posture
 from packages.tax.sli_relationship_recording import record_borrowing_answer_durably
+from tests import core_v1
 from tests.helpers.rule_slice import blocks, subject_publications
 from tests.helpers.sli_live import run_live
 from tests.helpers.sli_recording import USER, Return
@@ -175,28 +176,125 @@ def test_dependent_shortcut_cannot_override_the_standard_deduction_proof() -> No
                    for row in outcome.forward.dispositions)
 
 
-@pytest.mark.parametrize(("scope", "source", "contrary"), [
-    ("no-form-2555", "ss-benefits-scope.no-form-2555", "no"),
-    ("not-claimed-as-dependent", "standard-deduction.can-be-claimed-as-dependent", "yes"),
-])
-def test_zero_proof_does_not_authorize_a_scope_default(scope: str, source: str, contrary: str) -> None:
+FOREIGN = ("no-form-2555", "no-form-4563", "no-puerto-rico-or-samoa-income")
+OBLIGATED, DEPENDENT = "legally-obligated-for-interest", "not-claimed-as-dependent"
+SCOPE_ANSWERS = (
+    *("sli-scope." + name for name in (*FOREIGN, OBLIGATED, DEPENDENT)),
+    *("ss-benefits-scope." + name for name in FOREIGN),
+    "eic.no-unsupported-situations", "odc.no-form-2555", "ctc.no-puerto-rico-or-4563-exclusion",
+    "ctc.sch8812.no-form-2555-line45-or-line50-amount", "standard-deduction.can-be-claimed-as-dependent",
+)
+
+
+def _scope_run(ws: Return, answers: dict[str, str], *, posture: str = "on") -> Outcome:
+    """Run with only ``answers`` on record among the return-level questions and what can settle them."""
     from tests.support import act
     from tests.test_form1099g_box1_schedule1_line7 import _attested
 
-    with (ws := Return(neighbors=False)).raw:
-        _on(ws)
-        narrow = "tax.us.2025.sli-scope." + scope
-        ws.retract_source(narrow + "|tax-year=2025")
-        if scope == "no-form-2555":
-            ws.retract_source("tax.us.2025.eic.no-unsupported-situations|tax-year=2025")
+    _on(ws, **{"student-loan-interest": posture})
+    recorded = {row["payload"]["finding"]["fact_id"] for row in ws.acts() if row["kind"] == "assertion"}
+    for name in SCOPE_ANSWERS:
+        if (fact_id := f"tax.us.2025.{name}|tax-year=2025") in recorded:
+            ws.retract_source(fact_id)
+    if any(name.startswith("ctc.sch8812.") for name in answers):
+        revision = ws.log.read().revision
+        ws.log.append(act(revision, "bundle-adoption", {
+            "bundle": core_v1.load_content("sch8812-line2b-questions.bundle.v1.json"),
+        }), expected_revision=revision)
+    for index, (name, value) in enumerate(answers.items()):
         revision = ws.log.read().revision
         ws.log.append(act(revision, "assertion", {"finding": _attested(
-            "demo.sli.contrary", f"tax.us.2025.{source}|tax-year=2025", contrary,
+            f"demo.sli.scope.{index}", f"tax.us.2025.{name}|tax-year=2025", value,
         )}), expected_revision=revision)
-        outcome = _run(ws)
+    return _run(ws)
+
+
+def _scope_row(outcome: Outcome, scope: str) -> dict[str, Any]:
+    [row] = [row for row in outcome.forward.dispositions
+             if row["artifact_id"] == f"tax.us.2025.rule.sli-scope.{scope}-effective"]
+    return row
+
+
+def _assumed(outcome: Outcome, scope: str) -> bool:
+    """Whether the favorable answer stands on the ordinary-defaults posture."""
+    [finding] = [pub.finding for pub in outcome.forward.publications
+                 if pub.finding["symbol"] == f"tax.us.2025.sli-scope.{scope}-effective"]
+    assert finding["value"] == "yes"
+    return "posture" in finding["resolution"]
+
+
+def test_return_level_defaults_leave_only_the_dependent_question() -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {})
+        assert all(_assumed(outcome, scope) for scope in (*FOREIGN, OBLIGATED))
         assert outcome.value() is None
-        assert any(row.get("code") == "DEPENDENCY_ABSENT" and narrow in row["missing"]
-                   for row in outcome.forward.dispositions)
+        row = _scope_row(outcome, DEPENDENT)
+        assert (row["code"], row["missing"]) == ("DEPENDENCY_ABSENT", ["tax.us.2025.sli-scope." + DEPENDENT])
+
+
+@pytest.mark.parametrize("posture", ["on", "off"])
+def test_the_standard_deduction_answer_settles_the_last_question(posture: str) -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {"standard-deduction.can-be-claimed-as-dependent": "no"}, posture=posture)
+        assert outcome.value() == (2500 if posture == "on" else None)
+        if posture == "off":
+            for scope in (*FOREIGN, OBLIGATED):
+                row = _scope_row(outcome, scope)
+                assert (row["code"], row["missing"]) == ("DEPENDENCY_ABSENT", ["tax.us.2025.sli-scope." + scope])
+
+
+@pytest.mark.parametrize(("source", "withheld"), [
+    ("ss-benefits-scope.no-form-2555", {"no-form-2555"}),
+    ("odc.no-form-2555", {"no-form-2555"}),
+    ("ctc.sch8812.no-form-2555-line45-or-line50-amount", {"no-form-2555"}),
+    ("ss-benefits-scope.no-form-4563", {"no-form-4563", "no-puerto-rico-or-samoa-income"}),
+    ("ctc.no-puerto-rico-or-4563-exclusion", {"no-form-4563", "no-puerto-rico-or-samoa-income"}),
+    ("ss-benefits-scope.no-puerto-rico-or-samoa-income", {"no-puerto-rico-or-samoa-income"}),
+    ("eic.no-unsupported-situations", set()),
+])
+def test_a_contrary_answer_elsewhere_withholds_the_default(source: str, withheld: set[str]) -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {source: "no", "standard-deduction.can-be-claimed-as-dependent": "no"})
+        assert outcome.value() == (None if withheld else 2500)
+        for scope in FOREIGN:
+            if scope in withheld:
+                row = _scope_row(outcome, scope)
+                assert row["code"] == "DEPENDENCY_ABSENT"
+                assert "tax.us.2025.sli-scope." + scope in row["missing"]
+            else:
+                assert _assumed(outcome, scope)
+
+
+def test_form_4563_filed_here_withholds_the_puerto_rico_default() -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {"sli-scope.no-form-4563": "no"})
+        assert _scope_row(outcome, "no-puerto-rico-or-samoa-income")["code"] == "DEPENDENCY_ABSENT"
+
+
+@pytest.mark.parametrize("posture", ["on", "off"])
+@pytest.mark.parametrize(("scope", "proof", "contrary"), [
+    ("no-form-2555", "eic.no-unsupported-situations", "odc.no-form-2555"),
+    ("no-form-4563", "ss-benefits-scope.no-form-4563", "ctc.no-puerto-rico-or-4563-exclusion"),
+    ("no-puerto-rico-or-samoa-income", "ss-benefits-scope.no-puerto-rico-or-samoa-income",
+     "ctc.no-puerto-rico-or-4563-exclusion"),
+])
+def test_a_proof_still_settles_the_scope_beside_a_contrary_answer(
+    scope: str, proof: str, contrary: str, posture: str,
+) -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {proof: "yes", contrary: "no"}, posture=posture)
+        assert not _assumed(outcome, scope)
+
+
+@pytest.mark.parametrize("answer", ["yes", "no"])
+def test_the_obligation_answer_wins_over_its_default(answer: str) -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {"sli-scope." + OBLIGATED: answer,
+                                  "standard-deduction.can-be-claimed-as-dependent": "no"})
+        assert outcome.value() == (2500 if answer == "yes" else 0)
+        [finding] = [pub.finding for pub in outcome.forward.publications
+                     if pub.finding["symbol"] == f"tax.us.2025.sli-scope.{OBLIGATED}-effective"]
+        assert (finding["value"], finding["resolution"]["level"]) == (answer, "shortcut")
 
 
 @pytest.mark.parametrize("schooling", [True, False])

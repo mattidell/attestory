@@ -136,7 +136,6 @@ def _student_loan(r: Return) -> None:
             "statement": r.entity("1098e", "1098e-statement", "Demo Student Loans 1098-E")}
     r.answer("f1098e.box2-checked-authority", False, keys)
     r.member("f1098e.1", "f1098e.box1-student-loan-interest", keys, 1150)
-    r.answer("sli-scope.legally-obligated-for-interest", "yes")
 
 
 def _covered(proceeds: int, basis: int, long_term: str) -> Json:
@@ -196,7 +195,6 @@ def _about_the_person(r: Return) -> None:
         r.none(f"{roster}-roster")
     r.answer("ctc.no-other-dependent", "yes")
     r.answers("odc.", "yes", "taxpayer-tin", "no-form-2555")
-    r.answers("sli-scope.", "yes", "no-form-2555", "no-form-4563", "no-puerto-rico-or-samoa-income")
     r.answer("payments.estimated-and-prior-year-applied", 0)
     r.answer("payments.overpayment-applied-to-2026", 0)
     r.answer("direct-ftc.election", "no")

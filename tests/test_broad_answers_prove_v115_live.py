@@ -278,12 +278,13 @@ def test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source() -> None
     eff_key = effective.removeprefix(P)
     eic_key = eic_proof.removeprefix(P)
     ss_key = ss_proof.removeprefix(P)
+    indicated_key = "sli-scope.form-2555-indicated"
     question = _question(SLI_2555)
 
-    # The shortcut pins both proofs. A disagreement blocks the effective answer.
+    # The shortcut pins both proofs and the check for a contrary answer. A disagreement blocks the effective answer.
     agree = _run("sli2555.explicit-agree", base, {SLI_2555: "yes", EIC_UNSUPPORTED: "yes", SS_2555: "yes"})
     assert _provenance(agree, effective, proofs)[eff_key] == {
-        "value": "yes", "inputs": sorted([_answer_id("sli2555.explicit-agree", SLI_2555), eic_key, ss_key]),
+        "value": "yes", "inputs": sorted([_answer_id("sli2555.explicit-agree", SLI_2555), eic_key, ss_key, indicated_key]),
     }
     assert not _asking(agree, SLI_2555)
 
@@ -306,14 +307,14 @@ def test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source() -> None
     eic_proved = _run("sli2555.eic.proved", base, {SLI_2555: None, EIC_UNSUPPORTED: "yes", SS_2555: None})
     prov_eic = _provenance(eic_proved, effective, proofs)
     assert prov_eic[eic_key] == {"value": "1", "inputs": [_answer_id("sli2555.eic.proved", EIC_UNSUPPORTED)]}
-    assert prov_eic[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key])}
+    assert prov_eic[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key, indicated_key])}
     assert not _asking(eic_proved, SLI_2555)
 
     # The same pins are present when only the second source proves.
     ss_proved = _run("sli2555.ss.proved", base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "yes"})
     prov_ss = _provenance(ss_proved, effective, proofs)
     assert prov_ss[ss_key] == {"value": "1", "inputs": [_answer_id("sli2555.ss.proved", SS_2555)]}
-    assert prov_ss[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key])}
+    assert prov_ss[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key, indicated_key])}
     assert not _asking(ss_proved, SLI_2555)
 
     # Non-proving value gives proof 0 pinning the source assertion; effective blocks on the narrow fact.
@@ -343,7 +344,7 @@ def test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source() -> None
     res_proves = _run_acts(tag_proves, acts_proves, (SLI_2555, EIC_UNSUPPORTED))
     prov_proves = _provenance(res_proves, effective, proofs)
     assert prov_proves[ss_key] == {"value": "1", "inputs": [corr_proves_id]}
-    assert prov_proves[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key])}
+    assert prov_proves[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key, indicated_key])}
     assert not _asking(res_proves, SLI_2555)
 
     # Retraction of the proving source leaves nothing pinned and returns to asking.
