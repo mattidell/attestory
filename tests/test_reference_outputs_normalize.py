@@ -214,9 +214,9 @@ def test_materialize_pins_the_current_tree() -> None:
     acts = ro.materialize(person)
     assert [act["kind"] for act in acts] == [
         "bundle-adoption", "horizon-genesis", "assertion",
-        "bundle-adoption", "assertion", "package-adoption",
+        "bundle-adoption", "assertion", "assertion", "package-adoption",
     ]
-    assert [act["committed_against"] for act in acts] == [0, 1, 2, 3, 4, 5]
+    assert [act["committed_against"] for act in acts] == [0, 1, 2, 3, 4, 5, 6]
     newest = max((ro.KERNEL_SCHEMAS).glob("finding.v*.schema.json"), key=lambda p: int(p.name.split(".v")[1].split(".")[0]))
     assert acts[2]["payload"]["finding"]["schema"] == newest.name.removesuffix(".schema.json")
     package = ro.current_package()
@@ -224,7 +224,7 @@ def test_materialize_pins_the_current_tree() -> None:
         "id": "tax.us.2025.w2",
         "version": next(m["version"] for m in package["members"] if m["id"] == "tax.us.2025.w2"),
     }
-    assert acts[5]["payload"]["package"]["version"] == package["version"]
+    assert acts[6]["payload"]["package"]["version"] == package["version"]
     assert person["acts"][0]["payload"]["family"] == {"id": "tax.us.2025.w2"}
     assert person["acts"][1]["payload"]["finding"]["schema"] == "finding.v1"
     with pytest.raises(ValueError, match="not a member"):

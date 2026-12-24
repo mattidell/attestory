@@ -40,7 +40,7 @@ USER = "demo.user"
 
 def _load_posture_citizens() -> tuple[dict[str, Any], dict[str, Any]]:
     bundle = json.loads((CONTENT / "workspace-posture.bundle.json").read_bytes())
-    param = json.loads((CONTENT / "parameter.posture-off.json").read_bytes())
+    param = json.loads((CONTENT / "parameter.posture-on.json").read_bytes())
     return bundle, param
 
 
@@ -411,7 +411,7 @@ def test_binding_posture_scope_validation() -> None:
 @pytest.mark.parametrize(
     ("posture_value", "expected_published"),
     [
-        (None, set()),
+        (None, {"demo.out.itemized", "demo.out.k", "demo.out.1098"}),
         ({"default": "off", "overrides": []}, set()),
         ({"default": "off", "overrides": [{"scope": "itemized-deductions", "value": "on"}]}, {"demo.out.itemized"}),
         ({"default": "off", "overrides": [{"scope": "f1099k-statement", "value": "on"}]}, {"demo.out.k"}),
@@ -446,6 +446,9 @@ def test_gated_declared_defaults_slice_grid_both_runners(
 
     pubs = {p.finding["symbol"]: p.finding for p in result.publications}
     if "demo.out.itemized" in expected_published:
+        # A posture the person never set is the package's own default, a finding of this run.
+        posture_id = "demo.finding.posture" if posture_value is not None else pubs[ORDINARY_DEFAULTS]["id"]
+        origin = "assertion" if posture_value is not None else "declared_default"
         default_pub = pubs["tax.us.2025.deductions.itemized"]
         assert default_pub["resolved_input"] == {
             "fact_id": "tax.us.2025.deductions.itemized",
@@ -455,10 +458,10 @@ def test_gated_declared_defaults_slice_grid_both_runners(
         assert default_pub["resolution"]["posture"] == {
             "posture": ORDINARY_DEFAULTS,
             "scope": "itemized-deductions",
-            "finding_id": "demo.finding.posture",
+            "finding_id": posture_id,
         }
         assert {
-            "role": "input", "id": "demo.finding.posture", "version": "v1", "origin": "assertion"
+            "role": "input", "id": posture_id, "version": "v1", "origin": origin
         } in default_pub["pins"]
 
         model = build_presentation_model(
@@ -476,7 +479,7 @@ def test_gated_declared_defaults_slice_grid_both_runners(
         assert node["assumed"][0]["posture"] == {
             "posture": ORDINARY_DEFAULTS,
             "scope": "itemized-deductions",
-            "findingId": "demo.finding.posture",
+            "findingId": posture_id,
         }
 
 
@@ -619,7 +622,11 @@ def test_w2_return_itemized_deductions_posture_gate_and_currency(tmp_path: Path)
         assert outcome.refusal is None, outcome.refusal
         return outcome
 
-    # 1. Posture absent -> line 12e blocks on tax.us.2025.deductions.itemized.
+    # 1. Posture off -> line 12e blocks on tax.us.2025.deductions.itemized.
+    rev = set_posture(
+        log, posture=ORDINARY_DEFAULTS, default="off", overrides={}, submission_id="demo.posture.first-off",
+        actor=ro.SCOPE_USER, at=AT, expected_revision=rev,
+    )
     out_off = run_live("demo.run.off")
     report_off = json.loads(out_off.output_path.read_bytes())
     line12_off = [

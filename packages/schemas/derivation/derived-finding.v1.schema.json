@@ -527,7 +527,10 @@
                   "const": "input"
                 },
                 "origin": {
-                  "const": "assertion"
+                  "enum": [
+                    "assertion",
+                    "declared_default"
+                  ]
                 }
               },
               "required": [

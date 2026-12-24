@@ -88,7 +88,7 @@ def _slice() -> RuleSlice:
     return slice_from_validation(
         package, validation,
         keep=lambda member: member.get("id") in keep_ids or str(member.get("id", "")).endswith(
-            (".vocabulary", "workspace-posture.vocabulary", "parameter.posture-off")
+            (".vocabulary", "workspace-posture.vocabulary", "parameter.posture-on")
         ) or member.get("schema") in {"bundle.v1", "parameter-declaration.v1", "fact-type.v1"},
     )
 

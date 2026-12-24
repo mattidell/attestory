@@ -240,6 +240,7 @@ class ClosureAdmission:
     closure_finding_id: str
     closure_fact_type: str = ""
     closure_horizon_key: str | None = None
+    closure_origin: str = "assertion"
 
 
 def posture_closure_admissions(
@@ -250,6 +251,7 @@ def posture_closure_admissions(
     *,
     families: Collection[str],
     posture_finding_id: str,
+    posture_origin: str = "assertion",
 ) -> dict[str, ClosureAdmission]:
     """Admit each family the source-completeness posture covers and no answer does.
 
@@ -285,6 +287,7 @@ def posture_closure_admissions(
                 closure_finding_id=posture_finding_id,
                 closure_fact_type=fact_type,
                 closure_horizon_key=horizon_key,
+                closure_origin=posture_origin,
             )
     return admissions
 

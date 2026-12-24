@@ -109,7 +109,7 @@ def _attachment_family_nonempty_trigger(
         {"role": "package", "id": admission.declaration_id, "version": admission.declaration_version},
     ]
     closure_pin = {"role": "input", "id": admission.closure_finding_id, "version": "v1"}
-    closure_pin["origin"] = "assertion"
+    closure_pin["origin"] = admission.closure_origin
     base_pins.append(closure_pin)
     base_pins.append({"role": "citation", "id": citation["id"], "version": citation["version"]})
     base_pins.append(state.ctx.adoption_pin)

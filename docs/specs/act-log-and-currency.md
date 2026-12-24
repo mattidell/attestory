@@ -68,10 +68,12 @@ of that one fact: a later finding for the same fact displaces the earlier
 one, and every derived result that pinned the earlier finding is displaced
 with it. There is no special invalidation path.
 
-An absent posture is not a silent off. Both postures bind `optional_default`
-to `posture-off`, so a run that finds no assertion publishes a declared
-default whose value is off. That publication is a derived finding, not an
-assertion.
+A posture the person never set is on, and not silently. Both postures bind
+`optional_default` to `posture-on`, so a run that finds no assertion publishes a
+declared default whose value is on. That publication is a derived finding, not
+an assertion. Setting the posture later displaces it, and with it every result
+that rested on it (`projection.compute_derivation_currency`, reason
+`posture-answer`).
 
 ## Supersession policy
 

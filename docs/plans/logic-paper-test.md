@@ -12,12 +12,12 @@ on core v1. "Under the model" is reasoning from the rules; nothing is built.
 
 **The record.** One Form 1099-INT with $340 in box 1.
 
-**Today, with the two settings off (their default).** The line is blocked. It
-publishes $340 only after eight separate completeness answers: Form 1099-INT
+**With the two settings off (their default until step 2).** The line is blocked.
+It publishes $340 only after eight separate completeness answers: Form 1099-INT
 boxes 1, 3 and 10, Form 1099-OID boxes 1 and 5, Schedule K-1 box 5, interest
 with no form, and bond premium adjustments.
 
-**Today, with both settings on.** The line publishes $340 with none of them.
+**With both settings on.** The line publishes $340 with none of them.
 
 **Under the model.** The line is $340. No question is asked.
 
@@ -155,7 +155,7 @@ correction.
 
 ## What the model changes
 
-1. **Assumptions work without being turned on.** The two settings are off by
+1. **Assumptions work without being turned on.** The two settings were off by
    default. With them off, the Stage 3 returns ask 100 to 108 questions before
    line 37. With them on, they ask 8 to 13.
 2. **Facts about people can be assumed.** Package validation refuses a default
@@ -174,12 +174,22 @@ correction.
 Each item is its own reviewed change, and each gets a logic review.
 
 1. Fix the two child tax credit defects. *Built.*
-2. Turn assumptions on by default, and drop completeness questions.
+2. Turn assumptions on by default, and drop completeness questions. *Built* for
+   the 41 questions about statements and amounts. They are asked only when the
+   person turns the assumption off. The four about lists of children and
+   relatives move to step 4, because the same guard covers both.
 3. Record an assumption as its own finding.
 4. Allow assumed facts about people. Add birth dates. Correct the Social
    Security number rules.
 5. Let a blocked line say what still follows.
 6. Run the logic review over every remaining rule family.
+
+### Logic reviews
+
+- **Step 2 (assume by default).** No wrong result. An empty statement list's
+  completeness question can't change its zero while the assumption stands, so it
+  isn't asked. "Have you listed every child you claim?" can still change line 19
+  and is still asked. *Planned:* step 4.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

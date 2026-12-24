@@ -20,6 +20,7 @@ from packages.derivation.presentation.walk import (
     _evidence_label,
     _numeric_value,
     _raw_leaves,
+    _rests_on_default_posture,
     _store_pin_label,
 )
 from packages.kernel.currency import compute_currency
@@ -68,7 +69,8 @@ def _resolve_field_row(
 
     value = _numeric_value(finding["value"], symbol=finding["symbol"])
     leaves = _raw_leaves(finding["pins"], publications_by_id=publications_by_id, state=state, root_id=finding_id)
-    kind, citation_leaves = _classify_numeric(value, leaves, state)
+    kind, citation_leaves = _classify_numeric(
+        value, leaves, state, assumed=_rests_on_default_posture(finding["pins"], publications_by_id))
 
     citation_sites: list[dict[str, Any]] = []
     for index, (leaf_id, leaf_version) in enumerate(sorted(citation_leaves)):

@@ -155,9 +155,26 @@ def test_scope_enum_is_every_mapped_family_but_the_rosters() -> None:
     assert set(posture_scopes(posture) or ()) == {f for f in mapped if not f.endswith("-roster")}
 
 
-def test_without_the_posture_an_empty_family_still_blocks() -> None:
-    for workspace in (Workspace(), Workspace().posture("off")):
-        result = workspace.run()
+def test_with_the_posture_off_an_empty_family_still_blocks() -> None:
+    assert _blocked(Workspace().posture("off").run(), INT_RULE) == "SOURCE_SET_UNCLOSED"
+
+
+def test_a_posture_the_person_never_set_assumes_and_says_so() -> None:
+    result = Workspace().genesis(INT).run()
+    finding = _finding(result, INT_RULE)
+    assert finding is not None and finding["value"] == "0"
+    assert _basis(finding) == [(INT, f"demo.pc.{INT}.g0")]
+    default = next(p.finding for p in result.forward.publications if p.finding["symbol"] == SOURCE_COMPLETENESS_POSTURE)
+    assert default["resolved_input"] == {"fact_id": SOURCE_COMPLETENESS_POSTURE, "origin": "declared_default"}
+    assert {"role": "input", "id": default["id"], "version": "v1", "origin": "declared_default"} in finding["pins"]
+
+
+@pytest.mark.parametrize("value,published", [(True, True), (False, False)])
+def test_an_explicit_answer_beats_a_posture_the_person_never_set(value: bool, published: bool) -> None:
+    result = Workspace().genesis(INT).answer(INT, value).run()
+    if published:
+        assert _basis(_finding(result, INT_RULE)) == []
+    else:
         assert _blocked(result, INT_RULE) == "SOURCE_SET_UNCLOSED"
 
 

@@ -321,7 +321,8 @@ def test_posture_on_with_proceeds_use_answers_effective_support_count() -> None:
 
 def test_mortgage_statement_effective_layered_paths() -> None:
     # 1. Closed empty, unanswered, posture off -> DEPENDENCY_ABSENT naming the node and the absent child.
-    off = run_mortgage_slice(_scope_acts(with_statement=False, closed=True), "demo.scope.off")
+    off = run_mortgage_slice(
+        _scope_acts(with_statement=False, closed=True, ordinary_posture={"default": "off", "overrides": []}), "demo.scope.off")
     disp = _disposition_for(off, MORTGAGE_SCOPE_RULE)
     assert disp["disposition"] == "blocked"
     assert disp["code"] == "DEPENDENCY_ABSENT"
@@ -379,7 +380,8 @@ def test_mortgage_statement_effective_layered_paths() -> None:
     assert finding["resolution"]["level"] == "shortcut"
 
     # 6. Open family, unanswered -> SOURCE_SET_UNCLOSED.
-    unclosed = run_mortgage_slice(_scope_acts(with_statement=False, closed=False), "demo.scope.open")
+    unclosed = run_mortgage_slice(
+        _scope_acts(with_statement=False, closed=False, source_posture={"default": "off", "overrides": []}), "demo.scope.open")
     disp = _disposition_for(unclosed, MORTGAGE_SCOPE_RULE)
     assert disp["disposition"] == "blocked"
     assert disp["code"] == "SOURCE_SET_UNCLOSED"

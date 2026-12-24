@@ -38,7 +38,7 @@ _EXPLICIT_IDS = frozenset({
     "tax.us.2025.form1040.line-12e",
     "tax.us.2025.citation.form1040.line-12e",
     "tax.us.2025.workspace-posture.vocabulary",
-    "tax.us.2025.parameter.posture-off",
+    "tax.us.2025.parameter.posture-on",
 })
 
 _CACHE: dict[str, RuleSlice] = {}

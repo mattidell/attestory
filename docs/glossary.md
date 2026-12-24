@@ -125,7 +125,8 @@ family as complete.
 **Posture.** One of two workspace settings, each an ordinary year-keyed fact
 with a `default` and per-scope `overrides`. *Ordinary defaults* allows
 standing defaults, by topic. *Source completeness* treats a document family
-with no closure answer as complete, by family. An absent posture is off.
+with no closure answer as complete, by family. A posture the person
+never set is on.
 Changing one is a correction of that fact, so every result that pinned it is
 displaced (`packages/tax/posture_recording.py`).
 
@@ -169,7 +170,8 @@ the same as reproducibility (same inputs give same outputs) or correctness
 a set of statements whose members sum to a subtotal (all 1099-INT box 1
 amounts). *Closure* is the person's answer that the set is complete, mapped by
 a `source-closure-mapping` and keyed on the current horizon. An empty family
-with no closure answer blocks; zero is never assumed.
+with no closure answer is treated as complete, on the record, unless the person
+turned source completeness off. Then it blocks.
 
 **Derivation record.** The paired `started` / closing record of one run, in
 its own stream outside the act log, listing what published, what was

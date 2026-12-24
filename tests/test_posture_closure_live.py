@@ -28,14 +28,17 @@ INT_SUBTOTAL = "tax.us.2025.interest.b1-subtotal"
 
 
 class Recorded:
-    """A run over an act log: the posture by its recorder, the rest by ordinary acts."""
+    """A run over an act log: the posture by its recorder, the rest by ordinary acts.
 
-    def __init__(self, root: Path) -> None:
+    With ``set_first`` false the person never sets the posture, so the package default decides."""
+
+    def __init__(self, root: Path, *, set_first: bool = True) -> None:
         self.log = ActLog(root / "workspace", tax_registry())
         self.workspace = Workspace().genesis(INT).genesis(GROUPED)
         self.synced = 0
         self._sync()
-        self.posture("on")
+        if set_first:
+            self.posture("on")
         self._append("package-adoption", core_v1.adoption_payload(revision=self.revision + 1, scope=SCOPE))
         outcome = live_coordinate_run(
             WorkspaceCapability(root / "live"), repo_root=core_v1.ROOT, authoritative_acts=self.log.read().acts,
@@ -90,8 +93,9 @@ def _grouped_symbol(recorded: Recorded) -> str:
     )
 
 
-def test_an_unanswered_family_is_saved_as_an_assumption(tmp_path: Path) -> None:
-    recorded = Recorded(tmp_path)
+@pytest.mark.parametrize("set_first", [True, False], ids=["set", "never-set"])
+def test_an_unanswered_family_is_saved_as_an_assumption(tmp_path: Path, set_first: bool) -> None:
+    recorded = Recorded(tmp_path, set_first=set_first)
     finding = recorded.published[INT_SUBTOTAL]
     assert finding["value"] == "0"
     assert [(r["family"], r["horizon_id"]) for r in finding["resolution"]["closure_basis"]] == [
@@ -108,8 +112,9 @@ def test_an_unanswered_family_is_saved_as_an_assumption(tmp_path: Path) -> None:
     assert not recorded.displaced(INT_SUBTOTAL)
 
 
-def test_adding_a_member_displaces_the_closed_result(tmp_path: Path) -> None:
-    recorded = Recorded(tmp_path)
+@pytest.mark.parametrize("set_first", [True, False], ids=["set", "never-set"])
+def test_adding_a_member_displaces_the_closed_result(tmp_path: Path, set_first: bool) -> None:
+    recorded = Recorded(tmp_path, set_first=set_first)
     grouped = _grouped_symbol(recorded)
     recorded.then(lambda w: w.member(INT, 250))
     assert recorded.displaced(INT_SUBTOTAL)
@@ -125,8 +130,9 @@ def test_an_explicit_answer_on_the_same_horizon_displaces_it(tmp_path: Path, fam
     assert recorded.displaced(grouped) is (family == GROUPED)
 
 
-def test_turning_the_posture_off_displaces_it(tmp_path: Path) -> None:
-    recorded = Recorded(tmp_path)
+@pytest.mark.parametrize("set_first", [True, False], ids=["set", "never-set"])
+def test_turning_the_posture_off_displaces_it(tmp_path: Path, set_first: bool) -> None:
+    recorded = Recorded(tmp_path, set_first=set_first)
     grouped = _grouped_symbol(recorded)
     recorded.posture("off")
     assert recorded.displaced(INT_SUBTOTAL)

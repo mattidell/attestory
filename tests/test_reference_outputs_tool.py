@@ -136,6 +136,15 @@ def test_add_stages_both_outputs_before_replacement(
     assert set(inputs.parent.iterdir()) == {inputs, records}
 
 
+def test_materialize_can_leave_the_settings_to_the_package() -> None:
+    person: dict[str, Any] = {"bundles": [], "acts": []}
+    facts = [str(act["payload"].get("finding", {}).get("fact_id")) for act in ro.materialize(person)]
+    assert [fact.partition("|")[0].rpartition(".")[2] for fact in facts if ".posture." in fact] == [
+        "ordinary-defaults", "source-completeness",
+    ]
+    assert not any(".posture." in str(act) for act in ro.materialize(person, record_settings=False))
+
+
 def test_materialize_appends_ordinary_defaults_posture_only_when_absent() -> None:
     without_posture = ro.materialize({"bundles": [], "acts": []})
     posture_acts = [

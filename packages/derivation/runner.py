@@ -52,8 +52,9 @@ from packages.derivation.runner_parts.records import (
     Publication as Publication,
     RunResult as RunResult,
 )
-from packages.derivation.runner_parts.layered import posture_on
+from packages.derivation.runner_parts.layered import POSTURE_ORIGINS, posture_on
 from packages.derivation.runner_parts.parsed import ParsedExprs
+from packages.derivation.validation.passes_bindings import ORDINARY_DEFAULTS_POSTURE
 from packages.derivation.validation.passes_layered import posture_scopes
 from packages.derivation.rule_ast import Layered, parsed_rule
 from packages.derivation.runner_parts.helpers import (
@@ -333,7 +334,9 @@ class _Run:
         # pairing findings keep them here from the start.
         self.live_sources = list(ctx.sources)
 
-        for binding in ctx.input_bindings:
+        # A posture decides whether the other defaults apply, so it is bound first.
+        postures = (ORDINARY_DEFAULTS_POSTURE, SOURCE_COMPLETENESS_POSTURE)
+        for binding in sorted(ctx.input_bindings, key=lambda b: b["fact_type"]["id"] not in postures):
             symbol = binding["symbol"]
             if symbol in self.symbols:
                 continue
@@ -426,8 +429,9 @@ class _Run:
         for binding in ctx.input_bindings:
             symbol = binding["symbol"]
             pin = self.symbol_pin.get(symbol)
-            if (binding["fact_type"]["id"] != SOURCE_COMPLETENESS_POSTURE
-                    or pin is None or pin[3] != "assertion"):
+            posture_type = self.fact_types_by_id.get(SOURCE_COMPLETENESS_POSTURE)
+            if (binding["fact_type"]["id"] != SOURCE_COMPLETENESS_POSTURE or posture_type is None
+                    or pin is None or pin[3] not in POSTURE_ORIGINS):
                 continue
             self.posture_admissions = posture_closure_admissions(
                 ctx.closure_mappings,
@@ -435,10 +439,11 @@ class _Run:
                 ctx.closure_findings,
                 ctx.current_horizons,
                 families={
-                    family for family in posture_scopes(self.fact_types_by_id[SOURCE_COMPLETENESS_POSTURE]) or ()
+                    family for family in posture_scopes(posture_type) or ()
                     if posture_on(self.symbols[symbol], family)
                 },
                 posture_finding_id=pin[0],
+                posture_origin=str(pin[3]),
             )
         recorded_admissions.update(self.posture_admissions)
         # An empty family's result rests wholly on the posture, so layered

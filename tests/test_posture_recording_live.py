@@ -64,7 +64,7 @@ def _publish(
                   f for f in demo._fact_types() if f["id"] != demo.POSTURE
               ]}
     posture = json.loads((demo.CONTENT / "workspace-posture.bundle.json").read_bytes())
-    parameter = json.loads((demo.CONTENT / "parameter.posture-off.json").read_bytes())
+    parameter = json.loads((demo.CONTENT / "parameter.posture-on.json").read_bytes())
     rules = list(demo._rules().values())
     for rule in rules:
         if "layered" in rule:

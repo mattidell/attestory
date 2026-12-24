@@ -66,28 +66,28 @@ def _row(result: SliceRun) -> dict[str, Any]:
     return dict(row)
 
 
-@pytest.mark.parametrize("posture", [ON, TOPIC_ON], ids=["workspace-on", "topic-on"])
-def test_with_the_posture_on_no_statement_is_assumed(posture: dict[str, Any]) -> None:
+@pytest.mark.parametrize("posture", [None, ON, TOPIC_ON], ids=["never-set", "workspace-on", "topic-on"])
+def test_with_the_posture_on_no_statement_is_assumed(posture: dict[str, Any] | None) -> None:
     finding = _presence(_run(posture))
     assert finding is not None and finding["value"] == "no"
     assert finding["resolution"]["posture"]["scope"] == SCOPE
 
 
-@pytest.mark.parametrize("posture", [None, OFF, TOPIC_OFF], ids=["absent", "off", "topic-off"])
-def test_with_the_posture_off_the_presence_is_asked(posture: dict[str, Any] | None) -> None:
+@pytest.mark.parametrize("posture", [OFF, TOPIC_OFF], ids=["off", "topic-off"])
+def test_with_the_posture_off_the_presence_is_asked(posture: dict[str, Any]) -> None:
     row = _row(_run(posture))
     assert (row["disposition"], row["code"]) == ("blocked", "DEPENDENCY_ABSENT")
     assert P + PRESENT in row["missing"]
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 @pytest.mark.parametrize("answer", ["yes", "no"])
-def test_a_recorded_answer_is_used_as_said(answer: str, posture: dict[str, Any] | None) -> None:
+def test_a_recorded_answer_is_used_as_said(answer: str, posture: dict[str, Any]) -> None:
     finding = _presence(_run(posture, present=answer))
     assert finding is not None and (finding["value"], finding["resolution"]["level"]) == (answer, "shortcut")
 
 
-@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("posture", [ON, OFF], ids=["on", "off"])
 def test_a_positive_amount_decides_the_presence_and_conflicts_with_no(posture: dict[str, Any] | None) -> None:
     decided = _presence(_run(posture, amount=25))
     assert decided is not None and decided["value"] == "yes"
