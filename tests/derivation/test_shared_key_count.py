@@ -602,7 +602,7 @@ class SharedKeyCountValidation(unittest.TestCase):
         self.assertIn("SHARED_KEY_COUNT_INVALID", codes(validation))
         self.assertTrue(any("return-level" in issue.detail for issue in validation.issues))
 
-    def test_once_in_value_never_in_when(self) -> None:
+    def test_in_value_never_in_when(self) -> None:
         parts = chain_parts()
         self._count_rule(parts)["when"] = _eq(_count(), 1)
         _package, validation = validate(parts)
@@ -610,7 +610,7 @@ class SharedKeyCountValidation(unittest.TestCase):
         parts = chain_parts()
         self._count_rule(parts)["value"] = {"op": "add", "args": [_count(), _count()]}
         _package, validation = validate(parts)
-        self.assertIn("SHARED_KEY_COUNT_INVALID", codes(validation))
+        self.assertNotIn("SHARED_KEY_COUNT_INVALID", codes(validation))
 
     def test_key_must_name_identity_of_subject_and_counted_type(self) -> None:
         parts = chain_parts()

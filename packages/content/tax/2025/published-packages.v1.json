@@ -1321,6 +1321,11 @@
       "version": "v2"
     },
     {
+      "checksum": "46067906e7449d4e3f17c26b47bc16c7130414c0629150e140292d17a32e7029",
+      "id": "tax.us.2025.f1098.interest-claim.vocabulary",
+      "version": "v1"
+    },
+    {
       "checksum": "bdf74d4963cb387af2d02ddbef6bf04f710162791ab331c96007dd8e66c27600",
       "id": "tax.us.2025.f1098.mortgage-interest-limit",
       "version": "v1"
@@ -2439,6 +2444,11 @@
       "checksum": "7b776e2168ec4b4b9094782db53ec703932debe6e648c2561819ad0a364f6739",
       "id": "tax.us.2025.input-question.exception1-only-box2a-capital-gains",
       "version": "v3"
+    },
+    {
+      "checksum": "d8a3e0784f470d054fc772b6734866f7f8de7b52a1addd3b97fd182275592cf2",
+      "id": "tax.us.2025.input-question.f1098-interest-qualifies",
+      "version": "v1"
     },
     {
       "checksum": "3f0ffcf785b4d2b2f1437ad391fd792c1b908c91ebc392fc5b66a6dda51c42ca",
@@ -4086,9 +4096,49 @@
       "version": "v1"
     },
     {
-      "checksum": "594b1ce555d5a8949ad7317493006e2ab3e895b5f0bf4e0d1207bd34cd3100da",
+      "checksum": "9e39cb5d6b52637b9bf1ad2a1bc0a8a510e7af2fb2238c5b61ceb64e0225e34a",
+      "id": "tax.us.2025.rule.f1098-interest-claim-applies",
+      "version": "v1"
+    },
+    {
+      "checksum": "e094b4216e22f1ba8eafd66423c42e9576238bb8ae79b5ae7c88da8bfe0f48d7",
+      "id": "tax.us.2025.rule.f1098-interest-open-condition",
+      "version": "v1"
+    },
+    {
+      "checksum": "594dc44bd160808a2a1bdcfbc6f30e5dae3942d076d7d756440c10d76db39da3",
+      "id": "tax.us.2025.rule.f1098-interest-outcome",
+      "version": "v1"
+    },
+    {
+      "checksum": "10ba3739fb78373f80ec73360c2ed58cd9cc27e247ae391b1ef32038fdcabcfc",
+      "id": "tax.us.2025.rule.f1098-interest-qualifies-effective",
+      "version": "v1"
+    },
+    {
+      "checksum": "173a22d1bfab25fde67c52236ed32e2563585826dbcf842f5fa54c41fbf3406c",
+      "id": "tax.us.2025.rule.f1098-interest-treatment",
+      "version": "v1"
+    },
+    {
+      "checksum": "9245eaf3e3da8266bd1a2d9fb127417d8b87f629639e83acb46010e5518812d5",
       "id": "tax.us.2025.rule.f1098-line8a",
       "version": "v6"
+    },
+    {
+      "checksum": "9d7058005ec3fc842359284bedcc4c776ef123041083a7e06b1effedaa654ba0",
+      "id": "tax.us.2025.rule.f1098-loan-interest-status",
+      "version": "v1"
+    },
+    {
+      "checksum": "da927d8db4a4b475f1e79a7dfa1da70a35b90709863b0dba3bae7da897f2a9ec",
+      "id": "tax.us.2025.rule.f1098-recorded-interest-result",
+      "version": "v1"
+    },
+    {
+      "checksum": "7ba547a35c162af517e7c60b7d05a1bee945a7731bd1ccaa22673209555377ec",
+      "id": "tax.us.2025.rule.f1098-recorded-interest-status",
+      "version": "v1"
     },
     {
       "checksum": "a7e69872250fb835b4bdecc8bde06f0772f7b427f16cf9b4ddbd39de5de720d9",
@@ -4136,7 +4186,7 @@
       "version": "v6"
     },
     {
-      "checksum": "7ebf3fd644f8fefe841e08fe0a2cdc219381773dada6f74a3399a5c06396b079",
+      "checksum": "432dc98da57b071c5150a4fb5792a7f5683de3f47be5bd7d523a731f535b842b",
       "id": "tax.us.2025.rule.f1098-residence-interest-unresolved",
       "version": "v2"
     },
@@ -6663,7 +6713,7 @@
   ],
   "packages": [
     {
-      "checksum": "1bc52cdda66e356ca3f7e7998ef3195d01e0c601e013cda3effcfb8c359d9c56",
+      "checksum": "65dac614b276713b9add67f0294d1c37c3b4037856c34cf6807ed56954f53d27",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

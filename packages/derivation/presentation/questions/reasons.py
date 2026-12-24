@@ -15,9 +15,20 @@ from packages.derivation.presentation.shared import (
     _statement_label,
     _value_descriptions,
 )
+from packages.derivation.rule_ast import expr_facts, parse_expr
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import FindingState
+
+
+def _published_description(
+    publisher: Mapping[str, Any], symbol: str, value: str, descriptions: Mapping[str, Mapping[str, str]],
+) -> str | None:
+    """The sentence declared for a published value, by the symbol's own type or a
+    type whose value the publisher passes on."""
+    passed_on = sorted(expr_facts([parse_expr(publisher["value"])]).category_literal_fact_types)
+    return next((descriptions[name][value] for name in (symbol, *passed_on)
+                 if value in descriptions.get(name, {})), None)
 
 
 def _selection_blocked_reasons(
@@ -41,7 +52,8 @@ def _selection_blocked_reasons(
       symbols' vocabulary declares for the refusal token.
     - The selected path, or the default: for each declared read and each
       current subject, a published value other than the one the declaration
-      expects gives that value's description; a block, or no single result,
+      expects gives that value's description, or the one declared by the type
+      the publisher passed it on from; a block, or no single result,
       gives the publishing rule's ``wording``.
     - A declared read whose publisher can only block (no expected value,
       a bare ``block``): each block row recorded for it gives the
@@ -189,7 +201,7 @@ def _selection_blocked_reasons(
                 value = published.get("value") if published else None
                 if value in favorable:
                     continue
-                sentence = descriptions.get(symbol, {}).get(str(value))
+                sentence = _published_description(publisher, symbol, str(value), descriptions)
             else:
                 sentence = publisher.get("wording")
             if sentence and cannot_record:

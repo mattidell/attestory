@@ -1,0 +1,557 @@
+{
+  "schema": "bundle.v1",
+  "id": "tax.us.2025.f1098.interest-claim.vocabulary",
+  "version": "v1",
+  "label": "How much of a Form 1098's interest qualifies",
+  "fact_types": [
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.interest-qualifies",
+      "version": "v1",
+      "title": "How much of the interest on this statement qualifies for the mortgage deduction",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "all",
+          "some",
+          "none",
+          "not-sure"
+        ],
+        "oneOf": [
+          {
+            "const": "all",
+            "description": "All of the interest on this statement qualifies."
+          },
+          {
+            "const": "some",
+            "description": "Only some of the interest on this statement qualifies."
+          },
+          {
+            "const": "none",
+            "description": "None of the interest on this statement qualifies."
+          },
+          {
+            "const": "not-sure",
+            "description": "I'm not sure how much of the interest on this statement qualifies."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.recorded-interest-result",
+      "version": "v1",
+      "title": "What the recorded answers settle about this statement's interest",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "all",
+          "some",
+          "none",
+          "unsettled"
+        ],
+        "oneOf": [
+          {
+            "const": "all",
+            "description": "The recorded answers show that all of the interest qualifies."
+          },
+          {
+            "const": "some",
+            "description": "The recorded answers show a limit on the interest. The amount left is not worked out."
+          },
+          {
+            "const": "none",
+            "description": "The recorded answers show that none of the interest qualifies."
+          },
+          {
+            "const": "unsettled",
+            "description": "A recorded answer points away from the ordinary case, but does not settle how much of the interest qualifies."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.recorded-interest-status",
+      "version": "v1",
+      "title": "What the recorded answers and boxes say about this statement's interest",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "all",
+          "some",
+          "none",
+          "unsettled",
+          "box-9-blank",
+          "incomplete"
+        ],
+        "oneOf": [
+          {
+            "const": "all",
+            "description": "The recorded answers show that all of the interest qualifies."
+          },
+          {
+            "const": "some",
+            "description": "The recorded answers show a limit on the interest. The amount left is not worked out."
+          },
+          {
+            "const": "none",
+            "description": "The recorded answers show that none of the interest qualifies."
+          },
+          {
+            "const": "unsettled",
+            "description": "A recorded answer or box points away from the ordinary case, but does not settle how much of the interest qualifies."
+          },
+          {
+            "const": "box-9-blank",
+            "description": "Every answer is recorded and ordinary, and the number of properties in box 9 is blank."
+          },
+          {
+            "const": "incomplete",
+            "description": "Nothing recorded points away from the ordinary case, and some answers are missing."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.loan-interest-status",
+      "version": "v1",
+      "title": "What the recorded answers about this statement and its loan say about the interest",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "borrowing",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-borrowing-reference"
+        },
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "all",
+          "some",
+          "none",
+          "unsettled",
+          "box-9-blank",
+          "incomplete"
+        ],
+        "oneOf": [
+          {
+            "const": "all",
+            "description": "The recorded answers show that all of the interest qualifies."
+          },
+          {
+            "const": "some",
+            "description": "The recorded answers show a limit on the interest. The amount left is not worked out."
+          },
+          {
+            "const": "none",
+            "description": "The recorded answers show that none of the interest qualifies."
+          },
+          {
+            "const": "unsettled",
+            "description": "A recorded answer or box points away from the ordinary case, but does not settle how much of the interest qualifies."
+          },
+          {
+            "const": "box-9-blank",
+            "description": "Every answer is recorded and ordinary, and the number of properties in box 9 is blank."
+          },
+          {
+            "const": "incomplete",
+            "description": "Nothing recorded points away from the ordinary case, and some answers are missing."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.interest-claim-applies",
+      "version": "v1",
+      "title": "Whether the answer about the whole statement is used",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ],
+        "oneOf": [
+          {
+            "const": "yes",
+            "description": "No loan is recorded for this statement, or the person answered for the statement as a whole."
+          },
+          {
+            "const": "no",
+            "description": "The person did not answer for the statement as a whole, and the recorded loan or the full set of recorded answers decides."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.interest-open-condition",
+      "version": "v1",
+      "title": "What still holds back this statement's interest",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "settled",
+          "answered-some",
+          "answered-not-sure",
+          "conflict",
+          "owner-not-on-note",
+          "timing-exception-possible",
+          "cannot-tell-timing",
+          "timing-not-established",
+          "possible-grandfathered-debt",
+          "cannot-tell-use",
+          "cannot-tell-ownership",
+          "cannot-tell-residence",
+          "cannot-tell-share",
+          "cannot-tell-collateral",
+          "cannot-tell-payment",
+          "payment-outside-coverage",
+          "certificate-received",
+          "debt-limit-over",
+          "cannot-tell-liability",
+          "cannot-tell-certificate",
+          "cannot-tell-original-loan",
+          "refinance",
+          "property-count-outside-coverage",
+          "other-use-outside-coverage",
+          "non-owner-outside-coverage",
+          "non-main-home-outside-coverage",
+          "outside-co-obligor",
+          "outside-coverage"
+        ],
+        "oneOf": [
+          {
+            "const": "settled",
+            "description": "Nothing holds it back."
+          },
+          {
+            "const": "answered-some",
+            "description": "You said that only some of the interest on this statement qualifies. Record the loan behind it so the limit can be shown; this route does not work out a partial amount."
+          },
+          {
+            "const": "answered-not-sure",
+            "description": "You said you are not sure how much of the interest on this statement qualifies. Record the loan behind it to work through what decides it."
+          },
+          {
+            "const": "conflict",
+            "description": "Your answer for the whole statement and the more specific answers on record disagree. Correct whichever is wrong."
+          },
+          {
+            "const": "owner-not-on-note"
+          },
+          {
+            "const": "timing-exception-possible"
+          },
+          {
+            "const": "cannot-tell-timing"
+          },
+          {
+            "const": "timing-not-established"
+          },
+          {
+            "const": "possible-grandfathered-debt"
+          },
+          {
+            "const": "cannot-tell-use"
+          },
+          {
+            "const": "cannot-tell-ownership"
+          },
+          {
+            "const": "cannot-tell-residence"
+          },
+          {
+            "const": "cannot-tell-share"
+          },
+          {
+            "const": "cannot-tell-collateral"
+          },
+          {
+            "const": "cannot-tell-payment"
+          },
+          {
+            "const": "payment-outside-coverage"
+          },
+          {
+            "const": "certificate-received"
+          },
+          {
+            "const": "debt-limit-over"
+          },
+          {
+            "const": "cannot-tell-liability"
+          },
+          {
+            "const": "cannot-tell-certificate"
+          },
+          {
+            "const": "cannot-tell-original-loan"
+          },
+          {
+            "const": "refinance"
+          },
+          {
+            "const": "property-count-outside-coverage"
+          },
+          {
+            "const": "other-use-outside-coverage"
+          },
+          {
+            "const": "non-owner-outside-coverage"
+          },
+          {
+            "const": "non-main-home-outside-coverage"
+          },
+          {
+            "const": "outside-co-obligor"
+          },
+          {
+            "const": "outside-coverage"
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.interest-treatment",
+      "version": "v1",
+      "title": "How this statement's interest is treated",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "payer",
+          "kind": "entity",
+          "entity_kind": "tax.us.mortgage-lender"
+        },
+        {
+          "name": "statement",
+          "kind": "entity",
+          "entity_kind": "tax.us.1098-statement"
+        },
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "all",
+          "some",
+          "none",
+          "not-sure",
+          "per-loan"
+        ],
+        "oneOf": [
+          {
+            "const": "all",
+            "description": "All of the interest counts."
+          },
+          {
+            "const": "some",
+            "description": "Only some of the interest counts. The amount is not worked out."
+          },
+          {
+            "const": "none",
+            "description": "None of the interest counts."
+          },
+          {
+            "const": "not-sure",
+            "description": "How much of the interest counts is not known."
+          },
+          {
+            "const": "per-loan",
+            "description": "The interest counts once the recorded loan's own checks are complete."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    },
+    {
+      "schema": "fact-type.v1",
+      "id": "tax.us.2025.f1098.interest-outcome",
+      "version": "v1",
+      "title": "How the home mortgage interest line treats the recorded statements",
+      "nature": "determinable",
+      "identity_keys": [
+        {
+          "name": "tax-year",
+          "kind": "literal",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "value_schema": {
+        "type": "string",
+        "enum": [
+          "all",
+          "none",
+          "per-loan"
+        ],
+        "oneOf": [
+          {
+            "const": "all",
+            "description": "The interest on the statement counts in full."
+          },
+          {
+            "const": "none",
+            "description": "None of the interest counts."
+          },
+          {
+            "const": "per-loan",
+            "description": "The interest counts once the recorded loan's own checks are complete."
+          }
+        ]
+      },
+      "supersession": {
+        "policy": "free"
+      }
+    }
+  ]
+}

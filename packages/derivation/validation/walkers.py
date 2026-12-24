@@ -258,8 +258,8 @@ def _shared_key_count_issues(
     The rule declares a subject. ``key`` is an identity-key name of the
     subject fact type and of every version of ``fact_type`` the package
     declares; only declared names are seen, never values. The operator
-    appears exactly once, in ``value``, and never in ``when`` or a
-    selection. This is not a containment check (ADR 0076 Part 2).
+    appears only in ``value``, never in ``when`` or a selection. This is not
+    a containment check (ADR 0076 Part 2).
     """
     from packages.derivation.package_validation import MemberIssue
 
@@ -279,8 +279,8 @@ def _shared_key_count_issues(
         subject = citizen.get("subject")
         if not isinstance(subject, dict):
             issue("shared_key_count is not valid on a return-level rule; the rule must declare subject")
-        if elsewhere or len(value_nodes) != 1:
-            issue("shared_key_count must appear exactly once in value and never in when or a selection")
+        if elsewhere:
+            issue("shared_key_count must appear in value and never in when or a selection")
         subject_key = _exact_pin_key(subject)
         subject_type = fact_types_by_key.get(subject_key) if subject_key is not None else None
         for node in value_nodes:

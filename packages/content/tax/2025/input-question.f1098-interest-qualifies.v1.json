@@ -1,0 +1,10 @@
+{
+  "schema": "input-question.v1",
+  "id": "tax.us.2025.input-question.f1098-interest-qualifies",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.f1098.interest-qualifies",
+    "version": "v1"
+  },
+  "question": "How much of the interest on this statement qualifies for the mortgage deduction?"
+}
