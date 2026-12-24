@@ -1,0 +1,89 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098-interest-qualifies-effective",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098.box1-mortgage-interest",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1098.interest-claim-applies"
+  ],
+  "pins": [],
+  "when": {
+    "op": "categorical_compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.f1098.interest-claim-applies"
+    },
+    "right": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.f1098.interest-claim-applies",
+        "version": "v1"
+      },
+      "value": "yes"
+    }
+  },
+  "publishes": "tax.us.2025.f1098.interest-qualifies-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.f1098.interest-qualifies",
+        "version": "v1"
+      },
+      "qualifies": [
+        "all"
+      ],
+      "fails": [
+        "none",
+        "some",
+        "not-sure"
+      ],
+      "description": "How much of the interest on this statement qualifies for the mortgage deduction. All of it qualifies when nothing about the loan or the home behind it limits the interest."
+    },
+    "combine": "same",
+    "children": [
+      {
+        "symbol": "tax.us.2025.f1098.recorded-interest-result",
+        "qualifies": [
+          "all"
+        ],
+        "fails": [
+          "none",
+          "some"
+        ],
+        "description": "How much of the interest qualifies, going by the answers about this statement, its home and its loan."
+      }
+    ],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "mortgage-interest",
+      "value": "all"
+    },
+    "left_with_person": [
+      "The loan is secured by your main home or a second home.",
+      "The money bought, built or substantially improved that home.",
+      "If the loan is a refinance, it is no larger than the balance it replaced, apart from money that improved the home.",
+      "You paid all of this interest, and no one outside this return shares the loan.",
+      "You did not receive a mortgage credit certificate.",
+      "Your home loans together stay within the debt limit all year."
+    ]
+  },
+  "citations": [],
+  "notes": "How much of one Form 1098's interest qualifies: the person's answer for the whole statement (shortcut), what the recorded answers settle (child), or the ordinary default that all of it does. Recorded answers that do not settle the matter leave the person's answer standing and withhold the default."
+}

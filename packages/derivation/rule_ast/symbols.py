@@ -110,6 +110,7 @@ class ExprFacts:
     collect_source_sets: frozenset[str] = frozenset()
     require_closed_source_sets: frozenset[str] = frozenset()
     bound_source_names: frozenset[str] = frozenset()
+    categorical_collect_names: frozenset[str] = frozenset()
     parameter_and_table_ids: frozenset[str] = frozenset()
     category_literal_fact_types: frozenset[str] = frozenset()
     category_literal_pins: frozenset[tuple[str, str]] = frozenset()
@@ -131,6 +132,7 @@ def expr_facts(roots: Iterable[Expr]) -> ExprFacts:
     collect_sets: set[str] = set()
     required_closed: set[str] = set()
     bound: set[str] = set()
+    categorical: set[str] = set()
     params: set[str] = set()
     literal_types: set[str] = set()
     literal_pins: set[tuple[str, str]] = set()
@@ -164,6 +166,8 @@ def expr_facts(roots: Iterable[Expr]) -> ExprFacts:
                 source_sets.add(node.source_set)
             elif isinstance(node, BoundSourcesExpr):
                 bound.add(node.name)
+            elif isinstance(node, CollectCategoricalAllEqualExpr):
+                categorical.add(node.name)
             elif isinstance(node, ParameterExpr):
                 params.add(node.parameter_id)
             elif isinstance(node, RangeLookupExpr | BracketFoldExpr):
@@ -193,6 +197,7 @@ def expr_facts(roots: Iterable[Expr]) -> ExprFacts:
         collect_source_sets=frozenset(collect_sets),
         require_closed_source_sets=frozenset(required_closed),
         bound_source_names=frozenset(bound),
+        categorical_collect_names=frozenset(categorical),
         parameter_and_table_ids=frozenset(params),
         category_literal_fact_types=frozenset(literal_types),
         category_literal_pins=frozenset(literal_pins),

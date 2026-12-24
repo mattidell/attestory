@@ -1122,6 +1122,10 @@
       "version": "v3"
     },
     {
+      "id": "tax.us.2025.input-question.f1098-interest-qualifies",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.f1098-scope-no-mortgage-statement",
       "version": "v1"
     },
@@ -11250,9 +11254,69 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.f1098.interest-claim.vocabulary",
+      "role": "fact-type-bundle",
+      "schema": "bundle.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.f1098-interest-qualifies",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-interest-claim-applies",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-interest-qualifies-effective",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-interest-treatment",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-interest-outcome",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-recorded-interest-result",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-recorded-interest-status",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-loan-interest-status",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.f1098-interest-open-condition",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "1bc52cdda66e356ca3f7e7998ef3195d01e0c601e013cda3effcfb8c359d9c56",
+  "package_checksum": "65dac614b276713b9add67f0294d1c37c3b4037856c34cf6807ed56954f53d27",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

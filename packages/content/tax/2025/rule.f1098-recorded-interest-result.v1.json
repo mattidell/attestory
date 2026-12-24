@@ -1,0 +1,184 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.f1098-recorded-interest-result",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "subject": {
+    "id": "tax.us.2025.f1098.box1-mortgage-interest",
+    "version": "v1"
+  },
+  "requires": [
+    "tax.us.2025.f1098.recorded-interest-status"
+  ],
+  "pins": [],
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1098.recorded-interest-status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-status",
+            "version": "v1"
+          },
+          "value": "all"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1098.recorded-interest-status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-status",
+            "version": "v1"
+          },
+          "value": "some"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1098.recorded-interest-status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-status",
+            "version": "v1"
+          },
+          "value": "none"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1098.recorded-interest-status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-status",
+            "version": "v1"
+          },
+          "value": "unsettled"
+        }
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.f1098.recorded-interest-result",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "value": {
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.f1098.recorded-interest-status"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.recorded-interest-status",
+          "version": "v1"
+        },
+        "value": "all"
+      }
+    },
+    "then": {
+      "op": "category_literal",
+      "fact_type": {
+        "id": "tax.us.2025.f1098.recorded-interest-result",
+        "version": "v1"
+      },
+      "value": "all"
+    },
+    "else": {
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1098.recorded-interest-status"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-status",
+            "version": "v1"
+          },
+          "value": "some"
+        }
+      },
+      "then": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.f1098.recorded-interest-result",
+          "version": "v1"
+        },
+        "value": "some"
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1098.recorded-interest-status"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.recorded-interest-status",
+              "version": "v1"
+            },
+            "value": "none"
+          }
+        },
+        "then": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-result",
+            "version": "v1"
+          },
+          "value": "none"
+        },
+        "else": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.f1098.recorded-interest-result",
+            "version": "v1"
+          },
+          "value": "unsettled"
+        }
+      }
+    }
+  },
+  "citations": [],
+  "notes": "Passes on what the recorded answers settle, or that they point away from the ordinary case. It does not apply while nothing recorded does either."
+}

@@ -95,6 +95,9 @@ def _rule_expression_edges(ix: ReachIndex, pin: dict[str, Any], citizen: dict[st
         member_edges.update(bundles_for_fact.get(binding_fact_types.get(req, ""), set()))
         if req in gated_symbols:
             member_edges.update(bundles_for_fact.get(ORDINARY_DEFAULTS_POSTURE, set()))
+    # Collecting another rule's rows depends on that rule, as a ref does.
+    for name in parsed.facts.categorical_collect_names:
+        member_edges.update(p_id for p_id in produced.get(name, []) if p_id != pin["id"])
     for bound_name in parsed.facts.bound_source_names:
         declaring = bundles_for_fact.get(bound_name)
         if not declaring:

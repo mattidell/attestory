@@ -18,8 +18,16 @@ from packages.derivation.production_resolver import Refusal, resolve_production_
 from packages.derivation.projection import workspace_currency
 from packages.derivation.supersession import AdoptedPackage
 from packages.kernel.act_log import ActLog
-from packages.tax.answer_supersession import SupersessionRequired, supersession_step
-from packages.tax.f1098_statement_recording import record_f1098_statement_answers_durably
+from packages.tax.answer_supersession import (
+    Answer,
+    SupersessionRequired,
+    record_answers_durably,
+    supersession_step,
+)
+from packages.tax.f1098_statement_recording import (
+    answer_f1098_statement_answer_durably,
+    record_f1098_statement_answers_durably,
+)
 from packages.tax.f1098_statement_review import (
     correct_f1098_statement_review_answer,
     prepare_f1098_statement_review,
@@ -47,6 +55,7 @@ AT = "2026-01-01T00:00:00Z"
 SCOPE = {"jurisdiction": "us", "year": "2025"}
 STATEMENT = {"payer": "demo.f1098.lender.a", "statement": "demo.f1098.stmt.a", "tax-year": "2025"}
 BORROWING = "demo.mortgage.borrowing.live"
+CLAIM = "tax.us.2025.f1098.interest-qualifies"
 
 
 def _adopted(log: ActLog) -> AdoptedPackage:
@@ -228,3 +237,80 @@ def test_mortgage_standing_default_displaced_when_posture_toggles_off(tmp_path: 
         submission_id="demo.posture.2", actor=USER, at=AT, expected_revision=log.read().revision,
     )
     assert owes["id"] not in workspace_currency(log.read().acts, registry)[1].current_derived_ids
+
+
+def _unlinked_workspace(tmp_path: Path) -> tuple[ActLog, Any, AdoptedPackage]:
+    registry = tax_registry()
+    log = ActLog(tmp_path / "workspace", registry)
+    append_minimal_f1098_seed(log)
+    revision = log.read().revision
+    log.append({
+        "schema": "act.v1", "act_id": "demo.live.adopt.core", "kind": "package-adoption", "actor": USER, "at": AT,
+        "committed_against": revision, "payload": core_v1.adoption_payload(revision=revision, scope=SCOPE),
+    }, expected_revision=revision)
+    return log, registry, _adopted(log)
+
+
+def _claim(log: ActLog, adopted: AdoptedPackage, value: str, name: str, **confirm: Any) -> None:
+    record_answers_durably(
+        log, adopted, answers=[Answer(CLAIM, STATEMENT, value)], submission_id=name, actor=USER, at=AT,
+        expected_revision=log.read().revision, **confirm,
+    )
+
+
+def _specific(log: ActLog, registry: Any, adopted: AdoptedPackage, question: str, value: str, name: str,
+              **confirm: Any) -> None:
+    answer_f1098_statement_answer_durably(
+        log, registry, statement_keys=STATEMENT, question=question, answer=value, submission_id=name,
+        evidence_id=f"{name}.evidence", actor=USER, at=AT, expected_revision=log.read().revision,
+        supersede=supersession_step(adopted, submission_id=name, actor=USER, at=AT, **confirm),
+    )
+
+
+def test_a_specific_answer_replaces_the_answer_for_the_statement_only_when_it_settles_the_matter(
+    tmp_path: Path,
+) -> None:
+    log, registry, adopted = _unlinked_workspace(tmp_path)
+    _claim(log, adopted, "all", "demo.live.claim")
+
+    # A refinance does not settle how much qualifies, so nothing is replaced.
+    _specific(log, registry, adopted, "this-is-the-original-loan", "no", "demo.live.refinance")
+
+    # A home that is not collateral settles it: none of the interest qualifies.
+    before = log.read().revision
+    with pytest.raises(SupersessionRequired) as caught:
+        _specific(log, registry, adopted, "home-is-collateral", "no", "demo.live.collateral")
+    preview = caught.value.preview
+    assert log.read().revision == before
+    assert [(row["fact_type"]["id"], row["value"]) for row in preview["supersede"]] == [(CLAIM, "all")]
+    assert preview["supersede"][0]["question"] == (
+        "How much of the interest on this statement qualifies for the mortgage deduction?")
+    _specific(log, registry, adopted, "home-is-collateral", "no", "demo.live.collateral",
+              revision=preview["workspace_revision"], supersede=[row["finding_id"] for row in preview["supersede"]])
+
+    # Answering for the whole statement afterwards asks about the specific answer.
+    with pytest.raises(SupersessionRequired) as reverse:
+        _claim(log, adopted, "all", "demo.live.claim.2")
+    assert [row["fact_type"]["id"] for row in reverse.value.preview["supersede"]] == [
+        "tax.us.2025.f1098.home-is-collateral"]
+
+
+@pytest.mark.parametrize(("borrowing_claim", "question", "value"), [
+    (False, "tax.us.2025.f1098.home-is-collateral", "no"),
+    (True, "tax.us.2025.mortgage.shared-credit-certificate", "received"),
+])
+def test_replacing_a_linked_statements_specific_answer_keeps_its_loan_link(
+    tmp_path: Path, borrowing_claim: bool, question: str, value: str,
+) -> None:
+    log, registry, adopted = _seed_linked_borrowing(tmp_path)
+    if borrowing_claim:
+        record_answers_durably(
+            log, adopted, answers=[Answer(question, {"borrowing": BORROWING, "tax-year": "2025"}, value)],
+            submission_id="demo.live.shared", actor=USER, at=AT, expected_revision=log.read().revision,
+        )
+    else:
+        _specific(log, registry, adopted, question.rsplit(".", 1)[-1], value, "demo.live.collateral")
+    with pytest.raises(SupersessionRequired) as caught:
+        _claim(log, adopted, "all", "demo.live.claim")
+    assert [row["fact_type"]["id"] for row in caught.value.preview["supersede"]] == [question]
+    assert caught.value.preview["not_retractable"] == []

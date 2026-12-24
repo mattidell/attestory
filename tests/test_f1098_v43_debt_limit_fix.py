@@ -373,7 +373,7 @@ class TestSevenP0CasesUnchangedOnV43(unittest.TestCase):
         self.assertEqual(reason_row["missing"], ["tax.us.2025.f1098.what-the-money-paid-for"])
         self.assertEqual(rows[LINE8A_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE8A_RULE]["code"], "DEPENDENCY_ABSENT")
-        self.assertEqual(rows[LINE8A_RULE]["missing"], ["tax.us.2025.f1098.residence-interest-reason"])
+        self.assertEqual(rows[LINE8A_RULE]["missing"], ["tax.us.2025.f1098.interest-outcome"])
         self.assertIsNone(_publication_value(result, LINE8A_SYMBOL))
         self.assertEqual(rows[LINE12E_RULE]["disposition"], "blocked")
         self.assertEqual(rows[LINE12E_RULE]["code"], "DEPENDENCY_ABSENT")

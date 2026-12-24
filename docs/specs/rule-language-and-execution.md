@@ -373,6 +373,11 @@ and no form identifiers; applicability and bridges are rules.
   subject (each child, each loan), joined to other types by shared identity-key
   names; a missing key fails closed for every subject; another subject's
   findings are never bound. Waiting is on predecessor rule resolution.
+- `link_count` counts the current rows that belong to the subject. A rule that
+  declares `joined` counts that one type. Without `joined` it may count several
+  types, each naming the subject's entities, more than those, or a part of
+  them. A counted row missing an identity key that every
+  version of its type declares blocks every subject.
 - A return-level selection path that reads per-subject results lists them in
   `reads_subject_results` and refuses unless each subject has exactly one
   result. A `source_nonempty` selection path waits only on its `ref` names.

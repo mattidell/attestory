@@ -28,7 +28,7 @@
         },
         "reads_subject_results": [
           {
-            "symbol": "tax.us.2025.f1098.residence-interest-reason",
+            "symbol": "tax.us.2025.f1098.interest-open-condition",
             "subject": {
               "id": "tax.us.2025.f1098.box1-mortgage-interest",
               "version": "v1"
@@ -40,57 +40,16 @@
         "when": {
           "op": "not",
           "value": {
-            "op": "any",
-            "args": [
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1098.residence-interest-reason",
-                "value": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
-                  },
-                  "value": "qualified"
-                }
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1098.interest-open-condition",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1098.interest-open-condition",
+                "version": "v1"
               },
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1098.residence-interest-reason",
-                "value": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
-                  },
-                  "value": "not-collateral"
-                }
-              },
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1098.residence-interest-reason",
-                "value": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
-                  },
-                  "value": "not-paid"
-                }
-              },
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1098.residence-interest-reason",
-                "value": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
-                  },
-                  "value": "use-unrelated-personal-expense"
-                }
-              }
-            ]
+              "value": "settled"
+            }
           }
         },
         "value": {
@@ -141,5 +100,5 @@
     "missing": []
   },
   "citations": [],
-  "notes": "Marks a statement whose reason remains unresolved; the four completed outcomes are inactive."
+  "notes": "Marks a statement whose interest is still unsettled. It is inactive once all or none of the interest counts, or the recorded loan's own checks decide."
 }
