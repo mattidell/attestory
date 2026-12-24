@@ -4,8 +4,8 @@ The schema fixes a ``layered`` block's shape. This pass checks what the shape
 cannot: that the node, the children and the posture name members of the
 package, that every declared value is in its domain, the combiner's arity and
 value rules, the posture's scope, one producer per node, and the tier guard
-that refuses a standing default on a fact the person must always answer,
-directly or through a helper that republishes it.
+that refuses a standing default on a fact with no ordinary answer, directly or
+through a helper that republishes it.
 
 A posture is a fact type whose value is ``{"default": "on"|"off", "overrides":
 [{"scope", "value"}]}`` (decision 4). It declares its scopes as the enum of an
@@ -24,11 +24,13 @@ from packages.derivation.validation.context import ValidationContext
 from packages.derivation.validation.walkers import _corpus_key
 from packages.kernel import json_schema
 
-# Decision 6. Filing status, and the identity attributes (age, blindness, SSN
-# or TIN validity): the question rationale says these may default only from
-# the same attribute recorded elsewhere, never from a standing default.
+# A default stands in for the ordinary answer, so a fact without one never takes
+# it. Filing status depends on the person. Ages follow from birth dates, whether
+# a relative earns or is given enough is what the claim turns on, and the Social
+# Security and taxpayer numbers wait for their rules to be told apart
+# (docs/plans/logic-paper-test.md, step 4).
 FILING_STATUS_FACT_TYPE = "tax.us.2025.filing-status"
-IDENTITY_ATTRIBUTE_FACT_TYPES = frozenset({
+NO_ORDINARY_ANSWER_FACT_TYPES = frozenset({
     "tax.us.2025.ctc.child.under-17",
     "tax.us.2025.ctc.spouse-ssn-or-itin",
     "tax.us.2025.eic.age-25-under-65",
@@ -37,19 +39,18 @@ IDENTITY_ATTRIBUTE_FACT_TYPES = frozenset({
     "tax.us.2025.eic.spouse-valid-ssn",
     "tax.us.2025.eic.taxpayer-valid-ssn",
     "tax.us.2025.odc.child.tin",
+    "tax.us.2025.odc.dependent.gross-income-under-limit",
+    "tax.us.2025.odc.dependent.over-half-support",
     "tax.us.2025.odc.dependent.tin",
     "tax.us.2025.odc.spouse-tin",
     "tax.us.2025.odc.taxpayer-tin",
     "tax.us.2025.senior-deduction.spouse-valid-ssn",
     "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
-    "tax.us.2025.spouse-blind",
     "tax.us.2025.spouse-over-65",
-    "tax.us.2025.taxpayer-blind",
     "tax.us.2025.taxpayer-over-65",
 })
 # The entity kinds the four roster families (ctc.child-roster, eic.child-roster,
-# odc.child-roster, odc.relative-roster) key their members on. A fact keyed on
-# one is about a dependent and never takes a standing default.
+# odc.child-roster, odc.relative-roster) key their members on.
 ROSTER_ENTITY_KINDS = frozenset({"tax.us.eic-child", "tax.us.odc-dependent"})
 
 FactType: TypeAlias = Mapping[str, Any]
@@ -183,7 +184,8 @@ def posture_scopes(fact_type: FactType) -> tuple[str, ...] | None:
     return _closed_strings(override["scope"])
 
 
-def _is_roster_fact(fact_type: FactType) -> bool:
+def is_about_a_person(fact_type: FactType) -> bool:
+    """Whether a fact is about one listed child or relative."""
     return any(
         isinstance(key, Mapping) and key.get("entity_kind") in ROSTER_ENTITY_KINDS
         for key in fact_type.get("identity_keys", ())
@@ -198,10 +200,8 @@ def standing_default_refusal(fact_type: FactType, *, allow_numeric: bool = False
         return "a numeric fact"
     if fact_type.get("id") == FILING_STATUS_FACT_TYPE:
         return "filing status"
-    if _is_roster_fact(fact_type):
-        return "a fact keyed on a child or relative roster entity"
-    if fact_type.get("id") in IDENTITY_ATTRIBUTE_FACT_TYPES:
-        return "an identity attribute"
+    if fact_type.get("id") in NO_ORDINARY_ANSWER_FACT_TYPES:
+        return "a fact with no ordinary answer"
     if fact_type.get("nature") == "elective":
         return "an elective fact"
     return None
@@ -468,20 +468,6 @@ def _layered_issues(
 # -- the pass ----------------------------------------------------------------------
 
 
-def _roster_families(ctx: ValidationContext, surface: _Surface) -> set[str]:
-    """Families whose member predicate is keyed on a roster entity. The predicate
-    names its fact type by id, so any admitted version counts."""
-    found = set()
-    for _pin, citizen in ctx.resolved:
-        if citizen["schema"] != "source-family.v1":
-            continue
-        predicate = citizen.get("member_predicate")
-        member = predicate.get("fact_type") if isinstance(predicate, Mapping) else None
-        if any(_is_roster_fact(surface.fact_types[key]) for key in surface.versions.get(str(member), ())):
-            found.add(citizen["id"])
-    return found
-
-
 def check_layered_rules(ctx: ValidationContext) -> None:
     """Pass 10d: every layered rule against the package, then one producer per node."""
     from packages.derivation.package_validation import MemberIssue
@@ -503,11 +489,3 @@ def check_layered_rules(ctx: ValidationContext) -> None:
         if owner != key:
             issues.append(MemberIssue(pin["id"], pin["version"], "LAYERED_NODE_PRODUCER_DUPLICATE",
                                       f"node {node_id!r} already has the layered producer {owner!r}"))
-
-    # Decision 6: source completeness never closes a roster family.
-    rosters = _roster_families(ctx, surface)
-    for (fact_id, version), fact_type in sorted(ctx.fact_types_by_key.items()):
-        named = sorted(rosters.intersection(posture_scopes(fact_type) or ()))
-        if named:
-            issues.append(MemberIssue(fact_id, version, "POSTURE_SCOPE_ROSTER_FAMILY",
-                                      f"posture scopes {named} are roster families"))

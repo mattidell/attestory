@@ -128,7 +128,7 @@
   ],
   "notes": "Per relative: relationship or household, not a qualifying child of any taxpayer, gross income under $5,200, and over-half support. 1 when all pass.",
   "subject": {
-    "id": "tax.us.2025.odc.dependent.relationship",
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
     "version": "v1"
   }
 }

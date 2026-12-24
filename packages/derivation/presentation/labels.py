@@ -413,7 +413,10 @@ def _tie_breaker_decisions(
             if not isinstance(pin, Mapping) or pin.get("role") != "input":
                 continue
             pin_id = pin.get("id")
-            recorded = state.findings.get(pin_id) if isinstance(pin_id, str) else None
+            recorded: Mapping[str, Any] | None = state.findings.get(pin_id) if isinstance(pin_id, str) else None
+            if recorded is None and isinstance(assumed := publications_by_id.get(str(pin_id)), Mapping):
+                # An answer the product assumed decides a step as a recorded one does.
+                recorded = {"fact_id": assumed.get("resolved_input", {}).get("fact_id"), "value": assumed.get("value")}
             fact_id = recorded.get("fact_id") if isinstance(recorded, Mapping) else None
             value = recorded.get("value") if isinstance(recorded, Mapping) else None
             if not isinstance(fact_id, str) or not isinstance(value, str):

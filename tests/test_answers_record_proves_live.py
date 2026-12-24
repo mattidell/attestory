@@ -351,8 +351,7 @@ def test_provenance_of_each_effective_answer() -> None:
                          ("f1098-scope.mortgage-statement-effective", SCOPE)):
         expected = _recorded_ids(acts, fact)
         assert len(expected) == 1
-        read = {base["odc.other-dependent-marked-rows"]["id"]} if fact == OD else set()
-        assert _pins(base[symbol], "input") == expected | read
+        assert _pins(base[symbol], "input") == expected
 
     proved = run("l2a-two-silent")["findings"]
     box8 = proved["f1099int.b8-recorded-amount"]
@@ -400,7 +399,7 @@ def test_unchecked_roster_box_neither_proves_nor_contradicts(roster: str, answer
     acts = _complete(built)
     _mark(acts, roster)["value"] = "no"
     outcome = _run_acts(acts, f"{roster}-unchecked", withhold=_withheld(built))
-    assert outcome["values"]["odc.other-dependent-marked-rows"] == "0"
+    assert outcome["rows"]["odc.other-dependent-marked-rows"][0] == "inapplicable"
     if answer is None:
         assert _asks(outcome, "8812-6", Q_OD)
         assert "ctc.other-dependent-effective" not in outcome["findings"]
@@ -436,7 +435,7 @@ def test_other_dependent_correction_displaces_the_proof() -> None:
     after = _run_acts(saved, "after-mark-correction", withhold=_withheld(built))
     assert _asks(after, "8812-6", Q_OD)
     assert "ctc.other-dependent-effective" not in after["findings"]
-    assert after["values"]["odc.other-dependent-marked-rows"] == "0"
+    assert after["rows"]["odc.other-dependent-marked-rows"][0] == "inapplicable"
     mark, = (f for key, f in after["findings"].items() if key.startswith("odc.child-affirmative-mark|"))
     assert _pins(mark, "input") == {corrected["id"]}
 
@@ -454,6 +453,5 @@ def test_rows_on_the_answered_path_are_published() -> None:
     rows = run("base")["rows"]
     for rule in ("form1040-line2a", "form1040-line12e", "ctc-sch8812-line-6", "odc-dependent-present",
                  "line2a-scope.no-f1099int-tax-exempt-resolved", "ctc.other-dependent-effective",
-                 "f1098-scope.mortgage-statement-effective", "f1099int.b8-recorded-amount",
-                 "odc.other-dependent-marked-rows"):
+                 "f1098-scope.mortgage-statement-effective", "f1099int.b8-recorded-amount"):
         assert rows[rule][0] == "published", rule

@@ -146,6 +146,19 @@ that skip only the numeric check:
 Any new numeric declared default is refused, including one that also admits
 `"not-asked"`. The two posture facts themselves stay ungated.
 
+**Defaults about a child or relative.** A gated default on a fact keyed on a
+listed child or relative is published once for each one, by the per-subject rule
+that reads it. Its symbol and `resolved_input.fact_id` are that person's exact
+fact, so it is a finding about them. A return that lists nobody publishes none.
+The per-child tests run once for each child on the list and read the answer, so
+a default can stand in where nothing was recorded. `when_recorded` reads only
+answers about the same person.
+
+**Assumptions agree with each other.** When one fact follows from another, its
+default follows too: a child who did not live with the filer is not assumed to
+have lived with them in the United States. When a recorded answer makes the
+ordinary case doubtful, the default is withheld and the question is asked.
+
 ### Layered rules
 
 A `layered` block (`rule-artifact.v1` `$defs/layered`) is the one primitive
@@ -257,15 +270,14 @@ default on:
 
 - a numeric fact;
 - `tax.us.2025.filing-status`;
-- any fact keyed on a child or relative roster entity (dependents,
-  per-child eligibility, tie-breakers);
-- an identity attribute (age, blindness, SSN validity);
+- a fact with no ordinary answer (`NO_ORDINARY_ANSWER_FACT_TYPES`): ages,
+  whether a relative earned too much or was supported, and for now Social
+  Security and taxpayer numbers;
 - any elective fact (`nature: elective`).
 
 Under `all` and `same`, a child that would be assumed is refused if
 answering it answers one of those facts, including through a helper that
-republishes the fact. Source completeness never closes the four roster
-families. Tier 3 questions get no layered default. The rationale report
+republishes the fact. Tier 3 questions get no layered default. The rationale report
 also gives no default to marital-status facts (`eic.married-taxpayer`,
 `eic.not-married`, `eic.separated-spouse`, `hoh.tests-met`,
 `qss.tests-met`, `mfs-lived-apart-all-year`); validation does not refuse
@@ -279,8 +291,8 @@ added.
 
 Source completeness lives in closure admission
 (`packages/derivation/source_authority.py` `posture_closure_admissions`).
-It covers 44 document families: the 48 mapped families minus the four
-rosters. While the posture is on for a family and no explicit closure
+It covers all 48 mapped families, the lists of children and relatives
+included. While the posture is on for a family and no explicit closure
 answer is current on any mapping covering it, the family is admitted as
 closed. Members do not matter: `require_closed` and `count` ask a
 non-empty family the same question `collect` asks an empty one. An

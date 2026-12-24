@@ -2593,8 +2593,9 @@
         "id": "tax.us.2025.spouse-blind",
         "version": "v1"
       },
-      "mode": "required",
-      "symbol": "spouse_blind"
+      "mode": "optional_default",
+      "symbol": "spouse_blind",
+      "posture_scope": "about-you"
     },
     {
       "fact_type": {
@@ -2609,8 +2610,9 @@
         "id": "tax.us.2025.dtb.child.another-could-claim",
         "version": "v1"
       },
-      "mode": "required",
-      "symbol": "tax.us.2025.dtb.child.another-could-claim"
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.dtb.child.another-could-claim",
+      "posture_scope": "children-and-dependents"
     },
     {
       "fact_type": {
@@ -2689,8 +2691,9 @@
         "id": "tax.us.2025.taxpayer-blind",
         "version": "v1"
       },
-      "mode": "required",
-      "symbol": "taxpayer_blind"
+      "mode": "optional_default",
+      "symbol": "taxpayer_blind",
+      "posture_scope": "about-you"
     },
     {
       "fact_type": {
@@ -3240,6 +3243,155 @@
           "version": "v1"
         }
       }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.child.lived-with-you",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.ctc.child.lived-with-you",
+      "posture_scope": "children-and-dependents",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.child.residency",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.child.no-over-half-support",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.ctc.child.no-over-half-support",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.child.citizen-or-resident",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.ctc.child.citizen-or-resident",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.child.joint-return",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.eic.child.joint-return",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.child.residency",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.eic.child.residency",
+      "posture_scope": "children-and-dependents",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.ctc.child.lived-with-you",
+            "value": "no"
+          }
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.citizen-or-resident",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.odc.dependent.citizen-or-resident",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.not-joint-return",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.odc.dependent.not-joint-return",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.not-qualifying-child",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.odc.dependent.not-qualifying-child",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.relationship",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.odc.dependent.relationship",
+      "posture_scope": "children-and-dependents"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.not-nonresident-alien",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.eic.not-nonresident-alien",
+      "posture_scope": "about-you"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+      "posture_scope": "about-you",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.not-claimable-as-dependent",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.main-home-in-us",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.eic.main-home-in-us",
+      "posture_scope": "about-you"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.not-qualifying-child-of-another",
+        "version": "v1"
+      },
+      "mode": "optional_default",
+      "symbol": "tax.us.2025.eic.not-qualifying-child-of-another",
+      "posture_scope": "about-you"
     }
   ],
   "members": [
@@ -11180,9 +11332,27 @@
       "role": "parameter",
       "schema": "parameter-declaration.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.default-yes",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.parameter.default-no",
+      "role": "parameter",
+      "schema": "parameter-declaration.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.standard-deduction.can-be-claimed-as-dependent-current-yes",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "00b74859e0a19e637cfe1fbfeb272cbcceb56afda7c35d2749d9bf0dccc31478",
+  "package_checksum": "797dd468e8bffb2d4be0b4e9ed688e198a97a2b380c99a69c2f4f412133f28cd",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

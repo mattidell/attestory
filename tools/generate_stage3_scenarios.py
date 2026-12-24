@@ -189,11 +189,7 @@ def _about_the_person(r: Return) -> None:
     """What no standing default supplies for a single filer with no dependents."""
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
-    r.answers("taxpayer-", False, "over-65", "blind")
-    r.answer("standard-deduction.can-be-claimed-as-dependent", "no")
-    for roster in ("ctc.child", "eic.child", "odc.child", "odc.relative"):
-        r.none(f"{roster}-roster")
-    r.answer("ctc.no-other-dependent", "yes")
+    r.answer("taxpayer-over-65", False)
     r.answer("odc.taxpayer-tin", "yes")
     r.answer("payments.estimated-and-prior-year-applied", 0)
     r.answer("payments.overpayment-applied-to-2026", 0)

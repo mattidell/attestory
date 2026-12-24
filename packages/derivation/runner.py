@@ -55,7 +55,7 @@ from packages.derivation.runner_parts.records import (
 from packages.derivation.runner_parts.layered import POSTURE_ORIGINS, posture_on
 from packages.derivation.runner_parts.parsed import ParsedExprs
 from packages.derivation.validation.passes_bindings import ORDINARY_DEFAULTS_POSTURE
-from packages.derivation.validation.passes_layered import posture_scopes
+from packages.derivation.validation.passes_layered import is_about_a_person, posture_scopes
 from packages.derivation.rule_ast import Layered, parsed_rule
 from packages.derivation.runner_parts.helpers import (
     _value_str as _value_str,
@@ -346,7 +346,9 @@ class _Run:
                 self.symbol_fact_types[symbol] = fact_type_id
                 self.symbol_fact_versions[symbol] = fact_type_version
                 ft_def: dict[str, Any] | None = fact_types_by_key.get((fact_type_id, fact_type_version))
-                if ft_def is not None and "optional_default" in ft_def:
+                # A default about a child or relative is made for each one listed
+                # (``subject_dispatch``), never for the return as a whole.
+                if ft_def is not None and "optional_default" in ft_def and not is_about_a_person(ft_def):
                     opt_def = ft_def["optional_default"]
                     param_id = opt_def["parameter"]["id"]
                     param_version = opt_def["parameter"]["version"]

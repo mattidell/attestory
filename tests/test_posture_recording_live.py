@@ -40,7 +40,7 @@ def test_posture_is_one_sorted_validated_fact(tmp_path: Path) -> None:
     with pytest.raises(FindingModelError):
         _record(log, "on", {"demo.unknown": "on"})
     with pytest.raises(FindingModelError):
-        _record(log, "on", {"tax.us.2025.ctc.child-roster": "on"}, SOURCE_COMPLETENESS)
+        _record(log, "on", {"demo.unknown-family": "on"}, SOURCE_COMPLETENESS)
     assert log.read().revision == 0
     assert _record(log, "off", {TOPIC: "on", "f1098-statement": "off"}) == 2
     assert _record(log, "on", {}, SOURCE_COMPLETENESS) == 3

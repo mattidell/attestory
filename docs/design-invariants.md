@@ -106,14 +106,10 @@ calculated it."
 The product may make any ordinary assumption that is on the record and can be
 found, reversed or clarified (`docs/domain/logic-of-findings.md`).
 
-*Changing (owner, 2026-12-24).* Assumptions will also cover facts about people
-where there is an ordinary answer. The tier guard below still refuses them until
-that is built (`docs/plans/logic-paper-test.md`).
-
 Answers fall into three tiers.
 
-- **Required.** Some answers have no sensible default (amounts, filing status,
-  dependents, a person's identity). A line that needs one blocks honestly.
+- **Required.** Some answers have no ordinary value (amounts, filing status,
+  ages, who the dependents are). A line that needs one blocks honestly.
 - **Standing assumptions.** Some conditions ordinarily hold when a form is
   entered (the interest was not paid to a relative; no rare adjustment
   applies). The system may proceed on them, but only while the person's
@@ -133,8 +129,8 @@ answer that would cause one asks the person first.
 
 *Layered rules* declare which conditions may be assumed, in content. A *tier
 guard* in package validation refuses a standing default on an amount, filing
-status, a fact about one child or relative, an identity attribute, or an
-election. Its few exemptions are listed by exact id in
+status, an election, or a fact listed as having no ordinary answer. An
+assumption about a child or relative is a finding about that person. Its few exemptions are listed by exact id in
 `docs/specs/rule-language-and-execution.md`. No default operates invisibly.
 
 ### 10. Standing, reproducibility, and correctness are three different things

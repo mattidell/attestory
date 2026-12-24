@@ -8,7 +8,9 @@
     "family": "individual-income-tax"
   },
   "role": "computation",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.ctc.child.lived-with-you"
+  ],
   "pins": [],
   "when": true,
   "value": {
@@ -35,12 +37,14 @@
   "publishes": "tax.us.2025.ctc.child.lived-with-you-met",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.ctc.child.lived-with-you"
+    ]
   },
   "citations": [],
   "notes": "Per-child test: lived with you more than half of 2025. Counts 1 when yes, 0 otherwise.",
   "subject": {
-    "id": "tax.us.2025.ctc.child.lived-with-you",
+    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
     "version": "v1"
   }
 }

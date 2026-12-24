@@ -51,14 +51,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The child lived with you for more than half of 2025, taking into account temporary absences, birth or death during 2025, or extended active-duty military service. Unlike the earned income credit, no part of that time must be in the United States. Yes means the child meets the test. No means it does not. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The child lived with you for more than half of 2025, taking into account temporary absences, birth or death during 2025, or extended active-duty military service. Unlike the earned income credit, no part of that time must be in the United States. Yes means the child meets the test. No means it does not. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.ctc.child.no-over-half-support",
@@ -81,14 +87,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The child did not provide over half of their own support for 2025. Yes means the child meets the test. No means the child does not. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The child did not provide over half of their own support for 2025. Yes means the child meets the test. No means the child does not. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.ctc.child.citizen-or-resident",
@@ -111,14 +123,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The child was a U.S. citizen, U.S. national, or U.S. resident alien for 2025 (Form 1040 instructions, child tax credit Step 2 question 2; an adopted child under the exception to the citizen test counts). A child who was only a resident of Canada or Mexico does not meet this test. Yes means the child meets the test. No means the child is not a qualifying child for the child tax credit. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The child was a U.S. citizen, U.S. national, or U.S. resident alien for 2025 (Form 1040 instructions, child tax credit Step 2 question 2; an adopted child under the exception to the citizen test counts). A child who was only a resident of Canada or Mexico does not meet this test. Yes means the child meets the test. No means the child is not a qualifying child for the child tax credit. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.ctc.child.claimed-as-dependent",

@@ -30,6 +30,7 @@ P = "tax.us.2025."
 EIC = P + "eic.not-claimable-as-dependent"
 LINE12A = P + "standard-deduction.can-be-claimed-as-dependent"
 PROOF = P + "eic.line12a-proves-not-claimable"
+CONTRARY = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes"
 EFFECTIVE = P + "eic.not-claimable-as-dependent-effective"
 RULE = P + "rule.eic.not-claimable-as-dependent-effective"
 CONSUMER = P + "eic.answer.not-claimable-as-dependent"
@@ -164,6 +165,8 @@ def test_saved_return_uses_line_12a_only_as_a_one_way_proof(name: str) -> None:
 
     findings = _by_symbol(saved)
     helper = findings[PROOF]
+    # The contrary answer is read too: it would withhold the ordinary default.
+    contrary = findings[CONTRARY]["id"]
     assert _input_ids(helper) == ([] if line12a is None else [_line12a_pin(name)])
     favorable = proved or (line12a == "no" and name != "line12a-corrected")
     # A recorded Yes, including the value a correction replaces, proves nothing.
@@ -175,11 +178,11 @@ def test_saved_return_uses_line_12a_only_as_a_one_way_proof(name: str) -> None:
         effective = findings[EFFECTIVE]
         assert effective["value"] == explicit
         assert effective["resolution"]["level"] == "shortcut"
-        assert set(_input_ids(effective)) == {_credit_pin(name), helper["id"]}
+        assert set(_input_ids(effective)) == {_credit_pin(name), helper["id"], contrary}
     elif proved:
         effective = findings[EFFECTIVE]
         assert effective["value"] == "yes"
-        assert _input_ids(effective) == [findings[PROOF]["id"]]
+        assert set(_input_ids(effective)) == {findings[PROOF]["id"], contrary}
     else:
         assert EFFECTIVE not in findings
 

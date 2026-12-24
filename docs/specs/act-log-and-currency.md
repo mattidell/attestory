@@ -72,8 +72,11 @@ A posture the person never set is on, and not silently. Both postures bind
 `optional_default` to `posture-on`, so a run that finds no assertion publishes a
 declared default whose value is on. That publication is a derived finding, not
 an assertion. Setting the posture later displaces it, and with it every result
-that rested on it (`projection.compute_derivation_currency`, reason
-`posture-answer`).
+that rested on it (`projection.compute_derivation_currency`, reason `answer`).
+So does every declared default about the whole return or about one child or
+relative, when the person answers that fact. A default about one Form 1099-K or
+1098 is still named by its fact type alone, so a later answer does not displace
+it; the next run reads the answer.
 
 ## Supersession policy
 

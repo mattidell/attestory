@@ -230,10 +230,16 @@ def _assumed(outcome: Outcome, scope: str) -> bool:
     return "posture" in finding["resolution"]
 
 
-def test_return_level_defaults_leave_only_the_dependent_question() -> None:
+def test_return_level_defaults_leave_no_question() -> None:
     with (ws := Return(neighbors=False)).raw:
         outcome = _scope_run(ws, {})
-        assert all(_assumed(outcome, scope) for scope in (*FOREIGN, OBLIGATED))
+        assert all(_assumed(outcome, scope) for scope in (*FOREIGN, OBLIGATED, DEPENDENT))
+        assert outcome.value() == 2500
+
+
+def test_a_filer_someone_can_claim_is_asked_whether_they_did() -> None:
+    with (ws := Return(neighbors=False)).raw:
+        outcome = _scope_run(ws, {"standard-deduction.can-be-claimed-as-dependent": "yes"})
         assert outcome.value() is None
         row = _scope_row(outcome, DEPENDENT)
         assert (row["code"], row["missing"]) == ("DEPENDENCY_ABSENT", ["tax.us.2025.sli-scope." + DEPENDENT])

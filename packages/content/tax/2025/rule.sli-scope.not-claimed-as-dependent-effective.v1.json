@@ -5,9 +5,24 @@
   },
   "citations": [],
   "id": "tax.us.2025.rule.sli-scope.not-claimed-as-dependent-effective",
-  "pins": [],
+  "pins": [
+    {
+      "role": "input",
+      "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+      "version": "v1",
+      "origin": "assertion"
+    }
+  ],
   "publishes": "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -16,7 +31,52 @@
     "tax_year": 2025
   },
   "version": "v1",
-  "when": true,
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes"
+        },
+        "right": 0
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.sli-scope.not-claimed-as-dependent"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.sli-scope.not-claimed-as-dependent"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.sli-scope.not-claimed-as-dependent",
+            "version": "v1"
+          },
+          "value": "no"
+        }
+      }
+    ]
+  },
   "layered": {
     "node": {
       "fact_type": {
@@ -42,7 +102,15 @@
         "description": "Your standard deduction answer establishes this."
       }
     ],
-    "left_with_person": []
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "yes"
+    }
   },
-  "notes": "Without a direct answer or a positive proof, ask. A zero proof can mean either silence or contrary evidence, so this scope question has no standing default."
+  "notes": "The recorded answer, the standard deduction answer that nobody can claim the filer, or the ordinary default that nobody does. When someone can claim the filer, the default is withheld and the question is asked."
 }

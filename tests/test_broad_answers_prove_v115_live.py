@@ -363,7 +363,8 @@ def test_broad_answer_no_proving_value_provenance_and_lifecycle() -> None:
     proved = _run("sli-claimed.proved", base, {SLI_CLAIMED: None, LINE12A: "no"})
     prov_proved = _provenance(proved, effective, (proof,))
     assert prov_proved[proof_key] == {"value": "1", "inputs": [_answer_id("sli-claimed.proved", LINE12A)]}
-    assert prov_proved[eff_key] == {"value": "yes", "inputs": [proof_key]}
+    # The contrary answer is read too: it would withhold the ordinary default.
+    assert prov_proved[eff_key] == {"value": "yes", "inputs": [proof_key, (LINE12A + "-current-yes").removeprefix(P)]}
     assert not _asking(proved, SLI_CLAIMED)
 
     other = _run("sli-claimed.other", base, {SLI_CLAIMED: None, LINE12A: "yes"})

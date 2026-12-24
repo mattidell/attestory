@@ -41,14 +41,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Your main home, and your spouse's if you are filing a joint return, was in the United States for more than half of 2025. If you were on extended active duty outside the United States, treat that duty as time your main home was in the United States. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "Your main home, and your spouse's if you are filing a joint return, was in the United States for more than half of 2025. If you were on extended active duty outside the United States, treat that duty as time your main home was in the United States. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.no-qualifying-child",
@@ -141,14 +147,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "You were not a nonresident alien for any part of 2025, and neither was your spouse. Answer yes if you checked the box to treat a nonresident or dual-status alien spouse as a U.S. resident for the entire year. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "You were not a nonresident alien for any part of 2025, and neither was your spouse. Answer yes if you checked the box to treat a nonresident or dual-status alien spouse as a U.S. resident for the entire year. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.not-qualifying-child-of-another",
@@ -166,14 +178,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "You could not be a qualifying child of another person for 2025. Answer yes if that person is not required to file a 2025 return and is not filing one, or is filing only to claim a refund of withheld income tax or estimated tax. No means the credit is $0. Asked only when the return is not joint. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "You could not be a qualifying child of another person for 2025. Answer yes if that person is not required to file a 2025 return and is not filing one, or is filing only to claim a refund of withheld income tax or estimated tax. No means the credit is $0. Asked only when the return is not joint. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.spouse-valid-ssn",

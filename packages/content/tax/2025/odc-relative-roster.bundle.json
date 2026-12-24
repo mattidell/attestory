@@ -51,14 +51,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "This person is related to you as listed in Form 1040 Step 4 (son, daughter, stepchild, foster child, sibling, parent, grandparent, aunt, uncle, niece, nephew, in-law, or a step relative), or lived with you all year as a member of your household (i1040gi-2025.txt:1054-1076). Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "This person is related to you as listed in Form 1040 Step 4 (son, daughter, stepchild, foster child, sibling, parent, grandparent, aunt, uncle, niece, nephew, in-law, or a step relative), or lived with you all year as a member of your household (i1040gi-2025.txt:1054-1076). Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.odc.dependent.not-qualifying-child",
@@ -81,14 +87,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "No other taxpayer may claim this person as a qualifying child for 2025 (Form 1040 Step 4, who wasn't a qualifying child of any taxpayer, i1040gi-2025.txt:1087-1088). Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "No other taxpayer may claim this person as a qualifying child for 2025 (Form 1040 Step 4, who wasn't a qualifying child of any taxpayer, i1040gi-2025.txt:1087-1088). Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.odc.dependent.gross-income-under-limit",
@@ -201,14 +213,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "This person was a U.S. citizen, U.S. national, or U.S. resident alien for 2025 (Form 1040 Step 5 question 3, i1040gi-2025.txt:1123-1124; Schedule 8812 instructions, i1040s8.txt:76-78). A resident of Canada or Mexico who is not one of these does not meet this test. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "This person was a U.S. citizen, U.S. national, or U.S. resident alien for 2025 (Form 1040 Step 5 question 3, i1040gi-2025.txt:1123-1124; Schedule 8812 instructions, i1040s8.txt:76-78). A resident of Canada or Mexico who is not one of these does not meet this test. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.odc.dependent.not-joint-return",
@@ -231,14 +249,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "This person did not file a joint return for 2025, or filed one only to claim a refund of withheld income tax or estimated tax paid (Form 1040 instructions, married person, i1040gi-2025.txt:1253-1257). A relative who files a joint return is outside the class: answer no. Married filing separately qualifies: answer yes. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "This person did not file a joint return for 2025, or filed one only to claim a refund of withheld income tax or estimated tax paid (Form 1040 instructions, married person, i1040gi-2025.txt:1253-1257). A relative who files a joint return is outside the class: answer no. Married filing separately qualifies: answer yes. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.odc.relative-roster.source-closure",

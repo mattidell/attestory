@@ -81,14 +81,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The child lived with you in the United States for more than half of 2025, taking into account temporary absences, birth or death during 2025, or extended active-duty military service. Yes means the child meets the residency test. No means the child does not qualify. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The child lived with you in the United States for more than half of 2025, taking into account temporary absences, birth or death during 2025, or extended active-duty military service. Yes means the child meets the residency test. No means the child does not qualify. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.child.joint-return",
@@ -111,14 +117,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The child was not married at the end of 2025, or you can claim the child as a dependent, and the child did not file a joint return for 2025 (or filed only to claim a refund of withheld income tax or estimated tax paid). Yes means the child meets the joint-return test. No means the child does not qualify. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The child was not married at the end of 2025, or you can claim the child as a dependent, and the child did not file a joint return for 2025 (or filed only to claim a refund of withheld income tax or estimated tax paid). Yes means the child meets the joint-return test. No means the child does not qualify. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.child.ssn",

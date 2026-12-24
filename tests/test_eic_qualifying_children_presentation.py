@@ -279,10 +279,10 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
         # Child 1: passes all tests; all tests and counts are in the walk
         c1_tests = (
             "tax.us.2025.eic.child.relationship-met|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
-            "tax.us.2025.eic.child.age-met|tax.us.2025.eic.child.age|child=demo-child-1,tax-year=2025",
-            "tax.us.2025.eic.child.residency-met|tax.us.2025.eic.child.residency|child=demo-child-1,tax-year=2025",
-            "tax.us.2025.eic.child.joint-return-met|tax.us.2025.eic.child.joint-return|child=demo-child-1,tax-year=2025",
-            "tax.us.2025.eic.child.ssn-met|tax.us.2025.eic.child.ssn|child=demo-child-1,tax-year=2025",
+            "tax.us.2025.eic.child.age-met|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
+            "tax.us.2025.eic.child.residency-met|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
+            "tax.us.2025.eic.child.joint-return-met|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
+            "tax.us.2025.eic.child.ssn-met|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
             "tax.us.2025.dtb.child.tie-breaker-clear|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
             "tax.us.2025.eic.child.counts|tax.us.2025.eic.child.relationship|child=demo-child-1,tax-year=2025",
         )
@@ -292,7 +292,7 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
         # Child 2: fails age; relationship-met, age-met (failing test) and counts are reached
         c2_tests = (
             "tax.us.2025.eic.child.relationship-met|tax.us.2025.eic.child.relationship|child=demo-child-2,tax-year=2025",
-            "tax.us.2025.eic.child.age-met|tax.us.2025.eic.child.age|child=demo-child-2,tax-year=2025",
+            "tax.us.2025.eic.child.age-met|tax.us.2025.eic.child.relationship|child=demo-child-2,tax-year=2025",
             "tax.us.2025.eic.child.counts|tax.us.2025.eic.child.relationship|child=demo-child-2,tax-year=2025",
         )
         for sym in c2_tests:
@@ -302,10 +302,10 @@ class EicQualifyingChildrenPresentationTests(unittest.TestCase):
         # ssn-met (failing test) and counts are reached
         c3_tests = (
             "tax.us.2025.eic.child.relationship-met|tax.us.2025.eic.child.relationship|child=demo-child-3,tax-year=2025",
-            "tax.us.2025.eic.child.age-met|tax.us.2025.eic.child.age|child=demo-child-3,tax-year=2025",
-            "tax.us.2025.eic.child.residency-met|tax.us.2025.eic.child.residency|child=demo-child-3,tax-year=2025",
-            "tax.us.2025.eic.child.joint-return-met|tax.us.2025.eic.child.joint-return|child=demo-child-3,tax-year=2025",
-            "tax.us.2025.eic.child.ssn-met|tax.us.2025.eic.child.ssn|child=demo-child-3,tax-year=2025",
+            "tax.us.2025.eic.child.age-met|tax.us.2025.eic.child.relationship|child=demo-child-3,tax-year=2025",
+            "tax.us.2025.eic.child.residency-met|tax.us.2025.eic.child.relationship|child=demo-child-3,tax-year=2025",
+            "tax.us.2025.eic.child.joint-return-met|tax.us.2025.eic.child.relationship|child=demo-child-3,tax-year=2025",
+            "tax.us.2025.eic.child.ssn-met|tax.us.2025.eic.child.relationship|child=demo-child-3,tax-year=2025",
             "tax.us.2025.eic.child.counts|tax.us.2025.eic.child.relationship|child=demo-child-3,tax-year=2025",
         )
         for sym in c3_tests:
