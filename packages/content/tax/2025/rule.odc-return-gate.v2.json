@@ -10,7 +10,7 @@
     }
   ],
   "id": "tax.us.2025.rule.odc-return-gate",
-  "notes": "Return level. With an other dependent present: taxpayer SSN or ITIN, Form 2555 line 45 and line 50 amounts (none, Schedule 8812 line 2b), nonresident alien (no), could-be-claimed (no). v2 (broad-answers-prove): the predecessor's expression; it reads the effective answers (odc.taxpayer-tin-effective, ctc.sch8812.no-form-2555-amounts-effective) where it read the recorded answers. A current explicit answer is used as recorded; otherwise a current broader answer that proves it settles it; otherwise the same question is asked.",
+  "notes": "Return level. With an other dependent present: taxpayer SSN or ITIN, Form 2555 line 45 and line 50 amounts (none, Schedule 8812 line 2b), nonresident alien (no), could-be-claimed (no). v2: it reads the taxpayer number and Form 2555 amounts through their effective answers. The amounts are the line 2b fact the child tax credit reads, with its ordinary default. The taxpayer number has no default.",
   "pins": [],
   "publishes": "tax.us.2025.odc.return-gate",
   "requires": [

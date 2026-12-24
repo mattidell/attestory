@@ -5426,7 +5426,7 @@
       "version": "v1"
     },
     {
-      "checksum": "dd064d1673d20e5eb20c8f6fdbf9f1397c0a99ee899554f744f601faad868438",
+      "checksum": "eff6e1b025ca37ae8a8dc1772be68f963fd1d4e675dea2f447d305f73a8acbe0",
       "id": "tax.us.2025.rule.odc-return-gate",
       "version": "v2"
     },
@@ -6181,7 +6181,7 @@
       "version": "v1"
     },
     {
-      "checksum": "fcdc3e15aad059e48341927a2915e8feb75c6dcd0fc0ab68ea80e2152f541f59",
+      "checksum": "6bbf2d6779e9d97a2a55908bc7d5fdd3c69685150ea6be95c9d436ef307208ba",
       "id": "tax.us.2025.rule.sli-worksheet",
       "version": "v7"
     },

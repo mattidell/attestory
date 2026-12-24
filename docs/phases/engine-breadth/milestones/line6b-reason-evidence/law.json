@@ -27,14 +27,14 @@
       "assessment": "The instructions route traditional-IRA contributions with taxpayer or spouse workplace/self-employment plan coverage to Publication 590-A worksheets. The wording preserves the published deduction-coordination fact; it does not add an IRA amount input."
     },
     {
-      "fact": "tax.us.2025.ss-benefits-scope.no-form-2555",
-      "question": "Are you filing Form 2555 for 2025?",
+      "fact": "tax.us.2025.income-exclusions.no-form-2555",
+      "question": "Are you, or your spouse if filing jointly, filing Form 2555 (foreign earned income) for 2025?",
       "instruction_location": "31, Lines 6a and 6b, Exception, third bullet",
       "assessment": "Form 2555 is named in the exception routing the filer to Publication 915."
     },
     {
-      "fact": "tax.us.2025.ss-benefits-scope.no-form-4563",
-      "question": "Are you filing Form 4563 for 2025?",
+      "fact": "tax.us.2025.income-exclusions.no-form-4563",
+      "question": "Are you, or your spouse if filing jointly, filing Form 4563 (exclusion of income for residents of American Samoa) for 2025?",
       "instruction_location": "31, Lines 6a and 6b, Exception, third bullet",
       "assessment": "Form 4563 is named in the same exception."
     },
@@ -51,10 +51,10 @@
       "assessment": "Excluded employer-provided adoption benefits are named in the same exception."
     },
     {
-      "fact": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
-      "question": "For 2025, were you (or your spouse, if filing jointly) a bona fide resident of Puerto Rico or American Samoa who had any income?",
+      "fact": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+      "question": "Did you, or your spouse if filing jointly, exclude any income from sources within Puerto Rico for 2025?",
       "instruction_location": "31, Lines 6a and 6b, Exception, third bullet; residency footnote at end of Where Do You File",
-      "assessment": "The local Social Security exception names excluded Puerto Rico-source income and Form 4563, and the Where Do You File footnote names American Samoa and Pub. 570. These passages do not establish an exclusion of all resident income. The published fact deliberately bounds the product more broadly: no income of bona fide residents of Puerto Rico or American Samoa. Decision 13 removes the former source restriction and includes a spouse on joint returns. A resident with only mainland income answers yes, so the absence fact is no and the existing worksheet guard remains inapplicable; no new tax eligibility claim is made."
+      "assessment": "The Social Security exception names excluded income from sources within Puerto Rico. The shared fact asks exactly that. American Samoa residents are covered by Form 4563."
     },
     {
       "fact": "tax.us.2025.schedule1-adjustments-scope.no-line24z-writein",

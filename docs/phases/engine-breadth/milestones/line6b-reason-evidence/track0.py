@@ -61,7 +61,7 @@ def catalog(core, instructions: Path):
     text = instructions.read_text().split("\n")
     assert hashlib.sha256(instructions.read_bytes()).hexdigest() == laws["source"]["text_sha256"]
     facts = {}
-    for name in ("ss-benefits-scope.bundle.json", "schedule1-adjustments-scope.bundle.json", "ssa1099.bundle.v2.json"):
+    for name in ("ss-benefits-scope.bundle.json", "income-exclusions.bundle.json", "schedule1-adjustments-scope.bundle.json", "ssa1099.bundle.v2.json"):
         for fact in read(probe.CONTENT / name)["fact_types"]:
             facts[fact["id"]] = (name, fact)
     package = read(core.package_path)
@@ -83,7 +83,7 @@ def catalog(core, instructions: Path):
         "no-traditional-ira-deduction": (2038, 2045),
         "no-form-2555": (1981, 1985), "no-form-4563": (1981, 1985),
         "no-form-8815": (1981, 1985), "no-excluded-adoption-benefits": (1981, 1985),
-        "no-puerto-rico-or-samoa-income": (1981, 1985),
+        "no-excluded-puerto-rico-income": (1981, 1985),
         "no-line24z-writein": (2063, 2064), "mfs-lived-apart-all-year": (2085, 2092),
     }
     # Each physical span must carry the words that justify its claimed use.
@@ -95,7 +95,7 @@ def catalog(core, instructions: Path):
         "no-form-4563": ("4563", "worksheet in Pub. 915"),
         "no-form-8815": ("8815", "worksheet in Pub. 915"),
         "no-excluded-adoption-benefits": ("exclude employer-provided", "adoption benefits"),
-        "no-puerto-rico-or-samoa-income": ("Puerto Rico", "worksheet in Pub. 915"),
+        "no-excluded-puerto-rico-income": ("Puerto Rico", "worksheet in Pub. 915"),
         "no-line24z-writein": ("write-in adjustment on line 24z", "before completing this worksheet"),
         "mfs-lived-apart-all-year": ("lived apart from your spouse", "with your spouse", "in 2025, skip lines 8 through 15"),
     }
