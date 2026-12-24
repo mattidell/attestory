@@ -29,9 +29,8 @@
       "op": "compare",
       "cmp": "gt",
       "left": {
-        "op": "shared_key_count",
-        "fact_type": "tax.us.2025.f1098.interest-qualifies",
-        "key": "statement"
+        "op": "link_count",
+        "links": "tax.us.2025.f1098.interest-qualifies"
       },
       "right": 0
     },

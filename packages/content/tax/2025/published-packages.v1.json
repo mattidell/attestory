@@ -1321,7 +1321,7 @@
       "version": "v2"
     },
     {
-      "checksum": "46067906e7449d4e3f17c26b47bc16c7130414c0629150e140292d17a32e7029",
+      "checksum": "d1fc4d7d9a277958bf5cf6c764ceb61c57403454233793527ca2234c819287ca",
       "id": "tax.us.2025.f1098.interest-claim.vocabulary",
       "version": "v1"
     },
@@ -4096,12 +4096,12 @@
       "version": "v1"
     },
     {
-      "checksum": "9e39cb5d6b52637b9bf1ad2a1bc0a8a510e7af2fb2238c5b61ceb64e0225e34a",
+      "checksum": "f4f95755374c86b2159284a54bb50eaad8d3c122b2f3a3ed4a2a9f9a3443fe9c",
       "id": "tax.us.2025.rule.f1098-interest-claim-applies",
       "version": "v1"
     },
     {
-      "checksum": "e094b4216e22f1ba8eafd66423c42e9576238bb8ae79b5ae7c88da8bfe0f48d7",
+      "checksum": "b5d768ead308a738f05b9ff53f4b04557c6e6a28969113f240fbe100ebb9b129",
       "id": "tax.us.2025.rule.f1098-interest-open-condition",
       "version": "v1"
     },
@@ -4116,7 +4116,7 @@
       "version": "v1"
     },
     {
-      "checksum": "173a22d1bfab25fde67c52236ed32e2563585826dbcf842f5fa54c41fbf3406c",
+      "checksum": "866cda78ed525ef5de127d59c8429f86913bfd8aa43aea7f49df3f637fc5a572",
       "id": "tax.us.2025.rule.f1098-interest-treatment",
       "version": "v1"
     },
@@ -4126,7 +4126,7 @@
       "version": "v6"
     },
     {
-      "checksum": "9d7058005ec3fc842359284bedcc4c776ef123041083a7e06b1effedaa654ba0",
+      "checksum": "161b560a473c0de9a4d91eeca830daf99d18e307ee1706cbe26fe1e9060fbbc0",
       "id": "tax.us.2025.rule.f1098-loan-interest-status",
       "version": "v1"
     },
@@ -4136,7 +4136,7 @@
       "version": "v1"
     },
     {
-      "checksum": "7ba547a35c162af517e7c60b7d05a1bee945a7731bd1ccaa22673209555377ec",
+      "checksum": "202a23275e53b83a37dc030932bac21c141ebb5449406f35915469e30500a6b0",
       "id": "tax.us.2025.rule.f1098-recorded-interest-status",
       "version": "v1"
     },

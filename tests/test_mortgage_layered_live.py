@@ -293,3 +293,24 @@ def test_a_specific_answer_replaces_the_answer_for_the_statement_only_when_it_se
         _claim(log, adopted, "all", "demo.live.claim.2")
     assert [row["fact_type"]["id"] for row in reverse.value.preview["supersede"]] == [
         "tax.us.2025.f1098.home-is-collateral"]
+
+
+@pytest.mark.parametrize(("borrowing_claim", "question", "value"), [
+    (False, "tax.us.2025.f1098.home-is-collateral", "no"),
+    (True, "tax.us.2025.mortgage.shared-credit-certificate", "received"),
+])
+def test_replacing_a_linked_statements_specific_answer_keeps_its_loan_link(
+    tmp_path: Path, borrowing_claim: bool, question: str, value: str,
+) -> None:
+    log, registry, adopted = _seed_linked_borrowing(tmp_path)
+    if borrowing_claim:
+        record_answers_durably(
+            log, adopted, answers=[Answer(question, {"borrowing": BORROWING, "tax-year": "2025"}, value)],
+            submission_id="demo.live.shared", actor=USER, at=AT, expected_revision=log.read().revision,
+        )
+    else:
+        _specific(log, registry, adopted, question.rsplit(".", 1)[-1], value, "demo.live.collateral")
+    with pytest.raises(SupersessionRequired) as caught:
+        _claim(log, adopted, "all", "demo.live.claim")
+    assert [row["fact_type"]["id"] for row in caught.value.preview["supersede"]] == [question]
+    assert caught.value.preview["not_retractable"] == []

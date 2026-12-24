@@ -330,6 +330,7 @@
           "settled",
           "answered-some",
           "answered-not-sure",
+          "link-conflict",
           "conflict",
           "owner-not-on-note",
           "timing-exception-possible",
@@ -368,6 +369,10 @@
           {
             "const": "answered-not-sure",
             "description": "You said you are not sure how much of the interest on this statement qualifies. Record the loan behind it to work through what decides it."
+          },
+          {
+            "const": "link-conflict",
+            "description": "The recorded links between this statement and its loan disagree. Correct them so that at most one loan is linked."
           },
           {
             "const": "conflict",

@@ -14,7 +14,8 @@
   },
   "requires": [
     "tax.us.2025.f1098.interest-claim-applies",
-    "tax.us.2025.f1098.borrowing-current-link-status"
+    "tax.us.2025.f1098.borrowing-current-link-status",
+    "tax.us.2025.f1098.recorded-interest-status"
   ],
   "pins": [],
   "when": true,
@@ -30,82 +31,40 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.f1098.interest-claim-applies"
+        "name": "tax.us.2025.f1098.borrowing-current-link-status"
       },
       "right": {
         "op": "category_literal",
         "fact_type": {
-          "id": "tax.us.2025.f1098.interest-claim-applies",
+          "id": "tax.us.2025.f1098.borrowing-current-link-status",
           "version": "v1"
         },
-        "value": "yes"
+        "value": "conflict"
       }
     },
     "then": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID"
+    },
+    "else": {
       "op": "choose",
       "when": {
-        "op": "collect_categorical_all_equal",
-        "name": "tax.us.2025.f1098.interest-qualifies-effective",
-        "value": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.f1098.interest-claim-applies"
+        },
+        "right": {
           "op": "category_literal",
           "fact_type": {
-            "id": "tax.us.2025.f1098.interest-qualifies",
+            "id": "tax.us.2025.f1098.interest-claim-applies",
             "version": "v1"
           },
-          "value": "all"
+          "value": "yes"
         }
       },
       "then": {
-        "op": "choose",
-        "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "shared_key_count",
-                "fact_type": "tax.us.2025.f1098.box1-mortgage-interest",
-                "key": "tax-year"
-              },
-              "right": 1
-            },
-            {
-              "op": "categorical_compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.f1098.borrowing-current-link-status"
-              },
-              "right": {
-                "op": "category_literal",
-                "fact_type": {
-                  "id": "tax.us.2025.f1098.borrowing-current-link-status",
-                  "version": "v1"
-                },
-                "value": "affirmed"
-              }
-            }
-          ]
-        },
-        "then": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.f1098.interest-treatment",
-            "version": "v1"
-          },
-          "value": "per-loan"
-        },
-        "else": {
-          "op": "category_literal",
-          "fact_type": {
-            "id": "tax.us.2025.f1098.interest-treatment",
-            "version": "v1"
-          },
-          "value": "all"
-        }
-      },
-      "else": {
         "op": "choose",
         "when": {
           "op": "collect_categorical_all_equal",
@@ -114,6 +73,129 @@
             "op": "category_literal",
             "fact_type": {
               "id": "tax.us.2025.f1098.interest-qualifies",
+              "version": "v1"
+            },
+            "value": "all"
+          }
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": {
+                  "op": "shared_key_count",
+                  "fact_type": "tax.us.2025.f1098.box1-mortgage-interest",
+                  "key": "tax-year"
+                },
+                "right": 1
+              },
+              {
+                "op": "categorical_compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.f1098.borrowing-current-link-status"
+                },
+                "right": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1098.borrowing-current-link-status",
+                    "version": "v1"
+                  },
+                  "value": "affirmed"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.interest-treatment",
+              "version": "v1"
+            },
+            "value": "per-loan"
+          },
+          "else": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.interest-treatment",
+              "version": "v1"
+            },
+            "value": "all"
+          }
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "collect_categorical_all_equal",
+            "name": "tax.us.2025.f1098.interest-qualifies-effective",
+            "value": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1098.interest-qualifies",
+                "version": "v1"
+              },
+              "value": "none"
+            }
+          },
+          "then": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.interest-treatment",
+              "version": "v1"
+            },
+            "value": "none"
+          },
+          "else": {
+            "op": "choose",
+            "when": {
+              "op": "collect_categorical_all_equal",
+              "name": "tax.us.2025.f1098.interest-qualifies-effective",
+              "value": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.f1098.interest-qualifies",
+                  "version": "v1"
+                },
+                "value": "some"
+              }
+            },
+            "then": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1098.interest-treatment",
+                "version": "v1"
+              },
+              "value": "some"
+            },
+            "else": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.f1098.interest-treatment",
+                "version": "v1"
+              },
+              "value": "not-sure"
+            }
+          }
+        }
+      },
+      "else": {
+        "op": "choose",
+        "when": {
+          "op": "categorical_compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.f1098.recorded-interest-status"
+          },
+          "right": {
+            "op": "category_literal",
+            "fact_type": {
+              "id": "tax.us.2025.f1098.recorded-interest-status",
               "version": "v1"
             },
             "value": "none"
@@ -130,12 +212,16 @@
         "else": {
           "op": "choose",
           "when": {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1098.interest-qualifies-effective",
-            "value": {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.f1098.recorded-interest-status"
+            },
+            "right": {
               "op": "category_literal",
               "fact_type": {
-                "id": "tax.us.2025.f1098.interest-qualifies",
+                "id": "tax.us.2025.f1098.recorded-interest-status",
                 "version": "v1"
               },
               "value": "some"
@@ -150,122 +236,59 @@
             "value": "some"
           },
           "else": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-treatment",
-              "version": "v1"
+            "op": "choose",
+            "when": {
+              "op": "any",
+              "args": [
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1098.residence-interest-reason",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                      "version": "v2"
+                    },
+                    "value": "not-paid"
+                  }
+                },
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1098.residence-interest-reason",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                      "version": "v2"
+                    },
+                    "value": "not-collateral"
+                  }
+                },
+                {
+                  "op": "collect_categorical_all_equal",
+                  "name": "tax.us.2025.f1098.residence-interest-reason",
+                  "value": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.residence-interest-reason",
+                      "version": "v2"
+                    },
+                    "value": "use-unrelated-personal-expense"
+                  }
+                }
+              ]
             },
-            "value": "not-sure"
-          }
-        }
-      }
-    },
-    "else": {
-      "op": "choose",
-      "when": {
-        "op": "any",
-        "args": [
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1098.residence-interest-reason",
-            "value": {
+            "then": {
               "op": "category_literal",
               "fact_type": {
-                "id": "tax.us.2025.f1098.residence-interest-reason",
-                "version": "v2"
-              },
-              "value": "not-paid"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1098.residence-interest-reason",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.residence-interest-reason",
-                "version": "v2"
-              },
-              "value": "not-collateral"
-            }
-          },
-          {
-            "op": "collect_categorical_all_equal",
-            "name": "tax.us.2025.f1098.residence-interest-reason",
-            "value": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.residence-interest-reason",
-                "version": "v2"
-              },
-              "value": "use-unrelated-personal-expense"
-            }
-          }
-        ]
-      },
-      "then": {
-        "op": "category_literal",
-        "fact_type": {
-          "id": "tax.us.2025.f1098.interest-treatment",
-          "version": "v1"
-        },
-        "value": "none"
-      },
-      "else": {
-        "op": "choose",
-        "when": {
-          "op": "collect_categorical_all_equal",
-          "name": "tax.us.2025.f1098.residence-interest-reason",
-          "value": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.residence-interest-reason",
-              "version": "v2"
-            },
-            "value": "qualified"
-          }
-        },
-        "then": {
-          "op": "choose",
-          "when": {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.f1098.borrowing-current-link-status"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.f1098.borrowing-current-link-status",
+                "id": "tax.us.2025.f1098.interest-treatment",
                 "version": "v1"
               },
               "value": "none"
-            }
-          },
-          "then": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-treatment",
-              "version": "v1"
             },
-            "value": "all"
-          },
-          "else": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-treatment",
-              "version": "v1"
-            },
-            "value": "per-loan"
-          }
-        },
-        "else": {
-          "op": "choose",
-          "when": {
-            "op": "any",
-            "args": [
-              {
+            "else": {
+              "op": "choose",
+              "when": {
                 "op": "collect_categorical_all_equal",
                 "name": "tax.us.2025.f1098.residence-interest-reason",
                 "value": {
@@ -274,55 +297,110 @@
                     "id": "tax.us.2025.f1098.residence-interest-reason",
                     "version": "v2"
                   },
-                  "value": "certificate-received"
+                  "value": "qualified"
                 }
               },
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1098.residence-interest-reason",
-                "value": {
+              "then": {
+                "op": "choose",
+                "when": {
+                  "op": "categorical_compare",
+                  "cmp": "eq",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1098.borrowing-current-link-status"
+                  },
+                  "right": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.borrowing-current-link-status",
+                      "version": "v1"
+                    },
+                    "value": "none"
+                  }
+                },
+                "then": {
                   "op": "category_literal",
                   "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
+                    "id": "tax.us.2025.f1098.interest-treatment",
+                    "version": "v1"
                   },
-                  "value": "payment-outside-coverage"
+                  "value": "all"
+                },
+                "else": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1098.interest-treatment",
+                    "version": "v1"
+                  },
+                  "value": "per-loan"
                 }
               },
-              {
-                "op": "collect_categorical_all_equal",
-                "name": "tax.us.2025.f1098.residence-interest-reason",
-                "value": {
+              "else": {
+                "op": "choose",
+                "when": {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1098.residence-interest-reason",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                          "version": "v2"
+                        },
+                        "value": "certificate-received"
+                      }
+                    },
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1098.residence-interest-reason",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                          "version": "v2"
+                        },
+                        "value": "payment-outside-coverage"
+                      }
+                    },
+                    {
+                      "op": "collect_categorical_all_equal",
+                      "name": "tax.us.2025.f1098.residence-interest-reason",
+                      "value": {
+                        "op": "category_literal",
+                        "fact_type": {
+                          "id": "tax.us.2025.f1098.residence-interest-reason",
+                          "version": "v2"
+                        },
+                        "value": "debt-limit-over"
+                      }
+                    }
+                  ]
+                },
+                "then": {
                   "op": "category_literal",
                   "fact_type": {
-                    "id": "tax.us.2025.f1098.residence-interest-reason",
-                    "version": "v2"
+                    "id": "tax.us.2025.f1098.interest-treatment",
+                    "version": "v1"
                   },
-                  "value": "debt-limit-over"
+                  "value": "some"
+                },
+                "else": {
+                  "op": "category_literal",
+                  "fact_type": {
+                    "id": "tax.us.2025.f1098.interest-treatment",
+                    "version": "v1"
+                  },
+                  "value": "not-sure"
                 }
               }
-            ]
-          },
-          "then": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-treatment",
-              "version": "v1"
-            },
-            "value": "some"
-          },
-          "else": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.f1098.interest-treatment",
-              "version": "v1"
-            },
-            "value": "not-sure"
+            }
           }
         }
       }
     }
   },
   "citations": [],
-  "notes": "The answer for the whole statement, or, when a loan is recorded and no such answer was given, what the loan's facts give. With several statements the loan's own checks must pass even when the person says all of the interest qualifies, because the debt limit covers them together."
+  "notes": "Links to a loan that contradict one another leave the statement waiting. Otherwise, the answer for the whole statement, or, when a loan is recorded and no such answer was given, what the loan's facts give. With several statements the loan's own checks must pass even when the person says all of the interest qualifies, because the debt limit covers them together."
 }

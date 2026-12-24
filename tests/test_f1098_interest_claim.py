@@ -19,6 +19,7 @@ LINE8A = "tax.us.2025.schedule-a.line8a"
 LINE8A_RULE = "tax.us.2025.rule.f1098-line8a"
 CLAIM = f"{F1098}.interest-qualifies"
 CLAIM_RULE = "tax.us.2025.rule.f1098-interest-qualifies-effective"
+OPEN = f"{F1098}.interest-open-condition"
 RECORDED = f"{F1098}.recorded-interest-result"
 BORROWING = (("borrowing", "demo.mortgage.borrowing.a"),)
 INTEREST = 18000.0
@@ -38,10 +39,18 @@ def _keys(name: str) -> tuple[tuple[str, str], ...]:
     return (("payer", f"demo.f1098.lender.{name}"), ("statement", f"demo.f1098.stmt.{name}"))
 
 
+def _link(acts: list[dict[str, Any]], claim: str, name: str, value: str) -> None:
+    identity = ",".join(f"{key}={value}" for key, value in (*_keys(name), ("tax-year", "2025"), *BORROWING))
+    _add(acts, "assertion", {"finding": {
+        "schema": "finding.v1", "id": f"demo.link.{claim}.{name}", "fact_id": f"{F1098}.borrowing-{claim}|{identity}",
+        "value": value, "basis": "attested", "evidence_ids": [],
+    }})
+
+
 def _acts(
     *, claim: str | None = None, answers: dict[str, str] | None = None, boxes: dict[str, Any] | None = None,
     posture: dict[str, Any] = ON, loan: dict[str, Any] | None = None, statements: tuple[str, ...] = ("a",),
-    second_claim: str | None = None,
+    second_claim: str | None = None, extra: tuple[tuple[str, tuple[tuple[str, str], ...], str], ...] = (),
 ) -> list[dict[str, Any]]:
     """One or more statements. ``loan`` links them to a borrowing and gives its own answers."""
     acts: list[dict[str, Any]] = []
@@ -75,13 +84,14 @@ def _acts(
         _introduce(acts, BORROWING[0][1], "tax.us.mortgage-borrowing-reference")
         _assert(acts, "demo.loan", "tax.us.2025.mortgage.continuing-borrowing", BORROWING, "yes")
         for name in statements:
-            identity = ",".join(f"{key}={value}" for key, value in (*_keys(name), ("tax-year", "2025"), *BORROWING))
-            _add(acts, "assertion", {"finding": {
-                "schema": "finding.v1", "id": f"demo.link.{name}", "fact_id": f"{F1098}.borrowing-inclusion|{identity}",
-                "value": "affirmed", "basis": "attested", "evidence_ids": [],
-            }})
+            _link(acts, "inclusion", name, "affirmed")
         for fact, value in loan.items():
             _assert(acts, f"demo.loan.{fact}", f"tax.us.2025.{fact}", BORROWING, value)
+    for index, (fact, keys, value) in enumerate(extra):
+        for entity, kind in ((keys[0][1], "tax.us.mortgage-lender"), (BORROWING[0][1], "tax.us.mortgage-borrowing-reference")):
+            if not any(act["payload"].get("entity", {}).get("id") == entity for act in acts):
+                _introduce(acts, entity, kind)
+        _assert(acts, f"demo.extra.{index}", f"{F1098}.{fact}", keys, value)
     _assert(acts, "demo.posture", "tax.us.2025.posture.ordinary-defaults", (), posture)
     return acts
 
@@ -158,8 +168,9 @@ def test_facts_that_settle_nothing_withhold_the_default_but_not_the_answer(case:
     ({"answers": {"paid-the-interest": "paid-by-others-or-partial"}}, "some", None),
     ({"answers": {"mortgage-credit-certificate-received": "received"}}, "some", None),
     ({"boxes": {"box2-outstanding-principal": 900000}}, "some", None),
+    ({"boxes": {"box2-outstanding-principal": 900000}, "answers": {"owes-the-loan": "no"}}, "some", None),
     ({"answers": ORDINARY}, "all", INTEREST),
-], ids=["not-collateral", "not-paid", "personal", "paid-by-others", "certificate", "over-limit", "ordinary"])
+], ids=["not-collateral", "not-paid", "personal", "paid-by-others", "certificate", "over-limit", "over-limit-not-owed", "ordinary"])
 def test_facts_that_settle_the_matter_decide_it_and_contradict_another_answer(
     case: dict[str, Any], settled: str, line: float | None,
 ) -> None:
@@ -202,3 +213,33 @@ def test_a_linked_loans_own_answer_contradicts_the_answer_for_the_statement() ->
 def test_several_unlinked_statements_wait_even_when_each_is_answered() -> None:
     assert _line(_run(statements=("a", "b"))) is None
     assert _line(_run(statements=("a", "b"), claim="all", second_claim="all")) is None
+
+
+@pytest.mark.parametrize("answer", ["home-is-collateral", "paid-the-interest"])
+def test_a_linked_statement_needs_no_other_answer_once_none_of_it_qualifies(answer: str) -> None:
+    assert _line(_run(answers={answer: "no"}, loan={})) == 0.0
+
+
+def test_an_answer_for_another_payers_statement_does_not_restore_the_assumption() -> None:
+    other = (("payer", "demo.f1098.lender.other"), _keys("a")[1])
+    run = _run(loan={}, extra=(("interest-qualifies", other, "none"),))
+    assert _line(run) is None
+    assert _row(run, CLAIM_RULE)["disposition"] == "inapplicable"
+
+
+def test_contradictory_loan_links_wait_even_when_the_statement_is_answered() -> None:
+    acts = _acts(claim="all", loan={})
+    denial = next(fact for fact in core_v1.load_content("mortgage-borrowing.bundle.json")["fact_types"]
+                  if fact["id"] == f"{F1098}.borrowing-denied")
+    _link(acts, "denied", "a", denial["value_schema"]["enum"][0])
+    run = run_mortgage_slice(acts, "demo.claim")
+    assert _published(run, f"{F1098}.borrowing-current-link-status")[0]["value"] == "conflict"
+    assert _line(run) is None
+    assert _published(run, OPEN)[0]["value"] == "link-conflict"
+
+
+@pytest.mark.parametrize("loan", [None, {}], ids=["unlinked", "linked"])
+def test_an_unsure_answer_against_a_settled_one_is_explained_as_a_conflict(loan: dict[str, Any] | None) -> None:
+    run = _run(claim="not-sure", answers={"home-is-collateral": "no"}, loan=loan)
+    assert _published(run, OPEN)[0]["value"] == "conflict"
+    assert _published(_run(claim="not-sure", loan=loan), OPEN)[0]["value"] == "answered-not-sure"

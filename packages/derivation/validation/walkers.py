@@ -214,10 +214,10 @@ def _subject_relationship_issues(
 
         count_nodes = parsed.value_facts.link_count_nodes
         when_count_nodes = parsed.when_facts.link_count_nodes
-        if when_count_nodes or (count_nodes and len(count_nodes) != 1):
+        if when_count_nodes or (joined is not None and len(count_nodes) > 1):
             issues.append(MemberIssue(
                 pin["id"], pin["version"], "LINK_COUNT_INVALID",
-                "link_count must appear exactly once in value and never in when",
+                "link_count must appear in value, once when the rule declares joined, and never in when",
             ))
         for count_node in count_nodes:
             links = count_node.links
@@ -226,15 +226,39 @@ def _subject_relationship_issues(
                     pin["id"], pin["version"], "LINK_COUNT_INVALID",
                     f"links {links!r} is not a fact type on the package fact surface",
                 ))
+            if joined is None and _identities_nest(citizen.get("subject"), links, fact_types_by_key):
+                continue
             joined_id = joined.get("id") if isinstance(joined, dict) else None
             if joined is None or direction != "joined_contains_subject" or joined_id != links:
                 issues.append(MemberIssue(
                     pin["id"], pin["version"], "LINK_COUNT_RELATIONSHIP_INVALID",
                     "a link_count rule must declare joined equal to its links fact type "
-                    "and direction joined_contains_subject",
+                    "and direction joined_contains_subject, or count a type whose entity "
+                    "keys contain the subject's or are contained in them",
                 ))
 
     return issues
+
+
+def _entity_key_names(fact_type: Mapping[str, Any]) -> set[str]:
+    return {str(key["name"]) for key in fact_type.get("identity_keys", []) if key.get("kind") == "entity"}
+
+
+def _identities_nest(
+    subject: Any, links: str, fact_types_by_key: Mapping[tuple[str, str], dict[str, Any]],
+) -> bool:
+    """Whether every version of ``links`` names the subject's entities, or a
+    nonempty part of them, so a counted row cannot belong to another subject."""
+    subject_key = _exact_pin_key(subject)
+    subject_type = fact_types_by_key.get(subject_key) if subject_key is not None else None
+    counted = [fact_type for (fact_id, _), fact_type in fact_types_by_key.items() if fact_id == links]
+    if subject_type is None or not counted:
+        return False
+    own = _entity_key_names(subject_type)
+    return all(
+        own and names and (own <= names or names <= own)
+        for names in (_entity_key_names(fact_type) for fact_type in counted)
+    )
 
 
 def _identity_key_names(fact_type: Mapping[str, Any] | None) -> set[str]:
@@ -258,8 +282,8 @@ def _shared_key_count_issues(
     The rule declares a subject. ``key`` is an identity-key name of the
     subject fact type and of every version of ``fact_type`` the package
     declares; only declared names are seen, never values. The operator
-    appears only in ``value``, never in ``when`` or a selection. This is not
-    a containment check (ADR 0076 Part 2).
+    appears exactly once, in ``value``, and never in ``when`` or a
+    selection. This is not a containment check (ADR 0076 Part 2).
     """
     from packages.derivation.package_validation import MemberIssue
 
@@ -279,8 +303,8 @@ def _shared_key_count_issues(
         subject = citizen.get("subject")
         if not isinstance(subject, dict):
             issue("shared_key_count is not valid on a return-level rule; the rule must declare subject")
-        if elsewhere:
-            issue("shared_key_count must appear in value and never in when or a selection")
+        if elsewhere or len(value_nodes) != 1:
+            issue("shared_key_count must appear exactly once in value and never in when or a selection")
         subject_key = _exact_pin_key(subject)
         subject_type = fact_types_by_key.get(subject_key) if subject_key is not None else None
         for node in value_nodes:

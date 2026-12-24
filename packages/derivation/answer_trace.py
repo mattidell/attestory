@@ -107,12 +107,17 @@ def trace(
                     assert layer is not None
                     return any([walk(fid) for fid in _deciding(layer, resolution, publications, state)])
         subject = str(publication.get("symbol", "")).partition("|")[2]
+        # This result's own row, and the rows its inputs' results are about.
+        about = {subject, *(
+            str(publications[pin["id"]].get("symbol", "")).partition("|")[2]
+            for pin in publication.get("pins") or () if pin["id"] in publications
+        )} - {""}
         found, subjects = False, []
         for pin in publication.get("pins") or ():
             if pin.get("role") != "input":
                 continue
             record = state.findings.get(pin["id"])
-            if subject and record is not None and record["fact_id"] == subject:
+            if record is not None and record["fact_id"] in about:
                 subjects.append(str(pin["id"]))
             else:
                 found = walk(str(pin["id"])) or found

@@ -54,9 +54,8 @@
           "op": "compare",
           "cmp": "gt",
           "left": {
-            "op": "shared_key_count",
-            "fact_type": "tax.us.2025.f1098.home-is-collateral",
-            "key": "statement"
+            "op": "link_count",
+            "links": "tax.us.2025.f1098.home-is-collateral"
           },
           "right": 0
         },
@@ -91,9 +90,8 @@
             "op": "compare",
             "cmp": "gt",
             "left": {
-              "op": "shared_key_count",
-              "fact_type": "tax.us.2025.f1098.paid-the-interest",
-              "key": "statement"
+              "op": "link_count",
+              "links": "tax.us.2025.f1098.paid-the-interest"
             },
             "right": 0
           },
@@ -128,9 +126,8 @@
               "op": "compare",
               "cmp": "gt",
               "left": {
-                "op": "shared_key_count",
-                "fact_type": "tax.us.2025.f1098.paid-the-interest",
-                "key": "statement"
+                "op": "link_count",
+                "links": "tax.us.2025.f1098.paid-the-interest"
               },
               "right": 0
             },
@@ -168,9 +165,8 @@
                     "op": "compare",
                     "cmp": "gt",
                     "left": {
-                      "op": "shared_key_count",
-                      "fact_type": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                      "key": "statement"
+                      "op": "link_count",
+                      "links": "tax.us.2025.f1098.mortgage-credit-certificate-received"
                     },
                     "right": 0
                   },
@@ -195,9 +191,8 @@
                     "op": "compare",
                     "cmp": "gt",
                     "left": {
-                      "op": "shared_key_count",
-                      "fact_type": "tax.us.2025.mortgage.shared-credit-certificate",
-                      "key": "borrowing"
+                      "op": "link_count",
+                      "links": "tax.us.2025.mortgage.shared-credit-certificate"
                     },
                     "right": 0
                   },
@@ -228,8 +223,182 @@
           "else": {
             "op": "choose",
             "when": {
-              "op": "any",
+              "op": "all",
               "args": [
+                {
+                  "op": "not",
+                  "value": {
+                    "op": "any",
+                    "args": [
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.owes-the-loan"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.f1098.owes-the-loan",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.f1098.owes-the-loan",
+                                "version": "v2"
+                              },
+                              "value": "no"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.mortgage.shared-owes-the-loan"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "collect_categorical_all_equal",
+                            "name": "tax.us.2025.mortgage.shared-owes-the-loan",
+                            "value": {
+                              "op": "category_literal",
+                              "fact_type": {
+                                "id": "tax.us.2025.mortgage.shared-owes-the-loan",
+                                "version": "v1"
+                              },
+                              "value": "no"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "compare",
+                          "cmp": "gt",
+                          "left": {
+                            "op": "link_count",
+                            "links": "tax.us.2025.f1098.what-the-money-paid-for"
+                          },
+                          "right": 0
+                        },
+                        {
+                          "op": "collect_categorical_all_equal",
+                          "name": "tax.us.2025.f1098.what-the-money-paid-for",
+                          "value": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.f1098.what-the-money-paid-for",
+                              "version": "v2"
+                            },
+                            "value": "unrelated-personal-expense"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "compare",
+                          "cmp": "gt",
+                          "left": {
+                            "op": "link_count",
+                            "links": "tax.us.2025.mortgage.shared-proceeds-use"
+                          },
+                          "right": 0
+                        },
+                        {
+                          "op": "collect_categorical_all_equal",
+                          "name": "tax.us.2025.mortgage.shared-proceeds-use",
+                          "value": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.mortgage.shared-proceeds-use",
+                              "version": "v1"
+                            },
+                            "value": "unrelated-personal-expense"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "compare",
+                          "cmp": "gt",
+                          "left": {
+                            "op": "link_count",
+                            "links": "tax.us.2025.f1098.this-is-the-original-loan"
+                          },
+                          "right": 0
+                        },
+                        {
+                          "op": "collect_categorical_all_equal",
+                          "name": "tax.us.2025.f1098.this-is-the-original-loan",
+                          "value": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.f1098.this-is-the-original-loan",
+                              "version": "v2"
+                            },
+                            "value": "yes"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "all",
+                      "args": [
+                        {
+                          "op": "compare",
+                          "cmp": "gt",
+                          "left": {
+                            "op": "link_count",
+                            "links": "tax.us.2025.mortgage.shared-original-loan"
+                          },
+                          "right": 0
+                        },
+                        {
+                          "op": "collect_categorical_all_equal",
+                          "name": "tax.us.2025.mortgage.shared-original-loan",
+                          "value": {
+                            "op": "category_literal",
+                            "fact_type": {
+                              "id": "tax.us.2025.mortgage.shared-original-loan",
+                              "version": "v1"
+                            },
+                            "value": "yes"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
                 {
                   "op": "all",
                   "args": [
@@ -237,19 +406,18 @@
                       "op": "compare",
                       "cmp": "gt",
                       "left": {
-                        "op": "shared_key_count",
-                        "fact_type": "tax.us.2025.f1098.owes-the-loan",
-                        "key": "statement"
+                        "op": "link_count",
+                        "links": "tax.us.2025.f1098.loan-timing-relative-to-purchase"
                       },
                       "right": 0
                     },
                     {
                       "op": "collect_categorical_all_equal",
-                      "name": "tax.us.2025.f1098.owes-the-loan",
+                      "name": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
                       "value": {
                         "op": "category_literal",
                         "fact_type": {
-                          "id": "tax.us.2025.f1098.owes-the-loan",
+                          "id": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
                           "version": "v2"
                         },
                         "value": "no"
@@ -264,23 +432,63 @@
                       "op": "compare",
                       "cmp": "gt",
                       "left": {
-                        "op": "shared_key_count",
-                        "fact_type": "tax.us.2025.mortgage.shared-owes-the-loan",
-                        "key": "borrowing"
+                        "op": "link_count",
+                        "links": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving"
                       },
                       "right": 0
                     },
                     {
                       "op": "collect_categorical_all_equal",
-                      "name": "tax.us.2025.mortgage.shared-owes-the-loan",
+                      "name": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
                       "value": {
                         "op": "category_literal",
                         "fact_type": {
-                          "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                          "version": "v1"
+                          "id": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
+                          "version": "v2"
                         },
                         "value": "no"
                       }
+                    }
+                  ]
+                },
+                {
+                  "op": "compare",
+                  "cmp": "gt",
+                  "left": {
+                    "op": "link_count",
+                    "links": "tax.us.2025.f1098.box3-origination-date"
+                  },
+                  "right": 0
+                },
+                {
+                  "op": "date_compare",
+                  "cmp": "gt",
+                  "date": "1987-10-13",
+                  "left": {
+                    "op": "ref",
+                    "name": "tax.us.2025.f1098.box3-origination-date"
+                  }
+                },
+                {
+                  "op": "any",
+                  "args": [
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "link_count",
+                        "links": "tax.us.2025.f1098.box9-number-of-properties"
+                      },
+                      "right": 0
+                    },
+                    {
+                      "op": "compare",
+                      "cmp": "eq",
+                      "left": {
+                        "op": "ref",
+                        "name": "tax.us.2025.f1098.box9-number-of-properties"
+                      },
+                      "right": 1
                     }
                   ]
                 }
@@ -292,229 +500,18 @@
                 "id": "tax.us.2025.f1098.loan-interest-status",
                 "version": "v1"
               },
-              "value": "unsettled"
+              "value": "none"
             },
             "else": {
               "op": "choose",
               "when": {
-                "op": "all",
-                "args": [
-                  {
-                    "op": "any",
-                    "args": [
-                      {
-                        "op": "all",
-                        "args": [
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "shared_key_count",
-                              "fact_type": "tax.us.2025.f1098.what-the-money-paid-for",
-                              "key": "statement"
-                            },
-                            "right": 0
-                          },
-                          {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.f1098.what-the-money-paid-for",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.f1098.what-the-money-paid-for",
-                                "version": "v2"
-                              },
-                              "value": "unrelated-personal-expense"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "op": "all",
-                        "args": [
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "shared_key_count",
-                              "fact_type": "tax.us.2025.mortgage.shared-proceeds-use",
-                              "key": "borrowing"
-                            },
-                            "right": 0
-                          },
-                          {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.mortgage.shared-proceeds-use",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                                "version": "v1"
-                              },
-                              "value": "unrelated-personal-expense"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "op": "any",
-                    "args": [
-                      {
-                        "op": "all",
-                        "args": [
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "shared_key_count",
-                              "fact_type": "tax.us.2025.f1098.this-is-the-original-loan",
-                              "key": "statement"
-                            },
-                            "right": 0
-                          },
-                          {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.f1098.this-is-the-original-loan",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.f1098.this-is-the-original-loan",
-                                "version": "v2"
-                              },
-                              "value": "yes"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "op": "all",
-                        "args": [
-                          {
-                            "op": "compare",
-                            "cmp": "gt",
-                            "left": {
-                              "op": "shared_key_count",
-                              "fact_type": "tax.us.2025.mortgage.shared-original-loan",
-                              "key": "borrowing"
-                            },
-                            "right": 0
-                          },
-                          {
-                            "op": "collect_categorical_all_equal",
-                            "name": "tax.us.2025.mortgage.shared-original-loan",
-                            "value": {
-                              "op": "category_literal",
-                              "fact_type": {
-                                "id": "tax.us.2025.mortgage.shared-original-loan",
-                                "version": "v1"
-                              },
-                              "value": "yes"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "op": "all",
-                    "args": [
-                      {
-                        "op": "compare",
-                        "cmp": "gt",
-                        "left": {
-                          "op": "shared_key_count",
-                          "fact_type": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
-                          "key": "statement"
-                        },
-                        "right": 0
-                      },
-                      {
-                        "op": "collect_categorical_all_equal",
-                        "name": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
-                        "value": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.loan-timing-relative-to-purchase",
-                            "version": "v2"
-                          },
-                          "value": "no"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "op": "all",
-                    "args": [
-                      {
-                        "op": "compare",
-                        "cmp": "gt",
-                        "left": {
-                          "op": "shared_key_count",
-                          "fact_type": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
-                          "key": "statement"
-                        },
-                        "right": 0
-                      },
-                      {
-                        "op": "collect_categorical_all_equal",
-                        "name": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
-                        "value": {
-                          "op": "category_literal",
-                          "fact_type": {
-                            "id": "tax.us.2025.f1098.loan-timing-relative-to-building-or-improving",
-                            "version": "v2"
-                          },
-                          "value": "no"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "shared_key_count",
-                      "fact_type": "tax.us.2025.f1098.box3-origination-date",
-                      "key": "statement"
-                    },
-                    "right": 0
-                  },
-                  {
-                    "op": "date_compare",
-                    "cmp": "gt",
-                    "date": "1987-10-13",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1098.box3-origination-date"
-                    }
-                  },
-                  {
-                    "op": "any",
-                    "args": [
-                      {
-                        "op": "compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "shared_key_count",
-                          "fact_type": "tax.us.2025.f1098.box9-number-of-properties",
-                          "key": "statement"
-                        },
-                        "right": 0
-                      },
-                      {
-                        "op": "compare",
-                        "cmp": "eq",
-                        "left": {
-                          "op": "ref",
-                          "name": "tax.us.2025.f1098.box9-number-of-properties"
-                        },
-                        "right": 1
-                      }
-                    ]
-                  }
-                ]
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "link_count",
+                  "links": "tax.us.2025.f1098.box2-outstanding-principal"
+                },
+                "right": 0
               },
               "then": {
                 "op": "category_literal",
@@ -522,735 +519,722 @@
                   "id": "tax.us.2025.f1098.loan-interest-status",
                   "version": "v1"
                 },
-                "value": "none"
+                "value": "unsettled"
               },
               "else": {
                 "op": "choose",
                 "when": {
                   "op": "compare",
-                  "cmp": "eq",
+                  "cmp": "gt",
                   "left": {
-                    "op": "shared_key_count",
-                    "fact_type": "tax.us.2025.f1098.box2-outstanding-principal",
-                    "key": "statement"
+                    "op": "ref",
+                    "name": "tax.us.2025.f1098.box2-outstanding-principal"
                   },
-                  "right": 0
+                  "right": {
+                    "op": "parameter",
+                    "parameter_id": "tax.us.2025.f1098.mortgage-interest-limit",
+                    "key": {
+                      "op": "ref",
+                      "name": "filing_status"
+                    }
+                  }
                 },
                 "then": {
-                  "op": "category_literal",
-                  "fact_type": {
-                    "id": "tax.us.2025.f1098.loan-interest-status",
-                    "version": "v1"
+                  "op": "choose",
+                  "when": {
+                    "op": "all",
+                    "args": [
+                      {
+                        "op": "compare",
+                        "cmp": "gt",
+                        "left": {
+                          "op": "link_count",
+                          "links": "tax.us.2025.f1098.box3-origination-date"
+                        },
+                        "right": 0
+                      },
+                      {
+                        "op": "date_compare",
+                        "cmp": "gt",
+                        "date": "2017-12-15",
+                        "left": {
+                          "op": "ref",
+                          "name": "tax.us.2025.f1098.box3-origination-date"
+                        }
+                      }
+                    ]
                   },
-                  "value": "unsettled"
+                  "then": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.loan-interest-status",
+                      "version": "v1"
+                    },
+                    "value": "some"
+                  },
+                  "else": {
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.loan-interest-status",
+                      "version": "v1"
+                    },
+                    "value": "unsettled"
+                  }
                 },
                 "else": {
                   "op": "choose",
                   "when": {
-                    "op": "compare",
-                    "cmp": "gt",
-                    "left": {
-                      "op": "ref",
-                      "name": "tax.us.2025.f1098.box2-outstanding-principal"
-                    },
-                    "right": {
-                      "op": "parameter",
-                      "parameter_id": "tax.us.2025.f1098.mortgage-interest-limit",
-                      "key": {
-                        "op": "ref",
-                        "name": "filing_status"
+                    "op": "any",
+                    "args": [
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.filing-unit-owns-home"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "all",
+                              "args": [
+                                {
+                                  "op": "compare",
+                                  "cmp": "gt",
+                                  "left": {
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.filing-unit-owns-home"
+                                  },
+                                  "right": 0
+                                },
+                                {
+                                  "op": "collect_categorical_all_equal",
+                                  "name": "tax.us.2025.f1098.filing-unit-owns-home",
+                                  "value": {
+                                    "op": "category_literal",
+                                    "fact_type": {
+                                      "id": "tax.us.2025.f1098.filing-unit-owns-home",
+                                      "version": "v2"
+                                    },
+                                    "value": "yes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.shared-main-home"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "all",
+                              "args": [
+                                {
+                                  "op": "compare",
+                                  "cmp": "gt",
+                                  "left": {
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.shared-main-home"
+                                  },
+                                  "right": 0
+                                },
+                                {
+                                  "op": "collect_categorical_all_equal",
+                                  "name": "tax.us.2025.f1098.shared-main-home",
+                                  "value": {
+                                    "op": "category_literal",
+                                    "fact_type": {
+                                      "id": "tax.us.2025.f1098.shared-main-home",
+                                      "version": "v2"
+                                    },
+                                    "value": "yes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.home-is-collateral"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "all",
+                              "args": [
+                                {
+                                  "op": "compare",
+                                  "cmp": "gt",
+                                  "left": {
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.home-is-collateral"
+                                  },
+                                  "right": 0
+                                },
+                                {
+                                  "op": "collect_categorical_all_equal",
+                                  "name": "tax.us.2025.f1098.home-is-collateral",
+                                  "value": {
+                                    "op": "category_literal",
+                                    "fact_type": {
+                                      "id": "tax.us.2025.f1098.home-is-collateral",
+                                      "version": "v2"
+                                    },
+                                    "value": "yes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.paid-the-interest"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "all",
+                              "args": [
+                                {
+                                  "op": "compare",
+                                  "cmp": "gt",
+                                  "left": {
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.paid-the-interest"
+                                  },
+                                  "right": 0
+                                },
+                                {
+                                  "op": "collect_categorical_all_equal",
+                                  "name": "tax.us.2025.f1098.paid-the-interest",
+                                  "value": {
+                                    "op": "category_literal",
+                                    "fact_type": {
+                                      "id": "tax.us.2025.f1098.paid-the-interest",
+                                      "version": "v2"
+                                    },
+                                    "value": "yes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.owes-the-loan"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-owes-the-loan"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "any",
+                              "args": [
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.f1098.owes-the-loan"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.f1098.owes-the-loan",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.owes-the-loan",
+                                          "version": "v2"
+                                        },
+                                        "value": "yes"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.mortgage.shared-owes-the-loan"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.mortgage.shared-owes-the-loan",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mortgage.shared-owes-the-loan",
+                                          "version": "v1"
+                                        },
+                                        "value": "yes"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.no-one-else-owes-it"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-no-one-else-owes-it"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "any",
+                              "args": [
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.f1098.no-one-else-owes-it"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.f1098.no-one-else-owes-it",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.no-one-else-owes-it",
+                                          "version": "v2"
+                                        },
+                                        "value": "yes"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.mortgage.shared-no-one-else-owes-it"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
+                                          "version": "v1"
+                                        },
+                                        "value": "yes"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.what-the-money-paid-for"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-proceeds-use"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "any",
+                              "args": [
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.f1098.what-the-money-paid-for"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.f1098.what-the-money-paid-for",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.what-the-money-paid-for",
+                                          "version": "v2"
+                                        },
+                                        "value": "bought-the-home"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.mortgage.shared-proceeds-use"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.mortgage.shared-proceeds-use",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mortgage.shared-proceeds-use",
+                                          "version": "v1"
+                                        },
+                                        "value": "bought-the-home"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.this-is-the-original-loan"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-original-loan"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "any",
+                              "args": [
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.f1098.this-is-the-original-loan"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.f1098.this-is-the-original-loan",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.this-is-the-original-loan",
+                                          "version": "v2"
+                                        },
+                                        "value": "yes"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.mortgage.shared-original-loan"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.mortgage.shared-original-loan",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mortgage.shared-original-loan",
+                                          "version": "v1"
+                                        },
+                                        "value": "yes"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.mortgage-credit-certificate-received"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-credit-certificate"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "not",
+                            "value": {
+                              "op": "any",
+                              "args": [
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.f1098.mortgage-credit-certificate-received"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.f1098.mortgage-credit-certificate-received",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.f1098.mortgage-credit-certificate-received",
+                                          "version": "v2"
+                                        },
+                                        "value": "not-received"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "all",
+                                  "args": [
+                                    {
+                                      "op": "compare",
+                                      "cmp": "gt",
+                                      "left": {
+                                        "op": "link_count",
+                                        "links": "tax.us.2025.mortgage.shared-credit-certificate"
+                                      },
+                                      "right": 0
+                                    },
+                                    {
+                                      "op": "collect_categorical_all_equal",
+                                      "name": "tax.us.2025.mortgage.shared-credit-certificate",
+                                      "value": {
+                                        "op": "category_literal",
+                                        "fact_type": {
+                                          "id": "tax.us.2025.mortgage.shared-credit-certificate",
+                                          "version": "v1"
+                                        },
+                                        "value": "not-received"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
                       }
-                    }
+                    ]
                   },
                   "then": {
-                    "op": "choose",
-                    "when": {
-                      "op": "all",
-                      "args": [
-                        {
-                          "op": "compare",
-                          "cmp": "gt",
-                          "left": {
-                            "op": "shared_key_count",
-                            "fact_type": "tax.us.2025.f1098.box3-origination-date",
-                            "key": "statement"
-                          },
-                          "right": 0
-                        },
-                        {
-                          "op": "date_compare",
-                          "cmp": "gt",
-                          "date": "2017-12-15",
-                          "left": {
-                            "op": "ref",
-                            "name": "tax.us.2025.f1098.box3-origination-date"
-                          }
-                        }
-                      ]
+                    "op": "category_literal",
+                    "fact_type": {
+                      "id": "tax.us.2025.f1098.loan-interest-status",
+                      "version": "v1"
                     },
-                    "then": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.loan-interest-status",
-                        "version": "v1"
-                      },
-                      "value": "some"
-                    },
-                    "else": {
-                      "op": "category_literal",
-                      "fact_type": {
-                        "id": "tax.us.2025.f1098.loan-interest-status",
-                        "version": "v1"
-                      },
-                      "value": "unsettled"
-                    }
+                    "value": "unsettled"
                   },
                   "else": {
                     "op": "choose",
                     "when": {
-                      "op": "any",
-                      "args": [
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "compare",
-                              "cmp": "gt",
-                              "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.filing-unit-owns-home",
-                                "key": "statement"
-                              },
-                              "right": 0
+                      "op": "not",
+                      "value": {
+                        "op": "any",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.box9-number-of-properties"
                             },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "all",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.filing-unit-owns-home",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "collect_categorical_all_equal",
-                                    "name": "tax.us.2025.f1098.filing-unit-owns-home",
-                                    "value": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.f1098.filing-unit-owns-home",
-                                        "version": "v2"
-                                      },
-                                      "value": "yes"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "compare",
-                              "cmp": "gt",
-                              "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.shared-main-home",
-                                "key": "statement"
-                              },
-                              "right": 0
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "eq",
+                            "left": {
+                              "op": "ref",
+                              "name": "tax.us.2025.f1098.box9-number-of-properties"
                             },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "all",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.shared-main-home",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "collect_categorical_all_equal",
-                                    "name": "tax.us.2025.f1098.shared-main-home",
-                                    "value": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.f1098.shared-main-home",
-                                        "version": "v2"
-                                      },
-                                      "value": "yes"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "compare",
-                              "cmp": "gt",
-                              "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.home-is-collateral",
-                                "key": "statement"
-                              },
-                              "right": 0
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "all",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.home-is-collateral",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "collect_categorical_all_equal",
-                                    "name": "tax.us.2025.f1098.home-is-collateral",
-                                    "value": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.f1098.home-is-collateral",
-                                        "version": "v2"
-                                      },
-                                      "value": "yes"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "compare",
-                              "cmp": "gt",
-                              "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.paid-the-interest",
-                                "key": "statement"
-                              },
-                              "right": 0
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "all",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.paid-the-interest",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "collect_categorical_all_equal",
-                                    "name": "tax.us.2025.f1098.paid-the-interest",
-                                    "value": {
-                                      "op": "category_literal",
-                                      "fact_type": {
-                                        "id": "tax.us.2025.f1098.paid-the-interest",
-                                        "version": "v2"
-                                      },
-                                      "value": "yes"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "any",
-                              "args": [
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.owes-the-loan",
-                                    "key": "statement"
-                                  },
-                                  "right": 0
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-owes-the-loan",
-                                    "key": "borrowing"
-                                  },
-                                  "right": 0
-                                }
-                              ]
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.f1098.owes-the-loan",
-                                          "key": "statement"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.f1098.owes-the-loan",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.owes-the-loan",
-                                            "version": "v2"
-                                          },
-                                          "value": "yes"
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.mortgage.shared-owes-the-loan",
-                                          "key": "borrowing"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.mortgage.shared-owes-the-loan",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.mortgage.shared-owes-the-loan",
-                                            "version": "v1"
-                                          },
-                                          "value": "yes"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "any",
-                              "args": [
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.no-one-else-owes-it",
-                                    "key": "statement"
-                                  },
-                                  "right": 0
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                                    "key": "borrowing"
-                                  },
-                                  "right": 0
-                                }
-                              ]
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.f1098.no-one-else-owes-it",
-                                          "key": "statement"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.f1098.no-one-else-owes-it",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.no-one-else-owes-it",
-                                            "version": "v2"
-                                          },
-                                          "value": "yes"
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                                          "key": "borrowing"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                                            "version": "v1"
-                                          },
-                                          "value": "yes"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "any",
-                              "args": [
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.what-the-money-paid-for",
-                                    "key": "statement"
-                                  },
-                                  "right": 0
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-proceeds-use",
-                                    "key": "borrowing"
-                                  },
-                                  "right": 0
-                                }
-                              ]
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.f1098.what-the-money-paid-for",
-                                          "key": "statement"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.f1098.what-the-money-paid-for",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.what-the-money-paid-for",
-                                            "version": "v2"
-                                          },
-                                          "value": "bought-the-home"
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.mortgage.shared-proceeds-use",
-                                          "key": "borrowing"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.mortgage.shared-proceeds-use",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.mortgage.shared-proceeds-use",
-                                            "version": "v1"
-                                          },
-                                          "value": "bought-the-home"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "any",
-                              "args": [
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.this-is-the-original-loan",
-                                    "key": "statement"
-                                  },
-                                  "right": 0
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-original-loan",
-                                    "key": "borrowing"
-                                  },
-                                  "right": 0
-                                }
-                              ]
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.f1098.this-is-the-original-loan",
-                                          "key": "statement"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.f1098.this-is-the-original-loan",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.this-is-the-original-loan",
-                                            "version": "v2"
-                                          },
-                                          "value": "yes"
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.mortgage.shared-original-loan",
-                                          "key": "borrowing"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.mortgage.shared-original-loan",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.mortgage.shared-original-loan",
-                                            "version": "v1"
-                                          },
-                                          "value": "yes"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "op": "all",
-                          "args": [
-                            {
-                              "op": "any",
-                              "args": [
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                                    "key": "statement"
-                                  },
-                                  "right": 0
-                                },
-                                {
-                                  "op": "compare",
-                                  "cmp": "gt",
-                                  "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-credit-certificate",
-                                    "key": "borrowing"
-                                  },
-                                  "right": 0
-                                }
-                              ]
-                            },
-                            {
-                              "op": "not",
-                              "value": {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                                          "key": "statement"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                                            "version": "v2"
-                                          },
-                                          "value": "not-received"
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "op": "all",
-                                    "args": [
-                                      {
-                                        "op": "compare",
-                                        "cmp": "gt",
-                                        "left": {
-                                          "op": "shared_key_count",
-                                          "fact_type": "tax.us.2025.mortgage.shared-credit-certificate",
-                                          "key": "borrowing"
-                                        },
-                                        "right": 0
-                                      },
-                                      {
-                                        "op": "collect_categorical_all_equal",
-                                        "name": "tax.us.2025.mortgage.shared-credit-certificate",
-                                        "value": {
-                                          "op": "category_literal",
-                                          "fact_type": {
-                                            "id": "tax.us.2025.mortgage.shared-credit-certificate",
-                                            "version": "v1"
-                                          },
-                                          "value": "not-received"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        }
-                      ]
+                            "right": 1
+                          }
+                        ]
+                      }
                     },
                     "then": {
                       "op": "category_literal",
@@ -1263,31 +1247,169 @@
                     "else": {
                       "op": "choose",
                       "when": {
-                        "op": "not",
-                        "value": {
-                          "op": "any",
-                          "args": [
-                            {
-                              "op": "compare",
-                              "cmp": "eq",
-                              "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.box9-number-of-properties",
-                                "key": "statement"
-                              },
-                              "right": 0
+                        "op": "all",
+                        "args": [
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.filing-unit-owns-home"
                             },
-                            {
-                              "op": "compare",
-                              "cmp": "eq",
-                              "left": {
-                                "op": "ref",
-                                "name": "tax.us.2025.f1098.box9-number-of-properties"
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.shared-main-home"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.home-is-collateral"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.paid-the-interest"
+                            },
+                            "right": 0
+                          },
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.owes-the-loan"
+                                },
+                                "right": 0
                               },
-                              "right": 1
-                            }
-                          ]
-                        }
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-owes-the-loan"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.no-one-else-owes-it"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-no-one-else-owes-it"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.what-the-money-paid-for"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-proceeds-use"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.this-is-the-original-loan"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-original-loan"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "any",
+                            "args": [
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.f1098.mortgage-credit-certificate-received"
+                                },
+                                "right": 0
+                              },
+                              {
+                                "op": "compare",
+                                "cmp": "gt",
+                                "left": {
+                                  "op": "link_count",
+                                  "links": "tax.us.2025.mortgage.shared-credit-certificate"
+                                },
+                                "right": 0
+                              }
+                            ]
+                          },
+                          {
+                            "op": "compare",
+                            "cmp": "gt",
+                            "left": {
+                              "op": "link_count",
+                              "links": "tax.us.2025.f1098.box9-number-of-properties"
+                            },
+                            "right": 0
+                          }
+                        ]
                       },
                       "then": {
                         "op": "category_literal",
@@ -1295,7 +1417,7 @@
                           "id": "tax.us.2025.f1098.loan-interest-status",
                           "version": "v1"
                         },
-                        "value": "unsettled"
+                        "value": "all"
                       },
                       "else": {
                         "op": "choose",
@@ -1306,9 +1428,8 @@
                               "op": "compare",
                               "cmp": "gt",
                               "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.filing-unit-owns-home",
-                                "key": "statement"
+                                "op": "link_count",
+                                "links": "tax.us.2025.f1098.filing-unit-owns-home"
                               },
                               "right": 0
                             },
@@ -1316,9 +1437,8 @@
                               "op": "compare",
                               "cmp": "gt",
                               "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.shared-main-home",
-                                "key": "statement"
+                                "op": "link_count",
+                                "links": "tax.us.2025.f1098.shared-main-home"
                               },
                               "right": 0
                             },
@@ -1326,9 +1446,8 @@
                               "op": "compare",
                               "cmp": "gt",
                               "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.home-is-collateral",
-                                "key": "statement"
+                                "op": "link_count",
+                                "links": "tax.us.2025.f1098.home-is-collateral"
                               },
                               "right": 0
                             },
@@ -1336,9 +1455,8 @@
                               "op": "compare",
                               "cmp": "gt",
                               "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.paid-the-interest",
-                                "key": "statement"
+                                "op": "link_count",
+                                "links": "tax.us.2025.f1098.paid-the-interest"
                               },
                               "right": 0
                             },
@@ -1349,9 +1467,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.owes-the-loan",
-                                    "key": "statement"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.owes-the-loan"
                                   },
                                   "right": 0
                                 },
@@ -1359,9 +1476,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-owes-the-loan",
-                                    "key": "borrowing"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.mortgage.shared-owes-the-loan"
                                   },
                                   "right": 0
                                 }
@@ -1374,9 +1490,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.no-one-else-owes-it",
-                                    "key": "statement"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.no-one-else-owes-it"
                                   },
                                   "right": 0
                                 },
@@ -1384,9 +1499,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                                    "key": "borrowing"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.mortgage.shared-no-one-else-owes-it"
                                   },
                                   "right": 0
                                 }
@@ -1399,9 +1513,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.what-the-money-paid-for",
-                                    "key": "statement"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.what-the-money-paid-for"
                                   },
                                   "right": 0
                                 },
@@ -1409,9 +1522,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-proceeds-use",
-                                    "key": "borrowing"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.mortgage.shared-proceeds-use"
                                   },
                                   "right": 0
                                 }
@@ -1424,9 +1536,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.this-is-the-original-loan",
-                                    "key": "statement"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.this-is-the-original-loan"
                                   },
                                   "right": 0
                                 },
@@ -1434,9 +1545,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-original-loan",
-                                    "key": "borrowing"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.mortgage.shared-original-loan"
                                   },
                                   "right": 0
                                 }
@@ -1449,9 +1559,8 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                                    "key": "statement"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.f1098.mortgage-credit-certificate-received"
                                   },
                                   "right": 0
                                 },
@@ -1459,23 +1568,12 @@
                                   "op": "compare",
                                   "cmp": "gt",
                                   "left": {
-                                    "op": "shared_key_count",
-                                    "fact_type": "tax.us.2025.mortgage.shared-credit-certificate",
-                                    "key": "borrowing"
+                                    "op": "link_count",
+                                    "links": "tax.us.2025.mortgage.shared-credit-certificate"
                                   },
                                   "right": 0
                                 }
                               ]
-                            },
-                            {
-                              "op": "compare",
-                              "cmp": "gt",
-                              "left": {
-                                "op": "shared_key_count",
-                                "fact_type": "tax.us.2025.f1098.box9-number-of-properties",
-                                "key": "statement"
-                              },
-                              "right": 0
                             }
                           ]
                         },
@@ -1485,196 +1583,15 @@
                             "id": "tax.us.2025.f1098.loan-interest-status",
                             "version": "v1"
                           },
-                          "value": "all"
+                          "value": "box-9-blank"
                         },
                         "else": {
-                          "op": "choose",
-                          "when": {
-                            "op": "all",
-                            "args": [
-                              {
-                                "op": "compare",
-                                "cmp": "gt",
-                                "left": {
-                                  "op": "shared_key_count",
-                                  "fact_type": "tax.us.2025.f1098.filing-unit-owns-home",
-                                  "key": "statement"
-                                },
-                                "right": 0
-                              },
-                              {
-                                "op": "compare",
-                                "cmp": "gt",
-                                "left": {
-                                  "op": "shared_key_count",
-                                  "fact_type": "tax.us.2025.f1098.shared-main-home",
-                                  "key": "statement"
-                                },
-                                "right": 0
-                              },
-                              {
-                                "op": "compare",
-                                "cmp": "gt",
-                                "left": {
-                                  "op": "shared_key_count",
-                                  "fact_type": "tax.us.2025.f1098.home-is-collateral",
-                                  "key": "statement"
-                                },
-                                "right": 0
-                              },
-                              {
-                                "op": "compare",
-                                "cmp": "gt",
-                                "left": {
-                                  "op": "shared_key_count",
-                                  "fact_type": "tax.us.2025.f1098.paid-the-interest",
-                                  "key": "statement"
-                                },
-                                "right": 0
-                              },
-                              {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.owes-the-loan",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.mortgage.shared-owes-the-loan",
-                                      "key": "borrowing"
-                                    },
-                                    "right": 0
-                                  }
-                                ]
-                              },
-                              {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.no-one-else-owes-it",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.mortgage.shared-no-one-else-owes-it",
-                                      "key": "borrowing"
-                                    },
-                                    "right": 0
-                                  }
-                                ]
-                              },
-                              {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.what-the-money-paid-for",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.mortgage.shared-proceeds-use",
-                                      "key": "borrowing"
-                                    },
-                                    "right": 0
-                                  }
-                                ]
-                              },
-                              {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.this-is-the-original-loan",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.mortgage.shared-original-loan",
-                                      "key": "borrowing"
-                                    },
-                                    "right": 0
-                                  }
-                                ]
-                              },
-                              {
-                                "op": "any",
-                                "args": [
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.f1098.mortgage-credit-certificate-received",
-                                      "key": "statement"
-                                    },
-                                    "right": 0
-                                  },
-                                  {
-                                    "op": "compare",
-                                    "cmp": "gt",
-                                    "left": {
-                                      "op": "shared_key_count",
-                                      "fact_type": "tax.us.2025.mortgage.shared-credit-certificate",
-                                      "key": "borrowing"
-                                    },
-                                    "right": 0
-                                  }
-                                ]
-                              }
-                            ]
+                          "op": "category_literal",
+                          "fact_type": {
+                            "id": "tax.us.2025.f1098.loan-interest-status",
+                            "version": "v1"
                           },
-                          "then": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.loan-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "box-9-blank"
-                          },
-                          "else": {
-                            "op": "category_literal",
-                            "fact_type": {
-                              "id": "tax.us.2025.f1098.loan-interest-status",
-                              "version": "v1"
-                            },
-                            "value": "incomplete"
-                          }
+                          "value": "incomplete"
                         }
                       }
                     }
