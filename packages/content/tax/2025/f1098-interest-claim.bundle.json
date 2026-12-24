@@ -377,7 +377,7 @@
           },
           {
             "const": "several-statements",
-            "description": "More than one statement has no recorded loan. The debt limit covers them together, so record the loans behind them."
+            "description": "This return has more than one mortgage statement, and this one has no recorded loan. The debt limit covers the loans together, so record the loan behind each statement."
           },
           {
             "const": "conflict",

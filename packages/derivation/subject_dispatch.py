@@ -700,17 +700,19 @@ def evaluate_subject_scoped_rule(
         else []
     )
     # A counted type the rule does not join is matched on the keys its rows
-    # carry, so a row missing a declared key would match too many subjects.
+    # carry, so a row missing a key every version declares would match too
+    # many subjects.
     counted_names = {
         node.links for node in run.parsed.link_operator_nodes(rule.get("value")) if isinstance(node, LinkCountExpr)
     }
     for name in sorted(counted_names):
         if name != joined_id:
-            declared = {
-                key for (fact_id, version) in run.fact_types_by_exact_key if fact_id == name
-                for key in _identity_names(run, fact_id, version)
-            }
-            malformed_finding_ids.extend(_malformed_joined_rows(sources, name, sorted(declared)))
+            versions = [
+                set(_identity_names(run, fact_id, version))
+                for (fact_id, version) in run.fact_types_by_exact_key if fact_id == name
+            ]
+            declared = sorted(set.intersection(*versions)) if versions else []
+            malformed_finding_ids.extend(_malformed_joined_rows(sources, name, declared))
 
     for subject in subjects:
         subject_fact_id = _subject_id(subject)

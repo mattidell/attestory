@@ -241,6 +241,10 @@ class ExperimentalLinkCount(unittest.TestCase):
                 else {"name": key["name"], "kind": "entity", "entity_kind": f"demo.{key['name']}"}
                 for key in citizen["identity_keys"]
             ]
+        later = copy.deepcopy(parts[2][0])
+        later["version"] = "v2"
+        later["identity_keys"].append({"name": "branch", "kind": "entity", "entity_kind": "demo.branch"})
+        parts.append((later, "fact-type"))
         ctx = _live(parts, findings, lattice)
         for result in _both_runners(ctx):
             self.assertEqual({row["value"] for row in _publications(result).values()}, {"0", "1"})
