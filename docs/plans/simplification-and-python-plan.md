@@ -1,7 +1,7 @@
 # Simplification & Python Modernization Plan
 
 **Audience:** Owner and incoming execution agents.  
-**Status:** Owner-approved direction; Stages 1, 2A, 2B, 4, 5, 6 and 7 done. Stage 3, the owner's walkthrough, is next. The owner has ruled on the first five decisions from Stage 2B ("Owner rulings on Stage 2B"); the rest wait in the "Provisional decisions rolled from" lists under each wave.
+**Status:** Owner-approved direction; Stages 1, 2A, 2B, 4, 5, 6 and 7 done. Stage 2C (logic first) is next, then Stage 3, the owner's walkthrough. The owner has ruled on the first five decisions from Stage 2B ("Owner rulings on Stage 2B"); the rest wait in the "Provisional decisions rolled from" lists under each wave.
 **Base ref:** `origin/main` (`5c0ec450a`).  
 **Format choice:** Lean, single-document living plan (replacing the legacy `phase overview + roadmap + milestone plans + foreman-context-v1 capsules + formal charter commits` apparatus).
 
@@ -150,7 +150,8 @@ flowchart TD
     G -->|"Yes — skip mypyc"| S2B["Stage 2B: Layered facts, postures and one assumption projector (4 waves)"]
     G -->|"Need more CPU headroom"| S7["Stage 7: 7A algorithms, 7B mypyc, 7C native lab, 7D CI collapse"]
     S7 --> S2B
-    S2B --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
+    S2B --> S2C["Stage 2C: Logic first"]
+    S2C --> S3["Stage 3: Owner E2E Walkthrough & Question-Burden Calibration"]
 ```
 
 | Stage | Status | Primary Lever | Expected Effort | Main Payoff |
@@ -163,7 +164,8 @@ flowchart TD
 | **6** | `[x]` Done (6A PRs #369–#375; 6B PRs #394–#408 and the closeout) | Slotted kernel types, parse-once derivation AST, split 4k–8k monoliths | 2–3 weeks | Dict walkers replaced by one parsed AST, 0 internal patches left, no `packages/derivation/` module split by 6B above 700 lines (the four monoliths are now facades). CI worker-s did not fall (§6B outcome). |
 | **7** | `[x]` Done (7A #411–#419; 7B #421–#424, 7B-3 skipped by its rubric; 7C #426–#429, both experiments archived by Gate C; 7D #431–#433 and the closeout) | 7A measurement harness and pure-Python algorithm and cache fixes; 7B hot-boundary typing and selective `mypyc` with a stale-binary guard; 7C native (Rust) ceiling lab behind an automatic per-experiment keep-or-archive gate; 7D test-execution tuning and CI collapse | 3–5 weeks | Local full suite 824.6 → 415.8 s (−52% user CPU), short of the 300 s target; CI at 5,534 worker-s (−61%), with a 15.4 min median wait on 2 standard runners against the 10-min target, then moved back to 4 runners for the shorter wait (owner decision, 2026-12-20); a measured lesson for each technique (`docs/specs/performance.md`) |
 | **2B** | `[x]` Done (Wave 2B-1: #439 2B-1a, #440 2B-1b, #441 2B-1d, #442 2B-1c, #443 2B-1e, #444 2B-1f; Wave 2B-2: #446 2B-2a, #447 2B-2b, #448 2B-2c, #449 2B-2d, #450 2B-2e, #451 2B-2f; Wave 2B-3: #453 2B-3a, #454 2B-3c, #455 2B-3b, #456 2B-3d; Wave 2B-4: #458 2B-4c, #459 2B-4a, #460 2B-4f, #461 2B-4b, #462 2B-4e, #463 2B-4d, #464 2B-4g; and the closeouts) | Workspace postures, one layered-fact primitive on both runners, one generic assumption projector; student-loan and mortgage pilot, then the whole return | 27 PRs | Assumptions the person can see, override or turn off replace forced questions. The Stage 3 returns ask 8 to 13 questions before line 37 with defaults on, against 100 to 108 with them off |
-| **3** | `[ ]` Next (workspaces in `packages/sample_data/stage3/`) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
+| **2C** | `[ ]` Next ([`logic-paper-test.md`](logic-paper-test.md)) | Apply `docs/domain/logic-of-findings.md`: assumptions on by default and recorded as findings, completeness questions dropped, a logic review in every milestone | Six changes | The product concludes what it can from what it has, and says what it rests on |
+| **3** | `[ ]` Waits for 2C (workspaces in `packages/sample_data/stage3/`) | Owner E2E walkthrough on 2–3 realistic scenarios | 1–2 hours (owner) | Calibrates standing-assumption UX & question burden before 1.0 |
 
 ---
 
@@ -938,9 +940,19 @@ Builders: Claude 8, Codex 7, Antigravity 6, Grok 6 (27 PRs). If a provider is ou
 
 ---
 
+### Stage 2C — Logic First
+
+**Goal:** The product concludes what it can from what it has, and says what that rests on. The owner set this direction on 2026-12-24, ahead of the walkthrough.
+
+- **Model:** `docs/domain/logic-of-findings.md`.
+- **Specification:** [`logic-paper-test.md`](logic-paper-test.md) has the evidence, what changes, and the order of work. Slice each item into PRs there before building it.
+- **Specs and invariants** still describe the code. Change them in the PR that changes the behavior.
+
+---
+
 ### Stage 3 — Owner End-to-End Walkthrough & Question-Burden Calibration
 
-**Goal:** Validate the real user experience as Customer Zero before further engineering investment.
+**Goal:** Validate the real user experience as Customer Zero before further engineering investment. Waits for Stage 2C, which removes many of the questions it would otherwise measure.
 
 **Deliverables (Owner-Led, ~1–2 hours):**
 - Step through **2–3 realistic synthetic end-to-end scenarios** (2B-4g commits them as `demo.*` workspaces under `packages/sample_data/stage3/`):

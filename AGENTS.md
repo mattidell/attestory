@@ -59,6 +59,9 @@ Every change is reviewed by someone other than its author: a fresh agent or the
 owner, never the agent that wrote it. Review and repair until a review comes
 back clean. Reviews report findings; the author repairs.
 
+Every milestone also gets a separate logic review ("The logic review" in
+`docs/workflow.md`). It informs the plan; it is not pass or fail.
+
 ## Git and worktree hygiene
 
 - Fetch first and check you are not stale:
@@ -104,6 +107,7 @@ contracts or instructions.
 | `docs/plans/simplification-and-python-plan.md` | The current plan and stage status |
 | `docs/workflow.md` | Plan, build, review, merge; branches; commits; sub-agent use |
 | `docs/design-invariants.md` | Product and engineering invariants |
+| `docs/domain/logic-of-findings.md` | What the product may assume, what it asks, and what it can say when it doesn't know |
 | `docs/glossary.md` | Load-bearing terms |
 | `docs/specs/` | Living subsystem specs |
 | `README.md` | Usage and runner commands |
