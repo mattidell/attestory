@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from packages.derivation.validation.passes_layered import ROSTER_ENTITY_KINDS
 from packages.kernel.findings import FindingState
 
 
@@ -64,6 +65,11 @@ class _RosterMembers:
                 if isinstance(recorded, str) and recorded:
                     found.append((value, lifecycle.entity))
         return found[0] if len(found) == 1 else None
+
+    def is_person(self, keys: str) -> bool:
+        """Whether a subject's keys name a child or relative, labelled or not."""
+        named = (self._state.fact_state.entities.get(part.partition("=")[2]) for part in keys.split(","))
+        return any(entity is not None and entity.entity.get("kind") in ROSTER_ENTITY_KINDS for entity in named)
 
     def label(self, keys: str) -> str | None:
         """The recorded label of the one current entity named in a subject's keys."""

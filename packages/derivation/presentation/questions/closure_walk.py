@@ -360,7 +360,7 @@ class _ClosureWalk:
                         all_explained = False
                 continue
             bound = (self.symbol_fact_types or {}).get(key, key)
-            if subject_blocks is None and self.record_input_fact(key, bound, current):
+            if subject_blocks is None and not self.names_person(current, key) and self.record_input_fact(key, bound, current):
                 continue
             if current.get("code") != "SOURCE_SET_UNCLOSED" and self.follow_member(current, key, seen):
                 continue
@@ -404,7 +404,7 @@ class _ClosureWalk:
             if not blocked:
                 bound = (self.symbol_fact_types or {}).get(key, key)
                 if (subject_blocks is None and current.get("code") == "DEPENDENCY_ABSENT"
-                        and self.record_input_fact(key, bound, current)):
+                        and not self.names_person(current, key) and self.record_input_fact(key, bound, current)):
                     continue
                 if current.get("code") != "SOURCE_SET_UNCLOSED" and self.follow_member(current, key, seen):
                     continue
@@ -414,6 +414,19 @@ class _ClosureWalk:
             if not all(self.walk_plain(r, seen | {key}) for r in blocked):
                 return False
         return True
+
+    def names_person(self, current: Mapping[str, Any], key: str) -> bool:
+        """Whether ``key`` only says which listed child or relative is blocked.
+
+        The count names the person by the answer that lists them. That answer is
+        on record, so its own question is never the one to ask: the person's own
+        rows say what is missing.
+        """
+        subject_type, separator, keys = key.partition("|")
+        return (
+            self.roster_members is not None and bool(separator) and self.roster_members.is_person(keys)
+            and bool(self.roster_members.reads(current.get("artifact_id"), subject_type))
+        )
 
     def follow_member(self, current: Mapping[str, Any], key: str, seen: frozenset[str]) -> bool:
         """ADR 0087: walk a named roster member's own blocked rows; False when there are none."""

@@ -38,9 +38,9 @@ def _keyed(fact_type: str) -> dict[str, Any]:
                                               {"kind": "literal", "name": "tax-year"}]}
 
 
-def _state(labels: dict[str, str] | None = None) -> Any:
+def _state(labels: dict[str, str] | None = None, kind: str = "demo.child") -> Any:
     labels = {kid: f"Synthetic {kid}" for kid in KIDS} if labels is None else labels
-    entities = {kid: EntityLifecycle({"schema": "entity.v1", "id": kid, "kind": "demo.child", "label": label},
+    entities = {kid: EntityLifecycle({"schema": "entity.v1", "id": kid, "kind": kind, "label": label},
                                      "current") for kid, label in labels.items()}
     fact_types = {fact: _keyed(fact) for fact in (ROSTER, AGE, FILER_PARENT)}
     fact_types["demo.return-answer"] = {"id": "demo.return-answer",
@@ -201,6 +201,41 @@ class MemberWalk(unittest.TestCase):
         row = _line(by_symbol, KIDS[0])
         by_symbol["demo.child-count"][0]["code"] = "SOURCE_SET_UNCLOSED"
         self.assertEqual(_reasons(row, by_symbol, later_any_arm_refs=True), [])
+
+
+class ListingFactWithItsOwnQuestion(unittest.TestCase):
+    """The answer that lists a child has a question too. A blocked child is named by that
+    answer, which is on record, so its question is never the one the page asks."""
+
+    MEMBERS = [*MEMBERS, {"schema": "input-question.v1", "fact_type": {"id": ROSTER}, "question": "demo listing question"}]
+
+    def _reasons(self, by_symbol: dict[str, list[dict[str, Any]]], *kids: str,
+                 labels: dict[str, str] | None = None) -> list[dict[str, Any]]:
+        state = _state(labels, "tax.us.eic-child")
+        row = _line(by_symbol, *kids)
+        plain, mixed = (_closure_question_reasons(
+            row, resolved_members=self.MEMBERS, by_symbol=by_symbol, roster_members=_RosterMembers(RULES, state),
+            later_any_arm_refs=later) for later in (False, True))
+        self.assertEqual(plain, mixed)
+        return mixed
+
+    def test_the_childs_missing_answer_is_asked(self) -> None:
+        self.assertEqual(self._reasons(_missing_age(KIDS[0]), KIDS[0]),
+                         [{"sentence": "demo age question", "memberLabel": "Synthetic demo-child-1"}])
+
+    def test_a_child_whose_rows_explain_nothing_is_not_asked_the_listing_question(self) -> None:
+        kid = KIDS[1]
+        unasked = {f"{COUNTS}|{_key(kid)}": [_member_row(kid, COUNTS, "demo.rule.counts", "demo.child.unasked")]}
+        self.assertEqual(self._reasons({**_missing_age(KIDS[0]), **unasked}, *KIDS), [])
+        self.assertEqual(self._reasons({}, kid), [])
+        self.assertEqual(self._reasons({}, kid, labels={kid: ""}), [])
+
+    def test_a_member_that_is_not_a_person_keeps_its_listing_question(self) -> None:
+        by_symbol = _missing_age(KIDS[0])
+        row = _line(by_symbol, KIDS[0])
+        got = _closure_question_reasons(row, resolved_members=self.MEMBERS, by_symbol=by_symbol,
+                                        roster_members=_RosterMembers(RULES, _state()), later_any_arm_refs=True)
+        self.assertEqual(got, [{"sentence": "demo listing question"}])
 
 
 class ReasonValidator(unittest.TestCase):
