@@ -848,13 +848,22 @@ How this was counted:
    - "Legally obligated to pay" is assumed and listed as something to check.
    - *Built.* The `student-loan-interest` setting covers all four defaults. An answer in another topic that points the other way withholds the foreign-income default and the question is asked. The four Stage 3 returns no longer record these answers and reach the same results.
 5. **Editing in place** continues until 1.0. The owner will return to the rule later.
+6. **General and specific answers.** The record must stay logically consistent.
+   - A specific answer that settles the matter differently replaces the general answer. The product knows when this can happen. It says so when it asks the specific question, and again before it saves.
+   - A specific answer that does not settle the matter replaces nothing, and the general answer is used.
 
 **Design list**, before either is built:
-- **The Form 1098 claim in ruling 1.** `sli-loan-qualifies` is a partial precedent: one claim about a Form 1098-E's interest, assumed with no loan recorded. It can also be settled by seven smaller answers, which the mortgage claim does not have. Proposed to the owner, and open until the design is written:
-  - If something does limit the interest, the line waits and the product invites the person to record the loan.
-  - Linking a loan drops an assumed claim. A claim the person made that disagrees with the loan's facts is a conflict.
-  - The debt limit check still reads the statement's own balance on either path.
-  - The claim takes the use of the money as given, and "what the money paid for" is asked only once a loan is recorded.
+- **The Form 1098 claim in ruling 1.** Settled with the owner; not built. Points marked *(design)* follow from the owner's guidance and were not put to the owner one by one.
+  - *The question.* "How much of the interest on this statement qualifies for the mortgage deduction?" All of it / Only some / None / I'm not sure. The nine answers an unlinked statement needs today are no longer required.
+  - *With no loan recorded.* No answer, with ordinary defaults on: all of it is assumed, and the page lists the usual reasons that could be wrong. "All of it" counts in full and "None" gives $0. "Only some" and "I'm not sure" leave the line waiting and invite the person to record the loan.
+  - *With a loan linked.* An assumed "all of it" drops away. The loan's facts reach one of two kinds of result:
+    - They settle how much qualifies: all, some or none. That result stands. If the person's general answer disagrees, ruling 6 applies.
+    - They do not settle it, because a fact is missing or the product has no rule for the case, such as a refinance. The person's general answer stands, and the page says the amount rests on it. With no general answer, the line waits.
+  - *(design)* "Settled as only some" includes facts that show a limit when the product cannot work out the amount, such as a balance over the debt limit. "All of it" cannot stand against them. The line waits.
+  - *(design)* The statement's own balance and property count are still checked on either path. An answer already on record that points the other way, such as a co-owner outside the return, withholds the assumption and the question is asked.
+  - *(design)* This is a layered rule with `combine: same`. Its one child is the loan's result: all, some, none, or an unsettled value that blocks the default but not an explicit answer. The resolution table already gives these outcomes.
+  - *Later.* Two or more unlinked statements, and working out a partial deduction.
+- **Notice when a specific question is asked (ruling 6).** Saving already asks the person to confirm a replacement. The question itself does not yet say that its answer may replace a general one. Work this out from the layered rules, for every topic, and do not write it by hand for each question.
 - **One fact, recorded once.** "Did you file Form 2555?" is one fact about the person's year, but student loan interest, Social Security and the credits each keep their own version, and rules carry answers between them. Record such a fact once and let every topic read it.
 
 #### Execution: rotation, effort and baton
