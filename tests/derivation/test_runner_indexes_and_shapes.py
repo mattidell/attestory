@@ -17,7 +17,7 @@ from packages.derivation.evaluation.environment import (
     categorical_domain_key,
 )
 from packages.derivation.loader import DerivationSchemas
-from packages.derivation.runner import RunContext, _Run
+from packages.derivation.runner import RunContext, SourceFact, _Run
 from packages.derivation.runner_parts.scheduling import (
     _subject_scheduling_eligible,
     _subject_scheduling_predecessor_names,
@@ -491,13 +491,14 @@ def test_multiple_bindings_for_same_symbol_keep_distinct_first_match_predicates(
 
     assert _fact_type_of(run, "demo.sym.multi") == "demo.ft.first"
     assert _fact_version_of(run, "demo.sym.multi") == "v2"
-    opt = _optional_default(run, "demo.sym.multi")
+    subject = SourceFact("demo.ft.statement", "1", "demo.finding.statement", keys=(("statement", "demo-s1"),))
+    opt = _optional_default(run, "demo.sym.multi", subject)
     assert opt is not None
     assert opt[0] == "42"
     assert opt[2]["resolved_input"]["fact_id"] == "demo.ft.opt"
 
     assert _fact_version_of(run, "demo.sym.fallback") == "v9"
-    assert _optional_default(run, "demo.sym.fallback") is None
+    assert _optional_default(run, "demo.sym.fallback", subject) is None
 
 
 def test_subject_dispatch_expression_walkers_match_legacy_dict_walkers_on_core_v1() -> None:

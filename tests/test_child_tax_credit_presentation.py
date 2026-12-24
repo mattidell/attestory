@@ -150,13 +150,13 @@ def _child_walk_symbols(child: str) -> tuple[str, ...]:
     second position, the child in the identity)."""
     tail = f"child={child},tax-year=2025"
     return (
-        f"tax.us.2025.ctc.child.under-17-met|tax.us.2025.ctc.child.under-17|{tail}",
-        f"tax.us.2025.ctc.child.lived-with-you-met|tax.us.2025.ctc.child.lived-with-you|{tail}",
-        f"tax.us.2025.ctc.child.no-support-met|tax.us.2025.ctc.child.no-over-half-support|{tail}",
-        f"tax.us.2025.ctc.child.citizen-met|tax.us.2025.ctc.child.citizen-or-resident|{tail}",
+        f"tax.us.2025.ctc.child.under-17-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
+        f"tax.us.2025.ctc.child.lived-with-you-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
+        f"tax.us.2025.ctc.child.no-support-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
+        f"tax.us.2025.ctc.child.citizen-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
         f"tax.us.2025.ctc.child.claimed-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
-        f"tax.us.2025.ctc.child.joint-return-met|tax.us.2025.eic.child.joint-return|{tail}",
-        f"tax.us.2025.ctc.child.ssn-met|tax.us.2025.eic.child.ssn|{tail}",
+        f"tax.us.2025.ctc.child.joint-return-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
+        f"tax.us.2025.ctc.child.ssn-met|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
         f"tax.us.2025.dtb.child.tie-breaker-clear|tax.us.2025.eic.child.relationship|{tail}",
         f"tax.us.2025.ctc.child.counts|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
     )
@@ -240,7 +240,7 @@ class ChildTaxCreditPresentationTests(unittest.TestCase):
             self.assertIn(sym, symbols)
         # The failing age test for demo-child-2 (17 at the end of 2025) is in the walk.
         self.assertIn(
-            "tax.us.2025.ctc.child.under-17-met|tax.us.2025.ctc.child.under-17|child=demo-child-2,tax-year=2025",
+            "tax.us.2025.ctc.child.under-17-met|tax.us.2025.ctc.child.claimed-as-dependent|child=demo-child-2,tax-year=2025",
             symbols,
         )
         for sym in _child_walk_symbols("demo-child-1") + _child_walk_symbols("demo-child-2"):

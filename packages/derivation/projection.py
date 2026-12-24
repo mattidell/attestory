@@ -17,8 +17,9 @@ which is out of scope (decision 6).
 One root is derived from the record instead of an edge. A result that rests on
 the source-completeness posture cannot pin the member or closure answer that
 did not yet exist, so its recorded ``resolution.closure_basis`` is compared
-with the current horizon and current answers. A result that rests on a posture's
-package default is displaced the same way once the person sets that posture.
+with the current horizon and current answers. A declared default about the return
+or one person, postures included, is displaced the same way once the person
+answers that fact.
 """
 
 from __future__ import annotations
@@ -119,26 +120,36 @@ def _outdated_closures(
     return outdated
 
 
-def _replaced_postures(
+def _replaced_defaults(
     kernel_currency: CurrencyView,
     derived: dict[str, dict[str, Any]],
     state: FindingState | None,
 ) -> dict[str, DisplacementReason]:
-    """Package defaults for a posture the person has since set."""
+    """Declared defaults, postures included, for a fact the person has since answered.
+
+    A default about one person names that person's fact, so only that answer
+    replaces it. A default named by its fact type alone is replaced by an answer
+    only when the fact has no entity key, so there is one answer it can mean.
+    """
     defaults = {
-        finding_id: finding["resolved_input"]["fact_id"]
-        for finding_id, finding in derived.items()
-        if finding.get("resolved_input", {}).get("fact_id") in POSTURES
+        finding_id: str(finding["resolved_input"]["fact_id"])
+        for finding_id, finding in derived.items() if "resolved_input" in finding
     }
     if not defaults or state is None:
         return {}
-    current = {
-        state.findings[finding_id]["fact_id"].partition("|")[0]: finding_id
-        for finding_id in sorted(kernel_currency.current_finding_ids) if finding_id in state.findings
-    }
+    answered: dict[str, str] = {}
+    for finding_id in sorted(kernel_currency.current_finding_ids):
+        if (finding := state.findings.get(finding_id)) is None:
+            continue
+        fact_id = str(finding["fact_id"])
+        fact_type = fact_id.partition("|")[0]
+        answered[fact_id] = finding_id
+        declared = state.fact_state.fact_types.get(fact_type)
+        if declared is not None and not any(key["kind"] == "entity" for key in declared["identity_keys"]):
+            answered[fact_type] = finding_id
     return {
-        finding_id: DisplacementReason(kind="posture-answer", by=current[fact_type])
-        for finding_id, fact_type in defaults.items() if fact_type in current
+        finding_id: DisplacementReason(kind="answer", by=answered[fact_id])
+        for finding_id, fact_id in defaults.items() if fact_id in answered
     }
 
 
@@ -151,7 +162,7 @@ def compute_derivation_currency(
     edges = derivation_edges(derived)
     outdated = {
         **_outdated_closures(kernel_currency, derived, state),
-        **_replaced_postures(kernel_currency, derived, state),
+        **_replaced_defaults(kernel_currency, derived, state),
     }
     roots = set(kernel_currency.displaced_finding_ids) | set(outdated)
     closure, reasons = displacement_closure(roots, {"derivation": edges})

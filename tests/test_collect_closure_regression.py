@@ -139,8 +139,6 @@ KNOWN_BOUND_LINE_SURVEY_V1 = {
         "f1099b.covered-st",
         "f1099int.b8",
         "f1099k",
-        "odc.child-roster",
-        "odc.relative-roster",
         "w2-box2",
     )
 }

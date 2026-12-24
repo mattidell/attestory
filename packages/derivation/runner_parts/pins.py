@@ -213,15 +213,24 @@ def ordinary_defaults_posture_pin(
     return None
 
 
-def _recorded(state: _Run, when: Mapping[str, Any]) -> list[tuple[str, str]]:
-    """Current findings ``when_recorded`` names, as ``(id, version)``."""
+def _recorded(
+    state: _Run, when: Mapping[str, Any], about: Mapping[str, str] | None = None,
+) -> list[tuple[str, str]]:
+    """Current findings ``when_recorded`` names, as ``(id, version)``.
+
+    ``about`` holds the identity keys of the child or relative the default is
+    for; an answer about someone else does not change it."""
     wanted = set(when.get("fact_types", ()))
     answers = {(row["fact_type"], row["value"]) for row in when.get("answers", ())}
     bound = {binding["symbol"]: binding["fact_type"]["id"] for binding in state.ctx.input_bindings}
     rows = [(source.name, source.value, source.finding_id, str(source.finding_version))
-            for source in state.ctx.sources]
-    rows += [(bound.get(answer.symbol, answer.symbol), answer.value, answer.finding_id, "v1")
-             for answer in state.ctx.inputs]
+            for source in state.ctx.sources
+            if all((about or {}).get(name, value) == value for name, value in source.keys or ())]
+    # A bound input is one value for the whole return, so an answer about a
+    # person is read only from the rows above, which carry who it is about.
+    keyed = {source.name for source in state.ctx.sources} if about else set()
+    rows += [(name, answer.value, answer.finding_id, "v1") for answer in state.ctx.inputs
+             if (name := bound.get(answer.symbol, answer.symbol)) not in keyed]
     return sorted({
         (finding_id, version) for name, value, finding_id, version in rows
         if name in wanted or (name, str(value)) in answers
@@ -243,15 +252,20 @@ def build_declared_default_finding(
     param_val: Any,
     posture_scope: str | None = None,
     when_recorded: Mapping[str, Any] | None = None,
+    fact_id: str | None = None,
+    about: Mapping[str, str] | None = None,
 ) -> dict[str, Any] | None:
-    """Build a declared-default finding, gating on ordinary-defaults when ``posture_scope`` is set."""
+    """Build a declared-default finding, gating on ordinary-defaults when ``posture_scope`` is set.
+
+    ``fact_id`` and ``about`` name the exact fact and its identity keys when the
+    default is about one child or relative."""
     pins: list[dict[str, Any]] = [
         state.ctx.adoption_pin,
         *state.ctx.governance_pins,
         {"role": "parameter", "id": param_id, "version": param_version},
     ]
     resolution: dict[str, Any] | None = None
-    if when_recorded is not None and (recorded := _recorded(state, when_recorded)):
+    if when_recorded is not None and (recorded := _recorded(state, when_recorded, about)):
         # A recorded fact rules out the usual default: another value takes its place, or none does.
         other = when_recorded.get("parameter") or {}
         param = parameter_exact(
@@ -292,7 +306,7 @@ def build_declared_default_finding(
         "value": _value_str(param_val),
         "pins": pins,
         "resolved_input": {
-            "fact_id": fact_type_id,
+            "fact_id": fact_id or fact_type_id,
             "origin": "declared_default",
         },
     }

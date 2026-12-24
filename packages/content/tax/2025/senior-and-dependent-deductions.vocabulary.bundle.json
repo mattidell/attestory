@@ -77,6 +77,12 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
       }
     },
     {

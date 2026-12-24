@@ -28,9 +28,11 @@ def _subject_keys(symbol: str, fact_map: Mapping[str, Fact]) -> list[dict[str, s
     fact = fact_map.get(subject_fact_id)
     if fact is not None:
         return [{"name": name, "value": value} for name, value in fact.keys]
+    # A per-subject result is named by its symbol and its subject's fact; an
+    # assumed answer about a person is named by its own fact alone.
     _, sep, raw_keys = subject_fact_id.partition("|")
     if not sep:
-        return []
+        raw_keys = subject_fact_id
     keys: list[dict[str, str]] = []
     for part in raw_keys.split(","):
         name, eq, value = part.partition("=")

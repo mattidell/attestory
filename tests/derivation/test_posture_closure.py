@@ -148,11 +148,11 @@ def _blocked(result: SliceRun, rule_id: str) -> str:
     return str(next(row["code"] for row in result.forward.dispositions if row["artifact_id"] == rule_id))
 
 
-def test_scope_enum_is_every_mapped_family_but_the_rosters() -> None:
+def test_scope_enum_is_every_mapped_family() -> None:
     mappings = [m for m in _slice().members if m["schema"] == "source-closure-mapping.v1"]
     mapped = {row["family"]["id"] for mapping in mappings for row in mapping_family_rows(mapping)}
     posture = cc._package_index()[2][SOURCE_COMPLETENESS_POSTURE]
-    assert set(posture_scopes(posture) or ()) == {f for f in mapped if not f.endswith("-roster")}
+    assert set(posture_scopes(posture) or ()) == mapped
 
 
 def test_with_the_posture_off_an_empty_family_still_blocks() -> None:

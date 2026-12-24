@@ -106,7 +106,7 @@
   ],
   "notes": "Per relative: identification number, citizen or resident alien, and not married at the end of 2025. 1 when all pass.",
   "subject": {
-    "id": "tax.us.2025.odc.dependent.tin",
+    "id": "tax.us.2025.odc.dependent.other-dependent-box",
     "version": "v1"
   }
 }

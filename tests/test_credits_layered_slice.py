@@ -20,7 +20,7 @@ from packages.derivation.supersession import AdoptedPackage, preview_supersessio
 from tests import core_v1
 from tests.helpers.rule_slice import RuleSlice, SliceRun, run_slice, slice_from_validation
 from tests.helpers.view_model import build_view_model
-from tests.test_child_tax_credit_track1 import ONE_CHILD, build_acts, with_tie_breaker
+from tests.test_child_tax_credit_track1 import ONE_CHILD, build_acts, passing_child, with_tie_breaker
 from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish, _load
 from tools.package_successor import load_corpus
 
@@ -37,6 +37,7 @@ TOPIC_ON: dict[str, Any] = {"default": "off", "overrides": [
 EIC = "eic.no-unsupported-situations"
 AMOUNTS = "ctc.sch8812.no-form-2555-line45-or-line50-amount"
 TERRITORY = "ctc.no-puerto-rico-or-4563-exclusion"
+PEOPLE = "children-and-dependents"
 FORM_2555, FORM_4563 = "income-exclusions.no-form-2555", "income-exclusions.no-form-4563"
 PUERTO_RICO = "income-exclusions.no-excluded-puerto-rico-income"
 DEFAULTED = {
@@ -47,6 +48,7 @@ DEFAULTED = {
 TP_TIN, SP_TIN, CTC_SPOUSE = "odc.taxpayer-tin", "odc.spouse-tin", "ctc.spouse-ssn-or-itin"
 TP_SSN, SP_SSN = "eic.taxpayer-valid-ssn", "eic.spouse-valid-ssn"
 NOT_CLAIMABLE = "eic.not-claimable-as-dependent"
+CLAIMABLE = "standard-deduction.can-be-claimed-as-dependent"
 NO_OTHER = "ctc.no-other-dependent"
 # What each Form 2555 answer publishes for the earned income credit answer.
 FILED = {FORM_2555: "eic.form-2555-filed.recorded", AMOUNTS: "eic.form-2555-filed.line2b-amount"}
@@ -270,11 +272,109 @@ def test_not_claimable_reads_line_12a() -> None:
     assert _row(_run({NOT_CLAIMABLE: "no"}), rule)["code"] == "LAYER_CONFLICT"
 
 
-def test_no_other_dependent_is_never_assumed() -> None:
-    acts = _without(_acts({}, ON), (P + NO_OTHER,))
-    result = run_slice(_slice(), acts, "demo.credits.other", check_parity=True)
-    row = _row(result, f"{NO_OTHER.replace('no-', '')}-effective")
-    assert (row["code"], row["missing"]) == ("DEPENDENCY_ABSENT", [P + NO_OTHER])
+def test_no_other_dependent_is_assumed_when_none_is_on_record() -> None:
+    effective = f"{NO_OTHER.replace('no-', '')}-effective"
+    result = run_slice(_slice(), _without(_acts({}, ON), (P + NO_OTHER,)), "demo.credits.other", check_parity=True)
+    assert _value(result, effective) == "yes"
+    assert _resolution(result, effective)["posture"]["scope"] == PEOPLE
+    asked = run_slice(_slice(), _without(_acts({}, OFF), (P + NO_OTHER,)), "demo.credits.other-off", check_parity=True)
+    assert (_row(asked, effective)["code"], P + NO_OTHER in _row(asked, effective)["missing"]) == ("DEPENDENCY_ABSENT", True)
+
+
+# The ordinary answers about each listed child, and what each one's test then counts.
+ORDINARY = {
+    "ctc.child.lived-with-you": "ctc.child.lived-with-you-met",
+    "ctc.child.no-over-half-support": "ctc.child.no-support-met",
+    "ctc.child.citizen-or-resident": "ctc.child.citizen-met",
+    "eic.child.joint-return": "ctc.child.joint-return-met",
+    "eic.child.residency": "eic.child.residency-met",
+    "dtb.child.another-could-claim": "dtb.child.tie-breaker-clear",
+}
+
+
+def _family(posture: dict[str, Any], kids: int = 2, **answers: str) -> SliceRun:
+    """A return whose children have no ordinary answer recorded, but for ``answers`` about the first."""
+    raw = with_tie_breaker(build_acts(
+        wages=30000.0, filing_status="single", children={f"demo-child-{i}": passing_child() for i in range(1, kids + 1)},
+    ))
+    acts = _without(_finish(raw, note=f"credits.people.{kids}"), tuple(P + fact for fact in ORDINARY))
+    given: dict[str, Any] = {"posture.ordinary-defaults|tax-year=2025": posture}
+    given.update({f"{name.replace('__', '.').replace('_', '-')}|child=demo-child-1,tax-year=2025": value
+                  for name, value in answers.items()})
+    extra = tuple(dict(_act(len(acts) + i, "assertion", {
+        "finding": _attested(f"demo.people.{i}", P + fact, value)})) for i, (fact, value) in enumerate(given.items()))
+    return run_slice(_slice(), (*acts, *extra), f"demo.credits.people.{kids}", check_parity=True)
+
+
+def _assumed(result: SliceRun) -> dict[str, str]:
+    """Each assumed answer, by the exact fact it is about."""
+    return {str(p.finding["resolved_input"]["fact_id"]).removeprefix(P): str(p.finding["value"])
+            for p in result.forward.publications
+            if "resolved_input" in p.finding and "resolution" in p.finding}
+
+
+def test_each_listed_child_gets_its_own_assumed_answers() -> None:
+    result = _family(ON)
+    assert _value(result, "ctc.child-count") == "2"
+    assumed = _assumed(result)
+    for fact in ORDINARY:
+        about = {fact_id: value for fact_id, value in assumed.items() if fact_id.startswith(fact)}
+        expected = "no" if fact.startswith("dtb") else "yes"
+        assert about == {f"{fact}|child=demo-child-{i},tax-year=2025": expected for i in (1, 2)}, fact
+
+
+def test_an_answer_about_one_child_replaces_only_that_childs_assumption() -> None:
+    result = _family(ON, ctc__child__lived_with_you="yes")
+    about = [fact_id for fact_id in _assumed(result) if fact_id.startswith("ctc.child.lived-with-you")]
+    assert about == ["ctc.child.lived-with-you|child=demo-child-2,tax-year=2025"]
+    assert _value(result, "ctc.child-count") == "2"
+    # An answer that fails the test holds the credit back; the other child's assumption can't cover for it.
+    assert _value(_family(ON, ctc__child__lived_with_you="no"), "ctc.child-count") is None
+
+
+def _met(result: SliceRun, test: str) -> dict[str, str]:
+    """A per-child test's published result, by child."""
+    return {finding["symbol"].split("child=")[1].split(",")[0]: str(finding["value"])
+            for finding in (p.finding for p in result.forward.publications) if finding["symbol"].startswith(P + test + "|")}
+
+
+def test_a_child_who_lived_elsewhere_did_not_live_with_the_filer_in_the_united_states() -> None:
+    result = _family(ON, ctc__child__lived_with_you="no")
+    assert _met(result, "eic.child.residency-met") == {"demo-child-1": "0", "demo-child-2": "1"}
+
+
+def test_a_child_not_in_the_united_states_is_asked_about_living_with_the_filer() -> None:
+    result = _family(ON, eic__child__residency="no")
+    assert _met(result, "ctc.child.lived-with-you-met") == {"demo-child-2": "1"}
+    missing = {name for row in result.forward.blocked for name in row["missing"]}
+    assert P + "ctc.child.lived-with-you" in missing
+
+
+@pytest.mark.parametrize("answer", ["no", "yes"])
+def test_being_claimable_decides_what_is_assumed_about_being_claimed(answer: str) -> None:
+    acts = _without(_acts({}, ON), (P + CLAIMABLE,))
+    acts = (*acts, _assertion(len(acts), CLAIMABLE, answer))
+    result = run_slice(_slice(), acts, f"demo.credits.claimable-{answer}", check_parity=True)
+    assert _value(result, f"{NOT_CLAIMABLE}-effective") == ("yes" if answer == "no" else None)
+
+
+def test_a_filer_someone_can_claim_is_not_assumed_unclaimable() -> None:
+    acts = _without(_acts({NOT_CLAIMABLE: "no"}, ON), (P + CLAIMABLE,))
+    result = run_slice(_slice(), acts, "demo.credits.claimable-contrary", check_parity=True)
+    assert CLAIMABLE not in _assumed(result)
+    other = run_slice(_slice(), _without(_acts({}, ON), (P + CLAIMABLE,)), "demo.credits.claimable-none", check_parity=True)
+    assert _assumed(other)[CLAIMABLE] == "no"
+
+
+def test_no_child_means_no_assumption_about_one() -> None:
+    assert not [fact_id for fact_id in _assumed(_family(ON, kids=0)) if ".child." in fact_id]
+
+
+def test_with_the_posture_off_each_childs_answer_is_asked() -> None:
+    result = _family(OFF, kids=1)
+    assert _value(result, "ctc.child-count") is None
+    missing = {name for row in result.forward.blocked for name in row["missing"]}
+    assert {P + fact for fact in ORDINARY} <= missing
 
 
 @pytest.mark.parametrize(("answers", "effective", "sides"), [

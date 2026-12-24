@@ -1,158 +1,195 @@
 {
-  "schema": "rule-artifact.v1",
-  "id": "tax.us.2025.rule.ctc-filer-gate",
-  "version": "v1",
-  "scope": {
-    "tax_year": 2025,
-    "jurisdiction": "US-federal",
-    "family": "individual-income-tax"
+ "schema": "rule-artifact.v1",
+ "id": "tax.us.2025.rule.ctc-filer-gate",
+ "version": "v1",
+ "scope": {
+  "tax_year": 2025,
+  "jurisdiction": "US-federal",
+  "family": "individual-income-tax"
+ },
+ "role": "computation",
+ "requires": [
+  "tax.us.2025.ctc.child-count",
+  "tax.us.2025.ctc.filer-ssn-gate"
+ ],
+ "pins": [
+  {
+   "id": "tax.us.2025.ctc.child-count",
+   "origin": "assertion",
+   "role": "input",
+   "version": "v1"
   },
-  "role": "computation",
-  "requires": [
-    "tax.us.2025.ctc.child-count",
-    "tax.us.2025.ctc.filer-ssn-gate"
-  ],
-  "pins": [
-    {
-      "id": "tax.us.2025.ctc.child-count",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.ctc.filer-ssn-gate",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
-  "when": true,
-  "value": {
-    "op": "choose",
-    "when": {
-      "op": "compare",
-      "cmp": "eq",
-      "left": {
+  {
+   "id": "tax.us.2025.ctc.filer-ssn-gate",
+   "origin": "assertion",
+   "role": "input",
+   "version": "v1"
+  }
+ ],
+ "when": true,
+ "value": {
+  "op": "choose",
+  "when": {
+   "op": "compare",
+   "cmp": "eq",
+   "left": {
+    "op": "ref",
+    "name": "tax.us.2025.ctc.child-count"
+   },
+   "right": 0
+  },
+  "then": 1,
+  "else": {
+   "op": "choose",
+   "when": {
+    "op": "all",
+    "args": [
+     {
+      "op": "conditional_dependency_set",
+      "condition": {
+       "op": "compare",
+       "cmp": "gt",
+       "left": {
         "op": "ref",
         "name": "tax.us.2025.ctc.child-count"
+       },
+       "right": 0
       },
-      "right": 0
+      "members": [
+       {
+        "op": "ref",
+        "name": "tax.us.2025.eic.taxpayer-valid-ssn"
+       },
+       {
+        "op": "ref",
+        "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+       },
+       {
+        "op": "ref",
+        "name": "tax.us.2025.eic.not-nonresident-alien"
+       },
+       {
+        "op": "ref",
+        "name": "tax.us.2025.eic.no-unsupported-situations-effective"
+       }
+      ]
+     }
+    ]
+   },
+   "then": {
+    "op": "choose",
+    "when": {
+     "op": "categorical_compare",
+     "cmp": "eq",
+     "left": {
+      "op": "ref",
+      "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+     },
+     "right": {
+      "op": "category_literal",
+      "fact_type": {
+       "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
+       "version": "v1"
+      },
+      "value": "yes"
+     }
     },
-    "then": 1,
+    "then": {
+     "op": "block",
+     "code": "DEPENDENCY_INVALID",
+     "missing": [
+      "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
+     ]
+    },
     "else": {
+     "op": "choose",
+     "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+       "op": "ref",
+       "name": "tax.us.2025.eic.not-nonresident-alien"
+      },
+      "right": {
+       "op": "category_literal",
+       "fact_type": {
+        "id": "tax.us.2025.eic.not-nonresident-alien",
+        "version": "v1"
+       },
+       "value": "no"
+      }
+     },
+     "then": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+       "tax.us.2025.eic.not-nonresident-alien"
+      ]
+     },
+     "else": {
       "op": "choose",
       "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": {
-              "op": "compare",
-              "cmp": "gt",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.child-count"
-              },
-              "right": 0
-            },
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.eic.taxpayer-valid-ssn"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.eic.not-nonresident-alien"
-              },
-              {
-                "op": "ref",
-                "name": "tax.us.2025.eic.no-unsupported-situations-effective"
-              }
-            ]
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.eic.not-nonresident-alien"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.eic.not-nonresident-alien",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent",
-                "version": "v1"
-              },
-              "value": "no"
-            }
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.eic.no-unsupported-situations-effective"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.eic.no-unsupported-situations",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          },
-          {
-            "op": "compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.filer-ssn-gate"
-            },
-            "right": 1
-          }
-        ]
+       "op": "categorical_compare",
+       "cmp": "eq",
+       "left": {
+        "op": "ref",
+        "name": "tax.us.2025.eic.no-unsupported-situations-effective"
+       },
+       "right": {
+        "op": "category_literal",
+        "fact_type": {
+         "id": "tax.us.2025.eic.no-unsupported-situations",
+         "version": "v1"
+        },
+        "value": "no"
+       }
       },
-      "then": 1,
+      "then": {
+       "op": "block",
+       "code": "DEPENDENCY_INVALID",
+       "missing": [
+        "tax.us.2025.eic.no-unsupported-situations"
+       ]
+      },
       "else": {
+       "op": "choose",
+       "when": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+         "op": "ref",
+         "name": "tax.us.2025.ctc.filer-ssn-gate"
+        },
+        "right": 1
+       },
+       "then": 1,
+       "else": {
         "op": "block",
         "code": "DEPENDENCY_INVALID"
+       }
       }
+     }
     }
-  },
-  "publishes": "tax.us.2025.ctc.filer-gate",
-  "blocked": {
-    "code": "DEPENDENCY_ABSENT",
-    "missing": [
-      "tax.us.2025.ctc.child-count",
-      "tax.us.2025.ctc.filer-ssn-gate"
-    ]
-  },
-  "citations": [
-    {
-      "id": "tax.us.2025.citation.schedule8812.part-i",
-      "version": "v1"
-    }
-  ],
-  "notes": "With a counted child: not a nonresident alien; not claimable as a dependent (standard-deduction answer, read on every return); no unsupported situation (Form 2555, Schedule 8812 line 2b, combat pay, Medicaid waiver, Schedule SE); and the SSN test (ctc-filer-ssn-gate). Answers are required only on this path. It reads the effective answer: the recorded one, or the ordinary default."
+   },
+   "else": {
+    "op": "block",
+    "code": "DEPENDENCY_INVALID"
+   }
+  }
+ },
+ "publishes": "tax.us.2025.ctc.filer-gate",
+ "blocked": {
+  "code": "DEPENDENCY_ABSENT",
+  "missing": [
+   "tax.us.2025.ctc.child-count",
+   "tax.us.2025.ctc.filer-ssn-gate"
+  ]
+ },
+ "citations": [
+  {
+   "id": "tax.us.2025.citation.schedule8812.part-i",
+   "version": "v1"
+  }
+ ],
+ "notes": "With a counted child: not a nonresident alien; not claimable as a dependent (standard-deduction answer, read on every return); no unsupported situation (Form 2555, Schedule 8812 line 2b, combat pay, Medicaid waiver, Schedule SE); and the SSN test (ctc-filer-ssn-gate). Answers are required only on this path. It reads the effective answer: the recorded one, or the ordinary default. An answer that rules the credit out blocks and names that answer, so the page can say which one."
 }

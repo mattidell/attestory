@@ -8,7 +8,9 @@
     "family": "individual-income-tax"
   },
   "role": "computation",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.ctc.child.no-over-half-support"
+  ],
   "pins": [],
   "when": true,
   "value": {
@@ -35,12 +37,14 @@
   "publishes": "tax.us.2025.ctc.child.no-support-met",
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.ctc.child.no-over-half-support"
+    ]
   },
   "citations": [],
   "notes": "Per-child test: did not provide over half of own support. Counts 1 when yes, 0 otherwise.",
   "subject": {
-    "id": "tax.us.2025.ctc.child.no-over-half-support",
+    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
     "version": "v1"
   }
 }

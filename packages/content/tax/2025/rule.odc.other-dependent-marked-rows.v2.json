@@ -17,7 +17,7 @@
   },
   "citations": [],
   "publishes": "tax.us.2025.odc.other-dependent-marked-rows",
-  "notes": "Presence evidence for the other-dependent answer: 1 when either roster has a current affirmative other-dependent box, else 0. Reads the marks without requiring roster closure; the counts still require closure.",
+  "notes": "Another dependent, proved by a mark: no (the other-dependent answer) when either list has a current affirmative other-dependent box, whether or not the lists are complete. No mark proves nothing, so the rule does not apply: a dependent can be claimed without being listed for the credit for other dependents.",
   "selection": {
     "mode": "exclusive_presence",
     "conflict": "refuse",
@@ -55,32 +55,27 @@
         ],
         "requires": [],
         "pins": [],
-        "when": true,
-        "value": {
-          "op": "choose",
-          "when": {
-            "op": "compare",
-            "cmp": "gt",
-            "left": {
-              "op": "add",
-              "args": [
-                {
-                  "op": "collect",
-                  "name": "tax.us.2025.odc.child-affirmative-mark",
-                  "source_set": "tax.us.2025.odc.child-roster"
-                },
-                {
-                  "op": "collect",
-                  "name": "tax.us.2025.odc.relative-affirmative-mark",
-                  "source_set": "tax.us.2025.odc.relative-roster"
-                }
-              ]
-            },
-            "right": 0
+        "when": {
+          "op": "compare",
+          "cmp": "gt",
+          "left": {
+            "op": "add",
+            "args": [
+              {
+                "op": "collect",
+                "name": "tax.us.2025.odc.child-affirmative-mark",
+                "source_set": "tax.us.2025.odc.child-roster"
+              },
+              {
+                "op": "collect",
+                "name": "tax.us.2025.odc.relative-affirmative-mark",
+                "source_set": "tax.us.2025.odc.relative-roster"
+              }
+            ]
           },
-          "then": 1,
-          "else": 0
-        }
+          "right": 0
+        },
+        "value": "no"
       }
     ],
     "default": {
@@ -88,8 +83,8 @@
       "reads_subject_results": [],
       "requires": [],
       "pins": [],
-      "when": true,
-      "value": 0
+      "when": false,
+      "value": "yes"
     },
     "refusal": {
       "code": "DEPENDENCY_INVALID",

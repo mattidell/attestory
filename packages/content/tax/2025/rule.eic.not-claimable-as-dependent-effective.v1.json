@@ -30,12 +30,35 @@
       "qualifies": [
         "yes"
       ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "yes"
     }
   },
-  "notes": "Without a direct answer or a line 12a answer of no, ask. A line 12a yes proves nothing here, because this test leaves out a person who does not have to file. Dependent status has no standing default.",
-  "pins": [],
+  "notes": "The recorded answer, a line 12a answer of no, or the ordinary default that nobody can claim the filer. A line 12a yes proves nothing here, because this test leaves out a person who does not have to file, so it withholds the default and the question is asked.",
+  "pins": [
+    {
+      "role": "input",
+      "id": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.eic.not-claimable-as-dependent",
+      "version": "v1",
+      "origin": "assertion"
+    }
+  ],
   "publishes": "tax.us.2025.eic.not-claimable-as-dependent-effective",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -44,5 +67,50 @@
     "tax_year": 2025
   },
   "version": "v1",
-  "when": true
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.standard-deduction.can-be-claimed-as-dependent-current-yes"
+        },
+        "right": 0
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.not-claimable-as-dependent"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.eic.not-claimable-as-dependent",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.eic.not-claimable-as-dependent"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.eic.not-claimable-as-dependent",
+            "version": "v1"
+          },
+          "value": "no"
+        }
+      }
+    ]
+  }
 }

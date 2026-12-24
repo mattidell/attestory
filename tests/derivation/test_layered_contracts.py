@@ -44,7 +44,6 @@ AMOUNT_OR_UNKNOWN = "demo.layered.amount-or-unknown"
 ROSTER_ANSWER = "demo.layered.roster-answer"
 ELECTION = "demo.layered.election"
 POSTURE = "demo.posture.ordinary-defaults"
-ROSTER_FAMILY = "demo.family.child-roster"
 
 PROOF = "demo.layered.source-current-yes"
 SAME_EFFECTIVE = "demo.layered.same-node-effective"
@@ -101,7 +100,7 @@ def _fact_types() -> list[dict[str, Any]]:
         _fact_type(SOURCE, {"type": "string", "enum": ["yes", "no"]}),
         _fact_type(AMOUNT, {"type": "number"}),
         _fact_type(AMOUNT_OR_UNKNOWN, AMOUNT_OR_NONE),
-        {**_fact_type(ROSTER_ANSWER, {"type": "string", "enum": ["yes", "no"]}), "identity_keys": roster_keys},
+        {**_fact_type(ROSTER_ANSWER, {"type": "string", "enum": ["yes", "no"]}, nature="elective"), "identity_keys": roster_keys},
         _fact_type(ELECTION, {"type": "string", "enum": ["yes", "no"]}, nature="elective"),
         _fact_type(POSTURE, _posture_schema(["demo-topic"])),
     ]
@@ -525,7 +524,7 @@ def test_same_default_may_take_the_child_failing_value() -> None:
 
 
 @pytest.mark.parametrize(("node", "reason"), [
-    (ROSTER_ANSWER, "roster entity"), (ELECTION, "elective"),
+    (ROSTER_ANSWER, "elective"), (ELECTION, "elective"),
 ])
 def test_tier_guard_refuses_a_default_on_the_node(node: str, reason: str) -> None:
     def change(rule: dict[str, Any]) -> None:
@@ -661,28 +660,6 @@ def test_one_producer_per_node() -> None:
     _expect(_validate(rules), twin["id"], "LAYERED_NODE_PRODUCER_DUPLICATE", CHILDLESS)
 
 
-def test_source_completeness_never_scopes_a_roster_family() -> None:
-    family = {
-        "schema": "source-family.v1", "id": ROSTER_FAMILY, "version": "v1", "scope": dict(SCOPE),
-        "title": "Demo child roster", "closure_claim": "Every demo child is recorded.",
-        "member_predicate": {"fact_type": ROSTER_ANSWER},
-        "authorizes_subtotal": "demo.layered.child-count",
-    }
-    rules = _rules()
-    counted = _rule("demo.rule.layered-child-count", "demo.layered.child-count",
-                    value={"op": "collect", "name": ROSTER_ANSWER, "source_set": ROSTER_FAMILY})
-    rules[counted["id"]] = counted
-
-    def with_posture(scopes: list[str]) -> list[tuple[str, str, str]]:
-        fact_types = _fact_types()
-        fact_types.append(_fact_type("demo.posture.source-completeness", _posture_schema(scopes)))
-        return _validate(rules, fact_types, extra=(("source-family", family),))
-
-    assert with_posture(["demo.family.statements"]) == []
-    _expect(with_posture(["demo.family.statements", ROSTER_FAMILY]), "demo.posture.source-completeness",
-            "POSTURE_SCOPE_ROSTER_FAMILY", ROSTER_FAMILY)
-
-
 # -- the tier guard against the core fact types ----------------------------------
 
 
@@ -701,11 +678,9 @@ CORE_FACT_TYPES = _core_fact_types()
 
 @pytest.mark.parametrize(("fact_id", "reason"), [
     ("tax.us.2025.filing-status", "filing status"),
-    ("tax.us.2025.taxpayer-over-65", "identity attribute"),
-    ("tax.us.2025.spouse-blind", "identity attribute"),
-    ("tax.us.2025.eic.taxpayer-valid-ssn", "identity attribute"),
-    ("tax.us.2025.ctc.child.lived-with-you", "roster entity"),
-    ("tax.us.2025.odc.dependent.relationship", "roster entity"),
+    ("tax.us.2025.taxpayer-over-65", "no ordinary answer"),
+    ("tax.us.2025.eic.taxpayer-valid-ssn", "no ordinary answer"),
+    ("tax.us.2025.odc.dependent.over-half-support", "no ordinary answer"),
     ("tax.us.2025.f1099k.box4-federal-withholding", "numeric"),
     ("tax.us.2025.direct-ftc.election", "elective"),
 ])
@@ -714,12 +689,16 @@ def test_core_tier_one_facts_are_refused(fact_id: str, reason: str) -> None:
     assert refusal is not None and reason in refusal
 
 
-def test_an_ordinary_scope_answer_is_not_refused() -> None:
-    assert passes_layered.standing_default_refusal(CORE_FACT_TYPES["tax.us.2025.income-exclusions.no-form-2555"]) is None
+@pytest.mark.parametrize("fact_id", [
+    "tax.us.2025.income-exclusions.no-form-2555", "tax.us.2025.spouse-blind",
+    "tax.us.2025.ctc.child.lived-with-you", "tax.us.2025.odc.dependent.relationship",
+])
+def test_a_fact_with_an_ordinary_answer_is_not_refused(fact_id: str) -> None:
+    assert passes_layered.standing_default_refusal(CORE_FACT_TYPES[fact_id]) is None
 
 
 def test_guard_ids_name_core_fact_types() -> None:
-    named = {passes_layered.FILING_STATUS_FACT_TYPE, *passes_layered.IDENTITY_ATTRIBUTE_FACT_TYPES}
+    named = {passes_layered.FILING_STATUS_FACT_TYPE, *passes_layered.NO_ORDINARY_ANSWER_FACT_TYPES}
     assert sorted(named - set(CORE_FACT_TYPES)) == []
 
 

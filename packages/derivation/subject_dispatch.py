@@ -23,6 +23,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
+from packages.kernel.facts import fact_id_for
 from packages.derivation.evaluator import (
     KEYS_UNAVAILABLE,
     AccessLog,
@@ -165,8 +166,21 @@ def _fact_version_of(run: _Run, symbol: str) -> str | None:
     return str(existing) if existing else None
 
 
+def _person_fact_id(fact_type: Mapping[str, Any], subject: SourceFact) -> str | None:
+    """The fact id for ``subject``'s child or relative, or None when the fact is not about one."""
+    from packages.derivation.validation.passes_layered import is_about_a_person
+
+    keys = _keys(subject)
+    if keys is None or not is_about_a_person(fact_type):
+        return None
+    names = [key["name"] for key in fact_type["identity_keys"]]
+    if any(name not in keys for name in names):
+        return None
+    return fact_id_for(str(fact_type["id"]), tuple((name, keys[name]) for name in names))
+
+
 def _optional_default(
-    run: _Run, symbol: str
+    run: _Run, symbol: str, subject: SourceFact
 ) -> tuple[Any, tuple[str, str, str, str | None], dict[str, Any]] | None:
     """The manufactured default for one symbol, or None.
 
@@ -174,6 +188,9 @@ def _optional_default(
     ``optional_default`` binding: adoption, governance, and the declared
     parameter, hashed with ``resolved_input``. The finding is that same
     ``derived-finding.v2``. The caller records it.
+
+    A default about a listed child or relative is a finding about that person:
+    it is named by the person's own fact, never by the fact type alone.
     """
     binding: Mapping[str, Any] | None = None
     for candidate in run.input_bindings_by_symbol.get(symbol, ()):
@@ -212,9 +229,12 @@ def _optional_default(
 
     raw_scope = binding.get("posture_scope")
     posture_scope = raw_scope if isinstance(raw_scope, str) else None
+    about = _person_fact_id(fact_def, subject)
     finding = build_declared_default_finding(
         run,
-        symbol=symbol,
+        symbol=symbol if about is None else about,
+        fact_id=about,
+        about=dict(subject.keys or ()) if about is not None else None,
         fact_type_id=fact_type_id,
         param_id=param_id,
         param_version=param_version,
@@ -777,7 +797,7 @@ def evaluate_subject_scoped_rule(
             if req in scoped:
                 matched = scoped[req]
                 if not matched:
-                    default = _optional_default(run, req)
+                    default = _optional_default(run, req, subject)
                     if default is None:
                         absent.append(req)
                         continue
@@ -800,7 +820,7 @@ def evaluate_subject_scoped_rule(
                 symbol_pin[req] = run.symbol_pin[req]
                 fact_types[req] = _fact_type_of(run, req)
                 continue
-            default = _optional_default(run, req)
+            default = _optional_default(run, req, subject)
             if default is None:
                 absent.append(req)
                 continue

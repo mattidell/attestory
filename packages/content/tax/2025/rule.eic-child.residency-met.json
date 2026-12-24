@@ -1,7 +1,9 @@
 {
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
-    "missing": []
+    "missing": [
+      "tax.us.2025.eic.child.residency"
+    ]
   },
   "citations": [
     {
@@ -13,7 +15,9 @@
   "notes": "Per-child residency test met (1) or not (0).",
   "pins": [],
   "publishes": "tax.us.2025.eic.child.residency-met",
-  "requires": [],
+  "requires": [
+    "tax.us.2025.eic.child.residency"
+  ],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -22,7 +26,7 @@
     "tax_year": 2025
   },
   "subject": {
-    "id": "tax.us.2025.eic.child.residency",
+    "id": "tax.us.2025.eic.child.relationship",
     "version": "v1"
   },
   "value": {

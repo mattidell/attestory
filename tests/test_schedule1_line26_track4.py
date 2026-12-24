@@ -42,6 +42,7 @@ EFFECTIVE_RULE_FILES = (
     "rule.income-exclusions.no-form-4563-effective.v1.json",
     "rule.income-exclusions.no-excluded-puerto-rico-income-effective.v1.json",
     "rule.sli-scope.not-claimed-as-dependent-effective.v1.json",
+    "rule.standard-deduction.can-be-claimed-as-dependent-current-yes.v1.json",
     "rule.sli-scope.legally-obligated-for-interest-effective.v1.json",
 )
 

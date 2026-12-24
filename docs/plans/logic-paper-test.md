@@ -114,9 +114,9 @@ wrong results on the same record. Neither depended on the new model.
    one was never counted. *Fixed.* It now runs once for each child on the
    credit's own list, and waits for the relationship answer.
 
-A third case is left for step 4. A child on the earned income credit's list with
-no "claimed" answer isn't on the child tax credit's list, so that credit is $0.
-Under the model a listed child is assumed to be claimed, which settles it.
+A third case is left for the single list of children. A child on the earned income
+credit's list with no "claimed" answer isn't on the child tax credit's list, so
+that credit is $0. With one list, a listed child is claimed.
 
 ## Social Security numbers
 
@@ -178,9 +178,20 @@ Each item is its own reviewed change, and each gets a logic review.
    the 41 questions about statements and amounts. They are asked only when the
    person turns the assumption off. The four about lists of children and
    relatives move to step 4, because the same guard covers both.
-3. Record an assumption as its own finding.
-4. Allow assumed facts about people. Add birth dates. Correct the Social
-   Security number rules.
+3. Record an assumption as its own finding. *Built* for answers: each one is a
+   finding about the return or about one person. A list assumed complete is still
+   recorded on the result that used it.
+4. Assume facts about people. Slices:
+   - *Ordinary answers about children, relatives and the filer. Built.* The
+     lists of children and relatives are assumed complete too. Whether a relative
+     earned too much or was supported is still asked, because that is what the
+     claim turns on (provisional).
+   - Social Security numbers: one strict fact for the child tax credit and the
+     senior deduction, linked to the earned income credit's, all assumed.
+   - Birth dates in place of the age questions.
+   - One list of children in place of three. Which credit a child counts for then
+     follows, so a child who fails a child tax credit test moves to the $500 credit
+     or to neither, where today the line waits.
 5. Let a blocked line say what still follows.
 6. Run the logic review over every remaining rule family.
 
@@ -190,6 +201,19 @@ Each item is its own reviewed change, and each gets a logic review.
   completeness question can't change its zero while the assumption stands, so it
   isn't asked. "Have you listed every child you claim?" can still change line 19
   and is still asked. *Planned:* step 4.
+- **Step 4, ordinary answers about people.** Every input was removed and reversed
+  on one-child, two-child and one-relative returns.
+  - A filer someone can claim lost the credit with no reason shown. *Fixed:* the
+    line names the answer that rules it out.
+  - Answering a question did not mark results that had assumed the answer as out
+    of date. *Fixed* for defaults about the return and about a person.
+    *Planned:* defaults about one Form 1099-K or 1098, which are not yet named by
+    statement.
+  - A child who fails a child tax credit test holds up the line, though what
+    follows is known: the $500 credit, or neither. *Planned:* one list of
+    children.
+  - A child can be dropped from one credit's list and stay on the other's.
+    *Planned:* one list of children.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
