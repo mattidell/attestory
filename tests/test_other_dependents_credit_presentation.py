@@ -201,7 +201,7 @@ class OtherDependentPresentationTests(unittest.TestCase):
             self.assertIn(sym, symbols)
         # The other-dependent child (demo-child-2) and the child under 17 are both in the walk.
         for child in ("demo-child-1", "demo-child-2"):
-            self.assertIn(f"tax.us.2025.ctc.child.counts|tax.us.2025.eic.child.relationship|child={child},tax-year=2025",
+            self.assertIn(f"tax.us.2025.ctc.child.counts|tax.us.2025.ctc.child.claimed-as-dependent|child={child},tax-year=2025",
                           symbols)
         for sym in _child_tests("demo-child-2"):
             self.assertIn(sym, symbols)

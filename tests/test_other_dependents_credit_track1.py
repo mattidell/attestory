@@ -37,6 +37,7 @@ from tests.test_child_tax_credit_track1 import (
     child_fid,
     passing_child as ctc_passing_child,
     value,
+    with_relationship,
     blocked_by,
 )
 from tests.test_refund_or_amount_owed_track1 import (
@@ -580,6 +581,12 @@ class ChildAndRelativeCases(unittest.TestCase):
         children = {"demo-child-1": odc_child_itin(**{C_TIN: "no"})}
         _, blocked = run_v56(build(wages=30000.0, children=children), "no-tin")
         _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
+
+    def test_child_who_fails_the_relationship_test_blocks(self) -> None:
+        acts = with_relationship(build(wages=30000.0, children=ONE_ODC), "no")
+        pubs, blocked = run_v56(acts, "rel-no")
+        _expect(blocked_by(blocked, "tax.us.2025.rule.odc-child.counts"))
+        self.assertNotIn(C_CNT, pubs)
 
     def test_married_or_disabled_or_multiple_support_relatives_are_outside(self) -> None:
         for label, over in (("married", {R_NM: "no"}), ("disabled-high-income", {R_GI: "no"}),

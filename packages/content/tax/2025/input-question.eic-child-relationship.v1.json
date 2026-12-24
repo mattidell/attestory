@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.eic.child.relationship",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.eic-child-relationship",
+  "question": "Is this child your son, daughter, stepchild, foster child, or a descendant of any of them (for example, your grandchild); or your brother, sister, half brother, half sister, stepbrother, stepsister, or a descendant of any of them (for example, your niece or nephew)? An adopted child counts as your own child. Answer yes if so. Answer no otherwise.",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

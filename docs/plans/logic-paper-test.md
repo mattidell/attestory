@@ -102,15 +102,21 @@ Security number has a restriction.
 ### Two defects this found
 
 Removing and reversing each input, question 7 of the logic review, turned up two
-wrong results on the same record. Neither depends on the new model.
+wrong results on the same record. Neither depended on the new model.
 
-1. **Relationship "no" still gives $2,200.** No child tax credit rule reads the
+1. **Relationship "no" still gave $2,200.** No child tax credit rule read the
    relationship answer. The credit needs a qualifying child under section
-   152(c) (26 USC 24(c)(1)), and that includes the relationship test.
-2. **Relationship missing gives $0 with no reason.** `rule.ctc-child.counts` runs
-   once for each child who has a relationship answer. A claimed child without
-   one is never counted, and line 19 publishes zero where it should wait or say
-   why.
+   152(c) (26 USC 24(c)(1)), and that includes the relationship test. *Fixed.*
+   The credit for other dependents had the same gap for a child, and is fixed
+   too.
+2. **Relationship missing gave $0 with no reason.** `rule.ctc-child.counts` ran
+   once for each child who had a relationship answer, so a claimed child without
+   one was never counted. *Fixed.* It now runs once for each child on the
+   credit's own list, and waits for the relationship answer.
+
+A third case is left for step 4. A child on the earned income credit's list with
+no "claimed" answer isn't on the child tax credit's list, so that credit is $0.
+Under the model a listed child is assumed to be claimed, which settles it.
 
 ## Social Security numbers
 
@@ -167,7 +173,7 @@ correction.
 
 Each item is its own reviewed change, and each gets a logic review.
 
-1. Fix the two child tax credit defects.
+1. Fix the two child tax credit defects. *Built.*
 2. Turn assumptions on by default, and drop completeness questions.
 3. Record an assumption as its own finding.
 4. Allow assumed facts about people. Add birth dates. Correct the Social

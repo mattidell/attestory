@@ -10,6 +10,7 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.ctc.child.claimed-met",
+    "tax.us.2025.eic.child.relationship-met",
     "tax.us.2025.ctc.child.joint-return-met",
     "tax.us.2025.ctc.child.ssn-met",
     "tax.us.2025.ctc.child.under-17-met",
@@ -28,6 +29,10 @@
       "left": {
         "op": "add",
         "args": [
+          {
+            "op": "ref",
+            "name": "tax.us.2025.eic.child.relationship-met"
+          },
           {
             "op": "ref",
             "name": "tax.us.2025.ctc.child.joint-return-met"
@@ -58,7 +63,7 @@
           }
         ]
       },
-      "right": 7
+      "right": 8
     },
     "then": {
       "op": "choose",
@@ -110,6 +115,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.ctc.child.claimed-met",
+      "tax.us.2025.eic.child.relationship-met",
       "tax.us.2025.ctc.child.joint-return-met",
       "tax.us.2025.ctc.child.ssn-met",
       "tax.us.2025.ctc.child.under-17-met",
@@ -120,9 +126,9 @@
     ]
   },
   "citations": [],
-  "notes": "Per child: every test is read first, so the explanation names each test. 0 when not claimed as a dependent or lost to tie-breaker; 1 when claimed and every test is met; a claimed child who fails any other credit test blocks as outside the class.",
+  "notes": "Per child on the credit's own list: every test is read first, so the explanation names each test. 0 when not claimed as a dependent or lost to tie-breaker; 1 when claimed and every test is met; a claimed child who fails any other credit test blocks as outside the class. The relationship test is the one the earned income credit reads: both credits take it from 26 USC 152(c).",
   "subject": {
-    "id": "tax.us.2025.eic.child.relationship",
+    "id": "tax.us.2025.ctc.child.claimed-as-dependent",
     "version": "v1"
   }
 }

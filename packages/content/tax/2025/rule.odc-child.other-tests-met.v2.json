@@ -9,6 +9,7 @@
   },
   "role": "computation",
   "requires": [
+    "tax.us.2025.eic.child.relationship",
     "tax.us.2025.eic.child.joint-return",
     "tax.us.2025.ctc.child.lived-with-you",
     "tax.us.2025.ctc.child.no-over-half-support",
@@ -25,6 +26,27 @@
       "left": {
         "op": "add",
         "args": [
+          {
+            "op": "choose",
+            "when": {
+              "op": "categorical_compare",
+              "cmp": "eq",
+              "left": {
+                "op": "ref",
+                "name": "tax.us.2025.eic.child.relationship"
+              },
+              "right": {
+                "op": "category_literal",
+                "fact_type": {
+                  "id": "tax.us.2025.eic.child.relationship",
+                  "version": "v1"
+                },
+                "value": "yes"
+              }
+            },
+            "then": 1,
+            "else": 0
+          },
           {
             "op": "choose",
             "when": {
@@ -125,7 +147,7 @@
           }
         ]
       },
-      "right": 5
+      "right": 6
     },
     "then": 1,
     "else": 0
@@ -141,7 +163,7 @@
       "version": "v1"
     }
   ],
-  "notes": "Per child on the other-dependent roster: the five shared credit tests (joint return, lived with you, no support, citizen or resident, clear of other claimants under tie-breaker). Counts 1 when all pass.",
+  "notes": "Per child on the other-dependent roster: the six shared credit tests (relationship, joint return, lived with you, no support, citizen or resident, clear of other claimants under tie-breaker). Counts 1 when all pass.",
   "subject": {
     "id": "tax.us.2025.odc.child.other-dependent-box",
     "version": "v1"

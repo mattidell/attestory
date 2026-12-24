@@ -41,7 +41,7 @@
           {
             "symbol": "tax.us.2025.ctc.child.counts",
             "subject": {
-              "id": "tax.us.2025.eic.child.relationship",
+              "id": "tax.us.2025.ctc.child.claimed-as-dependent",
               "version": "v1"
             }
           }
