@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.eic-spouse-valid-ssn",
-  "question": "Does your spouse's Social Security number allow your spouse to work in the United States? Answer yes if it was issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) and is not marked \"Not Valid for Employment\", or if it is marked \"Valid for Work Only With DHS Authorization\" and that authorization is still valid. Answer no if your spouse has only an individual taxpayer identification number (ITIN) or no number.",
+  "question": "Is your spouse's Social Security number valid for the earned income credit? Answer no if it was issued after the due date of your 2025 return (including extensions). Also answer no if the card says \"Not Valid for Employment\" and the number was issued only to get a federally funded benefit, such as Medicaid, unless your spouse became a U.S. citizen or permanent resident by that due date. In that case the number counts, and you can ask the Social Security Administration for a card without that wording. A number marked \"Valid for Work Only With DHS Authorization\" counts only while that authorization is valid. An ITIN or ATIN does not count. Answer yes otherwise.",
   "schema": "input-question.v1",
   "version": "v1"
 }

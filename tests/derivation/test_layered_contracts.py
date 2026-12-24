@@ -679,7 +679,7 @@ CORE_FACT_TYPES = _core_fact_types()
 @pytest.mark.parametrize(("fact_id", "reason"), [
     ("tax.us.2025.filing-status", "filing status"),
     ("tax.us.2025.taxpayer-over-65", "no ordinary answer"),
-    ("tax.us.2025.eic.taxpayer-valid-ssn", "no ordinary answer"),
+    ("tax.us.2025.eic.child.age", "no ordinary answer"),
     ("tax.us.2025.odc.dependent.over-half-support", "no ordinary answer"),
     ("tax.us.2025.f1099k.box4-federal-withholding", "numeric"),
     ("tax.us.2025.direct-ftc.election", "elective"),
@@ -692,6 +692,7 @@ def test_core_tier_one_facts_are_refused(fact_id: str, reason: str) -> None:
 @pytest.mark.parametrize("fact_id", [
     "tax.us.2025.income-exclusions.no-form-2555", "tax.us.2025.spouse-blind",
     "tax.us.2025.ctc.child.lived-with-you", "tax.us.2025.odc.dependent.relationship",
+    "tax.us.2025.eic.taxpayer-valid-ssn", "tax.us.2025.ctc.child.ssn-valid-for-work",
 ])
 def test_a_fact_with_an_ordinary_answer_is_not_refused(fact_id: str) -> None:
     assert passes_layered.standing_default_refusal(CORE_FACT_TYPES[fact_id]) is None

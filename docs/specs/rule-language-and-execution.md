@@ -271,8 +271,7 @@ default on:
 - a numeric fact;
 - `tax.us.2025.filing-status`;
 - a fact with no ordinary answer (`NO_ORDINARY_ANSWER_FACT_TYPES`): ages,
-  whether a relative earned too much or was supported, and for now Social
-  Security and taxpayer numbers;
+  and whether a relative earned too much or was supported;
 - any elective fact (`nature: elective`).
 
 Under `all` and `same`, a child that would be assumed is refused if

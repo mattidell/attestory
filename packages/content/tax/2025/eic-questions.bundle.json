@@ -209,14 +209,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Your spouse's social security number was issued by the Social Security Administration on or before the due date of your 2025 return, including extensions, and it is valid for the earned income credit. Answer no if the card says 'Not Valid for Employment' and the number was issued only so your spouse could apply for or receive a federally funded benefit. If the card says 'Valid for Work Only With DHS Authorization,' answer yes only while that authorization is still valid. Asked only on a joint return. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "Your spouse's social security number was issued by the Social Security Administration on or before the due date of your 2025 return, including extensions, and it is valid for the earned income credit. Answer no if the card says 'Not Valid for Employment' and the number was issued only so your spouse could apply for or receive a federally funded benefit. If the card says 'Valid for Work Only With DHS Authorization,' answer yes only while that authorization is still valid. Asked only on a joint return. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.taxpayer-valid-ssn",
@@ -234,14 +240,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "Your social security number was issued by the Social Security Administration on or before the due date of your 2025 return, including extensions, and it is valid for the earned income credit. Answer no if the card says 'Not Valid for Employment' and the number was issued only so you could apply for or receive a federally funded benefit. If the card says 'Valid for Work Only With DHS Authorization,' answer yes only while that authorization is still valid. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "Your social security number was issued by the Social Security Administration on or before the due date of your 2025 return, including extensions, and it is valid for the earned income credit. Answer no if the card says 'Not Valid for Employment' and the number was issued only so you could apply for or receive a federally funded benefit. If the card says 'Valid for Work Only With DHS Authorization,' answer yes only while that authorization is still valid. No means the credit is $0. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.lines28-31-scope.no-other-refundable-credits",

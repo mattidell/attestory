@@ -51,14 +51,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "This child has a social security number, individual taxpayer identification number, or adoption taxpayer identification number issued on or before the due date of your 2025 return, including extensions (Schedule 8812 instructions, Dependent required to have a TIN, i1040s8.txt:56-60 and 82-84). Asked for each child marked for the credit for other dependents: the identity rule, which runs per marked child, requires it, and its value reads it only where the child's SSN is no. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "This child has a social security number, individual taxpayer identification number, or adoption taxpayer identification number issued on or before the due date of your 2025 return, including extensions (Schedule 8812 instructions, Dependent required to have a TIN, i1040s8.txt:56-60 and 82-84). Asked for each child marked for the credit for other dependents: the identity rule, which runs per marked child, requires it, and its value reads it only where the child's SSN is no. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.odc.child-roster.source-closure",

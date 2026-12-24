@@ -79,7 +79,7 @@
       "version": "v1"
     }
   ],
-  "notes": "Per marked child: 1 with an SSN valid for employment, or else with an ITIN or ATIN by the due date; 0 otherwise. Runs only for marked children.",
+  "notes": "Per marked child: 1 with an SSN valid for the earned income credit, which is issued by the due date, or else with any SSN, ITIN or ATIN issued by then; 0 otherwise. Runs only for marked children.",
   "subject": {
     "id": "tax.us.2025.odc.child.other-dependent-box",
     "version": "v1"

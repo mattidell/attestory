@@ -8,7 +8,7 @@
       "schema": "fact-type.v1",
       "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
       "version": "v1",
-      "title": "Taxpayer assertion: the taxpayer has a social security number valid for employment, issued by the SSA before the due date of the 2025 return (including extensions) -- Schedule 1-A Part V, lines 36a/37 (Pub. L. 119-21 Sec. 70103, 26 USC 151(d)(5)(C)(iv)).",
+      "title": "Taxpayer assertion: the taxpayer has a social security number valid for employment, issued by the SSA before the due date of the 2025 return (including extensions) -- the child tax credit (26 USC 24(h)(7)) and Schedule 1-A Part V, lines 36a/37 (Pub. L. 119-21 Sec. 70103, 26 USC 151(d)(5)(C)(iv)).",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -27,13 +27,19 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
       }
     },
     {
       "schema": "fact-type.v1",
       "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
       "version": "v1",
-      "title": "Taxpayer assertion: the spouse has a social security number valid for employment, issued by the SSA before the due date of the 2025 return (including extensions) -- Schedule 1-A Part V, lines 36b/37 (Pub. L. 119-21 Sec. 70103, 26 USC 151(d)(5)(C)(iv)).",
+      "title": "Taxpayer assertion: the spouse has a social security number valid for employment, issued by the SSA before the due date of the 2025 return (including extensions) -- the child tax credit (26 USC 24(h)(7)) and Schedule 1-A Part V, lines 36b/37 (Pub. L. 119-21 Sec. 70103, 26 USC 151(d)(5)(C)(iv)).",
       "nature": "determinable",
       "identity_keys": [
         {
@@ -52,6 +58,12 @@
       },
       "supersession": {
         "policy": "free"
+      },
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
       }
     },
     {

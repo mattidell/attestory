@@ -153,14 +153,20 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "The child has a social security number issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) that is valid for the earned income credit. Yes means the child has a valid SSN. No means the child cannot be counted in figuring the credit with qualifying children. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "The child has a social security number issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) that is valid for the earned income credit. Yes means the child has a valid SSN. No means the child cannot be counted in figuring the credit with qualifying children. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",
           "no"
         ]
       },
-      "version": "v1"
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
     },
     {
       "id": "tax.us.2025.eic.child.another-may-claim",

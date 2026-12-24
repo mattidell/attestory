@@ -298,7 +298,7 @@ def test_single_with_child_credit_absorbed_line_16a_zero_skips_eic_unsupported()
     pin_ids = {pin["id"] for pin in finding_18a["pins"]}
     effective = next(pub.finding for pub in res.forward.publications if pub.finding["symbol"] == UNSUP_EFF)
     assert effective["id"] not in pin_ids
-    assert "demo.no-unsupported-situations" not in pin_ids
+    assert "demo.eic.no-unsupported-situations" not in pin_ids
     assert res.forward.blocked == []
 
 
@@ -345,7 +345,7 @@ def test_single_with_child_actc_reachable_reads_eic_unsupported_for_line_18a() -
         pub.finding for pub in res_answered.forward.publications if pub.finding["symbol"] == UNSUP_EFF
     )
     assert effective["id"] in {pin["id"] for pin in finding_18a["pins"]}
-    assert "demo.no-unsupported-situations" in {pin["id"] for pin in effective["pins"]}
+    assert "demo.eic.no-unsupported-situations" in {pin["id"] for pin in effective["pins"]}
     assert res_answered.forward.blocked == []
 
 
@@ -358,10 +358,8 @@ def test_joint_childless_return_keeps_spouse_rules_active_and_skips_eic_unsuppor
     )
     ctc_sp = _disp(res, CTC_SPOUSE_EFF)
     odc_sp = _disp(res, ODC_SPOUSE_EFF)
-    assert ctc_sp["disposition"] == "blocked"
-    assert CTC_SPOUSE_FACT in ctc_sp["missing"]
-    assert odc_sp["disposition"] == "blocked"
-    assert ODC_SPOUSE_FACT in odc_sp["missing"]
+    # Nothing is recorded about the spouse's number, so the ordinary answer stands in.
+    assert ctc_sp["disposition"] == odc_sp["disposition"] == "published"
     assert _disp(res, LINE_16A_RULE)["disposition"] == "blocked"
     pubs = _pubs(res)
     assert pubs[P + "ctc.spouse-gate"] == "1"

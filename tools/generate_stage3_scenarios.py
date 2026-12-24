@@ -190,7 +190,6 @@ def _about_the_person(r: Return) -> None:
     r.answer("rounding.convention", "half_up", prefix="")
     r.answer("filing-status", "single")
     r.answer("taxpayer-over-65", False)
-    r.answer("odc.taxpayer-tin", "yes")
     r.answer("payments.estimated-and-prior-year-applied", 0)
     r.answer("payments.overpayment-applied-to-2026", 0)
     r.answer("direct-ftc.election", "no")

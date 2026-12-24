@@ -25,27 +25,15 @@ from packages.derivation.validation.walkers import _corpus_key
 from packages.kernel import json_schema
 
 # A default stands in for the ordinary answer, so a fact without one never takes
-# it. Filing status depends on the person. Ages follow from birth dates, whether
-# a relative earns or is given enough is what the claim turns on, and the Social
-# Security and taxpayer numbers wait for their rules to be told apart
-# (docs/plans/logic-paper-test.md, step 4).
+# it. Filing status depends on the person. Ages follow from birth dates, and
+# whether a relative earns or is given enough is what the claim turns on.
 FILING_STATUS_FACT_TYPE = "tax.us.2025.filing-status"
 NO_ORDINARY_ANSWER_FACT_TYPES = frozenset({
     "tax.us.2025.ctc.child.under-17",
-    "tax.us.2025.ctc.spouse-ssn-or-itin",
     "tax.us.2025.eic.age-25-under-65",
     "tax.us.2025.eic.child.age",
-    "tax.us.2025.eic.child.ssn",
-    "tax.us.2025.eic.spouse-valid-ssn",
-    "tax.us.2025.eic.taxpayer-valid-ssn",
-    "tax.us.2025.odc.child.tin",
     "tax.us.2025.odc.dependent.gross-income-under-limit",
     "tax.us.2025.odc.dependent.over-half-support",
-    "tax.us.2025.odc.dependent.tin",
-    "tax.us.2025.odc.spouse-tin",
-    "tax.us.2025.odc.taxpayer-tin",
-    "tax.us.2025.senior-deduction.spouse-valid-ssn",
-    "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
     "tax.us.2025.spouse-over-65",
     "tax.us.2025.taxpayer-over-65",
 })
