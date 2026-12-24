@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.citation-name.eic.child.relationship",
-  "name": "Whether this child meets the earned income credit relationship test",
+  "name": "Whether this child meets the relationship test",
   "schema": "citation-name.v1",
   "version": "v1"
 }

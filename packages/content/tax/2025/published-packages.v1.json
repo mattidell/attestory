@@ -111,7 +111,7 @@
       "version": "v1"
     },
     {
-      "checksum": "4279c893a5d999aadd56855a5071885405f9b2527d2af83aea58260353586723",
+      "checksum": "1c62ec14964c53fd3eb66326432d2b7e326cc59af418104dae9d7c8b11878f0a",
       "id": "tax.us.2025.citation-name.eic.child.relationship",
       "version": "v1"
     },
@@ -2356,6 +2356,11 @@
       "version": "v1"
     },
     {
+      "checksum": "92e69122c8aa68a3d5da8be4d200e005166aa3e2950d1b565f6a72af3d668888",
+      "id": "tax.us.2025.input-question.eic-child-relationship",
+      "version": "v1"
+    },
+    {
       "checksum": "930a61322e30ebdc92790713f7d6b99c608c2d7760271a06b731562d026ee366",
       "id": "tax.us.2025.input-question.eic-child-residency",
       "version": "v1"
@@ -3366,7 +3371,7 @@
       "version": "v1"
     },
     {
-      "checksum": "d8aa5ba97c51f3b85a15bb433e888cf171354b3d04d1267bedf5aa8ee77312f2",
+      "checksum": "d7da3ca2c67942cf13f1ff359d5b0a3b2dba9d1ca1be06c29947b86fe091d5e0",
       "id": "tax.us.2025.rule.ctc-child-count",
       "version": "v1"
     },
@@ -3381,7 +3386,7 @@
       "version": "v1"
     },
     {
-      "checksum": "09df88bc019dace808e71dbf5ddc4aa690a7c2e2ee29153b576d35bf09ac93db",
+      "checksum": "2e4ab26255e5ac0ec3d7cdbc9afc1d459a9ea8daacd213bfc87845a4c2ed5b40",
       "id": "tax.us.2025.rule.ctc-child.counts",
       "version": "v2"
     },
@@ -5396,7 +5401,7 @@
       "version": "v1"
     },
     {
-      "checksum": "ccc2f35f48b45ce45b3c234cc11ffe65c7804e4d7f2fff14e143002d527245af",
+      "checksum": "daf7f497878a5ee8d50e3130b1b77b93af8b10383ee16aaebe48353913ca558d",
       "id": "tax.us.2025.rule.odc-child.other-tests-met",
       "version": "v2"
     },
@@ -6613,7 +6618,7 @@
   ],
   "packages": [
     {
-      "checksum": "eaa54adb85597df47e99a072a4afb8be76600968f3cc60aa720bc7f832337de3",
+      "checksum": "0b6e8f5f616f98b283ebe76095352d3a1b319533b29bcc0a924b1a35ee2a26b8",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

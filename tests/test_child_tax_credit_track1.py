@@ -12,6 +12,7 @@ the committed Schedule 8812 arithmetic, applied to the engine's own inputs.
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from decimal import Decimal
@@ -177,6 +178,29 @@ def build_acts(
         raw.append(_act(len(raw), "assertion", {"finding": _attested(
             "demo.ctc.closure", f"{CLOSURE}|family-horizon={horizon},tax-year={YEAR}", True)}))
     return raw
+
+
+def with_relationship(acts: list[dict[str, object]], answer: str | None, child: str = "demo-child-1") -> list[dict[str, object]]:
+    """``acts`` with one child's relationship answer changed or, for ``None``, that child off the
+    earned income list. The rest of that list keeps its chain of horizons."""
+    out: list[dict[str, object]] = []
+    renamed: dict[str, str] = {}
+    for act in acts:
+        payload = cast(dict[str, Any], json.loads(json.dumps(act["payload"])))
+        finding = payload.get("member", {}).get("finding", {})
+        if payload.get("successor"):
+            payload["successor"]["predecessor"] = renamed.get(payload["successor"]["predecessor"], payload["successor"]["predecessor"])
+        if finding.get("fact_id") == child_fid(REL, child):
+            if answer is None:
+                renamed[payload["successor"]["id"]] = payload["successor"]["predecessor"]
+                continue
+            finding["value"] = answer
+        closing = payload.get("finding", {})
+        for old, new in renamed.items():
+            if closing.get("fact_id", "").startswith(EIC_CLOSURE):
+                closing["fact_id"] = closing["fact_id"].replace(old, new)
+        out.append(_act(len(out), str(act["kind"]), payload))
+    return out
 
 
 def _with_taxable_interest(acts: list[dict[str, object]], amount: float) -> list[dict[str, object]]:
@@ -413,7 +437,7 @@ class ChildAndRosterCases(unittest.TestCase):
         self.assertEqual(int(value(pubs, LINE28)), 0)
 
     def test_each_missing_child_answer_blocks_with_the_fact_named(self) -> None:
-        rules = {U17: "under-17", RES: "lived-with-you", SUP: "no-support", CIT: "citizen", CLAIM: "claimed"}
+        rules = {U17: "under-17", RES: "lived-with-you", SUP: "no-support", CIT: "citizen"}
         for fid, short in rules.items():
             with self.subTest(fact=fid):
                 children = kids(1)
@@ -422,6 +446,26 @@ class ChildAndRosterCases(unittest.TestCase):
                 count_row = blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts")
                 count_row = _expect(count_row)
                 self.assertIn(f"tax.us.2025.ctc.child.{short}-met", count_row["missing"])
+
+
+    def test_a_child_who_fails_the_relationship_test_gets_no_credit(self) -> None:
+        pubs, blocked = run_current(with_relationship(build_acts(wages=62000.0, children=kids(1)), "no"), "rel-no")
+        self.assertEqual(_expect(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))["code"], "DEPENDENCY_INVALID")
+        self.assertNotIn(COUNT, pubs)
+        self.assertNotIn(LINE19, pubs)
+
+    def test_a_claimed_child_with_no_relationship_answer_waits_and_names_it(self) -> None:
+        """The credit's own list decides which children it reads, not the earned income list."""
+        pubs, blocked = run_current(with_relationship(build_acts(wages=62000.0, children=kids(1)), None), "rel-none")
+        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))
+        self.assertIn("tax.us.2025.eic.child.relationship-met", row["missing"])
+        self.assertNotIn(COUNT, pubs)
+        self.assertNotIn(LINE19, pubs)
+
+    def test_one_child_without_the_relationship_answer_holds_back_the_whole_count(self) -> None:
+        acts = with_relationship(build_acts(wages=62000.0, children=kids(2)), None, child="demo-child-2")
+        pubs, _ = run_current(acts, "rel-none-second")
+        self.assertNotIn(COUNT, pubs)
 
 
 class ReturnCases(unittest.TestCase):

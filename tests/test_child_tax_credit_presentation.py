@@ -158,7 +158,7 @@ def _child_walk_symbols(child: str) -> tuple[str, ...]:
         f"tax.us.2025.ctc.child.joint-return-met|tax.us.2025.eic.child.joint-return|{tail}",
         f"tax.us.2025.ctc.child.ssn-met|tax.us.2025.eic.child.ssn|{tail}",
         f"tax.us.2025.dtb.child.tie-breaker-clear|tax.us.2025.eic.child.relationship|{tail}",
-        f"tax.us.2025.ctc.child.counts|tax.us.2025.eic.child.relationship|{tail}",
+        f"tax.us.2025.ctc.child.counts|tax.us.2025.ctc.child.claimed-as-dependent|{tail}",
     )
 
 

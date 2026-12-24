@@ -1906,6 +1906,10 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.input-question.eic-child-relationship",
+      "version": "v1"
+    },
+    {
       "id": "tax.us.2025.input-question.eic-child-residency",
       "version": "v1"
     },
@@ -11170,9 +11174,15 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.eic-child-relationship",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "eaa54adb85597df47e99a072a4afb8be76600968f3cc60aa720bc7f832337de3",
+  "package_checksum": "0b6e8f5f616f98b283ebe76095352d3a1b319533b29bcc0a924b1a35ee2a26b8",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",
