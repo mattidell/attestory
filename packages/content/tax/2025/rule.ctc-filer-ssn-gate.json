@@ -46,12 +46,12 @@
         "cmp": "eq",
         "left": {
           "op": "ref",
-          "name": "tax.us.2025.eic.taxpayer-valid-ssn"
+          "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
         },
         "right": {
           "op": "category_literal",
           "fact_type": {
-            "id": "tax.us.2025.eic.taxpayer-valid-ssn",
+            "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
             "version": "v1"
           },
           "value": "yes"
@@ -102,7 +102,7 @@
                 "members": [
                   {
                     "op": "ref",
-                    "name": "tax.us.2025.eic.spouse-valid-ssn"
+                    "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
                   }
                 ]
               },
@@ -111,12 +111,12 @@
                 "cmp": "eq",
                 "left": {
                   "op": "ref",
-                  "name": "tax.us.2025.eic.spouse-valid-ssn"
+                  "name": "tax.us.2025.senior-deduction.spouse-valid-ssn"
                 },
                 "right": {
                   "op": "category_literal",
                   "fact_type": {
-                    "id": "tax.us.2025.eic.spouse-valid-ssn",
+                    "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
                     "version": "v1"
                   },
                   "value": "yes"
@@ -127,12 +127,18 @@
           "then": 1,
           "else": {
             "op": "block",
-            "code": "DEPENDENCY_INVALID"
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+            ]
           }
         },
         "else": {
           "op": "block",
-          "code": "DEPENDENCY_INVALID"
+          "code": "DEPENDENCY_INVALID",
+          "missing": [
+            "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
+          ]
         }
       }
     }
@@ -151,5 +157,5 @@
       "version": "v1"
     }
   ],
-  "notes": "The filer SSN test: the taxpayer's SSN valid for employment, or on a joint return the spouse's (asked only when the taxpayer's is no). Reads nothing when no child is counted."
+  "notes": "The filer SSN test: the taxpayer's SSN valid for employment, or on a joint return the spouse's (asked only when the taxpayer's is no). Reads nothing when no child is counted. The number must be valid for employment and issued before the due date (26 USC 24(h)(7)), the senior deduction's test. The earned income credit has its own. A number that rules the credit out blocks and is named."
 }

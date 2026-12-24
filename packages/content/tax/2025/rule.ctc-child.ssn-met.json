@@ -9,7 +9,7 @@
   },
   "role": "computation",
   "requires": [
-    "tax.us.2025.eic.child.ssn"
+    "tax.us.2025.ctc.child.ssn-valid-for-work"
   ],
   "pins": [],
   "when": true,
@@ -20,12 +20,12 @@
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.eic.child.ssn"
+        "name": "tax.us.2025.ctc.child.ssn-valid-for-work"
       },
       "right": {
         "op": "category_literal",
         "fact_type": {
-          "id": "tax.us.2025.eic.child.ssn",
+          "id": "tax.us.2025.ctc.child.ssn-valid-for-work",
           "version": "v1"
         },
         "value": "yes"
@@ -38,11 +38,11 @@
   "blocked": {
     "code": "DEPENDENCY_ABSENT",
     "missing": [
-      "tax.us.2025.eic.child.ssn"
+      "tax.us.2025.ctc.child.ssn-valid-for-work"
     ]
   },
   "citations": [],
-  "notes": "Per-child test: SSN valid for employment, issued by the due date (shared with the earned income credit). Counts 1 when yes, 0 otherwise.",
+  "notes": "Per-child test, 1 when yes and 0 otherwise. The number must be valid for employment and issued before the due date (26 USC 24(h)(7)), the senior deduction's test. The earned income credit has its own.",
   "subject": {
     "id": "tax.us.2025.ctc.child.claimed-as-dependent",
     "version": "v1"

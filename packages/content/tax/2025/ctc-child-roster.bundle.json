@@ -31,6 +31,42 @@
       "version": "v1"
     },
     {
+      "id": "tax.us.2025.ctc.child.ssn-valid-for-work",
+      "identity_keys": [
+        {
+          "kind": "entity",
+          "name": "child",
+          "entity_kind": "tax.us.eic-child"
+        },
+        {
+          "kind": "literal",
+          "name": "tax-year",
+          "values": [
+            "2025"
+          ]
+        }
+      ],
+      "nature": "determinable",
+      "schema": "fact-type.v1",
+      "supersession": {
+        "policy": "free"
+      },
+      "title": "The child has a social security number valid for employment, issued by the SSA before the due date of the 2025 return (including extensions), for the child tax credit (26 USC 24(h)(7)). Yes means the child meets the test. No means the child does not. A number issued on the due date, or for a reason other than work or only a federal benefit, can meet the earned income credit test and not this one.",
+      "value_schema": {
+        "enum": [
+          "yes",
+          "no"
+        ]
+      },
+      "version": "v1",
+      "optional_default": {
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-yes",
+          "version": "v1"
+        }
+      }
+    },
+    {
       "id": "tax.us.2025.ctc.child.lived-with-you",
       "identity_keys": [
         {

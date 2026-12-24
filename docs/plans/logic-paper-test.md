@@ -137,20 +137,15 @@ was issued late:
 | Issued after the due date | No | No |
 | Card says "Not Valid for Employment", issued only for a federal benefit | No | No |
 | The same card, issued for another reason | No | Yes |
+| Either card, issued in time, and the person became a citizen or permanent resident by the due date | Yes, if before it (provisional) | Yes |
 
-Today there are two sets of answers. The senior deduction has its own, with the
-right date test. The child tax credit reads the earned income credit's, and that
-causes trouble in two rows:
+Before step 4 the child tax credit read the earned income credit's answers, so
+it accepted a number issued on the due date, and a child's "Not Valid for
+Employment" card issued for a reason other than a federal benefit. The earned
+income credit's questions about the filer and spouse refused every such card.
+Each credit now reads its own test, and the questions match the law.
 
-- **Issued on the due date.** The questions count the number as valid. That is
-  right for the earned income credit and wrong for the child tax credit.
-- **The same card, issued for another reason.** The filer's and spouse's
-  questions count every "Not Valid for Employment" card as not valid, which is
-  wrong for the earned income credit. The child's question excludes the card only
-  when the number was issued for a federal benefit. That is right for the earned
-  income credit and wrong for the child tax credit.
-
-The product should hold these distinctions and ask about them only after a
+The product holds these distinctions and asks about them only after a
 correction.
 
 ## What the model changes
@@ -186,8 +181,14 @@ Each item is its own reviewed change, and each gets a logic review.
      lists of children and relatives are assumed complete too. Whether a relative
      earned too much or was supported is still asked, because that is what the
      claim turns on (provisional).
-   - Social Security numbers: one strict fact for the child tax credit and the
-     senior deduction, linked to the earned income credit's, all assumed.
+   - *Social Security numbers. Built.* The child tax credit and the senior
+     deduction share one strict test, and the earned income credit has its own
+     looser one. All are assumed. "No" to the looser test means no to the strict
+     one. "No" to the strict test leaves the looser one open, so it is asked.
+     Left open: someone can record yes to the strict test and no to the looser
+     one, which can't both be true. The product never asks for that pair, and
+     doesn't yet refuse it. The two questions about a spouse's SSN or ITIN are the
+     same fact and still have to be merged.
    - Birth dates in place of the age questions.
    - One list of children in place of three. Which credit a child counts for then
      follows, so a child who fails a child tax credit test moves to the $500 credit
@@ -214,6 +215,19 @@ Each item is its own reviewed change, and each gets a logic review.
     children.
   - A child can be dropped from one credit's list and stay on the other's.
     *Planned:* one list of children.
+- **Step 4, Social Security numbers.**
+  - Yes to the strict test settles the looser one, but only while assumptions are
+    on. With them off, the looser one is still asked. *Planned* with refusing a
+    yes to the strict test beside a no to the looser one: both come from linking
+    the two answers as a layered rule.
+  - After a no that rules the credit out, line 19 shows the question again and
+    doesn't say that the answer is the reason. *Planned:* step 5.
+  - A card says "Not Valid for Employment", and the person became a citizen or
+    permanent resident without updating it. For the earned income credit the
+    number counts if that happened by the due date (Publication 596,
+    Rule 2). For the child tax credit and the senior deduction the IRS says only to
+    ask for a new card. The questions count it there too, if it happened before the
+    due date (provisional).
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

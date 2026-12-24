@@ -58,7 +58,7 @@
       "members": [
        {
         "op": "ref",
-        "name": "tax.us.2025.eic.taxpayer-valid-ssn"
+        "name": "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
        },
        {
         "op": "ref",

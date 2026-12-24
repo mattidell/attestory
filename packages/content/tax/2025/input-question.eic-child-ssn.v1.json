@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.eic-child-ssn",
-  "question": "Does this child have a social security number (SSN) issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) that is valid for employment? Answer yes if so. A number with \"Not Valid for Employment\" printed on the card, issued solely to apply for or receive a federally funded benefit, does not count; a number with \"Valid for Work Only With DHS Authorization\" counts only while that authorization is still valid. Answer no if the child had no such number by that date; an ITIN or ATIN is not an SSN.",
+  "question": "Is this child's Social Security number valid for the earned income credit? Answer no if it was issued after the due date of your 2025 return (including extensions). Also answer no if the card says \"Not Valid for Employment\" and the number was issued only to get a federally funded benefit, such as Medicaid, unless the child became a U.S. citizen or permanent resident by that due date. In that case the number counts, and you can ask the Social Security Administration for a card without that wording. A number marked \"Valid for Work Only With DHS Authorization\" counts only while that authorization is valid. An ITIN or ATIN does not count. Answer yes otherwise.",
   "schema": "input-question.v1",
   "version": "v1"
 }

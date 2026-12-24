@@ -77,6 +77,7 @@ L12 = "tax.us.2025.ctc.sch8812.line-12"
 REL = "tax.us.2025.eic.child.relationship"
 JOINT = "tax.us.2025.eic.child.joint-return"
 SSN = "tax.us.2025.eic.child.ssn"
+WORK = "tax.us.2025.ctc.child.ssn-valid-for-work"
 OTHER = "tax.us.2025.eic.child.another-may-claim"
 # Credit-only per-child answers.
 U17 = "tax.us.2025.ctc.child.under-17"
@@ -84,10 +85,14 @@ RES = "tax.us.2025.ctc.child.lived-with-you"
 SUP = "tax.us.2025.ctc.child.no-over-half-support"
 CIT = "tax.us.2025.ctc.child.citizen-or-resident"
 CLAIM = "tax.us.2025.ctc.child.claimed-as-dependent"
-CHILD_TYPES = (REL, JOINT, SSN, OTHER, U17, RES, SUP, CIT, CLAIM)
+CHILD_TYPES = (REL, JOINT, SSN, WORK, OTHER, U17, RES, SUP, CIT, CLAIM)
 
 # Filer and return answers.
 TP_SSN = "tax.us.2025.eic.taxpayer-valid-ssn"
+# The child tax credit's own number test. A scenario that does not set it means the same
+# answer as the earned income credit's.
+WORK_ANSWERS = {TP_SSN: "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+                EIC_SP_SSN: "tax.us.2025.senior-deduction.spouse-valid-ssn"}
 NRA = "tax.us.2025.eic.not-nonresident-alien"
 NOT_DEP = "tax.us.2025.eic.not-claimable-as-dependent"
 UNSUP = "tax.us.2025.eic.no-unsupported-situations"
@@ -142,11 +147,14 @@ def build_acts(
         answers[SPOUSE] = "yes"
     if return_answers:
         answers.update(return_answers)
+    answers.setdefault(WORK_ANSWERS[TP_SSN], answers.get(TP_SSN))
+    if filing_status == "married_filing_jointly" and eic_roster:
+        answers.setdefault(WORK_ANSWERS[EIC_SP_SSN], eic_spouse_ssn)
     for fid, val in answers.items():
         if val is None:
             continue
         raw.append(_act(len(raw), "assertion", {"finding": _attested(
-            f"demo.{fid.split('.')[-1]}", f"{fid}|tax-year={YEAR}", val)}))
+            f"demo.{fid.removeprefix('tax.us.2025.')}", f"{fid}|tax-year={YEAR}", val)}))
 
     scope_key = {"tax-year": YEAR, "subject": "demo.primary"}
     kids = dict(children or {})
@@ -158,7 +166,8 @@ def build_acts(
     raw.append(_act(len(raw), "horizon-genesis", {
         "family": {"id": FAMILY, "version": "v1"}, "scope": scope_key, "horizon_id": "demo.ctc.h0"}))
     horizon = "demo.ctc.h0"
-    for idx, (child, c_answers) in enumerate(kids.items()):
+    for idx, (child, given) in enumerate(kids.items()):
+        c_answers = {WORK: given[SSN], **given} if given.get(SSN) is not None else given
         successor = f"demo.ctc.h{idx + 1}"
         if c_answers.get(CLAIM) is not None:
             raw.append(_act(len(raw), "member-transition", {
@@ -329,7 +338,7 @@ def run_current(
     acts = with_tie_breaker(acts)
     asserted = {str(cast(dict[str, Any], act["payload"])["finding"]["fact_id"]).split("|", 1)[0]
                 for act in acts if act.get("kind") == "assertion"}
-    withhold = tuple(fid for fid in (*FILER_ANSWERS, SPOUSE, *also_withhold) if fid not in asserted)
+    withhold = tuple(fid for fid in (*FILER_ANSWERS, *WORK_ANSWERS.values(), SPOUSE, *also_withhold) if fid not in asserted)
     finished = _finish(acts, note=run_id, withhold=withhold)
     return _run_surface(finished, core_v1.SURFACE, run_id)
 
@@ -582,7 +591,7 @@ class FilerGateSsnAndDependent(unittest.TestCase):
         _, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),
                                         return_answers={TP_SSN_KEY: "no"}, eic_spouse_ssn=None), "joint-sp-missing")
         row = _expect(blocked_by(blocked, SSN_GATE))
-        self.assertIn(EIC_SP_SSN, row["missing"])
+        self.assertIn(WORK_ANSWERS[EIC_SP_SSN], row["missing"])
 
     def test_joint_taxpayer_ssn_valid_needs_no_eic_spouse_answer(self) -> None:
         pubs, blocked = run_current(build_acts(wages=75000.0, filing_status="married_filing_jointly", children=kids_two(),

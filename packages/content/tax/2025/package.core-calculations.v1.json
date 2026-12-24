@@ -2568,6 +2568,34 @@
     {
       "id": "tax.us.2025.citation-name.income-exclusions.no-excluded-puerto-rico-income",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.senior-deduction-taxpayer-valid-ssn",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.senior-deduction-spouse-valid-ssn",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-child-ssn-valid-for-work",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.ctc.child.ssn-valid-for-work",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.odc-taxpayer-tin",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.odc-spouse-tin",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
+      "version": "v1"
     }
   ],
   "id": "tax.us.2025.package.core-calculations",
@@ -3392,6 +3420,146 @@
       "mode": "optional_default",
       "symbol": "tax.us.2025.eic.not-qualifying-child-of-another",
       "posture_scope": "about-you"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.taxpayer-valid-ssn",
+            "value": "no"
+          }
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.spouse-valid-ssn",
+            "value": "no"
+          }
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.taxpayer-valid-ssn",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.eic.taxpayer-valid-ssn",
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.spouse-valid-ssn",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.eic.spouse-valid-ssn",
+      "mode": "optional_default",
+      "posture_scope": "about-you",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.senior-deduction.spouse-valid-ssn",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.child.ssn-valid-for-work",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.ctc.child.ssn-valid-for-work",
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.child.ssn",
+            "value": "no"
+          }
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.eic.child.ssn",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.eic.child.ssn",
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.ctc.child.ssn-valid-for-work",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.odc.child.tin",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.odc.child.tin",
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.child.ssn",
+            "value": "no"
+          }
+        ]
+      }
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.odc.dependent.tin",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.odc.dependent.tin",
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents"
     }
   ],
   "members": [
@@ -11350,9 +11518,63 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.senior-deduction-taxpayer-valid-ssn",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.senior-deduction-spouse-valid-ssn",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-child-ssn-valid-for-work",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.citation-name.ctc.child.ssn-valid-for-work",
+      "role": "citation-name",
+      "schema": "citation-name.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.taxpayer-valid-ssn-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.eic.spouse-valid-ssn-current-no",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.odc-taxpayer-tin",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.odc-spouse-tin",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-spouse-ssn-or-itin",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "797dd468e8bffb2d4be0b4e9ed688e198a97a2b380c99a69c2f4f412133f28cd",
+  "package_checksum": "041e44b2a5a80943fc70f415455b891ca9853028341d979fc5d34d9677632066",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

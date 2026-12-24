@@ -41,7 +41,7 @@
       "supersession": {
         "policy": "free"
       },
-      "title": "On this joint return, your spouse has a social security number, or an individual taxpayer identification number, issued on or before the due date of your 2025 return (including extensions). Asked only on a joint return with at least one counted child. No blocks. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
+      "title": "On this joint return, your spouse has a social security number, or an individual taxpayer identification number, issued on or before the due date of your 2025 return (including extensions). Asked only on a joint return with at least one counted child. No blocks. Contributed categorical assertion, domain {yes, no}, an ordinary default, presence-before-value, free supersession.",
       "value_schema": {
         "enum": [
           "yes",

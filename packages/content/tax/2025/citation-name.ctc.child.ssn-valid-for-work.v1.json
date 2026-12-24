@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.ctc.child.ssn-valid-for-work",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.citation-name.ctc.child.ssn-valid-for-work",
+  "name": "Whether this child's Social Security number is valid for employment",
+  "schema": "citation-name.v1",
+  "version": "v1"
+}

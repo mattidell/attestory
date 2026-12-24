@@ -85,7 +85,7 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('income-exclusions.no-excluded-puerto-rico-income', 'abs', 'f1098e')]),
     ('EXC2', 'Were excluded Puerto Rico income and amounts on Form 4563 line 15 both absent for you and, if filing jointly, your spouse in 2025?',
      [('ctc.no-puerto-rico-or-4563-exclusion', 'pos', 'base')]),
-    ('EIC1', 'Does your Social Security number allow you to work in the United States? Answer yes if it was issued by the Social Security Administration on or before the due date of your 2025 return (including extensions) and is not marked "Not Valid for Employment", or if it is marked "Valid for Work Only With DHS Authorization" and that authorization is still valid.',
+    ('EIC1', 'Is your Social Security number valid for the earned income credit? Answer no if it was issued after the due date of your 2025 return (including extensions). Also answer no if the card says "Not Valid for Employment" and the number was issued only to get a federally funded benefit, such as Medicaid, unless you became a U.S. citizen or permanent resident by that due date. In that case the number counts, and you can ask the Social Security Administration for a card without that wording. A number marked "Valid for Work Only With DHS Authorization" counts only while that authorization is valid. An ITIN or ATIN does not count. Answer yes otherwise.',
      [('eic.taxpayer-valid-ssn', 'pos', 'part-ii-b')]),
     ('EIC2', 'Were you, or was your spouse, a nonresident alien for any part of 2025 (do not count a nonresident or dual-status alien spouse you chose to treat as a U.S. resident for the whole year)?',
      [('eic.not-nonresident-alien', 'abs', 'part-ii-b')]),

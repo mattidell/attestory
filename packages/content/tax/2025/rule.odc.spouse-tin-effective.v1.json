@@ -16,7 +16,7 @@
         "symbol": "tax.us.2025.eic.spouse-valid-ssn-current-yes"
       },
       {
-        "description": "Your senior deduction answer says your spouse has a valid Social Security number.",
+        "description": "Your answer about work says your spouse has a valid Social Security number.",
         "fails": [],
         "qualifies": [
           1
@@ -46,19 +46,40 @@
       "qualifies": [
         "yes"
       ]
+    },
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "about-you",
+      "value": "yes"
     }
   },
-  "notes": "Joint returns only. Without a direct answer or a positive proof, ask. This is an identity attribute, so it has no standing default.",
+  "notes": "Joint returns only. The recorded answer, a proof from another answer, or the ordinary default. When the Social Security number is recorded as not valid for the earned income credit, the default is withheld and the question is asked, because an ITIN may still count.",
   "pins": [
     {
       "id": "filing_status",
       "role": "choice",
       "version": "v1"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.eic.spouse-valid-ssn-current-no",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.odc.spouse-tin",
+      "version": "v1",
+      "origin": "assertion"
     }
   ],
   "publishes": "tax.us.2025.odc.spouse-tin-effective",
   "requires": [
-    "filing_status"
+    "filing_status",
+    "tax.us.2025.eic.spouse-valid-ssn-current-no"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -69,19 +90,70 @@
   },
   "version": "v1",
   "when": {
-    "cmp": "eq",
-    "left": {
-      "name": "filing_status",
-      "op": "ref"
-    },
-    "op": "categorical_compare",
-    "right": {
-      "fact_type": {
-        "id": "tax.us.2025.filing-status",
-        "version": "v1"
+    "op": "all",
+    "args": [
+      {
+        "cmp": "eq",
+        "left": {
+          "name": "filing_status",
+          "op": "ref"
+        },
+        "op": "categorical_compare",
+        "right": {
+          "fact_type": {
+            "id": "tax.us.2025.filing-status",
+            "version": "v1"
+          },
+          "op": "category_literal",
+          "value": "married_filing_jointly"
+        }
       },
-      "op": "category_literal",
-      "value": "married_filing_jointly"
-    }
+      {
+        "op": "any",
+        "args": [
+          {
+            "op": "compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.eic.spouse-valid-ssn-current-no"
+            },
+            "right": 0
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.odc.spouse-tin"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.odc.spouse-tin",
+                "version": "v1"
+              },
+              "value": "yes"
+            }
+          },
+          {
+            "op": "categorical_compare",
+            "cmp": "eq",
+            "left": {
+              "op": "ref",
+              "name": "tax.us.2025.odc.spouse-tin"
+            },
+            "right": {
+              "op": "category_literal",
+              "fact_type": {
+                "id": "tax.us.2025.odc.spouse-tin",
+                "version": "v1"
+              },
+              "value": "no"
+            }
+          }
+        ]
+      }
+    ]
   }
 }

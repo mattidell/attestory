@@ -295,7 +295,7 @@ Core v117 replaces the blocked sentences that v116 still stored in the words the
 
 > Form 1040 line 34 has no value yet. It is waiting for line 33 and line 24.
 
-> Schedule 8812 line 14 has no value yet. It is waiting for lines 12 and 13, for your filing status, for whether you can claim the child tax credit and the credit for other dependents, and for whether you have a Social Security number valid for employment, issued before the due date of your 2025 return (including extensions). On a joint return, if you do not have that number, it is waiting for whether your spouse's Social Security number allows your spouse to work (an ITIN does not). If you do have that number, it is waiting for whether, on a joint return, your spouse has a social security number, or an individual taxpayer identification number, issued on or before the due date of your 2025 return (including extensions).
+> Schedule 8812 line 14 has no value yet. It is waiting for lines 12 and 13, for your filing status, for whether you can claim the child tax credit and the credit for other dependents, and for whether you have a Social Security number valid for employment, issued before the due date of your 2025 return (including extensions). On a joint return, if you do not have that number, it is waiting for whether your spouse has one that passes the same test (an ITIN does not). If you do have that number, it is waiting for whether, on a joint return, your spouse has a social security number, or an individual taxpayer identification number, issued on or before the due date of your 2025 return (including extensions).
 
 > Schedule 8812 line 17 has no value yet. It is waiting for lines 16a and 16b.
 
