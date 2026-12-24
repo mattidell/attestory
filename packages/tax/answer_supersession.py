@@ -10,8 +10,10 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
+from uuid import uuid4
 
 from packages.derivation.supersession import AdoptedPackage, preview_supersession, retraction_act
+from packages.kernel import json_schema
 from packages.kernel.act_log import ActLog, ActLogError
 from packages.kernel.facts import fact_id_for
 from packages.kernel.findings import apply_act, companion_registry_in_force, project
@@ -100,7 +102,8 @@ def question_previews(
 ) -> dict[Any, dict[str, Any]]:
     """``previews_by_answer`` for a question whose answers its fact type lists.
 
-    An amount or a date has no list, so only its save can say what it replaces.
+    An amount or a date has no list, so only its save can say what it
+    replaces, and asking here is refused.
     """
     declared = [
         row for member in adopted.members
@@ -109,13 +112,16 @@ def question_previews(
     if not declared:
         raise ValueError(f"the adopted package declares no fact type {fact_type!r}")
     schema = declared[-1]["value_schema"]
-    offered = [True, False] if schema.get("type") == "boolean" else (
-        schema.get("enum") or [row["const"] for row in schema.get("oneOf", ()) if "const" in row])
+    listed = schema.get("enum") or [row["const"] for row in schema.get("oneOf", ()) if "const" in row] or [True, False]
+    validator = json_schema.Validator(schema)
+    offered = [value for value in listed if validator.is_valid(value)]
+    if not offered:
+        raise ValueError(f"{fact_type!r} does not list its answers")
     revision = log.read().revision
 
     def save(value: Any, step: SupersessionStep) -> object:
         return _record_answers(
-            log, adopted, [Answer(fact_type, keys, value)], submission_id="supersession.trial",
+            log, adopted, [Answer(fact_type, keys, value)], submission_id=f"supersession.trial.{uuid4().hex}",
             actor=actor, at=at, expected_revision=revision, step=step)
 
     return previews_by_answer(adopted, offered, save)

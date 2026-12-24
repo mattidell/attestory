@@ -332,9 +332,12 @@ def test_a_question_says_which_answers_would_replace_an_earlier_one(tmp_path: Pa
         }
 
     assert replaced("home-is-collateral") == {}
-    _claim(log, adopted, "all", "demo.live.claim")
+    _claim(log, adopted, "all", "supersession.trial")
     assert replaced("home-is-collateral") == {"no": [(CLAIM, "all")]}
     assert replaced("this-is-the-original-loan") == {}
+
+    with pytest.raises(ValueError, match="does not list its answers"):
+        replaced("box2-outstanding-principal")
 
     # The question for the whole statement names the specific answer it would replace.
     _claim(log, adopted, "none", "demo.live.claim.2")

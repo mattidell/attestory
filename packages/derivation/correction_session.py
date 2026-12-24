@@ -26,6 +26,7 @@ import json
 import mimetypes
 import shutil
 import subprocess
+import warnings
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
 from hmac import compare_digest
@@ -1182,7 +1183,7 @@ class CorrectionRuntime:
                 "forms_using_this_answer_now": forms_using_now,
                 "replaces": self._replacements(
                     contents.acts, state, review, borrowing_ref=borrowing_ref,
-                    finding_id=target_finding_id, current_response=current_response),
+                    finding_id=target_finding_id),
                 "disclaimer": "The effect on your return is known only after this "
                                "correction is recalculated.",
             }
@@ -1195,17 +1196,20 @@ class CorrectionRuntime:
 
     def _replacements(
         self, acts: Sequence[dict[str, Any]], state: Any, review: dict[str, Any], *,
-        borrowing_ref: str, finding_id: str, current_response: Any,
+        borrowing_ref: str, finding_id: str,
     ) -> list[dict[str, Any]] | None:
-        """What each other answer would replace, or None when that is not known.
+        """What each offered answer would replace, or None when that is not known.
 
         A notice only: ``confirm`` runs its own guard whatever this says.
         """
+        trial = token_urlsafe(16)
+
         def save(response: str, step: SupersessionStep) -> object:
             return correct_borrowing_answer_review(
                 self._log, self.registry, review, finding_id=finding_id, borrowing_ref=borrowing_ref,
                 question=LOAN_COST_QUESTION, response=response, actor=self._scope_user, at=_now(),
-                submission_id="demo.correction.trial", evidence_id="demo.evidence.correction.trial",
+                submission_id=f"demo.correction.trial.{trial}",
+                evidence_id=f"demo.evidence.correction.trial.{trial}",
                 supersede=step)
 
         try:
@@ -1213,8 +1217,11 @@ class CorrectionRuntime:
             if adopted is None:
                 return []
             previews = previews_by_answer(
-                adopted, sorted(_ALLOWED_RESPONSES - {current_response}), save)
-        except Exception:
+                adopted, sorted(_ALLOWED_RESPONSES), save)
+        except Exception as exc:
+            # The question is still worth asking without its notice. Only the
+            # failure's type is named: its text can quote the record.
+            warnings.warn(f"replacement notice unavailable: {type(exc).__name__}", RuntimeWarning, stacklevel=2)
             return None
         return [
             {"answer": response, "earlier_answers": _earlier_answers(preview, state),

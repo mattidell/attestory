@@ -7,6 +7,7 @@ here is published or held in the workspace.
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -61,11 +62,16 @@ class _Runs:
     def __init__(self, adopted: AdoptedPackage) -> None:
         self.adopted = adopted
         schemas = adopted.schemas
-        install_domain_companion_presence(schemas.registry)
-        install_domain_companion_equalities(schemas.registry)
-        install_domain_declaration_signal_contradictions(schemas.registry)
+        # A preview is a question, so the caller's registry keeps its own rules.
+        registry = copy.copy(schemas.registry)
+        for name, rules in vars(registry).items():
+            if not name.startswith("_") and isinstance(rules, (dict, list, set)):
+                setattr(registry, name, copy.copy(rules))
+        install_domain_companion_presence(registry)
+        install_domain_companion_equalities(registry)
+        install_domain_declaration_signal_contradictions(registry)
         self.registry = companion_registry_for_package(
-            schemas.registry, (str(adopted.package["id"]), str(adopted.package["version"])),
+            registry, (str(adopted.package["id"]), str(adopted.package["version"])),
         )
         self.material = compile_run_material(
             adopted.members, adopted.package.get("input_bindings") or [],
