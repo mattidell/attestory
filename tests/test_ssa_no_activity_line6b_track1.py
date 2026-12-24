@@ -37,6 +37,7 @@ from tests.test_ssa1099_benefits_line6_track2 import (
     SCOPE_KEY,
     SCOPE_TOKENS,
     _renumber,
+    _scope_answer,
     _scope_pin,
     _ssa_acts,
 )
@@ -96,8 +97,7 @@ def _load(name: str) -> dict[str, Any]:
 
 
 def _scope_fact_type(token: str) -> str:
-    name = f"tax.us.2025.ss-benefits-scope.{token}"
-    return SUCCESSORS.get(name, name)
+    return _scope_answer(token)
 
 
 def _conditional_names(node: dict[str, Any]) -> list[str]:
@@ -148,9 +148,7 @@ def build_acts(
     if "no-form-2555" in drop_tokens:
         drop_ids.add("tax.us.2025.eic.no-unsupported-situations")
     if "no-form-4563" in drop_tokens:
-        drop_ids.update(("tax.us.2025.sli-scope.no-form-4563", "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"))
-        if "no-puerto-rico-or-samoa-income" not in drop_tokens:
-            drop_ids.add("tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income")
+        drop_ids.add("tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion")
     if drop_ids:
         acts = [a for a in acts if not _asserts_fact_type(cast(dict[str, Any], a), drop_ids)]
     for act in extra or []:

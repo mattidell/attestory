@@ -8,15 +8,27 @@
   "layered": {
     "children": [
       {
-        "description": "Your Social Security benefits answer establishes this.",
-        "fails": [],
+        "symbol": "tax.us.2025.ctc.puerto-rico-income-excluded",
         "qualifies": [
-          1
+          false
         ],
-        "symbol": "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income-current-yes"
+        "fails": [
+          true
+        ],
+        "description": "Whether you excluded income from sources within Puerto Rico."
+      },
+      {
+        "symbol": "tax.us.2025.ctc.form-4563-filed",
+        "qualifies": [
+          false
+        ],
+        "fails": [
+          true
+        ],
+        "description": "Whether Form 4563 is filed."
       }
     ],
-    "combine": "any_proves",
+    "combine": "all",
     "left_with_person": [
       "Tell us if you excluded income from Puerto Rico or have an amount on Form 4563 line 15."
     ],
@@ -42,19 +54,10 @@
       "value": "yes"
     }
   },
-  "notes": "The recorded answer, a proof from another topic, or the ordinary default that there is no amount. Inapplicable when another recorded answer points the other way; the Schedule 8812 line then reads only the recorded answer.",
-  "pins": [
-    {
-      "id": "tax.us.2025.ctc.puerto-rico-or-4563-indicated",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    }
-  ],
+  "notes": "The recorded answer, what the Puerto Rico and Form 4563 answers settle, or the ordinary default that there is no amount.",
+  "pins": [],
   "publishes": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective",
-  "requires": [
-    "tax.us.2025.ctc.puerto-rico-or-4563-indicated"
-  ],
+  "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
   "scope": {
@@ -63,13 +66,5 @@
     "tax_year": 2025
   },
   "version": "v1",
-  "when": {
-    "cmp": "eq",
-    "left": {
-      "name": "tax.us.2025.ctc.puerto-rico-or-4563-indicated",
-      "op": "ref"
-    },
-    "op": "compare",
-    "right": 0
-  }
+  "when": true
 }

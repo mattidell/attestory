@@ -1,0 +1,10 @@
+{
+  "schema": "citation-name.v1",
+  "id": "tax.us.2025.citation-name.income-exclusions.no-form-2555",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.income-exclusions.no-form-2555",
+    "version": "v1"
+  },
+  "name": "Whether you filed no Form 2555 (foreign earned income)"
+}

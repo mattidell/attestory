@@ -48,17 +48,14 @@ from tools.reference_outputs import RUN_SCOPE
 pytestmark = pytest.mark.live
 
 P = "tax.us.2025."
-SLI_2555 = P + "sli-scope.no-form-2555"
-SLI_4563 = P + "sli-scope.no-form-4563"
-SLI_PUERTO_RICO = P + "sli-scope.no-puerto-rico-or-samoa-income"
+FORM_2555 = P + "income-exclusions.no-form-2555"
+FORM_4563 = P + "income-exclusions.no-form-4563"
+PUERTO_RICO = P + "income-exclusions.no-excluded-puerto-rico-income"
 SLI_CLAIMED = P + "sli-scope.not-claimed-as-dependent"
 LINE12A = P + "standard-deduction.can-be-claimed-as-dependent"
-SS_2555 = P + "ss-benefits-scope.no-form-2555"
-SS_4563 = P + "ss-benefits-scope.no-form-4563"
-SS_PUERTO_RICO = P + "ss-benefits-scope.no-puerto-rico-or-samoa-income"
 CTC_EXCLUSION = P + "ctc.no-puerto-rico-or-4563-exclusion"
 EIC_UNSUPPORTED = P + "eic.no-unsupported-situations"
-ODC_2555 = P + "odc.no-form-2555"
+AMOUNTS_2555 = P + "ctc.sch8812.no-form-2555-line45-or-line50-amount"
 LINE15 = P + "schedule1-adjustments-scope.no-line15-deductible-se"
 SCHEDULE2_PART_II = P + "schedule2-partii-scope.no-line21-additional-taxes"
 SCH8812_MAGI = (P + "rule.ctc-sch8812-line-2d", P + "rule.ctc-sch8812-line-3")
@@ -243,119 +240,109 @@ def _disposition(saved: dict[str, Any], rule_id: str) -> dict[str, Any]:
     return dict(rows[0])
 
 
-def test_grouped_sli_question_keeps_both_unanswered_members() -> None:
-    saved = _run("sli.grouped", list(_all_template()), {
-        SLI_2555: None, SLI_4563: None, SLI_PUERTO_RICO: None,
-        EIC_UNSUPPORTED: None,
-        SS_2555: "yes", SS_4563: None, SS_PUERTO_RICO: None, CTC_EXCLUSION: None,
-    })
-    asked = _question_scopes(saved, {SLI_2555, SLI_4563, SLI_PUERTO_RICO})
-    assert asked
-    # With EIC withheld, the Social Security answer settles Form 2555 everywhere.
-    # The other two stay unanswered, together, on every field that asks.
-    assert all(names == {SLI_4563, SLI_PUERTO_RICO} for names in asked.values()), asked
+def test_student_loans_and_social_security_ask_each_shared_question_once() -> None:
+    shared = {FORM_2555, FORM_4563, PUERTO_RICO}
+    unanswered = dict.fromkeys((*shared, EIC_UNSUPPORTED, CTC_EXCLUSION))
+    base = list(_all_template())
+    asked = _run("shared.none", base, unanswered)
+    scopes = _question_scopes(asked, shared)
+    assert scopes and all(names == shared for names in scopes.values()), scopes
+    groups = [group["answerTarget"]["factTypeId"] for group in asked["model"]["questionGroups"]]
+    assert {fact: groups.count(fact) for fact in shared} == dict.fromkeys(shared, 1)
 
-    # Control: when neither EIC nor Social Security proves Form 2555, all three
-    # grouped members stay asked together.
-    unproved = _run("sli.grouped.neither", list(_all_template()), {
-        SLI_2555: None, SLI_4563: None, SLI_PUERTO_RICO: None,
-        EIC_UNSUPPORTED: None,
-        SS_2555: None, SS_4563: None, SS_PUERTO_RICO: None, CTC_EXCLUSION: None,
-    })
-    asked_unproved = _question_scopes(unproved, {SLI_2555, SLI_4563, SLI_PUERTO_RICO})
-    assert asked_unproved
-    assert all(names == {SLI_2555, SLI_4563, SLI_PUERTO_RICO} for names in asked_unproved.values()), asked_unproved
+    # One answer settles Form 2555 for both worksheets. The other two stay asked, together.
+    one = _question_scopes(_run("shared.one", base, {**unanswered, FORM_2555: "yes"}), shared)
+    assert one and all(names == {FORM_4563, PUERTO_RICO} for names in one.values()), one
 
 
 def test_broad_answer_precedence_proof_pins_and_lifecycle_multi_source() -> None:
     """Explicit precedence, ordered short-circuit proof pins, and correction/retraction on v1."""
-    base = list(_all_template())
-    effective = SLI_2555 + "-effective"
+    base = list(_territorial_template("ctc"))
+    effective = P + "ctc.sch8812.no-form-2555-amounts-effective"
     eff_rule = P + "rule." + effective.removeprefix(P)
     eic_proof = EIC_UNSUPPORTED + "-current-yes"
-    ss_proof = SS_2555 + "-current-yes"
-    proofs = (eic_proof, ss_proof)
+    filing_proof = FORM_2555 + "-current-yes"
+    proofs = (eic_proof, filing_proof)
     eff_key = effective.removeprefix(P)
     eic_key = eic_proof.removeprefix(P)
-    ss_key = ss_proof.removeprefix(P)
-    indicated_key = "sli-scope.form-2555-indicated"
-    question = _question(SLI_2555)
+    filing_key = filing_proof.removeprefix(P)
+    indicated_key = "ctc.sch8812.form-2555-indicated"
+    question = _question(AMOUNTS_2555)
 
     # The shortcut pins both proofs and the check for a contrary answer. A disagreement blocks the effective answer.
-    agree = _run("sli2555.explicit-agree", base, {SLI_2555: "yes", EIC_UNSUPPORTED: "yes", SS_2555: "yes"})
+    agree = _run("amounts2555.explicit-agree", base, {AMOUNTS_2555: "yes", EIC_UNSUPPORTED: "yes", FORM_2555: "yes"})
     assert _provenance(agree, effective, proofs)[eff_key] == {
-        "value": "yes", "inputs": sorted([_answer_id("sli2555.explicit-agree", SLI_2555), eic_key, ss_key, indicated_key]),
+        "value": "yes", "inputs": sorted([_answer_id("amounts2555.explicit-agree", AMOUNTS_2555), eic_key, filing_key, indicated_key]),
     }
-    assert not _asking(agree, SLI_2555)
+    assert not _asking(agree, AMOUNTS_2555)
 
-    disagree = _run("sli2555.explicit-disagree", base, {SLI_2555: "no", EIC_UNSUPPORTED: "yes", SS_2555: "yes"})
+    disagree = _run("amounts2555.explicit-disagree", base, {AMOUNTS_2555: "no", EIC_UNSUPPORTED: "yes", FORM_2555: "yes"})
     assert effective not in disagree["findings"]
     conflict = _disposition(disagree, eff_rule)
     assert conflict["code"] == "LAYER_CONFLICT"
-    assert set(conflict["missing"]) == {SLI_2555, eic_proof, ss_proof}
-    assert not _asking(disagree, SLI_2555)
+    assert set(conflict["missing"]) == {AMOUNTS_2555, eic_proof, filing_proof}
+    assert not _asking(disagree, AMOUNTS_2555)
 
     # Neither narrow nor any source: proofs publish 0 with no pins, effective absent, narrow asked.
-    neither = _run("sli2555.neither", base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: None})
+    neither = _run("amounts2555.neither", base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: None, FORM_2555: None})
     prov_neither = _provenance(neither, effective, proofs)
     assert eff_key not in prov_neither
     assert prov_neither[eic_key] == {"value": "0", "inputs": []}
-    assert prov_neither[ss_key] == {"value": "0", "inputs": []}
-    assert _asking(neither, SLI_2555, question)
+    assert prov_neither[filing_key] == {"value": "0", "inputs": []}
+    assert _asking(neither, AMOUNTS_2555, question)
 
     # The first source proves. Both proofs are still read.
-    eic_proved = _run("sli2555.eic.proved", base, {SLI_2555: None, EIC_UNSUPPORTED: "yes", SS_2555: None})
+    eic_proved = _run("amounts2555.eic.proved", base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: "yes", FORM_2555: None})
     prov_eic = _provenance(eic_proved, effective, proofs)
-    assert prov_eic[eic_key] == {"value": "1", "inputs": [_answer_id("sli2555.eic.proved", EIC_UNSUPPORTED)]}
-    assert prov_eic[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key, indicated_key])}
-    assert not _asking(eic_proved, SLI_2555)
+    assert prov_eic[eic_key] == {"value": "1", "inputs": [_answer_id("amounts2555.eic.proved", EIC_UNSUPPORTED)]}
+    assert prov_eic[eff_key] == {"value": "yes", "inputs": sorted([eic_key, filing_key, indicated_key])}
+    assert not _asking(eic_proved, AMOUNTS_2555)
 
     # The same pins are present when only the second source proves.
-    ss_proved = _run("sli2555.ss.proved", base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "yes"})
-    prov_ss = _provenance(ss_proved, effective, proofs)
-    assert prov_ss[ss_key] == {"value": "1", "inputs": [_answer_id("sli2555.ss.proved", SS_2555)]}
-    assert prov_ss[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key, indicated_key])}
-    assert not _asking(ss_proved, SLI_2555)
+    filing_proved = _run("amounts2555.filing.proved", base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: None, FORM_2555: "yes"})
+    prov_filing = _provenance(filing_proved, effective, proofs)
+    assert prov_filing[filing_key] == {"value": "1", "inputs": [_answer_id("amounts2555.filing.proved", FORM_2555)]}
+    assert prov_filing[eff_key] == {"value": "yes", "inputs": sorted([eic_key, filing_key, indicated_key])}
+    assert not _asking(filing_proved, AMOUNTS_2555)
 
     # Non-proving value gives proof 0 pinning the source assertion; effective blocks on the narrow fact.
-    # (SS_2555="no" also makes the upstream Social Security worksheet unsupported on the page.)
-    ss_other = _run("sli2555.ss.other", base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "no"})
-    prov_other = _provenance(ss_other, effective, proofs)
-    assert prov_other[ss_key] == {"value": "0", "inputs": [_answer_id("sli2555.ss.other", SS_2555)]}
+    filing_other = _run("amounts2555.filing.other", base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: None, FORM_2555: "no"})
+    prov_other = _provenance(filing_other, effective, proofs)
+    assert prov_other[filing_key] == {"value": "0", "inputs": [_answer_id("amounts2555.filing.other", FORM_2555)]}
     assert eff_key not in prov_other
-    eff_other = _disposition(ss_other, eff_rule)
-    assert (eff_other["disposition"], eff_other["missing"]) == ("blocked", [SLI_2555])
+    eff_other = _disposition(filing_other, eff_rule)
+    assert (eff_other["disposition"], eff_other["missing"]) == ("blocked", [AMOUNTS_2555])
 
     # Correction away from proving stops the proof, pins the corrected assertion, and blocks effective.
-    tag_stops = "sli2555.ss.corrected-stops"
-    seeded_stops = _answered(base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "yes"}, tag_stops)
-    acts_stops, corr_stops_id = _corrected(seeded_stops, SS_2555, "no", tag_stops)
-    res_stops = _run_acts(tag_stops, acts_stops, (SLI_2555, EIC_UNSUPPORTED))
+    tag_stops = "amounts2555.filing.corrected-stops"
+    seeded_stops = _answered(base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: None, FORM_2555: "yes"}, tag_stops)
+    acts_stops, corr_stops_id = _corrected(seeded_stops, FORM_2555, "no", tag_stops)
+    res_stops = _run_acts(tag_stops, acts_stops, (AMOUNTS_2555, EIC_UNSUPPORTED))
     prov_stops = _provenance(res_stops, effective, proofs)
-    assert prov_stops[ss_key] == {"value": "0", "inputs": [corr_stops_id]}
+    assert prov_stops[filing_key] == {"value": "0", "inputs": [corr_stops_id]}
     assert eff_key not in prov_stops
     eff_stops = _disposition(res_stops, eff_rule)
-    assert (eff_stops["disposition"], eff_stops["missing"]) == ("blocked", [SLI_2555])
+    assert (eff_stops["disposition"], eff_stops["missing"]) == ("blocked", [AMOUNTS_2555])
 
     # Correction to proving proves and pins the corrected assertion on the proof.
-    tag_proves = "sli2555.ss.corrected-proves"
-    seeded_proves = _answered(base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "no"}, tag_proves)
-    acts_proves, corr_proves_id = _corrected(seeded_proves, SS_2555, "yes", tag_proves)
-    res_proves = _run_acts(tag_proves, acts_proves, (SLI_2555, EIC_UNSUPPORTED))
+    tag_proves = "amounts2555.filing.corrected-proves"
+    seeded_proves = _answered(base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: None, FORM_2555: "no"}, tag_proves)
+    acts_proves, corr_proves_id = _corrected(seeded_proves, FORM_2555, "yes", tag_proves)
+    res_proves = _run_acts(tag_proves, acts_proves, (AMOUNTS_2555, EIC_UNSUPPORTED))
     prov_proves = _provenance(res_proves, effective, proofs)
-    assert prov_proves[ss_key] == {"value": "1", "inputs": [corr_proves_id]}
-    assert prov_proves[eff_key] == {"value": "yes", "inputs": sorted([eic_key, ss_key, indicated_key])}
-    assert not _asking(res_proves, SLI_2555)
+    assert prov_proves[filing_key] == {"value": "1", "inputs": [corr_proves_id]}
+    assert prov_proves[eff_key] == {"value": "yes", "inputs": sorted([eic_key, filing_key, indicated_key])}
+    assert not _asking(res_proves, AMOUNTS_2555)
 
     # Retraction of the proving source leaves nothing pinned and returns to asking.
-    tag_retract = "sli2555.ss.retracted"
-    seeded_retract = _answered(base, {SLI_2555: None, EIC_UNSUPPORTED: None, SS_2555: "yes"}, tag_retract)
-    acts_retract = _retracted(seeded_retract, _answer_id(tag_retract, SS_2555))
-    res_retract = _run_acts(tag_retract, acts_retract, (SLI_2555, EIC_UNSUPPORTED, SS_2555))
+    tag_retract = "amounts2555.filing.retracted"
+    seeded_retract = _answered(base, {AMOUNTS_2555: None, EIC_UNSUPPORTED: None, FORM_2555: "yes"}, tag_retract)
+    acts_retract = _retracted(seeded_retract, _answer_id(tag_retract, FORM_2555))
+    res_retract = _run_acts(tag_retract, acts_retract, (AMOUNTS_2555, EIC_UNSUPPORTED, FORM_2555))
     prov_retract = _provenance(res_retract, effective, proofs)
-    assert prov_retract[ss_key] == {"value": "0", "inputs": []}
+    assert prov_retract[filing_key] == {"value": "0", "inputs": []}
     assert eff_key not in prov_retract
-    assert _asking(res_retract, SLI_2555, question)
+    assert _asking(res_retract, AMOUNTS_2555, question)
 
 
 def test_broad_answer_no_proving_value_provenance_and_lifecycle() -> None:
@@ -432,10 +419,11 @@ def test_territorial_absence_leaves_schedule_8812_magi_unpublished(
     label = "unresolved" if no_form_2555 is None else "present"
     saved = _run(f"territorial.{template}.{label}", list(_territorial_template(template)), {
         CTC_EXCLUSION: None,
-        SS_PUERTO_RICO: "yes",
-        SS_2555: no_form_2555,
+        PUERTO_RICO: "yes",
+        FORM_4563: "yes",
+        FORM_2555: no_form_2555,
         EIC_UNSUPPORTED: no_form_2555,
-        ODC_2555: no_form_2555,
+        AMOUNTS_2555: no_form_2555,
     })
     dispositions = _dispositions(saved)
     assert all(dispositions[rule] == "blocked" for rule in SCH8812_MAGI), template
@@ -447,10 +435,11 @@ def test_answered_exclusion_publishes_schedule_8812_magi(template: str) -> None:
     """Control for the territorial case: the same return is otherwise complete."""
     saved = _run(f"territorial.{template}.control", list(_territorial_template(template)), {
         CTC_EXCLUSION: "yes",
-        SS_PUERTO_RICO: "yes",
-        SS_2555: "yes",
+        PUERTO_RICO: "yes",
+        FORM_4563: "yes",
+        FORM_2555: "yes",
         EIC_UNSUPPORTED: "yes",
-        ODC_2555: "yes",
+        AMOUNTS_2555: "yes",
     })
     dispositions = _dispositions(saved)
     assert all(dispositions[rule] == "published" for rule in SCH8812_MAGI), template

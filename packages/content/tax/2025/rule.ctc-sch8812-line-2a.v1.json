@@ -10,18 +10,18 @@
     }
   ],
   "id": "tax.us.2025.rule.ctc-sch8812-line-2a",
-  "notes": "Schedule 8812 line 2a: zero when there is no amount to add back. It reads the effective answer (the recorded one, a proof from another topic, or the ordinary default). When another recorded answer points to an amount, it reads only the recorded answer.",
+  "notes": "Schedule 8812 line 2a: zero when there is no amount to add back. It reads the effective answer: the recorded one, what the Puerto Rico and Form 4563 answers settle, or the ordinary default.",
   "pins": [
     {
-      "id": "tax.us.2025.ctc.puerto-rico-or-4563-indicated",
-      "origin": "assertion",
+      "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective",
+      "version": "v1",
       "role": "input",
-      "version": "v1"
+      "origin": "assertion"
     }
   ],
   "publishes": "tax.us.2025.ctc.sch8812.line-2a",
   "requires": [
-    "tax.us.2025.ctc.puerto-rico-or-4563-indicated"
+    "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -33,113 +33,28 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "compare",
+      "op": "categorical_compare",
       "cmp": "eq",
       "left": {
         "op": "ref",
-        "name": "tax.us.2025.ctc.puerto-rico-or-4563-indicated"
+        "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective"
       },
-      "right": 1
-    },
-    "then": {
-      "op": "choose",
-      "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.puerto-rico-or-4563-indicated"
-              },
-              "right": 1
-            },
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
-              }
-            ]
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          }
-        ]
-      },
-      "then": 0,
-      "else": {
-        "op": "block",
-        "code": "DEPENDENCY_INVALID",
-        "missing": [
-          "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
-        ]
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion",
+          "version": "v1"
+        },
+        "value": "yes"
       }
     },
+    "then": 0,
     "else": {
-      "op": "choose",
-      "when": {
-        "op": "all",
-        "args": [
-          {
-            "op": "conditional_dependency_set",
-            "condition": {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.puerto-rico-or-4563-indicated"
-              },
-              "right": 0
-            },
-            "members": [
-              {
-                "op": "ref",
-                "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective"
-              }
-            ]
-          },
-          {
-            "op": "categorical_compare",
-            "cmp": "eq",
-            "left": {
-              "op": "ref",
-              "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-effective"
-            },
-            "right": {
-              "op": "category_literal",
-              "fact_type": {
-                "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion",
-                "version": "v1"
-              },
-              "value": "yes"
-            }
-          }
-        ]
-      },
-      "then": 0,
-      "else": {
-        "op": "block",
-        "code": "DEPENDENCY_INVALID",
-        "missing": [
-          "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
-        ]
-      }
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
+      ]
     }
   },
   "version": "v1",

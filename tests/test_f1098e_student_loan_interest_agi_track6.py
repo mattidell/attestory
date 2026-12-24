@@ -46,10 +46,10 @@ UNIVERSAL_WITNESS_TOKENS = (
     "no-qtp-earnings-used",
 )
 
-SLI_SCOPE_UNIVERSAL_TOKENS = (
+INCOME_EXCLUSION_TOKENS = (
     "no-form-2555",
     "no-form-4563",
-    "no-puerto-rico-or-samoa-income",
+    "no-excluded-puerto-rico-income",
 )
 SLI_SCOPE_LEGAL_ZERO_TOKENS = (
     "not-claimed-as-dependent",
@@ -65,6 +65,12 @@ SCHED1_LINE_TOKENS = (
 
 # Sections bound by the form-field-bound symbols the integration surface names.
 SECTIONS = ("line-10", "line-11a", "line-11b", "line-sch1-21")
+
+
+def return_answer(token: str) -> str:
+    """The return-level fact for a token. The excluded-income answers are shared with other topics."""
+    area = "income-exclusions" if token in INCOME_EXCLUSION_TOKENS else "sli-scope"
+    return f"tax.us.2025.{area}.{token}"
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -153,6 +159,7 @@ def _f1098e_acts(
 
     add("bundle-adoption", {"bundle": _load("f1098e.bundle.json")})
     add("bundle-adoption", {"bundle": _load("sli-scope.bundle.json")})
+    add("bundle-adoption", {"bundle": _load("income-exclusions.bundle.json")})
     if assert_sched1_scope and not any(
         act.get("kind") == "bundle-adoption"
         and cast(dict[str, Any], cast(dict[str, Any], act.get("payload", {})).get("bundle", {})).get("id")
@@ -230,7 +237,7 @@ def _f1098e_acts(
         )
 
     if assert_sli_scope:
-        sli_values = {token: "yes" for token in SLI_SCOPE_UNIVERSAL_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS}
+        sli_values = {token: "yes" for token in INCOME_EXCLUSION_TOKENS + SLI_SCOPE_LEGAL_ZERO_TOKENS}
         if sli_scope_overrides:
             sli_values.update(sli_scope_overrides)
         for token, value in sli_values.items():
@@ -239,7 +246,7 @@ def _f1098e_acts(
                 {
                     "finding": _attested(
                         f"demo.sli-scope.{token}",
-                        f"tax.us.2025.sli-scope.{token}|tax-year=2025",
+                        f"{return_answer(token)}|tax-year=2025",
                         value,
                     )
                 },

@@ -84,7 +84,7 @@ R_CNT = "tax.us.2025.odc.relative-count"
 REL_KIND = "tax.us.odc-dependent"
 TP = "tax.us.2025.odc.taxpayer-tin"
 SP = "tax.us.2025.odc.spouse-tin"
-F2555 = "tax.us.2025.odc.no-form-2555"
+F2555 = "tax.us.2025.ctc.sch8812.no-form-2555-line45-or-line50-amount"
 GATE = "tax.us.2025.odc.return-gate"
 NRA = "tax.us.2025.eic.not-nonresident-alien"
 CAN_CLAIM = "tax.us.2025.standard-deduction.can-be-claimed-as-dependent"
@@ -108,7 +108,7 @@ _PROVING: dict[str, tuple[str, ...]] = {
     F2555: (
         F2555,
         "tax.us.2025.eic.no-unsupported-situations",
-        "tax.us.2025.ss-benefits-scope.no-form-2555",
+        "tax.us.2025.income-exclusions.no-form-2555",
     ),
     NRA: (NRA,),
     CAN_CLAIM: (CAN_CLAIM,),
@@ -120,13 +120,13 @@ _PROVING: dict[str, tuple[str, ...]] = {
     ),
     PR: (
         PR,
-        "tax.us.2025.ss-benefits-scope.no-puerto-rico-or-samoa-income",
+        "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
     ),
 }
 NEW_ANSWERS_CHILD = (C_BOX, C_TIN)
 NEW_ANSWERS_RELATIVE = (R_BOX, R_REL, R_NQC, R_GI, R_SUP, R_TIN, R_CIT, R_NM)
 BUNDLES = ("odc-child-roster.bundle.json", "odc-relative-roster.bundle.json",
-           "odc-return-questions.bundle.json")
+           "odc-return-questions.bundle.json", "sch8812-line2b-questions.bundle.v1.json")
 
 
 def _load_case_table() -> Any:
@@ -666,14 +666,17 @@ class GatesGovernLineNineteen(unittest.TestCase):
 
 
 
-def _assert_asks(case: unittest.TestCase, blocked: list[dict[str, Any]], gate: str, fact: str) -> None:
+def _assert_asks(
+    case: unittest.TestCase, blocked: list[dict[str, Any]], gate: str, fact: str, effective: str | None = None,
+) -> None:
     """The gate waits on ``fact``'s effective answer, and that rule asks ``fact``.
 
     On the current core a broader answer can prove the question, so the gate reads
     ``<fact>-effective``; with no answer at all the effective rule names the question.
     """
-    case.assertIn(f"{fact}-effective", _expect(blocked_by(blocked, gate))["missing"])
-    rule = "tax.us.2025.rule." + fact.removeprefix("tax.us.2025.") + "-effective"
+    effective = effective or f"{fact}-effective"
+    case.assertIn(effective, _expect(blocked_by(blocked, gate))["missing"])
+    rule = "tax.us.2025.rule." + effective.removeprefix("tax.us.2025.")
     case.assertIn(fact, _expect(blocked_by(blocked, rule))["missing"])
 
 
@@ -747,7 +750,8 @@ class OmittedAnswers(unittest.TestCase):
             with self.subTest(status=status):
                 _, blocked = run_v56(build(wages=30000.0, filing_status=status, children=ONE_ODC,
                                            return_answers={F2555: None}), f"f2555-{status[:6]}")
-                _assert_asks(self, blocked, "tax.us.2025.rule.odc-return-gate", F2555)
+                _assert_asks(self, blocked, "tax.us.2025.rule.odc-return-gate", F2555,
+                             "tax.us.2025.ctc.sch8812.no-form-2555-amounts-effective")
 
     def test_nonresident_alien_answer_omitted_blocks_on_every_status(self) -> None:
         for status in STATUSES:

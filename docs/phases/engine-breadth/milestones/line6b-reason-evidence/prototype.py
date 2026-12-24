@@ -31,16 +31,16 @@ QUESTIONS = {
         "Do you have taxable pension or annuity income to report on Form 1040, line 5b, for 2025?",
     "ss-benefits-scope.no-traditional-ira-deduction":
         "Do you have a traditional IRA contribution deduction to figure with your Social Security benefits because you or your spouse were covered by a retirement plan at work or through self-employment in 2025?",
-    "ss-benefits-scope.no-form-2555":
-        "Are you filing Form 2555 for 2025?",
-    "ss-benefits-scope.no-form-4563":
-        "Are you filing Form 4563 for 2025?",
+    "income-exclusions.no-form-2555":
+        "Are you, or your spouse if filing jointly, filing Form 2555 (foreign earned income) for 2025?",
+    "income-exclusions.no-form-4563":
+        "Are you, or your spouse if filing jointly, filing Form 4563 (exclusion of income for residents of American Samoa) for 2025?",
     "ss-benefits-scope.no-form-8815":
         "Are you filing Form 8815 for 2025?",
     "ss-benefits-scope.no-excluded-adoption-benefits":
         "Are you excluding employer-provided adoption benefits from your income for 2025?",
-    "ss-benefits-scope.no-puerto-rico-or-samoa-income":
-        "Were you a bona fide resident of Puerto Rico or American Samoa with income from there in 2025?",
+    "income-exclusions.no-excluded-puerto-rico-income":
+        "Did you, or your spouse if filing jointly, exclude any income from sources within Puerto Rico for 2025?",
     "schedule1-adjustments-scope.no-line24z-writein":
         "Do you have a Schedule 1 line 24z write-in adjustment that must be figured before completing the Social Security Benefits Worksheet for 2025?",
     "mfs-lived-apart-all-year":

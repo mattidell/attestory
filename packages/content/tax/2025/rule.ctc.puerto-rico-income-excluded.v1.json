@@ -1,0 +1,68 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.ctc.puerto-rico-income-excluded",
+  "version": "v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-yes",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-no"
+  ],
+  "pins": [
+    {
+      "role": "input",
+      "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-yes",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-no",
+      "version": "v1",
+      "origin": "assertion"
+    }
+  ],
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-yes"
+        },
+        "right": 1
+      },
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-no"
+        },
+        "right": 1
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.ctc.puerto-rico-income-excluded",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "value": {
+    "op": "compare",
+    "cmp": "eq",
+    "left": {
+      "op": "ref",
+      "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-current-no"
+    },
+    "right": 1
+  },
+  "citations": [],
+  "notes": "Publishes whether income from sources within Puerto Rico is excluded, when that is recorded; inapplicable otherwise. An exclusion decides the child tax credit answer, and its absence decides one of that answer's two parts."
+}

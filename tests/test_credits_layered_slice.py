@@ -37,10 +37,8 @@ TOPIC_ON: dict[str, Any] = {"default": "off", "overrides": [
 EIC = "eic.no-unsupported-situations"
 AMOUNTS = "ctc.sch8812.no-form-2555-line45-or-line50-amount"
 TERRITORY = "ctc.no-puerto-rico-or-4563-exclusion"
-SSA_2555, ODC_2555, SLI_2555 = ("ss-benefits-scope.no-form-2555", "odc.no-form-2555", "sli-scope.no-form-2555")
-SSA_PR = "ss-benefits-scope.no-puerto-rico-or-samoa-income"
-SSA_4563, SLI_4563 = "ss-benefits-scope.no-form-4563", "sli-scope.no-form-4563"
-SLI_PR = "sli-scope.no-puerto-rico-or-samoa-income"
+FORM_2555, FORM_4563 = "income-exclusions.no-form-2555", "income-exclusions.no-form-4563"
+PUERTO_RICO = "income-exclusions.no-excluded-puerto-rico-income"
 DEFAULTED = {
     EIC: "eic.no-unsupported-situations-effective",
     AMOUNTS: "ctc.sch8812.no-form-2555-amounts-effective",
@@ -50,20 +48,17 @@ TP_TIN, SP_TIN, CTC_SPOUSE = "odc.taxpayer-tin", "odc.spouse-tin", "ctc.spouse-s
 TP_SSN, SP_SSN = "eic.taxpayer-valid-ssn", "eic.spouse-valid-ssn"
 NOT_CLAIMABLE = "eic.not-claimable-as-dependent"
 NO_OTHER = "ctc.no-other-dependent"
-# What each topic's Form 2555 answer publishes for the earned income credit answer.
-FILED = {
-    SSA_2555: "eic.form-2555-filed.social-security", ODC_2555: "eic.form-2555-filed.other-dependent",
-    SLI_2555: "eic.form-2555-filed.student-loan", AMOUNTS: "eic.form-2555-filed.line2b-amount",
-}
+# What each Form 2555 answer publishes for the earned income credit answer.
+FILED = {FORM_2555: "eic.form-2555-filed.recorded", AMOUNTS: "eic.form-2555-filed.line2b-amount"}
 WITHHELD = (
-    EIC, AMOUNTS, TERRITORY, SSA_2555, ODC_2555, SLI_2555, SSA_PR, SSA_4563, SLI_4563, SLI_PR,
+    EIC, AMOUNTS, TERRITORY, FORM_2555, FORM_4563, PUERTO_RICO,
     TP_TIN, SP_TIN, CTC_SPOUSE, NOT_CLAIMABLE, TP_SSN, SP_SSN, NO_OTHER,
     "senior-deduction.taxpayer-valid-ssn", "senior-deduction.spouse-valid-ssn",
 )
 ROOTS = (
     "ctc-sch8812-line-14", "ctc-sch8812-line-18a", "ctc-sch8812-line-18a-zero-16b", "ctc-sch8812-line-27",
     "eic-answer.no-unsupported-situations", "eic-answer.not-claimable-as-dependent",
-    *(f"{fact}-effective" for fact in (TP_TIN, SP_TIN, CTC_SPOUSE, ODC_2555, NOT_CLAIMABLE)),
+    *(f"{fact}-effective" for fact in (TP_TIN, SP_TIN, CTC_SPOUSE, NOT_CLAIMABLE)),
 )
 
 
@@ -91,7 +86,7 @@ def _base(status: str) -> tuple[dict[str, Any], ...]:
     held = {payload["bundle"]["id"] for payload in payloads if "bundle" in payload}
     for name in (
         "sch8812-line2b-questions.bundle.v1.json", "odc-return-questions.bundle.json",
-        "ss-benefits-scope.bundle.json", "sli-scope.bundle.v2.json", "workspace-posture.bundle.json",
+        "income-exclusions.bundle.json", "workspace-posture.bundle.json",
         "senior-and-dependent-deductions.vocabulary.bundle.json",
     ):
         bundle = _load(name)
@@ -153,8 +148,7 @@ def _provenance(resolution: dict[str, Any]) -> dict[str, str]:
 def test_one_child_return_computes_its_credits_without_a_scope_answer(posture: dict[str, Any]) -> None:
     result = _run(posture=posture)
     blocked = [row["artifact_id"].removeprefix(f"{P}rule.") for row in result.forward.blocked]
-    # Nothing reads this one: the return counts no other dependent.
-    assert [rule for rule in blocked if rule.startswith(("ctc", "eic", "odc"))] == [f"{ODC_2555}-effective"]
+    assert [rule for rule in blocked if rule.startswith(("ctc", "eic", "odc"))] == []
     assert {name: _value(result, name) for name in (
         "ctc.sch8812.line-2d", "ctc.sch8812.line-14", "ctc.sch8812.line-18a", "ctc.form1040-line28",
     )} == {
@@ -195,18 +189,20 @@ def test_a_recorded_answer_is_used_as_said(fact: str, answer: str, posture: dict
 
 
 @pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
-@pytest.mark.parametrize(("proof", "fact"), [(EIC, AMOUNTS), (SSA_PR, TERRITORY)])
-def test_another_topics_yes_proves_a_schedule_8812_answer(
-    proof: str, fact: str, posture: dict[str, Any] | None,
+@pytest.mark.parametrize(("proofs", "fact"), [
+    ((EIC,), AMOUNTS), ((FORM_2555,), AMOUNTS), ((PUERTO_RICO, FORM_4563), TERRITORY),
+])
+def test_another_answer_proves_a_schedule_8812_answer(
+    proofs: tuple[str, ...], fact: str, posture: dict[str, Any] | None,
 ) -> None:
-    result = _run({proof: "yes"}, posture)
+    result = _run(dict.fromkeys(proofs, "yes"), posture)
     resolution = _resolution(result, DEFAULTED[fact])
     assert _value(result, DEFAULTED[fact]) == "yes"
     assert resolution["level"] == "granular" and "posture" not in resolution
 
 
 @pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
-@pytest.mark.parametrize("filed", [SSA_2555, ODC_2555, SLI_2555, AMOUNTS])
+@pytest.mark.parametrize("filed", [FORM_2555, AMOUNTS])
 def test_a_recorded_form_2555_decides_the_earned_income_answer(filed: str, posture: dict[str, Any] | None) -> None:
     result = _run({filed: "no"}, posture)
     assert _value(result, DEFAULTED[EIC]) == "no"
@@ -216,32 +212,30 @@ def test_a_recorded_form_2555_decides_the_earned_income_answer(filed: str, postu
     assert _row(result, "ctc-filer-gate")["code"] == "DEPENDENCY_INVALID"
 
 
-@pytest.mark.parametrize(("contrary", "fact", "lines"), [
-    *((name, AMOUNTS, ("2b",)) for name in (SSA_2555, ODC_2555, SLI_2555)),
-    *((name, TERRITORY, ("2a", "2c")) for name in (SSA_PR, SSA_4563, SLI_PR, SLI_4563)),
-])
-def test_an_answer_pointing_the_other_way_withholds_the_default(
-    contrary: str, fact: str, lines: tuple[str, ...],
-) -> None:
-    """The line asks its own question, and that answer still settles it."""
-    asked = _run({contrary: "no"}, ON)
-    assert _row(asked, DEFAULTED[fact])["disposition"] == "inapplicable"
-    for line in lines:
-        row = _row(asked, f"ctc-sch8812-line-{line}")
-        assert (row["disposition"], row["code"], row["missing"]) == ("blocked", "DEPENDENCY_ABSENT", [P + fact])
-    settled = _run({contrary: "no", fact: "yes"}, ON)
-    assert {_value(settled, f"ctc.sch8812.line-{line}") for line in lines} == {"0"}
-    refused = _run({contrary: "no", fact: "no"}, ON)
-    assert {_row(refused, f"ctc-sch8812-line-{line}")["code"] for line in lines} == {"DEPENDENCY_INVALID"}
+def test_a_filed_form_2555_asks_about_its_amounts() -> None:
+    """Line 2b asks its own question, and that answer still settles it."""
+    asked = _run({FORM_2555: "no"}, ON)
+    assert _value(asked, DEFAULTED[AMOUNTS]) is None
+    row = _row(asked, "ctc-sch8812-line-2b")
+    assert (row["disposition"], row["code"], row["missing"]) == ("blocked", "DEPENDENCY_ABSENT", [P + AMOUNTS])
+    assert _value(_run({FORM_2555: "no", AMOUNTS: "yes"}, ON), "ctc.sch8812.line-2b") == "0"
+    refused = _run({FORM_2555: "no", AMOUNTS: "no"}, ON)
+    assert _row(refused, "ctc-sch8812-line-2b")["code"] == "DEPENDENCY_INVALID"
 
 
-def test_a_proof_still_settles_the_lines_beside_a_contrary_answer() -> None:
-    """Both proofs keep the precedence they had before the default existed."""
-    territory = _run({SSA_PR: "yes", SLI_4563: "no"})
-    assert (_value(territory, "ctc.sch8812.line-2a"), _value(territory, "ctc.sch8812.line-2c")) == ("0", "0")
-    assert _value(_run({EIC: "yes", ODC_2555: "no"}), "ctc.sch8812.line-2b") == "0"
-    social_security = _run({EIC: "yes", SSA_2555: "no"})
-    assert _row(social_security, "ctc-sch8812-line-2b")["missing"] == [P + AMOUNTS]
+@pytest.mark.parametrize("posture", [ON, None], ids=["on", "off"])
+@pytest.mark.parametrize("fact", [PUERTO_RICO, FORM_4563])
+def test_an_exclusion_settles_the_child_credit_answer(fact: str, posture: dict[str, Any] | None) -> None:
+    """Each is one of that answer's two parts, so nothing is left to ask."""
+    result = _run({fact: "no"}, posture)
+    assert _value(result, DEFAULTED[TERRITORY]) == "no"
+    assert {_row(result, f"ctc-sch8812-line-{line}")["code"] for line in ("2a", "2c")} == {"DEPENDENCY_INVALID"}
+
+
+def test_one_part_alone_does_not_prove_the_child_credit_answer() -> None:
+    for fact in (PUERTO_RICO, FORM_4563):
+        assert _row(_run({fact: "yes"}), DEFAULTED[TERRITORY])["code"] == "DEPENDENCY_ABSENT"
+        assert "posture" in _resolution(_run({fact: "yes"}, ON), DEFAULTED[TERRITORY])
 
 
 # (wrapper fact, its answer that a proof gives, the contrary answer, a proving answer, filing status)
@@ -249,7 +243,6 @@ WRAPPERS = [
     pytest.param(TP_TIN, "yes", "no", TP_SSN, "single", id=TP_TIN),
     pytest.param(SP_TIN, "yes", "no", SP_SSN, "married_filing_jointly", id=SP_TIN),
     pytest.param(CTC_SPOUSE, "yes", "no", SP_TIN, "married_filing_jointly", id=CTC_SPOUSE),
-    pytest.param(ODC_2555, "yes", "no", EIC, "single", id=ODC_2555),
 ]
 
 
@@ -285,27 +278,42 @@ def test_no_other_dependent_is_never_assumed() -> None:
 
 
 @pytest.mark.parametrize(("answers", "effective", "sides"), [
-    ({EIC: "yes", ODC_2555: "no"}, DEFAULTED[EIC], (EIC, FILED[ODC_2555])),
+    ({EIC: "yes", FORM_2555: "no"}, DEFAULTED[EIC], (EIC, FILED[FORM_2555])),
     ({EIC: "yes", AMOUNTS: "no"}, DEFAULTED[AMOUNTS], (AMOUNTS, f"{EIC}-current-yes")),
-    ({TERRITORY: "no", SSA_PR: "yes"}, DEFAULTED[TERRITORY], (TERRITORY, f"{SSA_PR}-current-yes")),
+    ({FORM_2555: "yes", AMOUNTS: "no"}, DEFAULTED[AMOUNTS], (AMOUNTS, f"{FORM_2555}-current-yes")),
+    ({TERRITORY: "yes", PUERTO_RICO: "no"}, DEFAULTED[TERRITORY], (TERRITORY, "ctc.puerto-rico-income-excluded")),
+    ({TERRITORY: "yes", FORM_4563: "no"}, DEFAULTED[TERRITORY], (TERRITORY, "ctc.form-4563-filed")),
+    ({TERRITORY: "no", PUERTO_RICO: "yes", FORM_4563: "yes"}, DEFAULTED[TERRITORY],
+     (TERRITORY, "ctc.form-4563-filed", "ctc.puerto-rico-income-excluded")),
 ])
 def test_an_answer_against_a_proof_is_a_conflict_naming_both_sides(
-    answers: dict[str, str], effective: str, sides: tuple[str, str],
+    answers: dict[str, str], effective: str, sides: tuple[str, ...],
 ) -> None:
     row = _row(_run(answers), effective)
     assert row["code"] == "LAYER_CONFLICT"
     conflict = row["resolution"]["conflict"]
-    assert (conflict["shortcut"]["source"], [c["source"] for c in conflict["children"]]) == (P + sides[0], [P + sides[1]])
+    assert (conflict["shortcut"]["source"], [c["source"] for c in conflict["children"]]) == (
+        P + sides[0], [P + side for side in sides[1:]])
 
 
 def test_the_preview_names_the_form_2555_answer_an_earned_income_answer_would_supersede() -> None:
-    # The other topics agree with the new answer, so only the contrary one is named.
-    record = _acts({SSA_2555: "yes", SLI_2555: "yes", ODC_2555: "no"}, ON)
+    record = _acts({FORM_2555: "no", AMOUNTS: "yes"}, ON)
     slice_ = _slice()
     adopted = AdoptedPackage(slice_.package, slice_.members, slice_.schemas)
     preview = preview_supersession(record, adopted, [_assertion(len(record), EIC, "yes")])
-    assert [row["finding_id"] for row in preview["supersede"]] == [f"demo.answer.{ODC_2555}"]
+    assert [row["finding_id"] for row in preview["supersede"]] == [f"demo.answer.{FORM_2555}"]
     assert preview["not_retractable"] == []
+
+
+@pytest.mark.parametrize(("general", "specific"), [(EIC, FORM_2555), (TERRITORY, FORM_4563), (TERRITORY, PUERTO_RICO)])
+def test_a_shared_fact_replaces_the_general_answer_it_contradicts(general: str, specific: str) -> None:
+    record = _acts({general: "yes"}, ON)
+    slice_ = _slice()
+    adopted = AdoptedPackage(slice_.package, slice_.members, slice_.schemas)
+    preview = preview_supersession(record, adopted, [_assertion(len(record), specific, "no")])
+    assert [row["finding_id"] for row in preview["supersede"]] == [f"demo.answer.{general}"]
+    agrees = preview_supersession(record, adopted, [_assertion(len(record), specific, "yes")])
+    assert agrees["supersede"] == []
 
 
 def test_every_assumed_answer_shows_in_the_tree_with_its_topic() -> None:

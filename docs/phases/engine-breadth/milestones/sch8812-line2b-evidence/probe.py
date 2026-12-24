@@ -21,11 +21,10 @@ HERE = Path(__file__).resolve().parent
 BASE = rr.resolve_core("v115")
 P = "tax.us.2025."
 TERRITORY = P + "ctc.no-puerto-rico-or-4563-exclusion"
-SSA_TERRITORY = P + "ss-benefits-scope.no-puerto-rico-or-samoa-income"
+SSA_TERRITORY = P + "income-exclusions.no-excluded-puerto-rico-income"
 EIC = P + "eic.no-unsupported-situations"
-SSA = P + "ss-benefits-scope.no-form-2555"
-SLI = P + "sli-scope.no-form-2555"
-ODC = P + "odc.no-form-2555"
+SSA = P + "income-exclusions.no-form-2555"
+FORM_4563 = P + "income-exclusions.no-form-4563"
 AMOUNTS = P + "ctc.sch8812.no-form-2555-line45-or-line50-amount"
 SCHEDULE1_EXCLUSION = (
     P + "schedule1-part1-scope.no-sch1-other-income",
@@ -172,7 +171,7 @@ def build(root: Path) -> dict:
     add(amount_bundle(), "fact-type-bundle", "sch8812-line2b-questions.bundle", entrypoint=False)
     add(amount_review(), "answer-explanation", AMOUNT_REVIEW_ID.removeprefix(P))
 
-    territorial_source = pattern.SOURCES["ss-puerto-rico"]
+    territorial_source = pattern.SOURCES["puerto-rico-none"]
     ssa_filed = pattern.Source("ssa-filed", SSA, "no", "The current SSA answer says Form 2555 is being filed.")
     add_rule(pattern.proof_rule(ssa_filed, scope, "safe"))
 
@@ -252,28 +251,26 @@ def cases() -> dict:
         template = pattern.template(name)
         # Each row gives the current answer history and which inputs should publish zero.
         rows = {
-            "housing-deduction-legacy-only": ({TERRITORY: "yes", ODC: "yes", SLI: "yes", EIC: "no"}, None, "2a 2c"),
             "housing-deduction-only": ({TERRITORY: "yes", EIC: "no"}, "no", "2a 2c"),
             "exclusion-only": ({TERRITORY: "yes", EIC: "no"}, "no", "2a 2c"),
             "housing-exclusion-only": ({TERRITORY: "yes", EIC: "no"}, "no", "2a 2c"),
             "both-amounts": ({TERRITORY: "yes", EIC: "no"}, "no", "2a 2c"),
             "neither-answered": ({TERRITORY: "yes"}, "yes", "2a 2b 2c 2d"),
             "unanswered": ({TERRITORY: "yes"}, None, "2a 2c"),
-            "narrow-exclusions-only": ({TERRITORY: "yes", SLI: "yes", ODC: "yes"}, None, "2a 2c"),
             "eic-proves": ({TERRITORY: "yes", EIC: "yes"}, None, "2a 2b 2c 2d"),
-            "ssa-legacy-ambiguous": ({TERRITORY: "yes", SSA: "yes"}, None, "2a 2c"),
+            "not-filed-proves": ({TERRITORY: "yes", SSA: "yes"}, None, "2a 2b 2c 2d"),
             "ssa-files": ({TERRITORY: "yes", SSA: "no"}, None, "2a 2c"),
             "ssa-files-eic-denies": ({TERRITORY: "yes", SSA: "no", EIC: "yes"}, None, "2a 2c"),
             "explicit-present-wins": ({TERRITORY: "yes", EIC: "yes", SSA: "yes"}, "no", "2a 2c"),
             "explicit-absent-wins": ({TERRITORY: "yes", EIC: "no", SSA: "no"}, "yes", "2a 2b 2c 2d"),
-            "a15-alone": ({SSA_TERRITORY: "yes"}, None, "2a 2c"),
-            "a15-and-eic": ({SSA_TERRITORY: "yes", EIC: "yes"}, None, "2a 2b 2c 2d"),
+            "a15-alone": ({SSA_TERRITORY: "yes", FORM_4563: "yes"}, None, "2a 2c"),
+            "a15-and-eic": ({SSA_TERRITORY: "yes", FORM_4563: "yes", EIC: "yes"}, None, "2a 2b 2c 2d"),
             "territory-explicit-wins": ({TERRITORY: "no", SSA_TERRITORY: "yes", EIC: "yes"}, None, "2b"),
-            "territory-absent-wins": ({TERRITORY: "yes", SSA_TERRITORY: "no", EIC: "yes"}, None, "2a 2b 2c 2d"),
+            "territory-absent-conflicts": ({TERRITORY: "yes", SSA_TERRITORY: "no", EIC: "yes"}, None, "2b"),
             "territory-unanswered": ({EIC: "yes"}, None, "2b"),
             "territory-not-proved": ({SSA_TERRITORY: "no", EIC: "yes"}, None, "2b"),
         }
-        cleared = dict.fromkeys((TERRITORY, SSA_TERRITORY, EIC, SSA, SLI, ODC))
+        cleared = dict.fromkeys((TERRITORY, SSA_TERRITORY, EIC, SSA, FORM_4563, AMOUNTS))
         for case, (answers, value, expected) in rows.items():
             tag = f"{name}.{case}"
             acts = pattern.answered(template, {**cleared, **answers}, tag)
@@ -283,7 +280,7 @@ def cases() -> dict:
 
         for source in (EIC, SSA, SSA_TERRITORY, TERRITORY, AMOUNTS):
             territorial = source in (SSA_TERRITORY, TERRITORY)
-            setup = {EIC: "yes"} if territorial else {TERRITORY: "yes"}
+            setup = {EIC: "yes", FORM_4563: "yes"} if territorial else {TERRITORY: "yes"}
             for mode in ("corrected-stops", "corrected-proves", "retracted"):
                 tag = f"{name}.{source.removeprefix(P)}.{mode}"
                 value = "no" if mode == "corrected-proves" else "yes"
@@ -295,10 +292,9 @@ def cases() -> dict:
                     acts = pattern.retracted(acts, finding)
                 else:
                     acts = pattern.corrected(acts, source, pattern.other(value), tag)
-                expected = ["2a", "2b", "2c", "2d"] if mode == "corrected-proves" and source != SSA else (
+                expected = ["2a", "2b", "2c", "2d"] if mode == "corrected-proves" else (
                     ["2b"] if territorial else ["2a", "2c"])
-                case = "corrected-to-legacy-absence" if source == SSA and mode == "corrected-proves" else mode
-                out[f"synthetic/sch8812/{name}/{source.removeprefix(P)}/{case}"] = (acts, expected)
+                out[f"synthetic/sch8812/{name}/{source.removeprefix(P)}/{mode}"] = (acts, expected)
     return out
 
 
@@ -306,25 +302,23 @@ def schedule1_controls() -> dict:
     """Reported Schedule 1 exceptions consistent with the synthetic Form 2555 scenario."""
     pattern = prior()
     scenarios = {
-        "housing-deduction-only": (False, True, "yes"),
-        "earned-income-exclusion-only": (True, False, "no"),
-        "housing-exclusion-only": (True, False, "yes"),
-        "both-amounts": (True, True, "no"),
+        "housing-deduction-only": (False, True),
+        "earned-income-exclusion-only": (True, False),
+        "housing-exclusion-only": (True, False),
+        "both-amounts": (True, True),
     }
     out = {}
     for name in TEMPLATES:
         template = pattern.template(name)
-        for scenario, (exclusion, deduction, sli) in scenarios.items():
+        for scenario, (exclusion, deduction) in scenarios.items():
             answers = {
-                TERRITORY: "yes", SSA_TERRITORY: None, EIC: "no", SSA: "no", SLI: sli,
-                ODC: "no" if exclusion else "yes",
+                TERRITORY: "yes", SSA_TERRITORY: None, EIC: "no", SSA: "no", AMOUNTS: None,
                 **dict.fromkeys(SCHEDULE1_EXCLUSION, "no" if exclusion else "yes"),
                 **dict.fromkeys(SCHEDULE1_DEDUCTION, "no" if deduction else "yes"),
             }
-            for mode in ("legacy", "explicit"):
+            for mode in ("unanswered", "explicit"):
                 tag = f"{name}.{scenario}.{mode}.schedule1"
-                recorded = {**answers, SSA: "yes"} if scenario == "housing-deduction-only" and mode == "legacy" else answers
-                acts = pattern.answered(template, recorded, tag)
+                acts = pattern.answered(template, answers, tag)
                 if mode == "explicit":
                     acts = direct(acts, "no", tag)
                 out[f"synthetic/sch8812/{name}/schedule1/{scenario}/{mode}"] = (acts, ["2a", "2c"])

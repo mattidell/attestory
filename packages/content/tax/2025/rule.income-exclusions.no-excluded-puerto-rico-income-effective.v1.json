@@ -1,0 +1,116 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.income-exclusions.no-excluded-puerto-rico-income-effective",
+  "version": "v1",
+  "scope": {
+    "family": "individual-income-tax",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-no"
+  ],
+  "pins": [
+    {
+      "role": "input",
+      "id": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-no",
+      "version": "v1",
+      "origin": "assertion"
+    },
+    {
+      "role": "input",
+      "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+      "version": "v1",
+      "origin": "assertion"
+    }
+  ],
+  "when": {
+    "op": "any",
+    "args": [
+      {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-no"
+        },
+        "right": 0
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+            "version": "v1"
+          },
+          "value": "no"
+        }
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": []
+  },
+  "layered": {
+    "node": {
+      "fact_type": {
+        "id": "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
+        "version": "v1"
+      },
+      "qualifies": [
+        "yes"
+      ],
+      "fails": [
+        "no"
+      ],
+      "description": "No income from sources within Puerto Rico is excluded."
+    },
+    "combine": "any_proves",
+    "children": [
+      {
+        "symbol": "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion-current-yes",
+        "qualifies": [
+          1
+        ],
+        "fails": [],
+        "description": "Your child tax credit answer establishes this."
+      }
+    ],
+    "left_with_person": [],
+    "standing_default": {
+      "posture": {
+        "id": "tax.us.2025.posture.ordinary-defaults",
+        "version": "v1"
+      },
+      "scope": "income-exclusions",
+      "value": "yes"
+    }
+  },
+  "citations": [],
+  "notes": "The recorded answer, a proof from another answer, or the ordinary default. Every topic reads this one result, so two topics cannot assume different things about it. The child tax credit answer that an amount was excluded does not say which exclusion it was, so it withholds the default, and the question is asked."
+}

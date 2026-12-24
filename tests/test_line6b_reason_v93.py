@@ -9,7 +9,7 @@ No entry control is under test. Left-out facts are removed here, in each test's
 act list, and checked absent both before and after completion (the completion
 is told not to answer them).
 
-Four of the ten answers are read through an "-effective" rule that a proving
+Five of the ten answers are read through an "-effective" rule that a proving
 answer to another question settles as "yes" (``PROVING``). Taking the explicit
 answer out alone therefore asks nothing and the line publishes
 (``test_a_proving_answer_settles_the_scope_question``); the question is asked
@@ -32,20 +32,19 @@ REPO = Path(__file__).resolve().parents[1]
 MILESTONES = REPO / "docs/phases/engine-breadth/milestones"
 EVIDENCE = MILESTONES / "line6b-reason-evidence"
 P = "tax.us.2025."
-SCOPE = "ss-benefits-scope.no-form-2555"
+SCOPE = "income-exclusions.no-form-2555"
 LIVING = "mfs-lived-apart-all-year"
-TERRITORIAL = "ss-benefits-scope.no-puerto-rico-or-samoa-income"
-TERRITORIAL_QUESTION = "For 2025, were you (or your spouse, if filing jointly) a bona fide resident of Puerto Rico or American Samoa who had any income?"
-COUNTEREXAMPLES = ("resident-mainland-income", "joint-spouse-resident-mainland-income")
+TERRITORIAL = "income-exclusions.no-excluded-puerto-rico-income"
+EXCLUDED = ("excluded-puerto-rico-income", "joint-spouse-excluded-puerto-rico-income")
 FACTS = (
     "ss-benefits-scope.no-unsupported-line1-entries",
     "ss-benefits-scope.no-pension-annuity-line5b",
     "ss-benefits-scope.no-traditional-ira-deduction",
     SCOPE,
-    "ss-benefits-scope.no-form-4563",
+    "income-exclusions.no-form-4563",
     "ss-benefits-scope.no-form-8815",
     "ss-benefits-scope.no-excluded-adoption-benefits",
-    "ss-benefits-scope.no-puerto-rico-or-samoa-income",
+    "income-exclusions.no-excluded-puerto-rico-income",
     "schedule1-adjustments-scope.no-line24z-writein",
     LIVING,
 )
@@ -53,13 +52,11 @@ FACTS = (
 PROVING = {
     "ss-benefits-scope.no-traditional-ira-deduction": ("schedule1-adjustments-scope.no-line20-ira-deduction",),
     SCOPE: ("eic.no-unsupported-situations",),
-    "ss-benefits-scope.no-form-4563": (
-        "ss-benefits-scope.no-puerto-rico-or-samoa-income", "sli-scope.no-form-4563",
-        "ctc.no-puerto-rico-or-4563-exclusion",
-    ),
+    "income-exclusions.no-form-4563": ("ctc.no-puerto-rico-or-4563-exclusion",),
+    TERRITORIAL: ("ctc.no-puerto-rico-or-4563-exclusion",),
     "schedule1-adjustments-scope.no-line24z-writein": ("schedule1-adjustments-scope.no-line25-other-adjustments",),
 }
-CASES = (*FACTS, "scope-pair", "mfs-pair", "fully-answered", "mfs-no-benefits", *COUNTEREXAMPLES)
+CASES = (*FACTS, "scope-pair", "mfs-pair", "fully-answered", "mfs-no-benefits", *EXCLUDED)
 Acts = list[dict[str, Any]]
 
 
@@ -145,10 +142,9 @@ def _blocked(section: dict[str, Any], wanted: set[str]) -> None:
 def test_required_cases_once(case: str, tmp_path: Path) -> None:
     helper = _evidence()
     questions = dict(cast(dict[str, str], helper.proto.QUESTIONS))
-    questions[TERRITORIAL] = TERRITORIAL_QUESTION
     assert set(questions) == set(FACTS)
     separate = case in {LIVING, "mfs-pair", "mfs-no-benefits"}
-    status = ("married_filing_jointly" if case == "joint-spouse-resident-mainland-income" else
+    status = ("married_filing_jointly" if case == "joint-spouse-excluded-puerto-rico-income" else
               "married_filing_separately" if separate else "single")
     if case == "mfs-no-benefits":
         acts = cast(Acts, helper.current_answers(helper.probe.base(status, benefits=False), status))
@@ -161,15 +157,17 @@ def test_required_cases_once(case: str, tmp_path: Path) -> None:
     # All exclusions answered no, living-apart answered yes, by Decision 8.
     for slug in FACTS:
         assert [f["value"] for f in _facts(acts, P + slug)] == ["yes"]
-    if case in COUNTEREXAMPLES:
-        # Synthetic resident (or spouse on a joint return), only mainland
-        # income: the truthful answer to any income is yes. Decision 8
-        # records no for the absence fact, unlike the former source qualifier.
+    if case in EXCLUDED:
+        # The filer (or the spouse on a joint return) excludes income from
+        # sources within Puerto Rico, so Decision 8 records no.
         recorded_value = helper.predicate_value(P + TERRITORIAL, "yes")
         assert recorded_value == "no"
         acts = cast(Acts, helper.probe.harness().say(
             acts, P + TERRITORIAL, recorded_value, "l6b.repair." + case))
         assert [f["value"] for f in _facts(acts, P + TERRITORIAL)] == ["no"]
+        # The child tax credit answer covers the same income, so it says so too.
+        acts = cast(Acts, helper.probe.harness().say(
+            acts, P + "ctc.no-puerto-rico-or-4563-exclusion", "no", "l6b.repair.credit." + case))
     # An answer another question proves is settled without being asked, so its
     # proving answers go too (see the module docstring).
     removed = missing_slugs | {proof for slug in missing_slugs for proof in PROVING.get(slug, ())}
@@ -182,7 +180,7 @@ def test_required_cases_once(case: str, tmp_path: Path) -> None:
     _absent(acts, missing)
     model = _run(helper, acts, missing, case.replace(".", "-"), tmp_path)
     line6b = _field(model, "form1040.line-6b")
-    if case in COUNTEREXAMPLES:
+    if case in EXCLUDED:
         assert line6b["resolved"]["disposition"] == "guard_inapplicable"
         assert line6b["resolved"].get("value") is None
         assert _questions(line6b) == []

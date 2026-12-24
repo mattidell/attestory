@@ -44,12 +44,12 @@ EFFECTIVE_SYMBOLS: dict[str, str] = {
             "19-alimony-paid", "20-ira-deduction", "23-archer-msa", "25-other-adjustments",
         ]
     },
-    "tax.us.2025.sli-scope.no-form-2555":
-        "tax.us.2025.sli-scope.no-form-2555-effective",
-    "tax.us.2025.sli-scope.no-form-4563":
-        "tax.us.2025.sli-scope.no-form-4563-effective",
-    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income":
-        "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income-effective",
+    "tax.us.2025.income-exclusions.no-form-2555":
+        "tax.us.2025.income-exclusions.no-form-2555-effective",
+    "tax.us.2025.income-exclusions.no-form-4563":
+        "tax.us.2025.income-exclusions.no-form-4563-effective",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income":
+        "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income-effective",
     "tax.us.2025.sli-scope.not-claimed-as-dependent":
         "tax.us.2025.sli-scope.not-claimed-as-dependent-effective",
     "tax.us.2025.sli-scope.legally-obligated-for-interest":
@@ -57,9 +57,9 @@ EFFECTIVE_SYMBOLS: dict[str, str] = {
 }
 
 UNIVERSAL_FILER = [
-    "tax.us.2025.sli-scope.no-form-2555",
-    "tax.us.2025.sli-scope.no-form-4563",
-    "tax.us.2025.sli-scope.no-puerto-rico-or-samoa-income",
+    "tax.us.2025.income-exclusions.no-form-2555",
+    "tax.us.2025.income-exclusions.no-form-4563",
+    "tax.us.2025.income-exclusions.no-excluded-puerto-rico-income",
 ]
 UNIVERSAL_STATEMENT = [
     "tax.us.2025.f1098e.no-related-person-interest",
@@ -253,6 +253,7 @@ class SliWorksheetRunnerFixture(unittest.TestCase):
             "f1098e.bundle.json",
             "sli-worksheet-inputs.bundle.json",
             "sli-scope.bundle.json",
+            "income-exclusions.bundle.json",
             "schedule1-adjustments-scope.bundle.json",
         ):
             cls.fact_types.extend(_load(bundle_name)["fact_types"])
@@ -434,7 +435,7 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         # Drop one of the twenty-two conditional-dependency-set members
         # entirely (never asserted) -- proves conditional_dependency_set
         # reports absence rather than all's short-circuit silence.
-        components = [c for c in ALL_CONDITIONAL if c != "tax.us.2025.sli-scope.no-form-2555"]
+        components = [c for c in ALL_CONDITIONAL if c != "tax.us.2025.income-exclusions.no-form-2555"]
         ctx = self.context(
             inputs=self.base_inputs(total_income="50000") + _yes_inputs(components),
             sources=[self.box1_source("1000")],
@@ -445,7 +446,7 @@ class BlockingDispositions(SliWorksheetRunnerFixture):
         self.assertIsNotNone(blocked)
         assert blocked is not None
         self.assertEqual(blocked["code"], BLOCK_ABSENT)
-        self.assertIn("tax.us.2025.sli-scope.no-form-2555-effective", blocked["missing"])
+        self.assertIn("tax.us.2025.income-exclusions.no-form-2555-effective", blocked["missing"])
 
 
 class LegalZeroComputation(SliWorksheetRunnerFixture):

@@ -715,7 +715,7 @@ def test_core_tier_one_facts_are_refused(fact_id: str, reason: str) -> None:
 
 
 def test_an_ordinary_scope_answer_is_not_refused() -> None:
-    assert passes_layered.standing_default_refusal(CORE_FACT_TYPES["tax.us.2025.sli-scope.no-form-2555"]) is None
+    assert passes_layered.standing_default_refusal(CORE_FACT_TYPES["tax.us.2025.income-exclusions.no-form-2555"]) is None
 
 
 def test_guard_ids_name_core_fact_types() -> None:
@@ -745,9 +745,7 @@ def test_student_loan_pilot_uses_the_declared_combiners() -> None:
         for path in CONTENT.glob("rule.sli-scope.*-effective.v1.json")
     }
     assert combiners == {
-        "legally-obligated-for-interest": "all",
-        "no-form-2555": "any_proves", "no-form-4563": "any_proves",
-        "no-puerto-rico-or-samoa-income": "any_proves", "not-claimed-as-dependent": "any_proves",
+        "legally-obligated-for-interest": "all", "not-claimed-as-dependent": "any_proves",
     }
 
 

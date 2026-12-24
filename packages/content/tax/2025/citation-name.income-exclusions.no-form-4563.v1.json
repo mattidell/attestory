@@ -1,0 +1,10 @@
+{
+  "schema": "citation-name.v1",
+  "id": "tax.us.2025.citation-name.income-exclusions.no-form-4563",
+  "version": "v1",
+  "fact_type": {
+    "id": "tax.us.2025.income-exclusions.no-form-4563",
+    "version": "v1"
+  },
+  "name": "Whether you filed no Form 4563 (American Samoa income exclusion)"
+}
