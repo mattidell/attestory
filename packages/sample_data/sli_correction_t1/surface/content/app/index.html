@@ -75,6 +75,10 @@ one. Reviewing an answer below may show that it has since changed.</p>
       </select>
     </label>
   </div>
+  <div id="conf-replaces" hidden>
+    <p>Some answers would replace an earlier one. You will be asked before anything is replaced.</p>
+    <ul id="conf-replaces-list"></ul>
+  </div>
   <div id="conf-earlier" hidden>
     <p><strong>This answer replaces an earlier answer.</strong> Nothing is saved yet.</p>
     <ul id="conf-earlier-list"></ul>
@@ -432,14 +436,36 @@ one. Reviewing an answer below may show that it has since changed.</p>
     document.getElementById("confirm-btn").hidden = false;
   }
 
+  function earlierAnswerText(item) {
+    return (item.about ? item.about + ": " : "") + (item.question || "An earlier answer") + " Your earlier answer: " +
+      (PLAIN_RESPONSE[item.answer] || item.answer) + ".";
+  }
+
+  // What each answer would replace, shown with the question. A null list means
+  // it could not be worked out; saving still checks.
+  function showReplacements(replaces) {
+    var items = [];
+    (replaces || []).forEach(function (row) {
+      var lead = "If you answer \"" + (PLAIN_RESPONSE[row.answer] || row.answer) + "\", ";
+      if (!row.can_replace) {
+        items.push(lead + "it contradicts other records that cannot be replaced from here, so it cannot be saved.");
+        return;
+      }
+      row.earlier_answers.forEach(function (item) {
+        items.push(lead + "it replaces this one: " + earlierAnswerText(item));
+      });
+    });
+    var list = document.getElementById("conf-replaces-list");
+    list.replaceChildren.apply(list, items.map(function (text) { return el("li", { textContent: text }); }));
+    document.getElementById("conf-replaces").hidden = !items.length;
+  }
+
   function showEarlierAnswers(body, response) {
     pendingSupersession = { response: response, revision: body.revision, supersede: body.supersede };
     document.getElementById("conf-earlier-list").replaceChildren.apply(
       document.getElementById("conf-earlier-list"),
       body.earlier_answers.map(function (item) {
-        return el("li", { textContent:
-          (item.about ? item.about + ": " : "") + (item.question || "An earlier answer") + " Your earlier answer: " +
-          (PLAIN_RESPONSE[item.answer] || item.answer) + "." });
+        return el("li", { textContent: earlierAnswerText(item) });
       }));
     document.getElementById("conf-earlier").hidden = false;
     document.getElementById("confirm-btn").hidden = true;
@@ -489,6 +515,7 @@ one. Reviewing an answer below may show that it has since changed.</p>
       li.textContent = formLabel(form);
       formsList.appendChild(li);
     });
+    showReplacements(confirmation.replaces);
     document.getElementById("conf-disclaimer").textContent = confirmation.disclaimer || "";
     document.getElementById("confirmation").hidden = false;
   }

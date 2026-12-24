@@ -26,6 +26,7 @@ import json
 import mimetypes
 import shutil
 import subprocess
+import warnings
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
 from hmac import compare_digest
@@ -56,7 +57,12 @@ from packages.kernel.canonical import canonical_json
 from packages.kernel.currency import compute_currency
 from packages.kernel.facts import facts_of
 from packages.kernel.findings import project
-from packages.tax.answer_supersession import SupersessionRequired, SupersessionStep, supersession_step
+from packages.tax.answer_supersession import (
+    SupersessionRequired,
+    SupersessionStep,
+    previews_by_answer,
+    supersession_step,
+)
 from packages.tax.loader import install_domain_scoped_supersession
 from packages.tax.sli_relationship_recording import (
     BORROWING_QUESTIONS,
@@ -510,17 +516,22 @@ def _answer_subject(subject_keys: Sequence[Mapping[str, str]], state: Any) -> st
     return None
 
 
+def _earlier_answers(preview: Mapping[str, Any], state: Any) -> list[dict[str, Any]]:
+    """Each earlier answer a save would replace, its question and subject."""
+    return [
+        {"question": row["question"], "answer": str(row["value"]),
+         "about": _answer_subject(row["subject_keys"], state)}
+        for row in preview["supersede"]
+    ]
+
+
 def _supersession_request(preview: Mapping[str, Any], state: Any) -> dict[str, Any]:
-    """What the person confirms: each earlier answer, its question and subject."""
+    """What the person confirms."""
     return {
         "outcome": "confirm-supersession",
         "revision": preview["workspace_revision"],
         "supersede": [row["finding_id"] for row in preview["supersede"]],
-        "earlier_answers": [
-            {"question": row["question"], "answer": str(row["value"]),
-             "about": _answer_subject(row["subject_keys"], state)}
-            for row in preview["supersede"]
-        ],
+        "earlier_answers": _earlier_answers(preview, state),
     }
 
 
@@ -1170,6 +1181,9 @@ class CorrectionRuntime:
                 # current one, never the displayed id.
                 "displayed_answer": displayed_answer,
                 "forms_using_this_answer_now": forms_using_now,
+                "replaces": self._replacements(
+                    contents.acts, state, review, borrowing_ref=borrowing_ref,
+                    finding_id=target_finding_id),
                 "disclaimer": "The effect on your return is known only after this "
                                "correction is recalculated.",
             }
@@ -1179,6 +1193,41 @@ class CorrectionRuntime:
                 "finding_id": target_finding_id, "confirmation": confirmation,
             }
             return {"status": status, "token": token, "confirmation": confirmation}
+
+    def _replacements(
+        self, acts: Sequence[dict[str, Any]], state: Any, review: dict[str, Any], *,
+        borrowing_ref: str, finding_id: str,
+    ) -> list[dict[str, Any]] | None:
+        """What each offered answer would replace, or None when that is not known.
+
+        A notice only: ``confirm`` runs its own guard whatever this says.
+        """
+        trial = token_urlsafe(16)
+
+        def save(response: str, step: SupersessionStep) -> object:
+            return correct_borrowing_answer_review(
+                self._log, self.registry, review, finding_id=finding_id, borrowing_ref=borrowing_ref,
+                question=LOAN_COST_QUESTION, response=response, actor=self._scope_user, at=_now(),
+                submission_id=f"demo.correction.trial.{trial}",
+                evidence_id=f"demo.evidence.correction.trial.{trial}",
+                supersede=step)
+
+        try:
+            adopted = self._adopted_package(acts)
+            if adopted is None:
+                return []
+            previews = previews_by_answer(
+                adopted, sorted(_ALLOWED_RESPONSES), save)
+        except Exception as exc:
+            # The question is still worth asking without its notice. Only the
+            # failure's type is named: its text can quote the record.
+            warnings.warn(f"replacement notice unavailable: {type(exc).__name__}", RuntimeWarning, stacklevel=2)
+            return None
+        return [
+            {"answer": response, "earlier_answers": _earlier_answers(preview, state),
+             "can_replace": not preview["not_retractable"]}
+            for response, preview in previews.items()
+        ]
 
     def cancel(self, token: str) -> dict[str, Any]:
         """Discard the held token. Nothing is written."""
@@ -1330,6 +1379,20 @@ class CorrectionRuntime:
             scope_user=self._scope_user, schemas=self._schemas)
         return None if isinstance(resolved, Refusal) else resolved
 
+    def _adopted_package(self, record: Sequence[dict[str, Any]]) -> AdoptedPackage | None:
+        """The package the record adopts, or None when it adopts none."""
+        surface = self._surface_override or adopted_core_surface(
+            self._repo_root, record, len(record), run_scope=self._run_scope,
+            scope_user=self._scope_user, schemas=self._schemas)
+        graph = surface if isinstance(surface, Refusal) else resolve_production_package(
+            record, run_scope=self._run_scope, scope_user=self._scope_user,
+            workspace_revision=len(record), surface=surface, schemas=self._schemas)
+        if isinstance(graph, Refusal):
+            if graph.reason == "ADOPTION_NONE_CURRENT":
+                return None
+            raise _SupersessionUnavailable
+        return AdoptedPackage(graph.package, graph.resolved_members, self._schemas)
+
     def _supersession_step(
         self, *, submission_id: str, at: str, revision: int | None, supersede: Sequence[str] | None,
     ) -> SupersessionStep:
@@ -1340,19 +1403,11 @@ class CorrectionRuntime:
         """
         def step(record: Sequence[dict[str, Any]], staged: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             try:
-                surface = self._surface_override or adopted_core_surface(
-                    self._repo_root, record, len(record), run_scope=self._run_scope,
-                    scope_user=self._scope_user, schemas=self._schemas)
-                graph = surface if isinstance(surface, Refusal) else resolve_production_package(
-                    record, run_scope=self._run_scope, scope_user=self._scope_user,
-                    workspace_revision=len(record), surface=surface, schemas=self._schemas)
-                if isinstance(graph, Refusal):
-                    if graph.reason == "ADOPTION_NONE_CURRENT":
-                        return []
-                    raise _SupersessionUnavailable
+                adopted = self._adopted_package(record)
+                if adopted is None:
+                    return []
                 guard = supersession_step(
-                    AdoptedPackage(graph.package, graph.resolved_members, self._schemas),
-                    submission_id=submission_id, actor=self._scope_user, at=at,
+                    adopted, submission_id=submission_id, actor=self._scope_user, at=at,
                     revision=revision, supersede=supersede)
                 return guard(record, staged)
             except SupersessionRequired:

@@ -8,6 +8,7 @@ a supersession through the correction session.
 
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -152,16 +153,27 @@ class ConfirmInTheCorrectionSession(unittest.TestCase):
                 run_scope=RUN_SCOPE, scope_user=SCOPE_USER, saved_presentation_path=saved,
                 saved_run_id="demo.walk.saved", seed_acts=ws.acts())
             runtime.coordinate_run = SliceCalculation()
+
+            def rules() -> dict[str, Any]:
+                return {name: copy.deepcopy(value) for name, value in vars(runtime.registry).items()
+                        if name[0] != "_"}
+
+            rules_before = rules()
             chosen = runtime.choose(loan_cost)
             self.assertEqual(chosen["status"], "current", chosen)
             token = chosen["token"]
             before = runtime._log.read()
+            self.assertEqual(rules(), rules_before)
+
+            [notice] = chosen["confirmation"]["replaces"]
+            self.assertEqual((notice["answer"], notice["can_replace"]), ("no", True))
 
             asked = runtime.confirm(token, "no")
 
             self.assertEqual(asked["outcome"], "confirm-supersession")
             self.assertEqual(asked["supersede"], [shortcut])
             [earlier] = asked["earlier_answers"]
+            self.assertEqual(notice["earlier_answers"], [earlier])
             self.assertEqual(earlier["answer"], "yes")
             self.assertIn("Cedar", earlier["about"])
             self.assertTrue(earlier["question"])
@@ -179,6 +191,28 @@ class ConfirmInTheCorrectionSession(unittest.TestCase):
             self.assertEqual([a["response"] for a in row["answers"] if a["factType"] == LOAN_COST], ["no"])
             self.assertEqual(runtime.resolve(loan_cost)["status"], "superseded")
             self.assertEqual(runtime.resolve(shortcut)["status"], "not-a-target")
+
+    def test_the_current_answer_is_checked_too_on_every_review(self) -> None:
+        with (ws := Return(neighbors=False)).raw, tempfile.TemporaryDirectory(prefix="demo-walk-") as raw:
+            ws.link("financing", "autumn", "autumn")
+            ws.link("statement-inclusion", "autumn", "cedar")
+            _save(ws, NODE, "yes")
+            # The record already holds both answers, because this save skips the guard.
+            ws.answer("loan", "autumn", "no")
+            loan_cost = ws.current_finding(LOAN_COST, (("borrowing", ws.borrowing["autumn"]),))
+            saved = Path(raw) / "saved.json"
+            saved.write_text(json.dumps({"line21Explanation": {"rows": []}}), encoding="utf-8")
+            runtime = CorrectionRuntime(
+                session_workspace(Path(raw)), repo_root=ROOT, surface=core_calculations_surface(),
+                run_scope=RUN_SCOPE, scope_user=SCOPE_USER, saved_presentation_path=saved,
+                saved_run_id="demo.walk.saved", seed_acts=ws.acts())
+            for _ in range(2):
+                chosen = runtime.choose(loan_cost)
+                [notice] = chosen["confirmation"]["replaces"]
+                self.assertEqual(notice["answer"], chosen["confirmation"]["current_answer"])
+                asked = runtime.confirm(chosen["token"], notice["answer"])
+                self.assertEqual(asked["outcome"], "confirm-supersession")
+                self.assertEqual(asked["earlier_answers"], notice["earlier_answers"])
 
 
 if __name__ == "__main__":

@@ -21,6 +21,8 @@ from packages.kernel.act_log import ActLog
 from packages.tax.answer_supersession import (
     Answer,
     SupersessionRequired,
+    previews_by_answer,
+    question_previews,
     record_answers_durably,
     supersession_step,
 )
@@ -314,3 +316,37 @@ def test_replacing_a_linked_statements_specific_answer_keeps_its_loan_link(
         _claim(log, adopted, "all", "demo.live.claim")
     assert [row["fact_type"]["id"] for row in caught.value.preview["supersede"]] == [question]
     assert caught.value.preview["not_retractable"] == []
+
+
+def test_a_question_says_which_answers_would_replace_an_earlier_one(tmp_path: Path) -> None:
+    log, registry, adopted = _unlinked_workspace(tmp_path)
+
+    def replaced(question: str) -> dict[Any, list[tuple[str, Any]]]:
+        before = log.read()
+        previews = question_previews(
+            log, adopted, fact_type=f"tax.us.2025.f1098.{question}", keys=STATEMENT, actor=USER, at=AT)
+        assert log.read() == before
+        return {
+            value: [(row["fact_type"]["id"], row["value"]) for row in preview["supersede"]]
+            for value, preview in previews.items()
+        }
+
+    assert replaced("home-is-collateral") == {}
+    _claim(log, adopted, "all", "supersession.trial")
+    assert replaced("home-is-collateral") == {"no": [(CLAIM, "all")]}
+    assert replaced("this-is-the-original-loan") == {}
+
+    with pytest.raises(ValueError, match="does not list its answers"):
+        replaced("box2-outstanding-principal")
+
+    # The question for the whole statement names the specific answer it would replace.
+    _claim(log, adopted, "none", "demo.live.claim.2")
+    _specific(log, registry, adopted, "home-is-collateral", "no", "demo.live.collateral")
+    specific = [("tax.us.2025.f1098.home-is-collateral", "no")]
+    assert replaced("interest-qualifies") == {"all": specific, "some": specific, "not-sure": specific}
+
+
+def test_a_trial_refuses_a_recorder_that_skips_the_step(tmp_path: Path) -> None:
+    _log, _registry, adopted = _unlinked_workspace(tmp_path)
+    with pytest.raises(RuntimeError, match="did not run"):
+        previews_by_answer(adopted, ["yes"], lambda answer, step: None)

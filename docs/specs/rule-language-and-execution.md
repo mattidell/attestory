@@ -351,6 +351,13 @@ displaced by the new answer as an ordinary correction. Topic recorders
 that write a layered node's facts go through this guard; the generic
 `record_answers_durably` covers plain input-question answers.
 
+The same preview says what each offered answer would replace *before* the
+person answers. `previews_by_answer` runs a recorder once per answer and stops
+it where it would commit, so the notice follows the real save and writes
+nothing. `question_previews` does this for any fact type that lists its
+answers. An amount or a date lists none, so only its save can say. The notice
+never replaces the guard, which still runs at save.
+
 ## Source families and statements
 
 - A statement's identity is its payer, tax year, and the payer's reference
