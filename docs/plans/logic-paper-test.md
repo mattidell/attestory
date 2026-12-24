@@ -1,0 +1,179 @@
+# Logic first: paper test and what it changes
+
+Tests the positions in `docs/domain/logic-of-findings.md` against two areas:
+interest, which covers documents and completeness, and the child tax credit,
+which covers facts about people's lives. Social Security numbers follow, because
+they started the discussion.
+
+"Today" was measured by running synthetic returns through the live coordinator
+on core v1. "Under the model" is reasoning from the rules; nothing is built.
+
+## Interest: Form 1040 line 2b
+
+**The record.** One Form 1099-INT with $340 in box 1.
+
+**Today, with the two settings off (their default).** The line is blocked. It
+publishes $340 only after eight separate completeness answers: Form 1099-INT
+boxes 1, 3 and 10, Form 1099-OID boxes 1 and 5, Schedule K-1 box 5, interest
+with no form, and bond premium adjustments.
+
+**Today, with both settings on.** The line publishes $340 with none of them.
+
+**Under the model.** The line is $340. No question is asked.
+
+| Finding | Origin |
+| --- | --- |
+| Box 1 is $340 | Reported |
+| A payer exists and paid it | Implied by the statement |
+| The other boxes on this statement are blank | Assumed: only box 1 was entered |
+| The interest belongs to the person | Assumed: the statement is in their name |
+| No other interest | Not mentioned, so not part of the total |
+
+**What more information would change**
+
+| Further fact | Effect |
+| --- | --- |
+| Another statement, or interest with no form | Adds dollar for dollar |
+| Taxable interest over $1,500 | Schedule B is needed |
+| Part of the interest belongs to someone else, or bond premium | Subtracts |
+| Tax-exempt interest | Doesn't change this line, but goes on line 2a and can make Social Security benefits taxable |
+
+**What the product can say.** "Taxable interest is $340, from Demo Savings Bank.
+No other interest is on record. Any more would add to this line dollar for
+dollar."
+
+**Which questions go.** All eight above, and the other completeness questions
+like them. There are 45 in the package. 41 ask about statements and amounts, and
+29 of those name a single box. The other four ask whether a list of children or
+relatives is complete.
+
+**What this shows.** The engine can already do this. The change is mostly which
+way the default points, and what the page says about it.
+
+## Child tax credit: Form 1040 line 19
+
+**The record.** A single filer with $62,000 of wages who lists one child.
+
+**Today, with both settings on.** The $2,200 credit needs nine yes-or-no answers
+about the child: claimed, relationship, under 17, lived with you, own support,
+citizenship, joint return, Social Security number, and whether anyone else could
+claim them. It needs six more about the filer and the return: Social Security
+number, nonresident alien, whether someone can claim the filer, no other
+dependents, over 65, and blind. The list of children also has to be confirmed
+complete.
+
+**Under the model.** Listing the child is enough, with birth dates for the child
+and the filer.
+
+| Finding | Origin |
+| --- | --- |
+| The child is claimed as a dependent | Assumed: the person listed them on the return |
+| The relationship counts | Stated, by listing them as their child |
+| Under 17 at the end of 2025 | Implied by the birth date |
+| Young enough for the earned income credit | Implied by the same birth date |
+| Lived with the person for more than half the year | Assumed |
+| Did not provide over half of their own support | Assumed |
+| Filed no joint return | Assumed |
+| U.S. citizen, national or resident | Assumed |
+| Social Security number is valid for work and was issued in time | Assumed |
+| Nobody else is claiming them | Assumed |
+| The filer is not over 65 | Implied by the filer's birth date |
+| The filer is not blind, is not a nonresident alien, can't be claimed by anyone, and has a valid number | Assumed |
+
+**What the product can say.** "Your child tax credit is $2,200 for one child.
+This assumes the child lived with you for more than half of 2025, is a U.S.
+citizen or resident, and has a Social Security number that is valid for work."
+
+**What more information would change.** Each assumed finding can be corrected,
+and each correction can remove the credit or move the child to the $500 credit
+for other dependents. Two corrections open further questions, and only for the
+person who makes them: someone else could claim the child, or the Social
+Security number has a restriction.
+
+**What already follows from something else**
+- One birth date settles two age questions, the credit's and the earned income
+  credit's. The engine has no birth date fact today.
+- Living in the United States with the person for more than half the year, which
+  the earned income credit asks, implies the child tax credit's residency test.
+  The reverse doesn't hold, because that test has no U.S. requirement.
+- Listing no other dependent means none is on record. "Do you claim any other
+  dependent?" is a completeness question in another form.
+
+### Two defects this found
+
+Removing and reversing each input, question 7 of the logic review, turned up two
+wrong results on the same record. Neither depends on the new model.
+
+1. **Relationship "no" still gives $2,200.** No child tax credit rule reads the
+   relationship answer. The credit needs a qualifying child under section
+   152(c) (26 USC 24(c)(1)), and that includes the relationship test.
+2. **Relationship missing gives $0 with no reason.** `rule.ctc-child.counts` runs
+   once for each child who has a relationship answer. A claimed child without
+   one is never counted, and line 19 publishes zero where it should wait or say
+   why.
+
+## Social Security numbers
+
+The earlier design split two questions into seven. Under the model it is none.
+
+| Finding | Origin |
+| --- | --- |
+| The person has a number | Assumed |
+| It is valid for work and was issued before the due date | Assumed |
+
+That satisfies the child tax credit, the senior deduction and the earned income
+credit. The credits differ only for someone whose number has a restriction or
+was issued late:
+
+| Correction | Child tax credit and senior deduction | Earned income credit |
+| --- | --- | --- |
+| Issued on the due date | No | Yes |
+| Issued after the due date | No | No |
+| Card says "Not Valid for Employment", issued only for a federal benefit | No | No |
+| The same card, issued for another reason | No | Yes |
+
+Today there are two sets of answers. The senior deduction has its own, with the
+right date test. The child tax credit reads the earned income credit's, and that
+causes trouble in two rows:
+
+- **Issued on the due date.** The questions count the number as valid. That is
+  right for the earned income credit and wrong for the child tax credit.
+- **The same card, issued for another reason.** The filer's and spouse's
+  questions count every "Not Valid for Employment" card as not valid, which is
+  wrong for the earned income credit. The child's question excludes the card only
+  when the number was issued for a federal benefit. That is right for the earned
+  income credit and wrong for the child tax credit.
+
+The product should hold these distinctions and ask about them only after a
+correction.
+
+## What the model changes
+
+1. **Assumptions work without being turned on.** The two settings are off by
+   default. With them off, the Stage 3 returns ask 100 to 108 questions before
+   line 37. With them on, they ask 8 to 13.
+2. **Facts about people can be assumed.** Package validation refuses a default
+   on facts about a child or relative, and on identity attributes such as a
+   valid Social Security number. The test becomes whether there is an ordinary
+   answer. Amounts, filing status and elections still have none.
+3. **An assumption is a finding of its own.** Today the result that used it
+   records it. It should be on the record as its own finding, with its origin,
+   its reason, and the date and time of the calculation that made it. The act
+   that records a calculation already carries that time.
+4. **A blocked line says what still follows.** Today it names what is missing.
+5. **Birth dates replace age questions.**
+
+## Order of work
+
+Each item is its own reviewed change, and each gets a logic review.
+
+1. Fix the two child tax credit defects.
+2. Turn assumptions on by default, and drop completeness questions.
+3. Record an assumption as its own finding.
+4. Allow assumed facts about people. Add birth dates. Correct the Social
+   Security number rules.
+5. Let a blocked line say what still follows.
+6. Run the logic review over every remaining rule family.
+
+The Stage 3 walkthrough waits until this is done. It would otherwise measure
+questions that are going away.

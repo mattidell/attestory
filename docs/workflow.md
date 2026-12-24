@@ -88,6 +88,27 @@ the author's summary.
   findings.
 - Review again. Repeat until a review is clean. There is no limit on rounds.
 
+#### The logic review
+
+Every milestone (a stage or a wave of the plan, or a topic with a plan of its
+own) also gets one review pass that looks only at logic: what
+follows from what, what each question buys, and what can still be said when
+something is missing. The questions to ask are in
+`docs/domain/logic-of-findings.md`, "The logic review".
+
+- It covers the whole milestone, before its last PR is curated. If the
+  milestone adds rules or questions, run it on the plan as well, while the
+  design is still cheap to change.
+- It is not pass or fail, and it doesn't hold up a merge. Every finding is
+  fixed, added to the plan, or declined with a reason. A wrong result is a
+  defect, and ordinary review and repair apply.
+- The reviewer isn't the author, and the pass is separate from the correctness
+  review, so neither crowds out the other.
+- It reads rules and their sources, and may run the engine. It doesn't need the
+  interface.
+- Record in the plan what it found and what was done about each finding. A pass
+  that found nothing says so.
+
 ### 4. Curate the PR
 
 Before the PR is marked ready, make the branch read as the change it

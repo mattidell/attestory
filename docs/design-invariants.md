@@ -26,6 +26,10 @@ leaves a valid shorter log, never a repaired one. A blocked line says what is
 missing rather than showing a guess. Nothing the workspace holds is hidden from
 its owner behind a flow or a mode.
 
+*Changing (owner, 2026-12-24).* A blocked line will also say what still follows
+from what is on record. An ordinary assumption that is on the record is not a
+guess (invariant 9).
+
 ### 2. Facts belong to acts, not documents
 
 A fact's identity comes from its fact type's identity keys (this taxpayer, this
@@ -98,6 +102,12 @@ plausible story. A line that did not publish has its own walkable reason
 calculated it."
 
 ### 9. Standing assumptions are visible and pinned, never silent defaults
+
+*Changing (owner, 2026-12-24).* The product may make any ordinary assumption
+that is on the record and can be found, reversed or clarified. Assumptions will
+work without being turned on, and will cover facts about people where there is
+an ordinary answer. See `docs/domain/logic-of-findings.md`. The text below
+describes the code until that is built (`docs/plans/logic-paper-test.md`).
 
 Answers fall into three tiers.
 
