@@ -157,11 +157,15 @@ class ConfirmInTheCorrectionSession(unittest.TestCase):
             token = chosen["token"]
             before = runtime._log.read()
 
+            [notice] = chosen["confirmation"]["replaces"]
+            self.assertEqual((notice["answer"], notice["can_replace"]), ("no", True))
+
             asked = runtime.confirm(token, "no")
 
             self.assertEqual(asked["outcome"], "confirm-supersession")
             self.assertEqual(asked["supersede"], [shortcut])
             [earlier] = asked["earlier_answers"]
+            self.assertEqual(notice["earlier_answers"], [earlier])
             self.assertEqual(earlier["answer"], "yes")
             self.assertIn("Cedar", earlier["about"])
             self.assertTrue(earlier["question"])

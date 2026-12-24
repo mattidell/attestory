@@ -866,7 +866,7 @@ How this was counted:
   - *(design)* When a statement waits, the page gives the specific reason where one is on record.
   - *Open.* The "only some" results are cautious in two places. The debt limit applies to the year's average balance (Publication 936), so a box 2 balance a little over the limit can still qualify in full. "Someone else paid some or all" of the interest also covers someone else paying all of it, which is none, not some. Both make the line wait and never add an amount. Ask for the average balance, and split that answer, when partial deductions are built.
   - *Later.* Two or more unlinked statements, and working out a partial deduction.
-- **Notice when a specific question is asked (ruling 6).** Saving already asks the person to confirm a replacement. The question itself does not yet say that its answer may replace a general one. Work this out from the layered rules, for every topic, and do not write it by hand for each question.
+- **Notice when a question is asked (ruling 6).** *Built.* The product tries each offered answer without saving it, and names the earlier answer each one would replace. It works for any question with listed answers, in every topic and in both directions. The student loan correction page shows it. That page is the only one today where a person answers a question, so a later question page needs only to show the same notice. An amount or a date is checked only when saved.
 - **One fact, recorded once.** "Did you file Form 2555?" is one fact about the person's year, but student loan interest, Social Security and the credits each keep their own version, and rules carry answers between them. Record such a fact once and let every topic read it.
 
 #### Execution: rotation, effort and baton

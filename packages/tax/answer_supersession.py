@@ -7,7 +7,7 @@ committed whole or not at all.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -24,6 +24,14 @@ class SupersessionRequired(Exception):
 
     def __init__(self, preview: dict[str, Any]) -> None:
         super().__init__("recording this would supersede answers on record; confirm the preview")
+        self.preview = preview
+
+
+class _Trial(Exception):
+    """Stops a trial save before its commit, carrying what it would supersede."""
+
+    def __init__(self, preview: dict[str, Any]) -> None:
+        super().__init__("trial save")
         self.preview = preview
 
 
@@ -62,6 +70,57 @@ def supersession_step(
     return step
 
 
+def previews_by_answer(
+    adopted: AdoptedPackage, answers: Iterable[Any], save: Callable[[Any, SupersessionStep], object],
+) -> dict[Any, dict[str, Any]]:
+    """What saving each offered answer would supersede, before the person answers.
+
+    ``save`` runs a recorder with the answer and the step it is given. The step
+    stops the recorder where it would commit, so nothing is written. An answer
+    that contradicts nothing on record is left out.
+    """
+
+    def trial(record: Sequence[dict[str, Any]], staged: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+        raise _Trial(preview_supersession(record, adopted, staged))
+
+    previews: dict[Any, dict[str, Any]] = {}
+    for answer in answers:
+        try:
+            save(answer, trial)
+        except _Trial as stopped:
+            if stopped.preview["supersede"] or stopped.preview["not_retractable"]:
+                previews[answer] = stopped.preview
+        else:
+            raise RuntimeError("the recorder did not run the supersession step")
+    return previews
+
+
+def question_previews(
+    log: ActLog, adopted: AdoptedPackage, *, fact_type: str, keys: Mapping[str, str], actor: str, at: str,
+) -> dict[Any, dict[str, Any]]:
+    """``previews_by_answer`` for a question whose answers its fact type lists.
+
+    An amount or a date has no list, so only its save can say what it replaces.
+    """
+    declared = [
+        row for member in adopted.members
+        for row in (member, *member.get("fact_types", ())) if row.get("id") == fact_type and "value_schema" in row
+    ]
+    if not declared:
+        raise ValueError(f"the adopted package declares no fact type {fact_type!r}")
+    schema = declared[-1]["value_schema"]
+    offered = [True, False] if schema.get("type") == "boolean" else (
+        schema.get("enum") or [row["const"] for row in schema.get("oneOf", ()) if "const" in row])
+    revision = log.read().revision
+
+    def save(value: Any, step: SupersessionStep) -> object:
+        return _record_answers(
+            log, adopted, [Answer(fact_type, keys, value)], submission_id="supersession.trial",
+            actor=actor, at=at, expected_revision=revision, step=step)
+
+    return previews_by_answer(adopted, offered, save)
+
+
 def record_answers_durably(
     log: ActLog, adopted: AdoptedPackage, *, answers: Sequence[Answer], submission_id: str,
     actor: str, at: str, expected_revision: int,
@@ -72,6 +131,16 @@ def record_answers_durably(
     A fact type the workspace has not adopted comes with the adopted package's
     bundle that declares it.
     """
+    return _record_answers(
+        log, adopted, answers, submission_id=submission_id, actor=actor, at=at, expected_revision=expected_revision,
+        step=supersession_step(
+            adopted, submission_id=submission_id, actor=actor, at=at, revision=revision, supersede=supersede))
+
+
+def _record_answers(
+    log: ActLog, adopted: AdoptedPackage, answers: Sequence[Answer], *, submission_id: str,
+    actor: str, at: str, expected_revision: int, step: SupersessionStep,
+) -> int:
     if not answers:
         raise ValueError("no answers to record")
     contents = log.read()
@@ -106,8 +175,5 @@ def record_answers_durably(
             "value": answer.value, "basis": "elective" if declaration.nature == "elective" else "attested",
             "evidence_ids": [],
         }})
-    step = supersession_step(
-        adopted, submission_id=submission_id, actor=actor, at=at, revision=revision, supersede=supersede,
-    )
     staged.extend(step(contents.acts, staged))
     return log.append_batch(staged, expected_revision=expected_revision)

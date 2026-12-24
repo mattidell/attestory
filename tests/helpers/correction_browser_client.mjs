@@ -203,6 +203,10 @@ async function runSupersede(sessionId) {
   // click shows an outcome.
   await clickNamedChoice("Demo item one", sessionId);
   await waitUntil(`document.getElementById("confirmation").hidden === false`, sessionId);
+  const noticeWithQuestion = await evaluate(
+    `document.getElementById("conf-replaces").hidden ? null : document.getElementById("conf-replaces-list").textContent`,
+    sessionId,
+  );
   const lockedInFlight = await evaluate(
     `(() => { document.getElementById("confirm-btn").click(); return ${REVIEW_CONTROLS_LOCKED}; })()`,
     sessionId,
@@ -212,7 +216,7 @@ async function runSupersede(sessionId) {
   const unlocked = await evaluate(`!(${REVIEW_CONTROLS_LOCKED})`, sessionId);
   await evaluate(`document.getElementById("replace-btn").click()`, sessionId);
   await waitUntil(OUTCOME_IS("saved-and-calculated"), sessionId);
-  return { complete: true, lockedInFlight, askedWithoutOutcome: !asked.outcomeShown, unlockedToAnswer: unlocked };
+  return { complete: true, noticeWithQuestion, lockedInFlight, askedWithoutOutcome: !asked.outcomeShown, unlockedToAnswer: unlocked };
 }
 
 async function runStale(sessionId) {

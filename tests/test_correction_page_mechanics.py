@@ -106,6 +106,9 @@ class ScriptedSession:
                 "status": "current", "borrowing_label": "Demo item one", "recognition_clues": ["demo clue"],
                 "question": "Demo question?", "current_answer": "yes", "displayed_answer": None,
                 "forms_using_this_answer_now": [], "disclaimer": "",
+                "replaces": [{"answer": "no", "can_replace": True, "earlier_answers": [
+                    {"question": "Demo question?", "answer": "yes", "about": "Demo"}]}]
+                if self.confirm_outcome == "confirm-supersession" else [],
             }}
 
     def _result(self, outcome: str) -> dict[str, Any]:
@@ -253,6 +256,7 @@ class CorrectionPageMechanics(unittest.TestCase):
         observed = drive(self._serve(session), "supersede")
         self.assertEqual(observed, {
             "complete": True,
+            "noticeWithQuestion": 'If you answer "no", it replaces this one: Demo: Demo question? Your earlier answer: yes.',
             "lockedInFlight": True,
             "askedWithoutOutcome": True,
             "unlockedToAnswer": True,

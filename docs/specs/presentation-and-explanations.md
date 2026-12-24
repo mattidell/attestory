@@ -175,6 +175,12 @@ that records a layered node's facts returns that preview when confirmation
 is required, shows the earlier answer and its question, and records only
 after the person confirms.
 
+A question also says, when it is asked, which of its answers would replace an
+earlier one. The correction session's card carries this as `replaces`: one row
+per such answer, with the earlier answers it would replace, or `can_replace:
+false` when the contradicted record cannot be replaced from there. `null` means
+it could not be worked out, and the page then says nothing until the save.
+
 The conflict row can still appear on the tree when the record already holds
 both answers: an earlier record, an import, or a path that skipped the
 preview. An input path that goes through `answer_supersession.py` never
