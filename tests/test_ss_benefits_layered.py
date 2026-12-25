@@ -268,7 +268,7 @@ def test_an_ssa1099_return_computes_line_6b_on_assumptions() -> None:
     for token in PLAIN + SHARED:
         assert nodes[_fact(token)]["assumed"]
     # The election follows from what is on record; it is neither assumed nor asked.
-    assert not nodes[_fact(ELECTION)]["assumed"] and not nodes[_fact(ELECTION)]["missing"]
+    assert not nodes[_fact(ELECTION)]["assumed"] and nodes[_fact(ELECTION)]["value"] == "yes"
     ira = nodes[_fact("no-traditional-ira-deduction")]
     assert ira["value"] == "yes"
 
