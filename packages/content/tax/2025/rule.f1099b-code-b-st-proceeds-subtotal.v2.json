@@ -95,7 +95,10 @@
           },
           "else": {
             "op": "block",
-            "code": "DEPENDENCY_ABSENT"
+            "code": "DEPENDENCY_ABSENT",
+            "missing": [
+              "tax.us.2025.schedule-d-boundary.form8949-code-b-in-class"
+            ]
           }
         }
       }

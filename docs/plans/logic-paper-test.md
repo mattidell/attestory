@@ -285,14 +285,15 @@ Each item is its own reviewed change, and each gets a logic review.
        there is one used to stop the return, because the app worked it out from five
        lines of the 2024 return and asked for none of them. Those lines still work.
      - A sale that can't be used is named, with what is wrong and what to do.
-     - An answer that stops Schedule D is named: another source of gain, a gain taxed
-       at a special rate, or a digital asset.
+     - An answer that stops Schedule D or Form 8949 is named: another source of gain, a
+       gain taxed at a special rate, a digital asset, or a sale that needs another
+       adjustment.
      - A personal item sold for more than it cost goes with sales that have no Form
        1099-B.
      Decided provisionally:
      - The carryover amounts win over the 2024 lines and over "I have none".
-     - Entering only one of the two amounts asks for the other. It isn't assumed to
-       be 0.
+     - Entering only one of the two amounts asks for the other, or for the 2024 lines
+       still missing if some are on record. It isn't assumed to be 0.
      - Box 4 of a Form 1099-B is assumed blank, as it already is for a Form 1099-K.
      - Left open: market discount, box 7 losses, other Form 8949 adjustments,
        special-rate gains and digital assets aren't worked out. *Planned.*
@@ -396,8 +397,8 @@ Each item is its own reviewed change, and each gets a logic review.
     stopped the return with no reason. *Fixed.*
   - Two uncovered copies of one sale asked for its wash-sale loss, which was already on
     record. *Fixed:* the page says the sale is recorded twice.
-  - A carryover, or any of three answers about Schedule D, stopped it with no reason or
-    nothing to answer. *Fixed.*
+  - A carryover, or any of seven answers about Schedule D and Form 8949, stopped it with
+    no reason or nothing to answer. *Fixed.*
   - The first draft checked the box saying Schedule D isn't needed beside a loss carried
     over. *Fixed.*
   - A second source of gain still let Schedule D be attached without it, and 2024

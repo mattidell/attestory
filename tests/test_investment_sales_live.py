@@ -124,8 +124,24 @@ def test_an_answer_that_stops_schedule_d_is_named(fact: str) -> None:
     assert [sentence.startswith("You said") for _, sentence in says] == [False, True]
 
 
+UNREPORTED = {"proceeds": 700, "basis": 300, "long_term": "yes", "wash_disallowed": 0}
+CORRECTED = {"proceeds": 5000, "basis": 3000, "corrected_basis": 3200, "long_term": "yes", "wash_disallowed": 0}
+
+
+@pytest.mark.parametrize(("sale", "fact", "answer"), [
+    (("f1099b.noncovered-lt", UNCOVERED), "noncovered-in-class", "no"),
+    (("f8949.no1099b-lt", UNREPORTED), "form8949-in-class", "no"),
+    (("f1099b.code-b-lt", CORRECTED), "form8949-code-b-in-class", "no"),
+    (("f1099b.noncovered-lt", UNCOVERED), "no-form8949-sources", "yes"),
+], ids=["uncovered", "no-1099-b", "corrected-basis", "nothing-on-8949"])
+def test_an_answer_that_stops_form_8949_is_named(sale: tuple[str, dict[str, Any]], fact: str, answer: str) -> None:
+    lines = _run({f"schedule-d-boundary.{fact}": answer}, sale)
+    assert not lines["attached"] & {"f8949", "schedule-d"}
+    says = _says(lines)
+    assert len(says) == 2 and says[1][1].startswith("You said")
+
+
 def test_a_personal_item_sold_at_a_gain_goes_on_form_8949() -> None:
-    sale = {"proceeds": 700, "basis": 300, "long_term": "yes", "wash_disallowed": 0}
-    lines = _run({}, ("f8949.no1099b-lt", sale))
+    lines = _run({}, ("f8949.no1099b-lt", UNREPORTED))
     assert (lines["schedule-d.line-10"].get("value"), lines["form1040.line-7a"].get("value")) == (400, 400)
     assert lines["attached"] >= {"f8949", "schedule-d"}

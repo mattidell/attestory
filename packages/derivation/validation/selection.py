@@ -6,6 +6,7 @@ from typing import Any, Iterable, Mapping, TYPE_CHECKING
 
 from packages.derivation.rule_ast import (
     ParsedRuleArtifact,
+    expr_facts,
     parse_expr,
     selection_dependency_names,
 )
@@ -58,11 +59,17 @@ def _guarded_column_sum(declaration: Mapping[str, Any], total: Any) -> bool:
     if not isinstance(condition, Mapping) or condition.get("op") != "any":
         return False
     arms = condition.get("args")
+    refused = value.get("else")
     return (
         isinstance(arms, list) and len(arms) >= 2
         and arms[0] == {"op": "compare", "cmp": "eq", "left": total, "right": 0}
         and all(_eligibility_answer_arm(arm) for arm in arms[1:])
-        and value.get("then") == total and value.get("else") == {"op": "block", "code": "DEPENDENCY_ABSENT"}
+        and value.get("then") == total and isinstance(refused, Mapping)
+        and {**refused, "missing": None} == {"op": "block", "code": "DEPENDENCY_ABSENT", "missing": None}
+        # It may name the answers that refused it, and nothing else.
+        and set(refused.get("missing") or ()) <= {
+            name for arm in arms[1:] for name in expr_facts([parse_expr(arm)]).ref_names
+        }
     )
 
 

@@ -224,8 +224,37 @@
       ]
     },
     "else": {
-      "op": "block",
-      "code": "DEPENDENCY_ABSENT"
+      "op": "choose",
+      "when": {
+        "op": "categorical_compare",
+        "cmp": "eq",
+        "left": {
+          "op": "ref",
+          "name": "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+        },
+        "right": {
+          "op": "category_literal",
+          "fact_type": {
+            "id": "tax.us.2025.schedule-d-boundary.no-form8949-sources",
+            "version": "v1"
+          },
+          "value": "yes"
+        }
+      },
+      "then": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.schedule-d-boundary.no-form8949-sources"
+        ]
+      },
+      "else": {
+        "op": "block",
+        "code": "DEPENDENCY_ABSENT",
+        "missing": [
+          "tax.us.2025.schedule-d-boundary.noncovered-in-class"
+        ]
+      }
     }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "fact_type": {
+    "id": "tax.us.2025.schedule-d-boundary.noncovered-in-class",
+    "version": "v1"
+  },
+  "id": "tax.us.2025.input-question.schedule-d-boundary-noncovered-in-class",
+  "question": "Do all of your sales whose basis was not reported to the IRS have a basis you supplied and no adjustment other than a wash-sale loss?",
+  "schema": "input-question.v1",
+  "version": "v1"
+}

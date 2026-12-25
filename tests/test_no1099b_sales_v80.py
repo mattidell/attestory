@@ -1412,12 +1412,13 @@ def test_current_box_c_and_f_cases(world: SimpleNamespace, group: str, name: str
         assert world.cfp.check(name, result) == {}
 
 
-def test_boundary_no_without_member_blocks_without_an_in_class_question(world: SimpleNamespace) -> None:
+def test_boundary_no_without_member_names_that_answer(world: SimpleNamespace) -> None:
     case = _run(world, world.carried["boundary_no_without_member"], "demo.cf.boundary-without-member")
     assert case["lines"]["form1040.line-15"] == ["blocked", None]
     assert case["attachments"] == {"f8949": "blocked", "schedule-d": "blocked"}
     assert IN_CLASS_QUESTION not in case["questions"]
-    assert NONCOVERED_QUESTION in case["questions"]
+    # The answer that stops the return is the one it names.
+    assert any(question.startswith("Do all of your sales whose basis was not reported") for question in case["questions"])
 
 
 def test_the_in_class_question_is_asked_where_it_can_admit_the_return(world: SimpleNamespace) -> None:
