@@ -43,7 +43,7 @@ LINE_12E = "tax.us.2025.deductions.line-12e"
 LINE_36A = "tax.us.2025.schedule1a.line36a-taxpayer"
 LINE_36B = "tax.us.2025.schedule1a.line36b-spouse"
 LINE_37 = "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
-PARTS_II_IV = "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared"
+TIPS = "tax.us.2025.schedule1a.qualified-tips"
 TAXPAYER_SSN = "tax.us.2025.senior-deduction.taxpayer-valid-ssn"
 SPOUSE_SSN = "tax.us.2025.senior-deduction.spouse-valid-ssn"
 ITEMIZED = "tax.us.2025.deductions.itemized"
@@ -70,7 +70,6 @@ def _senior_acts(
     spouse_blind: bool = False,
     taxpayer_ssn: str | None = None,
     spouse_ssn: str | None = None,
-    parts_ii_iv: str | None = "yes",
     itemized: float | None = None,
     can_be_claimed: str | None = "no",
 ) -> list[dict[str, object]]:
@@ -105,11 +104,6 @@ def _senior_acts(
         add(
             "assertion",
             {"finding": probe._attested("demo.sdd.spouse-ssn", f"{SPOUSE_SSN}|tax-year=2025", spouse_ssn)},
-        )
-    if parts_ii_iv is not None:
-        add(
-            "assertion",
-            {"finding": probe._attested("demo.sdd.parts-ii-iv", f"{PARTS_II_IV}|tax-year=2025", parts_ii_iv)},
         )
     if itemized is not None:
         add(
@@ -318,28 +312,16 @@ class SeniorDeductionTrack1Tests(unittest.TestCase):
         found = any(TAXPAYER_SSN in str(row.get("missing", [])) for row in blocked)
         self.assertTrue(found, f"expected {TAXPAYER_SSN} named in a blocked disposition; blocked={blocked}")
 
-    def test_case_missing_parts_ii_iv_answer_blocks(self) -> None:
+    def test_case_missing_tips_amount_blocks(self) -> None:
         acts = _finish_v51(
-            _senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes", parts_ii_iv=None),
-            "synthetic case: missing Parts II-IV answer",
-            withhold=(PARTS_II_IV,),
+            _senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes"),
+            "synthetic case: missing tips amount",
+            withhold=(TIPS,),
         )
         pubs, blocked = _run(acts, "demo.sdd.case.noscope")
         self.assertNotIn(LINE_13B, pubs)
-        found = any(PARTS_II_IV in str(row.get("missing", [])) for row in blocked)
-        self.assertTrue(found, f"expected {PARTS_II_IV} named in a blocked disposition; blocked={blocked}")
-
-    def test_case_parts_ii_iv_no_does_not_publish_zero(self) -> None:
-        """A 'no' answer (a real, uncomputed Parts II-IV deduction) leaves
-        line 13b inapplicable rather than publishing a stand-in zero, and
-        line 14 (which adds 12e + 13a + 13b) cannot compute without it."""
-        acts = _finish_v51(
-            _senior_acts(wages=60000, taxpayer_over_65=True, taxpayer_ssn="yes", parts_ii_iv="no"),
-            "synthetic case: Parts II-IV answer is 'no'",
-        )
-        pubs, blocked = _run(acts, "demo.sdd.case.partsii-iv-no")
-        self.assertNotIn(LINE_13B, pubs)
-        self.assertNotIn(LINE_14, pubs)
+        found = any(TIPS in str(row.get("missing", [])) for row in blocked)
+        self.assertTrue(found, f"expected {TIPS} named in a blocked disposition; blocked={blocked}")
 
 
 if __name__ == "__main__":

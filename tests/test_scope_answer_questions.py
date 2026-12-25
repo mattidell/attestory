@@ -110,8 +110,6 @@ GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
      [('line38-scope.no-estimated-tax-penalty', 'abs', 'base')]),
     ('M3', 'In 2025, did you have qualified business income, qualified REIT dividends (Form 1099-DIV box 5), or publicly traded partnership income that could give you a qualified business income deduction?',
      [('qbi.no-qbi-deduction-declared', 'abs', 'base')]),
-    ('M4', 'Did you receive qualified tips or qualified overtime pay in 2025, or pay interest on a loan for a new personal vehicle (qualified passenger vehicle loan interest), that could give you a deduction on Schedule 1-A Parts II through IV?',
-     [('schedule1a.no-parts-ii-iv-deductions-declared', 'abs', 'base')]),
     ('M5', 'Do you owe any of the other taxes on Schedule 2, Part II, such as self-employment tax, tax on taking money out of a retirement account early, or tax for a household employee? Do not count Additional Medicare Tax on wages or net investment income tax.',
      [('schedule2-partii-scope.no-line21-additional-taxes', 'abs', 'base')]),
     ('M6', "Besides gambling winnings on a Form W-2G you have recorded, did you have any other income that goes on Schedule 1 lines 8a through 8z (for example gambling winnings not on a W-2G, a Form W-2G in someone else's name, gambling that is a business, prizes and awards, jury duty pay, an Alaska Permanent Fund dividend, or canceled debt)?",
@@ -245,7 +243,7 @@ class SeveralFactsOfOneGroup(unittest.TestCase):
 
     def test_a_missing_filing_status_names_its_question_on_every_line_it_blocks(self) -> None:
         got = lines_with(loaded("withhold:base:filing-status"))
-        self.assertEqual(len(got), 43)
+        self.assertEqual(len(got), 44)
         self.assertEqual({tuple(r or ()) for r in got.values()}, {(SENTENCE["FS1"],)})
 
     def test_the_rounding_convention_beside_a_scope_answer_keeps_the_generic_text(self) -> None:
@@ -273,7 +271,7 @@ class MixedWithAnAmount(unittest.TestCase):
 
 
 class Declaration(unittest.TestCase):
-    def test_fifty_four_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
+    def test_fifty_three_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
         corpus = miq._corpus()
         package = core_v1.package()
         pinned = [m for m in package["members"] if m["role"] == "input-question"]
@@ -290,8 +288,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 42)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 54)
+        self.assertEqual(len(GROUPS), 41)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 53)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -401,8 +399,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_53_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 53)
+    def test_there_are_52_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 52)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

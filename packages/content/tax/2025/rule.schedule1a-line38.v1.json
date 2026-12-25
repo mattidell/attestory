@@ -1,0 +1,57 @@
+{
+  "schema": "rule-artifact.v1",
+  "id": "tax.us.2025.rule.schedule1a-line38",
+  "version": "v1",
+  "scope": {
+    "tax_year": 2025,
+    "jurisdiction": "US-federal",
+    "family": "individual-income-tax"
+  },
+  "role": "computation",
+  "requires": [
+    "tax.us.2025.schedule1a.line13-tips-deduction",
+    "tax.us.2025.schedule1a.line21-overtime-deduction",
+    "tax.us.2025.schedule1a.line30-vehicle-loan-interest-deduction",
+    "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
+  ],
+  "pins": [],
+  "when": true,
+  "value": {
+    "op": "add",
+    "args": [
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1a.line13-tips-deduction"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1a.line21-overtime-deduction"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1a.line30-vehicle-loan-interest-deduction"
+      },
+      {
+        "op": "ref",
+        "name": "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
+      }
+    ]
+  },
+  "publishes": "tax.us.2025.schedule1a.line38-additional-deductions",
+  "blocked": {
+    "code": "DEPENDENCY_ABSENT",
+    "missing": [
+      "tax.us.2025.schedule1a.line13-tips-deduction",
+      "tax.us.2025.schedule1a.line21-overtime-deduction",
+      "tax.us.2025.schedule1a.line30-vehicle-loan-interest-deduction",
+      "tax.us.2025.schedule1a.line37-enhanced-deduction-total"
+    ]
+  },
+  "citations": [
+    {
+      "id": "tax.us.2025.citation.schedule1a.line-38",
+      "version": "v1"
+    }
+  ],
+  "notes": "Schedule 1-A line 38: lines 13, 21, 30 and 37 added up."
+}

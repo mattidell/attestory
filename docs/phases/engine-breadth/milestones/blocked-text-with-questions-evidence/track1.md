@@ -223,9 +223,11 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Line 12e has no value yet. It is waiting for your standard deduction and your itemized deductions.
 
-> Line 13b has no value yet. It is waiting for your Schedule 1-A deduction and for whether you have tips, overtime, or car-loan interest to deduct.
-
 > Line 14 has no value yet. It is waiting for lines 12e, 13a, and 13b.
+
+> Line 13b waits for your additional deductions on Schedule 1-A.
+
+> Schedule 1-A line 38 waits for the deductions above it.
 
 > Schedule 2 line 12 waits for your income.
 

@@ -1061,6 +1061,26 @@
       "version": "v1"
     },
     {
+      "checksum": "ef5938e0f388126b76de542fe499ec11fca266e6ff66253ebad20c273fff5c2d",
+      "id": "tax.us.2025.citation.schedule1a.line-13",
+      "version": "v1"
+    },
+    {
+      "checksum": "ca5c8e0f9f43513842d25215404c2ff0c38c03c4f5e3e61eda377bc3c53e7424",
+      "id": "tax.us.2025.citation.schedule1a.line-21",
+      "version": "v1"
+    },
+    {
+      "checksum": "6fa7bb4c99cbfdbdd0dda10d7ac3b4641e2f5d60901efc4998da9a8af6840493",
+      "id": "tax.us.2025.citation.schedule1a.line-30",
+      "version": "v1"
+    },
+    {
+      "checksum": "b2c3051e4a01c3a4f9497d7f7e5d78c52f4cfb4b1e83dae56e7af4f81d1473af",
+      "id": "tax.us.2025.citation.schedule1a.line-38",
+      "version": "v1"
+    },
+    {
       "checksum": "3956646c26881d2e19e67d74f095c7c8ef7900f936446f0c340ae19d28773d65",
       "id": "tax.us.2025.citation.schedule1a.part-v",
       "version": "v1"
@@ -2061,7 +2081,7 @@
       "version": "v2"
     },
     {
-      "checksum": "b4a75ee6e61882c6602d3ba04fb2124353b52376498d60705b7ce52a82244078",
+      "checksum": "3e2d8aa4c256991326881467b4fe04798d724b328a7f8b2a2c930a7cf6d38a5a",
       "id": "tax.us.2025.form1040.line-13b",
       "version": "v2"
     },
@@ -3016,8 +3036,18 @@
       "version": "v1"
     },
     {
-      "checksum": "b8c93db5bd8fbb1f813a0ff6a77691cffc8b6b851679d1e69ce1d6fe9cdb3f3b",
-      "id": "tax.us.2025.input-question.schedule1a-no-parts-ii-iv-deductions-declared",
+      "checksum": "06ee2d6a2045fc301e58af5b340d4544829a452415778fedf9199f5d8adbfac6",
+      "id": "tax.us.2025.input-question.schedule1a-qualified-overtime",
+      "version": "v1"
+    },
+    {
+      "checksum": "9255e75730dd117a27d6dfb6d41c1fca9792a02b52f04ead8181c2c7f7267ef6",
+      "id": "tax.us.2025.input-question.schedule1a-qualified-tips",
+      "version": "v1"
+    },
+    {
+      "checksum": "5865f923c59c1d5b20f3fc615ad766da85f7b05af0b415ef0a85bde76d8b6ba9",
+      "id": "tax.us.2025.input-question.schedule1a-vehicle-loan-interest",
       "version": "v1"
     },
     {
@@ -3348,6 +3378,36 @@
     {
       "checksum": "96e49736ec1a32093cba3cb46f327b8d88e751c0ff786f96157a66316976718b",
       "id": "tax.us.2025.parameter.schedule-b-threshold",
+      "version": "v1"
+    },
+    {
+      "checksum": "5c713cf56ade1dd4ae8ffe69f4fcd2adae1e36094372200d45dcd67b17a6da70",
+      "id": "tax.us.2025.parameter.schedule1a-overtime-limit-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "e65d11f1efbd119da8c4c7c928e4ba6cf6d621b64867aebdba1f687cb5bfec51",
+      "id": "tax.us.2025.parameter.schedule1a-reductions-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "5bff916242864b6dbd9c08a32d95d930d5caace36898428913bb95c449a5ccea",
+      "id": "tax.us.2025.parameter.schedule1a-tips-limit-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "eb50431853964b73d34b2d6472c789b8e11a600603b1a1bc171da500d4afc518",
+      "id": "tax.us.2025.parameter.schedule1a-tips-overtime-threshold-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "45a86a8fab3bb965966cd980daea19472957412d5c578dd1c08ec9ba49974bf8",
+      "id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-limit-2025",
+      "version": "v1"
+    },
+    {
+      "checksum": "941147e1c7ed08c7f96fac0ac935b552b14a9951240560c3a7e742abeecf79c2",
+      "id": "tax.us.2025.parameter.schedule1a-vehicle-loan-interest-threshold-2025",
       "version": "v1"
     },
     {
@@ -5341,7 +5401,7 @@
       "version": "v1"
     },
     {
-      "checksum": "a2a2d8cfba9e754e139ff833b8e3553d1dc4b2c7a61daf251a2f7a05bd085fd1",
+      "checksum": "6a6731da6adfb9ab96f44291c80ea17818dbfc2eb332e236843b5f24b8928b0a",
       "id": "tax.us.2025.rule.form1040-line13b",
       "version": "v2"
     },
@@ -6301,6 +6361,26 @@
       "version": "v3"
     },
     {
+      "checksum": "abe7800532c5ee40b4fae2195867ad8a11cebbb858abc5a444f992c0a98334d8",
+      "id": "tax.us.2025.rule.schedule1a-line13",
+      "version": "v1"
+    },
+    {
+      "checksum": "753361b27107382d3aafb9670fc88887c85ebc4b4e9d46d2f05e5b3f73570bb9",
+      "id": "tax.us.2025.rule.schedule1a-line21",
+      "version": "v1"
+    },
+    {
+      "checksum": "8b94affb8fcfe98a417ccda8b2181e44767951f34d1bb13746beb2e0f8fd60c8",
+      "id": "tax.us.2025.rule.schedule1a-line30",
+      "version": "v1"
+    },
+    {
+      "checksum": "498597e098833fc203a7f08bdd8f678f2871bae2408d1c4046f9bc63bfac8033",
+      "id": "tax.us.2025.rule.schedule1a-line38",
+      "version": "v1"
+    },
+    {
       "checksum": "4d95930e69113a4f7884acafe3b876e113487a9b799b3aee6163bf53a6ecf307",
       "id": "tax.us.2025.rule.schedule1a-part-v-line-33",
       "version": "v1"
@@ -6328,11 +6408,6 @@
     {
       "checksum": "602ed9bb65578e97436069ae9315719b4f74a681d4fc869a2f79e3bd27172c8b",
       "id": "tax.us.2025.rule.schedule1a-part-v-line-37",
-      "version": "v1"
-    },
-    {
-      "checksum": "2e46c83ddfabb54eb3380c877014e42909170ef3e63a4f64eab0c3fd43568ef6",
-      "id": "tax.us.2025.rule.schedule1a.no-parts-ii-iv-deductions-declared-resolved",
       "version": "v1"
     },
     {
@@ -6976,6 +7051,26 @@
       "version": "v2"
     },
     {
+      "checksum": "89ca872ab6eff351813693c44c186a0de4f5305daa5e92605013f282653c88e9",
+      "id": "tax.us.2025.schedule1a.line-13",
+      "version": "v1"
+    },
+    {
+      "checksum": "8d23a754856c9abc883648f9929775a4e5e9ce18f6e7e14dbf5f876fefc23219",
+      "id": "tax.us.2025.schedule1a.line-21",
+      "version": "v1"
+    },
+    {
+      "checksum": "149485f0577f6fb4ca88c5e9ed4e787535bd9fc43360ffb1fa53f7c7ea722d5b",
+      "id": "tax.us.2025.schedule1a.line-30",
+      "version": "v1"
+    },
+    {
+      "checksum": "aa587f9a2fef083893243933718083bccedd819c0f2b9b387d44a18633e39c54",
+      "id": "tax.us.2025.schedule1a.line-38",
+      "version": "v1"
+    },
+    {
       "checksum": "8ed9f24197aec49311db3aa7230dad3881927da09a6b9c8d50fc98909a6a70b5",
       "id": "tax.us.2025.schedule2.line-11",
       "version": "v1"
@@ -7031,7 +7126,7 @@
       "version": "v1"
     },
     {
-      "checksum": "bad59568c38e6547072d14b89bda1c1dd8b81deec573ab64176b947c03931d96",
+      "checksum": "2e94cb4ec0f7a3d66d136c888c8a11c134da52bd4c1914d84ff4b8948519df2f",
       "id": "tax.us.2025.senior-and-dependent-deductions.vocabulary",
       "version": "v1"
     },
@@ -7158,7 +7253,7 @@
   ],
   "packages": [
     {
-      "checksum": "8ff8d09ed8ffc5271fab0c3706568b634e8197c19cf19873bf8960d5e57a70b3",
+      "checksum": "ae12fef56451401a4790a25f9cadcb1e88241a3770b66bf647b65cf4d6cf34a4",
       "id": "tax.us.2025.package.core-calculations",
       "version": "v1"
     }

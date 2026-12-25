@@ -1,0 +1,47 @@
+{
+  "binds_symbol": "tax.us.2025.schedule1a.line38-additional-deductions",
+  "citation": {
+    "id": "tax.us.2025.citation.schedule1a.line-38",
+    "version": "v1"
+  },
+  "description": "Schedule 1-A (Form 1040) 2025, line 38: Total additional deductions.",
+  "dispositions": {
+    "blocked": {
+      "codes": [
+        "DEPENDENCY_ABSENT",
+        "DEPENDENCY_INVALID",
+        "CATEGORICAL_DOMAIN_MISMATCH",
+        "SOURCE_SET_UNCLOSED"
+      ],
+      "explain": "Schedule 1-A line 38 waits for the deductions above it.",
+      "render": ""
+    },
+    "closure_backed_zero": {
+      "explain": "You have none of the additional deductions on Schedule 1-A.",
+      "render": "0"
+    },
+    "computed_zero": {
+      "explain": "You have none of the additional deductions on Schedule 1-A.",
+      "render": "0"
+    },
+    "guard_inapplicable": {
+      "explain": "No value is published because a completeness or guard condition is not satisfied.",
+      "render": ""
+    },
+    "published_value": {
+      "explain": "Your deductions for tips, overtime, car loan interest and being 65 or older. Attach Schedule 1-A.",
+      "render": "{value}"
+    }
+  },
+  "form": {
+    "authority": "IRS",
+    "form_id": "1040-SCH-1A",
+    "jurisdiction": "US-federal",
+    "tax_year": 2025
+  },
+  "id": "tax.us.2025.schedule1a.line-38",
+  "label": "Total additional deductions",
+  "line": "sch1a-38",
+  "schema": "form-field.v1",
+  "version": "v1"
+}

@@ -61,7 +61,9 @@ SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS = tuple(
     f"tax.us.2025.schedule-a-boundary.{cat}-declared" for cat in SCHEDULE_A_BOUNDARY_CATEGORIES
 )
 QBI_NO_DEDUCTION_DECLARED = "tax.us.2025.qbi.no-qbi-deduction-declared"
-SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED = "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared"
+SCHEDULE1A_AMOUNTS = tuple(
+    f"tax.us.2025.schedule1a.{name}" for name in ("qualified-tips", "qualified-overtime", "vehicle-loan-interest")
+)
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -110,7 +112,6 @@ def _f1098_acts(
     boundary_declarations: dict[str, str] | None = None,
     assert_boundary_declarations: bool = True,
     qbi_declaration: str = "yes",
-    schedule1a_declaration: str = "yes",
     assert_qbi_schedule1a_declarations: bool = True,
     wash_sale_version: str = "v1",
 ) -> list[dict[str, object]]:
@@ -263,16 +264,8 @@ def _f1098_acts(
                 )
             },
         )
-        add(
-            "assertion",
-            {
-                "finding": _attested(
-                    "demo.schedule1a-no-additional-deductions-declared",
-                    f"{SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED}|tax-year=2025",
-                    schedule1a_declaration,
-                )
-            },
-        )
+        for fact in SCHEDULE1A_AMOUNTS:
+            add("assertion", {"finding": _attested(f"demo.{fact.rsplit('.', 1)[-1]}", f"{fact}|tax-year=2025", 0)})
 
     adoption = _load_fixture_adoption()
     adoption["committed_against"] = len(acts)
@@ -356,7 +349,7 @@ def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], di
             NO_MORTGAGE_STATEMENT_FLAG,
             *SCHEDULE_A_BOUNDARY_DECLARED_SYMBOLS,
             QBI_NO_DEDUCTION_DECLARED,
-            SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED,
+            *SCHEDULE1A_AMOUNTS,
         ),
     ))
     outcome = run_mortgage_case(finished, run_id, name="return")
@@ -680,7 +673,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         self.assertEqual(rows[ATTACHMENT_ID]["disposition"], "published")
 
     def test_qbi_schedule1a_missing_declaration_blocks_line13a_line13b(self) -> None:
-        """Omitting the QBI and Schedule 1-A absence declarations blocks
+        """Omitting the QBI declaration and Schedule 1-A amounts blocks
         lines 13a and 13b with DEPENDENCY_ABSENT instead of publishing zero."""
         acts = _qualified_f1098_acts(interest=20000.0, assert_qbi_schedule1a_declarations=False)
         report, model = _run(acts, "demo.f1098.t2.qbi-missing")
@@ -694,7 +687,7 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         line13b_row = rows["tax.us.2025.rule.form1040-line13b"]
         self.assertEqual(line13b_row["disposition"], "blocked")
         self.assertEqual(line13b_row["code"], "DEPENDENCY_ABSENT")
-        self.assertIn(SCHEDULE1A_NO_ADDITIONAL_DEDUCTIONS_DECLARED + "-resolved", line13b_row["missing"])
+        self.assertIn("tax.us.2025.schedule1a.line38-additional-deductions", line13b_row["missing"])
 
         self.assertEqual(_disposition(model, "line-13a"), "blocked")
         self.assertEqual(_disposition(model, "line-13b"), "blocked")

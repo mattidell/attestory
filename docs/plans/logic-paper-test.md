@@ -416,6 +416,22 @@ Each item is its own reviewed change, and each gets a logic review.
      - Left open: boxes 5 and 6 are totals, not part of each Form W-2. *Planned.*
      - Left open: self-employment, household employees, early withdrawals and the rest
        still stop the return.
+   - *Tips, overtime and car loan interest. Built.* One question asked whether any of the
+     three applied, and a "yes" stopped the return. New:
+     - Each is an amount the person enters, assumed $0. One yes/no answer went.
+     - The app applies the most that can be deducted and the reduction for income, and
+       gives nothing for tips or overtime to a married person filing separately.
+     - Income and filing status are waited for only when an amount is entered.
+     Decided provisionally:
+     - Whether a tip, an hour of overtime or a loan counts is decided by the person from
+       the question. The app doesn't ask about the job, the vehicle or the Social
+       Security number separately.
+     - The vehicle identification number isn't recorded. The page says to write it on
+       the form.
+     - Left open: the old assumption reminded hourly workers to check for tips and
+       overtime. An assumed amount can't carry a sentence yet. *Planned.*
+     - Left open: income left out on Form 2555, Form 4563 or as Puerto Rico income is
+       added back for the income limits. Nothing checks for it here.
    - The rest, most-asked first.
 
 ### Logic reviews
@@ -613,6 +629,14 @@ Each item is its own reviewed change, and each gets a logic review.
   - What Form 8960 subtracts was asked for by its line number. *Fixed:* the question asks
     about amounts deducted on Schedule A. With the standard deduction it is always $0,
     which the app could work out. *Planned.*
+- **Step 6, tips, overtime and car loan interest.** Each amount was entered at, below and
+  above its limit, for each filing status, with income on both sides of each threshold.
+  - A "yes" to any of the three stopped the return. *Fixed.*
+  - An hourly worker who doesn't look at the assumptions loses the deduction, and Form W-2
+    has no box that would show it for 2025. *Provisional.*
+  - Overtime entered as the whole overtime pay, and not the extra half, isn't noticed.
+    The question says which part counts. *Provisional.*
+  - Tips can be entered above the wages on record. *Provisional.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.
