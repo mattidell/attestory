@@ -222,11 +222,6 @@ def build(case: str, content: Path = h.CONTENT) -> h.Acts:
         entity = (act.get("payload") or {}).get("entity")
         if isinstance(entity, dict) and entity.get("id") in labels:
             entity["label"] = labels[str(entity["id"])]
-    if roster == "odckid2":
-        for act in acts:  # 17 or older and not a student: fails the credit's age test, not counted
-            finding = (act.get("payload") or {}).get("finding") or {}
-            if str(finding.get("fact_id", "")).startswith(hoh_eic.EIC_AGE + "|"):
-                finding["value"] = "no"
     if kids:
         acts.append(p0._act(len(acts), "bundle-adoption", {"bundle": ccr._load("dtb-questions.bundle.json")}))
         for name in kids:

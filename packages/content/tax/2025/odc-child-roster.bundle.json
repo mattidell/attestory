@@ -1,36 +1,6 @@
 {
   "fact_types": [
     {
-      "id": "tax.us.2025.odc.child.other-dependent-box",
-      "identity_keys": [
-        {
-          "kind": "entity",
-          "name": "child",
-          "entity_kind": "tax.us.eic-child"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "You check the Credit for other dependents box in row (7) of the Dependents section for this child (Schedule 8812 instructions, Credit for Other Dependents, i1040s8.txt:90-96). Yes means you claim this child for the credit for other dependents; the child is then a member of the other-dependent roster. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.odc.child.tin",
       "identity_keys": [
         {
@@ -65,33 +35,6 @@
           "version": "v1"
         }
       }
-    },
-    {
-      "id": "tax.us.2025.odc.child-roster.source-closure",
-      "identity_keys": [
-        {
-          "kind": "entity",
-          "name": "family-horizon",
-          "entity_kind": "kernel.family-horizon"
-        },
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "Closure of the 2025 other-dependent child roster. Contributed boolean assertion, free supersession.",
-      "value_schema": {
-        "type": "boolean"
-      },
-      "version": "v1"
     },
     {
       "id": "tax.us.2025.odc.child.inert-path-unwritten",

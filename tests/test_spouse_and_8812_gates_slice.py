@@ -56,10 +56,8 @@ TP_SSN_FACT = P + "eic.taxpayer-valid-ssn"
 W2_BOX1 = P + "w2.box1-wages"
 W2_FAMILY = P + "w2"
 W2_CLOSURE = P + "w2.source-closure"
-CTC_FAMILY = P + "ctc.child-roster"
-CTC_CLOSURE = P + "ctc.child-roster.source-closure"
-ODC_CHILD_FAMILY = P + "odc.child-roster"
-ODC_CHILD_CLOSURE = P + "odc.child-roster.source-closure"
+CHILD_FAMILY = P + "eic.child-roster"
+CHILD_CLOSURE = P + "eic.child-roster.source-closure"
 ODC_REL_FAMILY = P + "odc.relative-roster"
 ODC_REL_CLOSURE = P + "odc.relative-roster.source-closure"
 
@@ -139,9 +137,6 @@ def _build_minimal_childless_acts(*, filing_status: str) -> tuple[dict[str, Any]
     acts.append(_act(len(acts), "assertion", {
         "finding": _attested("demo.tp-ssn", f"{TP_SSN_FACT}|tax-year={YEAR}", "yes"),
     }))
-    acts.append(_act(len(acts), "assertion", {
-        "finding": _attested("demo.no-odc", f"{P}ctc.no-other-dependent|tax-year={YEAR}", "yes"),
-    }))
 
     scope = {"tax-year": YEAR, "subject": "demo.primary"}
     w2_h0 = "demo.h.w2.0"
@@ -172,9 +167,8 @@ def _build_minimal_childless_acts(*, filing_status: str) -> tuple[dict[str, Any]
         ),
     }))
 
-    _close_empty(acts, family=ODC_CHILD_FAMILY, closure_fact_type=ODC_CHILD_CLOSURE, tag="odc-child")
     _close_empty(acts, family=ODC_REL_FAMILY, closure_fact_type=ODC_REL_CLOSURE, tag="odc-rel")
-    _close_empty(acts, family=CTC_FAMILY, closure_fact_type=CTC_CLOSURE, tag="ctc")
+    _close_empty(acts, family=CHILD_FAMILY, closure_fact_type=CHILD_CLOSURE, tag="children")
     return tuple(acts)
 
 
@@ -419,7 +413,7 @@ def _build_recorded_nonqualifying_child_acts(
     complete: bool,
     tag: str,
 ) -> tuple[dict[str, Any], ...]:
-    """Return with one child recorded on the CTC roster whose child-count is 0."""
+    """Return with one child listed whose child-count is 0."""
     child = {
         P + "eic.child.relationship": "yes",
         P + "eic.child.joint-return": "yes",
@@ -456,7 +450,7 @@ def _build_minimal_nonqualifying_child_acts() -> tuple[dict[str, Any], ...]:
     """Minimal return with one recorded child who fails under-17 (so line 16b == 0)
     while Part I (line 16a) is intentionally uncomputable."""
     acts = list(_build_minimal_childless_acts(filing_status="single"))
-    # Replace the empty CTC roster genesis+closure (last 2 acts) with 1 nonqualifying child.
+    # Replace the empty child roster genesis+closure (last 2 acts) with 1 nonqualifying child.
     acts = acts[:-2]
     acts.append(_act(len(acts), "bundle-adoption", {"bundle": _load("dtb-questions.bundle.json")}))
     scope = {"tax-year": YEAR, "subject": "demo.primary"}
@@ -467,7 +461,7 @@ def _build_minimal_nonqualifying_child_acts() -> tuple[dict[str, Any], ...]:
     c_h0 = "demo.h.ctc.0"
     c_h1 = "demo.h.ctc.1"
     acts.append(_act(len(acts), "horizon-genesis", {
-        "family": {"id": CTC_FAMILY, "version": "v1"},
+        "family": {"id": CHILD_FAMILY, "version": "v1"},
         "scope": scope,
         "horizon_id": c_h0,
     }))
@@ -489,9 +483,9 @@ def _build_minimal_nonqualifying_child_acts() -> tuple[dict[str, Any], ...]:
             fact_id_for(ft, (("child", child_id), ("tax-year", YEAR))),
             val,
         )
-        if ft == P + "ctc.child.claimed-as-dependent":
+        if ft == P + "eic.child.relationship":
             acts.append(_act(len(acts), "member-transition", {
-                "family": {"id": CTC_FAMILY, "version": "v1"},
+                "family": {"id": CHILD_FAMILY, "version": "v1"},
                 "scope": scope,
                 "member": {"action": "assert", "finding": finding},
                 "successor": {"id": c_h1, "predecessor": c_h0},
@@ -501,7 +495,7 @@ def _build_minimal_nonqualifying_child_acts() -> tuple[dict[str, Any], ...]:
     acts.append(_act(len(acts), "assertion", {
         "finding": _attested(
             "demo.close.ctc",
-            fact_id_for(CTC_CLOSURE, (("family-horizon", c_h1), ("tax-year", YEAR))),
+            fact_id_for(CHILD_CLOSURE, (("family-horizon", c_h1), ("tax-year", YEAR))),
             True,
         ),
     }))

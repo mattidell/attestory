@@ -82,7 +82,7 @@ MISSING = tuple(c for c in (
     "single/kid1/30000/dtb-multiple@1", "single/kid1/30000/dtb-other-parent@1",
     *(f"single/kid1pp/30000/{a}@1" for a in ("dtb-8332", "dtb-nights", "dtb-same-nights", "dtb-agi",
                                               "dtb-will-claim", "dtb-same-agi")),
-    "single/odckid/30000/odc-tin@1", "single/odckid/30000/ssn@1", "single/odckid2/30000/odc-tin@2",
+    "single/odckid/30000/ssn@1",
     "single/odckid2/30000/lived@2",
     *(f"single/parent/30000/{a}@p1" for a in ("rel-relationship", "rel-notqc", "rel-gross", "rel-support",
                                               "rel-tin", "rel-citizen", "rel-notjoint")),
@@ -92,7 +92,10 @@ MISSING = tuple(c for c in (
 TWO_MISSING = ("single/kid2/30000/age@1+age@2", "single/kid2/30000/age@1+res@2",
                "single/parent2/30000/rel-tin@p1+rel-citizen@p2")
 ANSWERED = ("single/kid1/30000/-", "single/kid2/30000/-", "single/kid1pp/30000/-", "single/odckid/30000/-",
-            "single/odckid2/30000/-", "single/parent/30000/-", "single/parent2/30000/-")
+            "single/odckid2/30000/-",
+            # A valid Social Security number settles the taxpayer number, so nothing is asked.
+            "single/odckid/30000/odc-tin@1", "single/odckid2/30000/odc-tin@2",
+            "single/parent/30000/-", "single/parent2/30000/-")
 
 
 def _asks_on_every_blocked_line(run: dict[str, Any], case: str) -> set[str]:

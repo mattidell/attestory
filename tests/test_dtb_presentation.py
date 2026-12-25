@@ -68,7 +68,6 @@ from tests.test_other_dependents_credit_presentation import (
 RUN_PARENT_WINS = "demo.dtb.presentation.single-parent-wins-contested-child"
 RUN_GRANDPARENT_LOSES = "demo.dtb.presentation.single-grandparent-loses-child-to-parent"
 
-OD = "tax.us.2025.ctc.no-other-dependent"
 LINE27A = "tax.us.2025.payments.line27a"
 LINE28 = "tax.us.2025.ctc.form1040-line28"
 DTB_PREFIX = "tax.us.2025.dtb.child."
@@ -303,7 +302,6 @@ def _finish_presentation(acts: list[dict[str, object]]) -> list[dict[str, object
 def _acts_single_parent_wins() -> list[dict[str, object]]:
     kids = {"demo-child-1": ctc_child()}
     ret_answers = {
-        OD: "yes",
         "tax.us.2025.eic.age-25-under-65": "yes",
         "tax.us.2025.eic.main-home-in-us": "yes",
     }
@@ -324,7 +322,6 @@ def _acts_single_parent_wins() -> list[dict[str, object]]:
 def _acts_for(answers: dict[str, str], wages: float = 30000.0) -> list[dict[str, object]]:
     kids = {"demo-child-1": ctc_child()}
     ret_answers = {
-        OD: "yes",
         "tax.us.2025.eic.age-25-under-65": "yes",
         "tax.us.2025.eic.main-home-in-us": "yes",
     }
@@ -339,7 +336,6 @@ def _acts_for(answers: dict[str, str], wages: float = 30000.0) -> list[dict[str,
 def _acts_single_grandparent_loses() -> list[dict[str, object]]:
     kids = {"demo-child-1": ctc_child()}
     ret_answers = {
-        OD: "yes",
         "tax.us.2025.eic.age-25-under-65": "yes",
         "tax.us.2025.eic.main-home-in-us": "yes",
     }

@@ -22,19 +22,16 @@ from packages.derivation.live import live_coordinate_run
 from packages.derivation.live_workspace import WorkspaceCapability
 from tests import core_v1
 from tests import test_input_questions as miq
-from tests import test_other_dependents_credit_track1 as odc
 from tests import test_w2g_gambling as w2g
 from tests.helpers import current_core_returns as ccr
 from tests.test_form_1099_k_income import _handover
-from tests.test_form_1099_withholding import YEAR, _social_security_withholding, _unemployment_withholding
-from tests.test_refund_or_amount_owed_track1 import _act, _attested, _finish
-from tests.test_refund_or_amount_owed_track1 import _load as _release_load
+from tests.test_form_1099_withholding import YEAR
+from tests.test_refund_or_amount_owed_track1 import _finish
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ccr.P
 SCOPE = P + "f1098-scope.no-mortgage-statement"
 INT = P + "line2a-scope.no-f1099int-tax-exempt"
-OD = P + "ctc.no-other-dependent"
 F1116 = P + "direct-ftc-scope.no-form-1116-required"
 OID = P + "line2a-scope.no-f1099oid-tax-exempt"
 CG_DIST = P + "capital-gain-distributions"
@@ -70,28 +67,6 @@ def _return(joint: bool = False) -> list[dict[str, object]]:
     return w2g._w2g_return([], joint=joint)
 
 
-def _odc(answer: str | None) -> list[dict[str, object]]:
-    answers: dict[str, str] = {}
-    if answer is not None:
-        answers[OD] = answer
-    child = "demo-child-odc"
-    acts = odc.build(wages=50000.0, children={child: odc.odc_child()}, return_answers=answers)
-    acts.append(_act(len(acts), "bundle-adoption", {"bundle": _release_load("dtb-questions.bundle.json")}))
-    for question, value in ccr._TIE_BREAKER_ANSWERS.items():
-        fid = f"{P}dtb.child.{question}|child={child},tax-year=2025"
-        acts.append(_act(len(acts), "assertion", {"finding": _attested(f"demo.t1.dtb.{question}.{child}", fid, value)}))
-    if answer is None:
-        acts = miq.drop(acts, OD)
-    acts = odc._complete(acts)
-    _unemployment_withholding(acts, [])
-    _social_security_withholding(acts, [])
-    w2g._w2g(acts, [])
-    if answer is None:
-        acts = miq.Dropped(acts)
-        acts.withheld = (OD,)
-    return acts
-
-
 def _acts(kind: str) -> list[dict[str, object]]:
     if kind == "base":
         return _return()
@@ -123,10 +98,6 @@ def _acts(kind: str) -> list[dict[str, object]]:
         return ccr.add_foreign_tax_1099div(_return(joint=True), [700.0])
     if kind == "l2a-proved":
         return miq.drop(ccr.add_tax_exempt_interest_1099int(_return(), [125.0]), INT)
-    if kind == "ctc-proved":
-        return _odc(None)
-    if kind == "ctc-contradict":
-        return _odc("yes")
     if kind == "oid-silent":
         return miq.drop(_return(), OID)
     if kind == "oid-box1":
@@ -288,12 +259,6 @@ def test_the_joint_caps_are_500_and_700() -> None:
     assert _dec(over, CREDIT) is None
     assert _dec(over, LINE12E) == Decimal("31500")
     assert _money(go("ftc-joint-700-yes")) == {**_money(over), F1116 + "-resolved": "yes"}
-
-
-def test_a_contradicting_other_dependent_answer_is_a_layer_conflict() -> None:
-    same = go("ctc-contradict")
-    assert any(row.get("code") == "LAYER_CONFLICT" for row in _rows(same, "ctc.other-dependent-effective"))
-    assert any(row.get("code") == "DEPENDENCY_ABSENT" for row in _rows(same, "ctc-sch8812-line-6"))
 
 
 def test_oid_and_exception_1_still_ask() -> None:

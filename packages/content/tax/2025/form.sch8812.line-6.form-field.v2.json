@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.schedule8812.part-i",
     "version": "v1"
   },
-  "description": "Schedule 8812 line 6: other dependents, including children who fail a credit test, counted on the closed rosters.",
+  "description": "Schedule 8812 line 6: listed children and relatives who count for the credit for other dependents.",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -19,7 +19,7 @@
       "render": "0"
     },
     "computed_zero": {
-      "explain": "Schedule 8812 line 6 is zero because you confirmed that you have no other dependents for this credit, or no recorded dependent qualifies.",
+      "explain": "Schedule 8812 line 6 is zero because no child or relative you listed counts for the credit for other dependents.",
       "render": "0"
     },
     "guard_inapplicable": {

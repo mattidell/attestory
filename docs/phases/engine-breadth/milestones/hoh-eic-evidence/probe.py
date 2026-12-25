@@ -19,8 +19,7 @@ Cases (status/dependents/wages):
   hoh/childnosep/W the same child with the credit's separated-spouse answer
                    left unanswered (what v98 asks a head of household with a child)
   hoh/oldchild/W   head of household with one child who is not a qualifying
-                   child for the credit (fails the age test) and is claimed
-                   for the credit for other dependents
+                   child for the credit (fails the age test) and is not claimed
   single/none/W, single/parent/W, single/child/W, mfs/none/W, mfs/child/W
                    controls
 
@@ -117,7 +116,8 @@ def build(key: str, content: Path = h.CONTENT, answer: str = "none", unanswered:
     if deps in ("child", "childnosep"):
         kids = {"demo-hoh-eic-child-1": odc.ctc_child()}
     elif deps == "oldchild":
-        kids = {"demo-hoh-eic-child-1": odc.odc_child()}  # 17 or older: credit for other dependents
+        # A grown child is not a qualifying child, so the return does not claim one.
+        kids = {"demo-hoh-eic-child-1": odc.odc_child(**{P + "ctc.child.claimed-as-dependent": "no"})}
     rels = {"demo-hoh-eic-parent-1": odc.relative()} if deps == "parent" else {}
     answers: dict[str, str | None] = {fact: (None if fact in unanswered else "yes") for fact in STEP4_ANSWERS}
     if deps not in ("child", "childnosep"):

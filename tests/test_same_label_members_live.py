@@ -88,7 +88,7 @@ SAME_LABEL = (
     "single/kid3/AAA/age@3",
     "single/kid3/AAB/age@1+age@2+age@3",
     "single/kid3/ABA/age@3",
-    "single/odckid2/AA/odc-tin@1+odc-tin@2",
+    "single/odckid2/AA/ssn@1+ssn@2",
     "single/parent2/AA/rel-tin@p1+rel-tin@p2",
     "single/parent2/AA/rel-tin@p1+rel-citizen@p2",
     "single/parent2/AA/rel-tin@p2",

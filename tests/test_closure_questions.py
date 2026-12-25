@@ -46,6 +46,8 @@ ADDED_AFTER_V69 = {
     "tax.us.2025.closure-mapping.f1099b.code-b",
     "tax.us.2025.closure-mapping.f1099k-b4",
 }
+# One list of children serves every credit, so its question no longer names one.
+REWORDED = {"tax.us.2025.closure-mapping.eic-child-roster"}
 P = "tax.us.2025."
 FORBIDDEN_TERMS = ("membership", "horizon", "closure", "source set", "family", "attest", "adr-", "adr ", "tax.us.", "fact type")
 
@@ -123,7 +125,7 @@ def _mappings() -> list[dict[str, Any]]:
 class EveryMappingInTheCurrentCoreAsksItsQuestion(unittest.TestCase):
     def test_every_closure_mapping_has_a_question(self) -> None:
         mappings = _mappings()
-        self.assertEqual(len(mappings), 45)
+        self.assertEqual(len(mappings), 43)
         for mapping in mappings:
             with self.subTest(mapping["id"]):
                 self.assertEqual(mapping["schema"], "source-closure-mapping.v1")
@@ -153,6 +155,8 @@ class EveryMappingInTheCurrentCoreAsksItsQuestion(unittest.TestCase):
         for mapping in mappings:
             if mapping["id"] in ADDED_AFTER_V69:
                 self.assertNotIn(mapping["id"], tabled)
+            elif mapping["id"] in REWORDED:
+                self.assertNotEqual(mapping["closure_question"], tabled[mapping["id"]])
             else:
                 self.assertEqual(mapping["closure_question"], tabled[mapping["id"]], mapping["id"])
 

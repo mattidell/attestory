@@ -46,7 +46,6 @@ from tests.test_refund_or_amount_owed_track1 import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
-OD = "tax.us.2025.ctc.no-other-dependent"
 LINE27A = "tax.us.2025.payments.line27a"
 LINE28 = "tax.us.2025.ctc.form1040-line28"
 DTB_RULE = "tax.us.2025.rule.dtb-child.tie-breaker-clear"
@@ -67,7 +66,6 @@ def _run_return(
     kids = {"demo-child-1": child_answers}
 
     ret_answers: dict[str, str] = {
-        OD: "yes",
         "tax.us.2025.eic.age-25-under-65": "yes",
         "tax.us.2025.eic.main-home-in-us": "yes",
     }

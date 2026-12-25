@@ -118,7 +118,6 @@
               "properties": {
                 "scope": {
                   "enum": [
-                    "tax.us.2025.ctc.child-roster",
                     "tax.us.2025.eic.child-roster",
                     "tax.us.2025.f1098",
                     "tax.us.2025.f1098e.1",
@@ -154,7 +153,6 @@
                     "tax.us.2025.form1065-k1.box5",
                     "tax.us.2025.gambling.losses",
                     "tax.us.2025.non-form-interest",
-                    "tax.us.2025.odc.child-roster",
                     "tax.us.2025.odc.relative-roster",
                     "tax.us.2025.scheduleb.adjustment.abp-adjustment",
                     "tax.us.2025.scheduleb.adjustment.nominee",

@@ -23,7 +23,7 @@ from packages.tax.answer_supersession import Answer, SupersessionRequired, recor
 from packages.tax.loader import tax_registry
 from packages.tax.posture_recording import ORDINARY_DEFAULTS, set_posture
 from tests import core_v1
-from tests.test_credits_layered_slice import DEFAULTED, EIC, FORM_2555, NO_OTHER, P, SCOPE, TP_SSN, complete_acts
+from tests.test_credits_layered_slice import DEFAULTED, EIC, FORM_2555, P, SCOPE, TP_SSN, complete_acts
 
 pytestmark = pytest.mark.live
 
@@ -52,7 +52,7 @@ def _posture(log: ActLog, default: str) -> None:
 
 def test_credit_defaults_recorder_and_confirmation(tmp_path: Path) -> None:
     log = ActLog(tmp_path / "workspace", tax_registry())
-    log.append_batch(list(complete_acts({TP_SSN: "yes", NO_OTHER: "yes"})), expected_revision=0)
+    log.append_batch(list(complete_acts({TP_SSN: "yes"})), expected_revision=0)
 
     _posture(log, "on")
     assumed, _ = _saved_run(log, tmp_path, "demo.credits.assumed")
@@ -98,7 +98,7 @@ def test_credit_defaults_recorder_and_confirmation(tmp_path: Path) -> None:
 
 def test_turning_the_defaults_off_displaces_an_assumed_credit_answer(tmp_path: Path) -> None:
     log = ActLog(tmp_path / "workspace", tax_registry())
-    log.append_batch(list(complete_acts({TP_SSN: "yes", NO_OTHER: "yes"})), expected_revision=0)
+    log.append_batch(list(complete_acts({TP_SSN: "yes"})), expected_revision=0)
     _posture(log, "on")
     run, _ = _saved_run(log, tmp_path, "demo.credits.on")
     finding = run[P + DEFAULTED[EIC]]

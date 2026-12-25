@@ -532,7 +532,8 @@ class _ClosureWalk:
                 if not all(self.reach(r, seen | {key}) for r in blocked):
                     return False
                 continue
-            if current.get("code") != "DEPENDENCY_ABSENT" or key not in self.input_questions:
+            # A rule may name a recorded answer that rules this person out, too.
+            if current.get("code") not in ("DEPENDENCY_ABSENT", "DEPENDENCY_INVALID") or key not in self.input_questions:
                 return False
             if self.roster_members.keyed_on_member(key, keys):
                 frame.member_facts.add((key, keys))

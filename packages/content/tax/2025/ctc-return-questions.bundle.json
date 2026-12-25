@@ -1,31 +1,6 @@
 {
   "fact_types": [
     {
-      "id": "tax.us.2025.ctc.no-other-dependent",
-      "identity_keys": [
-        {
-          "kind": "literal",
-          "name": "tax-year",
-          "values": [
-            "2025"
-          ]
-        }
-      ],
-      "nature": "determinable",
-      "schema": "fact-type.v1",
-      "supersession": {
-        "policy": "free"
-      },
-      "title": "You claim no dependent on this 2025 return other than the children counted for the child tax credit. Yes means you claim no other dependent. No means you claim another dependent (for example a qualifying relative, or a child who fails a credit test), which is a credit for other dependents outside the class, and the return is blocked. Read on every return. Contributed categorical assertion, domain {yes, no}, no default, presence-before-value, free supersession.",
-      "value_schema": {
-        "enum": [
-          "yes",
-          "no"
-        ]
-      },
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.ctc.spouse-ssn-or-itin",
       "identity_keys": [
         {

@@ -1,0 +1,120 @@
+{
+ "schema": "rule-artifact.v1",
+ "id": "tax.us.2025.rule.dependents.child-is-dependent",
+ "version": "v1",
+ "scope": {
+  "tax_year": 2025,
+  "jurisdiction": "US-federal",
+  "family": "individual-income-tax"
+ },
+ "role": "computation",
+ "requires": [
+  "tax.us.2025.ctc.child.claimed-met"
+ ],
+ "pins": [],
+ "when": true,
+ "value": {
+  "op": "choose",
+  "when": {
+   "op": "compare",
+   "cmp": "eq",
+   "left": {
+    "op": "ref",
+    "name": "tax.us.2025.ctc.child.claimed-met"
+   },
+   "right": 0
+  },
+  "then": 0,
+  "else": {
+   "op": "choose",
+   "when": {
+    "op": "all",
+    "args": [
+     {
+      "op": "conditional_dependency_set",
+      "condition": {
+       "op": "compare",
+       "cmp": "eq",
+       "left": {
+        "op": "ref",
+        "name": "tax.us.2025.ctc.child.claimed-met"
+       },
+       "right": 1
+      },
+      "members": [
+       {
+        "op": "ref",
+        "name": "tax.us.2025.dtb.child.tie-breaker-clear"
+       }
+      ]
+     },
+     {
+      "op": "compare",
+      "cmp": "eq",
+      "left": {
+       "op": "ref",
+       "name": "tax.us.2025.dtb.child.tie-breaker-clear"
+      },
+      "right": 0
+     }
+    ]
+   },
+   "then": 0,
+   "else": {
+    "op": "choose",
+    "when": {
+     "op": "all",
+     "args": [
+      {
+       "op": "conditional_dependency_set",
+       "condition": {
+        "op": "compare",
+        "cmp": "eq",
+        "left": {
+         "op": "ref",
+         "name": "tax.us.2025.ctc.child.claimed-met"
+        },
+        "right": 1
+       },
+       "members": [
+        {
+         "op": "ref",
+         "name": "tax.us.2025.dependents.claim-stands"
+        }
+       ]
+      },
+      {
+       "op": "compare",
+       "cmp": "eq",
+       "left": {
+        "op": "ref",
+        "name": "tax.us.2025.dependents.claim-stands"
+       },
+       "right": 1
+      }
+     ]
+    },
+    "then": 1,
+    "else": 0
+   }
+  }
+ },
+ "publishes": "tax.us.2025.dependents.child-is-dependent",
+ "blocked": {
+  "code": "DEPENDENCY_ABSENT",
+  "missing": [
+   "tax.us.2025.ctc.child.claimed-met"
+  ]
+ },
+ "citations": [
+  {
+   "id": "tax.us.2025.citation.schedule8812.part-i",
+   "version": "v1"
+  }
+ ],
+ "notes": "Per listed child: 1 when the filer claims the child as a dependent and the claim stands: the child meets the tests for a qualifying child (26 USC 152(c)) and nobody else has the better claim. 0 when the child is not claimed or someone else has the better claim. An unclaimed child is asked nothing more.",
+ "subject": {
+  "id": "tax.us.2025.eic.child.relationship",
+  "version": "v1"
+ }
+}

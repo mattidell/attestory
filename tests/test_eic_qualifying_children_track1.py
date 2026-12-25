@@ -162,6 +162,7 @@ def _build_acts(
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("eic-questions.bundle.json")}))
     if not omit_bundle:
         raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("eic-child-roster.bundle.json")}))
+        raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("ctc-child-roster.bundle.json")}))
 
     # Default passing answers for filer
     answers: dict[str, str | None] = {
@@ -256,6 +257,10 @@ def _build_acts(
                             {"finding": _attested(f"demo.eic.t1.{suf}.{child}", child_fid(fid, child), c_answers[fid])},
                         )
                     )
+            # Claiming a child is not a test for this credit, and these returns claim none.
+            if not omit_bundle:
+                raw.append(_act(len(raw), "assertion", {"finding": _attested(
+                    f"demo.eic.t1.claimed.{child}", child_fid("tax.us.2025.ctc.child.claimed-as-dependent", child), "no")}))
             if OTHER in c_answers and c_answers[OTHER] is not None:
                 dtb_other = "tax.us.2025.dtb.child.another-could-claim"
                 if dtb_other not in c_answers:

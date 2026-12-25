@@ -1,6 +1,6 @@
 {
   "authorizes_subtotal": "tax.us.2025.eic.qualifying-child-count",
-  "closure_claim": "Every qualifying-child candidate is recorded as a roster item.",
+  "closure_claim": "Every child who could count for a credit is recorded as a roster item.",
   "id": "tax.us.2025.eic.child-roster",
   "member_predicate": {
     "fact_type": "tax.us.2025.eic.child.relationship"
@@ -11,6 +11,6 @@
     "jurisdiction": "US-federal",
     "tax_year": 2025
   },
-  "title": "2025 EIC qualifying-child roster",
+  "title": "2025 list of children",
   "version": "v1"
 }

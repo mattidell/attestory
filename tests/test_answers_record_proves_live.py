@@ -8,10 +8,8 @@ Synthetic ``demo.*`` returns only.
 - Line 2a: current Form 1099-INT box 8 members summing above 0 answer the
   tax-exempt interest question; a recorded zero or no member still asks it;
   a proving member with the box 8 family open asks only its completeness.
-- Other dependent: a current other-dependent box on either roster answers
-  the question; none still asks it; a marked row with the roster open asks
-  only the roster's completeness; an answer contradicting a marked row still
-  blocks.
+- Other dependents: nobody is asked whether there are any. The children and
+  relatives listed answer it, and an open list asks only its completeness.
 - Form 1098: an answer of "no statement" beside a recorded statement is a
   ``LAYER_CONFLICT`` that line 12e waits on; with the family open the return
   asks only completeness.
@@ -36,19 +34,17 @@ pytestmark = pytest.mark.live
 P = "tax.us.2025."
 SCOPE = P + "f1098-scope.no-mortgage-statement"
 INT = P + "line2a-scope.no-f1099int-tax-exempt"
-OD = P + "ctc.no-other-dependent"
 CLOSURE = {
     "f1098": P + "f1098.source-closure",
     "b8": P + "f1099int.b8.source-closure",
-    "child": P + "odc.child-roster.source-closure",
+    "child": P + "eic.child-roster.source-closure",
     "relative": P + "odc.relative-roster.source-closure",
 }
 Q_1098 = "Did you receive a Form 1098"
 Q_2A = "tax-exempt interest on a Form 1099-INT"
-Q_OD = "besides the children you counted"
 C_1098 = "Have you recorded every mortgage interest amount in box 1"
 C_B8 = "Have you recorded every tax-exempt interest amount"
-C_CHILD = "Have you listed every child you claim"
+C_CHILD = "Have you listed every child who could count for a credit"
 LINE_2A = "tax-exempt-interest.line2a-total"
 LINE_12E = "deductions.line-12e"
 LINE_6 = "ctc.sch8812.line-6"
@@ -115,36 +111,28 @@ def _drop(acts: Acts, *facts: str) -> Acts:
     return miq.drop(acts, *facts)
 
 
-def _odc(answer: str | None, *, child: bool = True, relative: bool = False) -> Acts:
+def _odc(*, child: bool = True, relative: bool = False) -> Acts:
     from tests import test_other_dependents_credit_track1 as odc
     from tests import test_w2g_gambling as w2g
     from tests.helpers import current_core_returns as ccr
     from tests.test_form_1099_withholding import _social_security_withholding, _unemployment_withholding
     from tests.test_refund_or_amount_owed_track1 import _act, _attested
     from tests.test_refund_or_amount_owed_track1 import _load as release_load
-    answers = {OD: answer} if answer is not None else {}
     kid = "demo-child-odc"
     acts = odc.build(
         wages=50000.0,
         children={kid: odc.odc_child()} if child else None,
-        relatives={"demo-dependent-odc": odc.relative()} if relative else None,
-        return_answers=answers)
+        relatives={"demo-dependent-odc": odc.relative()} if relative else None)
     if child:
         acts.append(_act(len(acts), "bundle-adoption", {"bundle": release_load("dtb-questions.bundle.json")}))
         for question, value in ccr._TIE_BREAKER_ANSWERS.items():
             fid = f"{P}dtb.child.{question}|child={kid},tax-year=2025"
             acts.append(_act(len(acts), "assertion",
                              {"finding": _attested(f"demo.arp.dtb.{question}.{kid}", fid, value)}))
-    if answer is None:
-        acts = _drop(acts, OD)
     acts = odc._complete(acts)
     _unemployment_withholding(acts, [])
     _social_security_withholding(acts, [])
     w2g._w2g(acts, [])
-    if answer is None:
-        from tests import test_input_questions as miq
-        acts = miq.Dropped(acts)
-        acts.withheld = (OD,)
     return acts
 
 
@@ -181,15 +169,12 @@ CASES: dict[str, Callable[[], Acts]] = {
     "l2a-none-open-answered": lambda: _drop(_base(), CLOSURE["b8"]),
     "l2a-none-open-silent": lambda: _drop(_base(), INT, CLOSURE["b8"]),
     "l2a-125-open-silent": lambda: _drop(_box8([125.0]), INT, CLOSURE["b8"]),
-    "ctc-none-silent": lambda: _drop(_base(), OD),
-    "ctc-child-silent": lambda: _odc(None),
-    "ctc-child-agreed": lambda: _odc("no"),
-    "ctc-child-contradict": lambda: _odc("yes"),
-    "ctc-relative-silent": lambda: _odc(None, child=False, relative=True),
-    "ctc-both-silent": lambda: _odc(None, relative=True),
-    "ctc-none-open-answered": lambda: _drop(_base(), CLOSURE["child"], CLOSURE["relative"]),
-    "ctc-none-open-silent": lambda: _drop(_base(), OD, CLOSURE["child"], CLOSURE["relative"]),
-    "ctc-child-open-silent": lambda: _drop(_odc(None), CLOSURE["child"]),
+    "ctc-child": _odc,
+    "ctc-relative": lambda: _odc(child=False, relative=True),
+    "ctc-both": lambda: _odc(relative=True),
+    "ctc-none-open": lambda: _drop(_base(), CLOSURE["child"], CLOSURE["relative"]),
+    "ctc-child-open": lambda: _drop(_odc(), CLOSURE["child"]),
+    "ctc-relative-open": lambda: _drop(_odc(child=False, relative=True), CLOSURE["relative"]),
 }
 
 
@@ -287,30 +272,17 @@ def test_line2a_answered_with_family_open_still_publishes() -> None:
     assert result["blocked"] == {} and result["values"][LINE_2A] == "0"
 
 
-def test_other_dependent_proved_by_a_marked_row_is_not_asked() -> None:
-    for case, line6, owed in (("ctc-child-silent", "1", "3310"), ("ctc-relative-silent", "1", "3375"),
-                              ("ctc-both-silent", "2", "2810")):
+def test_listed_dependents_count_without_a_further_question() -> None:
+    for case, line6, owed in (("ctc-child", "1", "3310"), ("ctc-relative", "1", "3375"), ("ctc-both", "2", "2810")):
         new = run(case)
         assert new["blocked"] == {}, case
         assert (new["values"][LINE_6], new["values"][OWED]) == (line6, owed), case
-    agreed = run("ctc-child-agreed")
-    assert (agreed["values"][LINE_6], agreed["values"][OWED]) == ("1", "3310")
 
 
-def test_other_dependent_unproved_still_asks_and_contradiction_blocks() -> None:
-    for case in ("ctc-none-silent", "ctc-none-open-silent"):
-        assert _asks(run(case), "8812-6", Q_OD), case
-    result = run("ctc-child-contradict")
-    assert len(result["blocked"]) == 13
-    assert result["rows"]["ctc.other-dependent-effective"] == ("blocked", "LAYER_CONFLICT")
-    assert result["rows"]["ctc-sch8812-line-6"] == ("blocked", "DEPENDENCY_ABSENT")
-
-
-def test_other_dependent_marked_row_with_roster_open_asks_completeness_only() -> None:
-    new = run("ctc-child-open-silent")
-    assert _asks(new, "8812-6", C_CHILD) and not _asks(new, "8812-6", Q_OD)
-    result = run("ctc-none-open-answered")
-    assert result["blocked"] == {} and result["values"][LINE_6] == "0"
+def test_an_open_list_of_dependents_asks_only_its_completeness() -> None:
+    for case, question in (("ctc-none-open", C_CHILD), ("ctc-child-open", C_CHILD),
+                           ("ctc-relative-open", "Have you listed every relative")):
+        assert _asks(run(case), "8812-6", question), case
 
 
 def test_form1098_contradiction_blocks_again() -> None:
@@ -346,8 +318,7 @@ def test_answered_base_publishes() -> None:
 def test_provenance_of_each_effective_answer() -> None:
     base = run("base")["findings"]
     acts = _complete(CASES["base"]())
-    for symbol, fact in (("ctc.other-dependent-effective", OD),
-                         ("line2a-scope.no-f1099int-tax-exempt-resolved", INT),
+    for symbol, fact in (("line2a-scope.no-f1099int-tax-exempt-resolved", INT),
                          ("f1098-scope.mortgage-statement-effective", SCOPE)):
         expected = _recorded_ids(acts, fact)
         assert len(expected) == 1
@@ -362,10 +333,6 @@ def test_provenance_of_each_effective_answer() -> None:
     assert _pins(proof, "input") == {box8["id"]}
     assert _pins(proved["line2a-scope.no-f1099int-tax-exempt-resolved"], "input") == {proof["id"]}
 
-    marked = run("ctc-child-silent")["findings"]
-    assert _pins(marked["ctc.other-dependent-effective"], "input") == {
-        marked["odc.other-dependent-marked-rows"]["id"]
-    }
     stmt_findings = run("m1-stmt-silent")["findings"]
     statement = stmt_findings["f1098-scope.mortgage-statement-effective"]
     recorded = stmt_findings["f1098-scope.statement-recorded"]
@@ -378,80 +345,9 @@ def test_provenance_of_each_effective_answer() -> None:
     assert P + "f1098" in _pins(recorded, "package")
 
 
-BOX_TYPES = {
-    "child": P + "odc.child.other-dependent-box",
-    "relative": P + "odc.dependent.other-dependent-box",
-}
-
-
-def _mark(acts: Acts, roster: str) -> dict[str, Any]:
-    finding, = (member["finding"] for act in acts
-                if (member := act["payload"].get("member", {})).get("finding", {})
-                .get("fact_id", "").partition("|")[0] == BOX_TYPES[roster])
-    assert isinstance(finding, dict)
-    return finding
-
-
-@pytest.mark.parametrize("roster", ["child", "relative"])
-@pytest.mark.parametrize("answer", [None, "yes"])
-def test_unchecked_roster_box_neither_proves_nor_contradicts(roster: str, answer: str | None) -> None:
-    built = _odc(answer, child=roster == "child", relative=roster == "relative")
-    acts = _complete(built)
-    _mark(acts, roster)["value"] = "no"
-    outcome = _run_acts(acts, f"{roster}-unchecked", withhold=_withheld(built))
-    assert outcome["rows"]["odc.other-dependent-marked-rows"][0] == "inapplicable"
-    if answer is None:
-        assert _asks(outcome, "8812-6", Q_OD)
-        assert "ctc.other-dependent-effective" not in outcome["findings"]
-    else:
-        assert outcome["values"][LINE_6] == "0"
-
-
-def test_other_dependent_correction_displaces_the_proof() -> None:
-    from tempfile import TemporaryDirectory
-    from pathlib import Path
-
-    from packages.kernel.act_log import ActLog
-    from tools.sale_amounts_migration import registry
-
-    built = _odc(None)
-    acts = _complete(built)
-    current = _mark(acts, "child")
-    before = _run_acts(acts, "before-mark-correction", withhold=_withheld(built))
-    assert before["values"][LINE_6] == "1"
-    h = rr._get_harness()
-    core = h.CURRENT
-    finished = h._finish(acts, package_path=core.package_path, package_version=core.version,
-                         release_path=core.release_path, release_version=core.release_version,
-                         note="demo.arp.mark-correction", withhold=_withheld(built))
-    corrected = {**current, "id": "demo.arp.corrected-mark", "value": "no"}
-    revision = len(finished)
-    with TemporaryDirectory() as directory:
-        log = ActLog(Path(directory), registry())
-        log.append_batch(finished, expected_revision=0)
-        h._add(finished, "assertion", {"finding": corrected})
-        log.append(finished[-1], expected_revision=revision)
-        saved = [dict(act) for act in log.read().acts if act["kind"] != "package-adoption"]
-    after = _run_acts(saved, "after-mark-correction", withhold=_withheld(built))
-    assert _asks(after, "8812-6", Q_OD)
-    assert "ctc.other-dependent-effective" not in after["findings"]
-    assert after["rows"]["odc.other-dependent-marked-rows"][0] == "inapplicable"
-    mark, = (f for key, f in after["findings"].items() if key.startswith("odc.child-affirmative-mark|"))
-    assert _pins(mark, "input") == {corrected["id"]}
-
-
-@pytest.mark.parametrize("roster", ["child", "relative"])
-def test_affirmative_mark_with_open_roster_asks_only_completeness(roster: str) -> None:
-    built = _drop(_odc(None, child=roster == "child", relative=roster == "relative"), CLOSURE[roster])
-    acts = _complete(built)
-    after = _run_acts(acts, f"{roster}-open", withhold=_withheld(built))
-    assert _asks(after, "8812-6", f"Have you listed every {roster}")
-    assert not _asks(after, "8812-6", Q_OD)
-
-
 def test_rows_on_the_answered_path_are_published() -> None:
     rows = run("base")["rows"]
     for rule in ("form1040-line2a", "form1040-line12e", "ctc-sch8812-line-6", "odc-dependent-present",
-                 "line2a-scope.no-f1099int-tax-exempt-resolved", "ctc.other-dependent-effective",
+                 "line2a-scope.no-f1099int-tax-exempt-resolved",
                  "f1098-scope.mortgage-statement-effective", "f1099int.b8-recorded-amount"):
         assert rows[rule][0] == "published", rule

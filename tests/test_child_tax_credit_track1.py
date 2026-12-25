@@ -57,8 +57,6 @@ EIC_SP_SSN = "tax.us.2025.eic.spouse-valid-ssn"
 EIC_SEP = "tax.us.2025.eic.separated-spouse"
 USER = "demo.user.filer-1"
 CHILD_KIND = EIC_CHILD_KIND
-FAMILY = "tax.us.2025.ctc.child-roster"
-CLOSURE = "tax.us.2025.ctc.child-roster.source-closure"
 COUNT = "tax.us.2025.ctc.child-count"
 LINE19 = "tax.us.2025.ctc.form1040-line19"
 LINE28 = "tax.us.2025.ctc.form1040-line28"
@@ -85,7 +83,8 @@ RES = "tax.us.2025.ctc.child.lived-with-you"
 SUP = "tax.us.2025.ctc.child.no-over-half-support"
 CIT = "tax.us.2025.ctc.child.citizen-or-resident"
 CLAIM = "tax.us.2025.ctc.child.claimed-as-dependent"
-CHILD_TYPES = (REL, JOINT, SSN, WORK, OTHER, U17, RES, SUP, CIT, CLAIM)
+C_TIN = "tax.us.2025.odc.child.tin"  # read only for a child who has no valid SSN
+CHILD_TYPES = (REL, JOINT, SSN, WORK, OTHER, U17, RES, SUP, CIT, CLAIM, C_TIN)
 
 # Filer and return answers.
 TP_SSN = "tax.us.2025.eic.taxpayer-valid-ssn"
@@ -96,11 +95,10 @@ WORK_ANSWERS = {TP_SSN: "tax.us.2025.senior-deduction.taxpayer-valid-ssn",
 NRA = "tax.us.2025.eic.not-nonresident-alien"
 NOT_DEP = "tax.us.2025.eic.not-claimable-as-dependent"
 UNSUP = "tax.us.2025.eic.no-unsupported-situations"
-OD = "tax.us.2025.ctc.no-other-dependent"
 SPOUSE = "tax.us.2025.ctc.spouse-ssn-or-itin"
 PR = "tax.us.2025.ctc.no-puerto-rico-or-4563-exclusion"
 L2931 = "tax.us.2025.lines29-31-scope.no-other-refundable-credits"
-FILER_ANSWERS = (TP_SSN, NRA, NOT_DEP, UNSUP, OD, PR, L2931)
+FILER_ANSWERS = (TP_SSN, NRA, NOT_DEP, UNSUP, PR, L2931)
 
 CASE_LABEL_BY_CHILD = {"demo-child-1": "one", "demo-child-2": "two", "demo-child-3": "three"}
 
@@ -137,6 +135,7 @@ def build_acts(
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("eic-questions.bundle.json")}))
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("eic-child-roster.bundle.json")}))
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("ctc-child-roster.bundle.json")}))
+    raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("odc-child-roster.bundle.json")}))
     raw.append(_act(len(raw), "bundle-adoption", {"bundle": _load("ctc-return-questions.bundle.json")}))
 
     answers: dict[str, str | None] = {fid: "yes" for fid in FILER_ANSWERS}
@@ -162,30 +161,14 @@ def build_acts(
         raw.append(_act(len(raw), "entity-introduced", {"entity": {
             "schema": "entity.v1", "id": child, "kind": CHILD_KIND, "label": f"Synthetic {child}"}}))
     if eic_roster:
-        _add_eic_roster(raw, kids, filing_status, spouse_ssn=eic_spouse_ssn)
-    raw.append(_act(len(raw), "horizon-genesis", {
-        "family": {"id": FAMILY, "version": "v1"}, "scope": scope_key, "horizon_id": "demo.ctc.h0"}))
-    horizon = "demo.ctc.h0"
-    for idx, (child, given) in enumerate(kids.items()):
+        _add_eic_roster(raw, kids, filing_status, spouse_ssn=eic_spouse_ssn, closed=closed_roster)
+    for child, given in kids.items():
         c_answers = {WORK: given[SSN], **given} if given.get(SSN) is not None else given
-        successor = f"demo.ctc.h{idx + 1}"
-        if c_answers.get(CLAIM) is not None:
-            raw.append(_act(len(raw), "member-transition", {
-                "family": {"id": FAMILY, "version": "v1"},
-                "scope": scope_key,
-                "member": {"action": "assert", "finding": _attested(
-                    f"demo.claim.{child}", child_fid(CLAIM, child), c_answers[CLAIM])},
-                "successor": {"id": successor, "predecessor": horizon},
-            }))
-            horizon = successor
         for fid in CHILD_TYPES:
-            if fid in (REL, CLAIM) or fid not in c_answers or c_answers[fid] is None:
+            if fid == REL or c_answers.get(fid) is None:
                 continue
             raw.append(_act(len(raw), "assertion", {"finding": _attested(
                 f"demo.{fid.split('.')[-1]}.{child}", child_fid(fid, child), c_answers[fid])}))
-    if closed_roster:
-        raw.append(_act(len(raw), "assertion", {"finding": _attested(
-            "demo.ctc.closure", f"{CLOSURE}|family-horizon={horizon},tax-year={YEAR}", True)}))
     return raw
 
 
@@ -246,10 +229,9 @@ def _with_taxable_interest(acts: list[dict[str, object]], amount: float) -> list
     return acts
 
 
-def _add_eic_roster(acts: list[dict[str, object]], kids: Mapping[str, Mapping[str, str]], filing_status: str, *, spouse_ssn: str | None = "yes") -> None:
-    """The earned income roster for the same children. Each relationship fact is a member
-    of this family only: the kernel allows one membership per fact, so the credit family's
-    member is the claimed-as-dependent fact instead."""
+def _add_eic_roster(acts: list[dict[str, object]], kids: Mapping[str, Mapping[str, str]], filing_status: str, *,
+                    spouse_ssn: str | None = "yes", closed: bool = True) -> None:
+    """The one list of children, whose members are the relationship answers."""
 
     def add(kind: str, payload: dict[str, object]) -> None:
         acts.append(_act(len(acts), kind, payload))
@@ -272,8 +254,9 @@ def _add_eic_roster(acts: list[dict[str, object]], kids: Mapping[str, Mapping[st
         horizon = successor
         add("assertion", {"finding": _attested(f"demo.eic.age.{child}", child_fid(EIC_AGE, child), "yes")})
         add("assertion", {"finding": _attested(f"demo.eic.res.{child}", child_fid(EIC_RES, child), "yes")})
-    add("assertion", {"finding": _attested(
-        "demo.eic.closure", f"{EIC_CLOSURE}|family-horizon={horizon},tax-year={YEAR}", True)})
+    if closed:
+        add("assertion", {"finding": _attested(
+            "demo.eic.closure", f"{EIC_CLOSURE}|family-horizon={horizon},tax-year={YEAR}", True)})
 
 
 def run_v55(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
@@ -406,20 +389,15 @@ class ComputedRows(unittest.TestCase):
 
 
 class ChildAndRosterCases(unittest.TestCase):
-    def test_child_aged_17_claimed_blocks_as_other_dependent(self) -> None:
-        children = kids(1)
-        children["demo-child-2"] = {**passing_child(), U17: "no"}
-        pubs, blocked = run_current(build_acts(wages=30000.0, children=children), "aged17")
-        self.assertNotIn(COUNT, pubs)
-        self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts") or
-                             blocked_by(blocked, "tax.us.2025.rule.ctc-child-count"))
-
-    def test_child_without_valid_ssn_claimed_blocks(self) -> None:
-        children = kids(1)
-        children["demo-child-2"] = {**passing_child(), SSN: "no"}
-        pubs, blocked = run_current(build_acts(wages=30000.0, children=children), "no-ssn")
-        self.assertNotIn(COUNT, pubs)
-        self.assertIsNotNone(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))
+    def test_child_aged_17_or_without_a_valid_ssn_counts_for_the_other_credit(self) -> None:
+        """$2,200 for the child who passes and $500 for the one who does not."""
+        for label, over in (("aged17", {U17: "no"}), ("no-ssn", {SSN: "no"})):
+            with self.subTest(label):
+                children = {**kids(1), "demo-child-2": {**passing_child(), **over, C_TIN: "yes"}}
+                pubs, _ = run_current(build_acts(wages=62000.0, children=children), label)
+                self.assertEqual(int(value(pubs, COUNT)), 1)
+                self.assertEqual(int(value(pubs, "tax.us.2025.odc.child-count")), 1)
+                self.assertEqual(int(value(pubs, LINE19)), 2700)
 
     def test_another_person_may_claim_blocks(self) -> None:
         children = kids(1)
@@ -446,47 +424,37 @@ class ChildAndRosterCases(unittest.TestCase):
         self.assertEqual(int(value(pubs, LINE28)), 0)
 
     def test_each_missing_child_answer_blocks_with_the_fact_named(self) -> None:
+        dependent = "tax.us.2025.rule.dependents.claim-stands"
         rules = {U17: "under-17", RES: "lived-with-you", SUP: "no-support", CIT: "citizen"}
         for fid, short in rules.items():
             with self.subTest(fact=fid):
                 children = kids(1)
                 children["demo-child-1"] = {k: v for k, v in passing_child().items() if k != fid}
                 _, blocked = run_current(build_acts(wages=30000.0, children=children), f"miss-{short}")
-                count_row = blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts")
+                count_row = blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts" if fid == CIT else dependent)
                 count_row = _expect(count_row)
                 self.assertIn(f"tax.us.2025.ctc.child.{short}-met", count_row["missing"])
 
 
-    def test_a_child_who_fails_the_relationship_test_gets_no_credit(self) -> None:
-        pubs, blocked = run_current(with_relationship(build_acts(wages=62000.0, children=kids(1)), "no"), "rel-no")
-        self.assertEqual(_expect(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))["code"], "DEPENDENCY_INVALID")
-        self.assertNotIn(COUNT, pubs)
-        self.assertNotIn(LINE19, pubs)
+    def test_a_claimed_child_who_fails_a_dependent_test_waits_on_the_claim(self) -> None:
+        """The claim can't stand as a qualifying child, but the child may qualify another way."""
+        kid = kids(1)["demo-child-1"]
+        cases = {"residence": (build_acts(wages=62000.0, children={"demo-child-1": {**kid, RES: "no"}}), RES),
+                 "relationship": (with_relationship(build_acts(wages=62000.0, children=kids(1)), "no"), REL)}
+        for label, (acts, contrary) in cases.items():
+            with self.subTest(label):
+                pubs, blocked = run_current(acts, f"fails-{label}")
+                row = _expect(blocked_by(blocked, "tax.us.2025.rule.dependents.claim-stands"))
+                self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", [CLAIM, contrary]))
+                self.assertNotIn(LINE19, pubs)
 
-    def test_a_claimed_child_with_no_relationship_answer_waits_and_names_it(self) -> None:
-        """The credit's own list decides which children it reads, not the earned income list."""
-        pubs, blocked = run_current(with_relationship(build_acts(wages=62000.0, children=kids(1)), None), "rel-none")
-        row = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-child.counts"))
-        self.assertIn("tax.us.2025.eic.child.relationship-met", row["missing"])
-        self.assertNotIn(COUNT, pubs)
-        self.assertNotIn(LINE19, pubs)
-
-    def test_one_child_without_the_relationship_answer_holds_back_the_whole_count(self) -> None:
-        acts = with_relationship(build_acts(wages=62000.0, children=kids(2)), None, child="demo-child-2")
-        pubs, _ = run_current(acts, "rel-none-second")
-        self.assertNotIn(COUNT, pubs)
+    def test_a_child_not_on_the_list_is_not_counted(self) -> None:
+        pubs, _ = run_current(with_relationship(build_acts(wages=62000.0, children=kids(2)), None, child="demo-child-2"),
+                              "one-listed")
+        self.assertEqual((int(value(pubs, COUNT)), int(value(pubs, LINE19))), (1, 2200))
 
 
 class ReturnCases(unittest.TestCase):
-    def test_missing_no_other_dependent_names_it(self) -> None:
-        pubs, blocked = run_current(build_acts(wages=30000.0, children=kids(1), return_answers={OD: None}), "od-missing")
-        # Line 6 reads the answer through the effective other-dependent rule.
-        line6 = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc-sch8812-line-6"))
-        self.assertIn("tax.us.2025.ctc.other-dependent-effective", line6["missing"])
-        effective = _expect(blocked_by(blocked, "tax.us.2025.rule.ctc.other-dependent-effective"))
-        self.assertIn(OD, effective["missing"])
-        self.assertNotIn(LINE19, pubs)
-
     def test_missing_puerto_rico_answer_names_it(self) -> None:
         # Lines 2a and 2c take the Social Security scope answer as other proof
         # of absence, so it is left out and withheld here too.

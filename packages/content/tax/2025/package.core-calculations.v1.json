@@ -750,14 +750,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ctc.child-roster",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.closure-mapping.ctc-child-roster",
-      "version": "v2"
-    },
-    {
       "id": "tax.us.2025.rule.ctc-child-count",
       "version": "v1"
     },
@@ -866,16 +858,8 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.odc.child-roster",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.odc.relative-roster",
       "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.closure-mapping.odc-child-roster",
-      "version": "v2"
     },
     {
       "id": "tax.us.2025.closure-mapping.odc-relative-roster",
@@ -983,10 +967,6 @@
     },
     {
       "id": "tax.us.2025.input-question.w2-box2",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ctc-no-other-dependent",
       "version": "v1"
     },
     {
@@ -2194,10 +2174,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.citation-name.ctc.no-other-dependent",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.citation-name.dtb.child.another-could-claim",
       "version": "v1"
     },
@@ -2619,6 +2595,10 @@
     },
     {
       "id": "tax.us.2025.citation-name.birth-date.child",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-child-claimed-as-dependent",
       "version": "v1"
     }
   ],
@@ -3608,6 +3588,43 @@
       },
       "mode": "required",
       "symbol": "tax.us.2025.birth-date.child"
+    },
+    {
+      "fact_type": {
+        "id": "tax.us.2025.ctc.child.claimed-as-dependent",
+        "version": "v1"
+      },
+      "symbol": "tax.us.2025.ctc.child.claimed-as-dependent",
+      "mode": "optional_default",
+      "posture_scope": "children-and-dependents",
+      "when_recorded": {
+        "answers": [
+          {
+            "fact_type": "tax.us.2025.eic.child.relationship",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.ctc.child.lived-with-you",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.ctc.child.no-over-half-support",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.eic.child.joint-return",
+            "value": "no"
+          },
+          {
+            "fact_type": "tax.us.2025.eic.child.age",
+            "value": "no"
+          }
+        ],
+        "parameter": {
+          "id": "tax.us.2025.parameter.default-no",
+          "version": "v1"
+        }
+      }
     }
   ],
   "members": [
@@ -7134,18 +7151,6 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.ctc.child-roster",
-      "role": "source-family",
-      "schema": "source-family.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.closure-mapping.ctc-child-roster",
-      "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v1",
-      "version": "v2"
-    },
-    {
       "id": "tax.us.2025.parameter.ctc-2025",
       "role": "parameter",
       "schema": "parameter-declaration.v1",
@@ -7554,33 +7559,15 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.odc.child-roster",
-      "role": "source-family",
-      "schema": "source-family.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.odc.relative-roster",
       "role": "source-family",
       "schema": "source-family.v1",
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.closure-mapping.odc-child-roster",
-      "role": "source-closure-mapping",
-      "schema": "source-closure-mapping.v1",
-      "version": "v2"
-    },
-    {
       "id": "tax.us.2025.closure-mapping.odc-relative-roster",
       "role": "source-closure-mapping",
       "schema": "source-closure-mapping.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.odc-child.other-tests-met",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
       "version": "v2"
     },
     {
@@ -7879,12 +7866,6 @@
     },
     {
       "id": "tax.us.2025.input-question.w2-box2",
-      "role": "input-question",
-      "schema": "input-question.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.input-question.ctc-no-other-dependent",
       "role": "input-question",
       "schema": "input-question.v1",
       "version": "v1"
@@ -10092,31 +10073,7 @@
       "version": "v1"
     },
     {
-      "id": "tax.us.2025.rule.odc.other-dependent-marked-rows",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v2"
-    },
-    {
-      "id": "tax.us.2025.rule.ctc.other-dependent-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
       "id": "tax.us.2025.rule.f1098-scope.mortgage-statement-effective",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.odc.child-affirmative-mark",
-      "role": "computation",
-      "schema": "rule-artifact.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.rule.odc.relative-affirmative-mark",
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
@@ -10357,12 +10314,6 @@
     },
     {
       "id": "tax.us.2025.citation-name.ctc.child.under-17",
-      "role": "citation-name",
-      "schema": "citation-name.v1",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.citation-name.ctc.no-other-dependent",
       "role": "citation-name",
       "schema": "citation-name.v1",
       "version": "v1"
@@ -11728,9 +11679,27 @@
       "role": "computation",
       "schema": "rule-artifact.v1",
       "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.dependents.child-is-dependent",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.input-question.ctc-child-claimed-as-dependent",
+      "role": "input-question",
+      "schema": "input-question.v1",
+      "version": "v1"
+    },
+    {
+      "id": "tax.us.2025.rule.dependents.claim-stands",
+      "role": "computation",
+      "schema": "rule-artifact.v1",
+      "version": "v1"
     }
   ],
-  "package_checksum": "8a10bafea1c7e118e6733d06c8fcae2df9a12b17d852ab095d66662dc9ad2c94",
+  "package_checksum": "69aedeccd6bd0435b7c96468ab9363e98f782abc50ee53e5581f5f8124aacd83",
   "schema": "artifact-package.v1",
   "scope": {
     "family": "individual-income-tax",

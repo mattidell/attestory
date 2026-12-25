@@ -44,7 +44,6 @@ from tests.test_refund_or_amount_owed_track1 import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
-OD = "tax.us.2025.ctc.no-other-dependent"
 LINE27A = "tax.us.2025.payments.line27a"
 LINE28 = "tax.us.2025.ctc.form1040-line28"
 ROOT_QUESTION = "tax.us.2025.dtb.child.another-could-claim"
@@ -83,7 +82,7 @@ class V57SuccessionTest(unittest.TestCase):
             "demo-child-1": ctc_child(),
             "demo-child-2": ctc_child(),
         }
-        acts = _complete(build(wages=30000.0, children=kids, return_answers={OD: "yes"}))
+        acts = _complete(build(wages=30000.0, children=kids))
 
         # The answer set as recorded: each child's tie-breaker waits on the root question.
         pubs_raw, report_raw = _run(acts, "v57-unanswered")
@@ -113,7 +112,6 @@ class V57SuccessionTest(unittest.TestCase):
     def test_v57_childless_return_asks_no_tie_breaker_question(self) -> None:
         """A childless answer set is asked no tie-breaker question and its lines publish."""
         return_answers = {
-            OD: "yes",
             "tax.us.2025.eic.age-25-under-65": "yes",
             "tax.us.2025.eic.main-home-in-us": "yes",
         }
