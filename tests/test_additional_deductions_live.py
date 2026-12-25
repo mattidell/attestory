@@ -71,7 +71,7 @@ def test_the_limit_and_the_reduction_for_income(
     status: str, wages: int, fact: str, amount: int, deduction: int,
 ) -> None:
     name = {TIPS: "tips", OVERTIME: "overtime", CAR: "car"}[fact]
-    lines, _ = _run(wages, status, **{name: amount})
+    lines, _ = _run(wages, status, None, **{name: amount})
     assert lines[LINE[fact]]["value"] == deduction
     assert lines["form1040.line-13b"]["value"] == lines["schedule1a.line-38"]["value"] == deduction
 
