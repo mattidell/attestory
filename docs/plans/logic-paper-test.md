@@ -260,7 +260,8 @@ Each item is its own reviewed change, and each gets a logic review.
      - Two statements are taken to report different payments, not a copy or a
        correction of the same ones. The node says so.
      - An itemized total the person enters beside a Form 1098 is asked about, unless
-       it equals the total worked out here. It was ignored without a word.
+       it equals the total worked out here or neither one could beat the standard
+       deduction. It was ignored without a word.
      - The app doesn't work out the Publication 936 limit itself. *Planned.*
    - Form 1099-K and investment sales, then the rest, most-asked first.
 

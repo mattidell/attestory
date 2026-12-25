@@ -444,6 +444,20 @@ class TestF1098Line12eTrack2(unittest.TestCase):
         row = _by_artifact(report)["tax.us.2025.rule.form1040-line12e"]
         self.assertEqual((row["code"], row["missing"]), ("DEPENDENCY_INVALID", ["tax.us.2025.deductions.itemized"]))
 
+    def test_an_entered_itemized_total_beside_an_open_statement_is_asked_about_or_loses(self) -> None:
+        """The interest can't beat the standard deduction, so nothing about the loan is asked."""
+        for entered, expected in ((9000.0, STANDARD_DEDUCTION_SINGLE), (21000.0, None)):
+            with self.subTest(entered=entered):
+                # A balance over the debt limit leaves open how much of the interest counts.
+                acts = _qualified_f1098_acts(interest=9000.0, box2=900000.0, itemized_assertion=entered)
+                report, model = _run(acts, f"demo.f1098.t2.open-{int(entered)}")
+                self.assertEqual(_by_artifact(report)[LINE8A_RULE]["disposition"], "blocked")
+                if expected is None:
+                    row = _by_artifact(report)["tax.us.2025.rule.form1040-line12e"]
+                    self.assertEqual(row["missing"], ["tax.us.2025.deductions.itemized"])
+                else:
+                    self.assertEqual(_published_numeric(model, "line-12e"), expected)
+
     def test_multiple_statements_without_borrowing_links_add_up(self) -> None:
         acts = _qualified_f1098_acts(interest=15000.0, second_statement_interest=5000.0)
         _report, model = _run(acts, "demo.f1098.t2.multiple")

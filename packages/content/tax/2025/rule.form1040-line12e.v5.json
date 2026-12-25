@@ -16,7 +16,7 @@
     }
   ],
   "id": "tax.us.2025.rule.form1040-line12e",
-  "notes": "Core v67 (gambling-losses) successor: Schedule A line 16 (gambling losses limited to winnings) joins the itemized side on every route. With a Form 1098 statement the itemized figure is line 8a plus line 16. With no statement it is the hand-entered itemized total plus line 16; when the hand-entered total and line 16 are both nonzero the rule blocks by name (ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES) so losses cannot be counted twice (the block's own code is not in the closed blocked-code set, so the row reads DEPENDENCY_INVALID on this rule and this note is the reason), and a filer with no hand-entered total itemizes on line 16 alone when it exceeds the standard deduction. Successor adds the derived Schedule A total as an explicit completion dependency. Existing empty, no-statement, and line8a selection behavior is otherwise unchanged; a blocked connected line8a cannot be bypassed through raw itemized deductions. v5 (answers-record-proves): the predecessor's expression; it is the v3 expression reading the Form 1098 effective answer where v3 read the answer, so an answer contradicting a recorded statement blocks LAYER_CONFLICT on that effective answer and this rule waits for it. When a Form 1098 is on record and all of its interest together with line 16 would not exceed the standard deduction, the standard deduction follows and the interest is not waited for.",
+  "notes": "Core v67 (gambling-losses) successor: Schedule A line 16 (gambling losses limited to winnings) joins the itemized side on every route. With a Form 1098 statement the itemized figure is line 8a plus line 16. With no statement it is the hand-entered itemized total plus line 16; when the hand-entered total and line 16 are both nonzero the rule blocks by name (ITEMIZED_TOTAL_WITH_GAMBLING_LOSSES) so losses cannot be counted twice (the block's own code is not in the closed blocked-code set, so the row reads DEPENDENCY_INVALID on this rule and this note is the reason), and a filer with no hand-entered total itemizes on line 16 alone when it exceeds the standard deduction. Successor adds the derived Schedule A total as an explicit completion dependency. Existing empty, no-statement, and line8a selection behavior is otherwise unchanged; a blocked connected line8a cannot be bypassed through raw itemized deductions. v5 (answers-record-proves): the predecessor's expression; it is the v3 expression reading the Form 1098 effective answer where v3 read the answer, so an answer contradicting a recorded statement blocks LAYER_CONFLICT on that effective answer and this rule waits for it. When a Form 1098 is on record and all of its interest together with line 16 would not exceed the standard deduction, the standard deduction follows and the interest is not waited for. An itemized total the person entered beside a Form 1098 is asked about, unless it equals the total worked out here or neither one could exceed the standard deduction.",
   "pins": [
     {
       "id": "demo.form1040.standard_deduction",
@@ -87,51 +87,98 @@
       "then": {
         "op": "choose",
         "when": {
-          "op": "all",
-          "args": [
-            {
-              "op": "conditional_dependency_set",
-              "condition": true,
-              "members": [
+          "op": "compare",
+          "cmp": "eq",
+          "left": {
+            "op": "ref",
+            "name": "tax.us.2025.schedule-a.could-exceed-standard"
+          },
+          "right": 0
+        },
+        "then": {
+          "op": "choose",
+          "when": {
+            "op": "compare",
+            "cmp": "lte",
+            "left": {
+              "op": "add",
+              "args": [
                 {
                   "op": "ref",
-                  "name": "tax.us.2025.schedule-a.total"
+                  "name": "tax.us.2025.deductions.itemized"
+                },
+                {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.line16"
                 }
               ]
             },
-            {
-              "op": "compare",
-              "cmp": "eq",
-              "left": {
-                "op": "ref",
-                "name": "tax.us.2025.schedule-a.total"
+            "right": {
+              "op": "ref",
+              "name": "demo.form1040.standard_deduction"
+            }
+          },
+          "then": {
+            "op": "ref",
+            "name": "demo.form1040.standard_deduction"
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.deductions.itemized"
+            ]
+          }
+        },
+        "else": {
+          "op": "choose",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "conditional_dependency_set",
+                "condition": true,
+                "members": [
+                  {
+                    "op": "ref",
+                    "name": "tax.us.2025.schedule-a.total"
+                  }
+                ]
               },
-              "right": {
+              {
+                "op": "compare",
+                "cmp": "eq",
+                "left": {
+                  "op": "ref",
+                  "name": "tax.us.2025.schedule-a.total"
+                },
+                "right": {
+                  "op": "ref",
+                  "name": "tax.us.2025.deductions.itemized"
+                }
+              }
+            ]
+          },
+          "then": {
+            "op": "max",
+            "args": [
+              {
+                "op": "ref",
+                "name": "demo.form1040.standard_deduction"
+              },
+              {
                 "op": "ref",
                 "name": "tax.us.2025.deductions.itemized"
               }
-            }
-          ]
-        },
-        "then": {
-          "op": "max",
-          "args": [
-            {
-              "op": "ref",
-              "name": "demo.form1040.standard_deduction"
-            },
-            {
-              "op": "ref",
-              "name": "tax.us.2025.deductions.itemized"
-            }
-          ]
-        },
-        "else": {
-          "op": "block",
-          "code": "DEPENDENCY_INVALID",
-          "missing": [
-            "tax.us.2025.deductions.itemized"
-          ]
+            ]
+          },
+          "else": {
+            "op": "block",
+            "code": "DEPENDENCY_INVALID",
+            "missing": [
+              "tax.us.2025.deductions.itemized"
+            ]
+          }
         }
       },
       "else": {
