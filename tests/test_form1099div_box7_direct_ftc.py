@@ -780,13 +780,14 @@ class LiveEvidenceCases(unittest.TestCase):
             if _disp(model, "line-Sch3-1") == "published_value":
                 self.assertGreaterEqual(float(_val(model, "line-Sch3-1")), 0)
 
-    def test_n3_to_n7_scope_no_blocks_and_names_the_answer(self) -> None:
-        # N3–N7 via scope component flip to no.
+    def test_n3_to_n8_scope_no_blocks_and_names_the_answer(self) -> None:
+        # N3–N8 via scope component flip to no.
         cases = {
             "all-foreign-income-on-1099div": "N3/N5",
             "country-recognized-non-terrorism": "N4",
             "no-refund-rebate-subsidy": "N6",
             "holding-period-16-day-met": "N7",
+            "no-line17-schedule2-additional": "N8",
         }
         for token, label in cases.items():
             with self.subTest(label=label, token=token):

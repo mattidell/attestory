@@ -189,7 +189,7 @@ GUARD_13B = (
 )
 OVER_LIMIT = (
     "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, "
-    "your tax, or an answer about claiming the credit. Foreign tax above $300 ($600 on a joint return) "
+    "your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) "
     "needs Form 1116, which isn't supported here."
 )
 
@@ -290,6 +290,9 @@ def test_a_credit_or_tax_not_worked_out_here_names_the_answer() -> None:
     model = _present(_guard(LINE17), "guard-22")
     assert _one(model, LINE_22)["disposition"] == "blocked"
     assert any("Form 4972" in said for said in _said(model, LINE_22))
+    foreign = _present(ccr.add_foreign_tax_1099div(_guard(LINE17), [100.0]), "guard-sch3-1-line17")
+    assert _one(foreign, SCH3_1)["disposition"] == "blocked"
+    assert any("Form 4972" in said for said in _said(foreign, SCH3_1))
     model = _present(_guard(SCH3_OTHER), "guard-sch3-8")
     assert _one(model, SCH3_8)["disposition"] == "blocked"
     assert any("Schedule 3 lines 2 through 6" in said for said in _said(model, SCH3_8))

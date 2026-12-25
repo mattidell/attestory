@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer about claiming the credit. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.",
+      "explain": "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.",
       "render": ""
     },
     "closure_backed_zero": {

@@ -2111,7 +2111,7 @@
       "version": "v2"
     },
     {
-      "checksum": "00650ab75fa4ccaff6d320269b098ed02c61655fb077c46e036f29d552e978ad",
+      "checksum": "7e51e03375feac2367a3a616d14a0c87894a6e96289ea6d144894c561fafa3d0",
       "id": "tax.us.2025.form1040.tax-after-credits",
       "version": "v3"
     },
@@ -3731,7 +3731,7 @@
       "version": "v1"
     },
     {
-      "checksum": "c12bc3369a5581fcca2a216b5ced7f629eb6f97d3b893215111560d3f375760b",
+      "checksum": "1675bc107cd3dbea0601478dc28d54e0b6175a077adab7e7b2e0b906e41f49fb",
       "id": "tax.us.2025.rule.direct-ftc-scope.no-line17-schedule2-additional-resolved",
       "version": "v1"
     },
@@ -4881,7 +4881,7 @@
       "version": "v1"
     },
     {
-      "checksum": "1bb6cda283dff9ae6abb2783e9a46a866f9551be034ad31762ec69871572d085",
+      "checksum": "7f52beff4632b2cfb355448482e52b0b329fbd4840997f482e81000a6247c0ee",
       "id": "tax.us.2025.rule.foreign-tax.credit-conditions-met",
       "version": "v1"
     },
@@ -6396,7 +6396,7 @@
       "version": "v2"
     },
     {
-      "checksum": "a4b25efb901e7d3b07004b45dae3f61ecaa73c92ea9a1d07f24a9fb28847d93d",
+      "checksum": "6ba5c112a14069c36eafd68428a8307fc9cb7a8c062cd3b7546bfcd31cf9ce2d",
       "id": "tax.us.2025.schedule3.line-1",
       "version": "v3"
     },

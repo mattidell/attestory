@@ -54,7 +54,7 @@ def _walk(acts: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
 def test_only_the_person_can_elect(election: str | None) -> None:
     line, nodes = _walk(_acts(election))
     choice = nodes.pop(ELECTION)
-    assert len(nodes) == 4
+    assert len(nodes) == 5
     assert all(n["assumed"][0]["posture"]["scope"] == "direct-ftc" for n in nodes.values())
     assert not choice["assumed"]
     if election is None:

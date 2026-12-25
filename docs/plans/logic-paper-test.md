@@ -294,6 +294,10 @@ Each item is its own reviewed change, and each gets a logic review.
     return and gave no reason. *Fixed.*
   - "No" to other Schedule 3 credits, or to tax on line 17, held up later lines with
     no reason. *Fixed:* they name the answer.
+  - The first draft stopped reading the answer about Form 4972 and line 17 tax, which
+    changes the tax that limits the credit. *Fixed:* the credit waits on it again.
+  - A $0 credit lists its three possible reasons and doesn't say which applies.
+    *Planned:* step 5.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

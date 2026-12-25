@@ -245,7 +245,7 @@ The sentence is the filer's own account: it has no value yet, it is waiting, or 
 
 > Schedule D line 9, column (h), has no value yet. It waits for your answers about sales whose basis was not reported to the IRS, or for a recorded long-term sale of that kind to pass its checks.
 
-> Tax after credits is waiting for the tax on line 16, the credits on lines 19 and 20, or confirmation that line 17 has no amount.
+> Tax after credits is waiting for the tax on line 16, the credits on lines 19 and 20, or your answer about tax on line 17. Tax from Form 4972 or on line 17 isn't worked out here.
 
 > Your tax has no value yet. It is waiting for your taxable income, your filing status, your qualified dividends and capital gain, or your covered sale proceeds. It also waits for your answers about each kind of sale, because whether you recorded any sale decides whether your tax is figured with Schedule D.
 
@@ -275,7 +275,7 @@ The sentence names the records, amounts, or taxes the calculation is waiting on.
 
 > The taxable part of your Social Security benefits cannot be calculated because the Social Security benefit records, required income amounts, or worksheet answers are incomplete.
 
-> Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer about claiming the credit. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.
+> Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) needs Form 1116, which isn't supported here.
 
 ### KEEP — v117 blocked sentences
 
