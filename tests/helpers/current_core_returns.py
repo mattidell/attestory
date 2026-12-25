@@ -314,7 +314,10 @@ def base_return(*, core: str | None = None) -> list[dict[str, object]]:
     Callers that omit ``core`` get the same act list as before.
     Asserts: ``test_base_return_publishes_with_nothing_blocked``.
     """
-    return state_taxpayer_facts(w2g._w2g_return([]), core=core)
+    acts = w2g._w2g_return([])
+    acts.append(_act(len(acts), "assertion", {"finding": _attested(
+        "demo.ccr.no-other-part1-credits", f"{P}schedule3-scope.no-other-part1-credits|tax-year={YEAR}", "yes")}))
+    return state_taxpayer_facts(acts, core=core)
 
 
 def add_tax_exempt_interest_1099int(acts: list[dict[str, object]], amounts: Sequence[float]) -> list[dict[str, object]]:

@@ -519,7 +519,6 @@ if __name__ == "__main__":
     unittest.main()
 
 
-NO_LINE19 = "tax.us.2025.direct-ftc-scope.no-line19-ctc-odc"
 FILER_GATE = "tax.us.2025.rule.ctc-filer-gate"
 SSN_GATE = "tax.us.2025.rule.ctc-filer-ssn-gate"
 ONE_CHILD = {"demo-child-1": passing_child()}
@@ -574,15 +573,6 @@ class FilerGateSsnAndDependent(unittest.TestCase):
     def test_standard_deduction_dependent_yes_blocks(self) -> None:
         _, blocked = run_current(build_acts(wages=30000.0, children=ONE_CHILD, can_be_claimed="yes"), "claimable")
         self.assertIsNotNone(blocked_by(blocked, FILER_GATE))
-
-
-class FamilyWithChildrenDoesNotNeedTheLine19Absence(unittest.TestCase):
-    def test_no_line19_absence_is_not_required(self) -> None:
-        pubs, blocked = run_current(build_acts(wages=30000.0, children=ONE_CHILD), "no-line19")
-        for row in blocked:
-            self.assertNotIn(NO_LINE19, row.get("missing", []), row.get("artifact_id"))
-        self.assertIn(LINE19, pubs)
-        self.assertIn("tax.us.2025.tax.total-tax", pubs)
 
 
 class AgiAboveEarnedIncome(unittest.TestCase):

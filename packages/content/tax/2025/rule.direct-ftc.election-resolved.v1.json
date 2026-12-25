@@ -29,12 +29,12 @@
       "fails": [
         "no"
       ],
-      "description": "You choose to claim the foreign tax credit without filing Form 1116."
+      "description": "You claim the foreign tax on your Forms 1099-DIV as a credit, without Form 1116."
     },
     "combine": "all",
     "children": [],
     "left_with_person": [
-      "Decide whether to claim the foreign tax credit without filing Form 1116."
+      "Decide whether to claim the foreign tax as a credit."
     ]
   }
 }

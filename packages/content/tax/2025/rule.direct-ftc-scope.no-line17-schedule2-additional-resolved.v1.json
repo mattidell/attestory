@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You have no additional tax on Form 1040, line 17."
+      "description": "Line 16 of Form 1040 includes no tax from Form 4972, and you have no additional tax on line 17."
     },
     "combine": "all",
     "children": [],

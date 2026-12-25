@@ -51,7 +51,10 @@
     },
     "else": {
       "op": "block",
-      "code": "DEPENDENCY_INVALID"
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
+      ]
     }
   },
   "publishes": "tax.us.2025.ctc.sch8812.worksheet-a.line-1",

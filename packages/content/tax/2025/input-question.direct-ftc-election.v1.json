@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.direct-ftc-election",
-  "question": "Do you want to claim the foreign tax you paid as a credit without filing Form 1116?",
+  "question": "Do you want to claim the foreign tax on your Forms 1099-DIV as a credit? The credit usually lowers your tax more than deducting the foreign tax on Schedule A, and you can't do both. It can be claimed here only when your foreign tax for the year is $300 or less ($600 on a joint return). More than that needs Form 1116, which isn't supported here. Answer no to go without the credit.",
   "schema": "input-question.v1",
   "version": "v1"
 }

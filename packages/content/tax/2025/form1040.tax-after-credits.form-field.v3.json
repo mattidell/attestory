@@ -4,7 +4,7 @@
     "id": "tax.us.2025.citation.form1040.line-22",
     "version": "v1"
   },
-  "description": "Form 1040 bounded tax after nonrefundable credits: max(line 16 \u2212 line 20, 0) when line 17 and line 19 are explicitly absent. Distinct from tax.us.2025.tax.total-tax (line 16 regular tax).",
+  "description": "Form 1040 bounded tax after nonrefundable credits: max(line 16 − line 20, 0) when line 17 and line 19 are explicitly absent. Distinct from tax.us.2025.tax.total-tax (line 16 regular tax).",
   "dispositions": {
     "blocked": {
       "codes": [
@@ -13,7 +13,7 @@
         "CATEGORICAL_DOMAIN_MISMATCH",
         "SOURCE_SET_UNCLOSED"
       ],
-      "explain": "Tax after credits is waiting for the tax on line 16, the credits on lines 19 and 20, or confirmation that line 17 has no amount.",
+      "explain": "Tax after credits is waiting for the tax on line 16, the credits on lines 19 and 20, or your answer about tax on line 17. Tax from Form 4972 or on line 17 isn't worked out here.",
       "render": ""
     },
     "closure_backed_zero": {

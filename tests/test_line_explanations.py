@@ -155,7 +155,7 @@ SCH3_1 = "tax.us.2025.schedule3.line-1"
 SCH3_8 = "tax.us.2025.schedule3.line-8"
 PARTS = "tax.us.2025.schedule1a.no-parts-ii-iv-deductions-declared"
 LINE17 = "tax.us.2025.direct-ftc-scope.no-line17-schedule2-additional"
-SCH3_LINE2 = "tax.us.2025.direct-ftc-scope.no-sch3-line2"
+SCH3_OTHER = "tax.us.2025.schedule3-scope.no-other-part1-credits"
 ROUND_1A = "Line 1a is zero because your Form W-2 box 1 amounts round to zero."
 ROUND_7 = "Your unemployment compensation is zero because your Form 1099-G box 1 amounts round to zero."
 ROUND_8B = "Your gambling winnings are zero because your Form W-2G box 1 amounts round to zero."
@@ -187,17 +187,10 @@ GUARD_13B = (
     "This line is computed only when you have no qualified tips, overtime, or new-car-loan interest "
     "to deduct. You have not answered that question, or you said you have one."
 )
-GUARD_22 = (
-    "This line is computed only when you have no Form 4972 tax on line 16 and no additional tax "
-    "from Schedule 2. You have not answered that question, or you said you have one."
-)
-GUARD_SCH3_8 = (
-    "This line is computed only when you have no other nonrefundable credit on lines 2 through 6. "
-    "You have not answered that question, or you said you have one."
-)
-GUARD_SCH3_1 = (
-    "Schedule 3 line 1 shows no value because this return is not one where the foreign tax credit "
-    "can be claimed without Form 1116. The questions on that page say which condition is not met."
+OVER_LIMIT = (
+    "Your foreign tax credit has no value yet. It is waiting for the foreign tax on your Forms 1099-DIV, "
+    "your tax, or an answer that decides whether you can claim it. Foreign tax above $300 ($600 on a joint return) "
+    "needs Form 1116, which isn't supported here."
 )
 
 
@@ -288,20 +281,27 @@ def test_tips_guard_shows_what_the_filer_said() -> None:
     assert row["explain"] == GUARD_13B
 
 
-def test_tax_after_credits_guard_names_form_4972() -> None:
-    row = _one(_present(_guard(LINE17), "guard-22"), LINE_22)
-    assert row["disposition"] == "guard_inapplicable"
-    assert row["explain"] == GUARD_22
+def _said(model: dict[str, Any], field: str) -> set[str]:
+    section, = (s for s in model["sections"] if s["field"]["id"] == field)
+    return {reason["sentence"].partition("?")[0] for reason in section["resolved"]["reasons"]}
 
 
-def test_schedule3_line8_guard_shows_what_the_filer_said() -> None:
-    row = _one(_present(_guard(SCH3_LINE2), "guard-sch3-8"), SCH3_8)
-    assert row["disposition"] == "guard_inapplicable"
-    assert row["explain"] == GUARD_SCH3_8
+def test_a_credit_or_tax_not_worked_out_here_names_the_answer() -> None:
+    model = _present(_guard(LINE17), "guard-22")
+    assert _one(model, LINE_22)["disposition"] == "blocked"
+    assert any("Form 4972" in said for said in _said(model, LINE_22))
+    foreign = _present(ccr.add_foreign_tax_1099div(_guard(LINE17), [100.0]), "guard-sch3-1-line17")
+    assert _one(foreign, SCH3_1)["disposition"] == "blocked"
+    assert any("Form 4972" in said for said in _said(foreign, SCH3_1))
+    model = _present(_guard(SCH3_OTHER), "guard-sch3-8")
+    assert _one(model, SCH3_8)["disposition"] == "blocked"
+    assert any("Schedule 3 lines 2 through 6" in said for said in _said(model, SCH3_8))
 
 
-def test_schedule3_line1_guard_does_not_name_a_condition_that_holds() -> None:
+def test_foreign_tax_over_the_limit_says_so_and_asks_about_the_credit() -> None:
     """Foreign tax of 601 is over the cap. The election is yes and the tax is above zero."""
-    row = _one(_present(ccr.add_foreign_tax_1099div(ccr.base_return(), [601.0]), "guard-sch3-1"), SCH3_1)
-    assert row["disposition"] == "guard_inapplicable"
-    assert row["explain"] == GUARD_SCH3_1
+    model = _present(ccr.add_foreign_tax_1099div(ccr.base_return(), [601.0]), "guard-sch3-1")
+    row = _one(model, SCH3_1)
+    assert row["disposition"] == "blocked"
+    assert row["explain"] == OVER_LIMIT
+    assert _said(model, SCH3_1) == {"Do you want to claim the foreign tax on your Forms 1099-DIV as a credit"}

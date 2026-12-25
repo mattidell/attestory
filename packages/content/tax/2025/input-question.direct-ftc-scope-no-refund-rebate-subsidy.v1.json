@@ -4,7 +4,7 @@
     "version": "v1"
   },
   "id": "tax.us.2025.input-question.direct-ftc-scope-no-refund-rebate-subsidy",
-  "question": "Was any of the foreign tax refunded, rebated, subsidized or reimbursed to you, linked to income you excluded from your return, or tied to a short sale or other obligation to pay the dividend on to someone else?",
+  "question": "Was any of the foreign tax on your Forms 1099-DIV refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?",
   "schema": "input-question.v1",
   "version": "v1"
 }

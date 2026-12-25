@@ -3,11 +3,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule3.line1-direct-ftc",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
+      "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
     ]
   },
   "citations": [
@@ -17,40 +13,10 @@
     }
   ],
   "id": "tax.us.2025.rule.schedule3-line8",
-  "notes": "Schedule 3 line 8 for the bounded class equals line 1 only when every other Schedule 3 Part I credit (lines 2–6) is explicitly absent. No unsupported credit is silently defaulted to zero.",
+  "notes": "Schedule 3 line 8 equals line 1 when no other Part I credit (lines 2 through 6) is claimed. A claimed one is not worked out here, so the line waits and names that answer.",
   "pins": [
     {
       "id": "tax.us.2025.schedule3.line1-direct-ftc",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -59,11 +25,7 @@
   "publishes": "tax.us.2025.schedule3.line8-total",
   "requires": [
     "tax.us.2025.schedule3.line1-direct-ftc",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
+    "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
   ],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -73,93 +35,35 @@
     "tax_year": 2025
   },
   "value": {
-    "name": "tax.us.2025.schedule3.line1-direct-ftc",
-    "op": "ref"
+    "op": "choose",
+    "when": {
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.schedule3-scope.no-other-part1-credits",
+          "version": "v1"
+        },
+        "value": "yes"
+      }
+    },
+    "then": {
+      "op": "ref",
+      "name": "tax.us.2025.schedule3.line1-direct-ftc"
+    },
+    "else": {
+      "op": "block",
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.schedule3-scope.no-other-part1-credits"
+      ]
+    }
   },
   "version": "v1",
-  "when": {
-    "args": [
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      },
-      {
-        "cmp": "eq",
-        "left": {
-          "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
-          "op": "ref"
-        },
-        "op": "categorical_compare",
-        "right": {
-          "fact_type": {
-            "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
-            "version": "v1"
-          },
-          "op": "category_literal",
-          "value": "yes"
-        }
-      }
-    ],
-    "op": "all"
-  }
+  "when": true
 }

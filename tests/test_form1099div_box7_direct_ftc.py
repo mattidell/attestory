@@ -53,31 +53,13 @@ TAX_AFTER = "tax.us.2025.tax.after-nonrefundable-credits"
 LINE16 = "tax.us.2025.tax.total-tax"
 
 SCOPE_TOKENS = (
-    "all-foreign-income-passive",
     "all-foreign-income-on-1099div",
-    "no-f1099int-foreign-tax",
-    "no-k1-k3-foreign-tax",
-    "no-other-foreign-tax-source",
-    "tax-type-creditable",
-    "legal-liability-and-paid",
-    "no-refund-rebate-subsidy",
-    "no-excluded-income-association",
-    "holding-period-16-day-met",
-    "no-short-sale-obligation",
     "country-recognized-non-terrorism",
-    "no-carryback-carryforward",
-    "no-schedule-a-deduction-election",
-    "no-form-1116-required",
-    "no-sch3-line2",
-    "no-sch3-line3",
-    "no-sch3-line4",
-    "no-sch3-line5",
-    "no-sch3-line6",
+    "no-refund-rebate-subsidy",
+    "holding-period-16-day-met",
     "no-line17-schedule2-additional",
-    "no-line19-ctc-odc",
-    "no-schedule2-regular-tax-add",
-    "no-form-4972-on-line16",
 )
+CONDITIONS = "tax.us.2025.foreign-tax.credit-conditions-met"
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -189,6 +171,7 @@ def _b7_acts(
     include_box8: bool = True,
     election: str | None = "yes",
     filing_status: str = "single",
+    other_credits: str | None = None,
 ) -> list[dict[str, object]]:
     """Build a production-shaped act log on core v1 with Form 1099-DIV box 7 facts."""
     box7_values = [100.0] if box7_values is None else box7_values
@@ -465,7 +448,15 @@ def _b7_acts(
             },
         )
 
+    if other_credits is not None:
+        add("assertion", {"finding": _attested(
+            "demo.b7.other-credits", "tax.us.2025.schedule3-scope.no-other-part1-credits|tax-year=2025", other_credits)})
+
     return _append_adoption(acts)
+
+
+def _question(name: str) -> str:
+    return str(_load(f"input-question.{name}.v1.json")["question"])
 
 
 def _run(acts: list[dict[str, object]], run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -756,10 +747,11 @@ class LiveEvidenceCases(unittest.TestCase):
         _, model = _run(_b7_acts(box7_values=[100], election=None), "demo.b7.n1")
         self.assertIn(_disp(model, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
 
-    def test_n2_election_declined_blocks(self) -> None:
+    def test_n2_election_declined_takes_no_credit(self) -> None:
         # N2.
         _, model = _run(_b7_acts(box7_values=[100], election="no"), "demo.b7.n2")
-        self.assertIn(_disp(model, "line-Sch3-1"), {"blocked", "guard_inapplicable"})
+        self.assertEqual(_val(model, "line-Sch3-1"), 0)
+        self.assertEqual(_val(model, "line-22"), _val(model, "line-16"))
 
     def test_p8_foreign_tax_capped_by_regular_tax(self) -> None:
         # P8: foreign tax ($250) exceeds regular tax on modest wages (17,000 + 500 - 15,750 = 1,750 -> tax < 250).
@@ -788,16 +780,14 @@ class LiveEvidenceCases(unittest.TestCase):
             if _disp(model, "line-Sch3-1") == "published_value":
                 self.assertGreaterEqual(float(_val(model, "line-Sch3-1")), 0)
 
-    def test_n3_to_n10_scope_no_blocks(self) -> None:
-        # N3–N10 via scope component flip to no.
+    def test_n3_to_n8_scope_no_blocks_and_names_the_answer(self) -> None:
+        # N3–N8 via scope component flip to no.
         cases = {
             "all-foreign-income-on-1099div": "N3/N5",
-            "all-foreign-income-passive": "N4",
+            "country-recognized-non-terrorism": "N4",
             "no-refund-rebate-subsidy": "N6",
             "holding-period-16-day-met": "N7",
-            "no-carryback-carryforward": "N8",
-            "no-schedule-a-deduction-election": "N9",
-            "no-f1099int-foreign-tax": "N10",
+            "no-line17-schedule2-additional": "N8",
         }
         for token, label in cases.items():
             with self.subTest(label=label, token=token):
@@ -805,16 +795,14 @@ class LiveEvidenceCases(unittest.TestCase):
                     _b7_acts(box7_values=[80], scope={token: "no"}),
                     f"demo.b7.scope-{token}",
                 )
-                self.assertIn(
-                    _disp(model, "line-Sch3-1"),
-                    {"blocked", "guard_inapplicable"},
-                    label,
-                )
+                self.assertEqual(_disp(model, "line-Sch3-1"), "blocked", label)
+                reasons = {r["sentence"] for r in _section(model, "line-Sch3-1")["resolved"]["reasons"]}
+                self.assertEqual(reasons, {_question(f"direct-ftc-scope-{token}"), _question("direct-ftc-election")}, label)
 
     def test_n11_other_sch3_credit_blocks_line8(self) -> None:
         # N11.
         _, model = _run(
-            _b7_acts(box7_values=[80], scope={"no-sch3-line2": "no"}),
+            _b7_acts(box7_values=[80], other_credits="no"),
             "demo.b7.n11",
         )
         # Schedule 3 line 1 may still publish; Schedule 3 line 8 completeness fails.
@@ -911,9 +899,11 @@ class LiveEvidenceCases(unittest.TestCase):
         self.assertIn(answer["finding_id"], sch3_1_pin_ids)
         self.assertIn("demo.b7.election", {pin["id"] for pin in answer["pins"]})
         self.assertIn("demo.b7.closure.box7", sch3_1_pin_ids)  # associated income
-        answer = _disposition(out_after, _scope_id("tax-type-creditable") + "-resolved")
-        self.assertIn(answer["finding_id"], sch3_1_pin_ids)
-        self.assertIn("demo.b7.scope.tax-type-creditable", {pin["id"] for pin in answer["pins"]})
+        conditions = _disposition(out_after, CONDITIONS)
+        self.assertIn(conditions["finding_id"], sch3_1_pin_ids)
+        answer = _disposition(out_after, _scope_id("country-recognized-non-terrorism") + "-resolved")
+        self.assertIn(answer["finding_id"], {pin["id"] for pin in conditions["pins"]})
+        self.assertIn("demo.b7.scope.country-recognized-non-terrorism", {pin["id"] for pin in answer["pins"]})
         self.assertIn("tax.us.2025.citation.schedule3.line1", sch3_1_pin_ids)
         subtotal_after = _disposition(out_after, BOX7_SUBTOTAL)
         self.assertIn(subtotal_after["finding_id"], sch3_1_pin_ids)  # source tax
@@ -946,9 +936,7 @@ class LiveEvidenceCases(unittest.TestCase):
         adoption["committed_against"] = len(corrected_acts) + 1
         corrected_acts.append(adoption)
         _, model_after_election = _run(corrected_acts, "demo.b7.p10b-election")
-        self.assertIn(
-            _disp(model_after_election, "line-Sch3-1"), {"blocked", "guard_inapplicable"}
-        )
+        self.assertEqual(_val(model_after_election, "line-Sch3-1"), 0)
 
     def test_p10c_eligibility_correction_displaces_result(self) -> None:
         # B7-C10: an eligibility (creditability scope) correction displaces
@@ -964,8 +952,8 @@ class LiveEvidenceCases(unittest.TestCase):
                 "assertion",
                 {
                     "finding": _attested(
-                        "demo.b7.scope.tax-type-creditable.correction",
-                        f"{_scope_id('tax-type-creditable')}|tax-year=2025",
+                        "demo.b7.scope.country-recognized-non-terrorism.correction",
+                        f"{_scope_id('country-recognized-non-terrorism')}|tax-year=2025",
                         "no",
                     )
                 },

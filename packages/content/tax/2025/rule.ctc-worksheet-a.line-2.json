@@ -10,45 +10,11 @@
   "role": "computation",
   "requires": [
     "tax.us.2025.schedule3.line1-direct-ftc",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-    "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
+    "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
   ],
   "pins": [
     {
       "id": "tax.us.2025.schedule3.line1-direct-ftc",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-      "origin": "assertion",
-      "role": "input",
-      "version": "v1"
-    },
-    {
-      "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
       "origin": "assertion",
       "role": "input",
       "version": "v1"
@@ -58,89 +24,20 @@
   "value": {
     "op": "choose",
     "when": {
-      "op": "all",
-      "args": [
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.direct-ftc-scope.no-sch3-line2",
-              "version": "v1"
-            },
-            "value": "yes"
-          }
+      "op": "categorical_compare",
+      "cmp": "eq",
+      "left": {
+        "op": "ref",
+        "name": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
+      },
+      "right": {
+        "op": "category_literal",
+        "fact_type": {
+          "id": "tax.us.2025.schedule3-scope.no-other-part1-credits",
+          "version": "v1"
         },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.direct-ftc-scope.no-sch3-line3",
-              "version": "v1"
-            },
-            "value": "yes"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.direct-ftc-scope.no-sch3-line4",
-              "version": "v1"
-            },
-            "value": "yes"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.direct-ftc-scope.no-sch3-line5",
-              "version": "v1"
-            },
-            "value": "yes"
-          }
-        },
-        {
-          "op": "categorical_compare",
-          "cmp": "eq",
-          "left": {
-            "op": "ref",
-            "name": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
-          },
-          "right": {
-            "op": "category_literal",
-            "fact_type": {
-              "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
-              "version": "v1"
-            },
-            "value": "yes"
-          }
-        }
-      ]
+        "value": "yes"
+      }
     },
     "then": {
       "op": "ref",
@@ -148,7 +45,10 @@
     },
     "else": {
       "op": "block",
-      "code": "DEPENDENCY_INVALID"
+      "code": "DEPENDENCY_INVALID",
+      "missing": [
+        "tax.us.2025.schedule3-scope.no-other-part1-credits"
+      ]
     }
   },
   "publishes": "tax.us.2025.ctc.sch8812.worksheet-a.line-2",
@@ -156,11 +56,7 @@
     "code": "DEPENDENCY_ABSENT",
     "missing": [
       "tax.us.2025.schedule3.line1-direct-ftc",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line2-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line3-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line4-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line5-resolved",
-      "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved"
+      "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved"
     ]
   },
   "citations": [

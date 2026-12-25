@@ -212,9 +212,30 @@ Each item is its own reviewed change, and each gets a logic review.
 6. Pass over every remaining topic for better representation (owner, 2026-12-24).
    In each: merge facts asked twice, have the app draw the legal conclusions it
    asks for today, split bundled questions, drop questions that can't change
-   anything, and check that every answer that should matter does. After the one list
-   of children: the foreign tax credit, mortgage interest and student loans, Form
-   1099-K and investment sales, then the rest, most-asked first.
+   anything, and check that every answer that should matter does. Topics, in order:
+   - *Foreign tax credit. Built.* 24 recorded answers became 7. What went:
+     - Foreign tax from anywhere but Form 1099-DIV was four answers and is one.
+     - Other credits on Schedule 3, lines 2 through 6, were five and are one. They
+       matter to the Schedule 3 total and not to this credit.
+     - Whether the income is passive follows from it all being dividends, and
+       whether Form 1116 is required follows from the other answers.
+     - Nobody is asked whether a tax is creditable, legally owed, or paid to a
+       recognized country. The app asks whether any was paid to the four countries
+       whose taxes don't qualify (Publication 514).
+     - Carryovers can't be used in a year the credit is claimed without Form 1116,
+       so they aren't asked about.
+     - Deducting the tax on Schedule A is the other side of claiming the credit.
+     Claiming the credit is still asked, because it is the person's choice. It is
+     asked only when there is foreign tax and tax for it to reduce. Decided
+     provisionally:
+     - "No" gives a credit of $0. Before, it held up the whole return.
+     - Foreign tax above the $300 or $600 limit, or an answer that fails a
+       condition, waits and shows the choice beside that answer. Going without the
+       credit always settles it.
+     - Box 8 already names the country on each statement. Reading it in place of the
+       question needs box 8 to be a choice from a list. *Planned.*
+   - Mortgage interest and student loans, Form 1099-K and investment sales, then the
+     rest, most-asked first.
 
 ### Logic reviews
 
@@ -265,6 +286,18 @@ Each item is its own reviewed change, and each gets a logic review.
     Rule 2). For the child tax credit and the senior deduction the IRS says only to
     ask for a new card. The questions count it there too, if it happened before the
     due date (provisional).
+- **Step 6, foreign tax credit.** Every answer was reversed on a return with foreign
+  tax and on one without.
+  - Excluding income from Puerto Rico, or filing Form 4563, didn't stop the credit,
+    though either rules out claiming it without Form 1116. *Fixed.*
+  - Declining the credit, going over the limit or failing any condition held up the
+    return and gave no reason. *Fixed.*
+  - "No" to other Schedule 3 credits, or to tax on line 17, held up later lines with
+    no reason. *Fixed:* they name the answer.
+  - The first draft stopped reading the answer about Form 4972 and line 17 tax, which
+    changes the tax that limits the credit. *Fixed:* the credit waits on it again.
+  - A $0 credit lists its three possible reasons and doesn't say which applies.
+    *Planned:* step 5.
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure
 questions that are going away.

@@ -30,30 +30,20 @@ CORE = miq.CORE
 # the recorded "yes" asserts the thing is absent, so the question's yes records "no" and its no records "yes";
 # "pos": question and record agree; "choice": filing status records the chosen value.
 GROUPS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
-    ('FTC1', 'Do you want to claim the foreign tax you paid as a credit without filing Form 1116?',
+    ('FTC1', "Do you want to claim the foreign tax on your Forms 1099-DIV as a credit? The credit usually lowers your tax more than deducting the foreign tax on Schedule A, and you can't do both. It can be claimed here only when your foreign tax for the year is $300 or less ($600 on a joint return). More than that needs Form 1116, which isn't supported here. Answer no to go without the credit.",
      [('direct-ftc.election', 'pos', 'div-b7')]),
     ('FTC2', 'Besides the foreign tax shown on your Form 1099-DIV statements, did you have foreign income, or pay foreign tax, that was reported anywhere else (for example on a Form 1099-INT, a Schedule K-1 or K-3, or from any other source)?',
-     [('direct-ftc-scope.all-foreign-income-on-1099div', 'abs', 'div-b7'), ('direct-ftc-scope.no-f1099int-foreign-tax', 'abs', 'div-b7'), ('direct-ftc-scope.no-k1-k3-foreign-tax', 'abs', 'div-b7'), ('direct-ftc-scope.no-other-foreign-tax-source', 'abs', 'div-b7')]),
-    ('FTC3', 'Was the foreign tax you are claiming an income tax (or a tax charged in place of one), paid to a country the United States recognizes and that does not support terrorism, which you were legally responsible for and paid yourself?',
-     [('direct-ftc-scope.tax-type-creditable', 'pos', 'div-b7'), ('direct-ftc-scope.country-recognized-non-terrorism', 'pos', 'div-b7'), ('direct-ftc-scope.legal-liability-and-paid', 'pos', 'div-b7')]),
-    ('FTC4', 'Was all of your foreign income passive investment income, such as dividends?',
-     [('direct-ftc-scope.all-foreign-income-passive', 'pos', 'div-b7')]),
-    ('FTC5', 'Did you hold each dividend-paying stock or fund that produced foreign tax for at least 16 days around its ex-dividend date?',
+     [('direct-ftc-scope.all-foreign-income-on-1099div', 'abs', 'div-b7')]),
+    ('FTC3', "Was any of the foreign tax on your Forms 1099-DIV paid to Iran, North Korea, Sudan, or Syria? The credit isn't allowed for tax paid to those countries.",
+     [('direct-ftc-scope.country-recognized-non-terrorism', 'abs', 'div-b7')]),
+    ('FTC5', 'Did you hold each stock or fund that paid foreign tax for at least 16 days of the 31-day period that starts 15 days before its ex-dividend date, without having to pay its dividends to someone else (for example because of a short sale)?',
      [('direct-ftc-scope.holding-period-16-day-met', 'pos', 'div-b7')]),
-    ('FTC6', 'Was any of the foreign tax refunded, rebated, subsidized or reimbursed to you, linked to income you excluded from your return, or tied to a short sale or other obligation to pay the dividend on to someone else?',
-     [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7'), ('direct-ftc-scope.no-excluded-income-association', 'abs', 'div-b7'), ('direct-ftc-scope.no-short-sale-obligation', 'abs', 'div-b7')]),
-    ('FTC7', 'Do you have foreign tax credit to carry back to an earlier year or forward from another year?',
-     [('direct-ftc-scope.no-carryback-carryforward', 'abs', 'div-b7')]),
-    ('FTC8', 'Are you deducting foreign tax on Schedule A instead of taking a credit?',
-     [('direct-ftc-scope.no-schedule-a-deduction-election', 'abs', 'div-b7')]),
+    ('FTC6', 'Was any of the foreign tax on your Forms 1099-DIV refunded or reimbursed to you, or could you get some of it back, for example because a tax treaty gives you a lower rate?',
+     [('direct-ftc-scope.no-refund-rebate-subsidy', 'abs', 'div-b7')]),
     ('FTC9', 'Do you claim any other nonrefundable credit on Schedule 3 lines 2 through 6 (for example child and dependent care, education, retirement savings, home energy, or other credits)?',
-     [('direct-ftc-scope.no-sch3-line2', 'abs', 'base'), ('direct-ftc-scope.no-sch3-line3', 'abs', 'base'), ('direct-ftc-scope.no-sch3-line4', 'abs', 'base'), ('direct-ftc-scope.no-sch3-line5', 'abs', 'base'), ('direct-ftc-scope.no-sch3-line6', 'abs', 'base')]),
+     [('schedule3-scope.no-other-part1-credits', 'abs', 'base')]),
     ('FTC10', 'Does the tax on your 2025 Form 1040 line 16 include tax from a lump-sum distribution (Form 4972), or do you have any additional tax on Form 1040 line 17 (from Schedule 2)?',
-     [('direct-ftc-scope.no-form-4972-on-line16', 'abs', 'div-b7'), ('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
-    ('FTC12', 'Does your 2025 Schedule 2 show an amount on Part I line 1a or line 1z (an addition to your regular tax)?',
-     [('direct-ftc-scope.no-schedule2-regular-tax-add', 'abs', 'div-b7')]),
-    ('FTC11', 'Is your total foreign tax from all sources more than $300 ($600 if you file jointly), or is there any other reason you must file Form 1116?',
-     [('direct-ftc-scope.no-form-1116-required', 'abs', 'div-b7')]),
+     [('direct-ftc-scope.no-line17-schedule2-additional', 'abs', 'base')]),
     ('S1A', 'In 2025, did you have any of these adjustments to income: educator expenses; business expenses of a reservist, performing artist or fee-basis government official; a health savings account deduction; moving expenses for the Armed Forces; the deductible part of self-employment tax; a self-employed SEP, SIMPLE or qualified plan deduction; self-employed health insurance; a penalty on early withdrawal of savings; alimony you paid; an IRA deduction; an Archer MSA deduction; or any other adjustment listed on Schedule 1 lines 24a through 24z (do not count student loan interest)?',
      [('schedule1-adjustments-scope.no-line11-educator', 'abs', 'base'), ('schedule1-adjustments-scope.no-line12-business-expenses', 'abs', 'base'), ('schedule1-adjustments-scope.no-line13-hsa', 'abs', 'base'), ('schedule1-adjustments-scope.no-line14-moving', 'abs', 'base'), ('schedule1-adjustments-scope.no-line15-deductible-se', 'abs', 'base'), ('schedule1-adjustments-scope.no-line16-se-retirement', 'abs', 'base'), ('schedule1-adjustments-scope.no-line17-se-health', 'abs', 'base'), ('schedule1-adjustments-scope.no-line18-penalty', 'abs', 'base'), ('schedule1-adjustments-scope.no-line19-alimony-paid', 'abs', 'base'), ('schedule1-adjustments-scope.no-line20-ira-deduction', 'abs', 'base'), ('schedule1-adjustments-scope.no-line23-archer-msa', 'abs', 'base'), ('schedule1-adjustments-scope.no-line25-other-adjustments', 'abs', 'base')]),
     ('S1B', ('In 2025, did you receive alimony, or have income or loss from a business, a farm, rental property or royalties, a partnership, S corporation or trust, or any other gain or loss reported on Schedule 1 lines 2a through 6?'
@@ -148,7 +138,6 @@ def run_model(acts: list[dict[str, object]], name: str, core: str) -> dict[str, 
 # those too. Their questions may then appear beside the group's.
 PROOFS = {
     "sli-scope.not-claimed-as-dependent": ("standard-deduction.can-be-claimed-as-dependent",),
-    "direct-ftc-scope.no-schedule2-regular-tax-add": ("direct-ftc-scope.no-line17-schedule2-additional",),
     "income-exclusions.no-form-2555": ("eic.no-unsupported-situations",),
     **dict.fromkeys(("income-exclusions.no-form-4563", "income-exclusions.no-excluded-puerto-rico-income"),
                     ("ctc.no-puerto-rico-or-4563-exclusion",)),
@@ -279,7 +268,7 @@ class MixedWithAnAmount(unittest.TestCase):
 
 
 class Declaration(unittest.TestCase):
-    def test_seventy_nine_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
+    def test_sixty_two_citizens_one_per_fact_each_with_its_groups_sentence_verbatim(self) -> None:
         corpus = miq._corpus()
         package = core_v1.package()
         pinned = [m for m in package["members"] if m["role"] == "input-question"]
@@ -296,8 +285,8 @@ class Declaration(unittest.TestCase):
         got = {fact: questions[0] for fact, questions in got.items() if len(questions) == 1}
         # The current core asks more questions; these keep their group's sentence.
         self.assertEqual({fact: got.get(fact) for fact in expected}, expected)
-        self.assertEqual(len(GROUPS), 46)
-        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 79)
+        self.assertEqual(len(GROUPS), 41)
+        self.assertEqual(len({f for _, _, ms in GROUPS for f, _, _ in ms}), 62)
 
     def test_every_question_asks_whether_the_thing_is_present(self) -> None:
         for gid, text, _ in GROUPS:
@@ -305,8 +294,8 @@ class Declaration(unittest.TestCase):
                 continue
             with self.subTest(gid=gid):
                 self.assertIn("?", text)
-                # EIC1 and S1B (bartering, added later) end with a guidance sentence.
-                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B"))
+                # These end with a guidance sentence.
+                self.assertTrue(text.endswith("?") or gid in ("EIC1", "S1B", "FTC1", "FTC3"))
                 self.assertNotRegex(text, r"(?i)\b(none of|not present|absent)\b")
                 self.assertFalse(text.lower().startswith(("do you not", "did you not", "have you no")))
 
@@ -343,7 +332,7 @@ BRANCHES_ON_NO = {
     "ss-benefits-scope.no-lump-sum-election",
 }
 # A positive-looking fact title can still contain an absence word; these are the "pos" facts that do.
-POS_TITLE_HAS_ABSENCE_WORD = {"direct-ftc-scope.country-recognized-non-terrorism", "eic.taxpayer-valid-ssn",
+POS_TITLE_HAS_ABSENCE_WORD = {"direct-ftc-scope.holding-period-16-day-met", "eic.taxpayer-valid-ssn",
                               "direct-ftc.election", "sli-scope.legally-obligated-for-interest",
                               # Later cores ask these "Is it true that ...": the question's yes records yes.
                               "exception1.only-box2a-capital-gains",
@@ -407,8 +396,8 @@ class Polarity(unittest.TestCase):
     def facts(self) -> list[tuple[str, str]]:
         return [(f, pol) for _, _, ms in GROUPS for f, pol, _ in ms if pol != "choice"]
 
-    def test_there_are_78_flagged_facts_and_filing_status_is_a_choice(self) -> None:
-        self.assertEqual(len(self.facts()), 78)
+    def test_there_are_61_flagged_facts_and_filing_status_is_a_choice(self) -> None:
+        self.assertEqual(len(self.facts()), 61)
         self.assertEqual([pol for _, _, ms in GROUPS for f, pol, _ in ms if f == "filing-status"], ["choice"])
 
     def test_the_rules_compare_each_single_valued_fact_only_with_yes(self) -> None:

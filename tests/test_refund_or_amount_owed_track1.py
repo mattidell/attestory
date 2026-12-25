@@ -65,30 +65,11 @@ LINE25C = "tax.us.2025.payments.line25c"
 LINE25D = "tax.us.2025.payments.line25d"
 
 SCOPE_TOKENS = (
-    "all-foreign-income-passive",
     "all-foreign-income-on-1099div",
-    "no-f1099int-foreign-tax",
-    "no-k1-k3-foreign-tax",
-    "no-other-foreign-tax-source",
-    "tax-type-creditable",
-    "legal-liability-and-paid",
     "no-refund-rebate-subsidy",
-    "no-excluded-income-association",
     "holding-period-16-day-met",
-    "no-short-sale-obligation",
     "country-recognized-non-terrorism",
-    "no-carryback-carryforward",
-    "no-schedule-a-deduction-election",
-    "no-form-1116-required",
-    "no-sch3-line2",
-    "no-sch3-line3",
-    "no-sch3-line4",
-    "no-sch3-line5",
-    "no-sch3-line6",
     "no-line17-schedule2-additional",
-    "no-line19-ctc-odc",
-    "no-schedule2-regular-tax-add",
-    "no-form-4972-on-line16",
 )
 
 _SDD_TRACK1_PATH = ROOT / "tests" / "test_senior_and_dependent_deductions_track1.py"
@@ -276,15 +257,9 @@ class LineTwentyWithoutForeignTax(unittest.TestCase):
     def test_no_foreign_tax_reaches_line22_without_eligibility_answers(self) -> None:
         # Strip the election and every scope-token assertion entirely (not
         # merely answer "no") -- a genuinely unanswered return, box 7 closed
-        # empty, must still reach line 22. Excludes the 7 tokens
-        # (no-sch3-line2..6, no-line17-schedule2-additional,
-        # no-line19-ctc-odc) that rule.schedule3-line8 and
-        # rule.form1040-tax-after-credits each require unconditionally on
-        # their own, unrelated to this track's fix.
-        independently_required = {
-            "no-sch3-line2", "no-sch3-line3", "no-sch3-line4", "no-sch3-line5", "no-sch3-line6",
-            "no-line17-schedule2-additional", "no-line19-ctc-odc",
-        }
+        # empty, must still reach line 22. Excludes the answer that
+        # rule.form1040-tax-after-credits requires on its own.
+        independently_required = {"no-line17-schedule2-additional"}
         acts = _income_acts(wages=50000.0)
         acts = _strip_fact(acts, ELECTION + "|")
         for token in SCOPE_TOKENS:

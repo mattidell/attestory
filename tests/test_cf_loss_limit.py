@@ -51,11 +51,10 @@ SIZE: dict[str, Callable[[int], int]] = {"below": lambda limit: limit // 2, "at"
 SPLIT: dict[str, Callable[[int], tuple[int, int]]] = {"st": lambda loss: (-loss, 0), "lt": lambda loss: (0, -loss),
          "both": lambda loss: (-(loss - loss // 2), -(loss // 2))}
 BOX_LINES = {"cf": ("schedule-d.line-3", "schedule-d.line-10"), "ad": ("schedule-d.line-1a", "schedule-d.line-8a")}
-# The inbound loss worksheets, refund applied to 2026 and the FTC scope
-# answer about foreign tax carryovers publish no 2026 capital loss.
+# The inbound loss worksheets and refund applied to 2026 publish no 2026 capital loss.
 SPOUSE_ONLY = {"ctc.spouse-ssn-or-itin-effective", "odc.spouse-tin-effective"}
 ALLOWED_CARRY_SYMBOLS = {"capital-loss-carryover.short-term", "capital-loss-carryover.long-term",
-                         "payments.line36-applied-to-2026", "direct-ftc-scope.no-carryback-carryforward-resolved"}
+                         "payments.line36-applied-to-2026"}
 
 
 @lru_cache(maxsize=1)

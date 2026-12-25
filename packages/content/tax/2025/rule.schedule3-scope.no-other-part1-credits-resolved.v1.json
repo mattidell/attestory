@@ -4,9 +4,9 @@
     "missing": []
   },
   "citations": [],
-  "id": "tax.us.2025.rule.direct-ftc-scope.no-sch3-line6-resolved",
+  "id": "tax.us.2025.rule.schedule3-scope.no-other-part1-credits-resolved",
   "pins": [],
-  "publishes": "tax.us.2025.direct-ftc-scope.no-sch3-line6-resolved",
+  "publishes": "tax.us.2025.schedule3-scope.no-other-part1-credits-resolved",
   "requires": [],
   "role": "computation",
   "schema": "rule-artifact.v1",
@@ -20,7 +20,7 @@
   "layered": {
     "node": {
       "fact_type": {
-        "id": "tax.us.2025.direct-ftc-scope.no-sch3-line6",
+        "id": "tax.us.2025.schedule3-scope.no-other-part1-credits",
         "version": "v1"
       },
       "qualifies": [
@@ -29,7 +29,7 @@
       "fails": [
         "no"
       ],
-      "description": "You have no credit on Schedule 3, line 6."
+      "description": "You claim no other credit on Schedule 3, lines 2 through 6."
     },
     "combine": "all",
     "children": [],

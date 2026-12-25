@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 P = ccr.P
 SCOPE = P + "f1098-scope.no-mortgage-statement"
 INT = P + "line2a-scope.no-f1099int-tax-exempt"
-F1116 = P + "direct-ftc-scope.no-form-1116-required"
+ELECTION = P + "direct-ftc.election"
 OID = P + "line2a-scope.no-f1099oid-tax-exempt"
 CG_DIST = P + "capital-gain-distributions"
 EXC = (
@@ -42,7 +42,7 @@ EXC = (
     P + "exception1.no-boxes-2b-2c-2d",
 )
 M1 = "Did you receive a Form 1098"
-FTC = "any other reason you must file Form 1116"
+FTC = "Do you want to claim the foreign tax on your Forms 1099-DIV as a credit"
 OID_Q = "Form 1099-OID"
 EXC_Q = "box 2b, 2c or 2d"
 LINE12E = P + "deductions.line-12e"
@@ -83,17 +83,17 @@ def _acts(kind: str) -> list[dict[str, object]]:
     if kind == "m1-joint":
         return miq.drop(ccr.add_mortgage_itemizer(_return(joint=True), 40000.0), SCOPE)
     if kind == "ftc-30":
-        return miq.drop(ccr.add_foreign_tax_1099div(_return(), [30.0]), F1116)
+        return miq.drop(ccr.add_foreign_tax_1099div(_return(), [30.0]), ELECTION)
     if kind == "ftc-400":
-        return miq.drop(ccr.add_foreign_tax_1099div(_return(), [400.0]), F1116)
+        return miq.drop(ccr.add_foreign_tax_1099div(_return(), [400.0]), ELECTION)
     if kind == "ftc-30-yes":
         return ccr.add_foreign_tax_1099div(_return(), [30.0])
     if kind == "ftc-400-yes":
         return ccr.add_foreign_tax_1099div(_return(), [400.0])
     if kind == "ftc-joint-500":
-        return miq.drop(ccr.add_foreign_tax_1099div(_return(joint=True), [500.0]), F1116)
+        return miq.drop(ccr.add_foreign_tax_1099div(_return(joint=True), [500.0]), ELECTION)
     if kind == "ftc-joint-700":
-        return miq.drop(ccr.add_foreign_tax_1099div(_return(joint=True), [700.0]), F1116)
+        return miq.drop(ccr.add_foreign_tax_1099div(_return(joint=True), [700.0]), ELECTION)
     if kind == "ftc-joint-700-yes":
         return ccr.add_foreign_tax_1099div(_return(joint=True), [700.0])
     if kind == "l2a-proved":
@@ -170,26 +170,10 @@ def _rows(run: Run, token: str) -> list[dict[str, Any]]:
     return [row for row in run.dispositions if str(row.get("artifact_id", "")).endswith("rule." + token)]
 
 
-def test_line_12e_and_the_direct_credit_read_the_derived_answers() -> None:
+def test_line_12e_reads_the_derived_answer() -> None:
     rule = core_v1.load_content("rule.form1040-line12e.json")
     assert SCOPE not in rule["requires"]
     assert "f1098.box1-mortgage-interest" in json.dumps(rule["value"])
-    ftc = core_v1.load_content("rule.schedule3-line1-direct-ftc.json")
-    sets = []
-
-    def walk(node: Any) -> None:
-        if isinstance(node, dict):
-            if node.get("op") == "conditional_dependency_set":
-                sets.append(F1116 + "-resolved" in [item.get("name") for item in node.get("members", [])])
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for value in node:
-                walk(value)
-
-    walk(ftc["when"])
-    assert sets == [False]
-    assert F1116 + "-resolved" in json.dumps(ftc["when"])
 
 
 def test_a_recorded_form_1098_publishes_without_the_question_at_the_agreed_amounts() -> None:
@@ -234,31 +218,19 @@ def test_the_base_return_publishes_the_standard_deduction() -> None:
     assert _dec(go("base"), LINE12E) == Decimal("15750")
 
 
-def test_box_7_of_30_still_asks_and_the_answered_return_takes_the_credit() -> None:
-    unanswered = go("ftc-30")
-    assert _asks(unanswered, FTC)
-    assert any(F1116 + "-resolved" in row.get("missing", []) for row in _rows(unanswered, "schedule3-line1-direct-ftc"))
+def test_box_7_asks_only_the_choice_to_claim_the_credit() -> None:
+    for kind in ("ftc-30", "ftc-400", "ftc-joint-500", "ftc-joint-700"):
+        assert _asks(go(kind), FTC), kind
     assert _dec(go("ftc-30-yes"), CREDIT) == Decimal("30")
 
 
-def test_box_7_of_400_is_not_asked_and_matches_the_answered_return() -> None:
-    proved, answered = go("ftc-400"), go("ftc-400-yes")
-    assert _asks(proved, FTC) == []
-    assert any(row.get("disposition") == "inapplicable" for row in _rows(proved, "schedule3-line1-direct-ftc"))
-    assert _dec(proved, CREDIT) is None
-    assert _money(answered) == {**_money(proved), F1116 + "-resolved": "yes"}
-
-
-def test_the_joint_caps_are_500_and_700() -> None:
-    under = go("ftc-joint-500")
-    assert _asks(under, FTC)
-    assert _dec(under, LINE12E) == Decimal("31500")
-    over = go("ftc-joint-700")
-    assert _asks(over, FTC) == []
-    assert any(row.get("disposition") == "inapplicable" for row in _rows(over, "schedule3-line1-direct-ftc"))
-    assert _dec(over, CREDIT) is None
-    assert _dec(over, LINE12E) == Decimal("31500")
-    assert _money(go("ftc-joint-700-yes")) == {**_money(over), F1116 + "-resolved": "yes"}
+def test_foreign_tax_above_the_limit_waits_on_the_choice() -> None:
+    for kind in ("ftc-400-yes", "ftc-joint-700-yes"):
+        over = go(kind)
+        assert _asks(over, FTC), kind
+        assert _dec(over, CREDIT) is None
+        row, = _rows(over, "schedule3-line1-direct-ftc")
+        assert (row["code"], row["missing"]) == ("DEPENDENCY_INVALID", [ELECTION])
 
 
 def test_oid_and_exception_1_still_ask() -> None:
