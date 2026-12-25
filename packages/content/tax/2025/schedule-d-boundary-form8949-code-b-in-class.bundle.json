@@ -33,7 +33,7 @@
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
         },
-        "description": "Your Form 8949 has only sales this return works out, including ones whose basis was reported wrong: wash sales, corrections of the basis, and stocks or personal items sold with the basis you give."
+        "description": "Every sale on your Form 8949 is one this return works out: a sale your broker reported to the IRS with its basis, needing at most a wash sale or basis correction, or one sold at a gain with the basis you give."
       }
     },
     {

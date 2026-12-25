@@ -161,7 +161,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "You weren't a nonresident alien in 2025, and neither was your spouse on a joint return."
+        "description": "Neither you nor your spouse, if you have one, was a nonresident alien in 2025."
       }
     },
     {

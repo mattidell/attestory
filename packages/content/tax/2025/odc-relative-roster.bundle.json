@@ -272,7 +272,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "This person isn't filing a joint return, except to get a refund of tax withheld."
+        "description": "This person isn't filing a joint return, except to get back tax withheld or estimated tax."
       }
     },
     {

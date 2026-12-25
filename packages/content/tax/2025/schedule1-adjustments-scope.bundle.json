@@ -281,7 +281,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You have no IRA deduction. Check this if you put money into a traditional IRA."
+        "description": "You have no deduction for a traditional IRA. Check this if you put money into one."
       }
     },
     {
