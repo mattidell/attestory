@@ -12,6 +12,7 @@ Covers:
 
 from __future__ import annotations
 
+import copy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -283,6 +284,40 @@ class Form1099KComputationRulesTests(unittest.TestCase):
         self.assertEqual(comp["adjustedBasis"], 400.0)
         self.assertEqual(comp["expectedBox1aGrossAmount"], 300.0)
         self.assertEqual(comp["comparison"], "net proceeds < adjusted basis")
+
+    def test_an_entered_amount_settles_the_review(self) -> None:
+        """The amount the person enters answers for the statement; more than box 1a does not."""
+        answers = {
+            "covers-only-single-item": "no", "acquired-by-purchase": "yes",
+            "primary-purpose-at-acquisition": "personal-use", "exclusive-personal-use": "yes",
+            "digital-asset-involvement": "no", "agreed-item-price": 880.0, "shipping-arrangement": "none",
+            "platform-fees": 0.0, "seller-paid-shipping": 0.0, "sales-tax-collected-by-platform": 0.0,
+            "refund-amount": 0.0, "buyer-paid-shipping": 0.0, "purchase-cost": 1000.0,
+            "cost-basis-known": "yes", "lasting-improvements-or-adjustments": "no",
+        }
+        review = self._record_and_review(box1a=880.0, answers=answers, run_id="entered-none")
+        self.assertEqual(review["savedState"], "actually-unresolved")
+        for amount, state in ((900.0, "actually-unresolved"), (880.0, "entered-amount")):
+            contents = self.log.read()
+            act = copy.deepcopy(next(
+                act for act in contents.acts
+                if str((act["payload"].get("finding") or {}).get("fact_id")).startswith("tax.us.2025.f1099k.covers-only-single-item|")
+            ))
+            act["act_id"] = f"demo.act.entered-{amount:.0f}"
+            act["committed_against"] = contents.revision
+            finding = act["payload"]["finding"]
+            finding["id"] = f"demo.finding.entered-{amount:.0f}"
+            finding["fact_id"] = finding["fact_id"].replace("covers-only-single-item", "error-or-personal-loss-amount")
+            finding["value"] = amount
+            self.log.append(act, expected_revision=contents.revision)
+            outcome = _run_workspace(self.capability, self.log, f"entered-{amount:.0f}")
+            assert outcome.presentation_path is not None
+            review = review_f1099k_statement_with_saved_presentation(
+                self.log, self.registry, outcome.presentation_path, self.records,
+                review_id=f"demo.outcome.rev.entered-{amount:.0f}", shown_at="2026-10-16T12:03:00Z",
+            )
+            self.assertEqual(review["savedState"], state)
+        self.assertEqual(review["savedCalculation"]["enteredAmount"], 880.0)
 
     def test_not_computed_paths(self) -> None:
         """When an amount or gate is omitted or unknown, dependent figures publish 'not-computed'."""
