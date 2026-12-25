@@ -33,7 +33,7 @@
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
         },
-        "description": "Your only capital gains are in box 2a of your Forms 1099-DIV."
+        "description": "Your only capital gains are in box 2a of your Forms 1099-DIV, and you sold nothing that goes on Form 8949 or Schedule D."
       }
     },
     {

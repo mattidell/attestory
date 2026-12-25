@@ -160,7 +160,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "This child isn't filing a joint return."
+        "description": "This child isn't filing a joint return, except to get a refund of tax withheld, and you can claim them if they are married."
       }
     },
     {

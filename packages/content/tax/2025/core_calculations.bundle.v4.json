@@ -237,7 +237,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You take the standard deduction. Check this if you gave to charity, paid state or property tax, or had large medical bills."
+        "description": "You entered no total for itemized deductions, so the return uses the standard deduction, or your mortgage interest and gambling losses if they come to more. Check this if you gave to charity, paid state or property tax, or had large medical bills."
       },
       "schema": "fact-type.v1",
       "supersession": {

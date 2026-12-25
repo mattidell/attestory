@@ -235,7 +235,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "This person is a U.S. citizen, national or resident, or a resident of Canada or Mexico."
+        "description": "This person is a U.S. citizen, U.S. national or U.S. resident."
       }
     },
     {
@@ -272,7 +272,7 @@
           "id": "tax.us.2025.parameter.default-yes",
           "version": "v1"
         },
-        "description": "This person isn't filing a joint return."
+        "description": "This person isn't filing a joint return, except to get a refund of tax withheld."
       }
     },
     {

@@ -33,7 +33,7 @@
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
         },
-        "description": "Every sale you have is of a kind this return works out."
+        "description": "Your Form 8949 has only sales this return works out: stocks, other securities, and personal items sold at a gain, each with a basis you give."
       }
     },
     {

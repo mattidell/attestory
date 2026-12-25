@@ -717,6 +717,9 @@ Each item is its own reviewed change, and each gets a logic review.
   wages.
   - An assumed $0 for tips, child care or college said nothing a person would recognize.
     *Fixed.*
+  - Four of the first sentences said something other than what was assumed, one of them the
+    opposite. *Fixed* in review. No test can compare a sentence with its meaning, so a new
+    one needs reading. *Provisional.*
   - The list has entries that can't matter to the return. *Planned next.*
 
 The Stage 3 walkthrough waits until this is done. It would otherwise measure

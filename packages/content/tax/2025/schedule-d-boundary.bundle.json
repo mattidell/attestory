@@ -83,7 +83,7 @@
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
         },
-        "description": "You have no capital loss left over from 2024."
+        "description": "You have no capital loss left over from 2024 or an earlier year."
       }
     },
     {
@@ -147,7 +147,7 @@
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
         },
-        "description": "You have no other capital gain or loss, such as from a Schedule K-1 or an installment sale."
+        "description": "You have no other capital gain or loss, such as from a Schedule K-1, an installment sale, a theft or casualty, business property or a like-kind exchange."
       }
     },
     {

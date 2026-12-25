@@ -191,7 +191,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You put no money into a health savings account yourself. Money from your paycheck doesn't count here."
+        "description": "You have no health savings account deduction. Check this if you put in money yourself, outside your paycheck."
       }
     },
     {
@@ -251,7 +251,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "No bank charged you a penalty for taking savings out early."
+        "description": "No bank charged you a penalty for taking savings out early. Check this if you closed a CD early."
       }
     },
     {
@@ -281,7 +281,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You have no traditional IRA contribution to deduct."
+        "description": "You have no IRA deduction. Check this if you put money into a traditional IRA."
       }
     },
     {

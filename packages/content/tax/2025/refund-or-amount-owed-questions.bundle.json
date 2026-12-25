@@ -132,7 +132,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You want your whole refund, and none of it applied to 2026."
+        "description": "None of a refund is applied to your 2026 estimated tax."
       }
     },
     {

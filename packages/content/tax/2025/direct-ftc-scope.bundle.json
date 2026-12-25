@@ -267,7 +267,7 @@
           "id": "tax.us.2025.parameter.default-zero",
           "version": "v1"
         },
-        "description": "You have no credit for making your home more energy efficient."
+        "description": "You have no credit for making your home more energy efficient. Check this if you put in insulation, windows, doors or a heat pump."
       }
     }
   ],

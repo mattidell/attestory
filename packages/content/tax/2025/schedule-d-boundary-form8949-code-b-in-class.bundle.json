@@ -33,7 +33,7 @@
           "id": "tax.us.2025.parameter.capital-gains-default-yes",
           "version": "v1"
         },
-        "description": "Every sale you have with a corrected basis is of a kind this return works out."
+        "description": "Your Form 8949 has only sales this return works out, including ones whose basis was reported wrong: wash sales, corrections of the basis, and stocks or personal items sold with the basis you give."
       }
     },
     {
